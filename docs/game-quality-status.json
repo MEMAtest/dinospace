@@ -2500,5 +2500,15 @@
     "gatewayDeployment": "6b0afb9e099a0c1989a9c7a4",
     "evidence": "docs/qa-evidence/fire-storybook-controls-20261128/README.md",
     "scope": "Touch ownership and keyboard focus in Fire Truck Rescue, preserved read-aloud position in Storybook Options, and illustrated Cat clue. Live phone and desktop rehearsals."
+  },
+  "latestMathsNavigationTabletRehearsal": {
+    "runtime": "21055b8206652c104eced9aa1a6d9a914b404043",
+    "entry": "/assets/arcade-BqAYDNNQ.js",
+    "worker": "amari-discovery-v114",
+    "backendUrl": "https://dinospace-5bntiyddq-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_7nYGBX74TQtB3EusdVFi7qUZJJaU",
+    "gatewayDeployment": "6b0b26a8b1a3ae9d4b7b3ff5",
+    "evidence": "docs/qa-evidence/maths-navigation-tablet-20261128/README.md",
+    "scope": "Find and play Addition Adventure and Number Line Jump from Amari and Askia, responsive maths catalogue and boards, retained chapter progress, and 108 live rounds."
   }
 }
