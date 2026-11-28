@@ -448,7 +448,7 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
       </> : <>
         {equation && <p className="mb-3 text-center text-2xl font-black" aria-label={`Equation: ${equation}`}>{equation}</p>}
         <div className="maths-play-model my-3" data-addition-model>{model}</div>
-        {!locked && <div className="maths-answer-grid my-3 grid grid-cols-3 gap-2" role="group" aria-label="Choose the answer">
+        {!locked && <div className="maths-answer-grid my-3 grid grid-cols-2 gap-2" role="group" aria-label="Choose the answer">
           {question?.options.map(option => <button key={option} type="button" onClick={() => attempt(option)} className="focus-game-button text-xl" aria-label={`Answer ${option}`}>{option}</button>)}
         </div>}
         {feedback && <p role="status" className="focus-game-message">{feedback}</p>}
