@@ -1,0 +1,174 @@
+{
+  "runtime": {
+    "runtime": "5c25f4a2e510266ba8520503caf415455d0f7bda",
+    "entry": "/assets/arcade-BDYEH3cd.js",
+    "worker": "amari-discovery-v113",
+    "backendUrl": "https://dinospace-26f8tr0f8-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_8WBiGkpYzYLPsZtRd4FWYGriHYoQ",
+    "gatewayDeployment": "6b0afb9e099a0c1989a9c7a4"
+  },
+  "tests": 771,
+  "localBrowser": {
+    "origin": "http://127.0.0.1:4193",
+    "stage": "local",
+    "records": [
+      {
+        "width": 390,
+        "fire": {
+          "secondFingerIgnored": true,
+          "touchCancelStopped": true,
+          "extinguished": 4,
+          "savedNextLevel": true
+        },
+        "story": {
+          "pauseKeptTimestamp": true,
+          "returnedFocus": true,
+          "resumedAudio": true,
+          "pendingAutoTurnCancelled": true,
+          "nextPageReadAloud": true
+        },
+        "cat": [
+          "/art/rescue-animals-v2/animal-kitten.webp",
+          384,
+          384
+        ],
+        "overflow": false
+      },
+      {
+        "width": 1440,
+        "fire": {
+          "keyboardContinuity": true,
+          "repeatSuppressed": true,
+          "extinguished": 4,
+          "savedNextLevel": true
+        },
+        "story": {
+          "pauseKeptTimestamp": true,
+          "returnedFocus": true,
+          "resumedAudio": true,
+          "pendingAutoTurnCancelled": true,
+          "nextPageReadAloud": true
+        },
+        "cat": [
+          "/art/rescue-animals-v2/animal-kitten.webp",
+          384,
+          384
+        ],
+        "overflow": false
+      }
+    ],
+    "pageErrors": [],
+    "failedAssets": [],
+    "guardCalls": []
+  },
+  "liveBrowser": {
+    "origin": "https://dinospace.netlify.app",
+    "stage": "live",
+    "records": [
+      {
+        "width": 390,
+        "fire": {
+          "secondFingerIgnored": true,
+          "touchCancelStopped": true,
+          "extinguished": 4,
+          "savedNextLevel": true
+        },
+        "story": {
+          "pauseKeptTimestamp": true,
+          "returnedFocus": true,
+          "resumedAudio": true,
+          "pendingAutoTurnCancelled": true,
+          "nextPageReadAloud": true
+        },
+        "cat": [
+          "/art/rescue-animals-v2/animal-kitten.webp",
+          384,
+          384
+        ],
+        "overflow": false
+      },
+      {
+        "width": 1440,
+        "fire": {
+          "keyboardContinuity": true,
+          "repeatSuppressed": true,
+          "extinguished": 4,
+          "savedNextLevel": true
+        },
+        "story": {
+          "pauseKeptTimestamp": true,
+          "returnedFocus": true,
+          "resumedAudio": true,
+          "pendingAutoTurnCancelled": true,
+          "nextPageReadAloud": true
+        },
+        "cat": [
+          "/art/rescue-animals-v2/animal-kitten.webp",
+          384,
+          384
+        ],
+        "overflow": false
+      }
+    ],
+    "pageErrors": [],
+    "failedAssets": [],
+    "guardCalls": []
+  },
+  "matchingPublicAssets": [
+    {
+      "origin": "https://dinospace.netlify.app",
+      "path": "/",
+      "sha256": "ea8626bd06171acbb926aea84f874c7b66491b39b066d6603ef68942e1395d04",
+      "match": true
+    },
+    {
+      "origin": "https://dinospace.netlify.app",
+      "path": "/sw.js",
+      "sha256": "7e95167eeda8d8d4cd66e34fc6511747082bde84cca09a5cadb9a6c15f9103d3",
+      "match": true
+    },
+    {
+      "origin": "https://dinospace.netlify.app",
+      "path": "/art/rescue-animals-v2/animal-kitten.webp",
+      "sha256": "4548dbbdab897769bcc13dc76480a9eb410ae2e583d076bafd6c6284566087f1",
+      "match": true
+    },
+    {
+      "origin": "https://dinospace.netlify.app",
+      "path": "/assets/arcade-BDYEH3cd.js",
+      "sha256": "436f89ac8669dd575d3fac0b656f71aef1556383390357ec84187e66efcca991",
+      "match": true
+    },
+    {
+      "origin": "https://dinospace.netlify.app",
+      "path": "/assets/DiscoveryHeader-CpjdBqiT.js",
+      "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc",
+      "match": true
+    },
+    {
+      "origin": "https://dinospace.netlify.app",
+      "path": "/assets/codeProgress-0F1BWzlV.js",
+      "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66",
+      "match": true
+    },
+    {
+      "origin": "https://dinospace.netlify.app",
+      "path": "/assets/FocusMenu-CJOrtF1S.js",
+      "sha256": "4bdabe1b9c84e1bdd290d77f1df5e9c8f8ef203a9f6efbcd7d7e52ddfaceef73",
+      "match": true
+    },
+    {
+      "origin": "https://dinospace.netlify.app",
+      "path": "/assets/DiscoveryHeader-DHciIr--.css",
+      "sha256": "9f052787093567d02cad2c1e127d1fd4f194710ca765105a3eaf9322cbcad899",
+      "match": true
+    },
+    {
+      "origin": "https://dinospace.netlify.app",
+      "path": "/assets/arcade-BS_o_2eM.css",
+      "sha256": "15e962d1a8b61b0355e8c44ff43c6fe990d5083a3d455788dd45bd16a09d0eb3",
+      "match": true
+    }
+  ],
+  "matchingBackendAndDraftResponses": 18
+}

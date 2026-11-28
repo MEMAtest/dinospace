@@ -2490,5 +2490,15 @@
     "runtime": "32bfeb29dc3a9965320348724a851e72b5d84322",
     "evidence": "docs/qa-evidence/storybook-media-20261128/README.md",
     "scope": "Visible packaged Story Detective question and answer narration, cover-audio recovery and mute. All seven included books at phone size, two at desktop, six-page mocked save and replay, and five live game media samples."
+  },
+  "latestFireStorybookControlRehearsal": {
+    "runtime": "5c25f4a2e510266ba8520503caf415455d0f7bda",
+    "entry": "/assets/arcade-BDYEH3cd.js",
+    "worker": "amari-discovery-v113",
+    "backendUrl": "https://dinospace-26f8tr0f8-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_8WBiGkpYzYLPsZtRd4FWYGriHYoQ",
+    "gatewayDeployment": "6b0afb9e099a0c1989a9c7a4",
+    "evidence": "docs/qa-evidence/fire-storybook-controls-20261128/README.md",
+    "scope": "Touch ownership and keyboard focus in Fire Truck Rescue, preserved read-aloud position in Storybook Options, and illustrated Cat clue. Live phone and desktop rehearsals."
   }
 }
