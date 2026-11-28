@@ -32,7 +32,7 @@ import { GAME_SESSIONS, ownsGameProgression } from './data/gameSessions.js';
 import { recordLegacyGameEvent } from './data/learningProgress.js';
 import { recordGameDiagnostic } from './data/gameDiagnostics.js';
 import {
-  BONUS_GAME_IDS, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, PRACTICE_GAME_IDS,
+  BONUS_GAME_IDS, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, MATHS_PAIR_GAME_IDS, PRACTICE_GAME_IDS,
 } from './data/learningWorlds.js';
 import { ACTIVE_PLAYER_KEY, getPlayer, isLittleExplorer, playerStorageKey } from './data/players.js';
 import { commitPlayerReward, mergeRewards, readPlayerRewards, rewardKey } from './data/playerRewards.js';
@@ -101,6 +101,7 @@ const PlayerSession = ({
   const todaysChallenge = useMemo(() => getTodaysChallenge(), []);
   const today = new Date().toISOString().slice(0, 10);
   const currentGame = route.name === 'game' ? getGame(route.id) : null;
+  const returnToLittleMathsHome = little && MATHS_PAIR_GAME_IDS.includes(currentGame?.id);
 
   const save = useCallback((key, value) => saveSafe(playerStorageKey(player.id, key), value), [player.id]);
   useEffect(() => {
@@ -167,8 +168,8 @@ const PlayerSession = ({
   const leaveGame = useCallback(() => {
     setLeaveDialog(false);
     if(pendingPage){const name=pendingPage;setPendingPage(null);navigate({name});return;}
-    back({ force: true, toParent: !little });
-  }, [back, little, navigate, pendingPage]);
+    back({ force: true, toParent: !little, toHome: returnToLittleMathsHome });
+  }, [back, little, navigate, pendingPage, returnToLittleMathsHome]);
 
   const unlockedAchievements = useMemo(
     () => ACHIEVEMENTS.filter((a) => a.check(gamesPlayed, points, streak)).map((a) => a.id),
@@ -277,7 +278,7 @@ const PlayerSession = ({
     const sessionRule = currentGame.little || ownsGameProgression(currentGame.id, little) ? null : GAME_SESSIONS[currentGame.id];
     const gameProps = {
       registerDirty: registerDraftDirty,
-      onBack: () => back({ toParent: !little }),
+      onBack: () => back({ toParent: !little, toHome: returnToLittleMathsHome }),
       onLaunchGame: (gameId, options = {}) => launchGame(gameId, 'click', options),
       initialModule: route.id === 'worldmap' ? route.module : undefined,
       playSfx,
@@ -499,6 +500,11 @@ export default function App() {
     setPlayerId(id);
     saveSafe(ACTIVE_PLAYER_KEY, id);
     setGrownUpsUnlocked(false);
+    const requestedGame = window.history.state?.requestedGame;
+    if (MATHS_PAIR_GAME_IDS.includes(requestedGame)) {
+      navigate({ name: 'game', id: requestedGame }, { replace: true });
+      return;
+    }
     const rehearsal = id === 'amari' && new URLSearchParams(window.location.search).get('journey') === 'discovery';
     navigate(rehearsal ? { name: 'game', id: 'solar' } : { name: 'home' });
   }, [navigate]);

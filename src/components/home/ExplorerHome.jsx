@@ -4,7 +4,7 @@ import { SoundToggle } from '../shared/index.jsx';
 import { MiniIcon } from '../shared/Navigation.jsx';
 import WorldIcon from '../shared/WorldIcon.jsx';
 import astronautCrew from '../../assets/landing/amari-astronaut-robot.png';
-import { LEARNING_WORLDS } from '../../data/learningWorlds.js';
+import { gameSearchTerms, LEARNING_WORLDS, matchesGameSearch } from '../../data/learningWorlds.js';
 import { getNextRank, getRank } from '../../utils.js';
 import './discoveryVisuals.css';
 
@@ -30,11 +30,8 @@ const ExplorerHome = ({
   games, favouriteGames, onLaunch, onOpenWorld, onOpenPage, onSwitchPlayer, soundOn, onToggleSound,
 }) => {
   const [query, setQuery] = useState('');
-  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = words.length ? games.filter(game => {
-    const text = `${game.title} ${game.desc} ${game.category}`.toLowerCase();
-    return words.every(word => text.includes(word));
-  }) : [];
+  const words = gameSearchTerms(query);
+  const matches = words.length ? games.filter(game => matchesGameSearch(game, words)) : [];
   const rank = getRank(points);
   const nextRank = getNextRank(points);
   return (
@@ -96,7 +93,7 @@ const ExplorerHome = ({
 
       <section className="relative z-10 w-full max-w-7xl" aria-labelledby="worlds-heading">
         <h2 id="worlds-heading" className="mb-3 text-left text-2xl font-black text-slate-900 sm:text-3xl">Choose a world</h2>
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+        <div className="discovery-world-picker grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
           {LEARNING_WORLDS.map((world) => (
             <button
               key={world.id}

@@ -535,7 +535,7 @@
 .discovery-game-surface .focus-game-body.is-menu { min-height: 0; margin: clamp(.75rem, 4vh, 2rem) auto; border: 2px solid #fff; border-radius: 1.4rem; width: min(calc(100% - 1.4rem), 31rem); }
 .discovery-game-surface .focus-game-body .focus-game-button.is-primary { background: var(--play-action, #075e68); border-color: var(--play-action, #075e68); color: #fff; }
 .discovery-game-surface .focus-game-body .focus-game-heading h1 { color: var(--play-ink, #142e4b); }
-.discovery-game-surface:is([data-discovery-game="letters"],[data-discovery-game="phonics"],[data-discovery-game="addition"],[data-discovery-game="subtraction"],[data-discovery-game="timeteller"],[data-discovery-game="numberline"],[data-discovery-game="counting"],[data-discovery-game="math"],[data-discovery-game="pattern"],[data-discovery-game="oddoneout"],[data-discovery-game="astronaut"],[data-discovery-game="hangman"],[data-discovery-game="german"]) .focus-game-body.is-menu:not(:has(.focus-game-menu)) .focus-game-heading::before {
+.discovery-game-surface:is([data-discovery-game="letters"],[data-discovery-game="phonics"],[data-discovery-game="subtraction"],[data-discovery-game="timeteller"],[data-discovery-game="counting"],[data-discovery-game="math"],[data-discovery-game="pattern"],[data-discovery-game="oddoneout"],[data-discovery-game="astronaut"],[data-discovery-game="hangman"],[data-discovery-game="german"]) .focus-game-body.is-menu:not(:has(.focus-game-menu)) .focus-game-heading::before {
   content: "";
   display: block;
   height: clamp(5.5rem, 17svh, 9rem);
@@ -547,3 +547,41 @@
   .discovery-game-surface .focus-game-body:not(.is-menu) { border: 2px solid #fff; border-radius: 1.2rem; }
 }
 .discovery-game-surface .focus-game[data-board-focus] { display: flow-root; }
+
+.maths-focus { display: flow-root; background: #fff6e8; }
+.maths-focus[data-addition-phase] { --maths-lesson-art: url('/art/catalog-v3/game-addition.webp'); }
+.maths-focus[data-numberline-phase] { --maths-lesson-art: url('/art/catalog-v3/game-numberline.webp'); }
+.maths-focus .focus-game-body:not(.is-menu) {
+  width: min(calc(100% - 1rem), 72rem);
+  padding: clamp(.75rem, 2.2vw, 1.6rem);
+}
+.maths-focus [data-addition-model] > div { max-width: none; }
+.maths-addition-token { width: clamp(1.75rem, 5vw, 3.5rem); height: auto; flex: 0 0 auto; }
+.number-line-track { height: clamp(6rem, 16svh, 10rem); }
+.number-line-frog { top: 12%; }
+.number-line-frog svg { width: clamp(2.5rem, 6vw, 4rem); height: auto; }
+.maths-focus .focus-game-body.is-menu:not(:has(.focus-game-menu))::before {
+  content: '';
+  display: block;
+  min-height: clamp(6rem, 17svh, 9rem);
+  margin-bottom: .6rem;
+  border-radius: .8rem;
+  background: var(--maths-lesson-art) center / contain no-repeat, radial-gradient(ellipse at center,#fff,transparent 72%);
+}
+@media (min-width: 700px) {
+  .maths-focus .focus-game-heading p { font-size: 1rem; }
+  .maths-focus .focus-game-body.is-menu:not(:has(.focus-game-menu)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    align-items: center;
+    column-gap: 1.5rem;
+    width: min(calc(100% - 1.5rem), 61rem);
+    max-width: none;
+  }
+  .maths-focus .focus-game-body.is-menu:not(:has(.focus-game-menu))::before {
+    grid-area: 1 / 1 / span 4;
+    min-height: clamp(10rem, 26svh, 14rem);
+    margin: 0;
+  }
+  .maths-focus .focus-game-body.is-menu:not(:has(.focus-game-menu)) > * { grid-column: 2; }
+}

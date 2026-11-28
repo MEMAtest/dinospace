@@ -29,7 +29,7 @@ const WorldPage = ({
         🎲 Surprise me
       </button>
     </div>
-    <div className="discovery-world-grid relative z-10 grid w-full max-w-7xl grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="discovery-world-grid relative z-10 grid w-full max-w-7xl grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
       {games.map((game) => {
         const favourite = favouriteGames.includes(game.id);
         const bonus = bonusGameIds.has(game.id);

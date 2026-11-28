@@ -9,7 +9,7 @@
 //   #/stickers         sticker shelf
 //   #/grownups         progress and settings (behind the grown-up gate)
 
-import { LEARNING_WORLDS } from './data/learningWorlds.js';
+import { LEARNING_WORLDS, MATHS_PAIR_GAME_IDS } from './data/learningWorlds.js';
 
 const PAGES = new Set(['home', 'stickers', 'grownups']);
 
@@ -71,10 +71,17 @@ export const nextRouteHistoryState = (from, next, previousState, depth) => ({
 export const startupNavigation = (hash, state, navigationType) => {
   const restoring = navigationType === 'reload' || navigationType === 'back_forward';
   const route = parseRoute(hash);
-  if (!restoring || routeHash(route) !== hash) return { hash: '#/', state: { depth: 0 } };
+  if (!restoring || routeHash(route) !== hash) {
+    const requestedGame = route.name === 'game' && routeHash(route) === hash && MATHS_PAIR_GAME_IDS.includes(route.id) ? route.id : null;
+    return { hash: '#/', state: { depth: 0, ...(requestedGame ? { requestedGame } : {}) } };
+  }
   const depth = Number.isSafeInteger(state?.depth) && state.depth >= 0 ? state.depth : 0;
   return {
     hash: routeHash(route),
-    state: { depth, ...(route.name === 'game' && route.id === 'timeteller' && state?.clockLessonOrigin === 'worldmap' ? { clockLessonOrigin: 'worldmap' } : {}) },
+    state: {
+      depth,
+      ...(route.name === 'game' && route.id === 'timeteller' && state?.clockLessonOrigin === 'worldmap' ? { clockLessonOrigin: 'worldmap' } : {}),
+      ...(route.name === 'welcome' && MATHS_PAIR_GAME_IDS.includes(state?.requestedGame) ? { requestedGame: state.requestedGame } : {}),
+    },
   };
 };

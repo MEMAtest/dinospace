@@ -22,7 +22,7 @@ const ObjectToken = ({ object, color }) => {
   return <circle cx="16" cy="16" r="11" fill={fill} stroke="#fff" strokeWidth="2"/>;
 };
 
-export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak = () => {}, cancelNarration = noopCancel, onCelebrate = () => {}, onGameEvent, onPhaseChange, playerId = 'amari' }) {
+export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak = () => {}, cancelNarration = noopCancel, onCelebrate = () => {}, onGameEvent, onPhaseChange, playerId = 'amari', littleMode = false }) {
   const [progressState, setProgressState] = useState(() => readArithmeticProgressStrict('addition', playerId));
   const progress = progressState.ok ? progressState.progress : { completedChapterIds: [], bestStars: {}, recentQuestionIds: {} };
   const unlockedChapter = Math.min(progress.completedChapterIds.length, ARITHMETIC_CHAPTERS.length - 1);
@@ -347,7 +347,7 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
           <p className="text-xs font-black">{joined ? `Moved from ${label.toLowerCase()}` : `${label}: ${count === 0 ? '0 (empty)' : count}`}</p>
           <div className="mt-1 flex max-w-full flex-wrap gap-1" aria-hidden="true">
             {Array.from({ length: joined ? 0 : count }, (_, index) => (
-              <svg key={index} viewBox="0 0 32 32" className="h-8 w-8 sm:h-11 sm:w-11" focusable="false">
+              <svg key={index} viewBox="0 0 32 32" className="maths-addition-token" focusable="false">
                 <ObjectToken object={question.object} color={question.color} />
               </svg>
             ))}
@@ -363,7 +363,7 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
           <b>Joined group: {question.answer}</b>
           <div className="mt-1 flex max-w-full flex-wrap justify-center gap-1" aria-hidden="true">
             {Array.from({ length: question.answer }, (_, index) => (
-              <svg key={index} viewBox="0 0 32 32" className="h-8 w-8 sm:h-11 sm:w-11" focusable="false">
+              <svg key={index} viewBox="0 0 32 32" className="maths-addition-token" focusable="false">
                 <ObjectToken object={question.object} color={question.color} />
               </svg>
             ))}
@@ -400,6 +400,7 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
   }, [question, locked, modelJoined]);
 
   const closeOptions = () => setOptionsOpen(false);
+  const backLabel = littleMode ? 'Back to home' : 'Back to Maths Missions';
   const menu = phase !== 'play';
   const nextIndex = pendingStartRef.current?.chapterIndex ?? unlockedChapter;
   const recommended = ARITHMETIC_CHAPTERS[nextIndex];
@@ -421,13 +422,13 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
     ...(!locked && !hintUsed ? [{ label: 'Use one hint', action: () => { closeOptions(); hint(); } }] : []),
 
     soundChoice,
-    { label: 'Back to Maths Missions', action: leave },
+    { label: backLabel, action: leave },
   ];
   const startBlocked = !progressState.ok || rewardClaimError;
   const equation = question?.type === 'bond'
     ? `${question.a} + ${locked ? question.b : '?'} = ${question.total}`
     : `${question?.a} + ${question?.b} = ${locked ? question?.answer : '?'}`;
-  return <div data-board-focus="" className="focus-game" data-addition-phase={phase} data-addition-question={menu ? undefined : question?.id} data-addition-run-seed={menu ? undefined : seed}>
+  return <div data-board-focus="" className="focus-game maths-focus" data-addition-phase={phase} data-addition-question={menu ? undefined : question?.id} data-addition-run-seed={menu ? undefined : seed}>
     <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : ''}`}>
       <header className="focus-game-heading">
         {!menu && <p>Addition Adventure · {chapter.title} · {roundIndex + 1} of 6</p>}
@@ -442,7 +443,7 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
           {startBlocked ? <button type="button" className="focus-game-button is-primary" disabled={progressRetryBusy || rewardDrainBusy} onClick={!progressState.ok ? retryProgressRead : () => void drainPendingRewards()}>{!progressState.ok ? 'Retry saved progress' : 'Retry reward confirmation'}</button>
             : <button type="button" data-addition-start className="focus-game-button is-primary" disabled={!canStart} onClick={() => start(nextIndex)}>{rewardDrainBusy ? 'Checking saved progress…' : recommendedLabel}</button>}
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
-          <button type="button" className="focus-game-button" onClick={leave}>Back to Maths Missions</button>
+          <button type="button" className="focus-game-button" onClick={leave}>{backLabel}</button>
         </div>
       </> : <>
         {equation && <p className="mb-3 text-center text-2xl font-black" aria-label={`Equation: ${equation}`}>{equation}</p>}

@@ -62,11 +62,11 @@ export const useHashRouter = () => {
     setRoute(parsed);
   }, []);
 
-  const back = useCallback(({ force = false, toParent = false } = {}) => {
+  const back = useCallback(({ force = false, toParent = false, toHome = false } = {}) => {
     const from = routeRef.current;
-    const parent = gameReturnRoute(from, routeStateRef.current);
+    const parent = toHome ? { name: 'home' } : gameReturnRoute(from, routeStateRef.current);
     if (!force && guardRef.current?.(from, parent)) return;
-    if (toParent && parent) {
+    if ((toParent || toHome) && parent) {
       navigate(parent, { replace: true });
     } else if (currentDepth() > 0) {
       bypassGuardRef.current = true;

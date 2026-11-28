@@ -53,6 +53,15 @@ test('hash router binds related-clock history state to navigate, popstate restor
   assert.match(hook, /gameReturnRoute\(from, routeStateRef\.current\)/);
 });
 
+test('shared maths links wait for player selection and retain their destination after refresh', () => {
+  for (const requestedGame of ['addition', 'numberline']) {
+    const welcome = { hash: '#/', state: { depth: 0, requestedGame } };
+    assert.deepEqual(startupNavigation(`#/play/${requestedGame}`, null, 'navigate'), welcome);
+    assert.deepEqual(startupNavigation(welcome.hash, welcome.state, 'reload'), welcome);
+  }
+  assert.deepEqual(startupNavigation('#/', { depth: 0, requestedGame: 'unknown' }, 'reload'), { hash: '#/', state: { depth: 0 } });
+});
+
  test('Fact Finder nature routes round-trip and retain their ordinary Explore parent', () => {
   for (const module of ['continents', 'nature-lab']) {
     const route = { name: 'game', id: 'worldmap', module };

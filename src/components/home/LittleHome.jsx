@@ -1,6 +1,7 @@
 import { ArrowRight, Home, Lock, Star, Volume2, VolumeX } from 'lucide-react';
 import { RewardSticker } from '../shared/StickerArt.jsx';
 import { artUrl } from '../little/littleArt.js';
+import { LITTLE_MATHS_GAME_IDS } from '../../data/learningWorlds.js';
 import memoryScene from '../../assets/game-scenes/askia-memory-treehouse.webp';
 import jungleScene from '../../assets/little/bg-dino.webp';
 import rocketScene from '../../assets/little/bg-fuelup.webp';
@@ -9,7 +10,8 @@ import './discoveryVisuals.css';
 
 const WORLDS = [
   { id: 'dino', title: 'Dino World', gameIds: ['dinodiscovery', 'dinojigsaw', 'shadowmatch', 'dino'], scene: jungleScene, art: 'detective-trike', tone: 'green' },
-  { id: 'rocket', title: 'Rocket World', gameIds: ['rocketbuilder', 'fuelup', 'counting'], scene: rocketScene, art: 'fuel-rocket', tone: 'blue' },
+  { id: 'maths', title: 'Maths World', gameIds: LITTLE_MATHS_GAME_IDS, scene: '/art/catalog-v3/world-maths.webp', tone: 'gold' },
+  { id: 'rocket', title: 'Rocket World', gameIds: ['rocketbuilder', 'fuelup'], scene: rocketScene, art: 'fuel-rocket', tone: 'blue' },
   { id: 'rescue', title: 'Rescue World', gameIds: ['firerescue', 'ladder'], scene: fireScene, art: 'rescue-firetruck', tone: 'red' },
   { id: 'thinkers', title: 'Little Thinkers', gameIds: ['memory', 'pattern'], scene: memoryScene, art: 'detective-ankylo', tone: 'purple' },
 ];
@@ -20,6 +22,7 @@ const GAME_ART = {
 };
 
 const GameSymbol = ({ id }) => {
+  if (LITTLE_MATHS_GAME_IDS.includes(id)) return <img src={`/art/catalog-v3/game-${id}.webp`} alt="" className="h-9 w-9 shrink-0 rounded-md object-cover" />;
   if (id === 'memory') return <span aria-hidden="true" className="relative block h-9 w-9 shrink-0">
     <span className="absolute left-0 top-1 grid h-7 w-6 -rotate-12 place-items-center rounded-md border-2 border-white bg-sky-500 text-sm text-white shadow-sm">♥</span>
     <span className="absolute right-0 top-0 grid h-7 w-6 rotate-12 place-items-center rounded-md border-2 border-white bg-pink-500 text-sm text-white shadow-sm">★</span>
@@ -58,12 +61,12 @@ const LittleHome = ({ player, points, games, onLaunch, onOpenPage, onSwitchPlaye
         <span className="flex-1"><strong className="block text-lg">Storybook Studio</strong><span className="text-sm">Read or listen to a story</span></span>
         <ArrowRight size={22} aria-hidden="true" />
       </button>}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="askia-world-grid grid gap-4">
         {WORLDS.map((world) => <section key={world.id} className={`askia-world askia-world--${world.tone} overflow-hidden rounded-[2rem] border-4 border-white/90 shadow-xl`} aria-labelledby={`${world.id}-title`}>
           <div className="askia-world__scene relative h-44 overflow-hidden sm:h-52">
             <img src={world.scene} alt="" className="absolute inset-0 h-full w-full object-cover" />
             <span className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
-            <img src={artUrl(world.art)} alt="" className="askia-world__art absolute bottom-0 left-[9%] h-[92%] w-[82%] object-contain drop-shadow-[0_12px_9px_#18332999]" />
+            {world.art && <img src={artUrl(world.art)} alt="" className="askia-world__art absolute bottom-0 left-[9%] h-[92%] w-[82%] object-contain drop-shadow-[0_12px_9px_#18332999]" />}
           </div>
           <div className="relative px-3 pb-4 pt-2 sm:px-4">
             <h3 id={`${world.id}-title`} className="text-center text-2xl font-black text-white drop-shadow-[0_3px_1px_#15314766] sm:text-3xl">{world.title}</h3>

@@ -83,6 +83,12 @@
 .askia-world--blue{background:linear-gradient(#429bea,#2437a8)}
 .askia-world--red{background:linear-gradient(#ff8672,#d72529)}
 .askia-world--purple{background:linear-gradient(#d880ed,#8d29ba)}
+.askia-world--gold{background:linear-gradient(#cb7917,#98501b)}
+.askia-world--gold .askia-world__scene > img:first-child{object-fit:contain;background:#fff3cf}
+.askia-world-grid{grid-template-columns:minmax(0,1fr)}
+@media(min-width:640px){.askia-world-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1000px){.askia-world-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1220px){.askia-world-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .askia-world__scene:after{content:"";position:absolute;inset:0;border-bottom:4px solid #ffffffb5;pointer-events:none}
 .askia-world__art{animation:discovery-world-drift 5s ease-in-out infinite}
 .askia-world__game{color:#19375d}
@@ -235,13 +241,19 @@
 .discovery-search-results small { display: block; font-weight: 700; color: #48627d; }
 @media(min-width: 700px) { .discovery-search-results { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 
-@media(max-width: 640px) {
+@media(max-width: 1149px) {
  .discovery-world-grid .catalogue-game-card { min-height: 12rem; padding: .65rem; }
  .discovery-world-grid .catalogue-game-card__art { height: 6.35rem; margin-block: .85rem .35rem; }
- .discovery-world-grid .catalogue-game-card h2 { padding: 0; font-size: 1rem; }
+ .discovery-world-grid .catalogue-game-card h2 { padding: 0; font-size: clamp(1rem, 2vw, 1.25rem); }
  .discovery-world-grid .catalogue-game-card p { padding: 0; font-size: .74rem; line-height: 1.25; }
  .discovery-world-grid .catalogue-game-card h2 + p { min-height: 1.9rem; }
  .discovery-world-grid :is(.catalogue-game-card__badges,.catalogue-game-card__category,.catalogue-game-card__arrow) { display: none; }
+}
+
+@media(min-width:640px) and (max-width:1023px){
+ .discovery-world-picker{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .discovery-world-picker .discovery-world-card{grid-column:span 2;min-height:12rem}
+ .discovery-world-picker .discovery-world-card:nth-last-child(-n+2){grid-column:span 3}
 }
 
 .discovery-home-hero { grid-template-columns: auto minmax(0,1fr); grid-template-areas: "crew greeting" "daily daily"; gap: .75rem; }

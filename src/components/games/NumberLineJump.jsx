@@ -21,7 +21,8 @@ export default function NumberLineJump({
   onCelebrate = () => {},
   onGameEvent,
   onPhaseChange,
-  playerId = 'amari'
+  playerId = 'amari',
+  littleMode = false,
 }) {
   const [progressState, setProgressState] = useState(() => readTimeLineProgressStrict('numberline', playerId));
   const progress = progressState.ok ? progressState.progress : { completedChapterIds: [], bestStars: {}, recentQuestionIds: {}, unlockedChapter: 0 };
@@ -369,6 +370,7 @@ export default function NumberLineJump({
   };
 
   const closeOptions = () => setOptionsOpen(false);
+  const backLabel = littleMode ? 'Back to home' : 'Back to Maths Missions';
   const menu = phase !== 'play';
   const nextIndex = pendingStart?.chapterIndex ?? progress.unlockedChapter;
   const nextChapter = NUMBER_LINE_CHAPTERS[nextIndex];
@@ -389,12 +391,12 @@ export default function NumberLineJump({
   const playChoices = [
     ...(!locked && !hintUsed ? [{ label: 'Use one hint', action: () => { closeOptions(); hint(); } }] : []),
     soundChoice,
-    { label: 'Back to Maths Missions', action: leave },
+    { label: backLabel, action: leave },
   ];
   const limit = chapter.max;
   const missingStart = q?.type === 'missing' && q.missing === 0 && !locked && !hintUsed;
   const missingEnd = q?.type === 'missing' && q.missing === 2 && !locked && !hintUsed;
-  return <div data-board-focus="" className="focus-game" data-numberline-phase={phase} data-numberline-question={menu ? undefined : q.id} data-run-seed={menu ? undefined : seed} data-chapter={menu ? undefined : chapter.id} data-mission-index={menu ? undefined : ri + 1}>
+  return <div data-board-focus="" className="focus-game maths-focus" data-numberline-phase={phase} data-numberline-question={menu ? undefined : q.id} data-run-seed={menu ? undefined : seed} data-chapter={menu ? undefined : chapter.id} data-mission-index={menu ? undefined : ri + 1}>
     <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : ''}`} data-mission-type={menu ? undefined : q.type}>
       <header className="focus-game-heading">
         {!menu && <p>Number Line Jump · {chapter.title} · {ri + 1} of 6</p>}
@@ -407,7 +409,7 @@ export default function NumberLineJump({
           {startBlocked ? <button type="button" className="focus-game-button is-primary" disabled={progressRetryBusy || rewardDrainBusy} onClick={!progressState.ok ? retryProgressRead : () => void drainPendingRewards()}>{!progressState.ok ? 'Retry saved progress' : 'Retry reward confirmation'}</button>
             : <button type="button" data-numberline-start className="focus-game-button is-primary" disabled={!canStart} onClick={() => start(nextIndex, Boolean(pendingStart))}>{rewardDrainBusy ? 'Checking saved progress…' : nextLabel}</button>}
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
-          <button type="button" className="focus-game-button" onClick={leave}>Back to Maths Missions</button>
+          <button type="button" className="focus-game-button" onClick={leave}>{backLabel}</button>
         </div>
       </> : <>
         {q.type === 'compare' ? <div className="my-3 grid gap-2">

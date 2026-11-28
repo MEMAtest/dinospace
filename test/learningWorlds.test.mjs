@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BONUS_GAME_IDS, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, PRACTICE_GAME_IDS } from '../src/data/learningWorlds.js';
+import { BONUS_GAME_IDS, gameSearchTerms, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, LITTLE_MATHS_GAME_IDS, matchesGameSearch, PRACTICE_GAME_IDS } from '../src/data/learningWorlds.js';
 
 const EXPECTED_GAME_IDS = [
   'tictactoe', 'hangman', 'dino', 'jet', 'solar', 'german', 'math', 'letters',
@@ -26,4 +26,21 @@ test('little explorer games all exist in a world and never include reading-heavy
   const mapped = new Set(LEARNING_WORLDS.flatMap((world) => world.gameIds));
   LITTLE_EXPLORER_GAME_IDS.forEach((id) => assert.ok(mapped.has(id), id));
   ['words', 'hangman', 'trace', 'math', 'worldmap', 'chess', 'letters', 'factfinder'].forEach((id) => assert.equal(LITTLE_EXPLORER_GAME_IDS.includes(id), false, id));
+});
+
+test('both maths homes give counting, addition and the number line an early route', () => {
+  const starters = ['counting', 'addition', 'numberline'];
+  assert.deepEqual(LITTLE_MATHS_GAME_IDS, starters);
+  assert.deepEqual(LEARNING_WORLDS.find(({ id }) => id === 'maths').gameIds.slice(0, 3), starters);
+  assert.ok(starters.every(id => LITTLE_EXPLORER_GAME_IDS.includes(id)));
+});
+
+test('game search understands natural maths phrases and number-line punctuation', () => {
+  const addition = { id: 'addition', title: 'Addition Adventure', desc: 'Add it up!', category: 'Maths' };
+  const line = { id: 'numberline', title: 'Number Line Jump', desc: 'Hop to the answer!', category: 'Maths' };
+  assert.ok(matchesGameSearch(addition, gameSearchTerms('Addition of numbers')));
+  assert.ok(matchesGameSearch(addition, gameSearchTerms('adding numbers')));
+  assert.ok(matchesGameSearch(line, gameSearchTerms('number-line')));
+  assert.ok(matchesGameSearch(line, gameSearchTerms('numberline')));
+  assert.equal(matchesGameSearch(line, gameSearchTerms('Addition of numbers')), false);
 });
