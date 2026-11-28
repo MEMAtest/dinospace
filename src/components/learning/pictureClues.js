@@ -13,6 +13,7 @@ import sun from '../../assets/memory-match/sun-v1-card.webp';
 
 const PICTURES = Object.freeze({
   APPLE: { src: apple, alt: 'A red apple.' },
+  CAT: { src: '/art/rescue-animals-v2/animal-kitten.webp', alt: 'An orange cat.' },
   CHIP: { src: chips, alt: 'Golden potato chips.' },
   DOG: { src: dog, alt: 'A friendly dog.' },
   FISH: { src: fish, alt: 'A fish.' },

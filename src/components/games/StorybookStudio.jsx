@@ -239,6 +239,8 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
   const [imageErrors, setImageErrors] = useState({});
   const audioRef = useRef(null);
   const advanceTimerRef = useRef(null);
+  const readerOptionsOpenRef = useRef(false);
+  const readerOptionsButtonRef = useRef(null);
   const generationAbortRef = useRef(null);
   const generationBookIdRef = useRef(null);
   const persistChainRef = useRef(Promise.resolve());
@@ -363,18 +365,19 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
 
   useEffect(() => setLibraryPage(0), [ageFilter, seriesFilter, shelf, storySearch]);
 
-  const stopAudio = useCallback(() => {
+  const pauseNarration = useCallback(() => {
     if (advanceTimerRef.current) {
       clearTimeout(advanceTimerRef.current);
       advanceTimerRef.current = null;
     }
-    const audio = audioRef.current;
-    if (audio) {
-      audio.pause();
-      audio.currentTime = 0;
-    }
+    audioRef.current?.pause();
     setPlaying(false);
   }, []);
+
+  const stopAudio = useCallback(() => {
+    pauseNarration();
+    if (audioRef.current) audioRef.current.currentTime = 0;
+  }, [pauseNarration]);
 
   useEffect(() => () => stopAudio(), [stopAudio]);
 
@@ -536,6 +539,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
   }, [activeChild.id, autoRead, comprehensionSeed, onGameEvent, pages.length, persistProgress, selectedBook, soundOn, started]);
 
   const playCurrentAudio = useCallback(async () => {
+    if (readerOptionsOpenRef.current) return false;
     const audio = audioRef.current;
     if (!audio || !currentAudio) {
       setAudioError(true);
@@ -544,10 +548,12 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
     }
     try {
       await audio.play();
+      if (readerOptionsOpenRef.current || audio.paused) return false;
       setAudioError(false);
       setPlaying(true);
       return true;
     } catch {
+      if (readerOptionsOpenRef.current) return false;
       // The local MP3 is retained; a blocked or missing file must not fall back
       // to an Android/device voice, which is often the wrong narrator.
       setAudioError(true);
@@ -558,7 +564,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio) return undefined;
+    if (!audio || readerOptionsOpenRef.current) return undefined;
     audio.pause();
     audio.currentTime = 0;
     if (!soundOn || !started || !autoRead || !currentAudio) { setPlaying(false); return undefined; }
@@ -571,6 +577,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
   }, [soundOn, stopAudio]);
 
   const openBook = (book) => {
+    readerOptionsOpenRef.current = false;
     setFocusPanel('');
     playSfx?.('click');
     stopAudio();
@@ -597,6 +604,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
   };
 
   const closeBook = () => {
+    readerOptionsOpenRef.current = false;
     setFocusPanel('');
     playSfx?.('click');
     cancelNarration?.();
@@ -692,6 +700,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
 
   const onEnded = () => {
     setPlaying(false);
+    if (readerOptionsOpenRef.current) return;
     if (pageIndex >= pages.length - 1) {
       finishBook();
       return;
@@ -1106,7 +1115,18 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
   };
   const readingActionLabel = (book) => activeBookProgress(book.slug).pageIndex >= 0 && !activeReaderCompleted(book.slug) ? 'Continue story' : 'Read story';
 
-  const closeOptions = () => setFocusPanel('');
+  const openReaderOptions = () => {
+    readerOptionsOpenRef.current = true;
+    pauseNarration();
+    setFocusPanel('reader');
+  };
+  const closeOptions = () => {
+    if (readerOptionsOpenRef.current) {
+      readerOptionsOpenRef.current = false;
+      window.requestAnimationFrame(() => readerOptionsButtonRef.current?.focus({ preventScroll: true }));
+    }
+    setFocusPanel('');
+  };
   const showShelf = next => {
     setShelf(next); setAgeFilter('all'); setSeriesFilter('all'); setStorySearch(''); setLibraryPage(0);
   };
@@ -1293,7 +1313,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
             ? <button type="button" className="focus-game-button is-primary" onClick={started ? nextPage : startReading}>{started ? 'Go to page 1' : 'Start reading'}</button>
             : <button type="button" className="focus-game-button is-primary" onClick={nextPage}>{pendingCompletion ? 'Retry saving story' : pageIndex >= pages.length - 1 ? comprehension.length ? 'Start story questions' : 'Finish story' : 'Next page'}</button>}
           {currentAudio && soundOn && (started || !isCover) && <button type="button" className="focus-game-button" onClick={togglePlayback}>{playing ? 'Pause' : 'Hear page'}</button>}
-          <button type="button" className="focus-game-button" onClick={() => setFocusPanel('reader')}>Options</button>
+          <button ref={readerOptionsButtonRef} type="button" className="focus-game-button" onClick={openReaderOptions}>Options</button>
         </div>
       </>}
       <audio ref={audioRef} src={currentAudio || undefined} preload="auto" onEnded={onEnded} onError={() => { setAudioError(true); setPlaying(false); }} aria-label="Story narration" />

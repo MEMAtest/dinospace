@@ -141,6 +141,8 @@ const LittleGameShell = ({
   const rounds = levelRounds(gameId, config);
   const [phase, setPhase] = useState('start');
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const [focusRoundTarget, setFocusRoundTarget] = useState(false);
+  const heldActionRef = useRef(null);
   const [round, setRound] = useState(0);
   const [playId, setPlayId] = useState(0);
   const [playOrdinal, setPlayOrdinal] = useState(0);
@@ -263,7 +265,7 @@ const LittleGameShell = ({
     return undefined;
   }, [intro, phase, speak]);
 
-  const start = async () => {
+  const start = async (event) => {
     if (pairSafeProgress && gameId === 'shadowmatch') {
       if (shadowStartBusyRef.current || shadowDrainBusyRef.current) return;
       shadowStartBusyRef.current = true;
@@ -293,6 +295,7 @@ const LittleGameShell = ({
         || `${gameId}-${playerId || 'child'}-${Date.now()}-${transactionCounterRef.current}`;
       rewardedTransactionsRef.current.delete(transactionRef.current);
     }
+    setFocusRoundTarget(gameId === 'firerescue' && event?.detail === 0);
     setRound(0);
     setPlayId((id) => id + 1);
     setPhase('play');
@@ -396,7 +399,7 @@ const LittleGameShell = ({
     if (pendingResultRef.current) commitPendingResult(pendingResultRef.current);
   };
 
-  const advanceHeldRound = () => {
+  const advanceHeldRound = (event) => {
     if (!roundComplete) return;
     setRoundComplete(null);
     if (round + 1 >= rounds) {
@@ -405,10 +408,11 @@ const LittleGameShell = ({
     }
     if (!pairSafeProgress) onCelebrate?.(null, 1, 0, gameId, { quiet: true });
     completedRoundRef.current = -1;
+    setFocusRoundTarget(gameId === 'firerescue' && event.detail === 0);
     setRound((value) => value + 1);
   };
 
-  const complete = useCallback(({ praise = true, delay = 1400, art, review, firstAttempt = true, independent = true, hints = 0 } = {}) => {
+  const complete = useCallback(({ praise = true, delay = 1400, art, review, firstAttempt = true, independent = true, hints = 0, focusNext = false } = {}) => {
     if (completedRoundRef.current === round) return;
     completedRoundRef.current = round;
     if (art) setFinishArt(art);
@@ -416,7 +420,7 @@ const LittleGameShell = ({
     onGameEvent?.(gameId, 'answer_correct', { correct: true, firstAttempt, independent, hints, skill: gameId, item: `round-${round + 1}`, difficulty: 'starter', masteryEligible: false });
     if (praise) speak?.(getPraise());
     if (manualNext) {
-      setRoundComplete({ art: art || null, review: review || null });
+      setRoundComplete({ art: art || null, review: review || null, focusNext });
       return;
     }
     advanceTimer.current = setTimeout(() => {
@@ -428,6 +432,10 @@ const LittleGameShell = ({
       }
     }, delay);
   }, [finish, gameId, manualNext, onCelebrate, onGameEvent, pairSafeProgress, playSfx, round, rounds, speak]);
+
+  useEffect(() => {
+    if (roundComplete?.focusNext && !optionsOpen) heldActionRef.current?.focus();
+  }, [optionsOpen, roundComplete]);
 
   const newStickers = phase === 'done'
     ? STICKERS.filter((sticker) => sticker.points > startPoints && sticker.points <= points).slice(-1)
@@ -526,7 +534,15 @@ const LittleGameShell = ({
               {roundComplete.review && <div role="group" aria-label={manualNextReviewLabel} className="w-full">{roundComplete.review}</div>}
               {roundComplete.art && <div className="pair-compact-review-art max-h-64 w-full">{roundComplete.art}</div>}
               <h2 className="text-3xl font-black text-slate-900">{manualNextPrompt}</h2>
-              <button type="button" onClick={advanceHeldRound} className="min-h-16 rounded-full border-4 border-white bg-gradient-to-b from-lime-400 to-green-600 px-8 text-xl font-black text-white shadow-[0_6px_0_#166534]">
+              <button
+                ref={heldActionRef}
+                type="button"
+                onClick={advanceHeldRound}
+                onKeyDown={(event) => {
+                  if (roundComplete.focusNext && event.repeat && [' ', 'Enter'].includes(event.key)) event.preventDefault();
+                }}
+                className="min-h-16 rounded-full border-4 border-white bg-gradient-to-b from-lime-400 to-green-600 px-8 text-xl font-black text-white shadow-[0_6px_0_#166534]"
+              >
                 {round + 1 < rounds ? 'Next round' : 'Finish game'}
               </button>
             </section>
@@ -542,6 +558,8 @@ const LittleGameShell = ({
               level={level}
               config={config}
               firstRound={round === 0}
+              paused={optionsOpen}
+              focusFirstTarget={focusRoundTarget}
             />
           )}
         </main>

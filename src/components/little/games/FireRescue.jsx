@@ -26,7 +26,7 @@ const RESCUE_FLAME = artUrl('rescue-flame');
 const RescueTruck = ({ className = '' }) => <img src={RESCUE_TRUCK} alt="Fire truck" className={`object-contain ${className}`} draggable={false} />;
 const RescueFlame = ({ className = '', style }) => <img src={RESCUE_FLAME} fetchPriority="high" alt="" className={`object-contain ${className}`} style={style} draggable={false} />;
 
-const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, firstRound, playId, round }) => {
+const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, firstRound, playId, round, paused, focusFirstTarget }) => {
   const hint = useRoundHint({ demo: firstRound });
   const [initialFires] = useState(() => targetSpots.map((spot, id) => ({ ...spot, id, health: 1 })));
   const [fires, setFires] = useState(initialFires);
@@ -36,7 +36,9 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
   const [guidance, setGuidance] = useState('Hold the water on a flame to put it out.');
   const sceneRef = useRef(null);
   const aimRef = useRef(null);
-  const holdingRef = useRef(false);
+  const inputRef = useRef(null);
+  const finishedKeyboardTargetRef = useRef(null);
+  const focusReviewRef = useRef(false);
   const emptyAimSinceRef = useRef(null);
   const outCountRef = useRef(0);
   const hintExposedRef = useRef(false);
@@ -49,7 +51,7 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
   const firesLeft = fires.filter((fire) => fire.health > 0).length;
 
   const stopSpray = useCallback(() => {
-    holdingRef.current = false;
+    inputRef.current = null;
     emptyAimSinceRef.current = null;
     aimRef.current = null;
     setAim(null);
@@ -72,6 +74,26 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
   }, [stopSpray]);
 
   useEffect(() => {
+    if (paused) stopSpray();
+  }, [paused, stopSpray]);
+
+  useEffect(() => {
+    if (focusFirstTarget) sceneRef.current?.querySelector('[data-fire-keyboard-target]')?.focus();
+  }, [focusFirstTarget]);
+
+  useEffect(() => {
+    if (finishedKeyboardTargetRef.current == null) return;
+    finishedKeyboardTargetRef.current = null;
+    stopSpray();
+    // The extinguished button has been removed. Keep keyboard play in the
+    // scene unless the user deliberately moved focus outside it.
+    if (document.activeElement !== document.body && !sceneRef.current?.contains(document.activeElement)) return;
+    const nextTarget = sceneRef.current?.querySelector('[data-fire-keyboard-target]');
+    if (nextTarget) nextTarget.focus();
+    else focusReviewRef.current = true;
+  }, [fires, stopSpray]);
+
+  useEffect(() => {
     if (!allOut || completedRef.current) return undefined;
     const timer = setTimeout(() => {
       if (completedRef.current) return;
@@ -83,6 +105,7 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
       latest.current.complete({
         praise: false,
         delay: 1800,
+        focusNext: focusReviewRef.current,
         art: <RescueTruck className="mx-auto w-full max-w-xs" />,
         ...pairRoundAttribution({ mistakes: hint.mistakes, hintExposed: hintExposedRef.current }),
         review: (
@@ -104,7 +127,7 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
       const dt = Math.min(50, Math.max(0, now - last));
       last = now;
       const target = aimRef.current;
-      if (holdingRef.current && target) {
+      if (inputRef.current && target) {
         let foundFire = false;
         let changed = false;
         const next = firesRef.current.map((fire) => {
@@ -113,6 +136,9 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
           changed = true;
           const health = Math.max(0, fire.health - dt / SPRAY_MS);
           if (health === 0) {
+            if (inputRef.current.type === 'keyboard' && inputRef.current.fireId === fire.id) {
+              finishedKeyboardTargetRef.current = fire.id;
+            }
             outCountRef.current += 1;
             latest.current.playSfx?.('splash');
             if (outCountRef.current < count) latest.current.speak?.(String(outCountRef.current));
@@ -143,9 +169,8 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
     return { x: ((event.clientX - rect.left) / rect.width) * 100, y: ((event.clientY - rect.top) / rect.height) * 100 };
   };
 
-  const beginSpray = (point) => {
-    if (!point || allOut) return;
-    holdingRef.current = true;
+  const beginSpray = (point, input) => {
+    inputRef.current = input;
     hint.touch();
     aimRef.current = point;
     setAim(point);
@@ -153,32 +178,41 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
   };
 
   const startPointerSpray = (event) => {
-    if (event.button != null && event.button !== 0) return;
+    if (paused || allOut || inputRef.current || (event.button != null && event.button !== 0)) return;
+    const point = toScene(event);
+    if (!point) return;
     event.preventDefault();
     event.currentTarget.setPointerCapture?.(event.pointerId);
-    beginSpray(toScene(event));
+    beginSpray(point, { type: 'pointer', pointerId: event.pointerId });
   };
 
+  const ownsPointer = (event) => inputRef.current?.type === 'pointer' && inputRef.current.pointerId === event.pointerId;
+
   const moveSpray = (event) => {
-    if (!holdingRef.current) return;
+    if (!ownsPointer(event)) return;
     const point = toScene(event);
     if (!point) return;
     aimRef.current = point;
     setAim(point);
   };
 
-  const startKeyboardSpray = (event, fire) => {
-    if (![' ', 'Enter'].includes(event.key) || event.repeat) return;
-    event.preventDefault();
-    event.stopPropagation();
-    beginSpray({ x: fire.x, y: fire.y });
+  const stopPointerSpray = (event) => {
+    if (ownsPointer(event)) stopSpray();
   };
 
-  const stopKeyboardSpray = (event) => {
+  const startKeyboardSpray = (event, fire) => {
     if (![' ', 'Enter'].includes(event.key)) return;
     event.preventDefault();
     event.stopPropagation();
-    stopSpray();
+    if (paused || allOut || inputRef.current || event.repeat) return;
+    beginSpray({ x: fire.x, y: fire.y }, { type: 'keyboard', key: event.key, fireId: fire.id });
+  };
+
+  const stopKeyboardSpray = (event, fire) => {
+    if (![' ', 'Enter'].includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (inputRef.current?.type === 'keyboard' && inputRef.current.fireId === fire.id && inputRef.current.key === event.key) stopSpray();
   };
 
   return (
@@ -187,10 +221,10 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
         ref={sceneRef}
         onPointerDown={startPointerSpray}
         onPointerMove={moveSpray}
-        onPointerLeave={stopSpray}
-        onPointerUp={stopSpray}
-        onPointerCancel={stopSpray}
-        onLostPointerCapture={stopSpray}
+        onPointerLeave={stopPointerSpray}
+        onPointerUp={stopPointerSpray}
+        onPointerCancel={stopPointerSpray}
+        onLostPointerCapture={stopPointerSpray}
         onContextMenu={(event) => event.preventDefault()}
         role="application"
         aria-label="Hold and aim water at the flames. Keyboard users can focus a flame and hold Space or Enter."
@@ -232,10 +266,11 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
           <button
             key={`keyboard-target-${playId}-${round}-${fire.id}`}
             type="button"
+            data-fire-keyboard-target=""
             aria-label={`Hold Space or Enter to spray fire ${fire.id + 1}`}
             onKeyDown={(event) => startKeyboardSpray(event, fire)}
-            onKeyUp={stopKeyboardSpray}
-            onBlur={stopSpray}
+            onKeyUp={(event) => stopKeyboardSpray(event, fire)}
+            onBlur={() => { if (inputRef.current?.type === 'keyboard') stopSpray(); }}
             className="absolute z-10 h-[13%] w-[15%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-transparent focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-blue-950"
             style={{ left: `${fire.x}%`, top: `${fire.y}%` }}
           />
@@ -306,7 +341,7 @@ const FireRescue = (props) => {
         </div>
       )}
     >
-      {({ round, complete, playId, playOrdinal, config }) => {
+      {({ round, complete, playId, playOrdinal, config, paused, focusFirstTarget }) => {
         const missions = buildFireMissionTargets(FIRE_SPOTS, config.fires, playOrdinal);
         const targetSpots = missions[round] || [];
         return (
@@ -321,6 +356,8 @@ const FireRescue = (props) => {
             firstRound={round === 0}
             playId={playId}
             round={round}
+            paused={paused}
+            focusFirstTarget={focusFirstTarget}
           />
         );
       }}
