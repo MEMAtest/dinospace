@@ -73,7 +73,7 @@ const LittleHome = ({ player, points, games, onLaunch, onOpenPage, onSwitchPlaye
             <div className="mt-3 grid gap-2">
               {world.gameIds.map((id) => <button key={id} type="button" onClick={() => launch(id)} className="askia-world__game flex min-h-12 items-center justify-between gap-2 rounded-full border-2 border-white/70 bg-white/90 px-3 text-left font-black text-slate-800 shadow-sm transition hover:scale-[1.02] active:scale-[.98] sm:min-h-14" aria-label={`Play ${gameById[id]?.title || id}`}>
                 {GAME_ART[id] ? <img src={artUrl(GAME_ART[id])} alt="" className="h-9 w-9 shrink-0 object-contain" /> : <GameSymbol id={id} />}
-                <span className="flex-1 truncate">{gameById[id]?.title || id}</span><ArrowRight size={20} className="shrink-0" />
+                <span className="min-w-0 flex-1 leading-tight">{gameById[id]?.title || id}</span><ArrowRight size={20} className="shrink-0" />
               </button>)}
             </div>
           </div>

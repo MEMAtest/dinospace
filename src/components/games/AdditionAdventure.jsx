@@ -342,7 +342,7 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
         <div
           role="group"
           aria-label={joined ? `${label} moved into the joined group` : `${label}, ${count} ${count === 1 ? question.one : question.many}`}
-          className={`min-w-24 rounded-2xl border-2 border-slate-200 bg-white p-2 transition-all duration-500 motion-reduce:transition-none ${joined ? 'opacity-45' : ''}`}
+          className={`maths-addition-group min-w-24 rounded-2xl border-2 border-slate-200 bg-white p-2 transition-all duration-500 motion-reduce:transition-none ${joined ? 'opacity-45' : ''}`}
         >
           <p className="text-xs font-black">{joined ? `Moved from ${label.toLowerCase()}` : `${label}: ${count === 0 ? '0 (empty)' : count}`}</p>
           <div className="mt-1 flex max-w-full flex-wrap gap-1" aria-hidden="true">
@@ -356,7 +356,7 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
       );
       const joinedGroup = (
         <div
-          className="mx-auto min-w-36 rounded-2xl border-2 border-dashed border-emerald-500 bg-emerald-50 p-3"
+          className="maths-addition-group mx-auto min-w-36 rounded-2xl border-2 border-dashed border-emerald-500 bg-emerald-50 p-3"
           role="group"
           aria-label={`Joined group, ${question.answer} ${question.answer === 1 ? question.one : question.many}`}
         >
@@ -447,8 +447,8 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
         </div>
       </> : <>
         {equation && <p className="mb-3 text-center text-2xl font-black" aria-label={`Equation: ${equation}`}>{equation}</p>}
-        <div className="my-3" data-addition-model>{model}</div>
-        {!locked && <div className="my-3 grid grid-cols-3 gap-2" role="group" aria-label="Choose the answer">
+        <div className="maths-play-model my-3" data-addition-model>{model}</div>
+        {!locked && <div className="maths-answer-grid my-3 grid grid-cols-3 gap-2" role="group" aria-label="Choose the answer">
           {question?.options.map(option => <button key={option} type="button" onClick={() => attempt(option)} className="focus-game-button text-xl" aria-label={`Answer ${option}`}>{option}</button>)}
         </div>}
         {feedback && <p role="status" className="focus-game-message">{feedback}</p>}

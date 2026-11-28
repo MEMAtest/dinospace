@@ -570,6 +570,7 @@
 }
 @media (min-width: 700px) {
   .maths-focus .focus-game-heading p { font-size: 1rem; }
+  .maths-focus .maths-answer-grid { grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr)); }
   .maths-focus .focus-game-body.is-menu:not(:has(.focus-game-menu)) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
@@ -584,4 +585,35 @@
     margin: 0;
   }
   .maths-focus .focus-game-body.is-menu:not(:has(.focus-game-menu)) > * { grid-column: 2; }
+}
+@media (min-width: 700px) and (max-width: 1366px) and (min-height: 650px) {
+  .maths-focus .focus-game-body:not(.is-menu) {
+    display: flex;
+    flex-direction: column;
+    min-height: min(57rem, calc(100svh - 6rem));
+  }
+  .maths-play-model {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .maths-addition-group {
+    display: flex;
+    min-height: clamp(7rem, 21svh, 16rem);
+    flex-direction: column;
+    justify-content: center;
+    gap: .5rem;
+    padding: clamp(.75rem, 2vw, 1.5rem);
+  }
+  .maths-addition-group p { font-size: 1rem; }
+  .maths-focus .number-line-track { height: clamp(7rem, 24svh, 14rem); }
+  .maths-focus .maths-play-model:has(figure + figure) .number-line-track { height: clamp(6rem, 17svh, 11rem); }
+}
+@media (min-width: 700px) and (max-width: 1100px) and (orientation: portrait) {
+  .maths-focus .focus-game-body.is-menu:not(:has(.focus-game-menu)) { display: block; }
+  .maths-focus .focus-game-body.is-menu:not(:has(.focus-game-menu))::before {
+    min-height: clamp(13rem, 33svh, 23rem);
+    margin-bottom: .8rem;
+  }
 }
