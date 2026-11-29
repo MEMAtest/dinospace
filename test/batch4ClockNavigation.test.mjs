@@ -37,7 +37,7 @@ test('application startup preserves reload routes and known origin while fresh v
   const restored = startupNavigation('#/play/timeteller', state, 'reload');
   assert.deepEqual(restored, { hash: '#/play/timeteller', state: { depth: 4, clockLessonOrigin: 'worldmap' } });
   assert.deepEqual(gameReturnRoute(parseRoute(restored.hash), restored.state), { name: 'game', id: 'worldmap', module: 'time-detectives' });
-  assert.deepEqual(startupNavigation('#/play/timeteller', state, 'navigate'), { hash: '#/', state: { depth: 0 } });
+  assert.deepEqual(startupNavigation('#/play/timeteller', state, 'navigate'), { hash: '#/', state: { depth: 0, requestedGame: 'timeteller' } });
   assert.deepEqual(startupNavigation('#/play/worldmap/time-detectives', { depth: 2 }, 'back_forward'), { hash: '#/play/worldmap/time-detectives', state: { depth: 2 } });
   assert.deepEqual(startupNavigation('#/invalid', state, 'reload'), { hash: '#/', state: { depth: 0 } });
   assert.deepEqual(startupNavigation('#/play/addition', { depth: -5, clockLessonOrigin: 'worldmap' }, 'reload'), { hash: '#/play/addition', state: { depth: 0 } });
@@ -54,7 +54,7 @@ test('hash router binds related-clock history state to navigate, popstate restor
 });
 
 test('shared maths links wait for player selection and retain their destination after refresh', () => {
-  for (const requestedGame of ['addition', 'numberline']) {
+  for (const requestedGame of ['addition', 'numberline', 'subtraction', 'timeteller']) {
     const welcome = { hash: '#/', state: { depth: 0, requestedGame } };
     assert.deepEqual(startupNavigation(`#/play/${requestedGame}`, null, 'navigate'), welcome);
     assert.deepEqual(startupNavigation(welcome.hash, welcome.state, 'reload'), welcome);

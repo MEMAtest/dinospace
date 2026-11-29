@@ -28,19 +28,23 @@ test('little explorer games all exist in a world and never include reading-heavy
   ['words', 'hangman', 'trace', 'math', 'worldmap', 'chess', 'letters', 'factfinder'].forEach((id) => assert.equal(LITTLE_EXPLORER_GAME_IDS.includes(id), false, id));
 });
 
-test('both maths homes give counting, addition and the number line an early route', () => {
-  const starters = ['counting', 'addition', 'numberline'];
+test('both maths homes give counting and the four chapter games an early route', () => {
+  const starters = ['counting', 'addition', 'numberline', 'subtraction', 'timeteller'];
   assert.deepEqual(LITTLE_MATHS_GAME_IDS, starters);
-  assert.deepEqual(LEARNING_WORLDS.find(({ id }) => id === 'maths').gameIds.slice(0, 3), starters);
+  assert.deepEqual(LEARNING_WORLDS.find(({ id }) => id === 'maths').gameIds.slice(0, starters.length), starters);
   assert.ok(starters.every(id => LITTLE_EXPLORER_GAME_IDS.includes(id)));
 });
 
 test('game search understands natural maths phrases and number-line punctuation', () => {
   const addition = { id: 'addition', title: 'Addition Adventure', desc: 'Add it up!', category: 'Maths' };
   const line = { id: 'numberline', title: 'Number Line Jump', desc: 'Hop to the answer!', category: 'Maths' };
+  const subtraction = { id: 'subtraction', title: 'Subtraction Station', desc: 'Take it away!', category: 'Maths' };
+  const time = { id: 'timeteller', title: 'Time Teller', desc: 'Read the clock!', category: 'Maths' };
   assert.ok(matchesGameSearch(addition, gameSearchTerms('Addition of numbers')));
   assert.ok(matchesGameSearch(addition, gameSearchTerms('adding numbers')));
   assert.ok(matchesGameSearch(line, gameSearchTerms('number-line')));
   assert.ok(matchesGameSearch(line, gameSearchTerms('numberline')));
   assert.equal(matchesGameSearch(line, gameSearchTerms('Addition of numbers')), false);
+  assert.ok(matchesGameSearch(subtraction, gameSearchTerms('take away numbers')));
+  assert.ok(matchesGameSearch(time, gameSearchTerms('telling the time')));
 });

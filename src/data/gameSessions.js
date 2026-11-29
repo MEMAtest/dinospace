@@ -1,4 +1,4 @@
-import { MATHS_PAIR_GAME_IDS } from './learningWorlds.js';
+import { MATHS_LESSON_GAME_IDS } from './learningWorlds.js';
 
 // Defines the event that completes a named level. Games with their own board
 // progression (Memory Match, Puzzle Pop, Sky Shapes, Monster Math and
@@ -28,9 +28,9 @@ export const sessionTarget = (rule, little) => (little && rule.little ? rule.lit
 // end a run at the old answer count and hide the game's held explanation.
 // Askia keeps his existing counting/tracing sessions and separate Dino shell.
 export const ownsGameProgression = (gameId, little = false) =>
-  MATHS_PAIR_GAME_IDS.includes(gameId)
+  MATHS_LESSON_GAME_IDS.includes(gameId)
   || ['memory', 'puzzle', 'jet', 'math', 'spot', 'dino', 'hangman', 'phonics', 'colormix', 'pattern', 'german', 'letters'].includes(gameId)
-  || (!little && ['counting', 'trace', 'tictactoe', 'subtraction', 'timeteller', 'oddoneout'].includes(gameId));
+  || (!little && ['counting', 'trace', 'tictactoe', 'oddoneout'].includes(gameId));
 
 // First-try answers → 1–3 stars. Games that do not report retries count
 // every answer as first try.

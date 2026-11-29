@@ -21,7 +21,9 @@ export default function TimeTeller({
   onCelebrate = () => {},
   onGameEvent,
   onPhaseChange,
-  playerId = 'amari'
+  playerId = 'amari',
+  littleMode = false,
+  backLabel = littleMode ? 'Back to home' : 'Back to Maths Missions',
 }) {
   const [progressState, setProgressState] = useState(() => readTimeLineProgressStrict('timeteller', playerId));
   const progress = progressState.ok ? progressState.progress : { completedChapterIds: [], bestStars: {}, recentQuestionIds: {}, unlockedChapter: 0 };
@@ -367,16 +369,16 @@ export default function TimeTeller({
     ...(!locked && !hintUsed ? [{ label: 'Use one hint', action: () => { closeOptions(); hint(); } }] : []),
     ...(!locked ? [{ label: 'How the two hands work', description: TIME_TELLER_NARRATION.lesson, action: () => { closeOptions(); setFeedback(TIME_TELLER_NARRATION.lesson); if (soundOn) tell(speak, TIME_TELLER_NARRATION.lesson, timeNarrationSegments(TIME_TELLER_NARRATION.lesson)); } }] : []),
     soundChoice,
-    { label: 'Back to Maths Missions', action: leave },
+    { label: backLabel, action: leave },
   ];
-  return <div data-board-focus="" className="focus-game" data-timeteller-phase={phase} data-timeteller-question={menu ? undefined : q.id} data-run-seed={menu ? undefined : seed} data-chapter={menu ? undefined : chapter.id} data-mission-index={menu ? undefined : ri + 1}>
-    <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : ''}`} data-mission-type={menu ? undefined : q.type}>
+  return <div data-board-focus="" className="focus-game maths-focus" data-timeteller-phase={phase} data-timeteller-question={menu ? undefined : q.id} data-run-seed={menu ? undefined : seed} data-chapter={menu ? undefined : chapter.id} data-mission-index={menu ? undefined : ri + 1}>
+    <main className={`focus-game-body ${practice ? 'maths-clock-practice' : menu || optionsOpen ? 'is-menu' : ''}`} data-mission-type={menu ? undefined : q.type}>
       <header className="focus-game-heading">
         {!menu && <p>Time Teller · {chapter.title} · {ri + 1} of 6</p>}
         <h1 ref={headingRef} tabIndex={-1}>{practice ? 'Practise the clock' : phase === 'done' ? 'Progress saved!' : menu ? 'Time Teller' : q.prompt}</h1>
       </header>
       {practice ? <>
-        <div className="mb-3 text-center"><LearningClock time={practiceTime} onChange={setPracticeTime} label="Practice clock" /></div>
+        <div className="maths-play-model my-3 text-center"><LearningClock time={practiceTime} onChange={setPracticeTime} label="Practice clock" /></div>
         <button type="button" className="focus-game-button" onClick={() => setPractice(false)}>Back to chapters</button>
       </> : optionsOpen ? <FocusMenu choices={menu ? [...chapterChoices, { label: 'Try moving the clock hands', action: () => { closeOptions(); setPractice(true); } }, soundChoice] : playChoices} onBack={closeOptions} /> : menu ? <>
         {phase === 'done' && <p role="status" className="focus-game-message">{feedback}</p>}
@@ -385,11 +387,11 @@ export default function TimeTeller({
           {startBlocked ? <button type="button" className="focus-game-button is-primary" disabled={progressRetryBusy || rewardDrainBusy} onClick={!progressState.ok ? retryProgressRead : () => void drainPendingRewards()}>{!progressState.ok ? 'Retry saved progress' : 'Retry reward confirmation'}</button>
             : <button type="button" data-timeteller-start className="focus-game-button is-primary" disabled={!canStart} onClick={() => start(nextIndex, Boolean(pendingStart))}>{rewardDrainBusy ? 'Checking saved progress…' : nextLabel}</button>}
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
-          <button type="button" className="focus-game-button" onClick={leave}>Back to Maths Missions</button>
+          <button type="button" className="focus-game-button" onClick={leave}>{backLabel}</button>
         </div>
       </> : <>
-        <div className="my-3 text-center"><LearningClock compact time={q.type === 'set' ? setTime : q.target} onChange={q.type === 'set' && !locked ? setSetTime : undefined} label={q.type === 'set' ? 'Clock setting controls' : locked ? `Clock showing ${timeLabel(q.target)}` : 'Clock face with short red hour hand and long blue minute hand'} /></div>
-        {!locked && q.type !== 'set' && <div className="my-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Choose the time">
+        <div className="maths-play-model my-3 text-center"><LearningClock compact time={q.type === 'set' ? setTime : q.target} onChange={q.type === 'set' && !locked ? setSetTime : undefined} label={q.type === 'set' ? 'Clock setting controls' : locked ? `Clock showing ${timeLabel(q.target)}` : 'Clock face with short red hour hand and long blue minute hand'} /></div>
+        {!locked && q.type !== 'set' && <div className="maths-answer-grid my-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Choose the time">
           {q.options.map(time => <button key={formatClock(time)} type="button" onClick={() => attempt(time)} className="focus-game-button">{timeLabel(time)}</button>)}
         </div>}
         {feedback && <p className="focus-game-message" role="status">{feedback}</p>}

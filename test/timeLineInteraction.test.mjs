@@ -2,6 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { clockTimeAtPoint } from '../src/data/timeLineInteraction.js';
 
+test('touch near the centre of the clock leaves either hand in place', () => {
+  const time = { hour: 3, minute: 45 };
+  assert.equal(clockTimeAtPoint(time, 'minute', 100, 103), time);
+  assert.equal(clockTimeAtPoint(time, 'hour', 110, 103), time);
+});
+
 test('pointer positions snap to quarter minutes and preserve elapsed time at twelve', () => {
   assert.deepEqual(clockTimeAtPoint({ hour: 12, minute: 45 }, 'minute', 100, 10), { hour: 1, minute: 0 });
   assert.deepEqual(clockTimeAtPoint({ hour: 1, minute: 0 }, 'minute', 10, 100), { hour: 12, minute: 45 });

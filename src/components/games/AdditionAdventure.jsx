@@ -347,7 +347,7 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
           <p className="text-xs font-black">{joined ? `Moved from ${label.toLowerCase()}` : `${label}: ${count === 0 ? '0 (empty)' : count}`}</p>
           <div className="mt-1 flex max-w-full flex-wrap gap-1" aria-hidden="true">
             {Array.from({ length: joined ? 0 : count }, (_, index) => (
-              <svg key={index} viewBox="0 0 32 32" className="maths-addition-token" focusable="false">
+              <svg key={index} viewBox="0 0 32 32" className="maths-object-token" focusable="false">
                 <ObjectToken object={question.object} color={question.color} />
               </svg>
             ))}
@@ -363,7 +363,7 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
           <b>Joined group: {question.answer}</b>
           <div className="mt-1 flex max-w-full flex-wrap justify-center gap-1" aria-hidden="true">
             {Array.from({ length: question.answer }, (_, index) => (
-              <svg key={index} viewBox="0 0 32 32" className="maths-addition-token" focusable="false">
+              <svg key={index} viewBox="0 0 32 32" className="maths-object-token" focusable="false">
                 <ObjectToken object={question.object} color={question.color} />
               </svg>
             ))}

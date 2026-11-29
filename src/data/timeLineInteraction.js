@@ -1,5 +1,6 @@
 // Pure geometry shared by clock pointer input and its interaction checks.
 export const clockTimeAtPoint = (time, hand, x, y) => {
+  if (Math.hypot(x - 100, y - 100) < 12) return time;
   const angle = (Math.atan2(x - 100, 100 - y) * 180 / Math.PI + 360) % 360;
   if (hand === 'hour') return { ...time, hour: Math.round(angle / 30) % 12 || 12 };
   const minute = (Math.round(angle / 90) % 4) * 15;

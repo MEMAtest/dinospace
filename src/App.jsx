@@ -32,11 +32,12 @@ import { GAME_SESSIONS, ownsGameProgression } from './data/gameSessions.js';
 import { recordLegacyGameEvent } from './data/learningProgress.js';
 import { recordGameDiagnostic } from './data/gameDiagnostics.js';
 import {
-  BONUS_GAME_IDS, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, MATHS_PAIR_GAME_IDS, PRACTICE_GAME_IDS,
+  BONUS_GAME_IDS, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, MATHS_LESSON_GAME_IDS, PRACTICE_GAME_IDS,
 } from './data/learningWorlds.js';
 import { ACTIVE_PLAYER_KEY, getPlayer, isLittleExplorer, playerStorageKey } from './data/players.js';
 import { commitPlayerReward, mergeRewards, readPlayerRewards, rewardKey } from './data/playerRewards.js';
 import { ALL_GAMES, getGame } from './gameCatalog.jsx';
+import { gameReturnRoute } from './navigation.js';
 
 const BONUS_GAMES = new Set(BONUS_GAME_IDS);
 const MAX_RECENT_GAMES = 4;
@@ -101,7 +102,7 @@ const PlayerSession = ({
   const todaysChallenge = useMemo(() => getTodaysChallenge(), []);
   const today = new Date().toISOString().slice(0, 10);
   const currentGame = route.name === 'game' ? getGame(route.id) : null;
-  const returnToLittleMathsHome = little && MATHS_PAIR_GAME_IDS.includes(currentGame?.id);
+  const returnToLittleMathsHome = little && MATHS_LESSON_GAME_IDS.includes(currentGame?.id);
 
   const save = useCallback((key, value) => saveSafe(playerStorageKey(player.id, key), value), [player.id]);
   useEffect(() => {
@@ -279,6 +280,8 @@ const PlayerSession = ({
     const gameProps = {
       registerDirty: registerDraftDirty,
       onBack: () => back({ toParent: !little, toHome: returnToLittleMathsHome }),
+      ...(!little && currentGame.id === 'timeteller' && gameReturnRoute(route, window.history.state)?.id === 'worldmap'
+        ? { backLabel: 'Back to Time Detectives' } : {}),
       onLaunchGame: (gameId, options = {}) => launchGame(gameId, 'click', options),
       initialModule: route.id === 'worldmap' ? route.module : undefined,
       playSfx,
@@ -501,7 +504,7 @@ export default function App() {
     saveSafe(ACTIVE_PLAYER_KEY, id);
     setGrownUpsUnlocked(false);
     const requestedGame = window.history.state?.requestedGame;
-    if (MATHS_PAIR_GAME_IDS.includes(requestedGame)) {
+    if (MATHS_LESSON_GAME_IDS.includes(requestedGame)) {
       navigate({ name: 'game', id: requestedGame }, { replace: true });
       return;
     }

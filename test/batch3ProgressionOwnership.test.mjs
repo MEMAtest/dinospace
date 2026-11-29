@@ -9,10 +9,6 @@ test('Amari chapter games bypass the answer-count wrapper while Askia counting k
   }
   assert.equal(ownsGameProgression('counting', true), false);
   assert.equal(ownsGameProgression('trace', true), false);
-  for (const game of ['subtraction', 'timeteller']) {
-    assert.equal(ownsGameProgression(game, true), false, `Askia ${game} keeps the legacy session`);
-    assert.ok(GAME_SESSIONS[game]);
-  }
   assert.ok(GAME_SESSIONS.counting);
   assert.deepEqual(levelsForSession('counting', true).map(({ target, countMax }) => ({ target, countMax })), [
     { target: 4, countMax: 3 }, { target: 5, countMax: 5 }, { target: 5, countMax: 7 },
@@ -20,8 +16,8 @@ test('Amari chapter games bypass the answer-count wrapper while Askia counting k
   assert.equal(ownsGameProgression('dino', true), true);
 });
 
-test('Addition and Number Line have their chapter flow on both game menus', () => {
-  for (const game of ['addition', 'numberline']) {
+test('Addition, Subtraction, Time Teller and Number Line use their chapter flows on both game menus', () => {
+  for (const game of ['addition', 'numberline', 'subtraction', 'timeteller']) {
     assert.equal(ownsGameProgression(game, true), true, game);
     assert.equal(ownsGameProgression(game, false), true, game);
   }
