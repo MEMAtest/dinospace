@@ -2510,5 +2510,15 @@
     "gatewayDeployment": "6b0b26a8b1a3ae9d4b7b3ff5",
     "evidence": "docs/qa-evidence/maths-navigation-tablet-20261128/README.md",
     "scope": "Find and play Addition Adventure and Number Line Jump from Amari and Askia, responsive maths catalogue and boards, retained chapter progress, and 108 live rounds."
+  },
+  "latestSubtractionTimeRehearsal": {
+    "runtime": "fd847fa5ea654d659316eda788bd8cf20096f201",
+    "entry": "/assets/arcade-DjrDATEb.js",
+    "worker": "amari-discovery-v115",
+    "backendUrl": "https://dinospace-4mdjku324-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_41eHVYyiNNJf7VeScqKrfE6WdNq5",
+    "gatewayDeployment": "6b0be543031aad82d74cecae",
+    "evidence": "docs/qa-evidence/subtraction-time-tablet-20261129/README.md",
+    "scope": "Maths World discovery, shared links, Time Detectives return, stable subtraction review, readable interactive clock, responsive models and 156 live rounds."
   }
 }
