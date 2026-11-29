@@ -37,7 +37,7 @@ export function LearningClock({ time, label = 'Learning clock', onChange, disabl
       {Array.from({ length: 60 }, (_, i) => <line key={i} x1="100" y1={i % 5 ? 16 : 14} x2="100" y2={i % 5 ? 19 : 23} stroke={i % 5 ? '#cbd5e1' : '#0c4a6e'} strokeWidth={i % 5 ? 1 : 2} transform={`rotate(${i * 6} 100 100)`} />)}
       {Array.from({ length: 12 }, (_, i) => { const a = (i + 1) * Math.PI / 6 - Math.PI / 2; return <text key={i} x={100 + 64 * Math.cos(a)} y={100 + 64 * Math.sin(a)} textAnchor="middle" dominantBaseline="central" fill="#173b77" fontSize="16" fontWeight="900">{i + 1}</text>; })}
       <line x1="100" y1="108" x2="100" y2="61" stroke="#be123c" strokeWidth="10" strokeLinecap="round" transform={`rotate(${angles.hour} 100 100)`} />
-      <line x1="100" y1="111" x2="100" y2="32" stroke="#0369a1" strokeWidth="6" strokeLinecap="round" transform={`rotate(${angles.minute} 100 100)`} /><circle cx="100" cy="100" r="7" fill="#fbbf24" stroke="#78350f" strokeWidth="2" />
+      <line x1="100" y1="111" x2="100" y2="47" stroke="#0369a1" strokeWidth="6" strokeLinecap="round" transform={`rotate(${angles.minute} 100 100)`} /><circle cx="100" cy="100" r="7" fill="#fbbf24" stroke="#78350f" strokeWidth="2" />
     </svg>
     {editable ? <>
       <p className={`font-bold text-sky-900 ${compact ? 'hidden sm:block sm:mt-2 sm:text-sm' : 'mt-3 text-sm'}`}>{compact ? `Tap or drag the ${hand === 'hour' ? 'short hour' : 'long minute'} hand.` : `Tap or drag the ${hand === 'hour' ? 'short hour' : 'long minute'} hand around the clock.`}</p>

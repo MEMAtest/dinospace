@@ -365,7 +365,7 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
     return <section className="maths-subtraction-board rounded-2xl border-2 border-violet-200 bg-white p-2 sm:p-4" aria-label="Take-away model">
       <p className="hidden text-xs font-black uppercase tracking-wide text-violet-800 sm:block">{question.type === 'story' ? 'Story · Give away the second amount' : 'Take away · Remove the second amount'}</p>
       {!locked && <p className="mt-1 hidden text-xs font-bold sm:block">{question.b === 0 ? 'Nothing is taken away.' : 'Tap the objects being taken away.'}</p>}
-        <p className="flex-1 text-center text-2xl font-black" aria-label={`Equation: ${question.a} minus ${question.b} equals ${locked ? question.answer : 'unknown'}`}>{question.a} − {question.b} = {locked ? question.answer : '?'}</p>
+        <p className="text-center text-2xl font-black" aria-label={`Equation: ${question.a} minus ${question.b} equals ${locked ? question.answer : 'unknown'}`}>{question.a} − {question.b} = {locked ? question.answer : '?'}</p>
       <div role="group" aria-label={`Starting group: ${question.a} ${question.a === 1 ? question.one : question.many}. ${removedTokens.length} marked to take away.`} className="maths-subtraction-group rounded-xl border-2 border-slate-200 bg-slate-50 p-2 sm:p-3">
         <div className="mb-1 flex flex-wrap items-center justify-between gap-1 text-sm"><b>Starting group · {question.a}</b><span className="font-bold text-rose-700">Take away · {question.b}</span></div>
         <div className="flex flex-wrap justify-center gap-1 sm:gap-2" aria-label="Tap objects to mark them for taking away">
