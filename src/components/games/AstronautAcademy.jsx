@@ -331,7 +331,7 @@ const AstronautAcademy = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, 
         <div className="focus-game-actions">
           {nextMission && <button type="button" className="focus-game-button is-primary" onClick={() => startSelected(nextMission)}>{complete ? 'Next' : 'Start'}: {nextMission.title}</button>}
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
-          <button type="button" className="focus-game-button" onClick={leaveAcademy}>{complete ? 'Finish' : 'Back'}</button>
+          {complete && <button type="button" className="focus-game-button" onClick={leaveAcademy}>Finish</button>}
         </div>
       </>}
     </main>
