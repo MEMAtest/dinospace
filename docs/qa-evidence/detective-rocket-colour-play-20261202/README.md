@@ -6,4 +6,6 @@ Each size completed all 60 finds across 12 worlds. Each Rocket Builder run used 
 
 Hosted draft and public production both passed at 390, 820 and 1440 pixels with fresh synthetic saves. The public entry, stylesheets and worker matched the pinned backend. 779 source tests passed.
 
+At 320 × 568, an independent Dino Detective run displayed the T-Rex target, offered a clue and kept the count at 0/5 after a wrong hiding place.
+
 [Production results](production-summary.json)

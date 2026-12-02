@@ -2822,5 +2822,17 @@
     "verifiedAt": "2026-12-02T20:18:50.095Z",
     "testsPassed": 779,
     "evidence": "docs/qa-evidence/detective-rocket-colour-play-20261202/README.md"
+  },
+  "latestColourPlayPair12": {
+    "runtime": "e5362591b3c6b700f97cba40c0ea2053b6cc505f",
+    "worker": "amari-discovery-v145",
+    "entry": "/assets/arcade-D8wOetIa.js",
+    "backendUrl": "https://dinospace-m69o0wsrg-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_F7tfyRiLvbzT6oYz3rvdaT9Y4dgj",
+    "gatewayDeployment": "6b107e28ae42c38847b7a744",
+    "gatewayDraft": "6b107d9d99f69986b5ce1ca9",
+    "verifiedAt": "2026-12-02T20:25:05.351Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/code-fire-colour-play-20261202/README.md"
   }
 }
