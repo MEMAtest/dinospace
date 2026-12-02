@@ -19,7 +19,7 @@ import { ForcedDifficultyContext } from './hooks/useGameDifficulty.js';
 import {
   CelebrationOverlay, BreakReminder, DailyChallengeTracker, InstallAppPrompt, VoiceSettings,
 } from './components/shared/index.jsx';
-import { LeaveGameDialog, ParentGate } from './components/shared/Navigation.jsx';
+import { GameBackButton, LeaveGameDialog, ParentGate } from './components/shared/Navigation.jsx';
 import ProgressDashboard from './components/games/ProgressDashboard.jsx';
 import IntroScreen from './components/games/IntroScreen.jsx';
 import ExplorerHome from './components/home/ExplorerHome.jsx';
@@ -41,12 +41,8 @@ import { gameReturnRoute } from './navigation.js';
 
 const BONUS_GAMES = new Set(BONUS_GAME_IDS);
 const MAX_RECENT_GAMES = 4;
-const EXIT_WORLDS = new Map([
-  ['firerescue', 'Maths Missions'],
-  ['letters', 'Read & Write'],
-  ['words', 'Read & Write'],
-  ['storybooks', 'Read & Write'],
-]);
+// These games already provide Back at each step, including internal screens.
+const GAME_OWNED_BACK = new Set(['firerescue', 'letters', 'words', 'storybooks']);
 const SOUND_PREFERENCE_KEY = 'amari-sound-on';
 // Leaving a game straight after opening it (a mis-tap) needs no confirmation;
 // after this long, a "leave the game?" check protects the child's progress.
@@ -108,8 +104,10 @@ const PlayerSession = ({
   const todaysChallenge = useMemo(() => getTodaysChallenge(), []);
   const today = new Date().toISOString().slice(0, 10);
   const currentGame = route.name === 'game' ? getGame(route.id) : null;
-  const returnToLittleHome = little && (MATHS_LESSON_GAME_IDS.includes(currentGame?.id)
-    || EXIT_WORLDS.has(currentGame?.id));
+  const gameWorld = currentGame && LEARNING_WORLDS.find(world => world.gameIds.includes(currentGame.id));
+  const gameParent = currentGame && !little ? gameReturnRoute(route, window.history.state) : null;
+  const exitDestination = gameParent?.id === 'worldmap' ? 'Time Detectives' : little ? 'Home' : gameWorld?.title || 'Home';
+  const exitGame = useCallback(() => back({ toParent: !little, toHome: little }), [back, little]);
 
   const save = useCallback((key, value) => saveSafe(playerStorageKey(player.id, key), value), [player.id]);
   useEffect(() => {
@@ -176,8 +174,8 @@ const PlayerSession = ({
   const leaveGame = useCallback(() => {
     setLeaveDialog(false);
     if(pendingPage){const name=pendingPage;setPendingPage(null);navigate({name});return;}
-    back({ force: true, toParent: !little, toHome: returnToLittleHome });
-  }, [back, little, navigate, pendingPage, returnToLittleHome]);
+    back({ force: true, toParent: !little, toHome: little });
+  }, [back, little, navigate, pendingPage]);
 
   const unlockedAchievements = useMemo(
     () => ACHIEVEMENTS.filter((a) => a.check(gamesPlayed, points, streak)).map((a) => a.id),
@@ -286,8 +284,8 @@ const PlayerSession = ({
     const sessionRule = currentGame.little || ownsGameProgression(currentGame.id, little) ? null : GAME_SESSIONS[currentGame.id];
     const gameProps = {
       registerDirty: registerDraftDirty,
-      onBack: () => back({ toParent: !little, toHome: returnToLittleHome }),
-      ...(!little && currentGame.id === 'timeteller' && gameReturnRoute(route, window.history.state)?.id === 'worldmap'
+      onBack: exitGame,
+      ...(!little && currentGame.id === 'timeteller' && gameParent?.id === 'worldmap'
         ? { backLabel: 'Back to Time Detectives' } : {}),
       onLaunchGame: (gameId, options = {}) => launchGame(gameId, 'click', options),
       initialModule: route.id === 'worldmap' ? route.module : undefined,
@@ -321,7 +319,7 @@ const PlayerSession = ({
               points={points}
               onGameEvent={recordGameEvent}
               onCelebrate={celebrate}
-              onBack={() => back({ toParent: !little })}
+              onBack={exitGame}
               onNextGame={onNextGame}
               onPhaseChange={handlePhaseChange}
               playSfx={playSfx}
@@ -423,16 +421,24 @@ const PlayerSession = ({
     );
   }
 
+  const gameExitBar = currentGame && !GAME_OWNED_BACK.has(currentGame.id) ? (
+    <nav className="game-back-bar shared-game-exit" aria-label="Game navigation">
+      <GameBackButton onClick={exitGame} label={`Back to ${exitDestination === 'Home' ? 'home' : exitDestination}`} />
+    </nav>
+  ) : null;
+
   return (
     <>
       {rewardSaveFailed && <aside role="alert" className="relative z-40 border-b-2 border-amber-400 bg-amber-50 p-4 text-center font-bold text-amber-950">Your reward is here, but this browser could not save it. Keep this page open and free some browser storage, then <button type="button" className="min-h-12 rounded-xl border-2 border-amber-700 px-4 underline" onClick={() => { const next = commitPlayerReward(player.id, rewardsRef.current, 0); rewardsRef.current = next; setRewards(next); setRewardSaveFailed(!next.persisted); }}>Try saving again</button></aside>}
       {route.name === 'game' && currentGame && !little ? <div className="discovery-game-surface" data-discovery-game={currentGame.id}
-        data-discovery-world={LEARNING_WORLDS.find(world => world.gameIds.includes(currentGame.id))?.id}
+        data-discovery-world={gameWorld?.id}
+        data-shared-game-exit={gameExitBar ? '' : undefined}
         style={{ '--discovery-game-art': `url("${currentGame.catalogueArt ?? `/art/catalog-v3/game-${currentGame.id}.webp`}")` }}>
-        <DiscoveryHeader playerName={player.name} points={points} onHome={() => openDiscoveryPage('home')} onWorlds={() => back({ toParent: true })}
+        {gameExitBar}
+        <DiscoveryHeader playerName={player.name} points={points} onHome={() => openDiscoveryPage('home')} onWorlds={exitGame}
           onStickers={() => openDiscoveryPage('stickers')} onGrownups={() => openDiscoveryPage('grownups')} />
         <div className="discovery-game-content">{content}</div>
-      </div> : content}
+      </div> : <>{gameExitBar}{content}</>}
       {currentGame && !little && !currentGame.little && !NO_CHALLENGE_TRACKER.has(currentGame.id) && (!GAME_SESSIONS[currentGame.id] || sessionPhase === 'play') && (
         <DailyChallengeTracker
           challenge={todaysChallenge}
@@ -445,7 +451,7 @@ const PlayerSession = ({
       )}
       {newSticker ? <StickerReward key={newSticker.id} sticker={newSticker} little={little} />
         : <CelebrationOverlay celebration={celebration} />}
-      {leaveDialog && <LeaveGameDialog onStay={() => {setPendingPage(null);setLeaveDialog(false);}} onLeave={leaveGame} destination={pendingPage ? ({home:'Home',stickers:'Stickers',grownups:'Grown-ups'}[pendingPage]) : little ? 'Home' : EXIT_WORLDS.get(currentGame?.id) || 'World'} />}
+      {leaveDialog && <LeaveGameDialog onStay={() => {setPendingPage(null);setLeaveDialog(false);}} onLeave={leaveGame} destination={pendingPage ? ({home:'Home',stickers:'Stickers',grownups:'Grown-ups'}[pendingPage]) : exitDestination} />}
       <BreakWatcher onBreak={onBreakRequested} />
     </>
   );

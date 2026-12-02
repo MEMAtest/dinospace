@@ -479,7 +479,6 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
           {progressError ? <button type="button" className="focus-game-button is-primary" disabled={rewardDrainPending} onClick={retryProgressRead}>{!progressState.ok ? 'Retry saved progress' : 'Retry reward confirmation'}</button>
             : <button type="button" className="focus-game-button is-primary" disabled={!canStart} onClick={() => { if (chapterResult && sessionTarget > 0) backToChapters(); else void startChapter(nextChapterIndex); }}>{startPending ? 'Opening chapter…' : nextLabel}</button>}
           <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
-          <button type="button" className="focus-game-button" onClick={leave}>Back to Read & Write</button>
         </div>
       </> : <>
         {showVisualPrompt && !feedback && <p className="text-sm font-semibold text-slate-700">Visual practice · assisted</p>}

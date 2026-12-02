@@ -123,7 +123,7 @@
   max-width: none;
 }
 .discovery-game-content > div[data-board-focus]:not([role]) {
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--game-exit-height, 0px));
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -691,4 +691,16 @@
 }
 .little-focus-header.game-back-bar p {
   font-size: .8rem;
+}
+
+.discovery-game-surface[data-shared-game-exit] {
+  --game-exit-height: 56px;
+}
+.shared-game-exit {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 3px clamp(.65rem, 3vw, 1.75rem) 5px;
+  background: #eaf5ff;
+  border-bottom: 1px solid #c1dbef;
 }
