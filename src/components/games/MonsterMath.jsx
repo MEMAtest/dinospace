@@ -453,7 +453,6 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
             ? <button type="button" className="focus-game-button is-primary" onClick={!progressState.ok ? retryProgressRead : () => void drainPendingRewards()} disabled={progressRetryBusy || rewardDrainBusy}>{!progressState.ok ? 'Retry saved progress' : 'Retry reward confirmation'}</button>
             : <button type="button" className="focus-game-button is-primary" disabled={!canStartEpisode} onClick={() => startEpisode(nextIndex)}>{rewardDrainBusy ? 'Checking saved progress…' : nextLabel}</button>}
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
-          <button type="button" className="focus-game-button" onClick={leaveGame}>Back to Maths Missions</button>
         </div>
       </> : question && <>
         <div className="my-3" data-monster-model>
