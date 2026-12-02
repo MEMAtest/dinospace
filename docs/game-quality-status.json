@@ -2810,5 +2810,17 @@
     "verifiedAt": "2026-12-02T20:11:36.385Z",
     "testsPassed": 779,
     "evidence": "docs/qa-evidence/astronaut-solar-colour-play-20261202/README.md"
+  },
+  "latestColourPlayPair11": {
+    "runtime": "0f4b98450d97b3055d33dcbad7c1a52177ad609c",
+    "worker": "amari-discovery-v144",
+    "entry": "/assets/arcade-BrbYfYaH.js",
+    "backendUrl": "https://dinospace-d0w3xnn2l-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_9vDTt4GmjCeTBDk1U8xDdoFHao7V",
+    "gatewayDeployment": "6b107cf0772fbe27ccb7a4b1",
+    "gatewayDraft": "6b107c2cc47ec0e9829cb6eb",
+    "verifiedAt": "2026-12-02T20:18:50.095Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/detective-rocket-colour-play-20261202/README.md"
   }
 }

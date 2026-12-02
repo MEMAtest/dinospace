@@ -6,4 +6,6 @@ Each size completed 18 Astronaut questions and three transfer projects, includin
 
 Hosted draft and public production both passed at 390, 820 and 1440 pixels with fresh synthetic saves. The public entry, stylesheets and worker matched the pinned backend. 779 source tests passed.
 
+At 320 × 568, the Mars overview and inspect controls worked. After a wrong rocket-window placement, the same Astronaut question stayed open and the previous choice stayed highlighted. The next release clears that choice on retry.
+
 [Production results](production-summary.json)
