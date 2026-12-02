@@ -6,6 +6,7 @@ import { appendSpellingRecent, decodableSpellingWords, spellingLevelWords, makeS
 import { commitSpellingAttempt, commitSpellingWritingSample, readSpellingProgress } from '../../data/spellingProgress.js';
 import { useGameDifficulty } from '../../hooks/useGameDifficulty.js';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
+import { GameBackButton } from '../shared/Navigation.jsx';
 import { learningPictureFor } from '../learning/pictureClues.js';
 
 const LETTER_BANK = ['s', 'a', 't', 'p', 'i', 'n', 'm', 'd', 'g', 'o', 'c', 'k', 'e', 'u', 'r', 'h', 'b', 'f', 'l', 'sh', 'ch', 'th', 'ai', 'ee', 'oa', 'oo'];
@@ -370,6 +371,7 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
   const closeOptions = () => setOptionsOpen(false);
   const stageName = sessionTarget > 0 ? STAGE_NAMES[Math.min(sessionLevel, STAGE_NAMES.length - 1)] : MODES.find(item => item.id === mode)?.label;
   const nextLabel = sessionTarget > 0 && stageCount >= sessionTarget ? sessionSaveError ? 'Retry saving level' : 'Finish stage' : 'Next word';
+  const backLabel = hideOptionalPractice ? 'Back to spelling stage' : 'Back to Read & Write';
   const menuOptions = [
     ...(sessionTarget === 0 && !hideOptionalPractice ? MODES.map(item => ({
       label: item.label, description: item.short, button: 'Start practice', disabled: locked,
@@ -382,16 +384,18 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
     ...(mode !== 'caption' && mode !== 'copy' && !locked && !usedTeachingHint && words.length ? [{ label: 'Show a clue', action: () => { showTeachingHint(); closeOptions(); } }] : []),
     ...(mode === 'caption' && soundOn && captionSegments ? [{ label: 'Hear the caption', action: () => { replayCaption(); closeOptions(); } }] : []),
     { label: soundOn ? 'Turn sound off' : 'Turn sound on', action: () => { onToggleSound?.(); closeOptions(); } },
-    { label: hideOptionalPractice ? 'Back to spelling stage' : 'Back to Read & Write', action: leave },
   ];
 
   return <div className="focus-game spelling-focus" data-board-focus="">
     <main className={`focus-game-body${optionsOpen ? ' is-menu' : ''}`} data-word-builder-stage={mode}>
+      <div className="game-back-bar">
+        <GameBackButton onClick={optionsOpen ? closeOptions : leave} label={optionsOpen ? 'Back to spelling' : backLabel} />
+      </div>
       <header className="focus-game-heading">
         {!optionsOpen && <p>Spelling Studio · {stageName}{sessionTarget > 0 ? ` · ${stageCount} of ${sessionTarget} words` : ` · ${score} completed`}</p>}
         <h1>{optionsOpen ? 'Spelling Studio' : mode === 'caption' ? 'Copy the caption' : mode === 'missing' ? 'Find the missing sound' : mode === 'copy' ? 'Build this word' : 'Listen and spell'}</h1>
       </header>
-      {optionsOpen ? <FocusMenu choices={menuOptions} onBack={closeOptions} /> : <>
+      {optionsOpen ? <FocusMenu choices={menuOptions} /> : <>
         {mode === 'caption' && !caption ? <p className="focus-game-message" role="status">Choose more taught sounds in Grown-ups to unlock a caption.</p>
           : !words.length && mode !== 'caption' ? <p className="focus-game-message" role="status">Choose more taught sounds in Grown-ups to unlock spelling words.</p>
           : mode === 'caption' ? <>

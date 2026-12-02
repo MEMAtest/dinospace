@@ -7,6 +7,7 @@ import { getLearningProfile } from '../../data/learningProgress.js';
 import { ForcedDifficultyContext } from '../../hooks/useGameDifficulty.js';
 import { RewardSticker } from './StickerArt.jsx';
 import { FocusMenu } from './FocusMenu.jsx';
+import { GameBackButton } from './Navigation.jsx';
 import { recordGameDiagnostic } from '../../data/gameDiagnostics.js';
 import { awardChapterBadge, getEarnedChapterBadgeIds } from '../../data/chapterBadges.js';
 import LetterLaunchBadgeCollection from './LetterLaunchBadgeCollection.jsx';
@@ -40,12 +41,16 @@ function FocusedLevelSession({ title, how, starting, level, levelIndex, levels, 
         button: counting ? 'Start level' : 'Start stage',
         action: () => { setFocusOptions(false); start(index); },
       })) : [{ label: counting ? 'Replay level' : 'Replay stage', action: () => { setFocusOptions(false); start(levelIndex); } }]),
-      { label: counting ? 'Go home' : 'Back to Read & Write', action: onBack },
+      ...(counting ? [{ label: 'Go home', action: onBack }] : []),
     ];
     return <div className="focus-game spelling-focus" data-board-focus="">
       <main className="focus-game-body is-menu">
+        {!counting && <div className="game-back-bar">
+          <GameBackButton onClick={focusOptions ? () => setFocusOptions(false) : onBack}
+            label={focusOptions ? 'Back to spelling stages' : 'Back to Read & Write'} />
+        </div>}
         <header className="focus-game-heading"><h1>{starting || focusOptions ? title : `${level.name} complete!`}</h1></header>
-        {focusOptions ? <FocusMenu choices={menuChoices} onBack={() => setFocusOptions(false)} /> : <>
+        {focusOptions ? <FocusMenu choices={menuChoices} onBack={counting ? () => setFocusOptions(false) : undefined} /> : <>
           <p className="focus-game-message">{starting ? level?.description || how : counting ? 'Your counting level is saved.' : 'Your spelling stage and rewards are saved.'}</p>
           {sessionSaveError && <p role="alert" className="focus-game-message">{sessionSaveError}</p>}
           <div className="focus-game-actions">
@@ -54,7 +59,7 @@ function FocusedLevelSession({ title, how, starting, level, levelIndex, levels, 
               : starting ? <button type="button" className="focus-game-button is-primary" onClick={() => start()} disabled={blocked}>Start: {level.name}</button>
                 : next && <button type="button" className="focus-game-button is-primary" onClick={() => start(levelIndex + 1)}>Next: {next.name}</button>}
             <button type="button" className="focus-game-button" onClick={() => setFocusOptions(true)}>Options</button>
-            <button type="button" className="focus-game-button" onClick={onBack}>{starting ? 'Back' : 'Finish'}</button>
+            {(counting || !starting) && <button type="button" className="focus-game-button" onClick={onBack}>{starting ? 'Back' : 'Finish'}</button>}
           </div>
         </>}
       </main>

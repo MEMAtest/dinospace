@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { BookOpen, Check, Circle, LoaderCircle, Sparkles, WandSparkles, X } from 'lucide-react';
+import { BookOpen, Check, Circle, LoaderCircle, Sparkles, WandSparkles } from 'lucide-react';
+import { GameBackButton } from '../shared/Navigation.jsx';
 import { STORYBOOK_AGE_BANDS, STORYBOOK_STYLES, MAX_STORY_TOPIC_LENGTH } from '../../data/storybookValidation.js';
 import { isStoryGenerationStepComplete } from '../../data/storybookProgress.js';
 
@@ -38,7 +39,7 @@ const StorybookCreator = ({ onClose, onCreate, onPause, onShelf, seriesOptions =
   return (
     <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/70 p-3 backdrop-blur-sm sm:p-6" role="dialog" aria-modal="true" aria-labelledby="storybook-creator-title">
       <section className="relative max-h-[95vh] w-full max-w-xl overflow-y-auto rounded-[2rem] border-4 border-white bg-gradient-to-br from-indigo-50 via-white to-fuchsia-50 p-5 text-slate-900 shadow-2xl sm:p-8">
-        {!busy && <button type="button" onClick={onClose} className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-slate-100 text-slate-700" aria-label="Close story creator"><X size={20} /></button>}
+        {!busy && <div className="game-back-bar mb-3"><GameBackButton onClick={onClose} label="Back to stories" /></div>}
         {busy ? (() => {
           const current = stageCopy[progress?.stage] || stageCopy.connecting;
           const completed = Number(progress?.completed || 0);

@@ -41,6 +41,12 @@ import { gameReturnRoute } from './navigation.js';
 
 const BONUS_GAMES = new Set(BONUS_GAME_IDS);
 const MAX_RECENT_GAMES = 4;
+const EXIT_WORLDS = new Map([
+  ['firerescue', 'Maths Missions'],
+  ['letters', 'Read & Write'],
+  ['words', 'Read & Write'],
+  ['storybooks', 'Read & Write'],
+]);
 const SOUND_PREFERENCE_KEY = 'amari-sound-on';
 // Leaving a game straight after opening it (a mis-tap) needs no confirmation;
 // after this long, a "leave the game?" check protects the child's progress.
@@ -102,7 +108,8 @@ const PlayerSession = ({
   const todaysChallenge = useMemo(() => getTodaysChallenge(), []);
   const today = new Date().toISOString().slice(0, 10);
   const currentGame = route.name === 'game' ? getGame(route.id) : null;
-  const returnToLittleMathsHome = little && MATHS_LESSON_GAME_IDS.includes(currentGame?.id);
+  const returnToLittleHome = little && (MATHS_LESSON_GAME_IDS.includes(currentGame?.id)
+    || EXIT_WORLDS.has(currentGame?.id));
 
   const save = useCallback((key, value) => saveSafe(playerStorageKey(player.id, key), value), [player.id]);
   useEffect(() => {
@@ -169,8 +176,8 @@ const PlayerSession = ({
   const leaveGame = useCallback(() => {
     setLeaveDialog(false);
     if(pendingPage){const name=pendingPage;setPendingPage(null);navigate({name});return;}
-    back({ force: true, toParent: !little, toHome: returnToLittleMathsHome });
-  }, [back, little, navigate, pendingPage, returnToLittleMathsHome]);
+    back({ force: true, toParent: !little, toHome: returnToLittleHome });
+  }, [back, little, navigate, pendingPage, returnToLittleHome]);
 
   const unlockedAchievements = useMemo(
     () => ACHIEVEMENTS.filter((a) => a.check(gamesPlayed, points, streak)).map((a) => a.id),
@@ -279,7 +286,7 @@ const PlayerSession = ({
     const sessionRule = currentGame.little || ownsGameProgression(currentGame.id, little) ? null : GAME_SESSIONS[currentGame.id];
     const gameProps = {
       registerDirty: registerDraftDirty,
-      onBack: () => back({ toParent: !little, toHome: returnToLittleMathsHome }),
+      onBack: () => back({ toParent: !little, toHome: returnToLittleHome }),
       ...(!little && currentGame.id === 'timeteller' && gameReturnRoute(route, window.history.state)?.id === 'worldmap'
         ? { backLabel: 'Back to Time Detectives' } : {}),
       onLaunchGame: (gameId, options = {}) => launchGame(gameId, 'click', options),
@@ -438,7 +445,7 @@ const PlayerSession = ({
       )}
       {newSticker ? <StickerReward key={newSticker.id} sticker={newSticker} little={little} />
         : <CelebrationOverlay celebration={celebration} />}
-      {leaveDialog && <LeaveGameDialog onStay={() => {setPendingPage(null);setLeaveDialog(false);}} onLeave={leaveGame} destination={pendingPage ? ({home:'Home',stickers:'Stickers',grownups:'Grown-ups'}[pendingPage]) : little ? 'Home' : 'World'} />}
+      {leaveDialog && <LeaveGameDialog onStay={() => {setPendingPage(null);setLeaveDialog(false);}} onLeave={leaveGame} destination={pendingPage ? ({home:'Home',stickers:'Stickers',grownups:'Grown-ups'}[pendingPage]) : little ? 'Home' : EXIT_WORLDS.get(currentGame?.id) || 'World'} />}
       <BreakWatcher onBreak={onBreakRequested} />
     </>
   );

@@ -2,6 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Home, Lock, Play } from 'lucide-react';
 import { SoundToggle } from './index.jsx';
 
+export const GameBackButton = ({ onClick, label }) => (
+  <button type="button" className="game-back-button" onClick={onClick} aria-label={label}>
+    <ArrowLeft size={22} strokeWidth={3} aria-hidden="true" />
+    Back
+  </button>
+);
+
 // One header for every non-game page: a big back button, a title and an
 // optional right-hand slot. Keeps back in the same place on every screen.
 export const PageHeader = ({ title, subtitle, onBack, backLabel = 'Back', right, soundOn, onToggleSound, tone = 'light' }) => (

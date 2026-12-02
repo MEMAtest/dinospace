@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
+import { GameBackButton } from '../shared/Navigation.jsx';
 import { loadStoryBookManifest, STORYBOOK_CATALOG } from '../../data/storybooks.js';
 import StorybookCreator from './StorybookCreator.jsx';
 import StorybookProfiles from './StorybookProfiles.jsx';
@@ -1143,6 +1144,10 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
     ...(!progressStorageReadable && !progressSaveError ? [{ label: 'Retry progress check', action: () => void reconcileStoryRewards() }] : []),
   ];
 
+  const readerBack = (label) => <div className="game-back-bar">
+    <GameBackButton onClick={focusPanel ? closeOptions : closeBook} label={focusPanel ? label : 'Back to stories'} />
+  </div>;
+
   if (selectedBook && comprehensionActive) {
     const question = comprehension[comprehensionStep];
     const answerIsCorrect = comprehensionChoice === question?.answer;
@@ -1170,11 +1175,12 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
     };
     return <div className="focus-game stories-focus" data-board-focus="">
       <main className="focus-game-body is-menu">
+        {readerBack('Back to story questions')}
         <header className="focus-game-heading"><p>Story Detective · {comprehensionStep + 1} of {comprehension.length}</p><h1>{focusPanel ? selectedBook.title : question?.prompt}</h1></header>
         {focusPanel ? <FocusMenu choices={[
           ...(soundOn && comprehensionChoice && !answerIsCorrect ? [{ label: 'Hear the clue', action: () => { closeOptions(); hearComprehensionAudio(question.clue, 'feedback'); } }] : []),
-          ...recoveryChoices, soundChoice, { label: 'Back to stories', action: closeBook },
-        ]} onBack={closeOptions} /> : <>
+          ...recoveryChoices, soundChoice,
+        ]} /> : <>
           {!readerAccess.verified && <p role="status" className="focus-game-message">{readerCheckError || readerAccessMessage}</p>}
           {!answerIsCorrect && <div className="stories-quiz-answers" aria-label="Choose your answer">
             {question?.choices.map(choice => <button key={choice} type="button" className="focus-game-button" aria-pressed={choice === comprehensionChoice} onClick={() => chooseComprehensionAnswer(choice)}>{choice}</button>)}
@@ -1195,6 +1201,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
 
   if (!selectedBook) {
     const inMyStories = shelf === 'my-stories';
+    const libraryExitLabel = askia ? 'Back to home' : 'Back to Read & Write';
     const totalPages = Math.max(1, Math.ceil(filteredBooks.length / LIBRARY_PAGE_SIZE));
     const libraryChoices = [
       { label: 'Find a story', action: () => setFocusPanel('filters') },
@@ -1204,12 +1211,16 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
       { label: 'Restore a story backup', disabled: backupBusy, action: () => backupInputRef.current?.click() },
       ...recoveryChoices,
       ...(completionSaveError ? [{ label: pendingCompletionReceiptRef.current ? 'Retry saved reward' : 'Return to story', action: retryLibraryCompletion }] : []),
-      soundChoice, { label: askia ? 'Go home' : 'Back to Read & Write', action: leaveToWorld },
+      soundChoice,
     ];
     return <div className="focus-game stories-focus" data-board-focus="">
       <main className={`focus-game-body${focusPanel ? ' is-menu' : ''}`}>
+        <div className="game-back-bar">
+          <GameBackButton onClick={focusPanel ? closeOptions : inMyStories ? () => showShelf('all') : leaveToWorld}
+            label={focusPanel ? (inMyStories ? 'Back to My stories' : 'Back to story library') : inMyStories ? 'Back to all stories' : libraryExitLabel} />
+        </div>
         <header className="focus-game-heading"><h1>{focusPanel === 'filters' ? 'Find a story' : inMyStories && !focusPanel ? 'My stories' : 'Storybook Studio'}</h1></header>
-        {focusPanel === 'library' ? <FocusMenu choices={libraryChoices} onBack={closeOptions} />
+        {focusPanel === 'library' ? <FocusMenu choices={libraryChoices} />
           : focusPanel === 'filters' ? <div className="focus-game-menu">
             <label>Search stories <input type="search" value={storySearch} onChange={event => setStorySearch(event.target.value)} placeholder="Title or series" /></label>
             <label>Shelf <select value={shelf} onChange={event => setShelf(event.target.value)}>{STORYBOOK_SHELVES.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
@@ -1284,16 +1295,17 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
         speak(meaning);
       },
     })) : []),
-    ...recoveryChoices, soundChoice, { label: 'Back to stories', action: closeBook },
+    ...recoveryChoices, soundChoice,
   ];
 
   return <div className="focus-game stories-focus" data-board-focus="">
     <main className={`focus-game-body${focusPanel ? ' is-menu' : ' stories-focus-reader'}`}>
+      {readerBack('Back to story page')}
       <header className="focus-game-heading">
         <p aria-label={`Page ${Math.max(1, screenNumber)} of ${totalScreens}`}>{isCover ? 'Cover' : `Page ${pageIndex + 1} of ${pages.length}`}</p>
         <h1>{selectedBook.title}</h1>
       </header>
-      {focusPanel ? <FocusMenu choices={readerChoices} onBack={closeOptions} /> : <>
+      {focusPanel ? <FocusMenu choices={readerChoices} /> : <>
         {(!readerAccess.verified || progressSaveError || pendingCompletion) && <p className="focus-game-message" role="status">{pendingCompletion ? completionSaveError : progressSaveError || readerCheckError || readerAccessMessage}</p>}
         <section className="stories-focus-reading" aria-label="Story page">
           <div className="stories-focus-illustration">

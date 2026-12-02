@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getPraise } from '../../utils.js';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
+import { GameBackButton } from '../shared/Navigation.jsx';
 import { makeLearningEvent, getTaughtGraphemes } from '../../data/literacy.js';
 import { useGameDifficulty } from '../../hooks/useGameDifficulty.js';
 import {
@@ -230,6 +231,7 @@ const LetterLaunch = ({
     setChapterSaved(false);
     setSaveError('');
     attemptRef.current = null;
+    window.scrollTo(0, 0);
   };
 
   const leaveGame = () => {
@@ -452,15 +454,14 @@ const LetterLaunch = ({
       action: () => beginChapter(index),
     };
   });
+  const backLabel = littleMode ? 'Back to home' : 'Back to Read & Write';
   const playChoices = [
     ...(canHearTargetWord && soundOn ? [{ label: 'Hear the whole word', action: () => { closeOptions(); hearTargetWord(); } }] : []),
     ...(canHearNextSound && soundOn && !held ? [{ label: 'Hear the next sound', action: () => { closeOptions(); hearNextSound(); } }] : []),
     switchSound,
-    { label: 'Back to chapters', action: exitToMenu },
-    { label: 'Back to Read & Write', action: leaveGame },
+    { label: backLabel, action: leaveGame },
   ];
   const retryText = !available ? 'Retry progress check' : claimError ? 'Retry saved reward' : 'Confirm saved reward';
-  const backLabel = littleMode ? 'Back to home' : 'Back to Read & Write';
   const replay = completedIds.has(next.id);
   const nextLabel = replay ? `Replay: ${next.title}` : review ? `Next: ${next.title}` : `Start: ${next.title}`;
   const instruction = round?.kind === 'build-word' ? 'Choose the sound tiles in order.'
@@ -470,22 +471,24 @@ const LetterLaunch = ({
 
   return <div data-board-focus="" className="focus-game" data-letter-phase={phase} data-letter-chapter={menu ? undefined : chapter.id} data-run-seed={menu ? undefined : runSeed}>
     <main className={`focus-game-body ${menu || optionsOpen || isUnavailable ? 'is-menu' : ''}`}>
+      <div className="game-back-bar">
+        <GameBackButton onClick={optionsOpen ? closeOptions : menu ? leaveGame : exitToMenu}
+          label={optionsOpen ? (menu ? 'Back to chapters' : 'Back to lesson') : menu ? backLabel : 'Back to chapters'} />
+      </div>
       <header className="focus-game-heading">
         {!menu && !isUnavailable && <p>Letter Launch · {chapter.title} · {Math.min(roundCount + (held ? 0 : 1), targetCount)} of {targetCount}</p>}
         <h1 ref={headingRef} tabIndex={-1}>{review ? 'Chapter saved!' : menu ? 'Letter Launch' : isUnavailable ? 'Choose a taught sound first' : instruction}</h1>
       </header>
-      {optionsOpen ? <FocusMenu choices={menu ? [...chapterChoices, switchSound] : playChoices} onBack={closeOptions} /> : menu ? <>
+      {optionsOpen ? <FocusMenu choices={menu ? [...chapterChoices, switchSound] : playChoices} /> : menu ? <>
         {review && <p className="focus-game-message" role="status">{chapter.badge} saved.</p>}
         {canStart ? <p className="focus-game-message">{next.subtitle}</p> : <p className="focus-game-message" role="alert">{progressState?.error || claimError || 'Confirm the saved chapter reward before starting.'}</p>}
         <div className="focus-game-actions">
           {canStart ? <button type="button" className="focus-game-button is-primary" onClick={() => beginChapter(nextIndex)}>{nextLabel}</button>
             : <button type="button" className="focus-game-button is-primary" disabled={claimRetryBusy} onClick={available ? retryPendingClaims : refreshProgress}>{claimRetryBusy ? 'Retrying…' : retryText}</button>}
           <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
-          <button type="button" className="focus-game-button" onClick={leaveGame}>{backLabel}</button>
         </div>
       </> : isUnavailable ? <>
         <p className="focus-game-message">Ask a grown-up to select letter sounds in the Phonics learning profile.</p>
-        <button type="button" className="focus-game-button is-primary" onClick={exitToMenu}>Back to chapters</button>
       </> : <>
         <div className="letter-launch-clue" aria-label={round.kind === 'case-match' ? `Little letter ${round.target.letter.toLowerCase()}` : `Picture clue for ${word}`}>
           {round.kind === 'case-match' ? <span>{round.target.letter.toLowerCase()}</span> : picture ? <img className="letter-launch-picture" src={picture.src} alt="" /> : round.target.emoji}

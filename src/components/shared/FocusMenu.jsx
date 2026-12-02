@@ -17,7 +17,7 @@ export function FocusMenu({ label = 'What would you like to do?', choices, onBac
     {choice?.description && <p>{choice.description}</p>}
     <div className="focus-game-actions">
       <button type="button" className="focus-game-button is-primary" disabled={!choice || choice.disabled} onClick={choice?.action}>{choice?.button || choice?.label || 'Continue'}</button>
-      <button type="button" className="focus-game-button" onClick={onBack}>Back</button>
+      {onBack && <button type="button" className="focus-game-button" onClick={onBack}>Back</button>}
     </div>
   </div>;
 }

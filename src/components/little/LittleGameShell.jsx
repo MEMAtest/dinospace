@@ -10,6 +10,7 @@ import {
 } from '../../data/pairLittleProgress.js';
 import { rewardClaimToken } from '../../data/playerRewards.js';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
+import { GameBackButton } from '../shared/Navigation.jsx';
 import { RewardSticker } from '../shared/StickerArt.jsx';
 import { artUrl } from './littleArt.js';
 
@@ -117,6 +118,7 @@ const LittleGameShell = ({
   compactStart = false,
   compactDone = false,
   focusedControls = false,
+  visibleBack = false,
   manualNext = false,
   manualNextPrompt = 'Great counting! Ready for the next rocket?',
   manualNextReviewLabel = 'Fuel count review',
@@ -466,7 +468,7 @@ const LittleGameShell = ({
 
   return (
     <div
-      className={`relative flex min-h-[100dvh] w-full flex-col overflow-hidden bg-gradient-to-b ${background} bg-cover bg-center font-sans text-slate-800 select-none`}
+      className={`relative flex min-h-[100dvh] w-full flex-col ${visibleBack ? 'overflow-clip' : 'overflow-hidden'} bg-gradient-to-b ${background} bg-cover bg-center font-sans text-slate-800 select-none`}
       data-board-focus={focusedControls ? '' : undefined}
       data-pair-compact={compactStart || compactDone ? 'true' : undefined}
       data-little-game={gameId}
@@ -479,16 +481,24 @@ const LittleGameShell = ({
           <img src={backgroundArt} alt="" className="h-full w-full object-cover" />
         </picture>
       )}
+      {focusedControls && (!optionsOpen || visibleBack) && <header className={`little-focus-header${visibleBack ? ' game-back-bar' : ''}`}>
+        {visibleBack && <GameBackButton onClick={optionsOpen ? closeOptions : onBack}
+          label={optionsOpen ? `Back to ${title}` : parentWorld ? backLabel : 'Back to home'} />}
+        {visibleBack ? <div className="min-w-0 flex-1">
+          <h1>{title}</h1>
+          {phase === 'play' && <p>Round {round + 1} of {rounds}</p>}
+        </div> : <>
+          <h1>{title}</h1>
+          {phase === 'play' && <p>{gameId === 'shadowmatch' ? 'Match' : 'Round'} {round + 1} of {rounds}</p>}
+        </>}
+        {!optionsOpen && phase !== 'save-error' && <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>}
+      </header>}
       {focusedControls && optionsOpen && <main className="focus-game focus-game-body is-menu z-40">
-        <header className="focus-game-heading"><h1>{title}</h1></header>
-        <FocusMenu choices={options} onBack={closeOptions} />
+        {!visibleBack && <header className="focus-game-heading"><h1>{title}</h1></header>}
+        <FocusMenu choices={options} onBack={visibleBack ? undefined : closeOptions} />
       </main>}
       <div className={optionsOpen ? 'hidden' : 'contents'}>
-      {focusedControls ? <header className="little-focus-header">
-        <h1>{title}</h1>
-        {phase === 'play' && <p>{gameId === 'shadowmatch' ? 'Match' : 'Round'} {round + 1} of {rounds}</p>}
-        {phase !== 'save-error' && <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>}
-      </header> : <header className="relative z-30 flex items-center gap-2 px-3 pb-2 pt-3 sm:gap-4 sm:px-6 sm:pt-4">
+      {!focusedControls && <header className="relative z-30 flex items-center gap-2 px-3 pb-2 pt-3 sm:gap-4 sm:px-6 sm:pt-4">
         <BigRoundButton onClick={onBack} label="Go home">
           <Home size={30} strokeWidth={2.6} />
         </BigRoundButton>

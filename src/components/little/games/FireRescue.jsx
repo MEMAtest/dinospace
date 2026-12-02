@@ -326,6 +326,7 @@ const FireRescue = (props) => {
       compactStart
       compactDone
       focusedControls
+      visibleBack
       manualNext
       manualNextPrompt="Ready for the next rescue?"
       manualNextReviewLabel="Fire rescue review"
