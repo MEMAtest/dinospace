@@ -1,0 +1,139 @@
+{
+  "release": {
+    "runtime": "8bf0238d6c6ef898f127c0af97bcdf567dcca2bc",
+    "worker": "amari-discovery-v146",
+    "entry": "/assets/arcade-H6yd81rk.js",
+    "backendUrl": "https://dinospace-hfs6qmgdi-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_Gise6MfzAdDx3e2M2qjXsQBbdtsK",
+    "gatewayDeployment": "6b107fad79c5b70195f5c297",
+    "gatewayDraft": "6b107f6a3c85fb96f4ce1933",
+    "verifiedAt": "2026-12-02T20:30:17.846Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/dinosaur-jigsaw-colour-play-20261202/README.md"
+  },
+  "liveRuns": [
+    {
+      "activity": "creatures",
+      "width": 390,
+      "height": 740,
+      "game": "Dinosaur Discovery World",
+      "habitats": 3,
+      "creatures": 24,
+      "stickersAfterReload": 24,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "creatures",
+      "width": 820,
+      "height": 1180,
+      "game": "Dinosaur Discovery World",
+      "habitats": 3,
+      "creatures": 24,
+      "stickersAfterReload": 24,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "creatures",
+      "width": 1440,
+      "height": 900,
+      "game": "Dinosaur Discovery World",
+      "habitats": 3,
+      "creatures": 24,
+      "stickersAfterReload": 24,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "jigsaw",
+      "width": 390,
+      "height": 740,
+      "game": "Dino Jigsaw",
+      "levels": [
+        3,
+        4,
+        5
+      ],
+      "boards": 12,
+      "pieces": 120,
+      "savedLastLevel": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "jigsaw",
+      "width": 820,
+      "height": 1180,
+      "game": "Dino Jigsaw",
+      "levels": [
+        3,
+        4,
+        5
+      ],
+      "boards": 12,
+      "pieces": 120,
+      "savedLastLevel": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "jigsaw",
+      "width": 1440,
+      "height": 900,
+      "game": "Dino Jigsaw",
+      "levels": [
+        3,
+        4,
+        5
+      ],
+      "boards": 12,
+      "pieces": 120,
+      "savedLastLevel": true,
+      "errors": [],
+      "providerRequests": 0
+    }
+  ],
+  "verifiedAssetHashes": [
+    {
+      "path": "/",
+      "sha256": "7f6c3a294a475a7889e6da57a3ef83823a6ce8d4e9088a8ece27d788e0cb50f4"
+    },
+    {
+      "path": "/index.html",
+      "sha256": "7f6c3a294a475a7889e6da57a3ef83823a6ce8d4e9088a8ece27d788e0cb50f4"
+    },
+    {
+      "path": "/sw.js",
+      "sha256": "8c04c122c47a61aa9a0b610e4d3e222c3e01b5c98556dd650b3f2c8842722e5d"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+    },
+    {
+      "path": "/assets/arcade-H6yd81rk.js",
+      "sha256": "27f27ac2fe2f3140cfc68a504f9353e32ca958bb377232d8b9cdac44abd6e61d"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-BidTmhyB.js",
+      "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+    },
+    {
+      "path": "/assets/codeProgress-0F1BWzlV.js",
+      "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+    },
+    {
+      "path": "/assets/FocusMenu-KIUZ5v-G.js",
+      "sha256": "fe76983afd53efc3bced964627ce39aacbac3ad843a997dac31427dc6a7fbd12"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-B1nwhNZV.css",
+      "sha256": "1f45e4428e380f2c07e37132527f5cc323d88e665fcc1976a4bcada0405b7ae0"
+    },
+    {
+      "path": "/assets/arcade-BWYq8NLR.css",
+      "sha256": "b468c9d12afc5d42cb13804e160fc77554abbfb8cc28b3cf0ebd9243e27fcbd0"
+    }
+  ]
+}

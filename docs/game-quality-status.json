@@ -2834,5 +2834,17 @@
     "verifiedAt": "2026-12-02T20:25:05.351Z",
     "testsPassed": 779,
     "evidence": "docs/qa-evidence/code-fire-colour-play-20261202/README.md"
+  },
+  "latestColourPlayPair13": {
+    "runtime": "8bf0238d6c6ef898f127c0af97bcdf567dcca2bc",
+    "worker": "amari-discovery-v146",
+    "entry": "/assets/arcade-H6yd81rk.js",
+    "backendUrl": "https://dinospace-hfs6qmgdi-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_Gise6MfzAdDx3e2M2qjXsQBbdtsK",
+    "gatewayDeployment": "6b107fad79c5b70195f5c297",
+    "gatewayDraft": "6b107f6a3c85fb96f4ce1933",
+    "verifiedAt": "2026-12-02T20:30:17.846Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/dinosaur-jigsaw-colour-play-20261202/README.md"
   }
 }
