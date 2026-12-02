@@ -2702,5 +2702,17 @@
     "verifiedAt": "2026-12-02T19:32:40.090Z",
     "testsPassed": 779,
     "evidence": "docs/qa-evidence/safari-paint-colour-play-20261202/README.md"
+  },
+  "latestColourPlayPair02": {
+    "runtime": "20a901ba6df554790b4d25ba18692e45e080eedf",
+    "worker": "amari-discovery-v135",
+    "entry": "/assets/arcade-BBYKn8TE.js",
+    "backendUrl": "https://dinospace-jxl833h3u-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_7kJRoBGEKdZ2AsKcwDxwM9Lkqoup",
+    "gatewayDeployment": "6b10734226e279a602691547",
+    "gatewayDraft": "6b1073033ca66a80a1255225",
+    "verifiedAt": "2026-12-02T19:37:27.260Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/puzzle-spot-colour-play-20261202/README.md"
   }
 }

@@ -1,0 +1,139 @@
+{
+  "release": {
+    "runtime": "20a901ba6df554790b4d25ba18692e45e080eedf",
+    "worker": "amari-discovery-v135",
+    "entry": "/assets/arcade-BBYKn8TE.js",
+    "backendUrl": "https://dinospace-jxl833h3u-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_7kJRoBGEKdZ2AsKcwDxwM9Lkqoup",
+    "gatewayDeployment": "6b10734226e279a602691547",
+    "gatewayDraft": "6b1073033ca66a80a1255225",
+    "verifiedAt": "2026-12-02T19:37:27.260Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/puzzle-spot-colour-play-20261202/README.md"
+  },
+  "liveRuns": [
+    {
+      "activity": "puzzle",
+      "width": 390,
+      "height": 740,
+      "game": "Puzzle Pop",
+      "boards": 12,
+      "pieces": 200,
+      "sizes": [
+        3,
+        4,
+        5
+      ],
+      "verifiedReplayEntry": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "puzzle",
+      "width": 820,
+      "height": 1180,
+      "game": "Puzzle Pop",
+      "boards": 12,
+      "pieces": 200,
+      "sizes": [
+        3,
+        4,
+        5
+      ],
+      "verifiedReplayEntry": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "puzzle",
+      "width": 1440,
+      "height": 900,
+      "game": "Puzzle Pop",
+      "boards": 12,
+      "pieces": 200,
+      "sizes": [
+        3,
+        4,
+        5
+      ],
+      "verifiedReplayEntry": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "spot",
+      "width": 390,
+      "height": 740,
+      "game": "Spot the Difference",
+      "pairs": 12,
+      "changes": 60,
+      "verifiedReplayEntry": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "spot",
+      "width": 820,
+      "height": 1180,
+      "game": "Spot the Difference",
+      "pairs": 12,
+      "changes": 60,
+      "verifiedReplayEntry": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "spot",
+      "width": 1440,
+      "height": 900,
+      "game": "Spot the Difference",
+      "pairs": 12,
+      "changes": 60,
+      "verifiedReplayEntry": true,
+      "errors": [],
+      "providerRequests": 0
+    }
+  ],
+  "verifiedAssetHashes": [
+    {
+      "path": "/",
+      "sha256": "b379364a94148374997d85434412de3f67895f8ca3c0f50a1f69b93128f599c7"
+    },
+    {
+      "path": "/index.html",
+      "sha256": "b379364a94148374997d85434412de3f67895f8ca3c0f50a1f69b93128f599c7"
+    },
+    {
+      "path": "/sw.js",
+      "sha256": "9d2495fad49dd00a8d18ec36e106f09da75ed57b8615b9adf0e77f2c0da63038"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+    },
+    {
+      "path": "/assets/arcade-BBYKn8TE.js",
+      "sha256": "9b84dc30de90894e2d0160b88f5b0eb550065cd1a8b4c14d32cd5c162277e17f"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-BEST2Xa4.js",
+      "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+    },
+    {
+      "path": "/assets/codeProgress-0F1BWzlV.js",
+      "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+    },
+    {
+      "path": "/assets/FocusMenu-DocFqV_q.js",
+      "sha256": "5ec47ab56297b33d2bf0a44d26eca844302fb7bd5a7f04d942b0a1b6524733b7"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-BbA20VIc.css",
+      "sha256": "829ec7f94f55bd725675a4b1c9e210322b62e5c10e3a696ec1608905886c1886"
+    },
+    {
+      "path": "/assets/arcade-C_p18Hsh.css",
+      "sha256": "b91feb3b6512b8a50d4947c6305b18ad03142404aaafcc858ad94dc3762b511a"
+    }
+  ]
+}
