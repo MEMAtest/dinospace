@@ -1,0 +1,163 @@
+{
+  "release": {
+    "runtime": "0285bf548176e243c7ff6988bb3dbe51745fefd8",
+    "worker": "amari-discovery-v143",
+    "entry": "/assets/arcade-D-mAhBvv.js",
+    "backendUrl": "https://dinospace-nfa5goq61-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_J9Q3s37RXuyDsGtBf55xzX4fW1KN",
+    "gatewayDeployment": "6b107b48e1b0f5d94fce1af9",
+    "gatewayDraft": "6b107b13abd9ac0b4568d443",
+    "verifiedAt": "2026-12-02T20:11:36.385Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/astronaut-solar-colour-play-20261202/README.md"
+  },
+  "liveRuns": [
+    {
+      "activity": "astronaut",
+      "width": 390,
+      "height": 740,
+      "game": "Astronaut Academy",
+      "missions": 3,
+      "questions": 18,
+      "projects": 3,
+      "projectRetries": 1,
+      "retries": 4,
+      "savedProgress": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "astronaut",
+      "width": 820,
+      "height": 1180,
+      "game": "Astronaut Academy",
+      "missions": 3,
+      "questions": 18,
+      "projects": 3,
+      "projectRetries": 1,
+      "retries": 4,
+      "savedProgress": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "astronaut",
+      "width": 1440,
+      "height": 900,
+      "game": "Astronaut Academy",
+      "missions": 3,
+      "questions": 18,
+      "projects": 3,
+      "projectRetries": 1,
+      "retries": 4,
+      "savedProgress": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "solar",
+      "width": 390,
+      "height": 740,
+      "game": "Solar System Explorer",
+      "worlds": [
+        "Mercury",
+        "Venus",
+        "Earth",
+        "Mars",
+        "Jupiter",
+        "Saturn",
+        "Uranus",
+        "Neptune",
+        "Pluto"
+      ],
+      "discoveries": 27,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "solar",
+      "width": 820,
+      "height": 1180,
+      "game": "Solar System Explorer",
+      "worlds": [
+        "Mercury",
+        "Venus",
+        "Earth",
+        "Mars",
+        "Jupiter",
+        "Saturn",
+        "Uranus",
+        "Neptune",
+        "Pluto"
+      ],
+      "discoveries": 27,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "solar",
+      "width": 1440,
+      "height": 900,
+      "game": "Solar System Explorer",
+      "worlds": [
+        "Mercury",
+        "Venus",
+        "Earth",
+        "Mars",
+        "Jupiter",
+        "Saturn",
+        "Uranus",
+        "Neptune",
+        "Pluto"
+      ],
+      "discoveries": 27,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    }
+  ],
+  "verifiedAssetHashes": [
+    {
+      "path": "/",
+      "sha256": "a769b160885379e12f8e51a98e3ecc28473ce0e8b34d238412ec3185202ad931"
+    },
+    {
+      "path": "/index.html",
+      "sha256": "a769b160885379e12f8e51a98e3ecc28473ce0e8b34d238412ec3185202ad931"
+    },
+    {
+      "path": "/sw.js",
+      "sha256": "616a095787d4b5dbdf06452706006dd62bcb2aa4351453ad8846673b8fca98b5"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+    },
+    {
+      "path": "/assets/arcade-D-mAhBvv.js",
+      "sha256": "e20da2e077fa5efecbccb13cfe21c324a1a422331fae82300c9229d614cdbb3f"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-CkbrnVG3.js",
+      "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+    },
+    {
+      "path": "/assets/codeProgress-0F1BWzlV.js",
+      "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+    },
+    {
+      "path": "/assets/FocusMenu-DL_0FTRx.js",
+      "sha256": "6c73754d55fe7ffcfff0c3026ea516f15c8949de62c238b7662d717c77e616c0"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-CGRHH7r_.css",
+      "sha256": "8e8a36840378dea17d341408dcd6d887324f37e999a40b6620a24d24fff5129f"
+    },
+    {
+      "path": "/assets/arcade-DREgWwaJ.css",
+      "sha256": "65a981063949d021d8ed3612d874996d36397bb76eadfa2d4b54cab860004867"
+    }
+  ]
+}

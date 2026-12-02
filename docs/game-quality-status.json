@@ -2798,5 +2798,17 @@
     "verifiedAt": "2026-12-02T20:08:14.450Z",
     "testsPassed": 779,
     "evidence": "docs/qa-evidence/chess-memory-colour-play-20261202/README.md"
+  },
+  "latestColourPlayPair10": {
+    "runtime": "0285bf548176e243c7ff6988bb3dbe51745fefd8",
+    "worker": "amari-discovery-v143",
+    "entry": "/assets/arcade-D-mAhBvv.js",
+    "backendUrl": "https://dinospace-nfa5goq61-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_J9Q3s37RXuyDsGtBf55xzX4fW1KN",
+    "gatewayDeployment": "6b107b48e1b0f5d94fce1af9",
+    "gatewayDraft": "6b107b13abd9ac0b4568d443",
+    "verifiedAt": "2026-12-02T20:11:36.385Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/astronaut-solar-colour-play-20261202/README.md"
   }
 }
