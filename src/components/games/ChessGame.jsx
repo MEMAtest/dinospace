@@ -427,16 +427,22 @@ export default function ChessGame({
     } else setMessage('That move is not legal. The board stays ready for another try.');
   };
 
+  const selectForMove = (square) => {
+    setSelected(square);
+    setMessage(legalMovesFrom(currentGame, square).length
+      ? 'Choose a highlighted square to move this piece.'
+      : 'This piece has no legal move. Choose another piece.');
+  };
   const chooseSquare = (square) => {
     if (!humanTurn || busyRef.current) return;
     const piece = currentGame.get(square);
     if (!selected) {
-      if (isHumanPiece(piece)) setSelected(square);
+      if (isHumanPiece(piece)) selectForMove(square);
       else setMessage('Choose one of your own pieces first.');
       return;
     }
-    if (square === selected) { setSelected(null); return; }
-    if (isHumanPiece(piece)) { setSelected(square); return; }
+    if (square === selected) { setSelected(null); setMessage('Choose one of your pieces.'); return; }
+    if (isHumanPiece(piece)) { selectForMove(square); return; }
     moveHumanPiece(selected, square);
   };
 
@@ -578,10 +584,11 @@ export default function ChessGame({
         <h1 ref={headingRef} tabIndex={-1}>Chess vs computer</h1>
       </header>
       <section className="chess-match-layout" aria-label="Chess match">
-        <div className="chess-match-status">
+        <div className="chess-match-status" data-turn-state={status.gameOver ? 'finished' : status.inCheck ? 'check' : humanTurn ? 'your-turn' : 'computer'}>
           <strong>{status.gameOver ? status.message : thinking ? 'Computer thinking…' : `${colorName(currentSnapshot.turn)} to move${status.inCheck ? ' · Check!' : ''}`}</strong>
           <span>You are {colorName(colorCode(humanColor))}</span>
         </div>
+        <p className="chess-live-message chess-move-instruction" role="status">{pendingError ? message : thinking ? 'The computer is choosing a move.' : message}</p>
         <div className="chess-board-frame">
           <div className="chess-play-board" role="grid" aria-label={`Chess board. ${colorName(colorCode(humanColor))} at bottom`}>
             {squareOrder.map(({ square, piece }, index) => {
@@ -607,7 +614,6 @@ export default function ChessGame({
           </div>
         </div>
         <div className="chess-control-card">
-          <p className="chess-live-message" role="status">{pendingError ? message : thinking ? 'The computer is choosing a move.' : message}</p>
           {conflictError && <p className="focus-game-message" role="alert">This board no longer matches the saved game.</p>}
           <div className="focus-game-actions">
             {conflictError ? <button type="button" className="focus-game-button is-primary" onClick={load}>Load saved game</button>

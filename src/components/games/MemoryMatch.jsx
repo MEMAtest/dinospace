@@ -571,9 +571,14 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
         <header className="text-center">
           <p className="text-sm font-bold">Memory Match · {level.name} · {levelIndex + 1} of {levels.length}</p>
           <h1 className="text-xl font-black sm:text-2xl">{showLevelComplete ? 'Board complete!' : 'Find the matching pairs'}</h1>
-          <p className="text-sm font-semibold" aria-label="Round statistics">{matches} of {level.emojis.length} pairs · {moves} moves</p>
+          <div className="memory-match-counters" aria-label="Round statistics">
+            <div><strong data-memory-pair-count>{matches}/{level.emojis.length}</strong> pairs</div>
+            <progress aria-label="Pairs found" value={matches} max={level.emojis.length} />
+            <div><strong>{moves}</strong> moves</div>
+          </div>
         </header>
         <section ref={playAreaRef} id="memory-play-area" tabIndex={-1} className="memory-play-area" aria-label={`${level.name} memory board`}>
+          {!showLevelComplete && <p className="memory-next-move">{flipped.length === 1 ? 'Flip one more card.' : flipped.length === 2 ? 'Watch the two pictures.' : matches ? 'Flip another card.' : 'Flip a card to start.'}</p>}
           <div className="memory-board" data-pairs={level.emojis.length} style={{ '--memory-columns': level.columns }}>{deck.map(renderCard)}</div>
           {feedback && !showLevelComplete && <p className="memory-feedback" role="status">{feedback}</p>}
         </section>

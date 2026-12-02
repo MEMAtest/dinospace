@@ -217,3 +217,17 @@
 .chess-focused-main .chess-full-header { margin: 0 auto .45rem; border: 0; box-shadow: none; background: transparent; }
 .chess-focused-main .chess-full-header h1 { font-size: clamp(1.4rem, 4vw, 2rem); }
 .chess-focused-main .chess-control-card { box-shadow: none; }
+.chess-focused-main .chess-match-status {
+  width: min(100%, 760px);
+  min-height: 2.7rem;
+  padding: .45rem .65rem;
+  border: 1px solid #b0c2de;
+  background: #ebf0fb;
+  color: #223d66;
+}
+.chess-focused-main .chess-match-status strong { font-size: clamp(1rem, 3.8vw, 1.35rem); }
+.chess-match-status[data-turn-state="your-turn"] { background: #dcf7e6; border-color: #82b69a; color: #1a5338; }
+.chess-match-status[data-turn-state="check"] { background: #ffedc1; border-color: #ba8e38; color: #633b11; }
+.chess-focused-main .chess-move-instruction { width: min(100%, 760px); min-height: 2.65rem; border-radius: .65rem; background: #fffdf1; color: #3a3228; }
+.chess-focused-main .chess-play-target { width: 29%; height: 29%; background: #075440; }
+.chess-focused-main .chess-play-target--capture { width: 76%; height: 76%; background: transparent; }
