@@ -232,7 +232,6 @@ export default function OddOneOut({ onBack, playSfx, soundOn, onToggleSound, spe
       action: () => startChapter(entry.id),
     })) : []),
     ...(isPlaying && !answerSaved ? [
-      ...(!clueUsed ? [{ label: 'Show clue', action: () => { closeOptions(); showClue(); } }] : []),
       ...(soundOn && hasRuleAudio ? [{ label: 'Hear the rule', action: () => { closeOptions(); speakLine(round.prompt); } }] : []),
     ] : []),
     ...(isPlaying && answerSaved && soundOn && hasExplanationAudio ? [{
@@ -262,7 +261,7 @@ export default function OddOneOut({ onBack, playSfx, soundOn, onToggleSound, spe
         </>}
         {isPlaying && <>
           {!answerSaved && <p className="odd-focus-rule">{round.property}</p>}
-          {clueVisible && !answerSaved && <p className="focus-game-message" role="note">{round.clue}</p>}
+          {clueVisible && !answerSaved && <p className="thinking-focus-clue focus-game-message" role="status">{round.clue}</p>}
           {!answerSaved && step === 'pick' && <>
             {round.id === 'rule-pattern' && <div className="odd-focus-reference" aria-label="Reference pattern: circle, square, circle, square">
               {['circle', 'square', 'circle', 'square'].map((art, index) => <span key={index}><PictureArt entry={{ art }} /></span>)}
@@ -274,12 +273,12 @@ export default function OddOneOut({ onBack, playSfx, soundOn, onToggleSound, spe
             </div>
           </>}
           {chosenItem && step === 'reason' && <div className="odd-focus-chosen">
-            <PictureArt entry={chosenItem} /><strong>{chosenItem.label}</strong>
+            <PictureArt entry={chosenItem} /><div><span>Your pick</span><strong>{chosenItem.label}</strong></div>
           </div>}
           {step === 'reason' && !answerSaved && !saveError && <div className="odd-focus-reasons" role="group" aria-label="Choose why this item does not belong">
             {round.choices.map(choice => <button key={choice.id} type="button" className="focus-game-button" onClick={() => chooseReason(choice)}>{choice.text}</button>)}
           </div>}
-          {wrong && !answerSaved && <p className="focus-game-message" role="status">{step === 'reason' ? 'Try another reason. Read the rule again.' : 'Try another picture. Check the rule again.'}</p>}
+          {wrong && !answerSaved && <p className="thinking-focus-retry focus-game-message" role="status">{step === 'reason' ? 'Try another reason. Read the rule again.' : 'Try another picture. Check the rule again.'}</p>}
           {saveError && <p className="focus-game-message" role="alert">{saveError}</p>}
           {answerSaved && <div className="pattern-focus-explanation" role="status">
             <p>{resultMessage}</p>
@@ -290,6 +289,7 @@ export default function OddOneOut({ onBack, playSfx, soundOn, onToggleSound, spe
               ? <button type="button" className="focus-game-button is-primary" onClick={recordCorrectAnswer}>Retry save</button>
               : <>
                 {answerSaved && <button ref={advanceRef} type="button" className="focus-game-button is-primary" onClick={nextRound}>{roundIndex === run.length - 1 ? 'Finish chapter' : 'Next round'}</button>}
+                {!answerSaved && !clueUsed && <button type="button" className="focus-game-button thinking-clue-button" onClick={showClue}>Show clue</button>}
                 <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
               </>}
           </div>

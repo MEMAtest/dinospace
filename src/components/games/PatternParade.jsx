@@ -202,7 +202,6 @@ const PatternParade = ({ onBack = noop, playSfx = noop, speak = noop, soundOn, o
       { label: 'How patterns work', description: PATTERN_INTRO_RULE, button: 'Back to Pattern Parade', action: () => { closeOptions(); playExactNarration(PATTERN_INTRO_RULE); } },
     ] : []),
     ...(isPlaying && answerState !== 'correct' ? [
-      ...(!hintUsed ? [{ label: 'Show clue', action: () => { closeOptions(); revealHint(); } }] : []),
       { label: 'How patterns work', description: PATTERN_INTRO_RULE, button: 'Back to the pattern', action: () => { closeOptions(); playExactNarration(PATTERN_INTRO_RULE); } },
       ...(soundOn && hasClip(PROMPT) ? [audioChoice('Hear the question', PROMPT)] : []),
       ...(hintShown && soundOn && hasClip(round.clue) ? [audioChoice('Hear the clue', round.clue)] : []),
@@ -232,8 +231,8 @@ const PatternParade = ({ onBack = noop, playSfx = noop, speak = noop, soundOn, o
           </div>
         </>}
         {isPlaying && <>
-          <div className="pattern-focus-sequence" aria-label={round.kind === 'growing' ? 'Growing groups' : 'Repeating pattern'}>
-            {round.sequence.map((value, index) => <div className="pattern-focus-token" key={index}>
+          <div className="pattern-focus-sequence" data-showing-clue={hintShown && answerState !== 'correct' || undefined} aria-label={round.kind === 'growing' ? 'Growing groups' : 'Repeating pattern'}>
+            {round.sequence.map((value, index) => <div className="pattern-focus-token" key={index} style={{ '--pattern-step': index }}>
               {round.kind === 'growing' ? <><PatternShape token={round.token} size={30} count={value} /><span>{value} shapes</span></> : <PatternShape token={value} size={54} />}
             </div>)}
             <div className={`pattern-focus-token ${answerState === 'correct' ? 'is-answer' : 'is-missing'}`} aria-label={answerState === 'correct' ? 'Correct next step' : 'Missing next step'}>
@@ -248,11 +247,12 @@ const PatternParade = ({ onBack = noop, playSfx = noop, speak = noop, soundOn, o
               return <button type="button" key={value} data-pattern-choice={label} aria-label={label} onClick={() => handleAnswer(value)}>{selection(value)}</button>;
             })}
           </div>}
-          {answerState === 'wrong' && <p className="focus-game-message" role="status">Try another picture. Look at the shapes in order.</p>}
-          {hintShown && answerState !== 'correct' && <p className="focus-game-message" role="status">{round.clue}</p>}
+          {answerState === 'wrong' && <p className="thinking-focus-retry focus-game-message" role="status">Try another picture. Look at the shapes in order.</p>}
+          {hintShown && answerState !== 'correct' && <p className="thinking-focus-clue focus-game-message" role="status">{round.clue}</p>}
           {answerState === 'correct' && <div className="pattern-focus-explanation" role="status"><strong>{round.rule}</strong>{hintUsed && <p>Clue used · assisted practice</p>}</div>}
           <div className="focus-game-actions mt-4">
             {answerState === 'correct' && <button ref={advanceRef} type="button" className="focus-game-button is-primary" onClick={nextRound}>{roundIndex === run.rounds.length - 1 ? 'Finish chapter' : 'Next pattern'}</button>}
+            {answerState !== 'correct' && !hintUsed && <button type="button" className="focus-game-button thinking-clue-button" onClick={revealHint}>Show clue</button>}
             <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
           </div>
         </>}
