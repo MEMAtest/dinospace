@@ -137,7 +137,7 @@ export default function CreativeCanvas({ playerId, mixing = false, onLessons, on
       { label: 'Empty bucket', action: () => { setScoops([]); setView('mix'); } },
     ] : []),
     ...(hasArt ? [{ label: 'Clear sheet', description: 'Undo can bring this sheet back while you are here.', action: () => { updateSheet(newSheet()); setNotice('Sheet cleared. You can undo that.'); goToCanvas(); } }] : []),
-    ...(mixing ? [{ label: 'Paint lessons', action: onLessons }] : []),
+    ...(mixing ? [{ label: 'Drawing tools', action: () => setView('tools') }] : []),
     { label: 'Back to Creative Lab', action: onBack },
   ];
   const openMore = () => {
@@ -146,7 +146,7 @@ export default function CreativeCanvas({ playerId, mixing = false, onLessons, on
   };
   const backFromOptions = () => { setRelief(null); goToCanvas(); };
 
-  return <div className="focus-game creative-canvas-focus" data-board-focus="">
+  return <div className={`focus-game creative-canvas-focus${mixing ? ' mixing-canvas-focus' : ''}`} data-board-focus="">
     <main className={`focus-game-body${view === 'canvas' || view === 'relief' ? '' : ' is-menu'}`}>
       <header className="focus-game-heading"><h1>{view === 'tools' ? 'Drawing tools' : view === 'mix' ? 'Mix paint' : title}</h1></header>
       {view === 'options' && <FocusMenu choices={options} onBack={backFromOptions} />}
@@ -194,9 +194,10 @@ export default function CreativeCanvas({ playerId, mixing = false, onLessons, on
           <DrawingPaper key={art.template} sheet={sheet} picture={picture} tool={tool} colour={colour} size={activeSize} stamp={stamp} onChange={updateSheet} onRegion={changeRegion}/>
         </div>
         <div className="focus-game-actions mt-3">
-          {mixing ? <button type="button" className="focus-game-button" onClick={() => setView('mix')}>Mix paint</button>
+          {mixing ? <button type="button" className="focus-game-button is-primary" onClick={() => setView('mix')}>Mix paint</button>
             : <button type="button" className="focus-game-button" onClick={onLessons}>Shape lessons</button>}
-          <button type="button" className="focus-game-button" onClick={() => setView('tools')}>Tools</button>
+          {mixing ? <button type="button" className="focus-game-button" onClick={onLessons}>Paint lessons</button>
+            : <button type="button" className="focus-game-button" onClick={() => setView('tools')}>Tools</button>}
           <button type="button" className="focus-game-button" onClick={openMore}>Options</button>
         </div>
       </>}

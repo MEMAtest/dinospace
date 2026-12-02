@@ -295,14 +295,18 @@ export default function ColorMixingLab({ onBack, playSfx, soundOn, onToggleSound
           </div>
         </>}
         {inPlay && <>
-          {!answer && !mixed && <p className="focus-game-message">{activeLab === 'make' ? `Choose a recipe to make ${mission.resultColor.toLowerCase()}.` : `Add ${mission.proportions.join(' and ')}.`}</p>}
+          {!answer && !mixed && <p className="focus-game-message colour-mix-instruction">
+            {totalNeeded > 0 && totalAdded === totalNeeded ? 'Tap Mix paint to see what you made.'
+              : activeLab === 'make' ? selectedRecipeCard ? 'Tap the paint pots to add your scoops.' : `Choose a recipe to make ${mission.resultColor.toLowerCase()}.`
+                : `Add ${mission.proportions.join(' and ')}.`}
+          </p>}
           {activeLab === 'make' && !answer && <label className="focus-game-menu">Recipe
             <select value={selectedRecipe} onChange={event => { empty(); setSelectedRecipe(event.target.value); }}>
               <option value="">Choose a recipe</option>
               {recipeChoices.map(card => <option key={card.id} value={card.id}>{Object.entries(card.scoops).map(([name,count]) => `${count} ${name}`).join(' + ')}</option>)}
             </select>
           </label>}
-          <div className="colour-focus-stage">
+          <div className="colour-focus-stage" data-mixed={mixed || undefined}>
             <div className="colour-focus-bowl" aria-label="Paints in mixing bowl" style={mixed ? { backgroundColor: mixedColour } : undefined}>
               {mixed ? <span>Mixed paint</span> : Object.entries(added).filter(([, count]) => count).flatMap(([name,count]) => Array.from({length:count},(_,index) => <span key={`${name}-${index}`} className="colour-scoop" style={{ backgroundColor: colourFor(name) }} aria-label={`${name} scoop`} />))}
               {!mixed && !totalAdded && <span>Empty bowl</span>}
@@ -311,14 +315,14 @@ export default function ColorMixingLab({ onBack, playSfx, soundOn, onToggleSound
           </div>
           {saveError && <p role="alert" className="focus-game-message">{saveError}</p>}
           {!answer && !mixed && (activeLab !== 'make' || selectedRecipeCard) && <div className="colour-focus-pots" role="group" aria-label="Paint pots">
-            {required.map(({ name,count }) => <button key={name} type="button" className="focus-game-button" onClick={() => addScoop(name)} disabled={totalAdded >= totalNeeded || (added[name] || 0) >= count} aria-label={`Add ${name} paint`}>
+            {required.map(({ name,count }) => <button key={name} type="button" className="focus-game-button" style={{ '--scoop-colour': colourFor(name) }} onClick={() => addScoop(name)} disabled={totalAdded >= totalNeeded || (added[name] || 0) >= count} aria-label={`Add ${name} paint`}>
               <span style={{ backgroundColor: colourFor(name) }} />{name} · {added[name] || 0}/{count}
             </button>)}
           </div>}
           {clue && !answer && <p role="status" className="focus-game-message">{clue}</p>}
           {wrong && <p role="status" className="focus-game-message">{recipeWrong ? 'That recipe missed the target. Empty the bowl or choose another recipe.' : 'Try another answer.'}</p>}
           {mixed && !answer && activeLab !== 'make' && !saveError && <>
-            <p className="focus-game-message">{activeLab === 'light' ? 'Is the paint lighter or darker?' : 'What colour did you make?'}</p>
+            <p className="focus-game-message colour-mix-instruction">{activeLab === 'light' ? 'Is the paint lighter or darker?' : 'What colour did you make?'}</p>
             <div className="colour-focus-pots" role="group" aria-label="Choose the result">
               {options.map(choice => <button key={choice} type="button" className="focus-game-button" onClick={() => choose(choice)} aria-label={`Choose ${choice}`}>
                 {activeLab !== 'light' && <span style={{ backgroundColor: colourFor(choice) }} />}{choice}

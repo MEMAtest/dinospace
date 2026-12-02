@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Volume2 } from 'lucide-react';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import { getTaughtGraphemes, makeLearningEvent } from '../../data/literacy.js';
 import { rewardClaimToken } from '../../data/playerRewards.js';
@@ -465,11 +466,15 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
   const audioPrompt = listen ? 'Hear the sound' : 'Hear the word';
   const canHear = soundOn && (listen ? phonemeAudio?.[round?.target.sound] : segment && promptClip);
 
-  return <div className="focus-game" data-board-focus="" data-safari-round={menu ? undefined : round.id}>
+  return <div className="focus-game safari-focus" data-board-focus="" data-safari-round={menu ? undefined : round.id} data-safari-stage={chapter?.id}>
     <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : ''}`}>
       <header className="focus-game-heading">
         {!menu && <p>Sound Safari · {chapter.title} · {roundIndex + 1} of 6</p>}
         <h1 ref={headingRef} tabIndex={-1}>{chapterResult ? 'Chapter complete!' : menu ? 'Sound Safari' : instruction}</h1>
+        {!menu && <div className="safari-trail" aria-hidden="true">
+          {Array.from({ length: 6 }, (_, index) => <span key={index}
+            data-state={index < roundIndex || index === roundIndex && correct ? 'done' : index === roundIndex ? 'current' : undefined} />)}
+        </div>}
       </header>
       {optionsOpen ? <FocusMenu choices={menu ? [...chapterChoices, soundChoice] : playChoices} onBack={closeOptions} /> : menu ? <>
         {chapterResult && <p className="focus-game-message" role="status">{chapterResult.chapter.title} saved.</p>}
@@ -483,9 +488,9 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
       </> : <>
         {showVisualPrompt && !feedback && <p className="text-sm font-semibold text-slate-700">Visual practice · assisted</p>}
         {!feedback && <>
-          {canHear && <div className="focus-game-actions my-3"><button type="button" className="focus-game-button is-primary" onClick={listen ? () => playPhoneme(round.target.sound) : playWordPrompt}>{audioPrompt}</button></div>}
+          {canHear && <div className="focus-game-actions my-3"><button type="button" className="focus-game-button safari-listen" onClick={listen ? () => playPhoneme(round.target.sound) : playWordPrompt}><Volume2 size={23} aria-hidden="true" />{audioPrompt}</button></div>}
           {blend && !showPictures && <div className="my-3 grid grid-cols-3 gap-2" aria-label="Blend tiles">
-            {round.word.phonemes.map((sound, index) => <button type="button" key={`${sound}-${index}`} disabled={index > blendStep} onClick={() => chooseBlendTile(index, sound)} aria-label={showVisualPrompt ? `Sound ${index + 1}: ${sound}` : `Hear sound ${index + 1}`} aria-pressed={index < blendStep} className={`focus-game-button min-w-0 text-lg ${index === blendStep ? 'ring-2 ring-teal-700' : ''}`}>{showVisualPrompt ? sound : index + 1}</button>)}
+            {round.word.phonemes.map((sound, index) => <button type="button" key={`${sound}-${index}`} disabled={index > blendStep} onClick={() => chooseBlendTile(index, sound)} aria-label={showVisualPrompt ? `Sound ${index + 1}: ${sound}` : `Hear sound ${index + 1}`} aria-pressed={index < blendStep} data-current={index === blendStep || undefined} className="focus-game-button safari-sound">{showVisualPrompt ? sound : index + 1}</button>)}
           </div>}
           {segment && <>
             <figure className="mx-auto my-3 w-28 text-center sm:w-36" aria-label={showVisualPrompt ? 'Picture and word for this challenge' : 'Picture for this challenge'}>
@@ -495,15 +500,17 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
             <div className="my-3 flex min-h-9 flex-wrap justify-center gap-2" aria-label="Selected sounds" aria-live="polite">
               {selectedSounds.map(id => <span key={id} className="rounded-lg bg-teal-100 px-3 py-1 font-bold">{segmentChoices.find(item => item.id === id)?.sound}</span>)}
             </div>
-            <div className="my-3 grid grid-cols-3 gap-2" aria-label="Sound tiles">{segmentChoices.map(choice => <button type="button" key={choice.id} onClick={() => chooseSound(choice)} aria-pressed={selectedSounds.includes(choice.id)} aria-label={soundOn ? `Hear /${choice.sound}/ and add it` : `Add /${choice.sound}/`} className={`focus-game-button min-w-0 ${selectedSounds.includes(choice.id) ? '!bg-teal-100' : ''}`}>/{choice.sound}/</button>)}</div>
+            <div className="my-3 grid grid-cols-3 gap-2" aria-label="Sound tiles">{segmentChoices.map(choice => <button type="button" key={choice.id} onClick={() => chooseSound(choice)} aria-pressed={selectedSounds.includes(choice.id)} aria-label={soundOn ? `Hear /${choice.sound}/ and add it` : `Add /${choice.sound}/`} className="focus-game-button safari-sound">/{choice.sound}/</button>)}</div>
           </>}
           {showPictures && <div className="my-3 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Picture choices">
-            {options.map((option, index) => <button type="button" key={option.id} onClick={() => answer(option)} data-word={option.id} aria-label={`Picture choice ${index + 1}: ${option.word.toLowerCase()}`} className="focus-game-button min-w-0 px-2 py-2"><SvgWordPicture item={option} /></button>)}
+            {options.map((option, index) => <button type="button" key={option.id} onClick={() => answer(option)} data-word={option.id} aria-label={`Picture choice ${index + 1}: ${option.word.toLowerCase()}`} className="focus-game-button safari-picture"><SvgWordPicture item={option} /></button>)}
           </div>}
           {clueText && <p className="focus-game-message" role="status">{clueText}</p>}
         </>}
-        {correct && <div className="mx-auto mb-2 w-28 sm:w-36"><SvgWordPicture item={listen ? round.pictureWord : round.word} /></div>}
-        {feedback && <p className="focus-game-message" role="status">{feedback.text}</p>}
+        {feedback && <div className="safari-feedback" data-answer={correct ? 'correct' : 'retry'}>
+          {correct && <div className="w-24 shrink-0 sm:w-28"><SvgWordPicture item={listen ? round.pictureWord : round.word} /></div>}
+          <p className="focus-game-message" role="status">{feedback.text}</p>
+        </div>}
         {completionError && <p className="focus-game-message" role="alert">{completionError}</p>}
         {audioNote && <p role="status">{audioNote}</p>}
         <div className="focus-game-actions">
