@@ -1,0 +1,130 @@
+{
+  "release": {
+    "runtime": "1d455f83b16f70cccd16c6c42b899bb172c1e04b",
+    "worker": "amari-discovery-v137",
+    "entry": "/assets/arcade-C5cCBwsD.js",
+    "backendUrl": "https://dinospace-ld5jz00u8-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_AZ7f7SbkdNSADh5VKyxCr2xC7rLw",
+    "gatewayDeployment": "6b10761d9c74473b6853959d",
+    "gatewayDraft": "6b10758b075fcc03dd762ce8",
+    "verifiedAt": "2026-12-02T19:50:01.533Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/count-trace-colour-play-20261202/README.md"
+  },
+  "liveRuns": [
+    {
+      "activity": "count",
+      "width": 390,
+      "height": 740,
+      "game": "Count the Stars",
+      "rounds": 18,
+      "objects": 126,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "count",
+      "width": 820,
+      "height": 1180,
+      "game": "Count the Stars",
+      "rounds": 18,
+      "objects": 129,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "count",
+      "width": 1440,
+      "height": 900,
+      "game": "Count the Stars",
+      "rounds": 18,
+      "objects": 109,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "trace",
+      "width": 390,
+      "height": 740,
+      "game": "Letter Trace",
+      "letters": 24,
+      "chapters": 3,
+      "strokes": 41,
+      "input": "touch",
+      "savedUnlock": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "trace",
+      "width": 820,
+      "height": 1180,
+      "game": "Letter Trace",
+      "letters": 24,
+      "chapters": 3,
+      "strokes": 44,
+      "input": "touch",
+      "savedUnlock": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "trace",
+      "width": 1440,
+      "height": 900,
+      "game": "Letter Trace",
+      "letters": 24,
+      "chapters": 3,
+      "strokes": 49,
+      "input": "keyboard practice",
+      "savedUnlock": true,
+      "errors": [],
+      "providerRequests": 0
+    }
+  ],
+  "verifiedAssetHashes": [
+    {
+      "path": "/",
+      "sha256": "1d840efa2f5997ac9d85fa5ff4d4e206bba9210cc031e7caa4644d992400bfe4"
+    },
+    {
+      "path": "/index.html",
+      "sha256": "1d840efa2f5997ac9d85fa5ff4d4e206bba9210cc031e7caa4644d992400bfe4"
+    },
+    {
+      "path": "/sw.js",
+      "sha256": "8850ed61384c7b9d915f981b888aecef98b4ebe0b752242d463ada1b90cb5a6b"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+    },
+    {
+      "path": "/assets/arcade-C5cCBwsD.js",
+      "sha256": "ca0f5b1992d8dcc287a31589fb4a837c83888dede64662bd69a64b929f880503"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-CINHIYoj.js",
+      "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+    },
+    {
+      "path": "/assets/codeProgress-0F1BWzlV.js",
+      "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+    },
+    {
+      "path": "/assets/FocusMenu-LeJIxTgZ.js",
+      "sha256": "6330a2faf349c1e53c3f7ca80b009369dc306243ec6a2dc813c65caa22f81bdf"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-B4RBTycf.css",
+      "sha256": "bd1d41ba5cc6b299bcc84e5376a3752adcc5fb829f41bfde356ce3fd5018d225"
+    },
+    {
+      "path": "/assets/arcade-D184Pq8b.css",
+      "sha256": "5c4e383b50090c2991ffc4257704830dd3b22f7dc18e8a70b375c18ea95e9424"
+    }
+  ]
+}
