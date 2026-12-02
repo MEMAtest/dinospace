@@ -170,13 +170,14 @@ const AmariLetterTrace = ({
     const strokes = getLetterStrokes(traceLetter, rect.width, rect.height);
     guideRef.current = strokes;
     ctx.clearRect(0, 0, rect.width, rect.height);
-    ctx.fillStyle = '#f8fcff';
+    ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, rect.width, rect.height);
     const activeStroke = Math.min(strokeStateRef.current.completed, strokes.length - 1);
     strokes.forEach((stroke, index) => {
       ctx.beginPath();
       stroke.forEach((point, pointIndex) => pointIndex === 0 ? ctx.moveTo(point.x, point.y) : ctx.lineTo(point.x, point.y));
-      ctx.strokeStyle = index < strokeStateRef.current.completed ? 'rgba(22,163,74,.35)' : index === activeStroke && showGuide ? 'rgba(245,158,11,.92)' : 'rgba(37,99,235,.35)';
+      ctx.strokeStyle = index < strokeStateRef.current.completed ? '#97e0b1'
+        : index !== activeStroke ? '#c3cbbb' : showGuide ? '#fac754' : '#88beef';
       ctx.lineWidth = index === activeStroke && showGuide ? 34 : 25;
       ctx.setLineDash(index < strokeStateRef.current.completed ? [] : [4, 11]);
       ctx.lineCap = 'round';
@@ -562,7 +563,6 @@ const AmariLetterTrace = ({
       button: 'Start chapter', action: () => chooseChapter(index),
     })) : []),
     ...(phase === 'play' && !roundPassed && !wordChoices.length ? [
-      { label: showGuide ? 'Watch stroke again' : 'Watch this stroke', action: () => { closeOptions(); showHint(); } },
       { label: 'Retry trace', action: () => { closeOptions(); restartTrace(); } },
       { label: keyboardMode ? 'Use touch or mouse' : 'Use keyboard', action: () => { closeOptions(); toggleKeyboard(); } },
     ] : []),
@@ -600,7 +600,10 @@ const AmariLetterTrace = ({
         <p className="trace-round-kicker text-center text-xs font-black uppercase text-blue-800">{chapter.title} · Letter {roundIndex + 1} of 8</p>
         <h1 className="trace-round-title mt-1 text-center text-2xl font-black text-blue-950">{roundPassed ? 'You did it!' : wordStep ? `Find a word for ${letter.lower}` : `Trace ${traceLetter}`}</h1>
         {!roundPassed && !wordStep && <>
-          <p className="trace-round-instruction mt-2 text-center font-bold text-slate-700">{traceReady ? 'All strokes traced. Check your shape.' : `Start at green ${strokeStateRef.current.completed + 1}. Follow the arrows, then lift.`}</p>
+          <div className="trace-step-cue">
+            <strong>{traceReady ? 'All strokes traced' : `Stroke ${strokeStateRef.current.completed + 1}/${currentStrokeCount}`}</strong>
+            <p className="trace-round-instruction">{traceReady ? 'Check your shape.' : 'Start at green. Follow the arrows, then lift.'}</p>
+          </div>
           {level === 1 && <p className="trace-same-letter mt-2 text-center font-bold text-indigo-800" aria-label={`Same letter pair: capital ${letter.upper} and lowercase ${letter.lower}`}>Same letter: <span className="px-2 text-3xl">{letter.upper} {letter.lower}</span> · trace {traceLetter}</p>}
           <div className="trace-progress-track mt-3 h-3 overflow-hidden rounded-full bg-sky-100" role="progressbar" aria-label="Letter path progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={traceProgress}><div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-700" style={{ width: `${traceProgress}%` }} /></div>
           <div className="trace-focus-paper relative w-full overflow-hidden rounded-xl border border-sky-200 bg-white">
@@ -622,7 +625,10 @@ const AmariLetterTrace = ({
           <button type="button" onClick={chapterSavePending ? saveChapter : advance} className="focus-game-button is-primary mt-3 w-full">{chapterSavePending ? 'Retry saving chapter' : roundIndex + 1 === LETTER_TRACE_ROUNDS_PER_LEVEL ? 'Finish chapter' : 'Next letter'}</button>
         </section>}
         {!roundPassed && <p className="trace-feedback-live mt-2 font-bold text-slate-700" aria-live="polite">{feedback}</p>}
-        <button type="button" onClick={openOptions} className="focus-game-button mt-2 w-full">Options</button>
+        <div className="focus-game-actions mt-2">
+          {!roundPassed && !wordStep && !traceReady && <button type="button" className="focus-game-button trace-demo-button" onClick={showHint}>{showGuide ? 'Watch stroke again' : 'Watch this stroke'}</button>}
+          <button type="button" onClick={openOptions} className="focus-game-button">Options</button>
+        </div>
       </section>
     </main>;
   };

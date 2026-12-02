@@ -344,8 +344,6 @@ const AmariCountTheStars = ({ onBack, playSfx = () => {}, speak = () => {}, canc
     };
   });
   const playChoices = [
-    ...(!roundHadHint && phase === 'count' ? [{ label: 'Show a clue', action: () => { closeOptions(); showCountingClue(); } }] : []),
-    ...(phase === 'answer' ? [{ label: 'Recount from 1', description: 'Recounting uses a clue.', action: () => { closeOptions(); restartCount(); } }] : []),
     soundChoice,
     { label: 'Back to Maths Missions', action: leaveGame },
   ];
@@ -354,7 +352,7 @@ const AmariCountTheStars = ({ onBack, playSfx = () => {}, speak = () => {}, canc
     : phase === 'count' ? 'Tap each object once.' : phase === 'answer' ? `How many ${pluralOf(round.scene.noun)} did you count?` : 'Count complete!';
   const readAgain = () => speak(COUNT_THE_STARS_NARRATION.instruction, { premium: false, segments: [COUNT_THE_STARS_NARRATION.instruction] });
 
-  return <div data-board-focus="" className="focus-game" data-count-phase={phase}>
+  return <div data-board-focus="" className="focus-game count-survey-focus" data-count-phase={phase}>
     <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : ''}`}>
       <header className="focus-game-heading">
         {!menu && <p>Count the Stars · {episode.name} · {roundIndex + 1} of {run.rounds.length}</p>}
@@ -383,7 +381,10 @@ const AmariCountTheStars = ({ onBack, playSfx = () => {}, speak = () => {}, canc
             <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
           </div>
         </> : round && <>
-          {phase === 'count' && <p className="font-semibold" aria-live="polite">{tappedIds.length ? `Counted ${tappedIds.length}.` : strategy}</p>}
+          {phase === 'count' && <div className="count-survey-meter">
+            <p aria-live="polite">Counted <strong data-counted-total>{tappedIds.length}</strong></p>
+            <p>{strategy}</p>
+          </div>}
           <div className={`my-3 rounded-2xl bg-gradient-to-br p-1 ${round.scene.backdrop}`}>
           <div className={`relative mx-auto aspect-square w-full rounded-3xl border border-white/25 bg-black/20  ${phase === 'count' ? 'max-w-[32rem]' : phase === 'answer' ? 'max-w-[18rem] sm:max-w-[22rem]' : 'max-w-[160px] sm:max-w-[220px]'}`} data-layout-variant={round.layoutVariant} data-count-episode={episode.id} data-count-question={round.id} data-run-seed={run.seed} data-round-index={roundIndex + 1} role="group" aria-label={`Counting board for ${round.scene.title}; ${layoutDescription}`}>
             {round.objects.map((object) => {
@@ -395,8 +396,8 @@ const AmariCountTheStars = ({ onBack, playSfx = () => {}, speak = () => {}, canc
             })}
           </div>
           </div>
-          {phase === 'answer' && <div className="my-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Choose the total">
-            {round.options.map(option => <button key={option} type="button" className="focus-game-button text-xl" onClick={() => handleAnswer(option)}>{option}</button>)}
+          {phase === 'answer' && <div className="count-survey-answers" role="group" aria-label="Choose the total">
+            {round.options.map(option => <button key={option} type="button" className="focus-game-button" onClick={() => handleAnswer(option)}>{option}</button>)}
           </div>}
           {hintText && <p className="focus-game-message" role="status">{hintText}</p>}
           {phase !== 'count' && feedback && <p className="focus-game-message" role="status">{feedback}</p>}
@@ -406,6 +407,8 @@ const AmariCountTheStars = ({ onBack, playSfx = () => {}, speak = () => {}, canc
             {phase === 'fact' && (needsCompletion ? <button ref={nextRef} type="button" className="focus-game-button is-primary" disabled={receiptBusy} onClick={retryCompletion}>{completionSaved ? 'Retry saved stars' : 'Retry saving survey'}</button>
               : <button ref={nextRef} type="button" className="focus-game-button is-primary" onClick={advance}>{roundIndex === run.rounds.length - 1 ? 'Finish survey' : 'Next round'}</button>)}
             {!needsCompletion && <>
+              {!roundHadHint && phase === 'count' && <button type="button" className="focus-game-button count-survey-hint" onClick={showCountingClue}>Show a clue</button>}
+              {phase === 'answer' && <button type="button" className="focus-game-button count-survey-hint" onClick={restartCount}>Recount from 1</button>}
               {soundOn && phase === 'count' && <button type="button" className="focus-game-button" onClick={readAgain}>Hear instructions</button>}
               {soundOn && phase === 'fact' && <button type="button" className="focus-game-button" onClick={replayFact}>Hear explanation</button>}
               <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>

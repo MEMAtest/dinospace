@@ -548,6 +548,24 @@
 .monster-feedback { padding: .6rem .75rem; border-radius: .6rem; background: #fff; }
 .monster-feedback[data-correct] { border: 1px solid #7fbd99; background: #ddf8e5; color: #1f5034; }
 
+.count-survey-focus { --play-paper: #eef0ff; --play-ink: #243365; --play-action: #3849a8; }
+.count-survey-meter {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  padding: .5rem .75rem;
+  border: 1px solid #929dd8;
+  border-radius: .8rem;
+  background: #e0e7ff;
+  color: #223475;
+  font-weight: 750;
+}
+.count-survey-meter p:first-child { flex: none; display: flex; align-items: center; gap: .35rem; }
+.count-survey-meter strong { font-size: 1.65rem; font-variant-numeric: tabular-nums; }
+.count-survey-answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.5rem, 1fr)); gap: .5rem; margin: .75rem 0; }
+.count-survey-answers .focus-game-button { min-height: 3.6rem; border: 2px solid #9ca9d9; font-size: 1.65rem; }
+.count-survey-hint.focus-game-button { background: #fff1b1; border-color: #bc9242; color: #603d0a; }
+
 .colour-focus-stage { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: .6rem; margin-block: .65rem; }
 .colour-focus-bowl, .colour-focus-object {
   display: flex;

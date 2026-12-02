@@ -154,6 +154,28 @@
   padding: .85rem;
 }
 
+.trace-focused {
+  --play-paper: #eff4ff;
+  --play-ink: #283771;
+  --play-action: #4a3c96;
+}
+.trace-step-cue {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 3.4rem;
+  margin-block: .45rem;
+  padding: .45rem .65rem;
+  border: 1px solid #99c7b5;
+  border-radius: .75rem;
+  background: #dff7e4;
+  color: #174d3d;
+  font-weight: 750;
+}
+.trace-step-cue strong { font-size: 1.1rem; line-height: 1.15; }
+.trace-step-cue .trace-round-instruction { margin: 0; }
+.trace-demo-button.focus-game-button { background: #fff1b1; border-color: #bc9242; color: #603d0a; }
+
 @media (max-width: 640px) {
   .trace-header {
     min-height: 3.25rem;
