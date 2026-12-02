@@ -9,6 +9,7 @@ import { createStoryImage, createStoryNarration, createStoryOutline, createStory
 import { isUsableStoryBlob, storyAssetInventory, validateStoryMediaAssets, validateStoryMediaBlob } from '../../data/storybookAssets.js';
 import { getStoryAsset, getStoryAssetInventory, getStoryBookRecord, getStoryLibraryInventory, getChildProfilesInventory, getAskiaStoryReaderInventory, saveChildProfile, deleteChildProfile, getStorySeriesInventory, saveStorySeries, saveStoryAsset, saveStoryBook, importStorybookRecords } from '../../data/storybookStorage.js';
 import { pagesForAgeBand } from '../../data/storybookValidation.js';
+import { storyPageArtDirection, storySpellingLetters } from '../../data/storybookSpelling.js';
 import { commitStoryCompletion, commitStoryProgress, getBookProgress, readStoryProgress, readStoryProgressState, saveActiveChildId } from '../../data/storybookProfiles.js';
 import { decorateStoryBook, filterStoryBooks, STORYBOOK_SHELVES } from '../../data/storybookLibrary.js';
 import { createStorybookBackup, readStorybookBackup } from '../../data/storybookBackup.js';
@@ -814,7 +815,9 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
           const page = record.pages[index];
           let imageBlob = await getStoryAsset(page.imageAssetKey);
           if (!await usableStoredAsset(page.imageAssetKey, 'image')) {
-            const prompt = `${page.imagePrompt}. Style: ${record.style}. Character continuity guide: ${continuityPrompt(record)}. This is page ${page.number} of ${record.pages.length}. Show a clear child-friendly action with the full characters visible, varied camera angle, no cropping, no words, no letters, no logos, no watermark.`;
+            const spellingPage = storySpellingLetters(page.text).length > 0;
+            const composition = spellingPage ? 'Use an eye-level close portrait without visible props.' : 'Show a clear child-friendly action with the full characters visible and a varied camera angle.';
+            const prompt = `${storyPageArtDirection(page)} Style: ${record.style}. Character continuity guide: ${continuityPrompt(record)}. This is page ${page.number} of ${record.pages.length}. ${composition} No words, no letters, no logos, no watermark.`;
             imageBlob = await createStoryImage({ prompt, referenceImage: record.referenceImage || coverReference }, session, controller.signal);
             await saveAsset(page.imageAssetKey, imageBlob);
             completed += 1;
@@ -1295,6 +1298,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
   }
 
   const pendingCompletion = completionSaveError && completionErrorSlugRef.current === selectedBook.slug;
+  const spellingLetters = selectedBook.custom && !isCover ? storySpellingLetters(currentPage?.text) : [];
   const nextPage = async () => {
     if (pageIndex < pages.length - 1) { goToScreen(pageIndex + 1, { shouldPlay: started && autoRead }); return; }
     if (!await finishBook()) return;
@@ -1344,6 +1348,9 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
           <div className="stories-focus-page" role="region" aria-label="Story words">
             {!isCover && <h2>{currentPage.title}</h2>}
             <p>{isCover ? selectedBook.summary : currentPage.text}</p>
+            {spellingLetters.length > 0 && <div className="stories-focus-spelling mt-3 flex flex-wrap gap-2" role="group" aria-label={`Spelling: ${spellingLetters.join(', ')}`}>
+              {spellingLetters.map((letter, index) => <span key={index} className="grid size-12 place-items-center rounded-lg border-2 border-violet-300 bg-violet-100 text-2xl font-black text-violet-950" aria-hidden="true">{letter}</span>)}
+            </div>}
             {selectedBook.custom && selectedBook.status !== 'ready' && <p className="text-sm">Saved draft. You can read the text now.</p>}
             {audioError && <p role="status" className="text-sm">Read-aloud is unavailable for this page.</p>}
           </div>
