@@ -806,8 +806,17 @@
 .discovery-game-surface .focus-game[data-board-focus] { display: flow-root; }
 
 .maths-focus { display: flow-root; background: #fff6e8; }
-.maths-focus[data-addition-phase] { --maths-lesson-art: url('/art/catalog-v3/game-addition.webp'); }
-.maths-focus[data-numberline-phase] { --maths-lesson-art: url('/art/catalog-v3/game-numberline.webp'); }
+.maths-focus[data-addition-phase] {
+  --maths-lesson-art: url('/art/catalog-v3/game-addition.webp');
+  --play-paper: #fff5e5;
+  --play-action: #9d4824;
+}
+.maths-focus[data-numberline-phase] {
+  --maths-lesson-art: url('/art/catalog-v3/game-numberline.webp');
+  --play-paper: #e9f9f4;
+  --play-ink: #18483e;
+  --play-action: #206752;
+}
 .maths-focus[data-subtraction-phase] { --maths-lesson-art: url('/art/catalog-v3/game-subtraction.webp'); }
 .maths-focus[data-timeteller-phase] { --maths-lesson-art: url('/art/catalog-v3/game-timeteller.webp'); }
 .maths-focus .focus-game-body:not(.is-menu) {
@@ -815,6 +824,34 @@
   padding: clamp(.75rem, 2.2vw, 1.6rem);
 }
 .maths-focus [data-addition-model] > div { max-width: none; }
+.addition-equation {
+  border-radius: .7rem;
+  background: #ffe7b9;
+  color: #672e1c;
+  font-size: clamp(1.65rem, 6vw, 2.45rem);
+  font-weight: 850;
+  text-align: center;
+}
+[data-addition-group="first"] { border-color: #7ba8d1; background: #e7f3ff; color: #204b76; }
+[data-addition-group="second"] { border-color: #d09862; background: #fff0d9; color: #743e21; }
+.maths-model-action.focus-game-button { border-color: #87abac; background: #d7f3ed; color: #204d50; }
+.maths-next-cue { margin-top: .7rem; font-weight: 850; }
+.maths-result-cue { padding: .55rem .75rem; border-radius: .6rem; background: #fff; }
+.maths-result-cue[data-correct] { border: 1px solid #85b8a1; background: #def6e8; color: #1b4d3a; }
+.number-line-hop-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  padding: .45rem .7rem;
+  border: 1px solid #7bb8ab;
+  border-radius: .7rem;
+  background: #d1f5df;
+  color: #1b5847;
+  font-weight: 850;
+}
+.number-line-hop-count strong { font-size: 1.55rem; font-variant-numeric: tabular-nums; }
+.number-line-hop-count progress { width: min(45%, 13rem); accent-color: #187861; }
 .maths-object-token { width: clamp(1.75rem, 5vw, 3.5rem); height: auto; flex: 0 0 auto; }
 .maths-focus .maths-clock-practice > button { align-self: flex-start; }
 .number-line-track { height: clamp(6rem, 16svh, 10rem); }

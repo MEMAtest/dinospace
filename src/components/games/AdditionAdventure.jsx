@@ -342,7 +342,8 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
         <div
           role="group"
           aria-label={joined ? `${label} moved into the joined group` : `${label}, ${count} ${count === 1 ? question.one : question.many}`}
-          className={`maths-addition-group min-w-24 rounded-2xl border-2 border-slate-200 bg-white p-2 transition-all duration-500 motion-reduce:transition-none ${joined ? 'opacity-45' : ''}`}
+          data-addition-group={label === 'First group' ? 'first' : 'second'}
+          className={`maths-addition-group min-w-24 rounded-2xl border-2 p-2 transition-all duration-500 motion-reduce:transition-none ${joined ? 'opacity-45' : ''}`}
         >
           <p className="text-xs font-black">{joined ? `Moved from ${label.toLowerCase()}` : `${label}: ${count === 0 ? '0 (empty)' : count}`}</p>
           <div className="mt-1 flex max-w-full flex-wrap gap-1" aria-hidden="true">
@@ -360,7 +361,7 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
           role="group"
           aria-label={`Joined group, ${question.answer} ${question.answer === 1 ? question.one : question.many}`}
         >
-          <b>Joined group: {question.answer}</b>
+          <b>All together</b>
           <div className="mt-1 flex max-w-full flex-wrap justify-center gap-1" aria-hidden="true">
             {Array.from({ length: question.answer }, (_, index) => (
               <svg key={index} viewBox="0 0 32 32" className="maths-object-token" focusable="false">
@@ -371,7 +372,7 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
         </div>
       );
       return (
-        <div className="mx-auto w-full max-w-2xl" aria-label="Two groups shown separately before adding">
+        <div className="mx-auto w-full max-w-2xl">
           {modelJoined ? joinedGroup : (
             <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
               {objectGroup(question.a, 'First group', false)}
@@ -445,19 +446,22 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
         </div>
       </> : <>
-        {equation && <p className="mb-3 text-center text-2xl font-black" aria-label={`Equation: ${equation}`}>{equation}</p>}
-        <div className="maths-play-model my-3" data-addition-model>{model}</div>
+        {equation && <p className="addition-equation" aria-label={`Equation: ${equation}`}>{equation}</p>}
+        <div className="maths-play-model my-3" data-addition-model data-groups-joined={modelJoined || undefined}>{model}</div>
+        {!locked && question?.type !== 'bond' && <div className="focus-game-actions">
+          <button type="button" onClick={() => setModelJoined(joined => !joined)} className="focus-game-button maths-model-action">{modelJoined ? 'Split the groups apart' : 'Bring the groups together'}</button>
+        </div>}
+        {!locked && <p className="maths-next-cue">{question?.type === 'bond' ? 'Choose the missing part.' : 'Choose the total.'}</p>}
         {!locked && <div className="maths-answer-grid my-3 grid grid-cols-2 gap-2" role="group" aria-label="Choose the answer">
           {question?.options.map(option => <button key={option} type="button" onClick={() => attempt(option)} className="focus-game-button text-xl" aria-label={`Answer ${option}`}>{option}</button>)}
         </div>}
-        {feedback && <p role="status" className="focus-game-message">{feedback}</p>}
+        {feedback && <p role="status" className="focus-game-message maths-result-cue" data-correct={locked || undefined}>{feedback}</p>}
         {completionError && <p role="alert" className="focus-game-message">{completionError}</p>}
         <div className="focus-game-actions">
           {completionError ? <button ref={nextRef} type="button" data-addition-result-retry onClick={() => void finishChapter(pendingCompletionRef.current)} disabled={completionPending} className="focus-game-button is-primary">{completionPending ? 'Saving…' : 'Retry saving this result'}</button>
             : locked && <button ref={nextRef} type="button" onClick={next} disabled={completionPending} className="focus-game-button is-primary">{completionPending ? 'Saving…' : roundIndex === 5 ? 'Finish chapter' : 'Next question'}</button>}
           {!completionError && !completionPending && <>
             {soundOn && <button type="button" className="focus-game-button" onClick={() => tell(speak, locked ? question.explanation : question.prompt, arithmeticNarrationSegments(question, locked ? 'explanation' : undefined))}>{locked ? 'Hear explanation' : 'Hear question'}</button>}
-            {!locked && question?.type !== 'bond' && <button type="button" onClick={() => setModelJoined(joined => !joined)} className="focus-game-button">{modelJoined ? 'Split the groups apart' : 'Bring the groups together'}</button>}
             <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
           </>}
         </div>

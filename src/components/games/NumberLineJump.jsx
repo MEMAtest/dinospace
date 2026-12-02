@@ -238,7 +238,7 @@ export default function NumberLineJump({
     if (!q || locked || q.type !== 'hop') return;
     const dir = q.direction;
     const next = position + dir;
-    if (next < 0 || next > 10 || trail.length >= q.b) return;
+    if (next < 0 || next > chapter.max || trail.length >= q.b) return;
     if (value !== next) {
       onGameEvent?.('numberline', 'answer_attempt', {
         level: chapterIndex, round: ri, seed, difficulty: chapter.id,
@@ -388,8 +388,11 @@ export default function NumberLineJump({
       action: () => start(index),
     };
   });
+  const hearMission = () => tell(speak, locked ? q.explanation : numberLineNarrationText(q), numberLineNarrationSegments(q, locked ? 'explanation' : undefined));
+  const activeHop = !locked && q?.type === 'hop';
   const playChoices = [
     ...(!locked && !hintUsed ? [{ label: 'Use one hint', action: () => { closeOptions(); hint(); } }] : []),
+    ...(soundOn && activeHop ? [{ label: 'Hear mission', action: () => { closeOptions(); hearMission(); } }] : []),
     soundChoice,
     { label: backLabel, action: leave },
   ];
@@ -411,28 +414,32 @@ export default function NumberLineJump({
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
         </div>
       </> : <>
+        {activeHop && <div className="number-line-hop-count">
+          <p>Hops made <strong data-hops-made>{trail.length}/{q.b}</strong></p>
+          <progress aria-label="Hops made" value={trail.length} max={q.b} />
+        </div>}
         {q.type === 'compare' ? <div className="maths-play-model my-3 grid gap-2">
           <NumberLineJourney compact limit={limit} start={q.start1} end={q.end1} position={q.end1} showRoute label={`Frog A · ${q.hops1} hops`} />
           <NumberLineJourney compact limit={limit} start={q.start2} end={q.end2} position={q.end2} showRoute label={`Frog B · ${q.hops2} hops`} />
-        </div> : <div className="maths-play-model my-3"><NumberLineJourney compact limit={limit} label={q.type === 'hop' ? `${trail.length} of ${q.b} hops made` : q.missing === 0 ? 'Find the start' : q.missing === 1 ? 'Count the spaces' : 'Find the landing number'}
+        </div> : <div className="maths-play-model my-3"><NumberLineJourney compact limit={limit} label={q.type === 'hop' ? locked ? `${trail.length} of ${q.b} hops made` : 'Follow the frog' : q.missing === 0 ? 'Find the start' : q.missing === 1 ? 'Count the spaces' : 'Find the landing number'}
           start={q.type === 'hop' ? q.a : missingStart ? undefined : q.start} end={q.type === 'hop' || missingEnd ? undefined : q.end} position={q.type === 'hop' ? position : missingEnd ? q.start : q.end}
           trail={trail} showRoute={q.type === 'missing' && (hintUsed || locked)} onSwipe={q.type === 'hop' ? direction => hopTo(position + direction) : undefined} disabled={locked} /></div>}
-        {!locked && q.type === 'hop' && <div className="focus-game-actions my-3" role="group" aria-label="Hop controls">
-          <button type="button" className="focus-game-button" disabled={position <= 0} onClick={() => hopTo(position - 1)} onKeyDown={event => { if (event.key === 'ArrowLeft') { event.preventDefault(); hopTo(position - 1); } }}>Hop back</button>
-          <button type="button" className="focus-game-button" disabled={position >= 10} onClick={() => hopTo(position + 1)} onKeyDown={event => { if (event.key === 'ArrowRight') { event.preventDefault(); hopTo(position + 1); } }}>Hop forward</button>
+        {activeHop && <div className="focus-game-actions my-3" role="group" aria-label="Hop controls">
+          <button type="button" className="focus-game-button maths-model-action" disabled={position <= 0} onClick={() => hopTo(position - 1)} onKeyDown={event => { if (event.key === 'ArrowLeft') { event.preventDefault(); hopTo(position - 1); } }}><span aria-hidden="true">← </span>Hop back</button>
+          <button type="button" className="focus-game-button maths-model-action" disabled={position >= limit} onClick={() => hopTo(position + 1)} onKeyDown={event => { if (event.key === 'ArrowRight') { event.preventDefault(); hopTo(position + 1); } }}>Hop forward<span aria-hidden="true"> →</span></button>
           <p className="sr-only" aria-live="polite">Frog at {position}. Accepted hops: {trail.join(', ') || 'none'}.</p>
         </div>}
-        {!locked && q.type !== 'hop' && <div className="my-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Choose the answer">
+        {!locked && q.type !== 'hop' && <><p className="maths-next-cue">Choose the answer.</p><div className="maths-answer-grid my-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Choose the answer">
           {q.options.map(value => <button key={value} type="button" onClick={() => answer(value)} className="focus-game-button text-xl">{value === 'same' ? 'Same' : q.type === 'compare' ? `Frog ${value}` : value}</button>)}
-        </div>}
-        {feedback && <p className="focus-game-message" role="status">{feedback}</p>}
+        </div></>}
+        {feedback && <p className="focus-game-message maths-result-cue" data-correct={locked || undefined} role="status">{feedback}</p>}
         {completionError && <p className="focus-game-message" role="alert">{completionError}</p>}
         <div className="focus-game-actions">
           {completionError ? <button ref={nextRef} type="button" data-numberline-result-retry onClick={() => void finishChapter(completionRef.current)} disabled={completionBusy} className="focus-game-button is-primary">{completionBusy ? 'Saving…' : 'Retry saving this result'}</button>
             : locked && <button ref={nextRef} type="button" onClick={next} disabled={completionBusy} className="focus-game-button is-primary">{completionBusy ? 'Saving…' : ri === 5 ? 'Finish world' : 'Next mission'}</button>}
           {!completionError && !completionBusy && <>
 
-            {soundOn && <button type="button" className="focus-game-button" onClick={() => tell(speak, locked ? q.explanation : numberLineNarrationText(q), numberLineNarrationSegments(q, locked ? 'explanation' : undefined))}>{locked ? 'Hear explanation' : 'Hear mission'}</button>}
+            {soundOn && !activeHop && <button type="button" className="focus-game-button" onClick={hearMission}>{locked ? 'Hear explanation' : 'Hear mission'}</button>}
             <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
           </>}
         </div>
