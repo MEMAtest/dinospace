@@ -170,7 +170,7 @@ const createWorker = ({ precacheAssets = [], networkRoutes = new Map() } = {}) =
 };
 
 test('service worker source keeps its shell and media caches separate', () => {
-  assert.match(workerSource, /const CACHE_NAME = 'amari-discovery-v142'/);
+  assert.match(workerSource, /const CACHE_NAME = 'amari-discovery-v143'/);
   assert.doesNotMatch(workerSource, /const CACHE_NAME = 'amari-discovery-v40'/);
   assert.match(workerSource, /const MEDIA_CACHE_NAME = 'amari-discovery-media-v1'/);
   assert.match(workerSource, /await cache\.addAll\(CORE_APP_SHELL\)/);
@@ -313,7 +313,7 @@ test('a temporary server error preserves and serves the good arcade shell', asyn
 
 test('an unrelated page or non-HTML response cannot replace the offline arcade', async () => {
   const worker = createWorker({ networkRoutes: new Map([['/', 'plain data']]) });
-  const cache = await worker.seedCache('amari-discovery-v142', [['/index.html', '<title>Arcade</title>']]);
+  const cache = await worker.seedCache('amari-discovery-v143', [['/index.html', '<title>Arcade</title>']]);
   const otherPage = await worker.dispatch('fetch', { request: navigationRequest('/robots.txt') });
   assert.equal(otherPage.responsePromise, undefined);
   const nonHtml = await worker.dispatch('fetch', { request: navigationRequest('/') });

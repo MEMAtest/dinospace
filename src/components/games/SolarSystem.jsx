@@ -789,7 +789,6 @@ const SolarSystem = ({ onBack, onLaunchGame, playSfx, soundOn, onToggleSound, sp
   };
   const options = [
     ...(!inMission ? [
-      { label: overview ? `Inspect ${selectedPlanet.name}` : 'Show all planets', action: () => orbitAction(toggleOverview) },
       { label: 'Turn left', action: () => orbitAction(() => orreryRef.current?.rotate('y',-.35)) },
       { label: 'Turn right', action: () => orbitAction(() => orreryRef.current?.rotate('y',.35)) },
       { label: 'Tilt up', action: () => orbitAction(() => orreryRef.current?.rotate('x',.25)) },
@@ -810,6 +809,11 @@ const SolarSystem = ({ onBack, onLaunchGame, playSfx, soundOn, onToggleSound, sp
         {inMission && panel === 'play' && <p>Solar System Explorer · {selectedPlanet.name}</p>}
         <h1>{panel === 'details' ? `About ${selectedPlanet.name}` : inMission && panel === 'play' ? currentMissionStage === 'complete' ? 'Mission saved!' : `${selectedPlanet.name} mission` : 'Solar System Explorer'}</h1>
       </header>
+      {showScene && <label className="focus-game-menu solar-focus-world">Choose a world
+        <select value={selectedPlanet.name} disabled={Boolean(pendingSave)} onChange={event => selectPlanet(event.target.value)}>
+          {PLANETS.map(planet => <option key={planet.name} value={planet.name}>{planet.name}{planet.name === 'Pluto' ? ' (dwarf planet)' : ''}{badges.includes(planet.name) ? ' ★' : ''}</option>)}
+        </select>
+      </label>}
       <div className={showScene ? 'solar-focus-model' : 'hidden'} data-solar-view={overview ? 'overview' : selectedPlanet.name}>
         <SolarOrrery ref={orreryRef} onSelect={selectPlanet} paused={paused} selectedPlanet={selectedPlanet} />
       </div>
@@ -821,19 +825,19 @@ const SolarSystem = ({ onBack, onLaunchGame, playSfx, soundOn, onToggleSound, sp
         <button type="button" className="focus-game-button mt-3" onClick={closeOptions}>Back to exploration</button>
       </> : <>
         {!inMission ? <>
-          <label className="focus-game-menu solar-focus-world">Choose a world
-            <select value={selectedPlanet.name} disabled={Boolean(pendingSave)} onChange={event => selectPlanet(event.target.value)}>
-              {PLANETS.map(planet => <option key={planet.name} value={planet.name}>{planet.name}{planet.name === 'Pluto' ? ' (dwarf planet)' : ''}{badges.includes(planet.name) ? ' ★' : ''}</option>)}
-            </select>
-          </label>
           <p className="focus-game-message">Drag to turn the model. Sizes and distances are simplified.</p>
           <div className="focus-game-actions">
             <button type="button" className="focus-game-button is-primary" disabled={Boolean(pendingSave)} onClick={startMission}>{completedQuizzes[selectedPlanet.name] ? 'Replay' : 'Start'} {selectedPlanet.name} mission</button>
+            <button type="button" className="focus-game-button solar-model-button" onClick={toggleOverview}>{overview ? `Inspect ${selectedPlanet.name}` : 'Show all planets'}</button>
             <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
           </div>
         </> : <>
           {currentMissionStage === 'discover' && <>
-            <p className="focus-game-message">Choose three discoveries · {mission.factsSeen.length} of 3 seen</p>
+            <div className="solar-discovery-meter">
+              <p>Discoveries <strong data-solar-facts-seen>{mission.factsSeen.length}/3</strong></p>
+              <progress aria-label="Discoveries seen" value={mission.factsSeen.length} max={3} />
+            </div>
+            <p className="focus-game-message">Tap three facts to open the challenge.</p>
             <div className="solar-focus-facts" aria-label="Discovery facts">
               {selectedPlanet.facts.map((fact,index) => <button key={fact} type="button" className="focus-game-button" disabled={Boolean(pendingSave)} onClick={() => handleFact(index)} aria-pressed={mission.factsSeen.includes(index)}>
                 {mission.factsSeen.includes(index) ? '✓ ' : ''}{fact}

@@ -344,9 +344,13 @@ const AstronautAcademy = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, 
   return <div className="focus-game astronaut-focus" data-board-focus="">
     <main className="focus-game-body">
       <header className="focus-game-heading">
-        <p>Astronaut Academy · {mission.title} · {qIndex + 1} of {mission.questions.length}</p>
+        <p>Astronaut Academy · {mission.title}</p>
         <h1>{question.q}</h1>
       </header>
+        <div className="astro-mission-meter">
+          <p>Question <strong data-astro-round-number>{qIndex + 1}/{mission.questions.length}</strong></p>
+          <progress aria-label="Questions answered" value={qIndex + Number(feedback?.kind === 'correct')} max={mission.questions.length} />
+        </div>
         <section className="astro-question-stage" aria-live="polite">
           <div className={`astro-question-card ${feedback?.kind === 'correct' ? 'is-solved' : ''}`} data-astro-question={question.questionId} data-astro-mission={mission.id} data-run-seed={seed}>
             {feedback?.kind !== 'correct' && <div className="astro-question-illustration"><QuestionVisual question={question} category={category} /></div>}
@@ -354,8 +358,8 @@ const AstronautAcademy = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, 
 
             {project && <section className="astro-transfer-project" data-project={project.id} aria-label={project.name}>
               <div><span className="astro-project-context" aria-hidden="true">{project.id === 'rocket-window' ? <Rocket size={38} /> : project.id === 'sea-research-map' ? <Waves size={38} /> : <UserRound size={38} />}</span><span className="astro-project-eyebrow">YOUR PROJECT</span><strong>{project.name}</strong><span>{project.slotLabel}</span></div>
-              <div className="astro-project-slot" data-placement={feedback?.kind || 'preview'} role="status" aria-live="polite">
-                {projectSelection ? <><AnswerVisual category={category} label={projectSelection} /><strong>{projectSelection}<small>{feedback?.kind === 'correct' ? 'Placed!' : 'Ready to place'}</small></strong></> : <span>Choose an item below to fill this slot</span>}
+              <div className="astro-project-slot" data-placement={feedback?.kind || (projectSelection ? 'ready' : 'preview')} role="status" aria-live="polite">
+                {projectSelection ? <><AnswerVisual category={category} label={projectSelection} /><strong>{projectSelection}<small>{feedback?.kind === 'correct' ? 'Placed!' : 'Ready to place'}</small></strong></> : <span>Choose an item below</span>}
               </div>
             </section>}
 
@@ -369,7 +373,6 @@ const AstronautAcademy = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, 
                   onClick={() => { playSfx('tap'); if (project) setProjectSelection(option.text); else handlePick(option); }}
                   disabled={answerLocked}
                 >
-                  <span className="astro-answer-letter">{String.fromCharCode(65 + index)}</span>
                   <span className="astro-answer-visual"><AnswerVisual category={category} label={option.text} /></span>
                   <span>{option.text}</span>
                 </button>

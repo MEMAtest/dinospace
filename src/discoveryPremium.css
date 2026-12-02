@@ -767,9 +767,32 @@
 }
 
 .solar-focus, .astronaut-focus { background: #edf4fc; }
+.solar-focus { --play-paper: #eaf4ff; --play-ink: #163a71; --play-action: #2b59a5; }
+.astronaut-focus { --play-paper: #edf0ff; --play-ink: #253568; --play-action: #5141a9; }
 .solar-focus .focus-game-body:not(.is-menu) { width: min(100%, 75rem); padding: clamp(.65rem, 2vw, 1.25rem); }
-.solar-focus-model { overflow: hidden; border-radius: .8rem; background: #081a38; }
-.solar-focus-world { margin-top: .65rem; font-weight: 800; }
+.solar-focus-model { overflow: hidden; border: 2px solid #7ba9da; border-radius: .8rem; background: #081a38; }
+.solar-focus-world { margin-block: .55rem; font-weight: 800; }
+.solar-focus-world select { border-color: #6691ca; background: #fafeff; }
+.solar-model-button.focus-game-button { background: #e0f5ff; border-color: #74a8c9; color: #245788; }
+.solar-discovery-meter, .astro-mission-meter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+  margin: 0 auto .5rem;
+  padding: .45rem .65rem;
+  border: 1px solid #8f9fdf;
+  border-radius: .65rem;
+  background: #e0e8ff;
+  color: #294581;
+  font-weight: 800;
+}
+.solar-discovery-meter strong, .astro-mission-meter strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.solar-discovery-meter progress, .astro-mission-meter progress { width: min(42%, 12rem); height: .65rem; accent-color: #4d52ab; }
+.astro-mission-meter { width: min(100%, 55rem); }
+.astronaut-focus .astro-prompt { color: #415581; font-weight: 850; }
+.astronaut-focus .astro-answer[aria-pressed="true"], .astro-project-slot[data-placement="ready"] { border-color: #b28536; background: #fff1c3; color: #634314; }
+.astro-project-slot[data-placement="correct"] { border-color: #4c9b75; background: #ddf9eb; color: #22583e; }
 .solar-focus-facts { display: grid; gap: .55rem; }
 .solar-focus-facts button { text-align: left; }
 .solar-focus-facts button[aria-pressed="true"] { background: #e0f1e4; }

@@ -552,18 +552,6 @@
   background: #ecfbf4;
 }
 
-.astro-answer-letter {
-  display: grid;
-  flex: 0 0 auto;
-  width: 25px;
-  height: 25px;
-  place-items: center;
-  border-radius: 8px;
-  color: #7684a2;
-  background: #edf1f8;
-  font-size: 11px;
-  font-weight: 900;
-}
 
 .astro-answer-visual {
   flex: 0 0 auto;
@@ -936,11 +924,6 @@
     font-size: 13px;
   }
 
-  .astro-answer-letter {
-    width: 22px;
-    height: 22px;
-    font-size: 10px;
-  }
 
   .astro-answer-visual {
     font-size: 22px;
