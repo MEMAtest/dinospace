@@ -2651,5 +2651,20 @@
     "verifiedAt": "2026-12-02T12:54:14+00:00",
     "evidence": "docs/qa-evidence/catalogue-pair-11-20261202/README.md",
     "scope": "Earth, Saturn and Pluto missions; all six Spelling Studio stages, sound start, progress and Back."
+  },
+  "latestCatalogueBackAndProgressionSweep": {
+    "runtime": "f52771d7368ba99252cfe71f42770c776716b8a2",
+    "entry": "/assets/arcade-BEst7BW5.js",
+    "worker": "amari-discovery-v129",
+    "publishedNetlifyDeployment": "6b1014dcbfa59a4fbb33ed03",
+    "backendUrl": "https://dinospace-a5ke837wv-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_Dgw24MvFr88kuZSbhJWFonM5L5aQ",
+    "verifiedAt": "2026-12-02T12:54:57+00:00",
+    "pairs": 11,
+    "gamesWithFreshPlaythroughs": 22,
+    "gameplayRuns": 66,
+    "entryExitChecks": 156,
+    "oldTabRefreshRuns": 3,
+    "evidence": "docs/qa-evidence/catalogue-back-and-progression-20261202/README.md"
   }
 }
