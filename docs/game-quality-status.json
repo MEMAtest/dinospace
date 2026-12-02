@@ -2870,5 +2870,17 @@
     "verifiedAt": "2026-12-02T20:41:49.682Z",
     "testsPassed": 780,
     "evidence": "docs/qa-evidence/fuel-facts-colour-play-20261202/README.md"
+  },
+  "latestColourPlayPair16": {
+    "runtime": "573637093feb46aaaae2b8766e246119f3fb8caf",
+    "worker": "amari-discovery-v149",
+    "entry": "/assets/arcade-CFqRNIG8.js",
+    "backendUrl": "https://dinospace-ltggc448t-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_FhWnHRkyBMB7UfeuTwc5Uqq2FwUM",
+    "gatewayDeployment": "6b1082ff6e37847310d56239",
+    "gatewayDraft": "6b1082d88055572e96bef616",
+    "verifiedAt": "2026-12-02T20:44:21.836Z",
+    "testsPassed": 780,
+    "evidence": "docs/qa-evidence/writing-letters-colour-play-20261202/README.md"
   }
 }

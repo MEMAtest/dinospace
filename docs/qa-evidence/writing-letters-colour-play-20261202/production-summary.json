@@ -1,0 +1,187 @@
+{
+  "release": {
+    "runtime": "573637093feb46aaaae2b8766e246119f3fb8caf",
+    "worker": "amari-discovery-v149",
+    "entry": "/assets/arcade-CFqRNIG8.js",
+    "backendUrl": "https://dinospace-ltggc448t-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_FhWnHRkyBMB7UfeuTwc5Uqq2FwUM",
+    "gatewayDeployment": "6b1082ff6e37847310d56239",
+    "gatewayDraft": "6b1082d88055572e96bef616",
+    "verifiedAt": "2026-12-02T20:44:21.836Z",
+    "testsPassed": 780,
+    "evidence": "docs/qa-evidence/writing-letters-colour-play-20261202/README.md"
+  },
+  "liveRuns": [
+    {
+      "activity": "writing",
+      "width": 390,
+      "height": 740,
+      "game": "My Writing Desk",
+      "firstProject": "Space postcard",
+      "nextAction": "Save draft",
+      "savedReopen": "saved",
+      "formattedText": true,
+      "picture": true,
+      "exportBytes": 125175,
+      "completed": true,
+      "horizontalOverflow": false,
+      "backRoute": "#/world/creative",
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "letters",
+      "width": 390,
+      "height": 740,
+      "game": "Letter Launch",
+      "chapterId": "letters-sound-scout",
+      "chapterTitle": "Word sound finder",
+      "rounds": 6,
+      "wrongRetry": true,
+      "heldNext": true,
+      "audioStarted": true,
+      "audio": [
+        {
+          "src": "https://dinospace.netlify.app/audio/en/e3773047-matilda.mp3",
+          "started": true,
+          "advanced": false
+        }
+      ],
+      "savedNextChapter": true,
+      "nextAction": "Start: New word explorer",
+      "nextChapterText": "Find the first sound in a taught, decodable word.",
+      "horizontalOverflow": false,
+      "backRoute": "#/world/read-write",
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "writing",
+      "width": 820,
+      "height": 1180,
+      "game": "My Writing Desk",
+      "firstProject": "Space postcard",
+      "nextAction": "Save draft",
+      "savedReopen": "saved",
+      "formattedText": true,
+      "picture": true,
+      "exportBytes": 125175,
+      "completed": true,
+      "horizontalOverflow": false,
+      "backRoute": "#/world/creative",
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "letters",
+      "width": 820,
+      "height": 1180,
+      "game": "Letter Launch",
+      "chapterId": "letters-sound-scout",
+      "chapterTitle": "Word sound finder",
+      "rounds": 6,
+      "wrongRetry": true,
+      "heldNext": true,
+      "audioStarted": true,
+      "audio": [
+        {
+          "src": "https://dinospace.netlify.app/audio/en/73a7d17b-matilda.mp3",
+          "started": true,
+          "advanced": false
+        }
+      ],
+      "savedNextChapter": true,
+      "nextAction": "Start: New word explorer",
+      "nextChapterText": "Find the first sound in a taught, decodable word.",
+      "horizontalOverflow": false,
+      "backRoute": "#/world/read-write",
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "writing",
+      "width": 1440,
+      "height": 900,
+      "game": "My Writing Desk",
+      "firstProject": "Space postcard",
+      "nextAction": "Save draft",
+      "savedReopen": "saved",
+      "formattedText": true,
+      "picture": true,
+      "exportBytes": 125175,
+      "completed": true,
+      "horizontalOverflow": false,
+      "backRoute": "#/world/creative",
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "letters",
+      "width": 1440,
+      "height": 900,
+      "game": "Letter Launch",
+      "chapterId": "letters-sound-scout",
+      "chapterTitle": "Word sound finder",
+      "rounds": 6,
+      "wrongRetry": true,
+      "heldNext": true,
+      "audioStarted": true,
+      "audio": [
+        {
+          "src": "https://dinospace.netlify.app/audio/en/aad0d402-matilda.mp3",
+          "started": true,
+          "advanced": false
+        }
+      ],
+      "savedNextChapter": true,
+      "nextAction": "Start: New word explorer",
+      "nextChapterText": "Find the first sound in a taught, decodable word.",
+      "horizontalOverflow": false,
+      "backRoute": "#/world/read-write",
+      "errors": [],
+      "providerRequests": 0
+    }
+  ],
+  "verifiedAssetHashes": [
+    {
+      "path": "/",
+      "sha256": "00813b0865be056191085b75e9a9901843a4776e2d91d4c845fc7051d62e0554"
+    },
+    {
+      "path": "/index.html",
+      "sha256": "00813b0865be056191085b75e9a9901843a4776e2d91d4c845fc7051d62e0554"
+    },
+    {
+      "path": "/sw.js",
+      "sha256": "57b78b041ba292196d55f2d17043038d44a7521cf4151b46cae9693cc46cbc54"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+    },
+    {
+      "path": "/assets/arcade-CFqRNIG8.js",
+      "sha256": "eaf6860b3bed0e0b5da281b51eb32d0bfacb35e3c820094d67bede2dd86e068e"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-C-WEG1Bt.js",
+      "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+    },
+    {
+      "path": "/assets/codeProgress-0F1BWzlV.js",
+      "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+    },
+    {
+      "path": "/assets/FocusMenu-C_tP0U5H.js",
+      "sha256": "097fb72a61a8ff69c7fc4ec72fbf1a9f23933de336e057b6e94b42316800d652"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-PlYC32zl.css",
+      "sha256": "e03ce0f05f2f1ff447c37e5ae515eec7a80094b91c8c9713ae2e1d7ef2eb16cc"
+    },
+    {
+      "path": "/assets/arcade-Dfrq_fFl.css",
+      "sha256": "98df18563807f14a7bcfd78abc0df4ff9e0c4208ccb7a9f8f7ba6f3cd7bd2fac"
+    }
+  ]
+}
