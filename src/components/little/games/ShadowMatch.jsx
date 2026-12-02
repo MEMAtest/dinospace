@@ -54,14 +54,14 @@ const ShadowRound = ({ target, kinds, count, mirror, similar, complete, mistake,
   return (
     <div data-shadow-board className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center gap-2 px-2 pb-2 sm:gap-3 sm:px-3 sm:pb-6">
       {!matched ? <>
-        <h2 className="text-center text-xl font-black leading-tight text-indigo-950">Find its shadow</h2>
+        <h2 className="shadow-match-prompt text-center text-xl font-black leading-tight">Tap the matching shadow</h2>
         <div ref={dinoRef} data-shadow-pieces>
           <DragItem label={`${SHADOW_DINO_NAMES[target]} — drag to its shadow`} data={{ kind: target }} onPickUp={hint.touch} onTap={sayCreature} onDrop={point => { const kind = shadowAt(point); return kind ? choose(kind) : false; }} className="w-[min(58vw,16rem)] rounded-[1.5rem] bg-white/60 p-2 shadow-xl sm:w-56 sm:rounded-[2rem] sm:p-3">
             <Dino kind={target} flip={flipped} className="pointer-events-none w-full" />
           </DragItem>
         </div>
         <p className="text-center font-black leading-tight text-indigo-950">{SHADOW_DINO_NAMES[target]}{target === 'ptero' ? ' · flying reptile' : ''}</p>
-        <p className="min-h-6 text-center text-sm font-bold leading-tight text-indigo-950 sm:leading-normal" role="status">{wrong ? 'Try again. Look at the head and tail.' : manualHint ? 'Compare the creature with the marked shadow.' : SHADOW_FEATURES[target]}</p>
+        <p className="shadow-match-cue min-h-6 text-center text-sm font-bold leading-tight sm:leading-normal" data-shadow-cue={wrong ? 'retry' : manualHint ? 'clue' : 'look'} role="status">{wrong ? 'Try again. Look at the head and tail.' : manualHint ? 'Compare the creature with the marked shadow.' : SHADOW_FEATURES[target]}</p>
         <div data-shadow-pieces className={`grid w-full gap-2 ${count >= 5 ? 'grid-cols-3' : count === 4 ? 'grid-cols-2 sm:grid-cols-4' : count === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
           {shadows.map((kind, index) => <button key={kind} type="button" ref={el => { shadowRefs.current[kind] = el; }} data-kind={kind} onClick={() => choose(kind)} aria-label={`Shadow option ${index + 1}`} className={`grid h-[clamp(5.75rem,24vw,8rem)] min-h-12 min-w-12 place-items-center rounded-[1.1rem] border-4 bg-white/40 p-1 shadow-lg transition focus-visible:outline focus-visible:outline-4 focus-visible:outline-indigo-800 relative sm:h-36 sm:rounded-[1.3rem] ${wrong === kind ? 'animate-shake bg-rose-200/70' : (manualHint || hint.strongHint) && kind === target ? 'border-amber-600 bg-amber-100/90 ring-2 ring-amber-500' : 'border-white/80'}`}>
             <Dino kind={kind} silhouette flip={mirror} className="pointer-events-none max-h-full w-full" />

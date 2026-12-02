@@ -678,6 +678,21 @@
 .fire-focus-count[data-all-out] { background: #dcfae8; color: #23563c; }
 .fire-focus-guidance { left: 2.5%; max-width: 55%; }
 .fire-focus-guidance[data-spraying] { background: #d4f3ff; color: #174a70; }
+.ladder-focus-prompt { border: 2px solid #6cb5c6; background: #dff8fe; color: #154e70; }
+.ladder-floor-number { border: 1px solid #97c9e8; background: #245985; }
+.ladder-focus-feedback { border-color: #bf9043; background: #fff1bd; color: #693e14; }
+[data-rescue-stage="climbing"] .ladder-focus-feedback, [data-rescue-stage="safe"] .ladder-focus-feedback {
+  border-color: #60a481; background: #def9e9; color: #225a40;
+}
+.shadow-match-prompt {
+  padding: .45rem .75rem;
+  border: 1px solid #8175bf;
+  border-radius: .7rem;
+  background: #eee7ff;
+  color: #382874;
+}
+.shadow-match-cue { padding: .3rem .55rem; border-radius: .55rem; background: #f5f2ff; color: #483573; }
+.shadow-match-cue:is([data-shadow-cue="retry"],[data-shadow-cue="clue"]) { background: #fff1bd; color: #683b12; }
 
 .spelling-focus, .trace-focused { background: #edf4fb; }
 .spelling-focus { --play-paper: #edf3ff; --play-ink: #263c72; --play-action: #3155a0; }

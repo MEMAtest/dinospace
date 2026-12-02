@@ -177,7 +177,7 @@ const LadderRound = ({ animals, targetFloor, byFloorNumber, complete, mistake, s
             speak?.(prompt);
           }
         }}
-        className="mx-auto mb-2 flex min-h-16 items-center gap-3 rounded-full bg-white/90 px-5 py-2 text-xl font-black text-slate-800 shadow-lg sm:text-2xl"
+        className="ladder-focus-prompt mx-auto mb-2 flex min-h-16 items-center gap-3 rounded-full px-5 py-2 text-xl font-black shadow-lg sm:text-2xl"
         aria-label={`Hear again: ${prompt}`}
         disabled={rescueStarted}
       >
@@ -185,10 +185,10 @@ const LadderRound = ({ animals, targetFloor, byFloorNumber, complete, mistake, s
         <span className="text-left text-sm leading-tight sm:text-lg">{byFloorNumber ? 'Tap floor' : `Find the ${target.name}`}</span>
         {byFloorNumber ? <span className="text-4xl text-rose-600">{targetFloor}</span> : <Animal animal={target} fixed className="h-12 w-12" />}
       </button>
-      <div data-ladder-board="" className="relative mx-auto w-full overflow-hidden rounded-xl border-2 border-white bg-gradient-to-b from-sky-300 to-sky-100" style={{ aspectRatio: '4 / 5', maxWidth: 'min(32rem, calc((100dvh - var(--rescue-ladder-chrome, 9rem)) * 0.8))' }}>
+      <div data-ladder-board="" data-rescue-stage={rescued ? 'safe' : rescueStarted ? 'climbing' : 'choosing'} className="relative mx-auto w-full overflow-hidden rounded-xl border-2 border-white bg-gradient-to-b from-sky-300 to-sky-100" style={{ aspectRatio: '4 / 5', maxWidth: 'min(32rem, calc((100dvh - var(--rescue-ladder-chrome, 9rem)) * 0.8))' }}>
         <div className="absolute inset-x-0 bottom-0 h-[12%] bg-gradient-to-b from-slate-400 to-slate-600" />
         {feedback && (
-          <p role={rescueStarted ? 'status' : 'alert'} aria-live="polite" className="absolute left-[3%] top-[3%] z-30 w-[38%] rounded-xl border-2 border-amber-700 bg-amber-50 px-2 py-2 text-center text-xs font-black leading-tight text-amber-950 shadow sm:text-sm">
+          <p role={rescueStarted ? 'status' : 'alert'} aria-live="polite" className="ladder-focus-feedback absolute left-[3%] top-[3%] z-30 w-[38%] rounded-xl border-2 px-2 py-2 text-center text-xs font-black leading-tight shadow sm:text-sm">
             {feedback}
           </p>
         )}
@@ -211,7 +211,7 @@ const LadderRound = ({ animals, targetFloor, byFloorNumber, complete, mistake, s
                 className={`absolute left-[6%] right-[6%] flex items-center gap-2 disabled:cursor-default ${wrongFloor === floor ? 'animate-shake' : ''}`}
                 style={{ bottom: `${index * (100 / animals.length) + (100 / animals.length) * 0.1}%`, height: `${(100 / animals.length) * 0.8}%` }}
               >
-                <span className="grid h-full w-8 place-items-center rounded-lg bg-slate-800 text-lg font-black text-white sm:w-10 sm:text-2xl">{floor}</span>
+                <span className="ladder-floor-number grid h-full w-8 place-items-center rounded-lg text-lg font-black text-white sm:w-10 sm:text-2xl">{floor}</span>
                 <span className={`relative h-full min-h-0 min-w-0 flex-1 overflow-hidden rounded-xl border-4 bg-sky-100 text-4xl shadow-inner sm:text-6xl ${glow ? 'animate-cell-pulse border-amber-400 bg-amber-100' : 'border-slate-800'}`}>
                   <span className={`absolute inset-1 ${gone ? 'opacity-0 transition-opacity' : ''}`}><Animal animal={animal} fixed /></span>
                 </span>
