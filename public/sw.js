@@ -1,6 +1,6 @@
 // Bump the app shell cache when compiled application assets change. Media has
 // its own stable cache so an app upgrade does not discard clips already used.
-const CACHE_NAME = 'amari-discovery-v129';
+const CACHE_NAME = 'amari-discovery-v131';
 const MEDIA_CACHE_NAME = 'amari-discovery-media-v1';
 const PRECACHE_ASSETS = []; // __PRECACHE_ASSETS__
 const CORE_APP_SHELL = [
@@ -166,24 +166,38 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
 
   if (request.mode === 'navigate') {
+    // Only the arcade routes can replace the offline arcade shell.
+    if (url.pathname !== '/' && url.pathname !== '/index.html') return;
     const finishLifetime = extendFetchLifetime(event);
-    event.respondWith(
-      fetch(request)
-        .then((networkResponse) => {
-          const copy = networkResponse.clone();
+    const cachedShell = async () => {
+      try {
+        const appCache = await caches.open(CACHE_NAME);
+        return await appCache.match('/index.html');
+      } catch {
+        return undefined;
+      }
+    };
+
+    event.respondWith((async () => {
+      let cacheWriteScheduled = false;
+      try {
+        const response = await fetch(request);
+        if (response.status >= 500) return await cachedShell() || response;
+        if (response.status === 200 && !response.redirected && /^text\/html\b/i.test(response.headers.get('content-type') || '')) {
+          const copy = response.clone();
           const cacheWrite = caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
           cacheWrite.then(finishLifetime, finishLifetime);
-          return networkResponse;
-        })
-        .catch(async () => {
-          try {
-            const appCache = await caches.open(CACHE_NAME);
-            return await appCache.match(request) || await appCache.match('/index.html');
-          } finally {
-            finishLifetime();
-          }
-        }),
-    );
+          cacheWriteScheduled = true;
+        }
+        return response;
+      } catch (error) {
+        const cached = await cachedShell();
+        if (cached) return cached;
+        throw error;
+      } finally {
+        if (!cacheWriteScheduled) finishLifetime();
+      }
+    })());
     return;
   }
 

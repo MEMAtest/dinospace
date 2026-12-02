@@ -22,6 +22,7 @@ const asBasicResponse = (body, options = {}) => {
 };
 
 const requestUrl = (key) => typeof key === 'string' ? key : key.url;
+const navigationRequest = (pathname) => Object.defineProperty(new Request(origin + pathname), 'mode', { value: 'navigate' });
 const listFiles = async (directory) => {
   const entries = await readdir(directory, { withFileTypes: true });
   const nested = await Promise.all(entries.map(async (entry) => {
@@ -169,7 +170,7 @@ const createWorker = ({ precacheAssets = [], networkRoutes = new Map() } = {}) =
 };
 
 test('service worker source keeps its shell and media caches separate', () => {
-  assert.match(workerSource, /const CACHE_NAME = 'amari-discovery-v129'/);
+  assert.match(workerSource, /const CACHE_NAME = 'amari-discovery-v131'/);
   assert.doesNotMatch(workerSource, /const CACHE_NAME = 'amari-discovery-v40'/);
   assert.match(workerSource, /const MEDIA_CACHE_NAME = 'amari-discovery-media-v1'/);
   assert.match(workerSource, /await cache\.addAll\(CORE_APP_SHELL\)/);
@@ -286,6 +287,39 @@ test('audio and story media cache on demand, survive offline reuse, and do not g
 
   const apiEvent = await worker.dispatch('fetch', { request: new Request(`${origin}/api/voice/story`) });
   assert.equal(apiEvent.responsePromise, undefined, 'API requests bypass the worker cache');
+});
+
+test('a temporary server error preserves and serves the good arcade shell', async () => {
+  const html = '<title>Arcade</title>';
+  const contentType = { 'Content-Type': 'text/html; charset=utf-8' };
+  let status = 200;
+  const worker = createWorker({ networkRoutes: new Map([
+    ['/', () => asBasicResponse(status === 200 ? html : '<title>Unavailable</title>', { status, headers: contentType })],
+  ]) });
+  const request = navigationRequest('/');
+  const navigate = async () => {
+    const event = await worker.dispatch('fetch', { request });
+    const response = await event.responsePromise;
+    await event.settle();
+    return response;
+  };
+
+  assert.equal(await (await navigate()).text(), html);
+  status = 503;
+  assert.equal(await (await navigate()).text(), html);
+  worker.setOnline(false);
+  assert.equal(await (await navigate()).text(), html);
+});
+
+test('an unrelated page or non-HTML response cannot replace the offline arcade', async () => {
+  const worker = createWorker({ networkRoutes: new Map([['/', 'plain data']]) });
+  const cache = await worker.seedCache('amari-discovery-v131', [['/index.html', '<title>Arcade</title>']]);
+  const otherPage = await worker.dispatch('fetch', { request: navigationRequest('/robots.txt') });
+  assert.equal(otherPage.responsePromise, undefined);
+  const nonHtml = await worker.dispatch('fetch', { request: navigationRequest('/') });
+  assert.equal(await (await nonHtml.responsePromise).text(), 'plain data');
+  await nonHtml.settle();
+  assert.equal(await (await cache.match('/index.html')).text(), '<title>Arcade</title>');
 });
 
 test('a cached full audio response satisfies byte ranges and partial responses are never cached', async () => {
