@@ -95,6 +95,9 @@
 @media (max-width: 649px) {
   [data-little-game="dinojigsaw"] .dino-jigsaw-tray { width: min(86%, 23rem); }
 }
+@media (max-width: 350px) {
+  [data-little-game="dinojigsaw"] .dino-jigsaw-tray { width: 77%; }
+}
 @media (min-width: 650px) {
   [data-little-game="dinojigsaw"] .dino-jigsaw-stage {
     display: grid;

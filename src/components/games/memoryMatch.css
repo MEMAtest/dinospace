@@ -540,8 +540,8 @@
   }
   .memory-match-app[data-focus-mode="true"] .memory-board[data-pairs="4"] {
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-auto-rows: clamp(3.2rem, calc((100dvh - var(--game-exit-height, 3.25rem) - 13rem) / 3), 11rem);
+    grid-auto-rows: clamp(3.2rem, calc((100dvh - var(--game-exit-height, 3.25rem) - 15.8rem) / 3), 11rem);
   }
-  .memory-board[data-pairs="4"] .memory-card { grid-column: span 2; }
-  .memory-board[data-pairs="4"] .memory-card:nth-child(7) { grid-column: 2 / span 2; }
+  .memory-board[data-pairs="4"] > .memory-card-frame { grid-column: span 2; }
+  .memory-board[data-pairs="4"] > .memory-card-frame:nth-child(7) { grid-column: 2 / span 2; }
 }

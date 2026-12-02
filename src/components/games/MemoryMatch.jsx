@@ -461,7 +461,7 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
     const isFaceUp = card.flipped || card.matched;
     const art = memoryCardIllustration(card.emoji, level.id) ? amariCardArt(card.emoji, level.id) : null;
     return (
-      <div key={card.id} style={{ perspective: '900px' }}>
+      <div key={card.id} className="memory-card-frame" style={{ perspective: '900px' }}>
         <button
           type="button"
           onClick={() => handleFlip(index)}
