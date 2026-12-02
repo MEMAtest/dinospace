@@ -91,7 +91,10 @@
 [data-little-game="dinojigsaw"] .dino-jigsaw-tray { border-color: #6ca58a; background: #def4e5; box-shadow: 0 5px 0 #598b6c; }
 [data-little-game="dinojigsaw"] .dino-jigsaw-tray [data-piece] { box-shadow: 0 3px 0 #789a85; }
 [data-little-game="dinojigsaw"] .dino-jigsaw-board { border-color: #68895a; box-shadow: 0 5px 0 #4d7046; }
-[data-little-game="dinojigsaw"] .pair-compact-start-hero { height: clamp(11rem, 48dvh, 27rem); max-width: min(100%, 40rem); }
+[data-little-game="dinojigsaw"][data-pair-compact="true"] .pair-compact-start-hero { height: clamp(11rem, 48dvh, 27rem) !important; max-width: min(100%, 40rem); }
+@media (max-width: 649px) {
+  [data-little-game="dinojigsaw"] .dino-jigsaw-tray { width: min(86%, 23rem); }
+}
 @media (min-width: 650px) {
   [data-little-game="dinojigsaw"] .dino-jigsaw-stage {
     display: grid;

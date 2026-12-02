@@ -42,7 +42,6 @@ const JigsawRound = ({ scene, grid: [cols, rows], complete, mistake, speak, play
   const [showPictureClue, setShowPictureClue] = useState(true);
   const [feedback, setFeedback] = useState('');
   const wrongAttempts = useRef(0);
-  const usedPictureClue = useRef(true);
   const usedAutoHint = useRef(false);
   const slotRefs = useRef([]);
   const trayRef = useRef(null);
@@ -77,7 +76,7 @@ const JigsawRound = ({ scene, grid: [cols, rows], complete, mistake, speak, play
         review: <p className="dino-jigsaw-review-line">{jigsawReviewLine(scene)}</p>,
         ...jigsawCompletionCredit({
           wrongAttempts: wrongAttempts.current,
-          usedPictureClue: usedPictureClue.current,
+          usedPictureClue: guideMode === 'on-demand',
           usedAutoHint: usedAutoHint.current,
           starterGuideShown: guideMode === 'full',
         }),

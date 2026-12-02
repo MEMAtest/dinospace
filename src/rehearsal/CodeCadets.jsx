@@ -23,7 +23,11 @@ function previewRoute(mission, program) {
       break;
     }
     state = result.state;
-    squares.set(`${state.x},${state.y}`, { number: instruction.block + 1, direction: state.direction });
+    const key = `${state.x},${state.y}`;
+    const steps = squares.get(key)?.steps || [];
+    const step = instruction.block + 1;
+    if (steps.at(-1) !== step) steps.push(step);
+    squares.set(key, { steps, direction: state.direction });
   }
   return { squares, state, blocked };
 }
@@ -320,13 +324,13 @@ export default function CodeCadets({ player: playerProp, playerId = 'amari', reg
       const isWall = wallAt(x, y), startSquare = mission.start.x === x && mission.start.y === y;
       const planned = plan?.squares.get(`${x},${y}`);
       const endpoint = plan?.state.x === x && plan?.state.y === y;
-      return <div key={index} className={`cc-square ${rover.trail.includes(`${x},${y}`) ? 'visited' : ''} ${isWall ? 'is-wall' : ''}`} data-rover-coordinate={`${String.fromCharCode(65 + x)}${BOARD_SIZE - y}`} data-rover-goal={goal || undefined} data-plan-step={planned?.number} data-plan-end={endpoint || undefined} aria-hidden="true">
+      return <div key={index} className={`cc-square ${rover.trail.includes(`${x},${y}`) ? 'visited' : ''} ${isWall ? 'is-wall' : ''}`} data-rover-coordinate={`${String.fromCharCode(65 + x)}${BOARD_SIZE - y}`} data-rover-goal={goal || undefined} data-plan-step={planned?.steps.at(-1)} data-plan-end={endpoint || undefined} aria-hidden="true">
         {startSquare && <span className="cc-tile-label">Start</span>}
         {goal && <span className="cc-flag">⚑</span>}
         {sample && !rover.collected && <span className="cc-sample">◆</span>}
         {isWall && <span className="cc-wall-label">Rock</span>}
         {here && <RoverArt className="rover-art" direction={rover.direction}/>}
-        {planned && <span className="cc-plan-marker"><span>{planned.number}</span> {DIRECTION_ARROWS[planned.direction]}</span>}
+        {planned && <span className="cc-plan-marker"><span>{planned.steps.length > 2 ? `${planned.steps[0]}–${planned.steps.at(-1)}` : planned.steps.join('·')}</span> {DIRECTION_ARROWS[planned.direction]}</span>}
       </div>;
     })}
   </div>;
@@ -384,7 +388,9 @@ export default function CodeCadets({ player: playerProp, playerId = 'amari', reg
       <div className="cc-actions"><button type="button" className="cc-primary" disabled={!available(selectedMission)} onClick={() => chooseMission(selectedMission)}>Play mission</button><button type="button" onClick={backToRover}>Back</button></div>
     </div>}
 
-    {view === 'editor' && <div className="cc-form">
+    {view === 'editor' && <div className="cc-play cc-editor">
+      {missionBoard}
+      <div className="cc-form">
       {programList}
       {program.length < MAX_PROGRAM_BLOCKS && <label><span id="cc-command-label">Choose a command</span>
         <select aria-labelledby="cc-command-label" value={selectedCommand} onChange={event => setSelectedCommand(event.target.value)}>{mission.allowedBlocks.map(op => <option key={op} value={op}>{COMMAND_NAMES[op]}</option>)}</select>
@@ -395,6 +401,8 @@ export default function CodeCadets({ player: playerProp, playerId = 'amari', reg
         <button type="button" onClick={backToRover}>Back to map</button>
       </div>
       <p className="cc-feedback" role={draftFailed ? 'alert' : 'status'}>{draftFailed ? status : message}</p>
+      {plan?.blocked && <p className="cc-feedback" role="status">The plan stops at command {plan.blocked}.</p>}
+      </div>
     </div>}
 
     {view === 'block' && <div className="cc-form">
