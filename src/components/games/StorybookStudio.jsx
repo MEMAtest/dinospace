@@ -121,8 +121,7 @@ const makeCustomBook = (outline, input, selectedSeries = null) => {
 
 const validateCompleteStoryAssets = async (book, controller) => {
   const inventory = storyAssetInventory(book);
-  const expected = 2 + (book.pages?.length || 0) * 2;
-  if (inventory.length !== expected || inventory.some(({ key }) => !key) || new Set(inventory.map(({ key }) => key)).size !== expected) {
+  if (inventory.some(({ key }) => !key) || new Set(inventory.map(({ key }) => key)).size !== inventory.length) {
     throw new Error('The story asset list is incomplete. Resume making the missing pages before marking this book ready.');
   }
   let nextIndex = 0;
@@ -752,10 +751,12 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
     generationAbortRef.current = controller;
     generationBookIdRef.current = sourceRecord.id;
     setActiveGenerationId(sourceRecord.id);
+    const picturesOnly = sourceRecord.generation?.picturesOnly === true;
+    const pictureCount = 1 + (sourceRecord.pages || []).length;
     let record = {
       ...sourceRecord,
       status: 'generating',
-      generation: { ...(sourceRecord.generation || {}), stage: 'cover', error: null, total: 2 + (sourceRecord.pages || []).length * 2, pageCount: (sourceRecord.pages || []).length, startedAt: sourceRecord.generation?.startedAt || Date.now() },
+      generation: { ...(sourceRecord.generation || {}), stage: 'cover', error: null, total: pictureCount * (picturesOnly ? 1 : 2), pageCount: pictureCount - 1, startedAt: sourceRecord.generation?.startedAt || Date.now() },
       pages: (sourceRecord.pages || []).map((page) => ({ ...page })),
     };
     let completed = 0;
@@ -764,8 +765,12 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
     const invalidAssetKeys = new Set(record.generation.invalidAssetKeys || []);
     const usableStoredAsset = async (key, kind) => !invalidAssetKeys.has(key) && isUsableStoryBlob(await getStoryAsset(key), kind);
     for (const assetKey of [record.coverAssetKey, ...record.pages.map((page) => page.imageAssetKey)]) if (assetKey && await usableStoredAsset(assetKey, 'image')) imagesReady += 1;
-    for (const assetKey of [record.coverAudioAssetKey, ...record.pages.map((page) => page.audioAssetKey)]) if (assetKey && await usableStoredAsset(assetKey, 'audio')) audioReady += 1;
-    completed = imagesReady + audioReady;
+    const savedAudioKeys = new Set();
+    for (const assetKey of [record.coverAudioAssetKey, ...record.pages.map((page) => page.audioAssetKey)]) {
+      if (assetKey && await usableStoredAsset(assetKey, 'audio')) savedAudioKeys.add(assetKey);
+    }
+    audioReady = savedAudioKeys.size;
+    completed = imagesReady + (picturesOnly ? 0 : audioReady);
     const update = async (patch) => {
       record = { ...record, ...patch, generation: { ...record.generation, completed, imagesReady, audioReady, ...patch.generation } };
       const snapshot = record;
@@ -795,9 +800,8 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
       }
       const coverReference = await compactReferenceImage(coverBlob);
 
-      let coverAudio = await getStoryAsset(record.coverAudioAssetKey);
-      if (!await usableStoredAsset(record.coverAudioAssetKey, 'audio')) {
-        coverAudio = await createStoryNarration({ text: `${record.title}. ${record.summary}`.slice(0, 420) }, session, controller.signal);
+      if (!picturesOnly && !await usableStoredAsset(record.coverAudioAssetKey, 'audio')) {
+        const coverAudio = await createStoryNarration({ text: `${record.title}. ${record.summary}`.slice(0, 420) }, session, controller.signal);
         await saveAsset(record.coverAudioAssetKey, coverAudio);
         completed += 1;
         await update({ generation: { stage: 'narration', currentPage: 0 } });
@@ -823,7 +827,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
             completed += 1;
             await update({ generation: { stage: 'image', currentPage: page.number } });
           }
-          if (!await usableStoredAsset(page.audioAssetKey, 'audio')) {
+          if (!picturesOnly && !await usableStoredAsset(page.audioAssetKey, 'audio')) {
             const narration = await createStoryNarration({ text: page.text, previousText: record.pages[index - 1]?.text, nextText: record.pages[index + 1]?.text }, session, controller.signal);
             await saveAsset(page.audioAssetKey, narration);
             completed += 1;
@@ -839,9 +843,14 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
         await Promise.allSettled(workers);
         throw error;
       }
-      await validateCompleteStoryAssets(record, controller);
+      const readyRecord = picturesOnly ? {
+        ...record,
+        coverAudioAssetKey: savedAudioKeys.has(record.coverAudioAssetKey) ? record.coverAudioAssetKey : null,
+        pages: record.pages.map((page) => ({ ...page, audioAssetKey: savedAudioKeys.has(page.audioAssetKey) ? page.audioAssetKey : null })),
+      } : record;
+      await validateCompleteStoryAssets(readyRecord, controller);
       invalidAssetKeys.clear();
-      await update({ status: 'ready', generation: { stage: 'complete', currentPage: record.pages.length, error: null, invalidAssetKeys: [] } });
+      await update({ coverAudioAssetKey: readyRecord.coverAudioAssetKey, pages: readyRecord.pages, status: 'ready', generation: { stage: 'complete', currentPage: record.pages.length, error: null, invalidAssetKeys: [] } });
       return { ok: true };
     } catch (error) {
       if (error?.name === 'AbortError' || error?.name === 'TimeoutError') {
@@ -927,7 +936,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
     }
   }, [availableSeries, creatorBusy, customRecords.length, libraryStorageState, runCustomGeneration]);
 
-  const resumeCustomStory = useCallback(async (book) => {
+  const resumeCustomStory = useCallback(async (book, picturesOnly = book.generation?.picturesOnly === true) => {
     if (!verifiedActiveReader(activeChildIdRef.current) || (book.childId && book.childId !== activeChildIdRef.current)) {
       setCreatorError('Check the saved reader profile for this story before resuming its generation.');
       return;
@@ -942,7 +951,14 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
     }
     setCreatorBusy(true);
     setCreatorError('');
-    setCreatorProgress({ ...record.generation, title: record.title, stage: 'connecting', startedAt: Date.now() });
+    const generation = {
+      ...record.generation,
+      picturesOnly,
+      startedAt: Date.now(),
+      completed: picturesOnly ? record.generation?.imagesReady || 0 : record.generation?.completed || 0,
+      total: (1 + record.pages.length) * (picturesOnly ? 1 : 2),
+    };
+    setCreatorProgress({ ...generation, title: record.title, stage: 'connecting' });
     setShowCreator(true);
     const controller = new AbortController();
     generationAbortRef.current = controller;
@@ -954,7 +970,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
       if (!verifiedActiveReader(requestedReaderId) || requestedReaderId !== activeChildIdRef.current) {
         throw new Error('The saved reader changed before generation resumed. Check the reader profile and try again.');
       }
-      const result = await runCustomGeneration(record, session, controller);
+      const result = await runCustomGeneration({ ...record, generation }, session, controller);
       if (result.ok) {
         setShowCreator(false);
         setCreatorProgress(null);
@@ -1317,7 +1333,10 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
     ...(selectedBook.seriesId ? [{ label: `New story with ${selectedBook.seriesName}`, disabled: creatorBusy || !readerAccess.verified, action: () => { const book = selectedBook; closeBook(); startSeriesStory(book); } }] : []),
     ...(selectedBook.custom && selectedBook.status !== 'ready'
       ? activeGenerationId === selectedBook.id ? [{ label: 'Pause and save', action: () => { closeOptions(); pauseGeneration(); } }]
-        : [{ label: 'Resume making this draft', disabled: creatorBusy, action: () => { const book = selectedBook; closeBook(); resumeCustomStory(book); } }]
+        : [
+          { label: 'Finish pictures only', disabled: creatorBusy, action: () => { const book = selectedBook; closeBook(); resumeCustomStory(book, true); } },
+          ...(!selectedBook.generation?.picturesOnly ? [{ label: 'Resume making this draft', disabled: creatorBusy, action: () => { const book = selectedBook; closeBook(); resumeCustomStory(book); } }] : []),
+        ]
       : []),
     ...(selectedBook.custom && coverMedia[selectedBook.id]?.status !== 'ready' ? [{ label: 'Retry saved cover', action: () => { closeOptions(); void retryCover(selectedBook); } }] : []),
     ...(selectedBook.custom && (audioError || readerScreenMedia.status === 'unavailable' || readerScreenMedia.status === 'missing') ? [{ label: 'Retry saved media', action: () => { closeOptions(); retryReaderMedia(); } }] : []),

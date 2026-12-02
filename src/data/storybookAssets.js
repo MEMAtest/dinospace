@@ -5,7 +5,7 @@ export const storyAssetInventory = (book) => [
     { key: page.imageAssetKey, kind: 'image', label: `page ${index + 1} picture` },
     { key: page.audioAssetKey, kind: 'audio', label: `page ${index + 1} recording` },
   ]),
-];
+].filter(({ key, kind }) => kind !== 'audio' || book?.generation?.picturesOnly !== true || key !== null);
 
 export const isUsableStoryBlob = (blob, kind) => Boolean(
   blob && blob.size > 0 && (kind === 'image' ? /^image\//i : /^audio\//i).test(blob.type || ''),

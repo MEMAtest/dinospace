@@ -48,6 +48,23 @@ test('story restore rejects unrelated files, non-custom books and mismatched ass
   assert.throws(() => readStorybookBackup(JSON.stringify({ format: 'amari-storybooks', version: 1, books: [book], assets: [{ key: 'elsewhere:cover', type: 'image/png', base64: 'YQ==' }] })), /mismatched/);
 });
 
+test('pictures-only books can be backed up with existing narration and missing recordings', async () => {
+  const book = makeBook();
+  book.generation = { picturesOnly: true };
+  book.pages[0].audioAssetKey = null;
+  const assets = [
+    { key: book.coverAssetKey, blob: new Blob(['cover'], { type: 'image/webp' }) },
+    { key: book.coverAudioAssetKey, blob: new Blob(['cover voice'], { type: 'audio/mpeg' }) },
+    { key: book.pages[0].imageAssetKey, blob: new Blob(['page'], { type: 'image/webp' }) },
+  ];
+  const restored = readStorybookBackup(await createStorybookBackup({ books: [book], assets }));
+  assert.deepEqual(restored.books, [book]);
+  assert.deepEqual(restored.assets.map(({ key }) => key), assets.map(({ key }) => key));
+  await assert.rejects(createStorybookBackup({ books: [book], assets: assets.slice(0, 2) }), /missing a picture/);
+  delete book.generation;
+  await assert.rejects(createStorybookBackup({ books: [book], assets }), /incomplete/);
+});
+
 test('backup rejects incomplete page records and missing referenced assets', async () => {
   const book = makeBook();
   book.pages[0].text = '';

@@ -1,3 +1,5 @@
+import { storyAssetInventory } from './storybookAssets.js';
+
 export const STORYBOOK_BACKUP_FORMAT = 'amari-storybooks';
 export const STORYBOOK_BACKUP_VERSION = 1;
 export const STORYBOOK_BACKUP_MAX_BYTES = 120 * 1024 * 1024;
@@ -5,11 +7,7 @@ const MAX_BOOKS = 20;
 const MAX_ASSETS = MAX_BOOKS * 22; // cover + cover narration + ten images + ten narrations
 const UNSAFE_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
 
-const assetRefsFor = (book) => [
-  [book.coverAssetKey, 'image'],
-  [book.coverAudioAssetKey, 'audio'],
-  ...book.pages.flatMap((page) => [[page.imageAssetKey, 'image'], [page.audioAssetKey, 'audio']]),
-];
+const assetRefsFor = (book) => storyAssetInventory(book).map(({ key, kind }) => [key, kind]);
 const safeJsonValue = (value, depth = 0) => {
   if (depth > 24) return undefined;
   if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
@@ -46,6 +44,8 @@ const base64ToBlob = (base64, type) => {
 
 const validAssetKey = (key, id, suffix) => typeof key === 'string'
   && key.startsWith(`${id}:`) && key.length <= 220 && key.endsWith(suffix);
+const validAudioKey = (key, book, suffix) => validAssetKey(key, book.id, suffix)
+  || (key === null && book.generation?.picturesOnly === true);
 const validBook = (book) => book && typeof book === 'object' && !Array.isArray(book)
   && book.custom === true
   && typeof book.id === 'string' && /^custom-[a-zA-Z0-9-]{1,140}$/.test(book.id)
@@ -54,13 +54,13 @@ const validBook = (book) => book && typeof book === 'object' && !Array.isArray(b
   && ['3-4', '5-6', '7-8'].includes(book.ageBand)
   && Array.isArray(book.pages) && book.pages.length >= 1 && book.pages.length <= 10
   && validAssetKey(book.coverAssetKey, book.id, ':cover')
-  && validAssetKey(book.coverAudioAssetKey, book.id, ':cover-audio')
+  && validAudioKey(book.coverAudioAssetKey, book, ':cover-audio')
   && book.pages.every((page, index) => page && typeof page === 'object' && !Array.isArray(page)
     && page.number === index + 1
     && typeof page.title === 'string' && page.title.trim().length > 0 && page.title.length <= 120
     && typeof page.text === 'string' && page.text.trim().length > 0 && page.text.length <= 3000
     && validAssetKey(page.imageAssetKey, book.id, `:page-${index + 1}:image`)
-    && validAssetKey(page.audioAssetKey, book.id, `:page-${index + 1}:audio`));
+    && validAudioKey(page.audioAssetKey, book, `:page-${index + 1}:audio`));
 
 const safeProgress = (progress) => {
   if (!progress || typeof progress !== 'object' || Array.isArray(progress)) return {};
