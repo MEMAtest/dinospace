@@ -2858,5 +2858,17 @@
     "verifiedAt": "2026-12-02T20:34:06.310Z",
     "testsPassed": 779,
     "evidence": "docs/qa-evidence/ladder-shadow-colour-play-20261202/README.md"
+  },
+  "latestColourPlayPair15": {
+    "runtime": "f3d731ea606cfec4d1cb02f24643327efee7bc92",
+    "worker": "amari-discovery-v148",
+    "entry": "/assets/arcade-DF3BXfVm.js",
+    "backendUrl": "https://dinospace-ikcrldlqz-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_7dtBGa8cpUhejagoSs7awMEBpuLy",
+    "gatewayDeployment": "6b10824ebf5812b9be7ed3d5",
+    "gatewayDraft": "6b10820bbd5cfe435081a40f",
+    "verifiedAt": "2026-12-02T20:41:49.682Z",
+    "testsPassed": 780,
+    "evidence": "docs/qa-evidence/fuel-facts-colour-play-20261202/README.md"
   }
 }

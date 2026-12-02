@@ -1,0 +1,154 @@
+{
+  "release": {
+    "runtime": "f3d731ea606cfec4d1cb02f24643327efee7bc92",
+    "worker": "amari-discovery-v148",
+    "entry": "/assets/arcade-DF3BXfVm.js",
+    "backendUrl": "https://dinospace-ikcrldlqz-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_7dtBGa8cpUhejagoSs7awMEBpuLy",
+    "gatewayDeployment": "6b10824ebf5812b9be7ed3d5",
+    "gatewayDraft": "6b10820bbd5cfe435081a40f",
+    "verifiedAt": "2026-12-02T20:41:49.682Z",
+    "testsPassed": 780,
+    "evidence": "docs/qa-evidence/fuel-facts-colour-play-20261202/README.md"
+  },
+  "liveRuns": [
+    {
+      "activity": "facts",
+      "width": 390,
+      "height": 740,
+      "game": "Fact Finder",
+      "noMatchReset": true,
+      "previewDecoded": true,
+      "factsRead": 2,
+      "packagedAudioStarted": true,
+      "sourceLink": true,
+      "relatedGameAndBack": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "facts",
+      "width": 820,
+      "height": 1180,
+      "game": "Fact Finder",
+      "noMatchReset": true,
+      "previewDecoded": true,
+      "factsRead": 2,
+      "packagedAudioStarted": true,
+      "sourceLink": true,
+      "relatedGameAndBack": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "facts",
+      "width": 1440,
+      "height": 900,
+      "game": "Fact Finder",
+      "noMatchReset": true,
+      "previewDecoded": true,
+      "factsRead": 2,
+      "packagedAudioStarted": true,
+      "sourceLink": true,
+      "relatedGameAndBack": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "fuel",
+      "width": 390,
+      "height": 740,
+      "game": "Fuel Up",
+      "levels": [
+        3,
+        4,
+        5
+      ],
+      "rounds": 15,
+      "underfillRecovery": true,
+      "overfillRecovery": true,
+      "packagedAudioStarted": true,
+      "savedLastLevel": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "fuel",
+      "width": 820,
+      "height": 1180,
+      "game": "Fuel Up",
+      "levels": [
+        3,
+        4,
+        5
+      ],
+      "rounds": 15,
+      "underfillRecovery": true,
+      "overfillRecovery": true,
+      "packagedAudioStarted": true,
+      "savedLastLevel": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "fuel",
+      "width": 1440,
+      "height": 900,
+      "game": "Fuel Up",
+      "levels": [
+        3,
+        4,
+        5
+      ],
+      "rounds": 15,
+      "underfillRecovery": true,
+      "overfillRecovery": true,
+      "packagedAudioStarted": true,
+      "savedLastLevel": true,
+      "errors": [],
+      "providerRequests": 0
+    }
+  ],
+  "verifiedAssetHashes": [
+    {
+      "path": "/",
+      "sha256": "55fbf24535b3e4de33c1314b985582ce9c867e1d37f23067a0a3128502c7e50c"
+    },
+    {
+      "path": "/index.html",
+      "sha256": "55fbf24535b3e4de33c1314b985582ce9c867e1d37f23067a0a3128502c7e50c"
+    },
+    {
+      "path": "/sw.js",
+      "sha256": "066d086fccb39bd798d37936ca5273c5f17b6f4e13c29328f7e2b63c0e0bce9c"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+    },
+    {
+      "path": "/assets/arcade-DF3BXfVm.js",
+      "sha256": "76ed032c66b9dca681123b2a38846afa9503da678e81b5688f90300ad16730a6"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-C-WEG1Bt.js",
+      "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+    },
+    {
+      "path": "/assets/codeProgress-0F1BWzlV.js",
+      "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+    },
+    {
+      "path": "/assets/FocusMenu-C_tP0U5H.js",
+      "sha256": "097fb72a61a8ff69c7fc4ec72fbf1a9f23933de336e057b6e94b42316800d652"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-PlYC32zl.css",
+      "sha256": "e03ce0f05f2f1ff447c37e5ae515eec7a80094b91c8c9713ae2e1d7ef2eb16cc"
+    },
+    {
+      "path": "/assets/arcade-BHEhVilY.css",
+      "sha256": "433ad45828f5e16fb292c6c12be1ea837e5b311b3340466d2f9c29c382eb661c"
+    }
+  ]
+}
