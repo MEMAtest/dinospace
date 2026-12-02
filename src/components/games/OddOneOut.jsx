@@ -258,7 +258,6 @@ export default function OddOneOut({ onBack, playSfx, soundOn, onToggleSound, spe
           <div className="focus-game-actions">
             <button type="button" className="focus-game-button is-primary" onClick={() => startChapter(progress.unlockedChapter)}>Start: {ODD_ONE_OUT_CHAPTERS[unlockedIndex]?.title}</button>
             <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
-            <button type="button" className="focus-game-button" onClick={leave}>Back</button>
           </div>
         </>}
         {isPlaying && <>

@@ -229,7 +229,6 @@ const PatternParade = ({ onBack = noop, playSfx = noop, speak = noop, soundOn, o
           <div className="focus-game-actions">
             <button type="button" className="focus-game-button is-primary" onClick={() => startChapter(selectedChapter)}>Start: {chapter.title}</button>
             <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
-            <button type="button" className="focus-game-button" onClick={leave}>Back</button>
           </div>
         </>}
         {isPlaying && <>
