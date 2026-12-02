@@ -274,7 +274,7 @@ const DinoDetective = ({ onBack, playSfx = () => {}, speak = () => {}, cancelNar
             ? <button type="button" className="focus-game-button is-primary" onClick={() => claimRewardReceipt(pendingRewardReceipt, true)}>Retry reward</button>
             : <button type="button" className="focus-game-button is-primary" onClick={() => startSelected(firstAction.index)}>{isCompleted(progress, firstAction) ? 'Replay' : phase === 'complete' ? 'Next' : 'Explore'}: {firstAction.name}</button>}
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
-          <button type="button" className="focus-game-button" onClick={phase === 'complete' ? showMap : back}>{phase === 'complete' ? 'Back to worlds' : 'Back'}</button>
+          {phase === 'complete' && <button type="button" className="focus-game-button" onClick={showMap}>Back to worlds</button>}
         </div>
       </>}
     </main>
