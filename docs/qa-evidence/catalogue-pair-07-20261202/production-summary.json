@@ -1,0 +1,138 @@
+{
+  "runtime": "e351236fa070646328fb37038e82e2e69fe9fa35",
+  "backendUrl": "https://dinospace-3el40coew-memas-projects-23a0001d.vercel.app",
+  "worker": "amari-discovery-v125",
+  "backendDeployment": "dpl_8J7NJonTjLKbp4CWCiMBmJFsEPzv",
+  "gatewayDeployment": "6b101313027776a1f5ba9da9",
+  "entry": "/assets/arcade-DZ9RwhQe.js",
+  "verifiedAt": "2026-12-02T12:46:44+00:00",
+  "evidence": "docs/qa-evidence/catalogue-pair-07-20261202/README.md",
+  "scope": "Subtraction Station and Time Teller all 18 questions each, actual models, saved replay and Back.",
+  "progression": [
+    {
+      "activity": "subtraction",
+      "width": 390,
+      "height": 740,
+      "game": "Subtraction Station",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 3,
+      "audioStarted": true,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "subtraction",
+      "width": 820,
+      "height": 1180,
+      "game": "Subtraction Station",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 3,
+      "audioStarted": true,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "subtraction",
+      "width": 1440,
+      "height": 900,
+      "game": "Subtraction Station",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 3,
+      "audioStarted": true,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "timeteller",
+      "width": 390,
+      "height": 740,
+      "game": "Time Teller",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 2,
+      "audioStarted": true,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "timeteller",
+      "width": 820,
+      "height": 1180,
+      "game": "Time Teller",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 2,
+      "audioStarted": true,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "timeteller",
+      "width": 1440,
+      "height": 900,
+      "game": "Time Teller",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 3,
+      "audioStarted": true,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    }
+  ],
+  "assetParity": {
+    "site": "https://dinospace.netlify.app",
+    "backend": "https://dinospace-3el40coew-memas-projects-23a0001d.vercel.app",
+    "worker": "amari-discovery-v125",
+    "checks": [
+      {
+        "path": "/",
+        "sha256": "5b2148bb284564d9ed4da902ceffdb0db9548df1cfacb5265b1e87c27cd3b3ce"
+      },
+      {
+        "path": "/index.html",
+        "sha256": "5b2148bb284564d9ed4da902ceffdb0db9548df1cfacb5265b1e87c27cd3b3ce"
+      },
+      {
+        "path": "/sw.js",
+        "sha256": "f41faa2c7fbb480d1a87293cfd550352718d309e52b29a9970e8b73978ed91cd"
+      },
+      {
+        "path": "/manifest.webmanifest",
+        "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+      },
+      {
+        "path": "/assets/arcade-DZ9RwhQe.js",
+        "sha256": "b9da10e0bafee7d4e6a470f2bbcf0d9fb123ef84953bc3ac52fa55e51e8faa37"
+      },
+      {
+        "path": "/assets/DiscoveryHeader-F_VM_v9u.js",
+        "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+      },
+      {
+        "path": "/assets/codeProgress-0F1BWzlV.js",
+        "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+      },
+      {
+        "path": "/assets/FocusMenu-Bq8vIJIZ.js",
+        "sha256": "0ef9dc2454ac3069c1831b0ccd5558018b77a06fdf9854ddd96564684bf7be26"
+      },
+      {
+        "path": "/assets/DiscoveryHeader-D2PIxOU6.css",
+        "sha256": "47ba8ec9d9fe12856881b1f1700f5c02848ed30334971f99eeaa4f3e254f5cb9"
+      },
+      {
+        "path": "/assets/arcade-CFLlej-b.css",
+        "sha256": "499ac1a7072be120a4cb9159b6f2cb4e828fd87194153e53b4b4c2fa7e45b47a"
+      }
+    ]
+  }
+}

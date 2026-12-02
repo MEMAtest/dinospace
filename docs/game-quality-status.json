@@ -2596,5 +2596,16 @@
     "verifiedAt": "2026-12-02T12:44:45+00:00",
     "evidence": "docs/qa-evidence/catalogue-pair-06-20261202/README.md",
     "scope": "All three Addition Adventure and Number Line Jump chapters, saved replay, wrong retry and shared Back."
+  },
+  "latestCataloguePair07": {
+    "runtime": "e351236fa070646328fb37038e82e2e69fe9fa35",
+    "backendUrl": "https://dinospace-3el40coew-memas-projects-23a0001d.vercel.app",
+    "worker": "amari-discovery-v125",
+    "backendDeployment": "dpl_8J7NJonTjLKbp4CWCiMBmJFsEPzv",
+    "gatewayDeployment": "6b101313027776a1f5ba9da9",
+    "entry": "/assets/arcade-DZ9RwhQe.js",
+    "verifiedAt": "2026-12-02T12:46:44+00:00",
+    "evidence": "docs/qa-evidence/catalogue-pair-07-20261202/README.md",
+    "scope": "Subtraction Station and Time Teller all 18 questions each, actual models, saved replay and Back."
   }
 }
