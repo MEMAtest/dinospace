@@ -2640,5 +2640,16 @@
     "verifiedAt": "2026-12-02T12:52:00+00:00",
     "evidence": "docs/qa-evidence/catalogue-pair-10-20261202/README.md",
     "scope": "All three Astronaut Academy missions including project placement, and two Memory Match boards and next-board retention."
+  },
+  "latestCataloguePair11": {
+    "runtime": "f52771d7368ba99252cfe71f42770c776716b8a2",
+    "backendUrl": "https://dinospace-a5ke837wv-memas-projects-23a0001d.vercel.app",
+    "worker": "amari-discovery-v129",
+    "backendDeployment": "dpl_Dgw24MvFr88kuZSbhJWFonM5L5aQ",
+    "gatewayDeployment": "6b1014dcbfa59a4fbb33ed03",
+    "entry": "/assets/arcade-BEst7BW5.js",
+    "verifiedAt": "2026-12-02T12:54:14+00:00",
+    "evidence": "docs/qa-evidence/catalogue-pair-11-20261202/README.md",
+    "scope": "Earth, Saturn and Pluto missions; all six Spelling Studio stages, sound start, progress and Back."
   }
 }
