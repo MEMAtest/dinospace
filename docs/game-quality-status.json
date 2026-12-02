@@ -2917,5 +2917,15 @@
     "testsPassed": 781,
     "verifiedAt": "2026-12-02T21:40:09.464Z",
     "evidence": "docs/qa-evidence/playability-repair-20261202/README.md"
+  },
+  "latestStorySpellingRepair": {
+    "runtime": "3ce9bfb7e5bad8fcd892a31c7cb395a234cc5119",
+    "worker": "amari-discovery-v153",
+    "backendUrl": "https://dinospace-cyqra6zce-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_9Pgkkv8FJJngs3iVXXVnavvuxvBG",
+    "gatewayDeployment": "6b10921b01d3f0b612cdb966",
+    "testsPassed": 783,
+    "verifiedAt": "2026-12-02T21:49:34.941Z",
+    "evidence": "docs/qa-evidence/real-dinosaur-story-20261202/README.md"
   }
 }

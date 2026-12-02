@@ -1,0 +1,676 @@
+{
+  "release": {
+    "runtime": "3ce9bfb7e5bad8fcd892a31c7cb395a234cc5119",
+    "worker": "amari-discovery-v153",
+    "backendUrl": "https://dinospace-cyqra6zce-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_9Pgkkv8FJJngs3iVXXVnavvuxvBG",
+    "gatewayDeployment": "6b10921b01d3f0b612cdb966",
+    "testsPassed": 783,
+    "verifiedAt": "2026-12-02T21:49:34.941Z",
+    "evidence": "docs/qa-evidence/real-dinosaur-story-20261202/README.md"
+  },
+  "completed": [
+    {
+      "time": "2026-12-02T21:44:19.868Z",
+      "event": "savedReady",
+      "title": "Dino's First Note",
+      "pages": [
+        "Little Dino wanted to write a note for his friend, Birdy. “I’ll write ‘sun’!” he said.",
+        "He listened to the word. “Sss… uhh… nnn,” he hummed. “What sounds do I hear?”",
+        "Mama Dino helped. “S is for sand, U is for up, N is for nest.”",
+        "Little Dino found the letters in his satchel. He placed them in a row: S, U, N.",
+        "He wrote the letters on his note. “S-U-N! I did it!” he cheered.",
+        "He gave the note to Birdy. “Sun for you, my friend!” Birdy chirped with joy."
+      ],
+      "summary": "Little Dino learns to spell 'sun' by listening to its sounds, finding letters with Mama Dino, and writing a sunny note for his friend, Birdy.",
+      "attempts": {
+        "session": 1,
+        "outline": 1,
+        "image": 7,
+        "narration": 7
+      },
+      "errors": []
+    },
+    {
+      "time": "2026-12-02T21:48:50.904Z",
+      "event": "savedReady",
+      "title": "Dino's First Note",
+      "pages": [
+        "Little Dino wanted to write a note for his friend, Birdy. “I’ll write ‘sun’!” he said.",
+        "He listened to the word. “Sss… uhh… nnn,” he hummed. “What sounds do I hear?”",
+        "Mama Dino helped. “S is for sand, U is for up, N is for nest.”",
+        "Little Dino found the letters in his satchel. He placed them in a row: S, U, N.",
+        "He wrote the letters on his note. “S-U-N! I did it!” he cheered.",
+        "He gave the note to Birdy. “Sun for you, my friend!” Birdy chirped with joy."
+      ],
+      "summary": "Little Dino learns to spell 'sun' by listening to its sounds, finding letters with Mama Dino, and writing a sunny note for his friend, Birdy.",
+      "attempts": {
+        "session": 1,
+        "image": 2
+      },
+      "errors": []
+    }
+  ],
+  "book": {
+    "title": "Dino's First Note",
+    "summary": "Little Dino learns to spell 'sun' by listening to its sounds, finding letters with Mama Dino, and writing a sunny note for his friend, Birdy."
+  },
+  "reopened": {
+    "title": "Dino's First Note",
+    "source": "live",
+    "freshBrowserReopened": true,
+    "resumeAfterReload": 6,
+    "apiBlocked": 0,
+    "errors": [],
+    "screens": [
+      {
+        "title": "Cover",
+        "text": "Little Dino learns to spell 'sun' by listening to its sounds, finding letters with Mama Dino, and writing a sunny note for his friend, Birdy.",
+        "image": {
+          "width": 2218,
+          "height": 1664,
+          "fromStorage": true
+        },
+        "narration": {
+          "durationSeconds": 11.36,
+          "advancedSeconds": 0.36,
+          "fromStorage": true
+        }
+      },
+      {
+        "title": "Page 1 of 6",
+        "text": "Little Dino wanted to write a note for his friend, Birdy. “I’ll write ‘sun’!” he said.",
+        "image": {
+          "width": 2218,
+          "height": 1664,
+          "fromStorage": true
+        },
+        "narration": {
+          "durationSeconds": 6.4,
+          "advancedSeconds": 0.36,
+          "fromStorage": true
+        }
+      },
+      {
+        "title": "Page 2 of 6",
+        "text": "He listened to the word. “Sss… uhh… nnn,” he hummed. “What sounds do I hear?”",
+        "image": {
+          "width": 2218,
+          "height": 1664,
+          "fromStorage": true
+        },
+        "narration": {
+          "durationSeconds": 6.08,
+          "advancedSeconds": 0.36,
+          "fromStorage": true
+        }
+      },
+      {
+        "title": "Page 3 of 6",
+        "text": "Mama Dino helped. “S is for sand, U is for up, N is for nest.”",
+        "image": {
+          "width": 2218,
+          "height": 1664,
+          "fromStorage": true
+        },
+        "narration": {
+          "durationSeconds": 6.32,
+          "advancedSeconds": 0.36,
+          "fromStorage": true
+        }
+      },
+      {
+        "title": "Page 4 of 6",
+        "text": "Little Dino found the letters in his satchel. He placed them in a row: S, U, N.",
+        "image": {
+          "width": 2218,
+          "height": 1664,
+          "fromStorage": true
+        },
+        "narration": {
+          "durationSeconds": 6.72,
+          "advancedSeconds": 0.36,
+          "fromStorage": true
+        }
+      },
+      {
+        "title": "Page 5 of 6",
+        "text": "He wrote the letters on his note. “S-U-N! I did it!” he cheered.",
+        "image": {
+          "width": 2218,
+          "height": 1664,
+          "fromStorage": true
+        },
+        "narration": {
+          "durationSeconds": 4.88,
+          "advancedSeconds": 0.37,
+          "fromStorage": true
+        }
+      },
+      {
+        "title": "Page 6 of 6",
+        "text": "He gave the note to Birdy. “Sun for you, my friend!” Birdy chirped with joy.",
+        "image": {
+          "width": 2218,
+          "height": 1664,
+          "fromStorage": true
+        },
+        "narration": {
+          "durationSeconds": 5.44,
+          "advancedSeconds": 0.36,
+          "fromStorage": true
+        }
+      }
+    ],
+    "backupBytes": 4478702
+  },
+  "changedImages": [
+    4,
+    5
+  ],
+  "assets": [
+    {
+      "page": 0,
+      "imageBytes": 379088,
+      "imageSHA256": "18d9c2900de392618142f1a9c836ef98ec0f13217d06a975f36d726188b6bee4",
+      "audioBytes": 182691,
+      "audioSHA256": "e02a84bd9364781a142caf06f69fc7e816b0efa9f0822c3ce3cc1655ae179394",
+      "meanDb": -20,
+      "peakDb": -2.5,
+      "playedSeconds": 0.36,
+      "durationSeconds": 11.36
+    },
+    {
+      "page": 1,
+      "imageBytes": 355261,
+      "imageSHA256": "78b56e3fe3dbac7f4c36507de052b50e559b4cbc258098d6a06fa690cede76bd",
+      "audioBytes": 103278,
+      "audioSHA256": "d42538cb0d8d73e8b3f51785e71ca0d4e09d40dc0f4f82ae6d49d4cfcb4c7030",
+      "meanDb": -19.8,
+      "peakDb": -2.9,
+      "playedSeconds": 0.36,
+      "durationSeconds": 6.4
+    },
+    {
+      "page": 2,
+      "imageBytes": 398221,
+      "imageSHA256": "426f28d6172cb72b7f957e56dbeb7b898257b93391ccdf905167c9c573e7e6ae",
+      "audioBytes": 98263,
+      "audioSHA256": "75267d96a5d741e8de752635ba2afbf25215cabffa8fff06ca3c74d23cc5b7b3",
+      "meanDb": -20.3,
+      "peakDb": -3.3,
+      "playedSeconds": 0.36,
+      "durationSeconds": 6.08
+    },
+    {
+      "page": 3,
+      "imageBytes": 408126,
+      "imageSHA256": "f6bad0910867a5543772bb046d0467e460cfb4228cfb51f1a1d0211995f4aff4",
+      "audioBytes": 102025,
+      "audioSHA256": "192963d8a0679dad80d3405c21edf5569d268cb6c6055edc0c14ff8249fca54e",
+      "meanDb": -19.6,
+      "peakDb": -2.2,
+      "playedSeconds": 0.36,
+      "durationSeconds": 6.32
+    },
+    {
+      "page": 4,
+      "imageBytes": 372151,
+      "imageSHA256": "13dba83dd413e85f24708c4f594e83a9aa25dbb27ee35d48a1c111b8b0e635ee",
+      "audioBytes": 108712,
+      "audioSHA256": "7b6a744d6dddfdaf1e4094ea0aaba43f3e2c003b7a4e5dc5f784a8469ca9568d",
+      "meanDb": -20,
+      "peakDb": -1.4,
+      "playedSeconds": 0.36,
+      "durationSeconds": 6.72
+    },
+    {
+      "page": 5,
+      "imageBytes": 365239,
+      "imageSHA256": "2944466b7e40e5257c11f17438a6cd2483fae6bc4ccbb718369544a92c5ba92e",
+      "audioBytes": 79037,
+      "audioSHA256": "90c636eff46b6483296def3d1c56a3bcb718c255dda464c56e08877567ebc396",
+      "meanDb": -19.1,
+      "peakDb": -1.3,
+      "playedSeconds": 0.37,
+      "durationSeconds": 4.88
+    },
+    {
+      "page": 6,
+      "imageBytes": 313472,
+      "imageSHA256": "dbe88a800cfbae9307422759cb0d3143f7f88a52ddbb27c080f4c5841b11a7f1",
+      "audioBytes": 88232,
+      "audioSHA256": "ca5c907728d920003c8e261e1de7f92f863f70b133487008733368dbb5412ba4",
+      "meanDb": -20.2,
+      "peakDb": -2.7,
+      "playedSeconds": 0.36,
+      "durationSeconds": 5.44
+    }
+  ],
+  "draftFixtures": [
+    {
+      "stage": "outline",
+      "width": 390,
+      "origin": "https://6b1091d9c749707e97d1aa76--dinospace.netlify.app",
+      "visiblePreview": true,
+      "apiHosts": [
+        "dinospace-cyqra6zce-memas-projects-23a0001d.vercel.app"
+      ],
+      "calls": [
+        "/api/story/session",
+        "/api/story/outline",
+        "/api/story/session",
+        "/api/story/outline",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration"
+      ],
+      "message": "The story maker couldn’t write the story this time. Your idea is still here. You can try again.",
+      "brief": "A kid dinosaur learning to spell and write",
+      "thumbnail": {
+        "src": "/storybooks/rex-missing-moon-map/cover.webp",
+        "width": 1600
+      },
+      "booksBeforeReload": [],
+      "booksAfterReload": [],
+      "recoveredBook": {
+        "title": "A Dino Learns to Write",
+        "status": "ready",
+        "pages": 6
+      },
+      "resumeCalls": [],
+      "readAfterRecovery": false,
+      "errors": []
+    },
+    {
+      "stage": "image",
+      "width": 850,
+      "origin": "https://6b1091d9c749707e97d1aa76--dinospace.netlify.app",
+      "visiblePreview": true,
+      "apiHosts": [
+        "dinospace-cyqra6zce-memas-projects-23a0001d.vercel.app"
+      ],
+      "calls": [
+        "/api/story/session",
+        "/api/story/outline",
+        "/api/story/image",
+        "/api/story/session",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration"
+      ],
+      "message": "The story maker couldn’t finish the picture this time. Your story and the parts already finished are saved. Go to My stories to finish it.",
+      "brief": "A little dinosaur learns to spell and write a note for a friend.",
+      "thumbnail": {
+        "src": "/storybooks/rex-missing-moon-map/cover.webp",
+        "width": 1600
+      },
+      "booksBeforeReload": [
+        {
+          "title": "A Dino Learns to Write",
+          "status": "error",
+          "pages": 6
+        }
+      ],
+      "booksAfterReload": [
+        {
+          "title": "A Dino Learns to Write",
+          "status": "error",
+          "pages": 6
+        }
+      ],
+      "recoveredBook": {
+        "title": "A Dino Learns to Write",
+        "status": "ready",
+        "pages": 6
+      },
+      "resumeCalls": [
+        "/api/story/session",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration"
+      ],
+      "readAfterRecovery": false,
+      "errors": []
+    },
+    {
+      "stage": "narration",
+      "width": 1280,
+      "origin": "https://6b1091d9c749707e97d1aa76--dinospace.netlify.app",
+      "visiblePreview": true,
+      "apiHosts": [
+        "dinospace-cyqra6zce-memas-projects-23a0001d.vercel.app"
+      ],
+      "calls": [
+        "/api/story/session",
+        "/api/story/outline",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/session",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration"
+      ],
+      "message": "The story maker couldn’t finish the read-aloud this time. Your story and the parts already finished are saved. Go to My stories to finish it.",
+      "brief": "A little dinosaur learns to spell and write a note for a friend.",
+      "thumbnail": {
+        "src": "/storybooks/rex-missing-moon-map/cover.webp",
+        "width": 1600
+      },
+      "booksBeforeReload": [
+        {
+          "title": "A Dino Learns to Write",
+          "status": "error",
+          "pages": 6
+        }
+      ],
+      "booksAfterReload": [
+        {
+          "title": "A Dino Learns to Write",
+          "status": "error",
+          "pages": 6
+        }
+      ],
+      "recoveredBook": {
+        "title": "A Dino Learns to Write",
+        "status": "ready",
+        "pages": 6
+      },
+      "resumeCalls": [
+        "/api/story/session",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration"
+      ],
+      "readAfterRecovery": true,
+      "errors": []
+    }
+  ],
+  "liveFixtures": [
+    {
+      "stage": "outline",
+      "width": 390,
+      "origin": "https://dinospace.netlify.app",
+      "visiblePreview": true,
+      "apiHosts": [
+        "dinospace-cyqra6zce-memas-projects-23a0001d.vercel.app"
+      ],
+      "calls": [
+        "/api/story/session",
+        "/api/story/outline",
+        "/api/story/session",
+        "/api/story/outline",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration"
+      ],
+      "message": "The story maker couldn’t write the story this time. Your idea is still here. You can try again.",
+      "brief": "A kid dinosaur learning to spell and write",
+      "thumbnail": {
+        "src": "/storybooks/rex-missing-moon-map/cover.webp",
+        "width": 1600
+      },
+      "booksBeforeReload": [],
+      "booksAfterReload": [],
+      "recoveredBook": {
+        "title": "A Dino Learns to Write",
+        "status": "ready",
+        "pages": 6
+      },
+      "resumeCalls": [],
+      "readAfterRecovery": false,
+      "errors": []
+    },
+    {
+      "stage": "image",
+      "width": 850,
+      "origin": "https://dinospace.netlify.app",
+      "visiblePreview": true,
+      "apiHosts": [
+        "dinospace-cyqra6zce-memas-projects-23a0001d.vercel.app"
+      ],
+      "calls": [
+        "/api/story/session",
+        "/api/story/outline",
+        "/api/story/image",
+        "/api/story/session",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration"
+      ],
+      "message": "The story maker couldn’t finish the picture this time. Your story and the parts already finished are saved. Go to My stories to finish it.",
+      "brief": "A little dinosaur learns to spell and write a note for a friend.",
+      "thumbnail": {
+        "src": "/storybooks/rex-missing-moon-map/cover.webp",
+        "width": 1600
+      },
+      "booksBeforeReload": [
+        {
+          "title": "A Dino Learns to Write",
+          "status": "error",
+          "pages": 6
+        }
+      ],
+      "booksAfterReload": [
+        {
+          "title": "A Dino Learns to Write",
+          "status": "error",
+          "pages": 6
+        }
+      ],
+      "recoveredBook": {
+        "title": "A Dino Learns to Write",
+        "status": "ready",
+        "pages": 6
+      },
+      "resumeCalls": [
+        "/api/story/session",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration"
+      ],
+      "readAfterRecovery": false,
+      "errors": []
+    },
+    {
+      "stage": "narration",
+      "width": 1280,
+      "origin": "https://dinospace.netlify.app",
+      "visiblePreview": true,
+      "apiHosts": [
+        "dinospace-cyqra6zce-memas-projects-23a0001d.vercel.app"
+      ],
+      "calls": [
+        "/api/story/session",
+        "/api/story/outline",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/session",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration"
+      ],
+      "message": "The story maker couldn’t finish the read-aloud this time. Your story and the parts already finished are saved. Go to My stories to finish it.",
+      "brief": "A little dinosaur learns to spell and write a note for a friend.",
+      "thumbnail": {
+        "src": "/storybooks/rex-missing-moon-map/cover.webp",
+        "width": 1600
+      },
+      "booksBeforeReload": [
+        {
+          "title": "A Dino Learns to Write",
+          "status": "error",
+          "pages": 6
+        }
+      ],
+      "booksAfterReload": [
+        {
+          "title": "A Dino Learns to Write",
+          "status": "error",
+          "pages": 6
+        }
+      ],
+      "recoveredBook": {
+        "title": "A Dino Learns to Write",
+        "status": "ready",
+        "pages": 6
+      },
+      "resumeCalls": [
+        "/api/story/session",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/image",
+        "/api/story/narration",
+        "/api/story/narration",
+        "/api/story/narration"
+      ],
+      "readAfterRecovery": true,
+      "errors": []
+    }
+  ],
+  "publicParity": [
+    {
+      "path": "/",
+      "sha256": "52d3a0c9b21bfcb09d8fb1da2b2861afad20c1633f9e91fd0e3f3b27f3f4cc24"
+    },
+    {
+      "path": "/index.html",
+      "sha256": "52d3a0c9b21bfcb09d8fb1da2b2861afad20c1633f9e91fd0e3f3b27f3f4cc24"
+    },
+    {
+      "path": "/sw.js",
+      "sha256": "694a51500a71cc02852cee5ce6c0de575902f085d6a20917a09e7118ccbb707d"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+    },
+    {
+      "path": "/assets/arcade-7-IGz7Mx.js",
+      "sha256": "ea989a279d442cb0c21fcb884c1ba9d97cdd1d8679a6637a52516f73da0f0f8b"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-CZkpQ6iW.js",
+      "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+    },
+    {
+      "path": "/assets/codeProgress-0F1BWzlV.js",
+      "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+    },
+    {
+      "path": "/assets/FocusMenu-BJ-wdOZo.js",
+      "sha256": "630beaf5afb3611cbf346a57aa0e3820a60a7b6b5ee36f48910415dd7a54935d"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-DBecgHyF.css",
+      "sha256": "287eaded8b2fd752331eba0ebd35d8e35493669cae790e530575d76f1d708e14"
+    },
+    {
+      "path": "/assets/arcade-ByvedOq8.css",
+      "sha256": "e5078ffd1b71d3791446dcdb6b084b913d2e3f1e73f1c95db63a95db82dad4eb"
+    }
+  ]
+}
