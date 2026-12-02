@@ -231,7 +231,18 @@
 .quest-focus .focus-game-body:not(.is-menu) { width: min(100%, 70rem); padding: clamp(.65rem, 2vw, 1.25rem); }
 .quest-focus .quest-lesson-grid { display: block; }
 .quest-focus .quest-lesson-visual { min-height: 0; padding: 0; border: 0; box-shadow: none; }
-.quest-focus .quest-focus-progress { color: #405d73; font-size: .85rem; font-weight: 800; }
+.quest-focus { --quest-focus-tone: #214c79; --quest-focus-tint: #ddf0ff; }
+.quest-focus.quest-time-detectives { --quest-focus-tone: #714117; --quest-focus-tint: #ffeac1; }
+.quest-focus.quest-nature-lab { --quest-focus-tone: #23583c; --quest-focus-tint: #daf6e1; }
+.quest-focus .quest-focus-progress, .quest-focus .quest-focus-help {
+  width: fit-content;
+  padding: .35rem .65rem;
+  border-radius: .55rem;
+  background: var(--quest-focus-tint);
+  color: var(--quest-focus-tone);
+}
+.quest-focus .quest-focus-progress { font-size: .85rem; font-weight: 850; }
+.quest-focus .quest-focus-progress strong { font-size: 1.3em; font-weight: 900; }
 .quest-focus .quest-focus-prompt { font-size: clamp(1.4rem, 4vw, 2.2rem); font-weight: 850; line-height: 1.15; }
 .quest-focus [data-quest-map] { max-width: none; height: clamp(18rem, 48vw, 27rem); border-width: 2px; border-radius: .85rem; }
 .quest-focus-map-label, .quest-focus-marker { position: absolute; translate: -50% -50%; border-radius: .5rem; font-size: clamp(.64rem, 1.55vw, .9rem); font-weight: 850; text-align: center; }

@@ -778,7 +778,7 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
           </div>}
           {queueComplete ? <>
             <h2 className="text-xl font-extrabold">Discovery run complete!</h2>
-            <p className="focus-game-message">You explored {roundOrder.length} questions. Your badge is in Stickers.</p>
+            <p className="focus-game-message pattern-focus-explanation">You explored <strong>{roundOrder.length}</strong> questions. Your badge is in Stickers.</p>
             <div className="focus-game-actions">
               {!persistenceIssue && <button type="button" onClick={replayQueue} className="focus-game-button is-primary">Play this level again</button>}
               <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
@@ -794,9 +794,9 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
               <button type="button" className="focus-game-button" onClick={leaveQuest}>Back</button>
             </div>
           </> : <section className="quest-play-stage" aria-labelledby="quest-prompt">
-            <p className="quest-focus-progress">Question {roundCursor + 1} of {roundOrder.length || Math.min(5, rounds.length)}</p>
+            <p className="quest-focus-progress">Question <strong>{roundCursor + 1} of {roundOrder.length || Math.min(5, rounds.length)}</strong></p>
             <h2 id="quest-prompt" className="quest-focus-prompt" tabIndex={-1}>{round.prompt}</h2>
-            {!locked && !(round.type === 'investigation' && prediction) && <p className="focus-game-message">{roundHelpFor(round)}</p>}
+            {!locked && !(round.type === 'investigation' && prediction) && <p className="focus-game-message quest-focus-help">{roundHelpFor(round)}</p>}
             {!locked && <div className="quest-focus-board" aria-label="Play area">
               {mapRound && <CurriculumMap round={round} selected={selected} onPick={handlePick} disabled={Boolean(persistenceIssue)} showLabels={round.type === 'ocean'} />}
               {choiceRound && <ChoiceRound round={{ ...choiceRound, options: shuffledOptions }} onPick={handlePick} disabled={Boolean(persistenceIssue)} selected={selected} />}

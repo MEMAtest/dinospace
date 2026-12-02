@@ -854,10 +854,15 @@
 .solar-focus-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-block: 1rem; }
 .solar-focus-stats dt { font-weight: 800; }
 
-.german-focus { background: #fff5dc; }
+.german-focus { --german-paper: #ffeacf; --german-ink: #70421e; background: #fff5dc; }
+.german-focus[data-german-mode="paint"] { --german-paper: #fbe0f3; --german-ink: #6b345e; }
+.german-focus[data-german-route]:not([data-german-route=""]) { --german-paper: #dcf6eb; --german-ink: #24573f; }
 .german-focus .focus-game-body:not(.is-menu) { width: min(100%, 65rem); padding: clamp(.65rem, 2vw, 1.25rem); }
 .german-focus-play { display: grid; gap: .7rem; }
-.german-focus-word { color: #17497a; font-size: clamp(1.75rem, 7vw, 2.6rem); font-weight: 850; line-height: 1.08; }
+.german-focus-word, .german-focus-start { background: var(--german-paper); color: var(--german-ink); border-radius: .65rem; padding: .45rem .75rem; }
+.german-focus-word { font-size: clamp(1.75rem, 7vw, 2.6rem); font-weight: 900; line-height: 1.08; text-align: center; }
+.german-focus-progress { color: var(--german-ink); font-size: 1.18em; font-weight: 900; }
+.german-focus-feedback { padding: .4rem .7rem; border-radius: .55rem; background: #fff0bf; color: #6a4015; }
 .german-focus-scene { position: relative; height: clamp(13rem, 37vh, 27rem); overflow: hidden; border-radius: .8rem; background: #ffe5a8; }
 .german-focus-drive { display: grid; gap: .65rem; width: min(100%, 25rem); margin-inline: auto; }
 

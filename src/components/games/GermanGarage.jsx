@@ -377,7 +377,7 @@ export default function GermanGarage({ onBack, playSfx, soundOn, onToggleSound, 
     <main className="focus-game-body is-menu">
       <header className="focus-game-heading"><h1>German Garage</h1></header>
       {optionsOpen ? <FocusMenu choices={options} onBack={closeOptions} /> : <>
-        <p className="focus-game-message">{!available ? progress.error || 'Saved progress is unavailable. Practice is available in Options.' : nextChapter.subtitle}</p>
+        <p className="focus-game-message german-focus-start">{!available ? progress.error || 'Saved progress is unavailable. Practice is available in Options.' : nextChapter.subtitle}</p>
         {pendingReward && available && <p className="focus-game-message" role="alert">Your saved chapter reward needs confirmation.</p>}
         <div className="focus-game-actions">
           {!available
@@ -392,10 +392,10 @@ export default function GermanGarage({ onBack, playSfx, soundOn, onToggleSound, 
     </main>
   </div>;
 
-  return <div className="focus-game german-focus" data-board-focus="" data-german-chapter={activeChapter?.id || 'practice'} data-german-route={currentRoute?.id || ''} data-german-step={driveState?.step ?? ''} data-run-seed={seed}>
+  return <div className="focus-game german-focus" data-board-focus="" data-german-chapter={activeChapter?.id || 'practice'} data-german-mode={activeMode} data-german-route={currentRoute?.id || ''} data-german-step={driveState?.step ?? ''} data-run-seed={seed}>
     <main className="focus-game-body">
       <header className="focus-game-heading">
-        <p>German Garage · {isPractice ? 'Practice' : `${activeChapter.title} · ${roundIndex + 1} of ${activeChapter.goal}`}</p>
+        <p>German Garage · {isPractice ? 'Practice' : <>{activeChapter.title} · <strong className="german-focus-progress">{roundIndex + 1} of {activeChapter.goal}</strong></>}</p>
         <h1>{directionLesson ? 'Learn the driving words' : currentRoute ? 'Drive to the star' : activeMode === 'paint' ? 'Paint the car' : activeMode === 'park' ? 'Choose the garage' : PRACTICE_MODES.find(({ id }) => id === activeMode)?.label.split(' · ')[0] || 'Choose the picture'}</h1>
       </header>
       <div className="german-focus-play">
@@ -424,7 +424,7 @@ export default function GermanGarage({ onBack, playSfx, soundOn, onToggleSound, 
         <section className="german-focus-scene">{activeMode === 'paint' ? <><img src={emptyGarage} alt="An empty garage ready for the car" className="h-full w-full object-cover" /><div className="absolute inset-0 flex items-center justify-center pt-2"><div className="relative h-[92%] w-[62%] max-w-[620px]"><img src={friendlyCar} alt={painted ? `Car painted ${painted.name}` : 'Car ready to paint'} className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_18px_18px_rgba(15,23,42,.32)]" />{painted && <div className="absolute inset-0 transition-all duration-300" style={{ backgroundColor: painted.hex, WebkitMaskImage: `url(${friendlyCar})`, maskImage: `url(${friendlyCar})`, WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center', WebkitMaskSize: 'contain', maskSize: 'contain', mixBlendMode: 'multiply', opacity: 0.72 }} />}</div>{painted && <span className="absolute right-2 top-2 rounded-full border-2 border-white bg-slate-900/75 px-3 py-1 text-sm font-black text-white">Painted {painted.name}</span>}</div></> : <img src={MODE_SCENES[activeMode] || garageScene} alt={`${activeMode} German learning scene`} className="h-full w-full object-cover" />}</section>
         <div aria-label="Choose the matching picture" className="grid grid-cols-2 gap-2 sm:grid-cols-4">{activeRound?.options.map((option) => <button key={option.name} disabled={Boolean(held)} onClick={() => chooseVocabulary(option)} className="flex min-h-16 items-center justify-center gap-2 rounded-2xl border-4 border-white bg-white px-2 py-2 text-center font-black shadow"><span className="text-3xl" aria-hidden="true">{option.emoji || '🎨'}</span><span>{germanTranslation(activeMode, option.name)}</span>{activeMode === 'paint' && <i className="h-7 w-7 rounded-full border" style={{ backgroundColor: option.hex }} />}</button>)}</div>
       </>}
-      {!held && <div className="min-h-8 text-center text-sm font-black text-slate-800" aria-live="polite">{feedback}</div>}
+      {!held && feedback && <div className="german-focus-feedback text-center text-sm font-black" aria-live="polite">{feedback}</div>}
       {saveError && <div className="rounded-xl border-2 border-rose-300 bg-white p-3 text-center" role="alert"><p className="font-bold">{saveError}</p>{held?.kind === 'word' && <p className="mt-1">Your answer: {held.target} · {germanTranslation(held.mode, held.target)}.</p>}{held?.kind === 'route' && heldRoute && <p className="mt-1">Route reached: {heldRoute.commands.map((id) => `${id} · ${commandFor(id).english}`).join(' → ')}.</p>}<button disabled={saving} className="mt-2 min-h-12 rounded-xl bg-rose-700 px-5 font-black text-white" onClick={submitCompletion}>Retry save</button></div>}
       {held && !saveError && !saving && <section className="rounded-2xl border-2 border-emerald-200 bg-white p-3 text-center shadow" role="status" tabIndex={-1} ref={(node) => { if (node) node.focus({ preventScroll: true }); }}><p className="font-bold">{held.kind === 'word' ? `${held.target} means ${germanTranslation(held.mode, held.target)}.` : held.kind === 'route-step' ? `${held.command} means ${held.english}.` : heldRoute ? `You reached the destination and stopped the car. ${heldRoute.commands.map((id) => `${id} means ${commandFor(id).english}`).join(' · ')}.` : 'You reached the destination and stopped the car.'}</p>{held.final && !isPractice && <p className="mt-1 text-sm">Your chapter is saved.</p>}<button disabled={saving} onClick={advanceHeld} className="mt-2 min-h-12 rounded-xl bg-emerald-700 px-6 font-black text-white">{held.final ? 'Finish chapter' : held.kind === 'route-step' ? 'Next command' : held.kind === 'route' ? 'Next route' : 'Next word'}</button></section>}
       <div className="focus-game-actions">

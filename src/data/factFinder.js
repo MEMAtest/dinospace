@@ -124,7 +124,13 @@ const natureEntries = [
 
 export const FACT_FINDER_ENTRIES = Object.freeze([...animalEntries, ...dinosaurEntries, ...spaceEntries, ...natureEntries]);
 const SEARCH_TEXT = new Map(FACT_FINDER_ENTRIES.map((item) => [item.id, [item.name, ...item.aliases, ...item.facts.map(({ text }) => text)].join(' ')]));
-export const normalizeFactFinderQuery = (value) => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().trim();
+export const normalizeFactFinderQuery = (value) => String(value ?? '')
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/[.\u2010-\u2015-]+/g, ' ')
+  .replace(/\s+/g, ' ')
+  .toLocaleLowerCase()
+  .trim();
 export const filterFactFinderEntries = ({ query = '', category = 'all' } = {}) => {
   const normalizedQuery = normalizeFactFinderQuery(query);
   return FACT_FINDER_ENTRIES.filter((item) => (category === 'all' || item.category === category)

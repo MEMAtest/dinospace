@@ -43,6 +43,7 @@ test('search is normalized, matches aliases and fact text, and respects category
   assert.deepEqual(filterFactFinderEntries({ query: 'cartilage' }).map(({ id }) => id), ['shark']);
   assert.deepEqual(filterFactFinderEntries({ query: 'planet', category: 'animals' }), []);
   assert.deepEqual(filterFactFinderEntries({ query: 'T. rex' }).map(({ id }) => id), ['dino-trex']);
+  assert.deepEqual(filterFactFinderEntries({ query: 'T-Rex' }).map(({ id }) => id), ['dino-trex']);
   assert.deepEqual(filterFactFinderEntries({ query: 'nothing matches' }), []);
 });
 
