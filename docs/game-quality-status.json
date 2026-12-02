@@ -2774,5 +2774,17 @@
     "verifiedAt": "2026-12-02T20:00:24.319Z",
     "testsPassed": 779,
     "evidence": "docs/qa-evidence/odd-pattern-colour-play-20261202/README.md"
+  },
+  "latestColourPlayPair08": {
+    "runtime": "6cfe03a55519f111c7cb6f0d4b3c8b48efd102cc",
+    "worker": "amari-discovery-v141",
+    "entry": "/assets/arcade-BsGMYk0g.js",
+    "backendUrl": "https://dinospace-74e3veloz-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_CuX4CCHF4nm3LpZeB5FiKHWcrVvc",
+    "gatewayDeployment": "6b10796cd0184065ef2554d4",
+    "gatewayDraft": "6b1079376d92ee375c4f2ae7",
+    "verifiedAt": "2026-12-02T20:03:49.685Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/hangman-spelling-colour-play-20261202/README.md"
   }
 }

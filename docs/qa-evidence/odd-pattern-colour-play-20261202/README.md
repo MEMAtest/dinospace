@@ -6,4 +6,6 @@ The rehearsals checked each chapter through its final answer, same-round retries
 
 Hosted draft and public production both passed at 390, 820 and 1440 pixels with fresh synthetic saves. The public entry, stylesheets and worker matched the pinned backend. 779 source tests passed.
 
+At 320 × 568 with reduced motion, the pattern clue was static. Both games kept the same round after a wrong pick, with no choice left selected.
+
 [Production results](production-summary.json)

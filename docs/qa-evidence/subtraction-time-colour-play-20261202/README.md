@@ -6,4 +6,6 @@ Each size finished all 18 questions or missions in both games. The runs checked 
 
 Hosted draft and public production both passed at 390, 820 and 1440 pixels with fresh synthetic saves. The public entry, stylesheets and worker matched the pinned backend. 779 source tests passed.
 
+At 320 × 568, independent touch drags adjusted the minute hand and then the hour hand from 3:00 to 3:15 to 6:15. Back returned to chapters. A wrong subtraction answer stayed on the same question.
+
 [Production results](production-summary.json)
