@@ -433,7 +433,6 @@ const SpotDifference = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, sp
         <div className="focus-game-actions">
           <button type="button" className="focus-game-button is-primary" onClick={() => startChapter()}>{completedCount === 4 ? `Replay: ${chapter.name}` : completedCount ? `Continue: ${chapter.name}` : `Start: ${chapter.name}`}</button>
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
-          <button type="button" className="focus-game-button" onClick={leave}>Back</button>
         </div>
       </> : scene && (inPlay ? <>
           <div className="spot-focus-pictures grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">

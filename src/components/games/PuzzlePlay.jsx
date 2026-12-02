@@ -290,7 +290,7 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
     setSelected(piece);
     if (hintSlot !== piece.correctSlot) setHintSlot(null);
     setMessage('Piece selected. Compare its colours and edges with the preview.');
-    if (event.detail === 0) window.requestAnimationFrame(() => boardSlotRefs.current[focusedSlot]?.focus());
+    if (event.detail === 0) boardSlotRefs.current[focusedSlot]?.focus();
     else window.requestAnimationFrame(scrollBoardContextIntoViewIfNeeded);
     playSfx('click');
   };
@@ -403,9 +403,7 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
     }
     if (chapterIndex < PUZZLE_POP_CHAPTERS.length - 1) {
       const nextIndex = nextPuzzleChapterIndex(chapterIndex, PUZZLE_POP_CHAPTERS.length);
-      setChapterIndex(nextIndex);
-      setPhase('intro');
-      playSfx('levelup');
+      startChapter(nextIndex);
     } else {
       setPhase('chapter-complete');
     }
@@ -468,7 +466,6 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
           {saveNeedsRetry ? <button type="button" className="focus-game-button is-primary" disabled={rewardDrainBusy} onClick={retry}>{retryLabel}</button>
             : <button type="button" className="focus-game-button is-primary" disabled={!progressState.ready || !canAdvanceSavedScene} onClick={() => startChapter()}>{rewardDrainBusy ? 'Checking saved stars…' : `${completedInChapter === chapter.scenes.length ? 'Replay' : 'Start'}: ${chapter.name}`}</button>}
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
-          <button type="button" className="focus-game-button" onClick={leaveGame}>Back to Creative Lab</button>
         </div>
       </> : playing && scene ? <>
         <aside className="puzzle-focus-preview">
