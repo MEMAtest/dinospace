@@ -90,7 +90,9 @@ const AmariLetterTrace = ({
     : `Trace ${traceLetter}. Stroke ${Math.min(strokeStateRef.current.completed + 1, currentStrokeCount)} of ${currentStrokeCount}.`;
 
   useEffect(() => { onPhaseChange?.(phaseName(phase)); }, [onPhaseChange, phase]);
-  useEffect(() => { if (keyboardMode && phase === 'play') canvasRef.current?.focus(); }, [keyboardMode, phase]);
+  useEffect(() => {
+    if (keyboardMode && phase === 'play' && !optionsOpen) canvasRef.current?.focus();
+  }, [keyboardMode, optionsOpen, phase, roundIndex]);
   useEffect(() => {
     setMastery(getLetterTraceProgress(playerId));
   }, [playerId]);
@@ -121,7 +123,6 @@ const AmariLetterTrace = ({
     setShowGuide(false);
     demoRef.current = null;
     usedKeyboardRef.current = false;
-    setKeyboardMode(false);
     setFeedback(AMARI_TRACE_NARRATION[0]);
   }, []);
 
@@ -417,6 +418,7 @@ const AmariLetterTrace = ({
     if (!stroke) return;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
+      usedKeyboardRef.current = true;
       if (!keyboardRef.current.active) {
         keyboardRef.current.active = true;
         keyboardRef.current.cursor = Math.round(strokeStateRef.current.cursors[index] || 0);
@@ -433,6 +435,7 @@ const AmariLetterTrace = ({
     }
     if (event.key.startsWith('Arrow')) {
       event.preventDefault();
+      usedKeyboardRef.current = true;
       if (!keyboardRef.current.active) {
         keyboardRef.current.active = true;
         keyboardRef.current.cursor = 0;
@@ -579,7 +582,6 @@ const AmariLetterTrace = ({
     <div className="focus-game-actions">
       <button type="button" onClick={() => beginChapter()} className="focus-game-button is-primary">Start: {chapter.title}</button>
       <button type="button" onClick={openOptions} className="focus-game-button">Options</button>
-      <button type="button" onClick={leave} className="focus-game-button">Back</button>
     </div>
   </main>;
   const renderComplete = () => <main className="focus-game-body is-menu">

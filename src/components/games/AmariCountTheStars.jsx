@@ -381,7 +381,6 @@ const AmariCountTheStars = ({ onBack, playSfx = () => {}, speak = () => {}, canc
               : receiptError ? <button type="button" className="focus-game-button is-primary" disabled={receiptBusy} onClick={() => void drainReceipts()}>Retry saved stars</button>
                 : <button type="button" className="focus-game-button is-primary" onClick={pendingStart ? retryStart : () => startEpisode(nextIndex)} disabled={!canStart}>{pendingStart ? 'Retry saving survey' : nextLabel}</button>}
             <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
-            <button type="button" className="focus-game-button" onClick={leaveGame}>Back to Maths Missions</button>
           </div>
         </> : round && <>
           {phase === 'count' && <p className="font-semibold" aria-live="polite">{tappedIds.length ? `Counted ${tappedIds.length}.` : strategy}</p>}
