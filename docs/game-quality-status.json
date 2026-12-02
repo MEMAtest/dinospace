@@ -2906,5 +2906,16 @@
     "verifiedAt": "2026-12-02T20:49:30.661Z",
     "testsPassed": 780,
     "evidence": "docs/qa-evidence/story-cosmic-colour-play-20261202/README.md"
+  },
+  "latestPlayabilityRepair": {
+    "runtime": "6a4e3fa6125ddbb2a855c7236c910aa4653f7620",
+    "worker": "amari-discovery-v152",
+    "backendUrl": "https://dinospace-b8x366ou5-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_DX7VVwXMDiC3cmCdpxvb5T1LMt9s",
+    "gatewayDeployment": "6b1090103347742afb7dcd91",
+    "gatewayDraft": "6b108f93cd7bad29a3ba293f",
+    "testsPassed": 781,
+    "verifiedAt": "2026-12-02T21:40:09.464Z",
+    "evidence": "docs/qa-evidence/playability-repair-20261202/README.md"
   }
 }

@@ -1,0 +1,3138 @@
+{
+  "release": {
+    "runtime": "6a4e3fa6125ddbb2a855c7236c910aa4653f7620",
+    "worker": "amari-discovery-v152",
+    "backendUrl": "https://dinospace-b8x366ou5-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_DX7VVwXMDiC3cmCdpxvb5T1LMt9s",
+    "gatewayDeployment": "6b1090103347742afb7dcd91",
+    "gatewayDraft": "6b108f93cd7bad29a3ba293f",
+    "testsPassed": 781,
+    "verifiedAt": "2026-12-02T21:40:09.464Z",
+    "evidence": "docs/qa-evidence/playability-repair-20261202/README.md"
+  },
+  "directApi": {
+    "origin": "https://dinospace.netlify.app",
+    "backend": "https://dinospace-b8x366ou5-memas-projects-23a0001d.vercel.app/api/story",
+    "preflights": [
+      {
+        "path": "session",
+        "status": 200,
+        "providerAttempts": 0
+      },
+      {
+        "path": "outline",
+        "status": 200,
+        "providerAttempts": 0
+      },
+      {
+        "path": "image",
+        "status": 200,
+        "providerAttempts": 0
+      },
+      {
+        "path": "narration",
+        "status": 200,
+        "providerAttempts": 0
+      }
+    ],
+    "issuedSession": 200
+  },
+  "suites": {
+    "draft": {
+      "layout": [
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "game": "Memory Match",
+          "width": 390,
+          "height": 740,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 9,
+              "y": 220,
+              "width": 372,
+              "height": 440,
+              "bottom": 660,
+              "right": 381,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 7,
+              "y": 673,
+              "width": 376,
+              "height": 48,
+              "bottom": 721,
+              "right": 383,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 9,
+                "y": 220,
+                "width": 121,
+                "height": 144,
+                "bottom": 363,
+                "right": 130,
+                "canTouchCenter": true
+              },
+              {
+                "x": 135,
+                "y": 220,
+                "width": 121,
+                "height": 144,
+                "bottom": 363,
+                "right": 255,
+                "canTouchCenter": true
+              },
+              {
+                "x": 260,
+                "y": 220,
+                "width": 121,
+                "height": 144,
+                "bottom": 363,
+                "right": 381,
+                "canTouchCenter": true
+              },
+              {
+                "x": 9,
+                "y": 368,
+                "width": 121,
+                "height": 144,
+                "bottom": 511,
+                "right": 130,
+                "canTouchCenter": true
+              },
+              {
+                "x": 135,
+                "y": 368,
+                "width": 121,
+                "height": 144,
+                "bottom": 511,
+                "right": 255,
+                "canTouchCenter": true
+              },
+              {
+                "x": 260,
+                "y": 368,
+                "width": 121,
+                "height": 144,
+                "bottom": 511,
+                "right": 381,
+                "canTouchCenter": true
+              },
+              {
+                "x": 72,
+                "y": 516,
+                "width": 121,
+                "height": 144,
+                "bottom": 660,
+                "right": 193,
+                "canTouchCenter": true
+              },
+              {
+                "x": 197,
+                "y": 516,
+                "width": 121,
+                "height": 144,
+                "bottom": 660,
+                "right": 318,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 8,
+            "viewport": {
+              "width": 390,
+              "height": 740
+            },
+            "scrolling": {
+              "width": 390,
+              "height": 797,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "initialCards": 8,
+            "firstFeedback": "Flip one more card.",
+            "consequence": "mismatch turned back down"
+          }
+        },
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "game": "Memory Match",
+          "width": 1440,
+          "height": 900,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 134,
+              "y": 224,
+              "width": 1172,
+              "height": 525,
+              "bottom": 748,
+              "right": 1306,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 440,
+              "y": 761,
+              "width": 560,
+              "height": 48,
+              "bottom": 809,
+              "right": 1000,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 134,
+                "y": 224,
+                "width": 283,
+                "height": 256,
+                "bottom": 480,
+                "right": 417,
+                "canTouchCenter": true
+              },
+              {
+                "x": 430,
+                "y": 224,
+                "width": 283,
+                "height": 256,
+                "bottom": 480,
+                "right": 714,
+                "canTouchCenter": true
+              },
+              {
+                "x": 726,
+                "y": 224,
+                "width": 283,
+                "height": 256,
+                "bottom": 480,
+                "right": 1010,
+                "canTouchCenter": true
+              },
+              {
+                "x": 1023,
+                "y": 224,
+                "width": 283,
+                "height": 256,
+                "bottom": 480,
+                "right": 1306,
+                "canTouchCenter": true
+              },
+              {
+                "x": 134,
+                "y": 492,
+                "width": 283,
+                "height": 256,
+                "bottom": 748,
+                "right": 417,
+                "canTouchCenter": true
+              },
+              {
+                "x": 430,
+                "y": 492,
+                "width": 283,
+                "height": 256,
+                "bottom": 748,
+                "right": 714,
+                "canTouchCenter": true
+              },
+              {
+                "x": 726,
+                "y": 492,
+                "width": 283,
+                "height": 256,
+                "bottom": 748,
+                "right": 1010,
+                "canTouchCenter": true
+              },
+              {
+                "x": 1023,
+                "y": 492,
+                "width": 283,
+                "height": 256,
+                "bottom": 748,
+                "right": 1306,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 8,
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "scrolling": {
+              "width": 1440,
+              "height": 957,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "initialCards": 8,
+            "firstFeedback": "Flip one more card.",
+            "consequence": "mismatch turned back down"
+          }
+        },
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "game": "Memory Match",
+          "width": 850,
+          "height": 660,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 17,
+              "y": 224,
+              "width": 815,
+              "height": 357,
+              "bottom": 580,
+              "right": 833,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 145,
+              "y": 593,
+              "width": 560,
+              "height": 48,
+              "bottom": 641,
+              "right": 705,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 17,
+                "y": 224,
+                "width": 197,
+                "height": 174,
+                "bottom": 398,
+                "right": 215,
+                "canTouchCenter": true
+              },
+              {
+                "x": 223,
+                "y": 224,
+                "width": 197,
+                "height": 174,
+                "bottom": 398,
+                "right": 421,
+                "canTouchCenter": true
+              },
+              {
+                "x": 429,
+                "y": 224,
+                "width": 197,
+                "height": 174,
+                "bottom": 398,
+                "right": 627,
+                "canTouchCenter": true
+              },
+              {
+                "x": 635,
+                "y": 224,
+                "width": 197,
+                "height": 174,
+                "bottom": 398,
+                "right": 833,
+                "canTouchCenter": true
+              },
+              {
+                "x": 17,
+                "y": 406,
+                "width": 197,
+                "height": 174,
+                "bottom": 580,
+                "right": 215,
+                "canTouchCenter": true
+              },
+              {
+                "x": 223,
+                "y": 406,
+                "width": 197,
+                "height": 174,
+                "bottom": 580,
+                "right": 421,
+                "canTouchCenter": true
+              },
+              {
+                "x": 429,
+                "y": 406,
+                "width": 197,
+                "height": 174,
+                "bottom": 580,
+                "right": 627,
+                "canTouchCenter": true
+              },
+              {
+                "x": 635,
+                "y": 406,
+                "width": 197,
+                "height": 174,
+                "bottom": 580,
+                "right": 833,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 8,
+            "viewport": {
+              "width": 850,
+              "height": 660
+            },
+            "scrolling": {
+              "width": 850,
+              "height": 717,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "initialCards": 8,
+            "firstFeedback": "Flip one more card.",
+            "consequence": "mismatch turned back down"
+          }
+        },
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "game": "Monster Math",
+          "width": 850,
+          "height": 660,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 19,
+              "y": 158,
+              "width": 812,
+              "height": 310,
+              "bottom": 469,
+              "right": 831,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 19,
+              "y": 514,
+              "width": 812,
+              "height": 61,
+              "bottom": 575,
+              "right": 831,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 98,
+                "y": 216,
+                "width": 112,
+                "height": 112,
+                "bottom": 328,
+                "right": 210,
+                "canTouchCenter": true
+              },
+              {
+                "x": 233,
+                "y": 216,
+                "width": 112,
+                "height": 112,
+                "bottom": 328,
+                "right": 345,
+                "canTouchCenter": true
+              },
+              {
+                "x": 369,
+                "y": 216,
+                "width": 112,
+                "height": 112,
+                "bottom": 328,
+                "right": 481,
+                "canTouchCenter": true
+              },
+              {
+                "x": 505,
+                "y": 216,
+                "width": 112,
+                "height": 112,
+                "bottom": 328,
+                "right": 617,
+                "canTouchCenter": true
+              },
+              {
+                "x": 640,
+                "y": 216,
+                "width": 112,
+                "height": 112,
+                "bottom": 328,
+                "right": 752,
+                "canTouchCenter": true
+              },
+              {
+                "x": 98,
+                "y": 335,
+                "width": 112,
+                "height": 112,
+                "bottom": 447,
+                "right": 210,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 6,
+            "viewport": {
+              "width": 850,
+              "height": 660
+            },
+            "scrolling": {
+              "width": 850,
+              "height": 661,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "count": 6,
+            "markedPicture": true,
+            "wrongAnswerStayedOnQuestion": true,
+            "feedback": "Not yet. Try the clue, then count the model again.",
+            "nextQuestionAvailable": true
+          }
+        },
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "game": "Monster Math",
+          "width": 390,
+          "height": 740,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 9,
+              "y": 169,
+              "width": 372,
+              "height": 335,
+              "bottom": 504,
+              "right": 381,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 9,
+              "y": 549,
+              "width": 372,
+              "height": 61,
+              "bottom": 610,
+              "right": 381,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 24,
+                "y": 291,
+                "width": 59,
+                "height": 59,
+                "bottom": 349,
+                "right": 82,
+                "canTouchCenter": true
+              },
+              {
+                "x": 95,
+                "y": 291,
+                "width": 59,
+                "height": 59,
+                "bottom": 349,
+                "right": 153,
+                "canTouchCenter": true
+              },
+              {
+                "x": 166,
+                "y": 291,
+                "width": 59,
+                "height": 59,
+                "bottom": 349,
+                "right": 224,
+                "canTouchCenter": true
+              },
+              {
+                "x": 237,
+                "y": 291,
+                "width": 59,
+                "height": 59,
+                "bottom": 349,
+                "right": 295,
+                "canTouchCenter": true
+              },
+              {
+                "x": 308,
+                "y": 291,
+                "width": 59,
+                "height": 59,
+                "bottom": 349,
+                "right": 366,
+                "canTouchCenter": true
+              },
+              {
+                "x": 24,
+                "y": 356,
+                "width": 59,
+                "height": 59,
+                "bottom": 414,
+                "right": 82,
+                "canTouchCenter": true
+              },
+              {
+                "x": 95,
+                "y": 356,
+                "width": 59,
+                "height": 59,
+                "bottom": 414,
+                "right": 153,
+                "canTouchCenter": true
+              },
+              {
+                "x": 166,
+                "y": 356,
+                "width": 59,
+                "height": 59,
+                "bottom": 414,
+                "right": 224,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 8,
+            "viewport": {
+              "width": 390,
+              "height": 740
+            },
+            "scrolling": {
+              "width": 390,
+              "height": 741,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "count": 8,
+            "markedPicture": true,
+            "wrongAnswerStayedOnQuestion": true,
+            "feedback": "Not yet. Try the clue, then count the model again.",
+            "nextQuestionAvailable": true
+          }
+        },
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "game": "Monster Math",
+          "width": 1440,
+          "height": 900,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 118,
+              "y": 168,
+              "width": 1204,
+              "height": 538,
+              "bottom": 706,
+              "right": 1322,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 118,
+              "y": 751,
+              "width": 1204,
+              "height": 61,
+              "bottom": 812,
+              "right": 1322,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 393,
+                "y": 340,
+                "width": 112,
+                "height": 112,
+                "bottom": 452,
+                "right": 505,
+                "canTouchCenter": true
+              },
+              {
+                "x": 528,
+                "y": 340,
+                "width": 112,
+                "height": 112,
+                "bottom": 452,
+                "right": 640,
+                "canTouchCenter": true
+              },
+              {
+                "x": 664,
+                "y": 340,
+                "width": 112,
+                "height": 112,
+                "bottom": 452,
+                "right": 776,
+                "canTouchCenter": true
+              },
+              {
+                "x": 800,
+                "y": 340,
+                "width": 112,
+                "height": 112,
+                "bottom": 452,
+                "right": 912,
+                "canTouchCenter": true
+              },
+              {
+                "x": 935,
+                "y": 340,
+                "width": 112,
+                "height": 112,
+                "bottom": 452,
+                "right": 1047,
+                "canTouchCenter": true
+              },
+              {
+                "x": 393,
+                "y": 458,
+                "width": 112,
+                "height": 112,
+                "bottom": 570,
+                "right": 505,
+                "canTouchCenter": true
+              },
+              {
+                "x": 528,
+                "y": 458,
+                "width": 112,
+                "height": 112,
+                "bottom": 570,
+                "right": 640,
+                "canTouchCenter": true
+              },
+              {
+                "x": 664,
+                "y": 458,
+                "width": 112,
+                "height": 112,
+                "bottom": 570,
+                "right": 776,
+                "canTouchCenter": true
+              },
+              {
+                "x": 800,
+                "y": 458,
+                "width": 112,
+                "height": 112,
+                "bottom": 570,
+                "right": 912,
+                "canTouchCenter": true
+              },
+              {
+                "x": 935,
+                "y": 458,
+                "width": 112,
+                "height": 112,
+                "bottom": 570,
+                "right": 1047,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 10,
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "scrolling": {
+              "width": 1440,
+              "height": 901,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "count": 10,
+            "markedPicture": true,
+            "wrongAnswerStayedOnQuestion": true,
+            "feedback": "Not yet. Try the clue, then count the model again.",
+            "nextQuestionAvailable": true
+          }
+        },
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "game": "Dino Jigsaw",
+          "width": 1440,
+          "height": 900,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 138,
+              "y": 221,
+              "width": 704,
+              "height": 528,
+              "bottom": 749,
+              "right": 842,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 859,
+              "y": 155,
+              "width": 443,
+              "height": 326,
+              "bottom": 481,
+              "right": 1302,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 876,
+                "y": 172,
+                "width": 93,
+                "height": 140,
+                "bottom": 312,
+                "right": 969,
+                "canTouchCenter": true
+              },
+              {
+                "x": 981,
+                "y": 172,
+                "width": 93,
+                "height": 140,
+                "bottom": 312,
+                "right": 1075,
+                "canTouchCenter": true
+              },
+              {
+                "x": 1087,
+                "y": 172,
+                "width": 93,
+                "height": 140,
+                "bottom": 312,
+                "right": 1180,
+                "canTouchCenter": true
+              },
+              {
+                "x": 1192,
+                "y": 172,
+                "width": 93,
+                "height": 140,
+                "bottom": 312,
+                "right": 1285,
+                "canTouchCenter": true
+              },
+              {
+                "x": 876,
+                "y": 324,
+                "width": 93,
+                "height": 140,
+                "bottom": 464,
+                "right": 969,
+                "canTouchCenter": true
+              },
+              {
+                "x": 981,
+                "y": 324,
+                "width": 93,
+                "height": 140,
+                "bottom": 464,
+                "right": 1075,
+                "canTouchCenter": true
+              },
+              {
+                "x": 1087,
+                "y": 324,
+                "width": 93,
+                "height": 140,
+                "bottom": 464,
+                "right": 1180,
+                "canTouchCenter": true
+              },
+              {
+                "x": 1192,
+                "y": 324,
+                "width": 93,
+                "height": 140,
+                "bottom": 464,
+                "right": 1285,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 8,
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "scrolling": {
+              "width": 1440,
+              "height": 900,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "guideBeforeTap": true,
+            "initialReference": [
+              {
+                "width": 686,
+                "height": 510,
+                "originalWidth": 1448
+              },
+              {
+                "width": 453,
+                "height": 459,
+                "originalWidth": 1254
+              }
+            ],
+            "canToggleGuide": true,
+            "afterWrong": "0/8",
+            "afterCorrect": "1/8",
+            "dragFromFirstViewport": true,
+            "afterDrag": "2/8",
+            "feedback": "Not that space. Your piece is ready to try again."
+          }
+        },
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "game": "Dino Jigsaw",
+          "width": 850,
+          "height": 660,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 13,
+              "y": 221,
+              "width": 498,
+              "height": 373,
+              "bottom": 595,
+              "right": 510,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 524,
+              "y": 155,
+              "width": 313,
+              "height": 228,
+              "bottom": 383,
+              "right": 837,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 541,
+                "y": 172,
+                "width": 61,
+                "height": 91,
+                "bottom": 263,
+                "right": 602,
+                "canTouchCenter": true
+              },
+              {
+                "x": 614,
+                "y": 172,
+                "width": 61,
+                "height": 91,
+                "bottom": 263,
+                "right": 675,
+                "canTouchCenter": true
+              },
+              {
+                "x": 687,
+                "y": 172,
+                "width": 61,
+                "height": 91,
+                "bottom": 263,
+                "right": 747,
+                "canTouchCenter": true
+              },
+              {
+                "x": 759,
+                "y": 172,
+                "width": 61,
+                "height": 91,
+                "bottom": 263,
+                "right": 820,
+                "canTouchCenter": true
+              },
+              {
+                "x": 541,
+                "y": 275,
+                "width": 61,
+                "height": 91,
+                "bottom": 366,
+                "right": 602,
+                "canTouchCenter": true
+              },
+              {
+                "x": 614,
+                "y": 275,
+                "width": 61,
+                "height": 91,
+                "bottom": 366,
+                "right": 675,
+                "canTouchCenter": true
+              },
+              {
+                "x": 687,
+                "y": 275,
+                "width": 61,
+                "height": 91,
+                "bottom": 366,
+                "right": 747,
+                "canTouchCenter": true
+              },
+              {
+                "x": 759,
+                "y": 275,
+                "width": 61,
+                "height": 91,
+                "bottom": 366,
+                "right": 820,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 8,
+            "viewport": {
+              "width": 850,
+              "height": 660
+            },
+            "scrolling": {
+              "width": 850,
+              "height": 664,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "guideBeforeTap": true,
+            "initialReference": [
+              {
+                "width": 480,
+                "height": 355,
+                "originalWidth": 1448
+              },
+              {
+                "width": 317,
+                "height": 320,
+                "originalWidth": 1254
+              }
+            ],
+            "canToggleGuide": true,
+            "afterWrong": "0/8",
+            "afterCorrect": "1/8",
+            "dragFromFirstViewport": true,
+            "afterDrag": "2/8",
+            "feedback": "Not that space. Your piece is ready to try again."
+          }
+        },
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "game": "Dino Jigsaw",
+          "width": 390,
+          "height": 740,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 4,
+              "y": 196,
+              "width": 382,
+              "height": 287,
+              "bottom": 482,
+              "right": 386,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 31,
+              "y": 486,
+              "width": 329,
+              "height": 245,
+              "bottom": 731,
+              "right": 359,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 43,
+                "y": 498,
+                "width": 72,
+                "height": 107,
+                "bottom": 606,
+                "right": 114,
+                "canTouchCenter": true
+              },
+              {
+                "x": 120,
+                "y": 498,
+                "width": 72,
+                "height": 107,
+                "bottom": 606,
+                "right": 192,
+                "canTouchCenter": true
+              },
+              {
+                "x": 198,
+                "y": 498,
+                "width": 72,
+                "height": 107,
+                "bottom": 606,
+                "right": 270,
+                "canTouchCenter": true
+              },
+              {
+                "x": 276,
+                "y": 498,
+                "width": 72,
+                "height": 107,
+                "bottom": 606,
+                "right": 347,
+                "canTouchCenter": true
+              },
+              {
+                "x": 43,
+                "y": 612,
+                "width": 72,
+                "height": 107,
+                "bottom": 719,
+                "right": 114,
+                "canTouchCenter": true
+              },
+              {
+                "x": 120,
+                "y": 612,
+                "width": 72,
+                "height": 107,
+                "bottom": 719,
+                "right": 192,
+                "canTouchCenter": true
+              },
+              {
+                "x": 198,
+                "y": 612,
+                "width": 72,
+                "height": 107,
+                "bottom": 719,
+                "right": 270,
+                "canTouchCenter": true
+              },
+              {
+                "x": 276,
+                "y": 612,
+                "width": 72,
+                "height": 107,
+                "bottom": 719,
+                "right": 347,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 8,
+            "viewport": {
+              "width": 390,
+              "height": 740
+            },
+            "scrolling": {
+              "width": 390,
+              "height": 772,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "guideBeforeTap": true,
+            "initialReference": [
+              {
+                "width": 368,
+                "height": 273,
+                "originalWidth": 1448
+              },
+              {
+                "width": 243,
+                "height": 245,
+                "originalWidth": 1254
+              }
+            ],
+            "canToggleGuide": true,
+            "afterWrong": "0/8",
+            "afterCorrect": "1/8",
+            "dragFromFirstViewport": true,
+            "afterDrag": "2/8",
+            "feedback": "Not that space. Your piece is ready to try again."
+          }
+        }
+      ],
+      "workflows": [
+        {
+          "game": "Code Cadets",
+          "width": 390,
+          "height": 740,
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "guidedStraight": {
+            "cells": [
+              [
+                "B3",
+                "1"
+              ],
+              [
+                "C3",
+                "2"
+              ],
+              [
+                "D3",
+                "3"
+              ]
+            ],
+            "board": {
+              "x": 16,
+              "y": 314.90625,
+              "width": 358,
+              "height": 358,
+              "viewportWidth": 390,
+              "viewportHeight": 740
+            },
+            "list": {
+              "x": 16,
+              "y": 681.703125,
+              "width": 358,
+              "height": 54.265625,
+              "viewportWidth": 390,
+              "viewportHeight": 740
+            }
+          },
+          "turnBadges": [
+            "2·3 →"
+          ],
+          "boardVisibleWhileEditing": true,
+          "editorBoard": {
+            "x": 16,
+            "y": 108.953125,
+            "width": 358,
+            "height": 358,
+            "viewportWidth": 390,
+            "viewportHeight": 740
+          },
+          "stopHeld": "B3",
+          "wrongWallStopped": true,
+          "progressRestored": true,
+          "providerRequests": 0,
+          "errors": [],
+          "passed": true
+        },
+        {
+          "game": "My Writing Desk",
+          "width": 390,
+          "height": 740,
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "whereFirstTypingWent": {
+            "heading": "Hello from Earth",
+            "body": [
+              ""
+            ]
+          },
+          "inlineHeadingOnly": true,
+          "headingThenMessage": true,
+          "draftRestored": true,
+          "formatAndPictureRestored": true,
+          "exportSize": 125159,
+          "completed": true,
+          "providerRequests": 0,
+          "errors": [],
+          "passed": true
+        },
+        {
+          "game": "Code Cadets",
+          "width": 850,
+          "height": 660,
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "guidedStraight": {
+            "cells": [
+              [
+                "B3",
+                "1"
+              ],
+              [
+                "C3",
+                "2"
+              ],
+              [
+                "D3",
+                "3"
+              ]
+            ],
+            "board": {
+              "x": 34,
+              "y": 166.265625,
+              "width": 429.546875,
+              "height": 429.546875,
+              "viewportWidth": 850,
+              "viewportHeight": 660
+            },
+            "list": {
+              "x": 472.34375,
+              "y": 347.828125,
+              "width": 343.65625,
+              "height": 247.984375,
+              "viewportWidth": 850,
+              "viewportHeight": 660
+            }
+          },
+          "turnBadges": [
+            "2·3 →"
+          ],
+          "boardVisibleWhileEditing": true,
+          "editorBoard": {
+            "x": 34,
+            "y": 141.875,
+            "width": 429.546875,
+            "height": 429.546875,
+            "viewportWidth": 850,
+            "viewportHeight": 660
+          },
+          "stopHeld": "B3",
+          "wrongWallStopped": true,
+          "progressRestored": true,
+          "providerRequests": 0,
+          "errors": [],
+          "passed": true
+        },
+        {
+          "game": "My Writing Desk",
+          "width": 850,
+          "height": 660,
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "whereFirstTypingWent": {
+            "heading": "Hello from Earth",
+            "body": [
+              ""
+            ]
+          },
+          "inlineHeadingOnly": true,
+          "headingThenMessage": true,
+          "draftRestored": true,
+          "formatAndPictureRestored": true,
+          "exportSize": 125159,
+          "completed": true,
+          "providerRequests": 0,
+          "errors": [],
+          "passed": true
+        },
+        {
+          "game": "Code Cadets",
+          "width": 1440,
+          "height": 900,
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "guidedStraight": {
+            "cells": [
+              [
+                "B3",
+                "1"
+              ],
+              [
+                "C3",
+                "2"
+              ],
+              [
+                "D3",
+                "3"
+              ]
+            ],
+            "board": {
+              "x": 250.875,
+              "y": 175.875,
+              "width": 496,
+              "height": 496,
+              "viewportWidth": 1440,
+              "viewportHeight": 900
+            },
+            "list": {
+              "x": 778.5625,
+              "y": 357.4375,
+              "width": 433.4375,
+              "height": 314.4375,
+              "viewportWidth": 1440,
+              "viewportHeight": 900
+            }
+          },
+          "turnBadges": [
+            "2·3 →"
+          ],
+          "boardVisibleWhileEditing": true,
+          "editorBoard": {
+            "x": 250.875,
+            "y": 151.484375,
+            "width": 496,
+            "height": 496,
+            "viewportWidth": 1440,
+            "viewportHeight": 900
+          },
+          "stopHeld": "B3",
+          "wrongWallStopped": true,
+          "progressRestored": true,
+          "providerRequests": 0,
+          "errors": [],
+          "passed": true
+        },
+        {
+          "game": "My Writing Desk",
+          "width": 1440,
+          "height": 900,
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "whereFirstTypingWent": {
+            "heading": "Hello from Earth",
+            "body": [
+              ""
+            ]
+          },
+          "inlineHeadingOnly": true,
+          "headingThenMessage": true,
+          "draftRestored": true,
+          "formatAndPictureRestored": true,
+          "exportSize": 125159,
+          "completed": true,
+          "providerRequests": 0,
+          "errors": [],
+          "passed": true
+        }
+      ],
+      "stories": [
+        {
+          "stage": "outline",
+          "width": 390,
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "visiblePreview": true,
+          "apiHosts": [
+            "dinospace-b8x366ou5-memas-projects-23a0001d.vercel.app"
+          ],
+          "calls": [
+            "/api/story/session",
+            "/api/story/outline",
+            "/api/story/session",
+            "/api/story/outline",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration"
+          ],
+          "message": "The story maker couldn’t write the story this time. Your idea is still here. You can try again.",
+          "brief": "A kid dinosaur learning to spell and write",
+          "thumbnail": {
+            "src": "/storybooks/rex-missing-moon-map/cover.webp",
+            "width": 1600
+          },
+          "booksBeforeReload": [],
+          "booksAfterReload": [],
+          "recoveredBook": {
+            "title": "A Dino Learns to Write",
+            "status": "ready",
+            "pages": 6
+          },
+          "resumeCalls": [],
+          "readAfterRecovery": false,
+          "errors": []
+        },
+        {
+          "stage": "image",
+          "width": 850,
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "visiblePreview": true,
+          "apiHosts": [
+            "dinospace-b8x366ou5-memas-projects-23a0001d.vercel.app"
+          ],
+          "calls": [
+            "/api/story/session",
+            "/api/story/outline",
+            "/api/story/image",
+            "/api/story/session",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration"
+          ],
+          "message": "The story maker couldn’t finish the picture this time. Your story and the parts already finished are saved. Go to My stories to finish it.",
+          "brief": "A little dinosaur learns to spell and write a note for a friend.",
+          "thumbnail": {
+            "src": "/storybooks/rex-missing-moon-map/cover.webp",
+            "width": 1600
+          },
+          "booksBeforeReload": [
+            {
+              "title": "A Dino Learns to Write",
+              "status": "error",
+              "pages": 6
+            }
+          ],
+          "booksAfterReload": [
+            {
+              "title": "A Dino Learns to Write",
+              "status": "error",
+              "pages": 6
+            }
+          ],
+          "recoveredBook": {
+            "title": "A Dino Learns to Write",
+            "status": "ready",
+            "pages": 6
+          },
+          "resumeCalls": [
+            "/api/story/session",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration"
+          ],
+          "readAfterRecovery": false,
+          "errors": []
+        },
+        {
+          "stage": "narration",
+          "width": 1280,
+          "origin": "https://6b108f93cd7bad29a3ba293f--dinospace.netlify.app",
+          "visiblePreview": true,
+          "apiHosts": [
+            "dinospace-b8x366ou5-memas-projects-23a0001d.vercel.app"
+          ],
+          "calls": [
+            "/api/story/session",
+            "/api/story/outline",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/session",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration"
+          ],
+          "message": "The story maker couldn’t finish the read-aloud this time. Your story and the parts already finished are saved. Go to My stories to finish it.",
+          "brief": "A little dinosaur learns to spell and write a note for a friend.",
+          "thumbnail": {
+            "src": "/storybooks/rex-missing-moon-map/cover.webp",
+            "width": 1600
+          },
+          "booksBeforeReload": [
+            {
+              "title": "A Dino Learns to Write",
+              "status": "error",
+              "pages": 6
+            }
+          ],
+          "booksAfterReload": [
+            {
+              "title": "A Dino Learns to Write",
+              "status": "error",
+              "pages": 6
+            }
+          ],
+          "recoveredBook": {
+            "title": "A Dino Learns to Write",
+            "status": "ready",
+            "pages": 6
+          },
+          "resumeCalls": [
+            "/api/story/session",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration"
+          ],
+          "readAfterRecovery": true,
+          "errors": []
+        }
+      ]
+    },
+    "live": {
+      "layout": [
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://dinospace.netlify.app",
+          "game": "Memory Match",
+          "width": 390,
+          "height": 740,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 9,
+              "y": 220,
+              "width": 372,
+              "height": 440,
+              "bottom": 660,
+              "right": 381,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 7,
+              "y": 673,
+              "width": 376,
+              "height": 48,
+              "bottom": 721,
+              "right": 383,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 9,
+                "y": 220,
+                "width": 121,
+                "height": 144,
+                "bottom": 363,
+                "right": 130,
+                "canTouchCenter": true
+              },
+              {
+                "x": 135,
+                "y": 220,
+                "width": 121,
+                "height": 144,
+                "bottom": 363,
+                "right": 255,
+                "canTouchCenter": true
+              },
+              {
+                "x": 260,
+                "y": 220,
+                "width": 121,
+                "height": 144,
+                "bottom": 363,
+                "right": 381,
+                "canTouchCenter": true
+              },
+              {
+                "x": 9,
+                "y": 368,
+                "width": 121,
+                "height": 144,
+                "bottom": 511,
+                "right": 130,
+                "canTouchCenter": true
+              },
+              {
+                "x": 135,
+                "y": 368,
+                "width": 121,
+                "height": 144,
+                "bottom": 511,
+                "right": 255,
+                "canTouchCenter": true
+              },
+              {
+                "x": 260,
+                "y": 368,
+                "width": 121,
+                "height": 144,
+                "bottom": 511,
+                "right": 381,
+                "canTouchCenter": true
+              },
+              {
+                "x": 72,
+                "y": 516,
+                "width": 121,
+                "height": 144,
+                "bottom": 660,
+                "right": 193,
+                "canTouchCenter": true
+              },
+              {
+                "x": 197,
+                "y": 516,
+                "width": 121,
+                "height": 144,
+                "bottom": 660,
+                "right": 318,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 8,
+            "viewport": {
+              "width": 390,
+              "height": 740
+            },
+            "scrolling": {
+              "width": 390,
+              "height": 797,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "initialCards": 8,
+            "firstFeedback": "Flip one more card.",
+            "consequence": "mismatch turned back down"
+          }
+        },
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://dinospace.netlify.app",
+          "game": "Memory Match",
+          "width": 850,
+          "height": 660,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 17,
+              "y": 224,
+              "width": 815,
+              "height": 357,
+              "bottom": 580,
+              "right": 833,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 145,
+              "y": 593,
+              "width": 560,
+              "height": 48,
+              "bottom": 641,
+              "right": 705,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 17,
+                "y": 224,
+                "width": 197,
+                "height": 174,
+                "bottom": 398,
+                "right": 215,
+                "canTouchCenter": true
+              },
+              {
+                "x": 223,
+                "y": 224,
+                "width": 197,
+                "height": 174,
+                "bottom": 398,
+                "right": 421,
+                "canTouchCenter": true
+              },
+              {
+                "x": 429,
+                "y": 224,
+                "width": 197,
+                "height": 174,
+                "bottom": 398,
+                "right": 627,
+                "canTouchCenter": true
+              },
+              {
+                "x": 635,
+                "y": 224,
+                "width": 197,
+                "height": 174,
+                "bottom": 398,
+                "right": 833,
+                "canTouchCenter": true
+              },
+              {
+                "x": 17,
+                "y": 406,
+                "width": 197,
+                "height": 174,
+                "bottom": 580,
+                "right": 215,
+                "canTouchCenter": true
+              },
+              {
+                "x": 223,
+                "y": 406,
+                "width": 197,
+                "height": 174,
+                "bottom": 580,
+                "right": 421,
+                "canTouchCenter": true
+              },
+              {
+                "x": 429,
+                "y": 406,
+                "width": 197,
+                "height": 174,
+                "bottom": 580,
+                "right": 627,
+                "canTouchCenter": true
+              },
+              {
+                "x": 635,
+                "y": 406,
+                "width": 197,
+                "height": 174,
+                "bottom": 580,
+                "right": 833,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 8,
+            "viewport": {
+              "width": 850,
+              "height": 660
+            },
+            "scrolling": {
+              "width": 850,
+              "height": 717,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "initialCards": 8,
+            "firstFeedback": "Flip one more card.",
+            "consequence": "mismatch turned back down"
+          }
+        },
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://dinospace.netlify.app",
+          "game": "Memory Match",
+          "width": 1440,
+          "height": 900,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 134,
+              "y": 224,
+              "width": 1172,
+              "height": 525,
+              "bottom": 748,
+              "right": 1306,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 440,
+              "y": 761,
+              "width": 560,
+              "height": 48,
+              "bottom": 809,
+              "right": 1000,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 134,
+                "y": 224,
+                "width": 283,
+                "height": 256,
+                "bottom": 480,
+                "right": 417,
+                "canTouchCenter": true
+              },
+              {
+                "x": 430,
+                "y": 224,
+                "width": 283,
+                "height": 256,
+                "bottom": 480,
+                "right": 714,
+                "canTouchCenter": true
+              },
+              {
+                "x": 726,
+                "y": 224,
+                "width": 283,
+                "height": 256,
+                "bottom": 480,
+                "right": 1010,
+                "canTouchCenter": true
+              },
+              {
+                "x": 1023,
+                "y": 224,
+                "width": 283,
+                "height": 256,
+                "bottom": 480,
+                "right": 1306,
+                "canTouchCenter": true
+              },
+              {
+                "x": 134,
+                "y": 492,
+                "width": 283,
+                "height": 256,
+                "bottom": 748,
+                "right": 417,
+                "canTouchCenter": true
+              },
+              {
+                "x": 430,
+                "y": 492,
+                "width": 283,
+                "height": 256,
+                "bottom": 748,
+                "right": 714,
+                "canTouchCenter": true
+              },
+              {
+                "x": 726,
+                "y": 492,
+                "width": 283,
+                "height": 256,
+                "bottom": 748,
+                "right": 1010,
+                "canTouchCenter": true
+              },
+              {
+                "x": 1023,
+                "y": 492,
+                "width": 283,
+                "height": 256,
+                "bottom": 748,
+                "right": 1306,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 8,
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "scrolling": {
+              "width": 1440,
+              "height": 957,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "initialCards": 8,
+            "firstFeedback": "Flip one more card.",
+            "consequence": "mismatch turned back down"
+          }
+        },
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://dinospace.netlify.app",
+          "game": "Monster Math",
+          "width": 850,
+          "height": 660,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 19,
+              "y": 158,
+              "width": 812,
+              "height": 310,
+              "bottom": 469,
+              "right": 831,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 19,
+              "y": 514,
+              "width": 812,
+              "height": 61,
+              "bottom": 575,
+              "right": 831,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 199,
+                "y": 276,
+                "width": 112,
+                "height": 112,
+                "bottom": 388,
+                "right": 311,
+                "canTouchCenter": true
+              },
+              {
+                "x": 539,
+                "y": 276,
+                "width": 112,
+                "height": 112,
+                "bottom": 388,
+                "right": 651,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 2,
+            "viewport": {
+              "width": 850,
+              "height": 660
+            },
+            "scrolling": {
+              "width": 850,
+              "height": 661,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "count": 2,
+            "markedPicture": true,
+            "wrongAnswerStayedOnQuestion": true,
+            "feedback": "Not yet. Try the clue, then count the model again.",
+            "nextQuestionAvailable": true
+          }
+        },
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://dinospace.netlify.app",
+          "game": "Monster Math",
+          "width": 1440,
+          "height": 900,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 118,
+              "y": 168,
+              "width": 1204,
+              "height": 538,
+              "bottom": 706,
+              "right": 1322,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 118,
+              "y": 751,
+              "width": 1204,
+              "height": 61,
+              "bottom": 812,
+              "right": 1322,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 393,
+                "y": 340,
+                "width": 112,
+                "height": 112,
+                "bottom": 452,
+                "right": 505,
+                "canTouchCenter": true
+              },
+              {
+                "x": 528,
+                "y": 340,
+                "width": 112,
+                "height": 112,
+                "bottom": 452,
+                "right": 640,
+                "canTouchCenter": true
+              },
+              {
+                "x": 664,
+                "y": 340,
+                "width": 112,
+                "height": 112,
+                "bottom": 452,
+                "right": 776,
+                "canTouchCenter": true
+              },
+              {
+                "x": 800,
+                "y": 340,
+                "width": 112,
+                "height": 112,
+                "bottom": 452,
+                "right": 912,
+                "canTouchCenter": true
+              },
+              {
+                "x": 935,
+                "y": 340,
+                "width": 112,
+                "height": 112,
+                "bottom": 452,
+                "right": 1047,
+                "canTouchCenter": true
+              },
+              {
+                "x": 393,
+                "y": 458,
+                "width": 112,
+                "height": 112,
+                "bottom": 570,
+                "right": 505,
+                "canTouchCenter": true
+              },
+              {
+                "x": 528,
+                "y": 458,
+                "width": 112,
+                "height": 112,
+                "bottom": 570,
+                "right": 640,
+                "canTouchCenter": true
+              },
+              {
+                "x": 664,
+                "y": 458,
+                "width": 112,
+                "height": 112,
+                "bottom": 570,
+                "right": 776,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 8,
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "scrolling": {
+              "width": 1440,
+              "height": 901,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "count": 8,
+            "markedPicture": true,
+            "wrongAnswerStayedOnQuestion": true,
+            "feedback": "Not yet. Try the clue, then count the model again.",
+            "nextQuestionAvailable": true
+          }
+        },
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://dinospace.netlify.app",
+          "game": "Monster Math",
+          "width": 390,
+          "height": 740,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 9,
+              "y": 140,
+              "width": 372,
+              "height": 364,
+              "bottom": 504,
+              "right": 381,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 9,
+              "y": 549,
+              "width": 372,
+              "height": 61,
+              "bottom": 610,
+              "right": 381,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 24,
+                "y": 276,
+                "width": 59,
+                "height": 59,
+                "bottom": 335,
+                "right": 82,
+                "canTouchCenter": true
+              },
+              {
+                "x": 95,
+                "y": 276,
+                "width": 59,
+                "height": 59,
+                "bottom": 335,
+                "right": 153,
+                "canTouchCenter": true
+              },
+              {
+                "x": 166,
+                "y": 276,
+                "width": 59,
+                "height": 59,
+                "bottom": 335,
+                "right": 224,
+                "canTouchCenter": true
+              },
+              {
+                "x": 237,
+                "y": 276,
+                "width": 59,
+                "height": 59,
+                "bottom": 335,
+                "right": 295,
+                "canTouchCenter": true
+              },
+              {
+                "x": 308,
+                "y": 276,
+                "width": 59,
+                "height": 59,
+                "bottom": 335,
+                "right": 366,
+                "canTouchCenter": true
+              },
+              {
+                "x": 24,
+                "y": 341,
+                "width": 59,
+                "height": 59,
+                "bottom": 399,
+                "right": 82,
+                "canTouchCenter": true
+              },
+              {
+                "x": 95,
+                "y": 341,
+                "width": 59,
+                "height": 59,
+                "bottom": 399,
+                "right": 153,
+                "canTouchCenter": true
+              },
+              {
+                "x": 166,
+                "y": 341,
+                "width": 59,
+                "height": 59,
+                "bottom": 399,
+                "right": 224,
+                "canTouchCenter": true
+              },
+              {
+                "x": 237,
+                "y": 341,
+                "width": 59,
+                "height": 59,
+                "bottom": 399,
+                "right": 295,
+                "canTouchCenter": true
+              },
+              {
+                "x": 308,
+                "y": 341,
+                "width": 59,
+                "height": 59,
+                "bottom": 399,
+                "right": 366,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 10,
+            "viewport": {
+              "width": 390,
+              "height": 740
+            },
+            "scrolling": {
+              "width": 390,
+              "height": 741,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "count": 10,
+            "markedPicture": true,
+            "wrongAnswerStayedOnQuestion": true,
+            "feedback": "Not yet. Try the clue, then count the model again.",
+            "nextQuestionAvailable": true
+          }
+        },
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://dinospace.netlify.app",
+          "game": "Dino Jigsaw",
+          "width": 850,
+          "height": 660,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 13,
+              "y": 221,
+              "width": 498,
+              "height": 373,
+              "bottom": 595,
+              "right": 510,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 524,
+              "y": 155,
+              "width": 313,
+              "height": 228,
+              "bottom": 383,
+              "right": 837,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 541,
+                "y": 172,
+                "width": 61,
+                "height": 91,
+                "bottom": 263,
+                "right": 602,
+                "canTouchCenter": true
+              },
+              {
+                "x": 614,
+                "y": 172,
+                "width": 61,
+                "height": 91,
+                "bottom": 263,
+                "right": 675,
+                "canTouchCenter": true
+              },
+              {
+                "x": 687,
+                "y": 172,
+                "width": 61,
+                "height": 91,
+                "bottom": 263,
+                "right": 747,
+                "canTouchCenter": true
+              },
+              {
+                "x": 759,
+                "y": 172,
+                "width": 61,
+                "height": 91,
+                "bottom": 263,
+                "right": 820,
+                "canTouchCenter": true
+              },
+              {
+                "x": 541,
+                "y": 275,
+                "width": 61,
+                "height": 91,
+                "bottom": 366,
+                "right": 602,
+                "canTouchCenter": true
+              },
+              {
+                "x": 614,
+                "y": 275,
+                "width": 61,
+                "height": 91,
+                "bottom": 366,
+                "right": 675,
+                "canTouchCenter": true
+              },
+              {
+                "x": 687,
+                "y": 275,
+                "width": 61,
+                "height": 91,
+                "bottom": 366,
+                "right": 747,
+                "canTouchCenter": true
+              },
+              {
+                "x": 759,
+                "y": 275,
+                "width": 61,
+                "height": 91,
+                "bottom": 366,
+                "right": 820,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 8,
+            "viewport": {
+              "width": 850,
+              "height": 660
+            },
+            "scrolling": {
+              "width": 850,
+              "height": 664,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "guideBeforeTap": true,
+            "initialReference": [
+              {
+                "width": 480,
+                "height": 355,
+                "originalWidth": 1448
+              },
+              {
+                "width": 317,
+                "height": 320,
+                "originalWidth": 1254
+              }
+            ],
+            "canToggleGuide": true,
+            "afterWrong": "0/8",
+            "afterCorrect": "1/8",
+            "dragFromFirstViewport": true,
+            "afterDrag": "2/8",
+            "feedback": "Not that space. Your piece is ready to try again."
+          }
+        },
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://dinospace.netlify.app",
+          "game": "Dino Jigsaw",
+          "width": 390,
+          "height": 740,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 4,
+              "y": 196,
+              "width": 382,
+              "height": 287,
+              "bottom": 482,
+              "right": 386,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 31,
+              "y": 486,
+              "width": 329,
+              "height": 245,
+              "bottom": 731,
+              "right": 359,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 43,
+                "y": 498,
+                "width": 72,
+                "height": 107,
+                "bottom": 606,
+                "right": 114,
+                "canTouchCenter": true
+              },
+              {
+                "x": 120,
+                "y": 498,
+                "width": 72,
+                "height": 107,
+                "bottom": 606,
+                "right": 192,
+                "canTouchCenter": true
+              },
+              {
+                "x": 198,
+                "y": 498,
+                "width": 72,
+                "height": 107,
+                "bottom": 606,
+                "right": 270,
+                "canTouchCenter": true
+              },
+              {
+                "x": 276,
+                "y": 498,
+                "width": 72,
+                "height": 107,
+                "bottom": 606,
+                "right": 347,
+                "canTouchCenter": true
+              },
+              {
+                "x": 43,
+                "y": 612,
+                "width": 72,
+                "height": 107,
+                "bottom": 719,
+                "right": 114,
+                "canTouchCenter": true
+              },
+              {
+                "x": 120,
+                "y": 612,
+                "width": 72,
+                "height": 107,
+                "bottom": 719,
+                "right": 192,
+                "canTouchCenter": true
+              },
+              {
+                "x": 198,
+                "y": 612,
+                "width": 72,
+                "height": 107,
+                "bottom": 719,
+                "right": 270,
+                "canTouchCenter": true
+              },
+              {
+                "x": 276,
+                "y": 612,
+                "width": 72,
+                "height": 107,
+                "bottom": 719,
+                "right": 347,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 8,
+            "viewport": {
+              "width": 390,
+              "height": 740
+            },
+            "scrolling": {
+              "width": 390,
+              "height": 772,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "guideBeforeTap": true,
+            "initialReference": [
+              {
+                "width": 368,
+                "height": 273,
+                "originalWidth": 1448
+              },
+              {
+                "width": 243,
+                "height": 245,
+                "originalWidth": 800
+              }
+            ],
+            "canToggleGuide": true,
+            "afterWrong": "0/8",
+            "afterCorrect": "1/8",
+            "dragFromFirstViewport": true,
+            "afterDrag": "2/8",
+            "feedback": "Not that space. Your piece is ready to try again."
+          }
+        },
+        {
+          "worker": "amari-discovery-v152",
+          "origin": "https://dinospace.netlify.app",
+          "game": "Dino Jigsaw",
+          "width": 1440,
+          "height": 900,
+          "providerAttempts": 0,
+          "pageErrors": [],
+          "layout": {
+            "board": {
+              "x": 138,
+              "y": 221,
+              "width": 704,
+              "height": 528,
+              "bottom": 749,
+              "right": 842,
+              "canTouchCenter": true
+            },
+            "action": {
+              "x": 859,
+              "y": 155,
+              "width": 443,
+              "height": 326,
+              "bottom": 481,
+              "right": 1302,
+              "canTouchCenter": true
+            },
+            "items": [
+              {
+                "x": 876,
+                "y": 172,
+                "width": 93,
+                "height": 140,
+                "bottom": 312,
+                "right": 969,
+                "canTouchCenter": true
+              },
+              {
+                "x": 981,
+                "y": 172,
+                "width": 93,
+                "height": 140,
+                "bottom": 312,
+                "right": 1075,
+                "canTouchCenter": true
+              },
+              {
+                "x": 1087,
+                "y": 172,
+                "width": 93,
+                "height": 140,
+                "bottom": 312,
+                "right": 1180,
+                "canTouchCenter": true
+              },
+              {
+                "x": 1192,
+                "y": 172,
+                "width": 93,
+                "height": 140,
+                "bottom": 312,
+                "right": 1285,
+                "canTouchCenter": true
+              },
+              {
+                "x": 876,
+                "y": 324,
+                "width": 93,
+                "height": 140,
+                "bottom": 464,
+                "right": 969,
+                "canTouchCenter": true
+              },
+              {
+                "x": 981,
+                "y": 324,
+                "width": 93,
+                "height": 140,
+                "bottom": 464,
+                "right": 1075,
+                "canTouchCenter": true
+              },
+              {
+                "x": 1087,
+                "y": 324,
+                "width": 93,
+                "height": 140,
+                "bottom": 464,
+                "right": 1180,
+                "canTouchCenter": true
+              },
+              {
+                "x": 1192,
+                "y": 324,
+                "width": 93,
+                "height": 140,
+                "bottom": 464,
+                "right": 1285,
+                "canTouchCenter": true
+              }
+            ],
+            "usableItems": 8,
+            "viewport": {
+              "width": 1440,
+              "height": 900
+            },
+            "scrolling": {
+              "width": 1440,
+              "height": 900,
+              "y": 0
+            }
+          },
+          "gameplay": {
+            "guideBeforeTap": true,
+            "initialReference": [
+              {
+                "width": 686,
+                "height": 510,
+                "originalWidth": 1448
+              },
+              {
+                "width": 453,
+                "height": 459,
+                "originalWidth": 800
+              }
+            ],
+            "canToggleGuide": true,
+            "afterWrong": "0/8",
+            "afterCorrect": "1/8",
+            "dragFromFirstViewport": true,
+            "afterDrag": "2/8",
+            "feedback": "Not that space. Your piece is ready to try again."
+          }
+        }
+      ],
+      "workflows": [
+        {
+          "game": "Code Cadets",
+          "width": 390,
+          "height": 740,
+          "origin": "https://dinospace.netlify.app",
+          "guidedStraight": {
+            "cells": [
+              [
+                "B3",
+                "1"
+              ],
+              [
+                "C3",
+                "2"
+              ],
+              [
+                "D3",
+                "3"
+              ]
+            ],
+            "board": {
+              "x": 16,
+              "y": 314.90625,
+              "width": 358,
+              "height": 358,
+              "viewportWidth": 390,
+              "viewportHeight": 740
+            },
+            "list": {
+              "x": 16,
+              "y": 681.703125,
+              "width": 358,
+              "height": 54.265625,
+              "viewportWidth": 390,
+              "viewportHeight": 740
+            }
+          },
+          "turnBadges": [
+            "2·3 →"
+          ],
+          "boardVisibleWhileEditing": true,
+          "editorBoard": {
+            "x": 16,
+            "y": 108.953125,
+            "width": 358,
+            "height": 358,
+            "viewportWidth": 390,
+            "viewportHeight": 740
+          },
+          "stopHeld": "B3",
+          "wrongWallStopped": true,
+          "progressRestored": true,
+          "providerRequests": 0,
+          "errors": [],
+          "passed": true
+        },
+        {
+          "game": "My Writing Desk",
+          "width": 390,
+          "height": 740,
+          "origin": "https://dinospace.netlify.app",
+          "whereFirstTypingWent": {
+            "heading": "Hello from Earth",
+            "body": [
+              ""
+            ]
+          },
+          "inlineHeadingOnly": true,
+          "headingThenMessage": true,
+          "draftRestored": true,
+          "formatAndPictureRestored": true,
+          "exportSize": 125159,
+          "completed": true,
+          "providerRequests": 0,
+          "errors": [],
+          "passed": true
+        },
+        {
+          "game": "Code Cadets",
+          "width": 850,
+          "height": 660,
+          "origin": "https://dinospace.netlify.app",
+          "guidedStraight": {
+            "cells": [
+              [
+                "B3",
+                "1"
+              ],
+              [
+                "C3",
+                "2"
+              ],
+              [
+                "D3",
+                "3"
+              ]
+            ],
+            "board": {
+              "x": 34,
+              "y": 166.265625,
+              "width": 429.546875,
+              "height": 429.546875,
+              "viewportWidth": 850,
+              "viewportHeight": 660
+            },
+            "list": {
+              "x": 472.34375,
+              "y": 347.828125,
+              "width": 343.65625,
+              "height": 247.984375,
+              "viewportWidth": 850,
+              "viewportHeight": 660
+            }
+          },
+          "turnBadges": [
+            "2·3 →"
+          ],
+          "boardVisibleWhileEditing": true,
+          "editorBoard": {
+            "x": 34,
+            "y": 141.875,
+            "width": 429.546875,
+            "height": 429.546875,
+            "viewportWidth": 850,
+            "viewportHeight": 660
+          },
+          "stopHeld": "B3",
+          "wrongWallStopped": true,
+          "progressRestored": true,
+          "providerRequests": 0,
+          "errors": [],
+          "passed": true
+        },
+        {
+          "game": "My Writing Desk",
+          "width": 850,
+          "height": 660,
+          "origin": "https://dinospace.netlify.app",
+          "whereFirstTypingWent": {
+            "heading": "Hello from Earth",
+            "body": [
+              ""
+            ]
+          },
+          "inlineHeadingOnly": true,
+          "headingThenMessage": true,
+          "draftRestored": true,
+          "formatAndPictureRestored": true,
+          "exportSize": 125159,
+          "completed": true,
+          "providerRequests": 0,
+          "errors": [],
+          "passed": true
+        },
+        {
+          "game": "Code Cadets",
+          "width": 1440,
+          "height": 900,
+          "origin": "https://dinospace.netlify.app",
+          "guidedStraight": {
+            "cells": [
+              [
+                "B3",
+                "1"
+              ],
+              [
+                "C3",
+                "2"
+              ],
+              [
+                "D3",
+                "3"
+              ]
+            ],
+            "board": {
+              "x": 250.875,
+              "y": 175.875,
+              "width": 496,
+              "height": 496,
+              "viewportWidth": 1440,
+              "viewportHeight": 900
+            },
+            "list": {
+              "x": 778.5625,
+              "y": 357.4375,
+              "width": 433.4375,
+              "height": 314.4375,
+              "viewportWidth": 1440,
+              "viewportHeight": 900
+            }
+          },
+          "turnBadges": [
+            "2·3 →"
+          ],
+          "boardVisibleWhileEditing": true,
+          "editorBoard": {
+            "x": 250.875,
+            "y": 151.484375,
+            "width": 496,
+            "height": 496,
+            "viewportWidth": 1440,
+            "viewportHeight": 900
+          },
+          "stopHeld": "B3",
+          "wrongWallStopped": true,
+          "progressRestored": true,
+          "providerRequests": 0,
+          "errors": [],
+          "passed": true
+        },
+        {
+          "game": "My Writing Desk",
+          "width": 1440,
+          "height": 900,
+          "origin": "https://dinospace.netlify.app",
+          "whereFirstTypingWent": {
+            "heading": "Hello from Earth",
+            "body": [
+              ""
+            ]
+          },
+          "inlineHeadingOnly": true,
+          "headingThenMessage": true,
+          "draftRestored": true,
+          "formatAndPictureRestored": true,
+          "exportSize": 125159,
+          "completed": true,
+          "providerRequests": 0,
+          "errors": [],
+          "passed": true
+        }
+      ],
+      "stories": [
+        {
+          "stage": "outline",
+          "width": 390,
+          "origin": "https://dinospace.netlify.app",
+          "visiblePreview": true,
+          "apiHosts": [
+            "dinospace-b8x366ou5-memas-projects-23a0001d.vercel.app"
+          ],
+          "calls": [
+            "/api/story/session",
+            "/api/story/outline",
+            "/api/story/session",
+            "/api/story/outline",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration"
+          ],
+          "message": "The story maker couldn’t write the story this time. Your idea is still here. You can try again.",
+          "brief": "A kid dinosaur learning to spell and write",
+          "thumbnail": {
+            "src": "/storybooks/rex-missing-moon-map/cover.webp",
+            "width": 1600
+          },
+          "booksBeforeReload": [],
+          "booksAfterReload": [],
+          "recoveredBook": {
+            "title": "A Dino Learns to Write",
+            "status": "ready",
+            "pages": 6
+          },
+          "resumeCalls": [],
+          "readAfterRecovery": false,
+          "errors": []
+        },
+        {
+          "stage": "image",
+          "width": 850,
+          "origin": "https://dinospace.netlify.app",
+          "visiblePreview": true,
+          "apiHosts": [
+            "dinospace-b8x366ou5-memas-projects-23a0001d.vercel.app"
+          ],
+          "calls": [
+            "/api/story/session",
+            "/api/story/outline",
+            "/api/story/image",
+            "/api/story/session",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration"
+          ],
+          "message": "The story maker couldn’t finish the picture this time. Your story and the parts already finished are saved. Go to My stories to finish it.",
+          "brief": "A little dinosaur learns to spell and write a note for a friend.",
+          "thumbnail": {
+            "src": "/storybooks/rex-missing-moon-map/cover.webp",
+            "width": 1600
+          },
+          "booksBeforeReload": [
+            {
+              "title": "A Dino Learns to Write",
+              "status": "error",
+              "pages": 6
+            }
+          ],
+          "booksAfterReload": [
+            {
+              "title": "A Dino Learns to Write",
+              "status": "error",
+              "pages": 6
+            }
+          ],
+          "recoveredBook": {
+            "title": "A Dino Learns to Write",
+            "status": "ready",
+            "pages": 6
+          },
+          "resumeCalls": [
+            "/api/story/session",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration"
+          ],
+          "readAfterRecovery": false,
+          "errors": []
+        },
+        {
+          "stage": "narration",
+          "width": 1280,
+          "origin": "https://dinospace.netlify.app",
+          "visiblePreview": true,
+          "apiHosts": [
+            "dinospace-b8x366ou5-memas-projects-23a0001d.vercel.app"
+          ],
+          "calls": [
+            "/api/story/session",
+            "/api/story/outline",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/session",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration"
+          ],
+          "message": "The story maker couldn’t finish the read-aloud this time. Your story and the parts already finished are saved. Go to My stories to finish it.",
+          "brief": "A little dinosaur learns to spell and write a note for a friend.",
+          "thumbnail": {
+            "src": "/storybooks/rex-missing-moon-map/cover.webp",
+            "width": 1600
+          },
+          "booksBeforeReload": [
+            {
+              "title": "A Dino Learns to Write",
+              "status": "error",
+              "pages": 6
+            }
+          ],
+          "booksAfterReload": [
+            {
+              "title": "A Dino Learns to Write",
+              "status": "error",
+              "pages": 6
+            }
+          ],
+          "recoveredBook": {
+            "title": "A Dino Learns to Write",
+            "status": "ready",
+            "pages": 6
+          },
+          "resumeCalls": [
+            "/api/story/session",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/image",
+            "/api/story/narration",
+            "/api/story/narration",
+            "/api/story/narration"
+          ],
+          "readAfterRecovery": true,
+          "errors": []
+        }
+      ]
+    }
+  },
+  "publicAssetParity": [
+    {
+      "path": "/",
+      "sha256": "008d2e3145a53ef9c019c383d752a37027103aa85d50c6897a296523b3405a29"
+    },
+    {
+      "path": "/index.html",
+      "sha256": "008d2e3145a53ef9c019c383d752a37027103aa85d50c6897a296523b3405a29"
+    },
+    {
+      "path": "/sw.js",
+      "sha256": "bfed5b39801eede8c28d434b4871c3bd4db124c320e1b390057fdf4d1b048fdc"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+    },
+    {
+      "path": "/assets/arcade-cJw1XVjk.js",
+      "sha256": "805a94ea0ad1cdc76982812fcb6722205facf63d109be3687307bbec798b353c"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-CZkpQ6iW.js",
+      "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+    },
+    {
+      "path": "/assets/codeProgress-0F1BWzlV.js",
+      "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+    },
+    {
+      "path": "/assets/FocusMenu-BJ-wdOZo.js",
+      "sha256": "630beaf5afb3611cbf346a57aa0e3820a60a7b6b5ee36f48910415dd7a54935d"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-DBecgHyF.css",
+      "sha256": "287eaded8b2fd752331eba0ebd35d8e35493669cae790e530575d76f1d708e14"
+    },
+    {
+      "path": "/assets/arcade-BamMfGbZ.css",
+      "sha256": "7d1f19a88c10f7d42be4650d0b25eff9c1297c1fa184ab1ecdd99d51eb9b63d7"
+    }
+  ]
+}
