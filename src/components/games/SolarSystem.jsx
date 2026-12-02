@@ -830,7 +830,6 @@ const SolarSystem = ({ onBack, onLaunchGame, playSfx, soundOn, onToggleSound, sp
           <div className="focus-game-actions">
             <button type="button" className="focus-game-button is-primary" disabled={Boolean(pendingSave)} onClick={startMission}>{completedQuizzes[selectedPlanet.name] ? 'Replay' : 'Start'} {selectedPlanet.name} mission</button>
             <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
-            <button type="button" className="focus-game-button" onClick={leave}>Back</button>
           </div>
         </> : <>
           {currentMissionStage === 'discover' && <>
