@@ -2762,5 +2762,17 @@
     "verifiedAt": "2026-12-02T19:57:25.101Z",
     "testsPassed": 779,
     "evidence": "docs/qa-evidence/subtraction-time-colour-play-20261202/README.md"
+  },
+  "latestColourPlayPair07": {
+    "runtime": "df5eb38df5957d193f58895d1f8a67d7edb715ce",
+    "worker": "amari-discovery-v140",
+    "entry": "/assets/arcade-Db6nBVZO.js",
+    "backendUrl": "https://dinospace-dy5i8x6kq-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_DTYmYTmqUsnvQSH1z9NRUswmYVsS",
+    "gatewayDeployment": "6b1078bb9c6f6c29dc9cdb70",
+    "gatewayDraft": "6b10789a8194dc72615f82e1",
+    "verifiedAt": "2026-12-02T20:00:24.319Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/odd-pattern-colour-play-20261202/README.md"
   }
 }
