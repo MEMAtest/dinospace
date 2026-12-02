@@ -1,0 +1,64 @@
+{
+  "worker": "amari-discovery-v151",
+  "activity": "storybooks-askia",
+  "width": 320,
+  "height": 740,
+  "origin": "https://dinospace.netlify.app",
+  "image": {
+    "url": "https://dinospace.netlify.app/storybooks/rex-missing-moon-map/page-01.webp",
+    "width": 1600,
+    "height": 1201
+  },
+  "audio": {
+    "src": "https://dinospace.netlify.app/storybooks/rex-missing-moon-map/audio-page-01.mp3",
+    "currentTime": 1.448133,
+    "paused": false,
+    "error": null
+  },
+  "returnToLibrary": true,
+  "returnHash": "#/home",
+  "ok": true,
+  "apiBlocked": 0,
+  "media": [
+    {
+      "url": "https://dinospace.netlify.app/storybooks/luna-whispering-forest/cover.webp",
+      "status": 200
+    },
+    {
+      "url": "https://dinospace.netlify.app/storybooks/sami-night-light-parade/cover.webp",
+      "status": 200
+    },
+    {
+      "url": "https://dinospace.netlify.app/storybooks/kai-lost-library-book/cover.webp",
+      "status": 200
+    },
+    {
+      "url": "https://dinospace.netlify.app/storybooks/bo-busy-bee-garden/cover.webp",
+      "status": 200
+    },
+    {
+      "url": "https://dinospace.netlify.app/storybooks/mina-mountain-seed/cover.webp",
+      "status": 200
+    },
+    {
+      "url": "https://dinospace.netlify.app/storybooks/nia-great-river-journey/cover.webp",
+      "status": 200
+    },
+    {
+      "url": "https://dinospace.netlify.app/storybooks/rex-missing-moon-map/cover.webp",
+      "status": 200
+    },
+    {
+      "url": "https://dinospace.netlify.app/storybooks/rex-missing-moon-map/audio-cover.mp3",
+      "status": 206
+    },
+    {
+      "url": "https://dinospace.netlify.app/storybooks/rex-missing-moon-map/page-01.webp",
+      "status": 200
+    },
+    {
+      "url": "https://dinospace.netlify.app/storybooks/rex-missing-moon-map/audio-page-01.mp3",
+      "status": 206
+    }
+  ]
+}

@@ -2894,5 +2894,17 @@
     "verifiedAt": "2026-12-02T20:47:13.740Z",
     "testsPassed": 780,
     "evidence": "docs/qa-evidence/german-quest-colour-play-20261202/README.md"
+  },
+  "latestColourPlayPair18": {
+    "runtime": "8e7ddf17f6812dca68599cadc1ef0919d21f5ead",
+    "worker": "amari-discovery-v151",
+    "entry": "/assets/arcade-BrDCHF7n.js",
+    "backendUrl": "https://dinospace-mrndbb5iu-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_CVuScgp8dgccuc9VJptnSkHVsjgz",
+    "gatewayDeployment": "6b10843ec5a7c8b2ceadad90",
+    "gatewayDraft": "6b108422bc1881dcca92731b",
+    "verifiedAt": "2026-12-02T20:49:30.661Z",
+    "testsPassed": 780,
+    "evidence": "docs/qa-evidence/story-cosmic-colour-play-20261202/README.md"
   }
 }

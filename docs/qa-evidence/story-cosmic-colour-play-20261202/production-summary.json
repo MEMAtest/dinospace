@@ -1,0 +1,142 @@
+{
+  "release": {
+    "runtime": "8e7ddf17f6812dca68599cadc1ef0919d21f5ead",
+    "worker": "amari-discovery-v151",
+    "entry": "/assets/arcade-BrDCHF7n.js",
+    "backendUrl": "https://dinospace-mrndbb5iu-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_CVuScgp8dgccuc9VJptnSkHVsjgz",
+    "gatewayDeployment": "6b10843ec5a7c8b2ceadad90",
+    "gatewayDraft": "6b108422bc1881dcca92731b",
+    "verifiedAt": "2026-12-02T20:49:30.661Z",
+    "testsPassed": 780,
+    "evidence": "docs/qa-evidence/story-cosmic-colour-play-20261202/README.md"
+  },
+  "liveRuns": [
+    {
+      "activity": "storybooks",
+      "game": "Storybook Studio",
+      "width": 390,
+      "height": 740,
+      "includedBooks": 7,
+      "sample": "Rex and the Missing Moon Map",
+      "illustrationDecoded": true,
+      "narrationResumed": true,
+      "previousNext": true,
+      "resumedPage": 2,
+      "parentBack": "#/world/read-write",
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "storybooks",
+      "game": "Storybook Studio",
+      "width": 820,
+      "height": 1180,
+      "includedBooks": 7,
+      "sample": "Rex and the Missing Moon Map",
+      "illustrationDecoded": true,
+      "narrationResumed": true,
+      "previousNext": true,
+      "resumedPage": 2,
+      "parentBack": "#/world/read-write",
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "storybooks",
+      "game": "Storybook Studio",
+      "width": 1440,
+      "height": 900,
+      "includedBooks": 7,
+      "sample": "Rex and the Missing Moon Map",
+      "illustrationDecoded": true,
+      "narrationResumed": true,
+      "previousNext": true,
+      "resumedPage": 2,
+      "parentBack": "#/world/read-write",
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "cosmic",
+      "width": 390,
+      "height": 740,
+      "game": "Cosmic Tic-Tac-Toe",
+      "boards": 9,
+      "wrongRetries": 3,
+      "savedReplay": true,
+      "botRounds": 2,
+      "savedTotalsAfterReload": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "cosmic",
+      "width": 820,
+      "height": 1180,
+      "game": "Cosmic Tic-Tac-Toe",
+      "boards": 9,
+      "wrongRetries": 3,
+      "savedReplay": true,
+      "botRounds": 2,
+      "savedTotalsAfterReload": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "cosmic",
+      "width": 1440,
+      "height": 900,
+      "game": "Cosmic Tic-Tac-Toe",
+      "boards": 9,
+      "wrongRetries": 3,
+      "savedReplay": true,
+      "botRounds": 2,
+      "savedTotalsAfterReload": true,
+      "errors": [],
+      "providerRequests": 0
+    }
+  ],
+  "verifiedAssetHashes": [
+    {
+      "path": "/",
+      "sha256": "a1ec7308be8b1705d977bb2101ce967ac30ab4458dcb3599aa9410592e200a99"
+    },
+    {
+      "path": "/index.html",
+      "sha256": "a1ec7308be8b1705d977bb2101ce967ac30ab4458dcb3599aa9410592e200a99"
+    },
+    {
+      "path": "/sw.js",
+      "sha256": "3b68b2bdd3940c492e8858e346dffdebbaf32cb38b533e66fca19c80ae4d61fd"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+    },
+    {
+      "path": "/assets/arcade-BrDCHF7n.js",
+      "sha256": "f02903113c17ad0b586f07c89c87af4d6a3b68a649fe0ad89771dc8f8ffd25d6"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-sxv1KRoe.js",
+      "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+    },
+    {
+      "path": "/assets/codeProgress-0F1BWzlV.js",
+      "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+    },
+    {
+      "path": "/assets/FocusMenu-B6dEDe2i.js",
+      "sha256": "7205829008dd1719377133e3af294bd785e2d5c001ba509700085403b5ea70d6"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-BlU2ttA5.css",
+      "sha256": "ed90db36858df50017c0d8d6345b847bf9579fe9deede49e947bd82642d6936d"
+    },
+    {
+      "path": "/assets/arcade-5Xm_78_m.css",
+      "sha256": "515f4536c7192731b37b4b0c5a19f42584377f356fe2285069958b06cc6ba5b3"
+    }
+  ]
+}
