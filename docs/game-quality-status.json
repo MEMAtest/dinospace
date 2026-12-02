@@ -2574,5 +2574,16 @@
     "verifiedAt": "2026-12-02T12:39:32+00:00",
     "evidence": "docs/qa-evidence/catalogue-pair-04-20261202/README.md",
     "scope": "Count the Stars all 18 scenes, Letter Trace eight opening letters, keyboard mode retained, and exits."
+  },
+  "latestCataloguePair05": {
+    "runtime": "f8b92392917a350acd344cf7232d890f37fa3e4f",
+    "backendUrl": "https://dinospace-77x38mc9u-memas-projects-23a0001d.vercel.app",
+    "worker": "amari-discovery-v123",
+    "backendDeployment": "dpl_CaGu8G4rKgBk4vyK4EFncxRKN4yN",
+    "gatewayDeployment": "6b101218669dad04bdcd4a8d",
+    "entry": "/assets/arcade-C0e355E_.js",
+    "verifiedAt": "2026-12-02T12:42:42+00:00",
+    "evidence": "docs/qa-evidence/catalogue-pair-05-20261202/README.md",
+    "scope": "Cosmic all nine tactics boards and a saved bot match; Dino Detective 20 finds and next band unlocked."
   }
 }
