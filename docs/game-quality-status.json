@@ -2520,5 +2520,16 @@
     "gatewayDeployment": "6b0be543031aad82d74cecae",
     "evidence": "docs/qa-evidence/subtraction-time-tablet-20261129/README.md",
     "scope": "Maths World discovery, shared links, Time Detectives return, stable subtraction review, readable interactive clock, responsive models and 156 live rounds."
+  },
+  "latestGameBackNavigation": {
+    "runtime": "a0e5e17ae5167302e1ff6a3c0a64b55766892ed5",
+    "entry": "/assets/arcade-D-GH8xUf.js",
+    "worker": "amari-discovery-v117",
+    "backendUrl": "https://dinospace-8vb59zizk-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_7g6HZ8mCP5fDDvPnfvMvpYvg1RpL",
+    "gatewayDeployment": "6b0ff766a191b843e2c84992",
+    "evidence": "docs/qa-evidence/game-back-navigation-20261202/README.md",
+    "verifiedAt": "2026-12-02T10:49:28+00:00",
+    "scope": "Visible Back and correct destinations for Fire Truck Rescue, Letter Launch, Storybook Studio and Spelling Studio. Eleven Chromium rehearsals on production."
   }
 }

@@ -1,0 +1,168 @@
+{
+  "runtime": "a0e5e17ae5167302e1ff6a3c0a64b55766892ed5",
+  "entry": "/assets/arcade-D-GH8xUf.js",
+  "worker": "amari-discovery-v117",
+  "backendUrl": "https://dinospace-8vb59zizk-memas-projects-23a0001d.vercel.app",
+  "backendDeployment": "dpl_7g6HZ8mCP5fDDvPnfvMvpYvg1RpL",
+  "gatewayDeployment": "6b0ff766a191b843e2c84992",
+  "evidence": "docs/qa-evidence/game-back-navigation-20261202/README.md",
+  "verifiedAt": "2026-12-02T10:49:28+00:00",
+  "scope": "Visible Back and correct destinations for Fire Truck Rescue, Letter Launch, Storybook Studio and Spelling Studio. Eleven Chromium rehearsals on production.",
+  "unitTests": 776,
+  "browserRuns": [
+    {
+      "width": 390,
+      "height": 740,
+      "task": "rescue",
+      "player": "askia",
+      "result": "start, active rescue, Options, playing a round, stay and confirmed exit from the review",
+      "errors": [],
+      "blockedCalls": 0
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "task": "rescue",
+      "player": "askia",
+      "result": "start, active rescue, Options, playing a round, stay and confirmed exit from the review",
+      "errors": [],
+      "blockedCalls": 0
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "task": "rescue",
+      "player": "amari",
+      "result": "start, active rescue, Options, playing a round, stay and confirmed exit from the review",
+      "errors": [],
+      "blockedCalls": 0
+    },
+    {
+      "width": 390,
+      "height": 740,
+      "task": "letters",
+      "player": "amari",
+      "result": "Options, wrong retry, held answer, sticky Back, chapters and Read & Write",
+      "errors": [],
+      "blockedCalls": 0
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "task": "letters",
+      "player": "amari",
+      "result": "Options, wrong retry, held answer, sticky Back, chapters and Read & Write",
+      "errors": [],
+      "blockedCalls": 0
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "task": "letters",
+      "player": "amari",
+      "result": "Options, wrong retry, held answer, sticky Back, chapters and Read & Write",
+      "errors": [],
+      "blockedCalls": 0
+    },
+    {
+      "width": 390,
+      "height": 740,
+      "task": "stories",
+      "player": "askia",
+      "result": "shelf, Options, creator, illustration, reading-place reload and game exit",
+      "errors": [],
+      "blockedCalls": 0
+    },
+    {
+      "width": 820,
+      "height": 1180,
+      "task": "stories",
+      "player": "amari",
+      "result": "shelf, Options, creator, illustration, reading-place reload, question exit and game exit",
+      "errors": [],
+      "blockedCalls": 0
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "task": "stories",
+      "player": "amari",
+      "result": "shelf, Options, creator, illustration, reading-place reload, question exit and game exit",
+      "errors": [],
+      "blockedCalls": 0
+    },
+    {
+      "width": 390,
+      "height": 740,
+      "task": "spelling",
+      "player": "amari",
+      "result": "stage selection, active spelling, Options and Read & Write",
+      "errors": [],
+      "blockedCalls": 0
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "task": "spelling",
+      "player": "amari",
+      "result": "stage selection, active spelling, Options and Read & Write",
+      "errors": [],
+      "blockedCalls": 0
+    }
+  ],
+  "assetParity": {
+    "gateway": "https://dinospace.netlify.app",
+    "files": [
+      {
+        "path": "/",
+        "bytes": 1435,
+        "sha256": "4c0a79dbf739acd45455de39f6ae86c034219b458fd892b49f92d42cbb1795ba"
+      },
+      {
+        "path": "/index.html",
+        "bytes": 1435,
+        "sha256": "4c0a79dbf739acd45455de39f6ae86c034219b458fd892b49f92d42cbb1795ba"
+      },
+      {
+        "path": "/sw.js",
+        "bytes": 16453,
+        "sha256": "2723135f13cad0dbfdf955426472f3bbd1fb21a504f421dda4d365ef17ba38a6"
+      },
+      {
+        "path": "/manifest.webmanifest",
+        "bytes": 576,
+        "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+      },
+      {
+        "path": "/assets/DiscoveryHeader-DGHNy49P.js",
+        "bytes": 197960,
+        "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+      },
+      {
+        "path": "/assets/DiscoveryHeader-DgCbpsMp.css",
+        "bytes": 47436,
+        "sha256": "57812fc19092f415feefe6bc571ce646b8245d2253f005f01821267ff2325694"
+      },
+      {
+        "path": "/assets/FocusMenu-BMyNhsLl.js",
+        "bytes": 10479,
+        "sha256": "acf3284fa5d0fdcc2ff24dce36687b66c355594616ba20f136a37b4f765a804f"
+      },
+      {
+        "path": "/assets/arcade-CFLlej-b.css",
+        "bytes": 252755,
+        "sha256": "499ac1a7072be120a4cb9159b6f2cb4e828fd87194153e53b4b4c2fa7e45b47a"
+      },
+      {
+        "path": "/assets/arcade-D-GH8xUf.js",
+        "bytes": 2030362,
+        "sha256": "31b4cbe0852fabd815558d7fbd9e315721e761d298e8da5ef4059afb115a4a9d"
+      },
+      {
+        "path": "/assets/codeProgress-0F1BWzlV.js",
+        "bytes": 495430,
+        "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+      }
+    ]
+  }
+}
