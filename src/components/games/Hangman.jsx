@@ -287,7 +287,6 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
           {pendingReward ? <button type="button" className="focus-game-button is-primary" onClick={retryPendingReward}>Retry saved reward</button>
             : <button type="button" className="focus-game-button is-primary" disabled={!canStart(selectedLevel)} onClick={() => openLevel(selectedLevel)}>Start: {level.name}</button>}
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
-          <button type="button" className="focus-game-button" onClick={onBack}>Back</button>
         </div>
       </> : phase === 'finish' ? <>
         <p className="focus-game-message">{saveStatus || 'Your rescue level is saved.'} You rescued {runStats.rescued} words.</p>
