@@ -1,0 +1,148 @@
+{
+  "release": {
+    "runtime": "72085dbe17d23050213196f909507b3ab58079b9",
+    "worker": "amari-discovery-v150",
+    "entry": "/assets/arcade-EKWAf0Vg.js",
+    "backendUrl": "https://dinospace-fyb5o795i-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_A2efHUXr86LwDNShghJLk437usmv",
+    "gatewayDeployment": "6b1083a12187a02c94b7a8fd",
+    "gatewayDraft": "6b108370593f30c47a7dcbdb",
+    "verifiedAt": "2026-12-02T20:47:13.740Z",
+    "testsPassed": 780,
+    "evidence": "docs/qa-evidence/german-quest-colour-play-20261202/README.md"
+  },
+  "liveRuns": [
+    {
+      "activity": "german",
+      "width": 390,
+      "height": 740,
+      "game": "German Garage",
+      "sample": "Colour Painter",
+      "rounds": 5,
+      "wrongRetry": true,
+      "savedAfterReload": true,
+      "parentBack": true,
+      "packagedAudioStarted": true,
+      "checkedImagesDecoded": 8,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "german",
+      "width": 820,
+      "height": 1180,
+      "game": "German Garage",
+      "sample": "Colour Painter",
+      "rounds": 5,
+      "wrongRetry": true,
+      "savedAfterReload": true,
+      "parentBack": true,
+      "packagedAudioStarted": true,
+      "checkedImagesDecoded": 8,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "german",
+      "width": 1440,
+      "height": 900,
+      "game": "German Garage",
+      "sample": "Colour Painter",
+      "rounds": 5,
+      "wrongRetry": true,
+      "savedAfterReload": true,
+      "parentBack": true,
+      "packagedAudioStarted": true,
+      "checkedImagesDecoded": 8,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "quest",
+      "width": 390,
+      "height": 740,
+      "game": "Curriculum Quest",
+      "sample": "Starter Time Detectives",
+      "rounds": 5,
+      "wrongRetry": true,
+      "savedAfterReload": true,
+      "parentBack": true,
+      "packagedAudioStarted": true,
+      "checkedImagesDecoded": 2,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "quest",
+      "width": 820,
+      "height": 1180,
+      "game": "Curriculum Quest",
+      "sample": "Starter Time Detectives",
+      "rounds": 5,
+      "wrongRetry": true,
+      "savedAfterReload": true,
+      "parentBack": true,
+      "packagedAudioStarted": true,
+      "checkedImagesDecoded": 2,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "quest",
+      "width": 1440,
+      "height": 900,
+      "game": "Curriculum Quest",
+      "sample": "Starter Time Detectives",
+      "rounds": 5,
+      "wrongRetry": true,
+      "savedAfterReload": true,
+      "parentBack": true,
+      "packagedAudioStarted": true,
+      "checkedImagesDecoded": 2,
+      "errors": [],
+      "providerRequests": 0
+    }
+  ],
+  "verifiedAssetHashes": [
+    {
+      "path": "/",
+      "sha256": "0fa11032f57e06cf4b135a633055ad41432fbe7f99560fc1346b83c236adeaa6"
+    },
+    {
+      "path": "/index.html",
+      "sha256": "0fa11032f57e06cf4b135a633055ad41432fbe7f99560fc1346b83c236adeaa6"
+    },
+    {
+      "path": "/sw.js",
+      "sha256": "33fa6e86231f23db5ed3ced68451b71fb8d4635c63e41d4a1e9123fe6572114b"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+    },
+    {
+      "path": "/assets/arcade-EKWAf0Vg.js",
+      "sha256": "1736d2323b20415349e7a393890655db8f69d2909ee5f7421486f0600dbc45b7"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-Df7Hm2-X.js",
+      "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+    },
+    {
+      "path": "/assets/codeProgress-0F1BWzlV.js",
+      "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+    },
+    {
+      "path": "/assets/FocusMenu-DgIGp6zL.js",
+      "sha256": "d964ab9f4650d5fa145315fe0fe176ce487fe4b3a4d423c1b361ddfb0f60e8ee"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-ZUjI9muv.css",
+      "sha256": "d03a435496531593c50aeb08c2da4fb619ed92d0370ca2738dd0ea3e4d5441b1"
+    },
+    {
+      "path": "/assets/arcade-5Xm_78_m.css",
+      "sha256": "515f4536c7192731b37b4b0c5a19f42584377f356fe2285069958b06cc6ba5b3"
+    }
+  ]
+}

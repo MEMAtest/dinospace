@@ -2882,5 +2882,17 @@
     "verifiedAt": "2026-12-02T20:44:21.836Z",
     "testsPassed": 780,
     "evidence": "docs/qa-evidence/writing-letters-colour-play-20261202/README.md"
+  },
+  "latestColourPlayPair17": {
+    "runtime": "72085dbe17d23050213196f909507b3ab58079b9",
+    "worker": "amari-discovery-v150",
+    "entry": "/assets/arcade-EKWAf0Vg.js",
+    "backendUrl": "https://dinospace-fyb5o795i-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_A2efHUXr86LwDNShghJLk437usmv",
+    "gatewayDeployment": "6b1083a12187a02c94b7a8fd",
+    "gatewayDraft": "6b108370593f30c47a7dcbdb",
+    "verifiedAt": "2026-12-02T20:47:13.740Z",
+    "testsPassed": 780,
+    "evidence": "docs/qa-evidence/german-quest-colour-play-20261202/README.md"
   }
 }
