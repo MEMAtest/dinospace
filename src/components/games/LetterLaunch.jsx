@@ -469,19 +469,19 @@ const LetterLaunch = ({
   const word = round?.target?.word;
   const picture = word ? learningPictureFor(word) : null;
 
-  return <div data-board-focus="" className="focus-game" data-letter-phase={phase} data-letter-chapter={menu ? undefined : chapter.id} data-run-seed={menu ? undefined : runSeed}>
+  return <div data-board-focus="" className="focus-game letter-launch-focus" data-letter-phase={phase} data-letter-task={menu ? undefined : round?.kind} data-letter-chapter={menu ? undefined : chapter.id} data-run-seed={menu ? undefined : runSeed}>
     <main className={`focus-game-body ${menu || optionsOpen || isUnavailable ? 'is-menu' : ''}`}>
       <div className="game-back-bar">
         <GameBackButton onClick={optionsOpen ? closeOptions : menu ? leaveGame : exitToMenu}
           label={optionsOpen ? (menu ? 'Back to chapters' : 'Back to lesson') : menu ? backLabel : 'Back to chapters'} />
       </div>
       <header className="focus-game-heading">
-        {!menu && !isUnavailable && <p>Letter Launch · {chapter.title} · {Math.min(roundCount + (held ? 0 : 1), targetCount)} of {targetCount}</p>}
+        {!menu && !isUnavailable && <p>{chapter.title} · <strong className="letter-launch-progress">Mission {Math.min(roundCount + (held ? 0 : 1), targetCount)} of {targetCount}</strong></p>}
         <h1 ref={headingRef} tabIndex={-1}>{review ? 'Chapter saved!' : menu ? 'Letter Launch' : isUnavailable ? 'Choose a taught sound first' : instruction}</h1>
       </header>
       {optionsOpen ? <FocusMenu choices={menu ? [...chapterChoices, switchSound] : playChoices} /> : menu ? <>
-        {review && <p className="focus-game-message" role="status">{chapter.badge} saved.</p>}
-        {canStart ? <p className="focus-game-message">{next.subtitle}</p> : <p className="focus-game-message" role="alert">{progressState?.error || claimError || 'Confirm the saved chapter reward before starting.'}</p>}
+        {review && <p className="focus-game-message letter-launch-feedback" data-cue="success" role="status">{chapter.badge} saved.</p>}
+        {canStart ? <p className="focus-game-message letter-launch-start-cue">{next.subtitle}</p> : <p className="focus-game-message" role="alert">{progressState?.error || claimError || 'Confirm the saved chapter reward before starting.'}</p>}
         <div className="focus-game-actions">
           {canStart ? <button type="button" className="focus-game-button is-primary" onClick={() => beginChapter(nextIndex)}>{nextLabel}</button>
             : <button type="button" className="focus-game-button is-primary" disabled={claimRetryBusy} onClick={available ? retryPendingClaims : refreshProgress}>{claimRetryBusy ? 'Retrying…' : retryText}</button>}
@@ -496,7 +496,7 @@ const LetterLaunch = ({
         {['letter-sound', 'first-sound'].includes(round.kind) && <p className="letter-launch-caption">{word}</p>}
         {letterLaunchClueCaption(round) && <p className="letter-launch-caption">{letterLaunchClueCaption(round)}</p>}
         {round.kind === 'build-word' && <div className="letter-launch-slots" aria-label={`${selectedTiles.length} of ${round.target.graphemes.length} sounds placed`}>
-          {round.target.graphemes.map((_, index) => <span key={index} className="letter-launch-slot">{selectedTiles[index]?.toUpperCase() || '·'}</span>)}
+          {round.target.graphemes.map((_, index) => <span key={index} className="letter-launch-slot" data-filled={Boolean(selectedTiles[index])}>{selectedTiles[index]?.toUpperCase() || '·'}</span>)}
         </div>}
         {!held && <div className={`letter-launch-options ${columns}`} aria-label="Answer tiles">
           {options.map(option => {
@@ -506,7 +506,7 @@ const LetterLaunch = ({
           })}
         </div>}
         {held && <div className="letter-launch-stage is-launching" aria-hidden="true"><img src={rocketArt} alt="" className="letter-launch-rocket" /></div>}
-        {feedback && <p className="focus-game-message" role="status">{feedback}</p>}
+        {feedback && <p className="focus-game-message letter-launch-feedback" data-cue={held ? 'success' : 'retry'} role="status">{feedback}</p>}
         {saveError && <p className="focus-game-message" role="alert">{saveError}</p>}
         {chapterSaved && <h2 ref={finishHeadingRef} tabIndex={-1} className="focus-game-message">{chapter.badge} saved!</h2>}
         <div className="focus-game-actions">

@@ -106,3 +106,26 @@
 .studio-shell .writing-focus-planet img { width: clamp(8rem, 38vw, 12rem); aspect-ratio: 1; object-fit: contain; }
 .studio-shell .writing-focus :is(.writing-word-count, .writing-save-status) { margin: .45rem 0; padding: 0; border: 0; background: transparent; box-shadow: none; font-size: .85rem; }
 .studio-shell .writing-focus [hidden] { display: none; }
+.studio-shell .writing-focus-planet {
+  border-radius: .8rem;
+  background: radial-gradient(ellipse at 50% 45%, #dae6ff, #ebe9ff 65%, #f4f4ff);
+}
+.studio-shell .writing-focus .writing-word-count {
+  width: fit-content;
+  padding: .25rem .65rem;
+  border-radius: .5rem;
+  background: #e1f0ff;
+  color: #213d67;
+  font-weight: 800;
+}
+.studio-shell .writing-focus .writing-word-count strong {
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+.studio-shell .writing-focus .writing-word-count[data-word-goal-met="true"],
+.studio-shell .writing-focus .writing-focus-saved { background: #dff8e7; color: #27513e; }
+.studio-shell .writing-focus :is(.writing-focus-next,.writing-focus-saved) {
+  padding: .55rem .75rem;
+  border-radius: .55rem;
+}
+.studio-shell .writing-focus .writing-focus-next { background: #eee8ff; color: #48346e; }

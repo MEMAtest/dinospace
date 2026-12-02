@@ -510,7 +510,7 @@ export default function WritingDesk({ player = 'amari', playerId = player, regis
           <div className="writing-focus-planet">
             <img src={`/models/${primaryProject.planet === 'Earth' ? 'solar-v2' : 'solar-v1'}/${primaryProject.planet.toLowerCase()}.png`} alt={primaryProject.planet} />
           </div>
-          <p className="focus-game-message">{complete ? 'Your project is saved.' : primaryBlocked ? 'The saved draft could not be opened. Look in Options for a recovery copy.' : primaryProject.description}</p>
+          <p className={`focus-game-message${complete ? ' writing-focus-saved' : ''}`}>{complete ? 'Your project is saved.' : primaryBlocked ? 'The saved draft could not be opened. Look in Options for a recovery copy.' : primaryProject.description}</p>
           {!complete && legacyDraft && <p>An older saved postcard is available in Options.</p>}
           {status && !complete && !status.startsWith('Choose a project') && <p className="writing-save-status" role="status">{status}</p>}
           <div className="focus-game-actions">
@@ -586,11 +586,11 @@ export default function WritingDesk({ player = 'amari', playerId = player, regis
         <p className="focus-game-message">{readOnlyRecovery ? 'Older copy opened read-only.' : activePrompt}</p>
         <label className="writing-field writing-heading-entry">Heading<input ref={headingRef} aria-label="Document heading" value={writingHeadingText(document)} maxLength={100} readOnly={readOnlyRecovery} onChange={event => updateHeading(event.target.value)} /></label>
         <div className="writing-paper"><EditorContent editor={editor} /></div>
-        {!readOnlyRecovery && <p className="writing-word-count" aria-live="polite">{bodyWords} of {activeProject.minimumBodyWords} body words{activeProject.minimumParagraphs > 1 ? ` · ${activeProject.minimumParagraphs} paragraphs needed` : ''}</p>}
+        {!readOnlyRecovery && <p className="writing-word-count" data-word-goal-met={bodyWords >= activeProject.minimumBodyWords} aria-live="polite"><strong>{bodyWords}</strong> of {activeProject.minimumBodyWords} body words{activeProject.minimumParagraphs > 1 ? ` · ${activeProject.minimumParagraphs} paragraphs needed` : ''}</p>}
         <p id="writing-save-help" className={`writing-save-status is-${saveState}`} role="status">
           {dirty ? saveState === 'failed' ? 'Save failed. Your writing is still here.' : 'Saving draft…' : status}
         </p>
-        {missingCheck && !readOnlyRecovery && <p className="focus-game-message">{missingCheck.id === 'bold' || missingCheck.id === 'italic' ? 'Select a word in the message, then use the button below.' : missingCheck.label}</p>}
+        {missingCheck && !readOnlyRecovery && <p className="focus-game-message writing-focus-next">{missingCheck.id === 'bold' || missingCheck.id === 'italic' ? 'Select a word in the message, then use the button below.' : missingCheck.label}</p>}
         <div className="focus-game-actions">
           <button type="button" className="focus-game-button is-primary" disabled={busy || (!missingCheck && !readOnlyRecovery && (dirty || saveState !== 'saved') && saveState !== 'failed')} onClick={mainAction.action}>{busy ? imageLoading ? 'Adding picture…' : 'Preparing Word file…' : mainAction.label}</button>
           <button type="button" className="focus-game-button" disabled={busy} onClick={() => setPanel('options')}>Options</button>
