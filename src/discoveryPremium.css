@@ -381,9 +381,38 @@
   .odd-focus-reasons { grid-template-columns: minmax(0, 1fr); }
 }
 
-.spot-focused { background: #eef4fc; }
+.spot-focused { background: linear-gradient(155deg, #e2f4ff, #ecebff 55%, #fdf3d7); }
 .spot-focused .focus-game-body:not(.is-menu) { width: min(100%, 73rem); padding: clamp(.5rem, 2vw, 1.25rem); }
-.spot-focused .spot-focus-pictures + .focus-game-message { min-height: 1.5em; }
+.spot-focused .focus-game-button.is-primary { background: #36439a; border-color: #36439a; }
+.spot-focus-progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  margin-bottom: .55rem;
+  padding: .4rem .65rem;
+  border: 1px solid #a4b0e5;
+  border-radius: .65rem;
+  background: #f9f9ff;
+  color: #28357c;
+  font-weight: 800;
+}
+.spot-focus-progress strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.spot-focus-progress progress { width: min(42%, 16rem); height: .75rem; accent-color: #2b8472; }
+.spot-focus-controls { margin-bottom: .55rem; }
+.spot-focus-controls .focus-game-button { padding-inline: .5rem; font-size: .9rem; }
+.spot-focus-controls .spot-compare-button { background: #36439a; border-color: #36439a; color: #fff; }
+.spot-focus-controls .spot-hint-button { background: #ffeea5; border-color: #b88b27; color: #573a12; }
+.spot-focus-controls .spot-mark-button { background: #e4f7d0; border-color: #578d54; color: #204d2b; }
+.spot-focus-pictures section:first-child { border-color: #c8a34d; background: #fff6d8; }
+.spot-focus-pictures section:last-child { border-color: #888ed8; background: #ecefff; }
+.spot-focused .spot-focus-pictures + .focus-game-message {
+  min-height: 2em;
+  padding: .45rem .6rem;
+  border-inline-start: .25rem solid #6566b4;
+  border-radius: .45rem;
+  background: #fff;
+}
 
 .little-focus-header {
   z-index: 30;

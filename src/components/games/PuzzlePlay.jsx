@@ -293,7 +293,7 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
     if (solved) return;
     setSelected(piece);
     if (hintSlot !== piece.correctSlot) setHintSlot(null);
-    setMessage('Piece selected. Compare its colours and edges with the preview.');
+    setMessage('Tap a space to place your piece.');
     if (event.detail === 0) boardSlotRefs.current[focusedSlot]?.focus();
     else window.requestAnimationFrame(scrollBoardContextIntoViewIfNeeded);
     playSfx('click');
@@ -330,7 +330,7 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
     if (nextPlaced.every(Boolean)) {
       confirmSceneSave(withKeyboard);
     } else {
-      setMessage(`Great fit! ${nextPlaced.filter(Boolean).length} of ${nextPlaced.length} pieces are in place.`);
+      setMessage('Great fit! Pick another piece.');
       if (withKeyboard && nextTray.length) focusAfterMoveRef.current = { kind: 'tray', id: nextTray[0].id };
       else if (nextTray.length) window.requestAnimationFrame(() => scrollTrayIntoViewIfNeeded(nextTray));
       playSfx('sparkle');
@@ -399,7 +399,7 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
       setSceneIndex(nextIndex);
       setPhase('play');
       prepareScene(seed + nextIndex + 1, chapter.grid);
-      setMessage(`Picture ${nextIndex + 1} of ${queue.length}. ${nextScene.title}.`);
+      setMessage('Drag a piece into place, or tap a piece and then a space.');
       onGameEvent?.('puzzle', 'scene', { level: chapterIndex, round: nextIndex + 1, seed });
       speakPackagedBatch2Line(speak, puzzlePopNarration.next(nextScene));
       playSfx('click');
@@ -493,11 +493,15 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
           </div>
         </aside>
         <section className="puzzle-focus-play">
+          <div className="puzzle-placed-meter">
+            <div><strong data-puzzle-placed>{placed.length - tray.length}/{placed.length}</strong> pieces placed</div>
+            <progress aria-label="Pieces placed" value={placed.length - tray.length} max={placed.length || 1} />
+          </div>
           <div ref={feedbackRef} className="puzzle-play-feedback">
             <p aria-live="polite">{message}</p>
             {selected && <span role="img" aria-label="Selected picture piece preview" className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md border border-orange-500"><img src={scene.image} alt="" draggable="false" className="absolute max-w-none object-cover" style={puzzlePopTileImageStyle(selected.correctSlot, chapter.grid)} /></span>}
           </div>
-          <div ref={boardRef} role="grid" aria-label={`${chapter.grid} by ${chapter.grid} puzzle board`} className="puzzle-board order-first grid aspect-square w-full grid-cols-1 gap-1 self-center overflow-hidden rounded-2xl border-4 border-slate-200 bg-white p-1.5" style={{ gridTemplateColumns: `repeat(${chapter.grid}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${chapter.grid}, minmax(0, 1fr))`, minWidth: `${chapter.grid * 48 + (chapter.grid - 1) * 4 + 20}px` }}>
+          <div ref={boardRef} role="grid" aria-label={`${chapter.grid} by ${chapter.grid} puzzle board`} data-piece-selected={Boolean(selected) || undefined} className="puzzle-board grid aspect-square w-full grid-cols-1 gap-1 self-center overflow-hidden rounded-2xl border-4 bg-white p-1.5" style={{ gridTemplateColumns: `repeat(${chapter.grid}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${chapter.grid}, minmax(0, 1fr))`, minWidth: `${chapter.grid * 48 + (chapter.grid - 1) * 4 + 20}px` }}>
             {Array.from({ length: chapter.grid }, (_, row) => (
               <div role="row" key={`row-${row}`} className="col-span-full grid min-h-0 min-w-0 gap-1" style={{ gridColumn: '1 / -1', gridTemplateColumns: `repeat(${chapter.grid}, minmax(0, 1fr))` }}>
                 {placed.slice(row * chapter.grid, (row + 1) * chapter.grid).map((piece, column) => {
@@ -508,7 +512,7 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
                       event.preventDefault();
                       const target = movePuzzlePopBoardFocus(slotIndex, event.key, chapter.grid);
                       if (target !== slotIndex) focusBoardSlot(target);
-                    }} data-puzzle-slot={slotIndex} onClick={(event) => placePiece(slotIndex, selected, event.detail === 0)} aria-label={`Puzzle space ${slotIndex + 1}, ${piece ? 'piece in place' : 'empty'}${hintSlot === slotIndex ? ', hint space' : ''}`} className={`relative h-full w-full min-h-12 min-w-12 overflow-hidden rounded-md border border-white/80 focus-visible:z-10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-400 ${wrongSlot === slotIndex ? 'animate-shake bg-rose-100' : piece ? 'bg-white' : hintSlot === slotIndex ? 'bg-yellow-200 ring-4 ring-yellow-400' : 'bg-emerald-50'}`}>
+                    }} data-puzzle-slot={slotIndex} data-empty={!piece && hintSlot !== slotIndex || undefined} onClick={(event) => placePiece(slotIndex, selected, event.detail === 0)} aria-label={`Puzzle space ${slotIndex + 1}, ${piece ? 'piece in place' : 'empty'}${hintSlot === slotIndex ? ', hint space' : ''}`} className={`relative h-full w-full min-h-12 min-w-12 overflow-hidden rounded-md border border-white/80 focus-visible:z-10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-400 ${wrongSlot === slotIndex ? 'animate-shake bg-rose-100' : piece ? 'bg-white' : hintSlot === slotIndex ? 'bg-yellow-200 ring-4 ring-yellow-400' : 'bg-emerald-50'}`}>
                       {piece && <span aria-hidden="true" className="absolute inset-0 overflow-hidden"><img src={scene.image} alt="" draggable="false" className="absolute max-w-none object-cover" style={puzzlePopTileImageStyle(slotIndex, chapter.grid)} /><span className="absolute inset-0 border border-white/15" /></span>}
                       {!piece && hintSlot === slotIndex && <Lightbulb className="absolute inset-0 m-auto text-orange-600" aria-hidden="true" />}
                       {piece && <Check className="absolute right-0.5 top-0.5 rounded-full bg-emerald-600 p-0.5 text-white" size={20} aria-hidden="true" />}

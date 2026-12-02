@@ -409,7 +409,6 @@ const SpotDifference = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, sp
       action: () => startChapter(index),
     })) : []),
     ...(inPlay ? [
-      { label: hintLabel, description: hintCount < chapter.hintTokens ? `${chapter.hintTokens - hintCount} hints left before the game can show you a change.` : 'See a marked change and choose whether to count it.', action: () => { closeOptions(); showHint(); } },
       ...(soundOn ? [{ label: 'Hear the clue', action: () => { closeOptions(); speakPackagedBatch2Line(speak, spotDifferenceNarration.prompt(scene)); } }] : []),
     ] : []),
     ...(phase === 'chapter-complete' ? [{ label: 'Replay chapter', action: () => startChapter() }] : []),
@@ -422,7 +421,7 @@ const SpotDifference = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, sp
   return <div className="focus-game spot-focused" data-board-focus="">
     <main className={`focus-game-body${inPlay && !optionsOpen ? '' : ' is-menu'}`}>
       <header className="focus-game-heading">
-        {inPlay && !optionsOpen && <p data-spot-progress>{chapter.name} · Pair {sceneIndex + 1} of 4 · {found.length}/{scene.differences.length} changes</p>}
+        {inPlay && !optionsOpen && <p>{chapter.name} · Pair {sceneIndex + 1} of {queue.length}</p>}
         <h1>{inPlay && !optionsOpen ? scene.title : 'Spot the Difference'}</h1>
       </header>
       {optionsOpen ? <FocusMenu key={phase} choices={options} onBack={closeOptions} /> : <>
@@ -435,6 +434,16 @@ const SpotDifference = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, sp
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
         </div>
       </> : scene && (inPlay ? <>
+          <div className="spot-focus-progress">
+            <div data-spot-progress><strong>{found.length}/{scene.differences.length}</strong> changes</div>
+            <progress aria-label="Changes found" value={found.length} max={scene.differences.length} />
+          </div>
+          <div className="focus-game-actions spot-focus-controls">
+            <button type="button" className="focus-game-button spot-compare-button sm:hidden" onClick={() => setMobilePicture(picture => picture === 'B' ? 'A' : 'B')}>{mobilePicture === 'B' ? 'Compare Picture A' : 'Find changes in Picture B'}</button>
+            {answer ? <button type="button" className="focus-game-button spot-mark-button" onClick={() => handleFind(answer)}>Mark this change</button>
+              : <button type="button" className="focus-game-button spot-hint-button" onClick={showHint}>{hintLabel}</button>}
+            <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+          </div>
           <div className="spot-focus-pictures grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
             {[false, true].map((changed) => <section key={String(changed)} role="tabpanel" aria-label={`Picture ${changed ? 'B' : 'A'}${changed ? ' · Find changes here' : ' · Compare'}`} className={`${(changed ? 'B' : 'A') === mobilePicture ? '' : 'hidden'} min-w-0 rounded-xl border border-indigo-200 bg-white p-1.5 sm:block`}><h2 className="mb-1 text-center text-sm font-black leading-tight text-indigo-800">Picture {changed ? 'B · Find changes here' : 'A · Compare'}</h2><div ref={changed ? pictureBRef : undefined} className="relative w-full overflow-hidden rounded-xl bg-sky-100 sm:rounded-2xl" style={{ aspectRatio: scene.aspectRatio || 4 / 3 }}><img src={changed && scene.imageB && !scene.editRegions ? scene.imageB : scene.image} alt={`${scene.alt}, picture ${changed ? 'B' : 'A'}`} className="absolute inset-0 h-full w-full object-cover" />
               {changed && scene.editRegions && <SceneEditLayer scene={scene} />}
@@ -447,11 +456,6 @@ const SpotDifference = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, sp
           <p className="focus-game-message" aria-live="polite">{feedback}</p>
           {saveError && completionSaveState === 'idle' && <p role="status" className="focus-game-message">{saveError}</p>}
           {answer && <p aria-live="polite" className="focus-game-message">Look for the yellow circle. You can see that {answer.label}.</p>}
-          <div className="focus-game-actions">
-            {answer && <button type="button" className="focus-game-button is-primary" onClick={() => handleFind(answer)}>Mark this change</button>}
-            <button type="button" className="focus-game-button sm:hidden" onClick={() => setMobilePicture(picture => picture === 'B' ? 'A' : 'B')}>{mobilePicture === 'B' ? 'Compare Picture A' : 'Find changes in Picture B'}</button>
-            <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
-          </div>
       </> : <>
         <h2 ref={resultHeadingRef} tabIndex={-1} className="text-xl font-black text-emerald-900">{phase === 'chapter-complete' ? `${chapter.name} complete!` : `${scene.title} pair complete!`}</h2>
         <p className="pattern-focus-explanation">{scene.fact}</p>

@@ -1,4 +1,8 @@
-.puzzle-pop-root { overflow-x: hidden; }
+.puzzle-pop-root {
+  overflow-x: hidden;
+  background: linear-gradient(155deg, #faedff, #e6efff 52%, #e9faf6);
+}
+.puzzle-pop-root .focus-game-button.is-primary { background: #68309a; border-color: #68309a; }
 .focus-game-body.puzzle-focus-main {
   width: min(100%, 72rem);
   display: grid;
@@ -15,10 +19,35 @@
   gap: .55rem;
 }
 .puzzle-focus-play { grid-area: play; min-width: 0; display: flex; flex-direction: column; gap: .5rem; }
-.puzzle-play-feedback { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 1.8rem; font-size: .9rem; font-weight: 750; }
-.puzzle-board { max-width: min(34rem, max(24rem, calc(100dvh - 13rem))); }
+.puzzle-play-feedback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  min-height: 2.45rem;
+  padding-inline: .55rem;
+  border-inline-start: .25rem solid #74439e;
+  border-radius: .4rem;
+  background: #fff;
+  font-size: .95rem;
+  font-weight: 750;
+}
+.puzzle-placed-meter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+  color: #492074;
+  font-weight: 800;
+}
+.puzzle-placed-meter strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.puzzle-placed-meter progress { width: min(45%, 14rem); height: .7rem; accent-color: #793daf; }
+.puzzle-board { max-width: min(34rem, max(24rem, calc(100dvh - 13rem))); border-color: #9173b4; }
+.puzzle-board[data-piece-selected] { border-color: #b04a21; }
+.puzzle-board [data-empty] { background: #e9e0fa; border-color: #c7a9e8; }
+.puzzle-board [data-empty].animate-shake { background: #ffd0cf; }
 .puzzle-focus-tray { width: min(100%, 34rem); margin-inline: auto; }
-.puzzle-piece-tray { margin-top: .35rem; padding: .25rem; }
+.puzzle-piece-tray { margin-top: .35rem; padding: .3rem; border-radius: .7rem; background: #daddfc; }
 .puzzle-tray-piece { touch-action: pan-x pinch-zoom; cursor: grab; }
 .puzzle-drag-preview {
   position: fixed;
@@ -32,7 +61,7 @@
   pointer-events: none;
   transform: translate(-50%, -50%);
 }
-@media (min-width: 840px) {
+@media (min-width: 740px) {
   .focus-game-body.puzzle-focus-main { grid-template-areas: "title title" "preview play"; grid-template-columns: minmax(12rem, .58fr) minmax(0, 1fr); gap: 1rem; }
   .puzzle-focus-preview { grid-template-columns: 1fr; }
   .puzzle-focus-picture { width: min(100%, 19rem); }
