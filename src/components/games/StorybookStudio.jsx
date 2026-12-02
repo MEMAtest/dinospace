@@ -283,8 +283,6 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
   const readerScreenMedia = readerMedia.bookId === selectedBook?.id && readerMedia.index === pageIndex ? readerMedia : { status: selectedBook?.custom ? 'loading' : 'idle', image: null, audio: null, missingKeys: [] };
   const currentAudio = selectedBook?.custom ? readerScreenMedia.audio : (isCover ? selectedBook?.coverAudio : currentPage?.audio);
   const currentImage = selectedBook?.custom ? readerScreenMedia.image : (isCover ? selectedBook?.cover : currentPage?.image);
-  const totalScreens = pages.length + 1;
-  const screenNumber = pageIndex + 2;
   const readerImageKey = `${selectedBook?.slug}-${isCover ? 'cover' : pageIndex}`;
 
   useEffect(() => {
@@ -1228,7 +1226,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
       soundChoice,
     ];
     return <div className="focus-game stories-focus" data-board-focus="">
-      <main className={`focus-game-body${focusPanel ? ' is-menu' : ''}`}>
+      <main className={`focus-game-body${focusPanel ? ' is-menu' : ' stories-focus-shelf'}`}>
         <div className="game-back-bar">
           <GameBackButton onClick={focusPanel ? closeOptions : inMyStories ? () => showShelf('all') : leaveToWorld}
             label={focusPanel ? (inMyStories ? 'Back to My stories' : 'Back to story library') : inMyStories ? 'Back to all stories' : libraryExitLabel} />
@@ -1245,8 +1243,8 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
             </select></label>}
             <button type="button" className="focus-game-button is-primary" onClick={closeOptions}>Show stories</button>
           </div> : <>
-            <p role="status" aria-label="Story library inventory" className="focus-game-message">
-              {bundledBooks.length} included · {libraryStorageState === 'available' ? `${customRecords.length} saved on this browser` : libraryStorageState === 'loading' ? 'checking saved stories' : 'saved stories could not be read'}
+            <p role="status" aria-label="Story library inventory" className="focus-game-message stories-focus-inventory">
+              <strong>{bundledBooks.length}</strong> included · {libraryStorageState === 'available' ? <><strong>{customRecords.length}</strong> saved on this browser</> : libraryStorageState === 'loading' ? 'checking saved stories' : 'saved stories could not be read'}
             </p>
             {libraryStorageState === 'unavailable' && <p role="status">Keep this browser’s site data intact. You can still read included stories.</p>}
             <div className="focus-game-actions">
@@ -1258,7 +1256,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
               {visibleBooks.map(book => {
                 const cover = book.custom ? coverMedia[book.id]?.image : book.cover;
                 const hasPlace = readingActionLabel(book) === 'Continue story';
-                return <button type="button" key={book.slug} onClick={() => openBook(book)} aria-label={`${hasPlace ? 'Continue' : 'Open'} ${book.title}`}>
+                return <button type="button" key={book.slug} onClick={() => openBook(book)} data-story-resume={hasPlace || undefined} aria-label={`${hasPlace ? 'Continue' : 'Open'} ${book.title}`}>
                   <span className="stories-focus-cover">
                     {cover && !imageErrors[`${book.slug}-cover`] ? <img src={cover} alt="" onError={() => onImageError(`${book.slug}-cover`)} /> : <span aria-hidden="true">{book.emoji}</span>}
                   </span>
@@ -1316,7 +1314,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
     <main className={`focus-game-body${focusPanel ? ' is-menu' : ' stories-focus-reader'}`}>
       {readerBack('Back to story page')}
       <header className="focus-game-heading">
-        <p aria-label={`Page ${Math.max(1, screenNumber)} of ${totalScreens}`}>{isCover ? 'Cover' : `Page ${pageIndex + 1} of ${pages.length}`}</p>
+        <p className="stories-focus-page-number">{isCover ? 'Cover' : <>Page <strong>{pageIndex + 1} of {pages.length}</strong></>}</p>
         <h1>{selectedBook.title}</h1>
       </header>
       {focusPanel ? <FocusMenu choices={readerChoices} /> : <>

@@ -435,6 +435,8 @@ const TicTacToe = ({
     : botThinking ? 'Nova Bot is thinking…' : `${MARK[turn].name}’s turn`;
   const tacticTip = chapter.tactic === 'fork' ? 'Rocket can block only one of the highlighted paths.'
     : chapter.tactic === 'block' ? 'The dashed path shows the line you stopped.' : 'Follow the bright line through all three Dino marks.';
+  const cue = (free ? terminal : missionSolved) ? 'result' : !free && (missionWrong || hintUsed) ? 'retry'
+    : free && botThinking ? 'waiting' : 'play';
 
   return <div data-board-focus="" className="focus-game" data-cosmic-phase={phase}>
     {confirmLeaveBoard ? <main className="focus-game-body is-menu">
@@ -459,7 +461,7 @@ const TicTacToe = ({
       </div>
     </main> : <main className={free ? 'cosmic-focused-play cosmic-focused-play--free' : 'cosmic-focused-play'}>
       <header className="focus-game-heading">
-        <p>Cosmic Tic-Tac-Toe · {free ? `${opponent === 'bot' ? 'vs Nova Bot' : 'Two players'} · Round ${freeRound}` : `Board ${missionRunStep + 1} of ${missionRunIds.length}`}</p>
+        <p>Cosmic Tic-Tac-Toe · {free ? <>{opponent === 'bot' ? 'vs Nova Bot' : 'Two players'} · <strong>Round {freeRound}</strong></> : <strong>Board {missionRunStep + 1} of {missionRunIds.length}</strong>}</p>
         <h1 ref={headingRef} tabIndex={-1} aria-live="polite">{free ? turnLabel : chapter.title}</h1>
         {!free && !missionSolved && <p>{chapter.instruction}</p>}
       </header>
@@ -469,7 +471,7 @@ const TicTacToe = ({
         <div><dt>Draws</dt><dd>{scores.draws}</dd></div>
       </dl>}
       {renderBoard()}
-      <section className="cosmic-focused-tools" aria-label={!free && missionSolved ? 'Tactic explained' : 'What to do next'}>
+      <section className="cosmic-focused-tools" data-cosmic-cue={cue} aria-label={!free && missionSolved ? 'Tactic explained' : 'What to do next'}>
         {(free || missionWrong || missionSolved || hintUsed) && <p className="focus-game-message" role="status">{feedback}</p>}
         {!free && missionSolved && <p className="mb-3">{tacticTip}</p>}
         <div className="focus-game-actions">

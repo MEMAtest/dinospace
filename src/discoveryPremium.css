@@ -149,6 +149,7 @@
 }
 .cosmic-focused-play .focus-game-heading h1 { font-size: clamp(1.35rem, 4vw, 2rem); }
 .cosmic-focused-play .focus-game-heading p { color: #e1edfa; }
+.cosmic-focused-play .focus-game-heading strong { color: #b9efff; font-size: 1.1em; font-weight: 900; }
 .cosmic-focused-play .cosmic-board { grid-area: board; background: #173961; border-radius: 1.5rem; }
 .cosmic-focused-tools { grid-area: tools; }
 .cosmic-focused-tools > p {
@@ -157,6 +158,9 @@
   background: #142e4b;
   color: #fff;
 }
+.cosmic-focused-tools[data-cosmic-cue="result"] > p { background: #d9f8e4; color: #1b4d36; }
+.cosmic-focused-tools[data-cosmic-cue="retry"] > p { background: #fff0bb; color: #623b18; }
+.cosmic-focused-tools[data-cosmic-cue="waiting"] > p { background: #e3ddfb; color: #443371; }
 .cosmic-focused-play--free {
   grid-template-areas: "heading" "scores" "board" "tools";
 }
@@ -793,6 +797,15 @@
 .hangman-focus-keyboard button[data-guess="correct"] { background: #d6f2da; color: #24683c; }
 .hangman-focus-keyboard button[data-guess="wrong"] { background: #ffe1e1; color: #8b3437; text-decoration: line-through; }
 .stories-focus-library { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; margin-top: .8rem; }
+.stories-focus .stories-focus-shelf { width: min(100%, 68rem); }
+.stories-focus-inventory, .stories-focus-page-number {
+  width: fit-content;
+  padding: .3rem .65rem;
+  border-radius: .55rem;
+  background: #eae1ff;
+  color: #4c357d;
+}
+.stories-focus-inventory strong, .stories-focus-page-number strong { font-size: 1.15em; font-weight: 900; }
 .stories-focus-library > button {
   display: flex;
   align-items: center;
@@ -806,12 +819,14 @@
 }
 .stories-focus-library strong, .stories-focus-library small { display: block; overflow-wrap: anywhere; }
 .stories-focus-library strong { font-weight: 850; }
-.stories-focus-cover { display: grid; place-items: center; width: 5.2rem; height: 4.45rem; flex: 0 0 auto; overflow: hidden; border-radius: .5rem; background: #dee9f7; font-size: 2rem; }
+.stories-focus-library > button[data-story-resume] { border-color: #886ab8; background: #f4edff; }
+.stories-focus-library > button[data-story-resume] small { color: #4c357d; font-weight: 850; }
+.stories-focus-cover { display: grid; place-items: center; width: clamp(5.2rem, 20vw, 6.75rem); aspect-ratio: 6/5; flex: 0 0 auto; overflow: hidden; border-radius: .5rem; background: #e9defc; font-size: 2rem; }
 .stories-focus-cover img { width: 100%; height: 100%; object-fit: cover; }
 .stories-focus .focus-game-menu input[type="search"] { display: block; width: 100%; min-height: 48px; padding: .5rem; border: 1px solid #acbfd2; border-radius: .55rem; background: white; }
 .stories-focus .stories-focus-reader { width: min(100%, 75rem); padding: clamp(.5rem, 2vw, 1.25rem); }
 .stories-focus-reading { display: grid; gap: .7rem; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); }
-.stories-focus-illustration { display: grid; place-items: center; min-height: 13rem; overflow: hidden; border-radius: .7rem; background: #dce8f6; font-size: 4rem; }
+.stories-focus-illustration { display: grid; place-items: center; min-height: 13rem; overflow: hidden; border-radius: .7rem; background: linear-gradient(145deg, #ede3ff, #d8edff); font-size: 4rem; }
 .stories-focus-illustration img { width: 100%; max-height: 61dvh; object-fit: contain; }
 .stories-focus-page { align-content: center; padding: clamp(.55rem, 2vw, 1.25rem); border-radius: .7rem; background: white; font-size: clamp(1.15rem,2.1vw,1.7rem); line-height: 1.54; }
 .stories-focus-page h2 { margin-bottom: .35rem; font-weight: 850; }
