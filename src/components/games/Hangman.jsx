@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Shield } from 'lucide-react';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import rescueDinoArt from '../../assets/little/detective-trex.webp';
 import { getTaughtGraphemes, makeLearningEvent } from '../../data/literacy.js';
@@ -250,8 +251,6 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [chooseLetter, keyboardLetters, phase]);
 
-  const statusMessage = round.roundState === 'won' ? round.repeated ? 'Word already rescued' : 'Word rescued!' : round.roundState === 'lost' ? `The word was ${word.word}` : `${shieldsLeft} shield${shieldsLeft === 1 ? '' : 's'} left`;
-
   const closeOptions = () => setOptionsOpen(false);
   const nextLevel = HANGMAN_LEVELS[selectedLevel + 1];
   const canStart = index => unlocked(index) && poolForLevel(index).length >= HANGMAN_LEVELS[index].target;
@@ -266,7 +265,6 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
       { label: clueOnly ? 'Turn clue-only mode off' : 'Turn clue-only mode on', description: 'In clue-only mode, listen to the recording after answering.', action: () => { setClueOnly(value => !value); closeOptions(); } },
     ] : []),
     ...(phase === 'play' && !isRoundOver ? [
-      ...(round.hintsUsed < 1 ? [{ label: 'Reveal one letter', action: () => { closeOptions(); revealHint(); } }] : []),
       { label: 'Skip word', action: () => { closeOptions(); startNextWord(); } },
     ] : []),
     ...(phase === 'play' && round.roundState === 'lost' ? [{ label: 'Next word', action: () => { closeOptions(); startNextWord(); } }] : []),
@@ -307,15 +305,24 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
   return <div className="focus-game hangman-focus" data-board-focus="" data-hangman-level={level.id} data-hangman-phase="play" data-hangman-seed={runSeed}>
     <main className="focus-game-body">
       <header className="focus-game-heading">
-        <p>Dino Hangman · {runStats.rescued} of {level.target} rescued · {shieldsLeft} shields left</p>
+        <p>Dino Hangman · {level.name}</p>
         <h1>{round.roundState === 'won' ? 'Word rescued!' : round.roundState === 'lost' ? 'Try the word again' : 'Rescue the word'}</h1>
       </header>
+      <div className="hangman-rescue-counters">
+        <p>Rescued <strong>{runStats.rescued}/{level.target}</strong></p>
+        <div className="hangman-shields">
+          <p aria-live="polite">Shields <strong data-shields-left>{shieldsLeft}</strong></p>
+          <div aria-hidden="true">
+            {Array.from({ length: MAX_MISTAKES }, (_, index) => <Shield key={index} data-ready={index < shieldsLeft || undefined} />)}
+          </div>
+        </div>
+      </div>
       <div className="hangman-focus-clue">
         <span aria-hidden="true">{word.emoji}</span>
         <p>{word.clue}</p>
         <img src={rescueDinoArt} alt="" aria-hidden="true" />
       </div>
-      <p role="status" className="focus-game-message">{isRoundOver ? `The word was ${word.word}.` : statusMessage}</p>
+      <p role={isRoundOver ? 'status' : undefined} className="focus-game-message">{isRoundOver ? `The word was ${word.word}.` : 'Read the clue, then choose a letter.'}</p>
       {hintFeedback && <p className="focus-game-message" role="status">{hintFeedback}</p>}
       <div className="spelling-focus-spaces" aria-label={`Word has ${word.word.length} letters`}>
         {word.word.split('').map((letter, index) => {
@@ -339,6 +346,7 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
           ? <button type="button" className="focus-game-button is-primary" onClick={finishLevel}>{saveFailed ? 'Retry save level' : 'Finish level'}</button>
           : <button type="button" className="focus-game-button is-primary" onClick={startNextWord}>Next word</button>)}
         {audioAvailable && <button type="button" className="focus-game-button" onClick={playWordAudio}>Hear the word</button>}
+        {!isRoundOver && round.hintsUsed < 1 && <button type="button" className="focus-game-button literacy-clue-button" onClick={revealHint}>Reveal one letter</button>}
         <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
       </div>
     </main>

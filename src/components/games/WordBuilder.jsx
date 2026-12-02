@@ -372,6 +372,7 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
   const stageName = sessionTarget > 0 ? STAGE_NAMES[Math.min(sessionLevel, STAGE_NAMES.length - 1)] : MODES.find(item => item.id === mode)?.label;
   const nextLabel = sessionTarget > 0 && stageCount >= sessionTarget ? sessionSaveError ? 'Retry saving level' : 'Finish stage' : 'Next word';
   const backLabel = hideOptionalPractice ? 'Back to spelling stage' : 'Back to Read & Write';
+  const canShowClue = mode !== 'caption' && mode !== 'copy' && !locked && !usedTeachingHint && words.length > 0;
   const menuOptions = [
     ...(sessionTarget === 0 && !hideOptionalPractice ? MODES.map(item => ({
       label: item.label, description: item.short, button: 'Start practice', disabled: locked,
@@ -381,7 +382,7 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
       label: item.label, description: item.short, button: 'Start practice', disabled: locked,
       action: () => { setOptionalMode(item.id); closeOptions(); },
     })) : []),
-    ...(mode !== 'caption' && mode !== 'copy' && !locked && !usedTeachingHint && words.length ? [{ label: 'Show a clue', action: () => { showTeachingHint(); closeOptions(); } }] : []),
+    ...(canShowClue && typed.length > 0 ? [{ label: 'Show a clue', action: () => { showTeachingHint(); closeOptions(); } }] : []),
     ...(mode === 'caption' && soundOn && captionSegments ? [{ label: 'Hear the caption', action: () => { replayCaption(); closeOptions(); } }] : []),
     { label: soundOn ? 'Turn sound off' : 'Turn sound on', action: () => { onToggleSound?.(); closeOptions(); } },
   ];
@@ -411,12 +412,13 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
               </div>
               {mode === 'copy'
                 ? <p aria-label={`Word to copy: ${word.word}`} className="spelling-focus-model">{word.word}</p>
-                : <p className="focus-game-message">{usedTeachingHint ? preAnswerCue : soundOn ? 'Listen to the word, then choose a tile.' : 'Turn on sound or use a clue in Options.'}</p>}
+                : <p className="focus-game-message">{usedTeachingHint ? preAnswerCue : soundOn ? 'Listen to the word, then choose a tile.' : canShowClue && typed.length > 0 ? 'Use the picture or find a clue in Options.' : 'Use the picture or tap Show a clue.'}</p>}
             </div>
             <div className="spelling-focus-spaces" aria-label="Word spaces">
               {word.graphemes.map((letter, index) => {
                 const shown = mode === 'missing' ? index === missingIndex ? locked ? letter : '' : letter : typed[index]?.letter;
-                return <span key={index} data-filled={Boolean(shown)}>{shown || '•'}</span>;
+                const nextSpace = !locked && index === (mode === 'missing' ? missingIndex : typed.length);
+                return <span key={index} data-filled={Boolean(shown)} data-next={nextSpace || undefined}>{shown || '•'}</span>;
               })}
             </div>
             {!locked && <div className="spelling-focus-tiles" aria-label={mode === 'missing' ? 'Choose the missing sound' : 'Letter tiles'}>
@@ -424,7 +426,7 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
                 ? missingOptions.map(letter => <button type="button" key={letter} onClick={() => handleMissingSound(letter)}>{letter}</button>)
                 : tiles.map(item => <button type="button" key={item.id} onClick={() => handleLetterTap(item)}>{item.letter}</button>)}
             </div>}
-            {feedback && <p className="focus-game-message" role="status">{feedback}</p>}
+            {feedback && <p className="focus-game-message spelling-result" data-complete={locked && !pendingSave || undefined} role="status">{feedback}</p>}
           </>}
         {sessionSaveError && <p role="alert" className="focus-game-message">{sessionSaveError}</p>}
         {!savedProgress.ok && <p role="status" className="text-sm">Saved word progress is unavailable.</p>}
@@ -438,6 +440,7 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
             : <>
               {soundOn && <button type="button" className="focus-game-button" onClick={replayWord}>Hear the word</button>}
               {mode !== 'missing' && typed.length > 0 && <button type="button" className="focus-game-button" onClick={handleUndo}>Undo</button>}
+              {canShowClue && typed.length === 0 && <button type="button" className="focus-game-button literacy-clue-button" onClick={showTeachingHint}>Show a clue</button>}
             </>)}
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
         </div>
