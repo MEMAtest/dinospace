@@ -2679,5 +2679,16 @@
     "testsPassed": 779,
     "entryExitChecks": 156,
     "evidence": "docs/qa-evidence/adversarial-live-20261202/README.md"
+  },
+  "latestCosmicScoreboardRelease": {
+    "runtime": "2f68cf109bca4d4d67f74c382bc69fcd869bae82",
+    "worker": "amari-discovery-v133",
+    "entry": "/assets/arcade-Dtny1fwJ.js",
+    "backendUrl": "https://dinospace-lr6l0b81i-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_HUzh9u5Q6vSgBFNyMdcUUfNU1a7W",
+    "gatewayDeployment": "6b10682a024d79c5e219903a",
+    "verifiedAt": "2026-12-02T18:50:07+00:00",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/cosmic-scoreboard-20261202/README.md"
   }
 }
