@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, Lightbulb } from 'lucide-react';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import './PuzzlePlay.css';
@@ -59,6 +59,7 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
   const rootRef = useRef(null);
   const boardSlotRefs = useRef([]);
   const trayPieceRefs = useRef({});
+  const focusAfterMoveRef = useRef(null);
   const feedbackRef = useRef(null);
   const boardRef = useRef(null);
   const completionHeadingRef = useRef(null);
@@ -225,7 +226,10 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
 
   const confirmSceneSave = (focusCompletion) => {
     if (!scene) return;
-    if (focusCompletion) window.requestAnimationFrame(() => completionHeadingRef.current?.focus());
+    if (focusCompletion) {
+      if (phase === 'save-pending') completionHeadingRef.current?.focus();
+      else focusAfterMoveRef.current = { kind: 'result' };
+    }
     const result = completePuzzlePopSceneStrict(playerId, chapterIndex, scene.id);
     if (!result.ok) {
       setPendingSceneSave(true);
@@ -327,7 +331,7 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
       confirmSceneSave(withKeyboard);
     } else {
       setMessage(`Great fit! ${nextPlaced.filter(Boolean).length} of ${nextPlaced.length} pieces are in place.`);
-      if (withKeyboard && nextTray.length) window.requestAnimationFrame(() => trayPieceRefs.current[nextTray[0].id]?.focus());
+      if (withKeyboard && nextTray.length) focusAfterMoveRef.current = { kind: 'tray', id: nextTray[0].id };
       else if (nextTray.length) window.requestAnimationFrame(() => scrollTrayIntoViewIfNeeded(nextTray));
       playSfx('sparkle');
     }
@@ -380,7 +384,7 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
     setHintSlot(nextPiece.correctSlot);
     setHintsUsed((value) => value + 1);
     setMessage(`Hint: piece ${nextPiece.correctSlot + 1} fits the glowing space. ${chapter.visualTip}`);
-    if (event.detail === 0) window.requestAnimationFrame(() => focusBoardSlot(nextPiece.correctSlot));
+    if (event.detail === 0) focusBoardSlot(nextPiece.correctSlot);
     else window.requestAnimationFrame(scrollBoardContextIntoViewIfNeeded);
     onGameEvent?.('puzzle', 'hint', { level: chapterIndex, round: sceneIndex + 1, seed, hintType: 'next_piece' });
     speakPackagedBatch2Line(speak, puzzlePopNarration.hint(nextPiece.correctSlot + 1));
@@ -449,6 +453,14 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
     : nextChapter ? { label: `Next: ${nextChapter.name}`, handler: advanceScene }
       : phase === 'chapter-complete' ? { label: 'Replay pictures', handler: replayChapter }
         : { label: 'See chapter reward', handler: () => setPhase('chapter-complete') };
+
+  useLayoutEffect(() => {
+    const target = focusAfterMoveRef.current;
+    if (!target) return;
+    focusAfterMoveRef.current = null;
+    const element = target.kind === 'result' ? completionHeadingRef.current : trayPieceRefs.current[target.id];
+    element?.focus();
+  }, [phase, tray]);
 
   useEffect(() => {
     if (!optionsOpen && (intro || playing)) headingRef.current?.focus({ preventScroll: true });
