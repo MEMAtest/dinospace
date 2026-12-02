@@ -912,10 +912,10 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
           setShowCreator(false);
           setCreatorProgress(null);
         }, 900);
-      } else setCreatorError(`${outcome.error} Your story text and finished assets are saved; use Resume on the book card to continue.`);
+      } else setCreatorError(`${outcome.error} Your story and the parts already finished are saved. Go to My stories to finish it.`);
     } catch (error) {
       const message = error?.message || 'Story outline could not be created. Please try again.';
-      setCreatorError(error?.name === 'AbortError' ? 'Paused before the story text was ready. Start again to create the outline.' : message);
+      setCreatorError(error?.name === 'AbortError' ? 'Making the story stopped. Your idea is still here.' : `${message} Your idea is still here. You can try again.`);
     } finally {
       if (generationAbortRef.current === controller) generationAbortRef.current = null;
       if (generationBookIdRef.current && !customRecordsRef.current.some((record) => record.id === generationBookIdRef.current)) generationBookIdRef.current = null;
@@ -931,13 +931,16 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
     }
     if (creatorBusy || generationAbortRef.current) return;
     const record = await getStoryBookRecord(book.id);
-    if (!record) return;
+    if (!record || generationAbortRef.current) return;
     const requestedReaderId = activeChildIdRef.current;
     if (!verifiedActiveReader(requestedReaderId) || (record.childId && record.childId !== requestedReaderId)) {
       setCreatorError('The saved reader changed before generation resumed. Check the reader profile and try again.');
       return;
     }
     setCreatorBusy(true);
+    setCreatorError('');
+    setCreatorProgress({ ...record.generation, title: record.title, stage: 'connecting', startedAt: Date.now() });
+    setShowCreator(true);
     const controller = new AbortController();
     generationAbortRef.current = controller;
     generationBookIdRef.current = record.id;
@@ -948,7 +951,11 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
       if (!verifiedActiveReader(requestedReaderId) || requestedReaderId !== activeChildIdRef.current) {
         throw new Error('The saved reader changed before generation resumed. Check the reader profile and try again.');
       }
-      await runCustomGeneration(record, session, controller);
+      const result = await runCustomGeneration(record, session, controller);
+      if (result.ok) {
+        setShowCreator(false);
+        setCreatorProgress(null);
+      } else setCreatorError(`${result.error} Your story and the parts already finished are saved.`);
     } catch (error) {
       setCreatorError(error?.message || 'Story generation could not resume. Please try again.');
       if (generationAbortRef.current === controller) generationAbortRef.current = null;
@@ -1149,6 +1156,11 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
     setDailyLimitReached(countDailyCreations() >= DAILY_LIMIT);
     setCreatorError(''); setCreatorProgress(null); setShowCreator(true);
   };
+  const openSavedStories = () => {
+    setShowCreator(false);
+    showShelf('my-stories');
+    setCreatorError('');
+  };
   const soundChoice = { label: soundOn ? 'Turn sound off' : 'Turn sound on', action: () => { onToggleSound?.(); closeOptions(); } };
   const recoveryChoices = [
     ...(!readerAccess.verified ? [{ label: 'Retry reader check', action: retryReaderCheck, disabled: readerCheckBusy }] : []),
@@ -1249,19 +1261,23 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
             {libraryStorageState === 'unavailable' && <p role="status">Keep this browser’s site data intact. You can still read included stories.</p>}
             <div className="focus-game-actions">
               <button type="button" className="focus-game-button" onClick={() => showShelf(inMyStories ? 'all' : 'my-stories')} disabled={!inMyStories && libraryStorageState !== 'available'}>{inMyStories ? 'All stories' : 'My stories'}</button>
-              <button type="button" className="focus-game-button" onClick={beginCreation} disabled={creatorBusy || customRecords.length >= LIBRARY_LIMIT || libraryStorageState !== 'available' || !readerAccess.verified}>Create a story</button>
+              <button type="button" className="focus-game-button is-primary" onClick={beginCreation} disabled={creatorBusy || customRecords.length >= LIBRARY_LIMIT || libraryStorageState !== 'available' || !readerAccess.verified}>Create a story</button>
               <button type="button" className="focus-game-button" onClick={() => setFocusPanel('library')}>Options</button>
             </div>
             <section className="stories-focus-library" aria-label="Storybook library">
               {visibleBooks.map(book => {
                 const cover = book.custom ? coverMedia[book.id]?.image : book.cover;
                 const hasPlace = readingActionLabel(book) === 'Continue story';
-                return <button type="button" key={book.slug} onClick={() => openBook(book)} data-story-resume={hasPlace || undefined} aria-label={`${hasPlace ? 'Continue' : 'Open'} ${book.title}`}>
+                const unfinished = book.custom && book.status !== 'ready';
+                return <div className="stories-focus-book-card" key={book.slug}>
+                  <button type="button" className="stories-focus-book" onClick={() => openBook(book)} data-story-resume={hasPlace || undefined} aria-label={`${hasPlace ? 'Continue' : 'Open'} ${book.title}`}>
                   <span className="stories-focus-cover">
                     {cover && !imageErrors[`${book.slug}-cover`] ? <img src={cover} alt="" onError={() => onImageError(`${book.slug}-cover`)} /> : <span aria-hidden="true">{book.emoji}</span>}
                   </span>
                   <span><strong>{book.title}</strong><small>{book.custom && book.status !== 'ready' ? 'Saved draft' : hasPlace ? 'Continue reading' : activeReaderCompleted(book.slug) ? 'Read again' : book.seriesName}</small></span>
-                </button>;
+                  </button>
+                  {unfinished && <button type="button" className="focus-game-button stories-finish-draft" onClick={() => resumeCustomStory(book)} disabled={creatorBusy || !readerAccess.verified} aria-label={`Finish making ${book.title}`}>Finish making this story</button>}
+                </div>;
               })}
             </section>
             {!visibleBooks.length && <p className="focus-game-message">{inMyStories ? 'No saved stories are visible on this shelf.' : 'No stories match these filters.'}</p>}
@@ -1272,7 +1288,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
         {(progressSaveError || completionSaveError || !readerAccess.verified || backupMessage || (!showCreator && creatorError)) && <p role="status" className="focus-game-message">{progressSaveError || completionSaveError || (!readerAccess.verified && (readerCheckError || readerAccessMessage)) || backupMessage || creatorError}</p>}
         <input ref={backupInputRef} type="file" accept="application/json,.json" onChange={importStories} className="hidden" aria-label="Choose a story backup file" />
       </main>
-      {showCreator && <StorybookCreator onClose={() => { if (!creatorBusy) { setShowCreator(false); setInitialSeriesId(''); setCreatorProgress(null); } }} onCreate={createCustomStory} onPause={pauseGeneration} onShelf={() => { if (activeGenerationId) setShowCreator(false); }} seriesOptions={availableSeries} selectedChild={activeChild} initialSeriesId={initialSeriesId} busy={creatorBusy} progress={creatorProgress} error={creatorError} dailyLimitReached={dailyLimitReached || customRecords.length >= LIBRARY_LIMIT} />}
+      {showCreator && <StorybookCreator onClose={() => { if (!creatorBusy) { setShowCreator(false); setInitialSeriesId(''); setCreatorProgress(null); } }} onCreate={createCustomStory} onPause={pauseGeneration} onShelf={openSavedStories} seriesOptions={availableSeries} selectedChild={activeChild} initialSeriesId={initialSeriesId} busy={creatorBusy} progress={creatorProgress} error={creatorError} dailyLimitReached={dailyLimitReached || customRecords.length >= LIBRARY_LIMIT} />}
         {!askia && showProfiles && <StorybookProfiles profiles={profiles} storageState={profileStorageState} activeId={activeChild.id} onSelect={selectChild} onSave={saveProfile} onDelete={removeProfile} onClose={() => setShowProfiles(false)} />}
         {showSeries && <StorybookSeriesLibrary series={series} storageState={seriesStorageState} onSave={saveSeries} onGenerateReference={generateSeriesReference} onUse={(item) => { setInitialSeriesId(item.id); setShowSeries(false); setShowCreator(true); }} onClose={() => setShowSeries(false)} />}
     </div>;

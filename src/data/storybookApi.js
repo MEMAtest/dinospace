@@ -3,17 +3,19 @@ import { withStoryRequestTimeout } from './storybookRequest.js';
 
 const HOSTED_STORY_API = 'https://dinospace.netlify.app/api/story';
 
-export const resolveStoryApiBase = (configuredBase) => {
+export const resolveStoryApiBase = (configuredBase, deploymentHost) => {
   if (configuredBase) return configuredBase.replace(/\/$/, '');
-  // Keep this endpoint explicit for every build.  A relative `/api/story` URL
-  // is correct in a fresh web tab but resolves to an unavailable local server
-  // in some installed/PWA shells and can leave a stale client reporting 404.
+  // Story media can outlast the public site's proxy deadline. Use the story
+  // API from the same immutable deployment that supplied this web build.
+  if (/^dinospace-[a-z0-9-]+-memas-projects-23a0001d\.vercel\.app$/.test(deploymentHost || '')) {
+    return `https://${deploymentHost}/api/story`;
+  }
   return HOSTED_STORY_API;
 };
 
 export const STORY_API_BASE = resolveStoryApiBase(
   import.meta.env?.VITE_STORY_API_URL,
-  typeof window === 'undefined' ? undefined : window.location,
+  import.meta.env?.VITE_STORY_DEPLOYMENT,
 );
 
 const request = async (path, body, options = {}) => {
@@ -21,7 +23,11 @@ const request = async (path, body, options = {}) => {
     method: 'POST', headers: { 'Content-Type': 'application/json', ...(options.session ? { 'X-Amari-Story-Session': options.session } : {}), ...(options.headers || {}) }, body: JSON.stringify(body), signal: options.signal,
   });
   if (!response.ok) {
-    let message = `Request failed (${response.status})`;
+    if ([408, 502, 503, 504].includes(response.status)) {
+      const task = { session: 'connect to the story maker', outline: 'write the story', image: 'finish the picture', narration: 'finish the read-aloud' }[path];
+      throw new Error(`The story maker couldn’t ${task} this time.`);
+    }
+    let message = 'The story maker could not finish this step. Please try again.';
     try { message = (await response.json()).error || message; } catch { /* retain status */ }
     throw new Error(message);
   }

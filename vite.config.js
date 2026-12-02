@@ -34,5 +34,6 @@ const injectPwaPrecache = () => {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), injectPwaPrecache()],
+  define: { 'import.meta.env.VITE_STORY_DEPLOYMENT': JSON.stringify(process.env.VERCEL_URL || '') },
   build: { rollupOptions: { input: { arcade: resolve(import.meta.dirname, 'index.html'), rehearsal: resolve(import.meta.dirname, 'rehearsal/index.html') } } },
 })

@@ -9,6 +9,24 @@ import './codeCadets.css';
 
 const COMMAND_NAMES = { forward: 'Forward', left: 'Turn left', right: 'Turn right', repeat3: 'Repeat Forward 3 times', collect: 'Collect' };
 const DIRECTIONS = ['north', 'east', 'south', 'west'];
+const DIRECTION_ARROWS = ['↑', '→', '↓', '←'];
+const COMMAND_SYMBOLS = { forward: '↑', left: '↶', right: '↷', repeat3: '×3', collect: '◆' };
+
+function previewRoute(mission, program) {
+  const squares = new Map();
+  let state = startRover(mission);
+  let blocked = null;
+  for (const instruction of expandProgram(program)) {
+    const result = advanceRover(state, instruction, mission);
+    if (result.error) {
+      blocked = instruction.block + 1;
+      break;
+    }
+    state = result.state;
+    squares.set(`${state.x},${state.y}`, { number: instruction.block + 1, direction: state.direction });
+  }
+  return { squares, state, blocked };
+}
 const legacyMission = (legacyIndex) => [MISSION_BY_ID['first-route'], MISSION_BY_ID['debug-turn'], MISSION_BY_ID['repeat-rescue']][legacyIndex] || null;
 const safeInitialMission = (progress) => isCodeMissionUnlocked(progress, progress.currentMissionId) ? progress.currentMissionId : MISSION_ORDER[Math.min(progress.unlockedMissionIndex, MISSION_ORDER.length - 1)];
 
@@ -266,7 +284,7 @@ export default function CodeCadets({ player: playerProp, playerId = 'amari', reg
   }[view];
 
   const programList = program.length > 0 && <ol className="cc-command-list" aria-label="Pip’s commands">
-    {program.map((op, index) => <li key={`${index}-${op}`} data-code-block={index + 1} data-command={op} aria-current={active === index ? 'step' : undefined}>{COMMAND_NAMES[op]}</li>)}
+    {program.map((op, index) => <li key={`${index}-${op}`} data-code-block={index + 1} data-command={op} aria-current={active === index ? 'step' : undefined}><span aria-hidden="true">{COMMAND_SYMBOLS[op]}</span> {COMMAND_NAMES[op]}</li>)}
   </ol>;
 
   const nextActions = () => {
@@ -294,17 +312,21 @@ export default function CodeCadets({ player: playerProp, playerId = 'amari', reg
     </>;
   };
 
-  const missionBoard = <div className="cc-grid" role="img" aria-label={`Pip at column ${rover.x + 1}, row ${rover.y + 1}, facing ${DIRECTIONS[rover.direction]}. Flag at column ${mission.goal.x + 1}, row ${mission.goal.y + 1}.${mission.sample ? ` Rock sample at column ${mission.sample.x + 1}, row ${mission.sample.y + 1}.` : ''}${mission.walls.length ? ' Rock walls are blocked cells.' : ''}`}>
+  const plan = started && !running && !won && active < 0 && program.length ? previewRoute(mission, program) : null;
+  const missionBoard = <div className="cc-grid" role="img" aria-label={`Pip at column ${rover.x + 1}, row ${rover.y + 1}, facing ${DIRECTIONS[rover.direction]}. Flag at column ${mission.goal.x + 1}, row ${mission.goal.y + 1}.${mission.sample ? ` Rock sample at column ${mission.sample.x + 1}, row ${mission.sample.y + 1}.` : ''}${mission.walls.length ? ' Rock walls are blocked cells.' : ''}${plan ? ` Planned endpoint at column ${plan.state.x + 1}, row ${plan.state.y + 1}, facing ${DIRECTIONS[plan.state.direction]}.` : ''}`}>
     {Array.from({ length: BOARD_SIZE * BOARD_SIZE }, (_, index) => {
       const x = index % BOARD_SIZE, y = Math.floor(index / BOARD_SIZE), here = rover.x === x && rover.y === y;
       const goal = mission.goal.x === x && mission.goal.y === y, sample = mission.sample?.x === x && mission.sample?.y === y;
       const isWall = wallAt(x, y), startSquare = mission.start.x === x && mission.start.y === y;
-      return <div key={index} className={`cc-square ${rover.trail.includes(`${x},${y}`) ? 'visited' : ''} ${isWall ? 'is-wall' : ''}`} data-rover-coordinate={`${String.fromCharCode(65 + x)}${BOARD_SIZE - y}`} data-rover-goal={goal || undefined} aria-hidden="true">
+      const planned = plan?.squares.get(`${x},${y}`);
+      const endpoint = plan?.state.x === x && plan?.state.y === y;
+      return <div key={index} className={`cc-square ${rover.trail.includes(`${x},${y}`) ? 'visited' : ''} ${isWall ? 'is-wall' : ''}`} data-rover-coordinate={`${String.fromCharCode(65 + x)}${BOARD_SIZE - y}`} data-rover-goal={goal || undefined} data-plan-step={planned?.number} data-plan-end={endpoint || undefined} aria-hidden="true">
         {startSquare && <span className="cc-tile-label">Start</span>}
         {goal && <span className="cc-flag">⚑</span>}
         {sample && !rover.collected && <span className="cc-sample">◆</span>}
         {isWall && <span className="cc-wall-label">Rock</span>}
         {here && <RoverArt className="rover-art" direction={rover.direction}/>}
+        {planned && <span className="cc-plan-marker"><span>{planned.number}</span> {DIRECTION_ARROWS[planned.direction]}</span>}
       </div>;
     })}
   </div>;
@@ -334,12 +356,12 @@ export default function CodeCadets({ player: playerProp, playerId = 'amari', reg
         <div className="cc-actions" aria-label="What to do next">{nextActions()}</div>
         {pendingCompletion || draftFailed
           ? <p className="cc-feedback" role="alert">{pendingCompletion ? message : status}</p>
-          : <p className="cc-feedback" role="status">{won ? nextMission ? '' : 'All missions complete. Choose a mission to play it again.' : message || (missionId === 'first-route' ? 'Forward moves Pip one square in the direction of its arrow.' : '')}</p>}
+          : <p className="cc-feedback" role="status">{won ? nextMission ? '' : 'All missions complete. Choose a mission to play it again.' : plan?.blocked ? `Your plan stops at command ${plan.blocked}. Change that command or run Pip to see why.` : message || (missionId === 'first-route' ? 'Forward moves Pip one square in the direction of its arrow.' : '')}</p>}
         {won && progress.completedChapterIds.includes(mission.chapterId) && <p className="cc-feedback">{chapter.title} badge earned.</p>}
       </div>
       {missionBoard}
       <div className="cc-program">
-        <h2>Pip’s commands</h2>
+        <h2>{plan ? 'Your plan · numbers show where Pip will go' : 'Pip’s commands'}</h2>
         {programList || <p>No commands yet.</p>}
       </div>
     </div>)}

@@ -46,7 +46,6 @@ export default function WritingDesk({ player = 'amari', playerId = player, regis
   const liveRef = useRef({ dirty: false, snapshot: null });
   const lastDocumentRef = useRef(null);
   const editFrameRef = useRef(null);
-  const headingRef = useRef(null);
   const selectedTextRef = useRef(null);
   const extensions = useMemo(() => [
     StarterKit.configure({ heading: { levels: [1] }, bulletList: false, orderedList: false, blockquote: false, codeBlock: false, horizontalRule: false, link: false }),
@@ -184,9 +183,12 @@ export default function WritingDesk({ player = 'amari', playerId = player, regis
           ? window.document.querySelector('[data-writing-screen="complete"] .is-primary')
           : window.document.querySelector('[data-writing-screen="map"] .is-primary');
       target?.focus({ preventScroll: true });
+      if (screen === 'editor' && editor && !writingHeadingText(editor.getJSON()) && editor.state.doc.firstChild?.type.name === 'heading') {
+        editor.commands.setTextSelection(1);
+      }
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [activeProjectId, screen]);
+  }, [activeProjectId, editor, screen]);
   useEffect(() => {
     if (!soundOn) cancelNarration();
   }, [cancelNarration, soundOn]);
@@ -293,18 +295,16 @@ export default function WritingDesk({ player = 'amari', playerId = player, regis
     markMetadataEdited({ title: nextTitle });
   };
 
-  const updateHeading = (nextHeading) => {
-    if (!editor || readOnlyRecovery) return;
-    const current = editor.getJSON();
-    const content = [...(current.content || [])];
-    const headingIndex = content.findIndex((node) => node.type === 'heading');
-    const priorHeading = headingIndex >= 0 ? content[headingIndex] : { type: 'heading', attrs: { level: 1 } };
-    const heading = { ...priorHeading, content: nextHeading ? [{ type: 'text', text: nextHeading }] : [] };
-    if (headingIndex < 0) content.unshift(heading);
-    else content[headingIndex] = heading;
-    const nextDocument = { ...current, content };
-    editor.commands.setContent(nextDocument, { emitUpdate: false });
-    markMetadataEdited({ document: nextDocument });
+  const focusHeading = () => {
+    let position = null;
+    editor.state.doc.forEach((node, offset) => {
+      if (position === null && node.type.name === 'heading') position = offset + 1;
+    });
+    if (position === null) {
+      editor.commands.insertContentAt(0, { type: 'heading', attrs: { level: 1 } });
+      position = 1;
+    }
+    editor.chain().focus().setTextSelection(position).scrollIntoView().run();
   };
 
   const focusBody = () => {
@@ -564,7 +564,7 @@ export default function WritingDesk({ player = 'amari', playerId = player, regis
   ];
   const nextActions = {
     documentName: { label: 'Name your document', action: () => setPanel('name') },
-    heading: { label: 'Add a heading', action: () => headingRef.current?.focus() },
+    heading: { label: 'Write the heading', action: focusHeading },
     bodyWords: { label: 'Write your message', action: focusBody },
     paragraphs: { label: 'Write your next paragraph', action: focusBody },
     bold: { label: 'Bold selected text', action: () => format('toggleBold') },
@@ -584,13 +584,12 @@ export default function WritingDesk({ player = 'amari', playerId = player, regis
       <header className="focus-game-heading"><p>My Writing Desk</p><h1 id="writing-title">{activeProject.title}</h1></header>
       <div hidden={Boolean(panel)}>
         <p className="focus-game-message">{readOnlyRecovery ? 'Older copy opened read-only.' : activePrompt}</p>
-        <label className="writing-field writing-heading-entry">Heading<input ref={headingRef} aria-label="Document heading" value={writingHeadingText(document)} maxLength={100} readOnly={readOnlyRecovery} onChange={event => updateHeading(event.target.value)} /></label>
+        {!readOnlyRecovery && <p className="focus-game-message writing-focus-next">{missingCheck?.id === 'heading' ? 'Start with a heading on the first line of the postcard.' : missingCheck?.id === 'bodyWords' ? 'Write your message below the heading.' : missingCheck?.id === 'bold' || missingCheck?.id === 'italic' ? 'Select a word in the message, then use the button below.' : missingCheck?.label}</p>}
         <div className="writing-paper"><EditorContent editor={editor} /></div>
         {!readOnlyRecovery && <p className="writing-word-count" data-word-goal-met={bodyWords >= activeProject.minimumBodyWords} aria-live="polite"><strong>{bodyWords}</strong> of {activeProject.minimumBodyWords} body words{activeProject.minimumParagraphs > 1 ? ` · ${activeProject.minimumParagraphs} paragraphs needed` : ''}</p>}
         <p id="writing-save-help" className={`writing-save-status is-${saveState}`} role="status">
           {dirty ? saveState === 'failed' ? 'Save failed. Your writing is still here.' : 'Saving draft…' : status}
         </p>
-        {missingCheck && !readOnlyRecovery && <p className="focus-game-message writing-focus-next">{missingCheck.id === 'bold' || missingCheck.id === 'italic' ? 'Select a word in the message, then use the button below.' : missingCheck.label}</p>}
         <div className="focus-game-actions">
           <button type="button" className="focus-game-button is-primary" disabled={busy || (!missingCheck && !readOnlyRecovery && (dirty || saveState !== 'saved') && saveState !== 'failed')} onClick={mainAction.action}>{busy ? imageLoading ? 'Adding picture…' : 'Preparing Word file…' : mainAction.label}</button>
           <button type="button" className="focus-game-button" disabled={busy} onClick={() => setPanel('options')}>Options</button>

@@ -39,10 +39,10 @@ const JigsawRound = ({ scene, grid: [cols, rows], complete, mistake, speak, play
   const [placed, setPlaced] = useState([]);
   const [selected, setSelected] = useState(null);
   const [wrongSlot, setWrongSlot] = useState(null);
-  const [showPictureClue, setShowPictureClue] = useState(level === 0);
+  const [showPictureClue, setShowPictureClue] = useState(true);
   const [feedback, setFeedback] = useState('');
   const wrongAttempts = useRef(0);
-  const usedPictureClue = useRef(false);
+  const usedPictureClue = useRef(true);
   const usedAutoHint = useRef(false);
   const slotRefs = useRef([]);
   const trayRef = useRef(null);
@@ -118,9 +118,11 @@ const JigsawRound = ({ scene, grid: [cols, rows], complete, mistake, speak, play
       <div className={`dino-jigsaw-board-column relative w-full ${bigKid ? 'max-w-xl' : 'max-w-lg'} overflow-visible lg:flex-1`}>
         <h2 className="dino-jigsaw-heading">{jigsawTaskLine(scene)}</h2>
         <div className="dino-jigsaw-board-controls"><p className="dino-jigsaw-progress" aria-live="polite"><strong data-jigsaw-pieces>{placed.length}/{cols * rows}</strong> pieces in place</p>
-        {guideMode === 'on-demand' && <button type="button" className="dino-jigsaw-clue-toggle" aria-expanded={showPictureClue} onClick={() => { const next = !showPictureClue; setShowPictureClue(next); if (next) usedPictureClue.current = true; }}>{showPictureClue ? 'Hide picture clue' : 'Show picture clue'}</button>}</div>
+        {guideMode === 'on-demand' && <button type="button" className="dino-jigsaw-clue-toggle" aria-controls="dino-jigsaw-guide" aria-expanded={showPictureClue} onClick={() => setShowPictureClue(value => !value)}>{showPictureClue ? 'Hide picture guide' : 'Show picture guide'}</button>}</div>
         <div className={`dino-jigsaw-board relative overflow-hidden rounded-[1.6rem] border-[9px] border-amber-700 bg-white/60 shadow-2xl ${solved ? 'ring-8 ring-amber-300' : ''}`} data-piece-selected={selected != null && !solved || undefined} style={{ aspectRatio: '4 / 3' }}>
-          {guideMode === 'full' && <PuzzlePicture scene={scene} className="opacity-35 grayscale" />}
+          <div id="dino-jigsaw-guide" className="dino-jigsaw-board-guide" hidden={!showPictureClue || solved} role="img" aria-label={`${DINO_NAMES[scene.dino]} picture guide`}>
+            {showPictureClue && !solved && <PuzzlePicture scene={scene} />}
+          </div>
           <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)` }}>
             {pieces.map((piece) => {
               const isPlaced = placed.includes(piece.id);
@@ -148,7 +150,6 @@ const JigsawRound = ({ scene, grid: [cols, rows], complete, mistake, speak, play
             {DINO_PICTURES[scene.dino] ? <img src={DINO_PICTURES[scene.dino]} alt="" className="w-1/2 animate-dino-hop drop-shadow-2xl" /> : <Dino kind={scene.dino} className="w-2/3 animate-dino-hop drop-shadow-2xl" />}
           </div>
         )}
-        {showPictureClue && guideMode === 'on-demand' && !solved && <div className="dino-jigsaw-picture-clue" role="img" aria-label={`${DINO_NAMES[scene.dino]} picture clue`}><span>Picture clue</span><div className="dino-jigsaw-preview"><PuzzlePicture scene={scene} /></div></div>}
       </div>
 
       {!solved && (
@@ -172,7 +173,7 @@ const JigsawRound = ({ scene, grid: [cols, rows], complete, mistake, speak, play
           })}
         </div>
       )}
-      <p className="dino-jigsaw-feedback" data-piece-selected={selected != null && !solved || undefined} role="status" aria-live="polite">{feedback || (selected != null ? 'Piece selected. Now choose a picture space.' : 'Choose a picture piece to begin.')}</p>
+      <p className="dino-jigsaw-feedback" data-piece-selected={selected != null && !solved || undefined} role="status" aria-live="polite">{feedback || 'Pick a piece and match it to the picture.'}</p>
       <HandHint
         show={autoHintVisible}
         from={() => trayRef.current?.querySelector(`[data-piece="${hintPiece}"]`)}

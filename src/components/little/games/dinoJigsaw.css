@@ -80,3 +80,31 @@
 @media(max-width:560px){
  [data-little-game="dinojigsaw"][data-board-focus] :is(.dino-jigsaw-board-column,.dino-jigsaw-tray){max-width:100%!important}
 }
+
+.dino-jigsaw-board-guide { position: absolute; inset: 0; opacity: .68; pointer-events: none; }
+.dino-jigsaw-board:has(.dino-jigsaw-board-guide:not([hidden])) button:not(:has(.dino-jigsaw-picture)) { background: #fff6dc15; }
+.dino-jigsaw-board button:not(:has(.dino-jigsaw-picture))::after { inset: 2px; border-width: 1px; border-radius: .32rem; }
+[data-little-game="dinojigsaw"][data-board-focus] {
+  background: radial-gradient(ellipse at top, #fff8df, #d9efd6 80%);
+}
+[data-little-game="dinojigsaw"] .dino-jigsaw-stage { gap: clamp(.45rem, 1.6vw, 1.1rem); padding: .45rem clamp(.45rem, 1.5vw, 1.1rem) 1rem; }
+[data-little-game="dinojigsaw"] .dino-jigsaw-tray { border-color: #6ca58a; background: #def4e5; box-shadow: 0 5px 0 #598b6c; }
+[data-little-game="dinojigsaw"] .dino-jigsaw-tray [data-piece] { box-shadow: 0 3px 0 #789a85; }
+[data-little-game="dinojigsaw"] .dino-jigsaw-board { border-color: #68895a; box-shadow: 0 5px 0 #4d7046; }
+[data-little-game="dinojigsaw"] .pair-compact-start-hero { height: clamp(11rem, 48dvh, 27rem); max-width: min(100%, 40rem); }
+@media (min-width: 650px) {
+  [data-little-game="dinojigsaw"] .dino-jigsaw-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr);
+    align-items: start;
+    align-content: start;
+  }
+  [data-little-game="dinojigsaw"] .dino-jigsaw-stage > :is(.dino-jigsaw-board-column, .dino-jigsaw-tray) {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+  }
+  [data-little-game="dinojigsaw"] .dino-jigsaw-board { width: min(100%, max(20rem, calc((100dvh - 12rem) * 4 / 3))); margin-inline: auto; }
+  [data-little-game="dinojigsaw"] .dino-jigsaw-tray { margin-top: 2rem; }
+  [data-little-game="dinojigsaw"] .dino-jigsaw-feedback { grid-column: 1/-1; }
+}

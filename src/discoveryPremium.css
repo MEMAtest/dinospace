@@ -564,6 +564,33 @@
 .monster-answer-grid .focus-game-button { min-height: 3.65rem; border: 2px solid #b996be; font-size: 1.65rem; }
 .monster-feedback { padding: .6rem .75rem; border-radius: .6rem; background: #fff; }
 .monster-feedback[data-correct] { border: 1px solid #7fbd99; background: #ddf8e5; color: #1f5034; }
+.monster-focus .monster-play {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 78rem);
+  min-height: calc(100dvh - var(--game-exit-height, 3.25rem));
+  padding: clamp(.55rem, 2vw, 1.25rem);
+  gap: .45rem;
+}
+.monster-play [data-monster-model] { display: grid; flex: 1 0 auto; min-height: clamp(10rem, 36dvh, 28rem); }
+.monster-play [data-monster-model] > div { display: grid; align-content: center; }
+.monster-count-stage { background: radial-gradient(ellipse at center, #fffdea, #ffe3a9); }
+.monster-count-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--monster-columns), minmax(0, 1fr));
+  width: min(100%, 42rem);
+  margin-inline: auto;
+  justify-items: center;
+  gap: .4rem;
+}
+.monster-count-grid .monster-count-token {
+  width: min(100%, clamp(3.15rem, 15vw, 7rem), 18dvh);
+  font-size: clamp(1.6rem, 7vw, 4.1rem);
+}
+.monster-count-grid:has(> :only-child) .monster-count-token {
+  width: clamp(5rem, 21dvh, 10rem);
+  font-size: clamp(3rem, 13dvh, 6rem);
+}
 
 .count-survey-focus { --play-paper: #eef0ff; --play-ink: #243365; --play-action: #3849a8; }
 .count-survey-meter {
@@ -806,7 +833,7 @@
   color: #4c357d;
 }
 .stories-focus-inventory strong, .stories-focus-page-number strong { font-size: 1.15em; font-weight: 900; }
-.stories-focus-library > button {
+.stories-focus-library .stories-focus-book {
   display: flex;
   align-items: center;
   gap: .6rem;
@@ -816,11 +843,15 @@
   border-radius: .75rem;
   background: #fff;
   text-align: left;
+  width: 100%;
 }
 .stories-focus-library strong, .stories-focus-library small { display: block; overflow-wrap: anywhere; }
 .stories-focus-library strong { font-weight: 850; }
-.stories-focus-library > button[data-story-resume] { border-color: #886ab8; background: #f4edff; }
-.stories-focus-library > button[data-story-resume] small { color: #4c357d; font-weight: 850; }
+.stories-focus-book[data-story-resume] { border-color: #886ab8; background: #f4edff; }
+.stories-focus-book[data-story-resume] small { color: #4c357d; font-weight: 850; }
+.stories-focus-book-card { min-width: 0; }
+.stories-finish-draft { width: 100%; margin-top: .3rem; background: #ebdfff; color: #4c2a72; }
+.stories-focus-library .stories-focus-cover { width: clamp(6rem, 23vw, 9.25rem); }
 .stories-focus-cover { display: grid; place-items: center; width: clamp(5.2rem, 20vw, 6.75rem); aspect-ratio: 6/5; flex: 0 0 auto; overflow: hidden; border-radius: .5rem; background: #e9defc; font-size: 2rem; }
 .stories-focus-cover img { width: 100%; height: 100%; object-fit: cover; }
 .stories-focus .focus-game-menu input[type="search"] { display: block; width: 100%; min-height: 48px; padding: .5rem; border: 1px solid #acbfd2; border-radius: .55rem; background: white; }

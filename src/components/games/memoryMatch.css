@@ -517,3 +517,25 @@
 .memory-match-counters progress { width: min(36%, 10rem); height: .65rem; accent-color: #ddfd7f; }
 .memory-next-move { margin: 0 auto .4rem; padding: .25rem .5rem; border-radius: .5rem; width: fit-content; background: #edf8ff; color: #23497a; font-weight: 850; }
 .memory-match-app > .focus-game { position: relative; z-index: 1; color: #142e4b; }
+
+.memory-match-app[data-focus-mode="true"] .memory-focused-body {
+  width: min(100%, 76rem);
+  padding-inline: clamp(.45rem, 1.8vw, 1.25rem);
+}
+.memory-match-app[data-focus-mode="true"] .memory-board {
+  width: 100%;
+  max-width: none;
+  gap: clamp(.28rem, 1vw, .8rem);
+  grid-auto-rows: clamp(3.4rem, calc((100dvh - var(--game-exit-height, 3.25rem) - 10rem) / var(--memory-rows)), 16rem);
+}
+.memory-match-app[data-focus-mode="true"] .memory-board .memory-card { min-width: 0; height: 100%; aspect-ratio: auto; }
+.memory-match-app[data-focus-mode="true"] .memory-card-art { font-size: clamp(1.5rem, 5.5vw, 4rem); }
+@media (max-width: 680px) {
+  .memory-match-app[data-focus-mode="true"] .memory-board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: clamp(3.2rem, calc((100dvh - var(--game-exit-height, 3.25rem) - 10rem) / var(--memory-phone-rows)), 15rem);
+  }
+  .memory-match-app[data-focus-mode="true"] .memory-board:is([data-pairs="13"], [data-pairs="14"], [data-pairs="15"], [data-pairs="16"], [data-pairs="17"], [data-pairs="18"]) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}

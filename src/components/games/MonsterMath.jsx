@@ -21,9 +21,9 @@ const CounterModel = ({ question, locked, animationCount, showHint, clueShown, g
   if (model.type === 'count') {
     const accessibleLabels = monsterCountVisualLabels(model);
     return (
-      <div className="rounded-2xl border-2 border-amber-200 bg-white p-2.5 shadow-md sm:rounded-3xl sm:border-4 sm:p-4">
+      <div className="monster-count-stage rounded-2xl border-2 border-amber-200 p-2.5 sm:p-4">
         <p className="mb-2 text-center font-extrabold text-amber-900 sm:mb-3">{locked ? 'Count each picture once' : 'Tap each picture as you count.'}</p>
-        <div role="group" aria-label={accessibleLabels.group} className="mx-auto grid max-w-[22rem] grid-cols-5 justify-items-center gap-1.5 sm:gap-2">
+        <div role="group" aria-label={accessibleLabels.group} className="monster-count-grid" style={{ '--monster-columns': Math.min(model.count, 5) }}>
           {Array.from({ length: model.count }, (_, index) => {
             const checked = locked ? animationCount > index : marked.includes(index);
             return <button key={index} type="button" className="monster-count-token" aria-pressed={checked}
@@ -449,7 +449,7 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
 
   return <div data-board-focus="" className="focus-game monster-focus" data-monster-phase={phase}
     data-monster-model-kind={question?.model.type} data-monster-question={menu ? undefined : question?.id}>
-    <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : ''}`}>
+    <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : 'monster-play'}`}>
       <header className="focus-game-heading">
         {!menu && <p>Monster Math · {episode.title} · {roundIndex + 1} of {rounds.length}</p>}
         <h1 ref={headingRef} tabIndex={-1}>{phase === 'done' ? 'Episode saved!' : menu ? 'Monster Math' : question?.prompt}</h1>
@@ -464,7 +464,7 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
         </div>
       </> : question && <>
-        <div className="my-3" data-monster-model>
+        <div data-monster-model>
           <CounterModel key={question.id} question={question} locked={locked} animationCount={animationCount} showHint={showHint && question.model.type === 'number-line'} clueShown={hadHint} guidedSteps={guidedSteps}
             onStep={() => setGuidedSteps(steps => monsterNumberLineStep(question.model, steps).completed + 1)} onResetSteps={() => setGuidedSteps(0)} />
         </div>

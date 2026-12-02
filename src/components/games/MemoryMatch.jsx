@@ -579,7 +579,11 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
         </header>
         <section ref={playAreaRef} id="memory-play-area" tabIndex={-1} className="memory-play-area" aria-label={`${level.name} memory board`}>
           {!showLevelComplete && <p className="memory-next-move">{flipped.length === 1 ? 'Flip one more card.' : flipped.length === 2 ? 'Watch the two pictures.' : matches ? 'Flip another card.' : 'Flip a card to start.'}</p>}
-          <div className="memory-board" data-pairs={level.emojis.length} style={{ '--memory-columns': level.columns }}>{deck.map(renderCard)}</div>
+          <div className="memory-board" data-pairs={level.emojis.length} style={{
+            '--memory-columns': level.columns,
+            '--memory-rows': Math.ceil(deck.length / level.columns),
+            '--memory-phone-rows': Math.ceil(deck.length / (level.emojis.length >= 13 ? 5 : 4)),
+          }}>{deck.map(renderCard)}</div>
           {feedback && !showLevelComplete && <p className="memory-feedback" role="status">{feedback}</p>}
         </section>
         {showLevelComplete && <section ref={completePanelRef} className="memory-focus-result">

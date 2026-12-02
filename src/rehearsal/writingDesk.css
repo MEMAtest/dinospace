@@ -56,9 +56,14 @@
 .studio-shell .writing-paper .tiptap{min-height:270px;padding:6px;color:#1b2c48;font-family:Georgia,serif;font-size:19px;line-height:1.65;outline:none;overflow-wrap:anywhere}
 .studio-shell .writing-paper .tiptap h1{margin:0 0 18px;font-size:30px;line-height:1.25}
 .studio-shell .writing-paper .tiptap p{min-height:1.7em;margin:0 0 10px}
-.studio-shell .writing-paper .tiptap p:empty::before,.studio-shell .writing-paper .tiptap h1:empty::before{color:#8b9cad;pointer-events:none}
-.studio-shell .writing-paper .tiptap h1:empty::before{content:'Type your document heading here…'}
-.studio-shell .writing-paper .tiptap p:empty::before{content:'Write your own words here…'}
+.studio-shell .writing-paper .tiptap h1:is(:empty,:has(>br:only-child))::before,
+.studio-shell [data-writing-stage="bodyWords"] .writing-paper .tiptap p:is(:empty,:has(>br:only-child))::before {
+  position: absolute;
+  color: #62768c;
+  pointer-events: none;
+}
+.studio-shell .writing-paper .tiptap h1:is(:empty,:has(>br:only-child))::before{content:'Type your heading here…'}
+.studio-shell [data-writing-stage="bodyWords"] .writing-paper .tiptap p:is(:empty,:has(>br:only-child))::before{content:'Write your message here…'}
 .studio-shell .writing-paper .tiptap img{display:block;max-width:min(100%,260px);max-height:260px;margin:14px auto;object-fit:contain}
 .studio-shell .writing-paragraph-count{margin:0;color:#526981;font-size:12px;font-weight:750}
 .studio-shell .writing-save-status{padding:11px 14px;border-radius:12px;background:#e8f8eb;color:#23603a;font-weight:800;line-height:1.4}
