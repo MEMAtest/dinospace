@@ -443,7 +443,6 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
           {startBlocked ? <button type="button" className="focus-game-button is-primary" disabled={progressRetryBusy || rewardDrainBusy} onClick={!progressState.ok ? retryProgressRead : () => void drainPendingRewards()}>{!progressState.ok ? 'Retry saved progress' : 'Retry reward confirmation'}</button>
             : <button type="button" data-addition-start className="focus-game-button is-primary" disabled={!canStart} onClick={() => start(nextIndex)}>{rewardDrainBusy ? 'Checking saved progress…' : recommendedLabel}</button>}
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
-          <button type="button" className="focus-game-button" onClick={leave}>{backLabel}</button>
         </div>
       </> : <>
         {equation && <p className="mb-3 text-center text-2xl font-black" aria-label={`Equation: ${equation}`}>{equation}</p>}
