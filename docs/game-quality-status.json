@@ -2690,5 +2690,17 @@
     "verifiedAt": "2026-12-02T18:50:07+00:00",
     "testsPassed": 779,
     "evidence": "docs/qa-evidence/cosmic-scoreboard-20261202/README.md"
+  },
+  "latestColourPlayPair01": {
+    "runtime": "3ad77294c9ad87a8d557db27c7d8542158c94b75",
+    "worker": "amari-discovery-v134",
+    "entry": "/assets/arcade-Ch45FfeA.js",
+    "backendUrl": "https://dinospace-ioqjfmitg-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_eXFK7PtBRCx2rxM79rF1D2C2Wtrq",
+    "gatewayDeployment": "6b10723bf0fc44f1aa20d8f5",
+    "gatewayDraft": "6b10721b3130bca974bd866c",
+    "verifiedAt": "2026-12-02T19:32:40.090Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/safari-paint-colour-play-20261202/README.md"
   }
 }
