@@ -118,6 +118,10 @@ const BuildRound = ({ missing, colour, complete, mistake, speak, playSfx, firstR
 
   return (
     <div className="rocket-focus-stage">
+      <div className="rocket-build-meter">
+        <p>Parts fitted <strong data-rocket-fitted>{missing.filter(id => placed.includes(id)).length}/{missing.length}</strong></p>
+        <p>{launched ? 'Rocket launched!' : done ? 'Get ready for launch!' : selectedLabel ? `Fit the ${selectedLabel.toLowerCase()}` : 'Choose a part'}</p>
+      </div>
       <div
         ref={boardRef}
         onClick={(event) => { if (selected) place(selected, { x: event.clientX, y: event.clientY }); }}
@@ -139,7 +143,7 @@ const BuildRound = ({ missing, colour, complete, mistake, speak, playSfx, firstR
           </svg>
         </div>
         <div className="absolute bottom-0 left-0 right-0 h-6 bg-slate-500/80" />
-        {countdownText && <div key={count} className={`absolute inset-0 z-20 grid place-items-center font-black text-amber-300 drop-shadow-[0_4px_0_rgba(0,0,0,.4)] animate-count-up ${count === 3 ? 'text-6xl' : 'text-8xl'}`}>{countdownText}</div>}
+        {countdownText && <div key={count} data-rocket-countdown role="status" className={`absolute inset-0 z-20 grid place-items-center font-black text-amber-300 drop-shadow-[0_4px_0_rgba(0,0,0,.4)] animate-count-up ${count === 3 ? 'text-6xl' : 'text-8xl'}`}>{countdownText}</div>}
       </div>
 
       <div ref={trayRef} className="rocket-focus-tray" aria-label="Rocket parts">
@@ -157,9 +161,8 @@ const BuildRound = ({ missing, colour, complete, mistake, speak, playSfx, firstR
             <RocketPartIcon part={id} colour={colour.hex} illustrated className="pointer-events-none h-full max-h-24 w-full" />
           </DragItem>
         ))}
-        {done && <p className="font-black text-indigo-950">{launched ? 'Rocket launched!' : 'Get ready for launch!'}</p>}
       </div>
-      <div className="rocket-focus-feedback">
+      <div className="rocket-focus-feedback" data-feedback={feedback.kind}>
         <p role={feedback.kind === 'wrong' ? 'alert' : 'status'} aria-live="polite" className="font-bold text-indigo-950">{feedback.text}</p>
         {!done && selected && <div className="rocket-focus-targets" data-rocket-target-controls>
           <label htmlFor="rocket-outline-target">Choose an outline for the {selectedLabel}</label>

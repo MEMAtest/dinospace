@@ -615,6 +615,20 @@
   padding: .5rem .6rem 1rem;
 }
 .rocket-focus-stage [data-rocket-board] { aspect-ratio: 4 / 5; min-width: 0; }
+.rocket-build-meter {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+  padding: .45rem .7rem;
+  border: 1px solid #8ba4db;
+  border-radius: .7rem;
+  background: #e6eeff;
+  color: #263b79;
+  font-weight: 850;
+}
+.rocket-build-meter strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
 .rocket-focus-outline { width: min(78%, 19rem); }
 .rocket-focus-tray {
   display: grid;
@@ -623,6 +637,8 @@
   align-content: start;
 }
 .rocket-focus-feedback { grid-column: 1/-1; padding: .6rem; border-radius: .55rem; background: #f2f9ff; }
+.rocket-focus-feedback[data-feedback="wrong"] { border: 2px solid #d5a956; background: #fff1c5; }
+.rocket-focus-feedback[data-feedback="correct"] { border: 2px solid #7ab291; background: #e1f8e8; }
 .rocket-focus-targets { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-top: .5rem; }
 .rocket-focus-targets select { min-height: 48px; min-width: 8rem; border-radius: .5rem; padding: .3rem; border: 1px solid #a3b6cc; background: white; }
 .rocket-focus-targets label { font-weight: 800; }
@@ -806,11 +822,29 @@
 .german-focus-scene { position: relative; height: clamp(13rem, 37vh, 27rem); overflow: hidden; border-radius: .8rem; background: #ffe5a8; }
 .german-focus-drive { display: grid; gap: .65rem; width: min(100%, 25rem); margin-inline: auto; }
 
-.dino-focus { background: #eaf6e8; }
+.dino-focus { --play-paper: #eaf8ee; --play-ink: #184d3e; --play-action: #17604d; background: var(--play-paper); }
 .dino-focus .focus-game-body:not(.is-menu) { width: min(100%, 67rem); padding: clamp(.65rem, 2vw, 1.25rem); }
 .dino-focus-hero { display: grid; min-height: 9rem; place-items: center; }
 .dino-focus-search { min-height: clamp(23rem, 60svh, 35rem); }
 .dino-focus-search button { min-width: 56px; min-height: 56px; }
+.dino-focus-heading { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.dino-focus-target { flex: none; border: 2px solid #92bda8; border-radius: .8rem; background: #fbfff4; }
+.dino-find-meter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  margin-bottom: .55rem;
+  padding: .4rem .65rem;
+  border: 1px solid #88bea4;
+  border-radius: .65rem;
+  background: #d8f6e7;
+  color: #205e49;
+  font-weight: 850;
+}
+.dino-find-meter strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.dino-find-meter progress { width: min(44%, 14rem); height: .65rem; accent-color: #21815f; }
+.dino-search-cue, .dino-search-feedback { padding: .4rem .55rem; border-radius: .45rem; background: #0b2f24; color: #fff7df; font-weight: 800; }
 
 .discovery-game-surface[data-discovery-game="ladder"]:has([data-board-focus]) { --rescue-ladder-chrome: 9rem; }
 

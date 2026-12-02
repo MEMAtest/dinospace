@@ -282,14 +282,19 @@ const DinoDetective = ({ onBack, playSfx = () => {}, speak = () => {}, cancelNar
 
   return <div className="focus-game dino-focus" data-board-focus="" data-dino-world={world.id}>
     <main className="focus-game-body">
-      <header className="focus-game-heading">
-        <p>Dino Detective · {world.name} · Find {roundIndex + 1} of 5</p>
-        <h1>{found ? `You found ${world.targetName}!` : `Find ${world.targetName}`}</h1>
+      <header className="focus-game-heading dino-focus-heading">
+        <div><p>Dino Detective · {world.name}</p>
+          <h1>{found ? `You found ${world.targetName}!` : `Find ${world.targetName}`}</h1></div>
+        {!found && <div className="dino-focus-target" aria-hidden="true"><DinoIcon species={world.targetSpecies} size={58} /></div>}
       </header>
+      <div className="dino-find-meter">
+        <p>Finds <strong data-dino-finds>{roundIndex + Number(found)}/5</strong></p>
+        <progress aria-label="Dinosaurs found" value={roundIndex + Number(found)} max={5} />
+      </div>
       <section className={`relative ${found ? 'flex min-h-0 flex-1 flex-col justify-center overflow-y-auto rounded-[2rem] border-4 border-white/80 bg-emerald-950 p-3 text-white shadow-2xl sm:p-5' : `flex-1 overflow-hidden rounded-xl border-2 border-white/80 bg-gradient-to-br ${ambientStyles[world.ambientId]} p-1.5 text-white sm:p-3`}`}>
         {!found && <>
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-50"><div className="absolute left-[8%] top-[17%] h-16 w-16 rounded-full bg-lime-200/35 blur-xl"/><div className="absolute right-[10%] top-[32%] h-24 w-24 rounded-full bg-cyan-200/25 blur-2xl"/><div className="absolute bottom-[8%] left-[42%] h-20 w-32 rounded-full bg-amber-100/20 blur-2xl"/></div>
-        {cluePlan?.baselineText && <p className="relative z-10 font-black text-white" aria-label="Spatial clue">{cluePlan.baselineText}</p>}
+        <p className="dino-search-cue relative z-10" aria-label={cluePlan?.baselineText ? 'Spatial clue' : undefined}>{cluePlan?.baselineText || 'Tap a hiding spot.'}</p>
         <div className={`dino-focus-search relative z-10 mt-2 overflow-hidden rounded-xl ${world.bandIndex === 2 ? 'bg-black/30' : 'bg-black/15'}`} role="group" aria-label={`${world.name} search area`} data-dino-search="">
           <img src={dinoPark} alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35" />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-950/25 via-transparent to-slate-950/50" />
@@ -314,7 +319,7 @@ const DinoDetective = ({ onBack, playSfx = () => {}, speak = () => {}, cancelNar
           })}
           {cluePlan?.revealTarget && targetSpot && <div aria-hidden="true" className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-yellow-200/80" style={{ left: `${targetSpot.x}%`, top: `${targetSpot.y}%`, width: 78, height: 78 }} />}
         </div>
-        <p aria-live="polite" role="status" className="relative z-10 mt-2 font-bold">{feedback}</p>
+        <p aria-live="polite" role="status" className="dino-search-feedback relative z-10 mt-2">{feedback}</p>
         {saveError && <p role="status" className="relative z-20 mt-2 rounded-xl border-2 border-amber-200 bg-amber-50 px-3 py-2 text-sm font-black text-amber-950">{saveError}</p>}
         </>}
         {found && <div className="relative z-10 mx-auto flex w-full max-w-2xl flex-col gap-2 rounded-2xl border-2 border-emerald-100 bg-emerald-950/95 p-3 shadow-xl sm:gap-3 sm:p-4" role="status" aria-live="polite">
