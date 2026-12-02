@@ -2531,5 +2531,15 @@
     "evidence": "docs/qa-evidence/game-back-navigation-20261202/README.md",
     "verifiedAt": "2026-12-02T10:49:28+00:00",
     "scope": "Visible Back and correct destinations for Fire Truck Rescue, Letter Launch, Storybook Studio and Spelling Studio. Eleven Chromium rehearsals on production."
+  },
+  "latestCataloguePair01": {
+    "runtime": "0c958dc7585dc5638586f8e0dce3d37ff5bcd7c5",
+    "worker": "amari-discovery-v119",
+    "gatewayDeployment": "6b100de509c798f46f9b0c01",
+    "backendDeployment": "dpl_7xXJPwbNF7yAA6Zs5ugymq619PfF",
+    "entry": "/assets/arcade-CyGBi7w1.js",
+    "verifiedAt": "2026-12-02T12:24:58+00:00",
+    "evidence": "docs/qa-evidence/catalogue-pair-01-20261202/README.md",
+    "scope": "Sound Safari and Colour Mixing Lab full progression on three viewport sizes, plus 156 catalogue-entry exits."
   }
 }

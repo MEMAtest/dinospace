@@ -1,0 +1,380 @@
+{
+  "runtime": "0c958dc7585dc5638586f8e0dce3d37ff5bcd7c5",
+  "worker": "amari-discovery-v119",
+  "gatewayDeployment": "6b100de509c798f46f9b0c01",
+  "backendDeployment": "dpl_7xXJPwbNF7yAA6Zs5ugymq619PfF",
+  "entry": "/assets/arcade-CyGBi7w1.js",
+  "verifiedAt": "2026-12-02T12:24:58+00:00",
+  "evidence": "docs/qa-evidence/catalogue-pair-01-20261202/README.md",
+  "scope": "Sound Safari and Colour Mixing Lab full progression on three viewport sizes, plus 156 catalogue-entry exits.",
+  "unitTests": 776,
+  "progression": [
+    {
+      "activity": "safari",
+      "width": 390,
+      "height": 740,
+      "game": "Sound Safari",
+      "rounds": 18,
+      "chapters": [
+        "listen",
+        "blend",
+        "segment"
+      ],
+      "reload": true,
+      "activeOptionsExit": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "safari",
+      "width": 820,
+      "height": 1180,
+      "game": "Sound Safari",
+      "rounds": 18,
+      "chapters": [
+        "listen",
+        "blend",
+        "segment"
+      ],
+      "reload": true,
+      "activeOptionsExit": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "safari",
+      "width": 1440,
+      "height": 900,
+      "game": "Sound Safari",
+      "rounds": 18,
+      "chapters": [
+        "listen",
+        "blend",
+        "segment"
+      ],
+      "reload": true,
+      "activeOptionsExit": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "paint",
+      "width": 390,
+      "height": 740,
+      "game": "Colour Mixing Lab",
+      "rounds": 18,
+      "chapters": [
+        "mix",
+        "light",
+        "make"
+      ],
+      "reload": true,
+      "mixedCanvas": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "paint",
+      "width": 820,
+      "height": 1180,
+      "game": "Colour Mixing Lab",
+      "rounds": 18,
+      "chapters": [
+        "mix",
+        "light",
+        "make"
+      ],
+      "reload": true,
+      "mixedCanvas": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "paint",
+      "width": 1440,
+      "height": 900,
+      "game": "Colour Mixing Lab",
+      "rounds": 18,
+      "chapters": [
+        "mix",
+        "light",
+        "make"
+      ],
+      "reload": true,
+      "mixedCanvas": true,
+      "errors": [],
+      "providerRequests": 0
+    }
+  ],
+  "routeExits": [
+    {
+      "activity": "amari",
+      "width": 390,
+      "height": 740,
+      "player": "amari",
+      "routeExits": 36,
+      "visited": [
+        "letters",
+        "phonics",
+        "words",
+        "trace",
+        "hangman",
+        "storybooks",
+        "counting",
+        "addition",
+        "numberline",
+        "subtraction",
+        "timeteller",
+        "math",
+        "fuelup",
+        "firerescue",
+        "solar",
+        "astronaut",
+        "dino",
+        "german",
+        "worldmap",
+        "factfinder",
+        "dinodiscovery",
+        "codecadets",
+        "writingdesk",
+        "rocketbuilder",
+        "dinojigsaw",
+        "jet",
+        "colormix",
+        "puzzle",
+        "memory",
+        "shadowmatch",
+        "ladder",
+        "pattern",
+        "oddoneout",
+        "chess",
+        "spot",
+        "tictactoe"
+      ],
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "amari",
+      "width": 820,
+      "height": 1180,
+      "player": "amari",
+      "routeExits": 36,
+      "visited": [
+        "letters",
+        "phonics",
+        "words",
+        "trace",
+        "hangman",
+        "storybooks",
+        "counting",
+        "addition",
+        "numberline",
+        "subtraction",
+        "timeteller",
+        "math",
+        "fuelup",
+        "firerescue",
+        "solar",
+        "astronaut",
+        "dino",
+        "german",
+        "worldmap",
+        "factfinder",
+        "dinodiscovery",
+        "codecadets",
+        "writingdesk",
+        "rocketbuilder",
+        "dinojigsaw",
+        "jet",
+        "colormix",
+        "puzzle",
+        "memory",
+        "shadowmatch",
+        "ladder",
+        "pattern",
+        "oddoneout",
+        "chess",
+        "spot",
+        "tictactoe"
+      ],
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "amari",
+      "width": 1440,
+      "height": 900,
+      "player": "amari",
+      "routeExits": 36,
+      "visited": [
+        "letters",
+        "phonics",
+        "words",
+        "trace",
+        "hangman",
+        "storybooks",
+        "counting",
+        "addition",
+        "numberline",
+        "subtraction",
+        "timeteller",
+        "math",
+        "fuelup",
+        "firerescue",
+        "solar",
+        "astronaut",
+        "dino",
+        "german",
+        "worldmap",
+        "factfinder",
+        "dinodiscovery",
+        "codecadets",
+        "writingdesk",
+        "rocketbuilder",
+        "dinojigsaw",
+        "jet",
+        "colormix",
+        "puzzle",
+        "memory",
+        "shadowmatch",
+        "ladder",
+        "pattern",
+        "oddoneout",
+        "chess",
+        "spot",
+        "tictactoe"
+      ],
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "askia",
+      "width": 390,
+      "height": 740,
+      "player": "askia",
+      "routeExits": 16,
+      "visited": [
+        "dinojigsaw",
+        "shadowmatch",
+        "rocketbuilder",
+        "fuelup",
+        "firerescue",
+        "ladder",
+        "storybooks",
+        "dino",
+        "memory",
+        "counting",
+        "addition",
+        "numberline",
+        "subtraction",
+        "timeteller",
+        "pattern",
+        "dinodiscovery"
+      ],
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "askia",
+      "width": 820,
+      "height": 1180,
+      "player": "askia",
+      "routeExits": 16,
+      "visited": [
+        "dinojigsaw",
+        "shadowmatch",
+        "rocketbuilder",
+        "fuelup",
+        "firerescue",
+        "ladder",
+        "storybooks",
+        "dino",
+        "memory",
+        "counting",
+        "addition",
+        "numberline",
+        "subtraction",
+        "timeteller",
+        "pattern",
+        "dinodiscovery"
+      ],
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "askia",
+      "width": 1440,
+      "height": 900,
+      "player": "askia",
+      "routeExits": 16,
+      "visited": [
+        "dinojigsaw",
+        "shadowmatch",
+        "rocketbuilder",
+        "fuelup",
+        "firerescue",
+        "ladder",
+        "storybooks",
+        "dino",
+        "memory",
+        "counting",
+        "addition",
+        "numberline",
+        "subtraction",
+        "timeteller",
+        "pattern",
+        "dinodiscovery"
+      ],
+      "errors": [],
+      "providerRequests": 0
+    }
+  ],
+  "assetParity": {
+    "site": "https://dinospace.netlify.app",
+    "backend": "https://dinospace-bq900wjql-memas-projects-23a0001d.vercel.app",
+    "worker": "amari-discovery-v119",
+    "checks": [
+      {
+        "path": "/",
+        "sha256": "1966f63aec6fa2a6adab0e6c4b74af48cf3cc95926871b74bd202e35dd5f3658"
+      },
+      {
+        "path": "/index.html",
+        "sha256": "1966f63aec6fa2a6adab0e6c4b74af48cf3cc95926871b74bd202e35dd5f3658"
+      },
+      {
+        "path": "/sw.js",
+        "sha256": "9612c37ed55471855b9bc534f8fca182d0f8e63e488d5b6ab495601eb9db6a99"
+      },
+      {
+        "path": "/manifest.webmanifest",
+        "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+      },
+      {
+        "path": "/assets/arcade-CyGBi7w1.js",
+        "sha256": "2622d080763aac1289a6bc55cd23d97e13fa7a9bb1f1d22852df580a1c9e3e0a"
+      },
+      {
+        "path": "/assets/DiscoveryHeader-F_VM_v9u.js",
+        "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+      },
+      {
+        "path": "/assets/codeProgress-0F1BWzlV.js",
+        "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+      },
+      {
+        "path": "/assets/FocusMenu-Bq8vIJIZ.js",
+        "sha256": "0ef9dc2454ac3069c1831b0ccd5558018b77a06fdf9854ddd96564684bf7be26"
+      },
+      {
+        "path": "/assets/DiscoveryHeader-D2PIxOU6.css",
+        "sha256": "47ba8ec9d9fe12856881b1f1700f5c02848ed30334971f99eeaa4f3e254f5cb9"
+      },
+      {
+        "path": "/assets/arcade-CFLlej-b.css",
+        "sha256": "499ac1a7072be120a4cb9159b6f2cb4e828fd87194153e53b4b4c2fa7e45b47a"
+      }
+    ]
+  }
+}
