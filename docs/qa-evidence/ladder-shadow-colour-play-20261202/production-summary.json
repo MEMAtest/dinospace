@@ -1,0 +1,190 @@
+{
+  "release": {
+    "runtime": "9b1557ed2bac0b60010cb53f4384238747179b38",
+    "worker": "amari-discovery-v147",
+    "entry": "/assets/arcade-BRv0ufDL.js",
+    "backendUrl": "https://dinospace-3nkel7bag-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_79TXUD71LdM5dZcWWcoDcAL7DdyX",
+    "gatewayDeployment": "6b10806f34c25de2b368da52",
+    "gatewayDraft": "6b108027d2d9161d037629b2",
+    "verifiedAt": "2026-12-02T20:34:06.310Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/ladder-shadow-colour-play-20261202/README.md"
+  },
+  "liveRuns": [
+    {
+      "activity": "ladder",
+      "width": 390,
+      "height": 740,
+      "game": "Ladder Rescue",
+      "initialLevel": 3,
+      "roundsDone": 5,
+      "wrongRecovered": true,
+      "hintRecovered": true,
+      "saved": {
+        "key": "amari_little_progress",
+        "level": 3,
+        "plays": 1
+      },
+      "reopenedLevel": 4,
+      "savedNextLevel": true,
+      "parentBack": true,
+      "backRoute": "#/world/thinking",
+      "apiAttempts": [],
+      "providerRequests": 0,
+      "errors": []
+    },
+    {
+      "activity": "shadow",
+      "width": 390,
+      "height": 740,
+      "game": "Shadow Match",
+      "initialLevel": 3,
+      "roundsDone": 6,
+      "wrongRecovered": true,
+      "hintRecovered": true,
+      "saved": {
+        "key": "amari_little_progress",
+        "level": 3,
+        "plays": 1
+      },
+      "reopenedLevel": 4,
+      "savedNextLevel": true,
+      "parentBack": true,
+      "backRoute": "#/world/thinking",
+      "apiAttempts": [],
+      "providerRequests": 0,
+      "errors": []
+    },
+    {
+      "activity": "ladder",
+      "width": 820,
+      "height": 1180,
+      "game": "Ladder Rescue",
+      "initialLevel": 3,
+      "roundsDone": 5,
+      "wrongRecovered": true,
+      "hintRecovered": true,
+      "saved": {
+        "key": "amari_little_progress",
+        "level": 3,
+        "plays": 1
+      },
+      "reopenedLevel": 4,
+      "savedNextLevel": true,
+      "parentBack": true,
+      "backRoute": "#/world/thinking",
+      "apiAttempts": [],
+      "providerRequests": 0,
+      "errors": []
+    },
+    {
+      "activity": "shadow",
+      "width": 820,
+      "height": 1180,
+      "game": "Shadow Match",
+      "initialLevel": 3,
+      "roundsDone": 6,
+      "wrongRecovered": true,
+      "hintRecovered": true,
+      "saved": {
+        "key": "amari_little_progress",
+        "level": 3,
+        "plays": 1
+      },
+      "reopenedLevel": 4,
+      "savedNextLevel": true,
+      "parentBack": true,
+      "backRoute": "#/world/thinking",
+      "apiAttempts": [],
+      "providerRequests": 0,
+      "errors": []
+    },
+    {
+      "activity": "ladder",
+      "width": 1440,
+      "height": 900,
+      "game": "Ladder Rescue",
+      "initialLevel": 3,
+      "roundsDone": 5,
+      "wrongRecovered": true,
+      "hintRecovered": true,
+      "saved": {
+        "key": "amari_little_progress",
+        "level": 3,
+        "plays": 1
+      },
+      "reopenedLevel": 4,
+      "savedNextLevel": true,
+      "parentBack": true,
+      "backRoute": "#/world/thinking",
+      "apiAttempts": [],
+      "providerRequests": 0,
+      "errors": []
+    },
+    {
+      "activity": "shadow",
+      "width": 1440,
+      "height": 900,
+      "game": "Shadow Match",
+      "initialLevel": 3,
+      "roundsDone": 6,
+      "wrongRecovered": true,
+      "hintRecovered": true,
+      "saved": {
+        "key": "amari_little_progress",
+        "level": 3,
+        "plays": 1
+      },
+      "reopenedLevel": 4,
+      "savedNextLevel": true,
+      "parentBack": true,
+      "backRoute": "#/world/thinking",
+      "apiAttempts": [],
+      "providerRequests": 0,
+      "errors": []
+    }
+  ],
+  "verifiedAssetHashes": [
+    {
+      "path": "/",
+      "sha256": "a2c0b9c30f61e7aef79517213b24c3739adc0a0256cbbbddb03af43734e25719"
+    },
+    {
+      "path": "/index.html",
+      "sha256": "a2c0b9c30f61e7aef79517213b24c3739adc0a0256cbbbddb03af43734e25719"
+    },
+    {
+      "path": "/sw.js",
+      "sha256": "403cbdb44682256f180e55d93ad8024f232877272819056d34ad18d6237c5380"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+    },
+    {
+      "path": "/assets/arcade-BRv0ufDL.js",
+      "sha256": "dee9d79b29b48cd34ff51f99b7f638f5bcc314fe1b00a1a1acfd2f09c74be627"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-B6rNgvlt.js",
+      "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+    },
+    {
+      "path": "/assets/codeProgress-0F1BWzlV.js",
+      "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+    },
+    {
+      "path": "/assets/FocusMenu-DDYIQGCy.js",
+      "sha256": "27418d9af1f48c0c35a70b91161551661da0bea3b115f92da161a489d1e70ee7"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-CFkWMs7m.css",
+      "sha256": "f21b953cc9eb554de13999e12a5bcbe7b6281c24f6f8898d941556b528bf5a0e"
+    },
+    {
+      "path": "/assets/arcade-BWYq8NLR.css",
+      "sha256": "b468c9d12afc5d42cb13804e160fc77554abbfb8cc28b3cf0ebd9243e27fcbd0"
+    }
+  ]
+}

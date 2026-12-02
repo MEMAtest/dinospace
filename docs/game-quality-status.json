@@ -2846,5 +2846,17 @@
     "verifiedAt": "2026-12-02T20:30:17.846Z",
     "testsPassed": 779,
     "evidence": "docs/qa-evidence/dinosaur-jigsaw-colour-play-20261202/README.md"
+  },
+  "latestColourPlayPair14": {
+    "runtime": "9b1557ed2bac0b60010cb53f4384238747179b38",
+    "worker": "amari-discovery-v147",
+    "entry": "/assets/arcade-BRv0ufDL.js",
+    "backendUrl": "https://dinospace-3nkel7bag-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_79TXUD71LdM5dZcWWcoDcAL7DdyX",
+    "gatewayDeployment": "6b10806f34c25de2b368da52",
+    "gatewayDraft": "6b108027d2d9161d037629b2",
+    "verifiedAt": "2026-12-02T20:34:06.310Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/ladder-shadow-colour-play-20261202/README.md"
   }
 }
