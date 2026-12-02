@@ -1,0 +1,136 @@
+{
+  "release": {
+    "runtime": "c82dda99460b96fd693e8b0286b07309c4d0941e",
+    "worker": "amari-discovery-v139",
+    "entry": "/assets/arcade-CTl7szgL.js",
+    "backendUrl": "https://dinospace-b76d8z2c0-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_4Ka76Ms4Grb5BsZkzC5XQ3WxzUs4",
+    "gatewayDeployment": "6b10780283e748fbd2944cf0",
+    "gatewayDraft": "6b1077cf7fd60ab365255516",
+    "verifiedAt": "2026-12-02T19:57:25.101Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/subtraction-time-colour-play-20261202/README.md"
+  },
+  "liveRuns": [
+    {
+      "activity": "subtraction",
+      "width": 390,
+      "height": 740,
+      "game": "Subtraction Station",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 3,
+      "audioStarted": true,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "subtraction",
+      "width": 820,
+      "height": 1180,
+      "game": "Subtraction Station",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 3,
+      "audioStarted": true,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "subtraction",
+      "width": 1440,
+      "height": 900,
+      "game": "Subtraction Station",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 3,
+      "audioStarted": true,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "timeteller",
+      "width": 390,
+      "height": 740,
+      "game": "Time Teller",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 4,
+      "audioStarted": true,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "timeteller",
+      "width": 820,
+      "height": 1180,
+      "game": "Time Teller",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 4,
+      "audioStarted": true,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "timeteller",
+      "width": 1440,
+      "height": 900,
+      "game": "Time Teller",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 3,
+      "audioStarted": true,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    }
+  ],
+  "verifiedAssetHashes": [
+    {
+      "path": "/",
+      "sha256": "3a5411fd056baa2867524d98e49e892c2b5d6b178581776b3174695e1d8d5706"
+    },
+    {
+      "path": "/index.html",
+      "sha256": "3a5411fd056baa2867524d98e49e892c2b5d6b178581776b3174695e1d8d5706"
+    },
+    {
+      "path": "/sw.js",
+      "sha256": "ad021ad48e466f484f11e281eef85db509ee217067870c921e1689cc7ebf2ec7"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+    },
+    {
+      "path": "/assets/arcade-CTl7szgL.js",
+      "sha256": "de5d11c3e4b91d3a569eb4edb0a1d7cd3d4c9ccc569db1d7586c275ee689143d"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-Bkeo_Udl.js",
+      "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+    },
+    {
+      "path": "/assets/codeProgress-0F1BWzlV.js",
+      "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+    },
+    {
+      "path": "/assets/FocusMenu-CHJfwNjo.js",
+      "sha256": "e8a6f9742e472e6830ef7450d707acc5f8523be7cb006fd11be796b0d42d997d"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-DsuY1Koh.css",
+      "sha256": "0612faa5b750d8004e6fad3717eb62d91210a53606248390fb354abb12954b20"
+    },
+    {
+      "path": "/assets/arcade-ACKUenOR.css",
+      "sha256": "e9e41bc248bb62bc3eba4872b7b5cbab9b5774214a63319d5bdb3f5f7e500e2b"
+    }
+  ]
+}

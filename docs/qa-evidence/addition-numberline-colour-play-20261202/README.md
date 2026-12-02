@@ -6,4 +6,6 @@ Each size finished all 18 rounds in both games. The rehearsals checked join and 
 
 Hosted draft and public production both passed at 390, 820 and 1440 pixels with fresh synthetic saves. The public entry, stylesheets and worker matched the pinned backend. 779 source tests passed.
 
+At 320 × 568, an independent production run used horizontal touch swipes on the frog. A wrong-direction swipe preserved 0/1, and a swipe in the right direction completed the same mission. The addition model also joined and split by touch before accepting the total.
+
 [Production results](production-summary.json)

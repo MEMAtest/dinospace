@@ -2750,5 +2750,17 @@
     "verifiedAt": "2026-12-02T19:54:19.745Z",
     "testsPassed": 779,
     "evidence": "docs/qa-evidence/addition-numberline-colour-play-20261202/README.md"
+  },
+  "latestColourPlayPair06": {
+    "runtime": "c82dda99460b96fd693e8b0286b07309c4d0941e",
+    "worker": "amari-discovery-v139",
+    "entry": "/assets/arcade-CTl7szgL.js",
+    "backendUrl": "https://dinospace-b76d8z2c0-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_4Ka76Ms4Grb5BsZkzC5XQ3WxzUs4",
+    "gatewayDeployment": "6b10780283e748fbd2944cf0",
+    "gatewayDraft": "6b1077cf7fd60ab365255516",
+    "verifiedAt": "2026-12-02T19:57:25.101Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/subtraction-time-colour-play-20261202/README.md"
   }
 }
