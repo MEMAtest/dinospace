@@ -380,20 +380,22 @@ export default function TimeTeller({
       {practice ? <>
         <div className="maths-play-model my-3 text-center"><LearningClock time={practiceTime} onChange={setPracticeTime} label="Practice clock" /></div>
         <button type="button" className="focus-game-button" onClick={() => setPractice(false)}>Back to chapters</button>
-      </> : optionsOpen ? <FocusMenu choices={menu ? [...chapterChoices, { label: 'Try moving the clock hands', action: () => { closeOptions(); setPractice(true); } }, soundChoice] : playChoices} onBack={closeOptions} /> : menu ? <>
+      </> : optionsOpen ? <FocusMenu choices={menu ? [...chapterChoices, soundChoice] : playChoices} onBack={closeOptions} /> : menu ? <>
         {phase === 'done' && <p role="status" className="focus-game-message">{feedback}</p>}
         {startBlocked || startError ? <p role="alert" className="focus-game-message">{startError || (!progressState.ok ? 'Saved progress could not be checked.' : 'Confirm the saved reward before starting.')}</p> : <p className="focus-game-message">{nextChapter.skill} · six missions</p>}
         <div className="focus-game-actions">
           {startBlocked ? <button type="button" className="focus-game-button is-primary" disabled={progressRetryBusy || rewardDrainBusy} onClick={!progressState.ok ? retryProgressRead : () => void drainPendingRewards()}>{!progressState.ok ? 'Retry saved progress' : 'Retry reward confirmation'}</button>
             : <button type="button" data-timeteller-start className="focus-game-button is-primary" disabled={!canStart} onClick={() => start(nextIndex, Boolean(pendingStart))}>{rewardDrainBusy ? 'Checking saved progress…' : nextLabel}</button>}
+          <button type="button" className="focus-game-button maths-model-action" onClick={() => setPractice(true)}>Practice clock</button>
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
         </div>
       </> : <>
+        {!locked && <p className="clock-next-cue">{q.type === 'set' ? 'Move the hands, then check the clock.' : 'Look at both hands. Then choose the time.'}</p>}
         <div className="maths-play-model my-3 text-center"><LearningClock compact time={q.type === 'set' ? setTime : q.target} onChange={q.type === 'set' && !locked ? setSetTime : undefined} label={q.type === 'set' ? 'Clock setting controls' : locked ? `Clock showing ${timeLabel(q.target)}` : 'Clock face with short red hour hand and long blue minute hand'} /></div>
         {!locked && q.type !== 'set' && <div className="maths-answer-grid my-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Choose the time">
           {q.options.map(time => <button key={formatClock(time)} type="button" onClick={() => attempt(time)} className="focus-game-button">{timeLabel(time)}</button>)}
         </div>}
-        {feedback && <p className="focus-game-message" role="status">{feedback}</p>}
+        {feedback && <p className="focus-game-message maths-result-cue" data-correct={locked || undefined} role="status">{feedback}</p>}
         {completionError && <p className="focus-game-message" role="alert">{completionError}</p>}
         <div className="focus-game-actions">
           {completionError ? <button ref={nextRef} type="button" data-timeteller-result-retry onClick={() => void finishChapter(completionRef.current)} disabled={completionBusy} className="focus-game-button is-primary">{completionBusy ? 'Saving…' : 'Retry saving this result'}</button>

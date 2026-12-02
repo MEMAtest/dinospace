@@ -817,8 +817,18 @@
   --play-ink: #18483e;
   --play-action: #206752;
 }
-.maths-focus[data-subtraction-phase] { --maths-lesson-art: url('/art/catalog-v3/game-subtraction.webp'); }
-.maths-focus[data-timeteller-phase] { --maths-lesson-art: url('/art/catalog-v3/game-timeteller.webp'); }
+.maths-focus[data-subtraction-phase] {
+  --maths-lesson-art: url('/art/catalog-v3/game-subtraction.webp');
+  --play-paper: #faf1ff;
+  --play-ink: #462863;
+  --play-action: #72378f;
+}
+.maths-focus[data-timeteller-phase] {
+  --maths-lesson-art: url('/art/catalog-v3/game-timeteller.webp');
+  --play-paper: #eaf6ff;
+  --play-ink: #193f6d;
+  --play-action: #225b9c;
+}
 .maths-focus .focus-game-body:not(.is-menu) {
   width: min(calc(100% - 1rem), 72rem);
   padding: clamp(.75rem, 2.2vw, 1.6rem);
@@ -852,6 +862,34 @@
 }
 .number-line-hop-count strong { font-size: 1.55rem; font-variant-numeric: tabular-nums; }
 .number-line-hop-count progress { width: min(45%, 13rem); accent-color: #187861; }
+.subtraction-equation { text-align: center; font-size: clamp(1.65rem, 6vw, 2.35rem); font-weight: 850; }
+.subtraction-step, .clock-next-cue {
+  margin: .25rem 0 .5rem;
+  padding: .45rem .55rem;
+  border-radius: .55rem;
+  background: #f3e4ff;
+  color: #572779;
+  font-weight: 800;
+  text-align: center;
+}
+.subtraction-model-counts {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-top: .45rem;
+  font-weight: 800;
+}
+.subtraction-model-counts span { color: #8d2543; }
+.subtraction-model-counts span:last-child { color: #1a6460; }
+.subtraction-model-counts strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.subtraction-compare-cue { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .45rem; margin-bottom: .55rem; font-weight: 800; }
+.subtraction-compare-cue span { padding: .18rem .5rem; border-radius: .45rem; background: #deefff; color: #214b88; }
+.subtraction-compare-cue span:nth-child(2) { background: #ffedb2; color: #6a4617; }
+.clock-next-cue { background: #dcefff; color: #254b7c; }
+.maths-learning-clock [data-clock-hand="hour"] { border-color: #bc5971; background: #ffe8ed; color: #811e37; }
+.maths-learning-clock [data-clock-hand="minute"] { border-color: #6799c4; background: #e2f3ff; color: #174b77; }
+.clock-set-time { margin-block: .4rem; color: #174b77; font-weight: 800; }
+.clock-set-time strong { font-size: 1.55rem; font-variant-numeric: tabular-nums; }
 .maths-object-token { width: clamp(1.75rem, 5vw, 3.5rem); height: auto; flex: 0 0 auto; }
 .maths-focus .maths-clock-practice > button { align-self: flex-start; }
 .number-line-track { height: clamp(6rem, 16svh, 10rem); }

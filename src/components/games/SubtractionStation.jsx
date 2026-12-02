@@ -351,7 +351,7 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
       const paired = Math.min(question.a, question.b);
       const pairCount = Math.max(question.a, question.b);
       return <div className="maths-subtraction-board rounded-2xl border-2 border-violet-200 bg-white p-2 sm:p-4">
-        <p className="mb-2 text-center text-xs font-black sm:text-sm">Blue = Group A · Gold = Group B · outlined = unpaired</p>
+        <p className="subtraction-compare-cue"><span>Group A</span><span>Group B</span><strong>Count the unpaired counters.</strong></p>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-1 sm:gap-2" role="group" aria-label={`Aligned pairs: Group A has ${question.a}; Group B has ${question.b}`}>
           {pairCount === 0 ? <p className="col-span-full rounded-xl bg-slate-50 p-2 text-center text-sm font-bold">Both groups are empty. There are 0 unpaired.</p> : Array.from({ length: pairCount }, (_, index) => <div key={index} aria-label={`Pair position ${index + 1}`} className="flex min-h-10 items-center justify-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 p-1 sm:min-h-12 sm:gap-1 sm:rounded-xl sm:p-2">
             <span aria-label={index < question.a ? `Group A counter ${index + 1}${index < paired ? ', paired' : ', unpaired'}` : 'No Group A counter'} className={`flex h-7 w-7 items-center justify-center rounded-md ${index < question.a ? 'bg-sky-100' : 'bg-white'} ${index >= paired && index < question.a ? 'ring-2 ring-amber-500' : ''}`}>{index < question.a ? <span className={`h-5 w-5 rounded-full ${colorClass.blue}`} /> : <span aria-hidden="true" className="text-slate-300">·</span>}</span>
@@ -363,9 +363,8 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
     }
     const selected = new Set(removedTokens);
     return <section className="maths-subtraction-board rounded-2xl border-2 border-violet-200 bg-white p-2 sm:p-4" aria-label="Take-away model">
-      <p className="hidden text-xs font-black uppercase tracking-wide text-violet-800 sm:block">{question.type === 'story' ? 'Story · Give away the second amount' : 'Take away · Remove the second amount'}</p>
-      {!locked && <p className="mt-1 hidden text-xs font-bold sm:block">{question.b === 0 ? 'Nothing is taken away.' : 'Tap the objects being taken away.'}</p>}
-        <p className="text-center text-2xl font-black" aria-label={`Equation: ${question.a} minus ${question.b} equals ${locked ? question.answer : 'unknown'}`}>{question.a} − {question.b} = {locked ? question.answer : '?'}</p>
+      <p className="subtraction-equation" aria-label={`Equation: ${question.a} minus ${question.b} equals ${locked ? question.answer : 'unknown'}`}>{question.a} − {question.b} = {locked ? question.answer : '?'}</p>
+      {!locked && <p className="subtraction-step">{removedTokens.length < question.b ? `Tap ${question.b - removedTokens.length} more to take away.` : `${question.b === 0 ? 'Nothing is taken away. ' : ''}Choose how many are left.`}</p>}
       <div role="group" aria-label={`Starting group: ${question.a} ${question.a === 1 ? question.one : question.many}. ${removedTokens.length} marked to take away.`} className="maths-subtraction-group rounded-xl border-2 border-slate-200 bg-slate-50 p-2 sm:p-3">
         <div className="mb-1 flex flex-wrap items-center justify-between gap-1 text-sm"><b>Starting group · {question.a}</b><span className="font-bold text-rose-700">Take away · {question.b}</span></div>
         <div className="flex flex-wrap justify-center gap-1 sm:gap-2" aria-label="Tap objects to mark them for taking away">
@@ -375,7 +374,7 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
           })} aria-pressed={selected.has(index)} aria-label={`${question.object} ${index + 1}${selected.has(index) ? ', marked to take away' : ', remains'}`} className={`relative flex min-h-11 min-w-11 items-center justify-center rounded-lg border-2 ${selected.has(index) ? 'border-rose-500 bg-rose-100 opacity-70' : 'border-transparent bg-white'} disabled:cursor-default`}><ObjectIcon object={question.object} color={selected.has(index) ? 'rose' : question.color}/>{selected.has(index) && <span aria-hidden="true" className="absolute inset-x-1/4 top-1/2 h-0.5 -rotate-45 bg-slate-950"/>}</button>)}
           {question.a === 0 && <span className="py-2 text-sm font-bold text-slate-500">Empty starting group</span>}
         </div>
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-sm font-bold"><span>Marked: {removedTokens.length} of {question.b}</span><span>Left: {question.a - removedTokens.length}</span></div>
+        <div className="subtraction-model-counts"><span>Marked <strong data-subtraction-marked>{removedTokens.length}/{question.b}</strong></span><span>Left <strong>{question.a - removedTokens.length}</strong></span></div>
       </div>
     </section>;
   }, [question, locked, removedTokens]);
@@ -434,7 +433,7 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
         {!locked && <div className="maths-answer-grid my-3 grid grid-cols-2 gap-2" role="group" aria-label="Choose the answer">
           {question?.options.map(option => <button key={option} type="button" onClick={() => attempt(option)} className="focus-game-button text-xl" aria-label={`Answer ${option}`}>{option}</button>)}
         </div>}
-        {feedback && <p role="status" className="focus-game-message">{feedback}</p>}
+        {feedback && <p role="status" className="focus-game-message maths-result-cue" data-correct={locked || undefined}>{feedback}</p>}
         {completionError && <p role="alert" className="focus-game-message">{completionError}</p>}
         <div className="focus-game-actions">
           {completionError ? <button ref={nextRef} type="button" data-subtraction-result-retry onClick={() => void finishChapter(pendingCompletionRef.current)} disabled={completionPending} className="focus-game-button is-primary">{completionPending ? 'Saving…' : 'Retry saving this result'}</button>
