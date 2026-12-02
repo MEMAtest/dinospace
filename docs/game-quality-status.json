@@ -2552,5 +2552,16 @@
     "verifiedAt": "2026-12-02T12:31:14+00:00",
     "evidence": "docs/qa-evidence/catalogue-pair-02-20261202/README.md",
     "scope": "Puzzle Pop keyboard focus and direct chapter continuation. All puzzle sizes and all Spot picture pairs checked on production at three viewport sizes."
+  },
+  "latestCataloguePair03": {
+    "runtime": "fc24ecfbe07941429f1b6ad8780f72bb642314bf",
+    "backendUrl": "https://dinospace-q4dv59wtj-memas-projects-23a0001d.vercel.app",
+    "worker": "amari-discovery-v121",
+    "backendDeployment": "dpl_CKkQ2JNs5DSnwBY3Qp5UHnpcuAVz",
+    "gatewayDeployment": "6b10109d8ae6a2ac8e9b1369",
+    "entry": "/assets/arcade-CZ9dE86l.js",
+    "verifiedAt": "2026-12-02T12:36:31+00:00",
+    "evidence": "docs/qa-evidence/catalogue-pair-03-20261202/README.md",
+    "scope": "Sky Shapes lesson discovery and first chapter; Monster Math all three episodes; Back checked from play."
   }
 }
