@@ -2666,5 +2666,18 @@
     "entryExitChecks": 156,
     "oldTabRefreshRuns": 3,
     "evidence": "docs/qa-evidence/catalogue-back-and-progression-20261202/README.md"
+  },
+  "latestAdversarialLiveRehearsal": {
+    "runtime": "c4f0dc86680a797d29c91852ea14d67f6d30e746",
+    "worker": "amari-discovery-v131",
+    "entry": "/assets/arcade-BWp2PI7j.js",
+    "backendUrl": "https://dinospace-ps67tklcr-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_GbKVf47HU7A3JbCBLzz2433Dfj8J",
+    "gatewayDeployment": "6b10270cbaaba5ea62fbcc9d",
+    "gatewayDraft": "6b1026c0da7ea55279e0abed",
+    "verifiedAt": "2026-12-02T14:14:16+00:00",
+    "testsPassed": 779,
+    "entryExitChecks": 156,
+    "evidence": "docs/qa-evidence/adversarial-live-20261202/README.md"
   }
 }

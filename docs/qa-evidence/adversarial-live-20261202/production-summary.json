@@ -1,0 +1,870 @@
+{
+  "runtime": "c4f0dc86680a797d29c91852ea14d67f6d30e746",
+  "worker": "amari-discovery-v131",
+  "entry": "/assets/arcade-BWp2PI7j.js",
+  "backendUrl": "https://dinospace-ps67tklcr-memas-projects-23a0001d.vercel.app",
+  "backendDeployment": "dpl_GbKVf47HU7A3JbCBLzz2433Dfj8J",
+  "gatewayDeployment": "6b10270cbaaba5ea62fbcc9d",
+  "gatewayDraft": "6b1026c0da7ea55279e0abed",
+  "verifiedAt": "2026-12-02T14:14:16+00:00",
+  "testsPassed": 779,
+  "entryExitChecks": 156,
+  "evidence": "docs/qa-evidence/adversarial-live-20261202/README.md",
+  "publishedAssetParity": {
+    "site": "https://dinospace.netlify.app",
+    "backend": "https://dinospace-ps67tklcr-memas-projects-23a0001d.vercel.app",
+    "worker": "amari-discovery-v131",
+    "checks": [
+      {
+        "path": "/",
+        "sha256": "7d74afb861c024807f13fc6082609b19d2449247bdb590a1e25594f3fd2443a3"
+      },
+      {
+        "path": "/index.html",
+        "sha256": "7d74afb861c024807f13fc6082609b19d2449247bdb590a1e25594f3fd2443a3"
+      },
+      {
+        "path": "/sw.js",
+        "sha256": "31da55f2159ecc1f4fec0459127c5d735ead151f9c4719a4f05da4c9c1db2c3e"
+      },
+      {
+        "path": "/manifest.webmanifest",
+        "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+      },
+      {
+        "path": "/assets/arcade-BWp2PI7j.js",
+        "sha256": "a96c0d93aa78d715c24800532e563268a0efa56140c868ade0a9a175ba25ce9a"
+      },
+      {
+        "path": "/assets/DiscoveryHeader-F_VM_v9u.js",
+        "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+      },
+      {
+        "path": "/assets/codeProgress-0F1BWzlV.js",
+        "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+      },
+      {
+        "path": "/assets/FocusMenu-Bq8vIJIZ.js",
+        "sha256": "0ef9dc2454ac3069c1831b0ccd5558018b77a06fdf9854ddd96564684bf7be26"
+      },
+      {
+        "path": "/assets/DiscoveryHeader-D2PIxOU6.css",
+        "sha256": "47ba8ec9d9fe12856881b1f1700f5c02848ed30334971f99eeaa4f3e254f5cb9"
+      },
+      {
+        "path": "/assets/arcade-CFLlej-b.css",
+        "sha256": "499ac1a7072be120a4cb9159b6f2cb4e828fd87194153e53b4b4c2fa7e45b47a"
+      }
+    ]
+  },
+  "beforeV129": {
+    "temporary503": {
+      "width": 390,
+      "transientNavigation": {
+        "status": 503,
+        "fromWorker": true,
+        "upstreamTextShown": true
+      },
+      "cachedAfterTransient": {
+        "status": 503,
+        "body": "<!doctype html><title>503</title><h1>Synthetic transient upstream 503</h1>"
+      },
+      "offlineReload": {
+        "status": 503,
+        "fromWorker": true,
+        "upstreamTextShown": true,
+        "playerChooser": false
+      }
+    },
+    "sameOriginSibling": {
+      "width": 390,
+      "siblingNavigation": {
+        "status": 200,
+        "fromWorker": true,
+        "title": "Amari \u2014 Digital Skills Studio",
+        "module": "/assets/rehearsal--mfIFLFW.js"
+      },
+      "cachedAfterSibling": {
+        "status": 200,
+        "title": "Amari \u2014 Digital Skills Studio",
+        "module": "/assets/rehearsal--mfIFLFW.js"
+      },
+      "offlineArcade": {
+        "status": 200,
+        "fromWorker": true,
+        "title": "Amari \u2014 Digital Skills Studio",
+        "module": "/assets/rehearsal--mfIFLFW.js",
+        "playerChooser": false
+      }
+    },
+    "storyReconnect": {
+      "width": 1440,
+      "afterReconnectSamePage": {
+        "audioNoticeStillVisible": true,
+        "imageStillFallback": true
+      },
+      "hearPageRetried": false,
+      "explicitNarrationRetried": true,
+      "artStillFallbackAfterReopeningBook": true
+    },
+    "malformedLinks": [
+      {
+        "width": 390,
+        "height": 740,
+        "origin": "https://dinospace.netlify.app",
+        "chooserRecovered": false,
+        "url": "https://dinospace.netlify.app/#/play/%E0%A4%A",
+        "errors": [
+          "URI malformed"
+        ],
+        "providerCalls": 0
+      },
+      {
+        "width": 820,
+        "height": 1180,
+        "origin": "https://dinospace.netlify.app",
+        "chooserRecovered": false,
+        "url": "https://dinospace.netlify.app/#/play/%E0%A4%A",
+        "errors": [
+          "URI malformed"
+        ],
+        "providerCalls": 0
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "origin": "https://dinospace.netlify.app",
+        "chooserRecovered": false,
+        "url": "https://dinospace.netlify.app/#/play/%E0%A4%A",
+        "errors": [
+          "URI malformed"
+        ],
+        "providerCalls": 0
+      }
+    ]
+  },
+  "liveV131": {
+    "offline": [
+      {
+        "scenario": "upstream",
+        "width": 390,
+        "origin": "https://dinospace.netlify.app",
+        "worker": "amari-discovery-v131",
+        "apiAttemptCount": 0,
+        "unexpectedPageErrors": [],
+        "module": "/assets/arcade-BWp2PI7j.js",
+        "install": {
+          "requested": "amari-discovery-v131",
+          "names": [
+            "amari-discovery-v131"
+          ],
+          "sample": [
+            "https://dinospace.netlify.app/",
+            "https://dinospace.netlify.app/index.html",
+            "https://dinospace.netlify.app/manifest.webmanifest",
+            "https://dinospace.netlify.app/icons/amari-discovery-180.png"
+          ],
+          "qty": 174
+        },
+        "initialCache": 200,
+        "injectedWorkerFetches": 1,
+        "transientNavigation": {
+          "status": 200,
+          "fromWorker": true,
+          "upstreamTextShown": false
+        },
+        "cachedAfterTransient": {
+          "status": 200,
+          "body": "<!doctype html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <link rel=\"icon\" type=\"image/png\" sizes=\"192x192\" href=\"/icons/amari-discovery-192.png\" />\n    <link rel=\"apple-touch-icon\" s"
+        },
+        "offlineReload": {
+          "status": 200,
+          "fromWorker": true,
+          "upstreamTextShown": false,
+          "playerChooser": true
+        },
+        "recoveredOnline": true,
+        "outcome": "completed"
+      },
+      {
+        "scenario": "sibling",
+        "width": 390,
+        "origin": "https://dinospace.netlify.app",
+        "worker": "amari-discovery-v131",
+        "apiAttemptCount": 0,
+        "unexpectedPageErrors": [],
+        "module": "/assets/arcade-BWp2PI7j.js",
+        "install": {
+          "requested": "amari-discovery-v131",
+          "names": [
+            "amari-discovery-v131"
+          ],
+          "sample": [
+            "https://dinospace.netlify.app/",
+            "https://dinospace.netlify.app/index.html",
+            "https://dinospace.netlify.app/manifest.webmanifest",
+            "https://dinospace.netlify.app/icons/amari-discovery-180.png"
+          ],
+          "qty": 174
+        },
+        "initialCache": 200,
+        "siblingNavigation": {
+          "status": 200,
+          "fromWorker": false,
+          "title": "Amari \u2014 Digital Skills Studio",
+          "module": "/assets/rehearsal--mfIFLFW.js"
+        },
+        "cachedAfterSibling": {
+          "status": 200,
+          "title": "Amari Discovery | Kids Learning Arcade",
+          "module": "/assets/arcade-BWp2PI7j.js"
+        },
+        "offlineArcade": {
+          "status": 200,
+          "fromWorker": true,
+          "title": "Amari Discovery",
+          "module": "/assets/arcade-BWp2PI7j.js",
+          "playerChooser": true
+        },
+        "recoveredOnline": true,
+        "outcome": "completed"
+      },
+      {
+        "scenario": "safari",
+        "width": 390,
+        "origin": "https://dinospace.netlify.app",
+        "worker": "amari-discovery-v131",
+        "apiAttemptCount": 0,
+        "unexpectedPageErrors": [],
+        "module": "/assets/arcade-BWp2PI7j.js",
+        "install": {
+          "requested": "amari-discovery-v131",
+          "names": [
+            "amari-discovery-v131"
+          ],
+          "sample": [
+            "https://dinospace.netlify.app/",
+            "https://dinospace.netlify.app/index.html",
+            "https://dinospace.netlify.app/manifest.webmanifest",
+            "https://dinospace.netlify.app/icons/amari-discovery-180.png"
+          ],
+          "qty": 174
+        },
+        "initialCache": 200,
+        "rounds": [
+          {
+            "id": "listen-p",
+            "offNetwork": false
+          },
+          {
+            "id": "listen-i",
+            "offNetwork": false
+          },
+          {
+            "id": "listen-n",
+            "offNetwork": false
+          },
+          {
+            "id": "listen-a",
+            "offNetwork": false
+          },
+          {
+            "id": "listen-t",
+            "offNetwork": false
+          },
+          {
+            "id": "listen-s",
+            "offNetwork": true
+          }
+        ],
+        "saved": {
+          "earned": [
+            "listen"
+          ],
+          "pointBalance": 2,
+          "rewardClaims": [
+            "dino:phonics:listen:complete"
+          ]
+        },
+        "offlineReload": {
+          "status": 200,
+          "fromWorker": true,
+          "sameModule": true
+        },
+        "offlineAudio": {
+          "status": 206,
+          "mime": "audio/mpeg",
+          "range": "bytes 0-15/7566",
+          "bytes": 16
+        },
+        "onlineReloadStateUnchanged": true,
+        "outcome": "completed"
+      },
+      {
+        "scenario": "story",
+        "width": 1440,
+        "origin": "https://dinospace.netlify.app",
+        "worker": "amari-discovery-v131",
+        "apiAttemptCount": 0,
+        "unexpectedPageErrors": [],
+        "module": "/assets/arcade-BWp2PI7j.js",
+        "install": {
+          "requested": "amari-discovery-v131",
+          "names": [
+            "amari-discovery-v131"
+          ],
+          "sample": [
+            "https://dinospace.netlify.app/",
+            "https://dinospace.netlify.app/index.html",
+            "https://dinospace.netlify.app/manifest.webmanifest",
+            "https://dinospace.netlify.app/icons/amari-discovery-180.png"
+          ],
+          "qty": 174
+        },
+        "initialCache": 200,
+        "page1": {
+          "image": true,
+          "audioCache": {
+            "status": 200,
+            "type": "audio/mpeg"
+          }
+        },
+        "offlineBefore": {
+          "page2Audio": null,
+          "page2Image": null
+        },
+        "page2Offline": {
+          "textReadable": true,
+          "artFallback": true,
+          "unavailableNotice": true
+        },
+        "artRecoveredWithoutReload": true,
+        "afterReconnectSamePage": {
+          "audioNoticeStillVisible": true,
+          "imageStillFallback": false
+        },
+        "hearPageRetried": true,
+        "explicitNarrationRetried": true,
+        "artStillFallbackAfterAudioRetry": false,
+        "artStillFallbackAfterReopeningBook": false,
+        "page2Online": {
+          "continued": true,
+          "image": true,
+          "narrationStarted": true
+        },
+        "outcome": "completed"
+      }
+    ],
+    "sameBrowserUpgrade": {
+      "scenario": "upgrade",
+      "width": 390,
+      "origin": "https://dinospace.netlify.app",
+      "worker": "amari-discovery-v129",
+      "apiAttemptCount": 0,
+      "unexpectedPageErrors": [],
+      "module": "/assets/arcade-BEst7BW5.js",
+      "install": {
+        "requested": "amari-discovery-v129",
+        "names": [
+          "amari-discovery-v129"
+        ],
+        "sample": [
+          "https://dinospace.netlify.app/",
+          "https://dinospace.netlify.app/index.html",
+          "https://dinospace.netlify.app/manifest.webmanifest",
+          "https://dinospace.netlify.app/icons/amari-discovery-180.png"
+        ],
+        "qty": 174
+      },
+      "initialCache": 200,
+      "preUpgradeSave": {
+        "earned": [
+          "listen"
+        ],
+        "pointBalance": 2,
+        "rewardClaims": [
+          "dino:phonics:listen:complete"
+        ]
+      },
+      "preUpgradePoisonedCache": true,
+      "postUpgrade": {
+        "worker": "amari-discovery-v131",
+        "module": "/assets/arcade-BWp2PI7j.js",
+        "chapterAndRewardsUnchanged": true,
+        "offlineStatus": 200,
+        "offlineServedByWorker": true
+      },
+      "outcome": "completed"
+    },
+    "navigation": [
+      {
+        "activity": "amari",
+        "width": 390,
+        "height": 740,
+        "player": "amari",
+        "routeExits": 36,
+        "visited": [
+          "letters",
+          "phonics",
+          "words",
+          "trace",
+          "hangman",
+          "storybooks",
+          "counting",
+          "addition",
+          "numberline",
+          "subtraction",
+          "timeteller",
+          "math",
+          "fuelup",
+          "firerescue",
+          "solar",
+          "astronaut",
+          "dino",
+          "german",
+          "worldmap",
+          "factfinder",
+          "dinodiscovery",
+          "codecadets",
+          "writingdesk",
+          "rocketbuilder",
+          "dinojigsaw",
+          "jet",
+          "colormix",
+          "puzzle",
+          "memory",
+          "shadowmatch",
+          "ladder",
+          "pattern",
+          "oddoneout",
+          "chess",
+          "spot",
+          "tictactoe"
+        ],
+        "errors": [],
+        "providerRequests": 0
+      },
+      {
+        "activity": "amari",
+        "width": 820,
+        "height": 1180,
+        "player": "amari",
+        "routeExits": 36,
+        "visited": [
+          "letters",
+          "phonics",
+          "words",
+          "trace",
+          "hangman",
+          "storybooks",
+          "counting",
+          "addition",
+          "numberline",
+          "subtraction",
+          "timeteller",
+          "math",
+          "fuelup",
+          "firerescue",
+          "solar",
+          "astronaut",
+          "dino",
+          "german",
+          "worldmap",
+          "factfinder",
+          "dinodiscovery",
+          "codecadets",
+          "writingdesk",
+          "rocketbuilder",
+          "dinojigsaw",
+          "jet",
+          "colormix",
+          "puzzle",
+          "memory",
+          "shadowmatch",
+          "ladder",
+          "pattern",
+          "oddoneout",
+          "chess",
+          "spot",
+          "tictactoe"
+        ],
+        "errors": [],
+        "providerRequests": 0
+      },
+      {
+        "activity": "amari",
+        "width": 1440,
+        "height": 900,
+        "player": "amari",
+        "routeExits": 36,
+        "visited": [
+          "letters",
+          "phonics",
+          "words",
+          "trace",
+          "hangman",
+          "storybooks",
+          "counting",
+          "addition",
+          "numberline",
+          "subtraction",
+          "timeteller",
+          "math",
+          "fuelup",
+          "firerescue",
+          "solar",
+          "astronaut",
+          "dino",
+          "german",
+          "worldmap",
+          "factfinder",
+          "dinodiscovery",
+          "codecadets",
+          "writingdesk",
+          "rocketbuilder",
+          "dinojigsaw",
+          "jet",
+          "colormix",
+          "puzzle",
+          "memory",
+          "shadowmatch",
+          "ladder",
+          "pattern",
+          "oddoneout",
+          "chess",
+          "spot",
+          "tictactoe"
+        ],
+        "errors": [],
+        "providerRequests": 0
+      },
+      {
+        "activity": "askia",
+        "width": 390,
+        "height": 740,
+        "player": "askia",
+        "routeExits": 16,
+        "visited": [
+          "dinojigsaw",
+          "shadowmatch",
+          "rocketbuilder",
+          "fuelup",
+          "firerescue",
+          "ladder",
+          "storybooks",
+          "dino",
+          "memory",
+          "counting",
+          "addition",
+          "numberline",
+          "subtraction",
+          "timeteller",
+          "pattern",
+          "dinodiscovery"
+        ],
+        "errors": [],
+        "providerRequests": 0
+      },
+      {
+        "activity": "askia",
+        "width": 820,
+        "height": 1180,
+        "player": "askia",
+        "routeExits": 16,
+        "visited": [
+          "dinojigsaw",
+          "shadowmatch",
+          "rocketbuilder",
+          "fuelup",
+          "firerescue",
+          "ladder",
+          "storybooks",
+          "dino",
+          "memory",
+          "counting",
+          "addition",
+          "numberline",
+          "subtraction",
+          "timeteller",
+          "pattern",
+          "dinodiscovery"
+        ],
+        "errors": [],
+        "providerRequests": 0
+      },
+      {
+        "activity": "askia",
+        "width": 1440,
+        "height": 900,
+        "player": "askia",
+        "routeExits": 16,
+        "visited": [
+          "dinojigsaw",
+          "shadowmatch",
+          "rocketbuilder",
+          "fuelup",
+          "firerescue",
+          "ladder",
+          "storybooks",
+          "dino",
+          "memory",
+          "counting",
+          "addition",
+          "numberline",
+          "subtraction",
+          "timeteller",
+          "pattern",
+          "dinodiscovery"
+        ],
+        "errors": [],
+        "providerRequests": 0
+      }
+    ],
+    "malformedLinks": [
+      {
+        "width": 390,
+        "height": 740,
+        "origin": "https://dinospace.netlify.app",
+        "chooserRecovered": true,
+        "url": "https://dinospace.netlify.app/#/world/%ZZ",
+        "errors": [],
+        "providerCalls": 0
+      },
+      {
+        "width": 820,
+        "height": 1180,
+        "origin": "https://dinospace.netlify.app",
+        "chooserRecovered": true,
+        "url": "https://dinospace.netlify.app/#/world/%ZZ",
+        "errors": [],
+        "providerCalls": 0
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "origin": "https://dinospace.netlify.app",
+        "chooserRecovered": true,
+        "url": "https://dinospace.netlify.app/#/world/%ZZ",
+        "errors": [],
+        "providerCalls": 0
+      }
+    ],
+    "rewardFaults": [
+      {
+        "width": 390,
+        "height": 740,
+        "scenario": "chapter write blocked then tapped retry and reloaded",
+        "lastQuestionHeld": true,
+        "earned": 3,
+        "reloads": 1,
+        "pageErrors": [],
+        "providerCalls": 0
+      },
+      {
+        "width": 820,
+        "height": 1180,
+        "scenario": "reward write blocked then recovered by reload",
+        "pendingReceiptRecovered": true,
+        "earned": 3,
+        "reloads": 2,
+        "pageErrors": [],
+        "providerCalls": 0
+      },
+      {
+        "width": 1440,
+        "height": 900,
+        "scenario": "reward written but first readback fails, double retry",
+        "lastQuestionHeld": true,
+        "earned": 3,
+        "duplicateAward": false,
+        "pageErrors": [],
+        "providerCalls": 0
+      },
+      {
+        "width": 1366,
+        "height": 900,
+        "scenario": "two live tabs finish the same chapter close together",
+        "earned": 3,
+        "duplicateAward": false,
+        "pageErrors": [],
+        "providerCalls": 0
+      }
+    ],
+    "fireTruckNavigation": [
+      {
+        "viewport": [
+          390,
+          740
+        ],
+        "blocked": 0,
+        "steps": [
+          {
+            "label": "shared back",
+            "url": "https://dinospace.netlify.app/#/play/firerescue",
+            "dialogs": [
+              "Leave the game?Keep playingHome"
+            ]
+          },
+          {},
+          {
+            "label": "cancel",
+            "url": "https://dinospace.netlify.app/#/play/firerescue",
+            "dialogs": []
+          },
+          {
+            "label": "browser back",
+            "url": "https://dinospace.netlify.app/#/play/firerescue",
+            "dialogs": [
+              "Leave the game?Keep playingHome"
+            ]
+          },
+          {},
+          {
+            "label": "browser forward",
+            "url": "https://dinospace.netlify.app/#/play/firerescue",
+            "dialogs": [
+              "Leave the game?Keep playingHome"
+            ]
+          },
+          {
+            "label": "reload",
+            "url": "https://dinospace.netlify.app/#/play/firerescue",
+            "dialogs": []
+          }
+        ]
+      },
+      {
+        "viewport": [
+          820,
+          1180
+        ],
+        "blocked": 0,
+        "steps": [
+          {
+            "label": "shared back",
+            "url": "https://dinospace.netlify.app/#/play/firerescue",
+            "dialogs": [
+              "Leave the game?Keep playingHome"
+            ]
+          },
+          {},
+          {
+            "label": "cancel",
+            "url": "https://dinospace.netlify.app/#/play/firerescue",
+            "dialogs": []
+          },
+          {
+            "label": "browser back",
+            "url": "https://dinospace.netlify.app/#/play/firerescue",
+            "dialogs": [
+              "Leave the game?Keep playingHome"
+            ]
+          },
+          {},
+          {
+            "label": "browser forward",
+            "url": "https://dinospace.netlify.app/#/play/firerescue",
+            "dialogs": [
+              "Leave the game?Keep playingHome"
+            ]
+          },
+          {
+            "label": "reload",
+            "url": "https://dinospace.netlify.app/#/play/firerescue",
+            "dialogs": []
+          }
+        ]
+      },
+      {
+        "viewport": [
+          1440,
+          900
+        ],
+        "blocked": 0,
+        "steps": [
+          {
+            "label": "shared back",
+            "url": "https://dinospace.netlify.app/#/play/firerescue",
+            "dialogs": [
+              "Leave the game?Keep playingHome"
+            ]
+          },
+          {},
+          {
+            "label": "cancel",
+            "url": "https://dinospace.netlify.app/#/play/firerescue",
+            "dialogs": []
+          },
+          {
+            "label": "browser back",
+            "url": "https://dinospace.netlify.app/#/play/firerescue",
+            "dialogs": [
+              "Leave the game?Keep playingHome"
+            ]
+          },
+          {},
+          {
+            "label": "browser forward",
+            "url": "https://dinospace.netlify.app/#/play/firerescue",
+            "dialogs": [
+              "Leave the game?Keep playingHome"
+            ]
+          },
+          {
+            "label": "reload",
+            "url": "https://dinospace.netlify.app/#/play/firerescue",
+            "dialogs": []
+          }
+        ]
+      }
+    ],
+    "fireTruckCompletedAndReloaded": {
+      "before": "Back\nFire Truck Rescue\nOptions\n\u2b50\n\u2b50\n\u2b50\nWell done, Askia!\n\nCompleted Level 1. Progress saved; Level 2 is available.\n\nLevel up!\n\nLevel 2: Rescue a scene with three fires\n\nNext level 2\nHome",
+      "after": "Back\nFire Truck Rescue\nOptions\n\nLevel 2 of 5: Rescue a scene with three fires\n\nPlay level 2"
+    },
+    "timeDetectivesReturn": "TIME https://dinospace.netlify.app/#/play/timeteller Back\nTime Teller\n\nRead o\u2019clock and half past \u00b7 six missions\n\nStart: Clock Explorers\nOptions\nHOME Back\n\nCurriculum Quest \u00b7 Starter\n\nTime Detectives\n\ud83d\udd0e CLUES FROM THE PAST\n\nLearn: look at how clues and objects change. In Try, put only the clues named in the question in order.\n\nLetter\n\ud83d\udcf7\nPhotograph\nTelephone\nSmartphone\n\nExplore how clues and objects change over time.\n\nContinue round\nOptions\nBack\nBUTTONS [ 'Back', 'Continue round', 'Options', 'Back' ]\n"
+  },
+  "independentGameInputSamples": {
+    "puzzleViewport": [
+      390,
+      740
+    ],
+    "puzzleRelevantSteps": [
+      {
+        "label": "wrong-drop",
+        "url": "https://dinospace.netlify.app/#/play/puzzle",
+        "text": "Back\n\nPuzzle Pop \u00b7 Picture Pioneers \u00b7 Picture 1 of 4\n\nDino Park\nHint\nOptions\n\nNot there yet. Compare the Dino Park preview and the edges of your piece.\n\nPieces \u00b7 9 left"
+      },
+      {
+        "label": "puzzle-reopen",
+        "url": "https://dinospace.netlify.app/#/play/puzzle",
+        "text": "Back\nPuzzle Pop\n\n3\u00d73 puzzles \u00b7 Match big picture pieces and spot the main shapes.\n\nStart: Picture Pioneers\nOptions"
+      }
+    ],
+    "traceViewport": [
+      1440,
+      900
+    ],
+    "traceSteps": [
+      "keyboard-enabled",
+      "escape-options-roundtrip",
+      "options-closed",
+      "letter-C",
+      "letter-A",
+      "final"
+    ],
+    "tracePractice": {
+      "unlocked": 0,
+      "completedLevels": [],
+      "masteredLetters": [],
+      "recentByLevel": {
+        "0": [
+          "c",
+          "a"
+        ],
+        "1": [],
+        "2": []
+      }
+    }
+  }
+}
