@@ -2541,5 +2541,16 @@
     "verifiedAt": "2026-12-02T12:24:58+00:00",
     "evidence": "docs/qa-evidence/catalogue-pair-01-20261202/README.md",
     "scope": "Sound Safari and Colour Mixing Lab full progression on three viewport sizes, plus 156 catalogue-entry exits."
+  },
+  "latestCataloguePair02": {
+    "runtime": "aedd157a61b47f0639bc14031d078ef51f72ac5a",
+    "backendUrl": "https://dinospace-3ce3rpb68-memas-projects-23a0001d.vercel.app",
+    "worker": "amari-discovery-v120",
+    "backendDeployment": "dpl_HrB8JLezRcYaXss8Ydpefb2KbjsP",
+    "gatewayDeployment": "6b100f5fa2da98f2171925ba",
+    "entry": "/assets/arcade-Cw80C6Sy.js",
+    "verifiedAt": "2026-12-02T12:31:14+00:00",
+    "evidence": "docs/qa-evidence/catalogue-pair-02-20261202/README.md",
+    "scope": "Puzzle Pop keyboard focus and direct chapter continuation. All puzzle sizes and all Spot picture pairs checked on production at three viewport sizes."
   }
 }
