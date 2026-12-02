@@ -457,12 +457,17 @@ const TicTacToe = ({
         <button type="button" className="focus-game-button" onClick={() => startFreePlay('bot', difficulty)}>Play Nova Bot</button>
         <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
       </div>
-    </main> : <main className="cosmic-focused-play">
+    </main> : <main className={free ? 'cosmic-focused-play cosmic-focused-play--free' : 'cosmic-focused-play'}>
       <header className="focus-game-heading">
         <p>Cosmic Tic-Tac-Toe · {free ? `${opponent === 'bot' ? 'vs Nova Bot' : 'Two players'} · Round ${freeRound}` : `Board ${missionRunStep + 1} of ${missionRunIds.length}`}</p>
         <h1 ref={headingRef} tabIndex={-1} aria-live="polite">{free ? turnLabel : chapter.title}</h1>
         {!free && !missionSolved && <p>{chapter.instruction}</p>}
       </header>
+      {free && <dl className="cosmic-scoreboard" aria-label="Saved totals" aria-live="polite" aria-atomic="true">
+        <div data-team="dino" data-turn={!terminal && turn === 'X' ? '' : undefined}><dt>Dino</dt><dd>{scores.X}</dd></div>
+        <div data-team="rocket" data-turn={!terminal && turn === 'O' ? '' : undefined}><dt>Rocket</dt><dd>{scores.O}</dd></div>
+        <div><dt>Draws</dt><dd>{scores.draws}</dd></div>
+      </dl>}
       {renderBoard()}
       <section className="cosmic-focused-tools" aria-label={!free && missionSolved ? 'Tactic explained' : 'What to do next'}>
         {(free || missionWrong || missionSolved || hintUsed) && <p className="focus-game-message" role="status">{feedback}</p>}
@@ -473,7 +478,6 @@ const TicTacToe = ({
           {!free && soundOn && <button type="button" className="focus-game-button" onClick={() => say(missionSolved ? feedback : chapter.instruction)}>{missionSolved ? 'Hear explanation' : 'Hear mission'}</button>}
           <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
         </div>
-        {free && <p className="mt-3 text-sm font-semibold">Saved totals · Dino {scores.X} · Rocket {scores.O} · draws {scores.draws}</p>}
       </section>
     </main>}
   </div>;

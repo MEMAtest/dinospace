@@ -138,10 +138,69 @@
   margin-inline: auto;
   padding: .8rem .5rem 1rem;
 }
-.cosmic-focused-play .focus-game-heading { grid-area: heading; margin: 0; }
+.cosmic-focused-play .focus-game-heading {
+  grid-area: heading;
+  align-self: start;
+  margin: 0;
+  padding: .55rem .75rem;
+  border-radius: .75rem;
+  background: #142e4b;
+  color: #fff;
+}
 .cosmic-focused-play .focus-game-heading h1 { font-size: clamp(1.35rem, 4vw, 2rem); }
+.cosmic-focused-play .focus-game-heading p { color: #e1edfa; }
 .cosmic-focused-play .cosmic-board { grid-area: board; background: #173961; border-radius: 1.5rem; }
 .cosmic-focused-tools { grid-area: tools; }
+.cosmic-focused-tools > p {
+  padding: .5rem .75rem;
+  border-radius: .65rem;
+  background: #142e4b;
+  color: #fff;
+}
+.cosmic-focused-play--free {
+  grid-template-areas: "heading" "scores" "board" "tools";
+}
+.cosmic-scoreboard {
+  grid-area: scores;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  width: min(100%, 38rem);
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: .9rem;
+  background: #142e4b;
+  color: #fff;
+  text-align: center;
+}
+.cosmic-scoreboard > div {
+  min-width: 0;
+  padding: .5rem .3rem;
+  --score-accent: #ffe19c;
+}
+.cosmic-scoreboard > div + div {
+  border-inline-start: 1px solid #57728c;
+}
+.cosmic-scoreboard [data-team="dino"] { --score-accent: #baf6a1; }
+.cosmic-scoreboard [data-team="rocket"] { --score-accent: #9eeaff; }
+.cosmic-scoreboard [data-turn] {
+  background: #223e60;
+  box-shadow: inset 0 -3px var(--score-accent);
+}
+.cosmic-scoreboard dt {
+  font-size: .875rem;
+  font-weight: 750;
+  color: #e1edfa;
+}
+.cosmic-scoreboard dd {
+  margin: 0;
+  font-size: clamp(1.65rem, 4.5vw, 2.1rem);
+  font-weight: 900;
+  color: var(--score-accent);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
 @media (min-width: 900px) {
   .cosmic-focused-play {
     grid-template-columns: minmax(0, 38rem) minmax(19rem, 1fr);
@@ -152,6 +211,13 @@
     padding: 1rem;
   }
   .cosmic-focused-play .cosmic-board { max-width: min(38rem, max(24rem, calc(100dvh - 5rem))); }
+  .cosmic-focused-play--free {
+    grid-template-areas: "scores heading" "board tools";
+  }
+  .cosmic-focused-play--free .cosmic-board,
+  .cosmic-focused-play--free .cosmic-scoreboard {
+    max-width: min(38rem, max(24rem, calc(100dvh - 11rem)));
+  }
 }
 
 /* A focused game presents the task and its next action before secondary tools. */
