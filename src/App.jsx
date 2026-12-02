@@ -288,6 +288,7 @@ const PlayerSession = ({
       onBack: exitGame,
       ...(!little && currentGame.id === 'timeteller' && gameParent?.id === 'worldmap'
         ? { backLabel: 'Back to Time Detectives' } : {}),
+      ...(gameParent?.id === 'factfinder' ? { backLabel: 'Back to Fact Finder' } : {}),
       onLaunchGame: (gameId, options = {}) => launchGame(gameId, 'click', options),
       initialModule: route.id === 'worldmap' ? route.module : undefined,
       playSfx,

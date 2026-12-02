@@ -625,7 +625,7 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
   return <div ref={mountRef} className="h-[min(54svh,470px)] min-h-[360px] w-full md:h-[580px]" />;
 });
 
-const SolarSystem = ({ onBack, onLaunchGame, playSfx, soundOn, onToggleSound, speak, cancelNarration = () => {}, onCelebrate, playerId, onPhaseChange, registerDirty }) => {
+const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaunchGame, playSfx, soundOn, onToggleSound, speak, cancelNarration = () => {}, onCelebrate, playerId, onPhaseChange, registerDirty }) => {
   const difficulty = useGameDifficulty('solar');
   const orreryRef = useRef(null);
   const [selectedPlanet, setSelectedPlanet] = useState(PLANETS[2]);
@@ -800,7 +800,7 @@ const SolarSystem = ({ onBack, onLaunchGame, playSfx, soundOn, onToggleSound, sp
     { label: `About ${selectedPlanet.name}`, action: () => setPanel('details') },
     ...(soundOn && getOfflineVoiceClip(selectedPlanet.facts[activeFact], 'en-US') ? [{ label: 'Hear the fact', action: () => orbitAction(() => sayPackaged(selectedPlanet.facts[activeFact])) }] : []),
     { label: soundOn ? 'Turn sound off' : 'Turn sound on', action: () => orbitAction(() => onToggleSound?.()) },
-    { label: 'Back to Explore & Languages', action: leave },
+    { label: backLabel, action: leave },
   ];
 
   return <div className="focus-game solar-focus" data-board-focus="">

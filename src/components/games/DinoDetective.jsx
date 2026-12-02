@@ -50,7 +50,7 @@ const HidingCover = ({ bandIndex }) => <svg aria-hidden="true" viewBox="0 0 64 6
       : <g stroke="#e2e8f0" strokeWidth="1.8"><path d="M8 53 13 35l12-7 9 5 3 12 8-7 12 4 2 11Z" fill="#64748b"/><path d="M20 41q8-8 16 0m-12 4q8-8 16 0" fill="none" stroke="#bbf7d0" strokeWidth="3"/><circle cx="21" cy="46" r="2" fill="#f8fafc"/><circle cx="45" cy="43" r="2" fill="#f8fafc"/></g>}
 </svg>;
 
-const DinoDetective = ({ onBack, playSfx = () => {}, speak = () => {}, cancelNarration = () => {}, soundOn, onToggleSound, onCelebrate = () => {}, onGameEvent, onPhaseChange, playerId = 'amari' }) => {
+const DinoDetective = ({ onBack, backLabel = 'Back to Explore & Languages', playSfx = () => {}, speak = () => {}, cancelNarration = () => {}, soundOn, onToggleSound, onCelebrate = () => {}, onGameEvent, onPhaseChange, playerId = 'amari' }) => {
   const [progressState, setProgressState] = useState(() => readDinoDetectiveProgress(playerId));
   const progress = progressState.progress;
   const [phase, setPhase] = useState('map');
@@ -248,7 +248,7 @@ const DinoDetective = ({ onBack, playSfx = () => {}, speak = () => {}, cancelNar
     }))),
     { label: 'World sticker book', disabled: found && phase === 'active' && Boolean(saveError), action: showCollection },
     { label: soundOn ? 'Turn sound off' : 'Turn sound on', action: () => { if (soundOn) cancelNarration(); onToggleSound?.(); closeOptions(); } },
-    { label: 'Back to Explore & Languages', action: back },
+    { label: backLabel, action: back },
   ];
 
   if (optionsOpen || phase !== 'active') return <div className="focus-game dino-focus" data-board-focus="">

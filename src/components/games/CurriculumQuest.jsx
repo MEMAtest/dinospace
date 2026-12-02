@@ -289,7 +289,7 @@ const LessonVisual = ({ module, round }) => {
   return <div className="quest-lesson-visual quest-nature-lesson"><span className="quest-guide-character quest-owl-guide" style={{ backgroundImage: `url(${guideCharacters})` }} aria-hidden="true" /><div className="quest-scene-kicker">🔬 Look closely</div><p className="quest-model-instruction"><strong>Learn:</strong> study the examples. In Try, make a prediction or choose an answer from the observation.</p><div className="quest-specimens">{choices.slice(0, 4).map((choice) => <div className="quest-specimen" key={choice.id}><ChoiceArt item={choice} /><strong>{choice.label}</strong></div>)}</div><p>Look for ways living things are alike or different.</p></div>;
 };
 
-const CurriculumQuest = ({ onBack, onLaunchGame, playSfx, soundOn, onToggleSound, onCelebrate, onGameEvent, onPhaseChange, playerId, initialModule }) => {
+const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', onLaunchGame, playSfx, soundOn, onToggleSound, onCelebrate, onGameEvent, onPhaseChange, playerId, initialModule }) => {
   const [moduleId, setModuleId] = useState(() => initialCurriculumModule(initialModule, playerId));
   const [panel, setPanel] = useState(null);
   const [lessonWord, setLessonWord] = useState('');
@@ -739,7 +739,7 @@ const CurriculumQuest = ({ onBack, onLaunchGame, playSfx, soundOn, onToggleSound
     ...(activeModule.id === 'time-detectives' && onLaunchGame
       ? [{ label: 'Practise telling the time', action: () => onLaunchGame('timeteller') }] : []),
     { label: soundOn ? 'Turn sound off' : 'Turn sound on', action: () => { onToggleSound?.(); closePanel(); } },
-    { label: 'Back to Explore & Languages', action: leaveQuest },
+    { label: backLabel, action: leaveQuest },
   ];
 
   return <CurriculumHintContext.Provider value={logAudioHint}>
