@@ -85,4 +85,29 @@
 .fact-focus-search { display: grid; gap: .65rem; align-items: end; }
 .fact-finder-focus .fact-finder-results { max-height: none; padding: 0; }
 .fact-finder-focus .fact-finder-results button { border-radius: .7rem; }
+.fact-finder-focus {
+  --fact-tone: #146d68;
+  --fact-tint: #d9f6ed;
+  --fact-panel: #f1fcf8;
+}
+.fact-finder-focus[data-topic-category="animals"] { --fact-tone: #a33d25; --fact-tint: #ffe2d3; --fact-panel: #fff7e9; }
+.fact-finder-focus[data-topic-category="dinosaurs"] { --fact-tone: #35651d; --fact-tint: #e3f5bb; --fact-panel: #f6fbe9; }
+.fact-finder-focus[data-topic-category="space"] { --fact-tone: #48377a; --fact-tint: #ebe0ff; --fact-panel: #f5f0ff; }
+.fact-finder-focus[data-topic-category="nature"] { --fact-tone: #226343; --fact-tint: #d5f3dd; --fact-panel: #f0faf0; }
+.fact-finder-focus .fact-finder-art {
+  border-color: var(--fact-tone);
+  background: linear-gradient(143deg, var(--fact-tint), var(--fact-panel) 78%);
+}
+.fact-focus-progress, .fact-focus-topic-prompt strong {
+  color: var(--fact-tone);
+  font-size: 1.1em;
+  font-weight: 900;
+}
+.fact-focus-article .fact-focus-text {
+  padding: .75rem 1rem;
+  border-inline-start: .28rem solid var(--fact-tone);
+  border-radius: .55rem;
+  background: var(--fact-panel);
+}
+.fact-focus-article .focus-game-button.is-primary { background: var(--fact-tone); }
 @media(min-width: 640px) { .fact-focus-search { grid-template-columns: minmax(0, 1fr) minmax(12rem, 17rem); } }

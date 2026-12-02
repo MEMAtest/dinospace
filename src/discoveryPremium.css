@@ -663,6 +663,27 @@
   background: #f7fbff;
   color: #192659;
 }
+.fuel-loading-count {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .1rem .45rem;
+  min-height: 2.75rem;
+  padding: .22rem .5rem;
+  border-radius: .55rem;
+  background: #d4f2ff;
+  color: #173b68;
+  text-align: left;
+  font-size: .8rem;
+  font-weight: 850;
+  line-height: 1.05;
+}
+.fuel-loading-count strong {
+  font-size: clamp(1.25rem, 4vw, 1.8rem);
+  font-variant-numeric: tabular-nums;
+}
+.fuel-loading-count[data-fuel-state="ready"] { background: #d9f9b5; color: #294816; }
+.fuel-loading-count[data-fuel-state="over"] { background: #ffe3ad; color: #733a10; }
 .fire-focus-count, .fire-focus-guidance {
   position: absolute;
   z-index: 20;

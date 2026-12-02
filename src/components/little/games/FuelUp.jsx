@@ -131,12 +131,15 @@ const FuelRound = ({ target, exact, tankSize, complete, mistake, speak, playSfx,
     }, 450);
     const difference = target - filled;
     setFeedback(difference > 0
-      ? `You have ${filled} fuel ${filled === 1 ? 'can' : 'cans'}. The rocket needs ${target}; add ${difference} more or undo the last can to count again.`
-      : `You have ${filled} fuel cans, but the rocket needs ${target}. Undo ${Math.abs(difference)} ${Math.abs(difference) === 1 ? 'can' : 'cans'} to count again.`);
+      ? `Add ${difference} more ${difference === 1 ? 'can' : 'cans'} before launching.`
+      : `Take out ${Math.abs(difference)} ${Math.abs(difference) === 1 ? 'can' : 'cans'} with Undo.`);
   };
 
   const nextCan = cans.find((id) => !used.includes(id));
   const hintOnLaunch = !exact && filled === target;
+  const fillState = filled === target ? 'ready' : filled > target ? 'over' : 'filling';
+  const nextStep = launched ? 'Lift-off!' : filled < target ? 'Tap a can'
+    : filled > target ? 'Tap Undo' : exact ? 'Ready to lift off' : 'Tap Launch';
 
   return (
     <div className="absolute inset-0 overflow-hidden text-center text-white">
@@ -162,9 +165,12 @@ const FuelRound = ({ target, exact, tankSize, complete, mistake, speak, playSfx,
 
       <div ref={cansRef} className="absolute bottom-[3%] left-1/2 z-20 w-[96%] max-w-xl -translate-x-1/2 rounded-xl border-2 border-sky-200/80 bg-sky-800/80 p-2 shadow-[0_12px_30px_rgba(0,0,0,.45)] backdrop-blur-sm sm:p-3">
         <div className="mb-2 grid grid-cols-[1fr_auto_auto] items-center gap-1.5 sm:gap-2">
-          <p className="whitespace-nowrap rounded-lg bg-white/95 px-2 py-1 text-xs font-black text-indigo-950 sm:text-sm" aria-live="polite">Count: {filled} of {target}</p>
-          {used.length > 0 && !launched && <button type="button" onClick={undoLastCan} aria-label="Undo last fuel can" className="min-h-11 rounded-full border-2 border-white bg-amber-300 px-2 text-xs font-black text-indigo-950 shadow disabled:opacity-50 sm:px-4 sm:text-sm">Undo last can</button>}
-          {!exact && filled > 0 && !launched && <button ref={launchRef} type="button" onClick={tryLaunch} aria-label="Launch the rocket" className="flex min-h-11 items-center gap-1 rounded-full border-2 border-white bg-gradient-to-b from-amber-300 to-orange-500 px-2 text-xs font-black text-indigo-950 shadow-[0_4px_0_#9a3412] transition active:translate-y-1 active:shadow-none disabled:opacity-50 sm:px-4 sm:text-sm">
+          <p className="fuel-loading-count" data-fuel-state={fillState} aria-live="polite">
+            <strong data-fuel-fill><span className="sr-only">Fuel cans </span>{filled}<span aria-hidden="true">/</span><span className="sr-only"> of </span>{target}</strong>
+            <span>{nextStep}</span>
+          </p>
+          {used.length > 0 && !launched && <button type="button" onClick={undoLastCan} aria-label="Undo last fuel can" className="min-h-11 rounded-full border-2 border-white bg-amber-300 px-2 text-xs font-black text-indigo-950 shadow disabled:opacity-50 sm:px-4 sm:text-sm">Undo</button>}
+          {!exact && filled > 0 && !launched && <button ref={launchRef} type="button" onClick={tryLaunch} aria-label="Launch the rocket" className={`flex min-h-11 items-center gap-1 rounded-full border-2 border-white px-2 text-xs font-black text-indigo-950 transition active:translate-y-1 active:shadow-none sm:px-4 sm:text-sm ${hintOnLaunch ? 'bg-lime-300 shadow-[0_4px_0_#3f6212]' : 'bg-sky-100 shadow-[0_4px_0_#075985]'}`}>
             <RocketIcon size={20} strokeWidth={2.5} /> Launch!
           </button>}
         </div>

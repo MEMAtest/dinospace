@@ -109,6 +109,12 @@ export default function FactFinder({ onBack, onLaunchGame, soundOn = true, onTog
   const silence = () => stopAudio(audioRef, audioGenerationRef, setPlayingKey);
   const leave = () => { silence(); onBack?.(); };
   const chooseFact = index => { silence(); closePanel(); setFactIndex(index); };
+  const showAllTopics = () => {
+    setQuery('');
+    setCategory('all');
+    setPage(0);
+    searchRef.current?.focus();
+  };
   const lastFact = visibleSelection && factIndex + 1 === visibleSelection.facts.length;
   const launch = () => {
     silence();
@@ -130,10 +136,10 @@ export default function FactFinder({ onBack, onLaunchGame, soundOn = true, onTog
   const pageSize = 8;
   const pages = Math.ceil(entries.length / pageSize);
 
-  return <div className="focus-game fact-finder fact-finder-focus" data-board-focus="">
+  return <div className="focus-game fact-finder fact-finder-focus" data-board-focus="" data-topic-category={visibleSelection?.category || category}>
     <main className={`focus-game-body${panel ? ' is-menu' : ''}`}>
       <header className="focus-game-heading">
-        {visibleSelection && <p>Fact Finder{visibleSelection.facts.length > 1 ? ` · Fact ${factIndex + 1} of ${visibleSelection.facts.length}` : ''}</p>}
+        {visibleSelection && <p>Fact Finder{visibleSelection.facts.length > 1 && <> · <strong className="fact-focus-progress">Fact {factIndex + 1} of {visibleSelection.facts.length}</strong></>}</p>}
         <h1 ref={articleTitleRef} tabIndex={-1}>{panel === 'source' ? 'Fact source' : visibleSelection?.name || 'Fact Finder'}</h1>
       </header>
       {panel === 'options' ? <FocusMenu choices={options} onBack={closePanel} />
@@ -166,7 +172,9 @@ export default function FactFinder({ onBack, onLaunchGame, soundOn = true, onTog
               </select>
             </label>
           </div>
-          <p className="focus-game-message">Choose a topic to see its picture and facts.</p>
+          {entries.length > 0 && <p className="focus-game-message fact-focus-topic-prompt" role="status">
+            {query.trim() || category !== 'all' ? <><strong>{entries.length}</strong> {entries.length === 1 ? 'topic found' : 'topics found'}. </> : null}Choose a topic to see its picture and facts.
+          </p>}
           {entries.length ? <ul className="fact-finder-results" aria-label="Topics">
             {entries.slice(page * pageSize, (page + 1) * pageSize).map(record => <li key={record.id}><button type="button" ref={node => {
               if (node) topicButtonsRef.current.set(record.id, node);
@@ -175,13 +183,14 @@ export default function FactFinder({ onBack, onLaunchGame, soundOn = true, onTog
               {record.artKind ? <span className="fact-finder-mini-dino" aria-hidden="true"><Dino kind={record.artKind} /></span> : <img src={record.image.src} alt="" aria-hidden="true" />}
               <span>{record.name}</span><BookOpen aria-hidden="true" size={16} />
             </button></li>)}
-          </ul> : <p className="fact-finder-empty" role="status">No topics found. Try another word or choose Everything.</p>}
+          </ul> : <p className="fact-finder-empty" role="status">No topics found. Try another word or show all topics.</p>}
           {pages > 1 && <label className="focus-game-menu mt-3">More topics
             <select value={page} onChange={event => setPage(Number(event.target.value))}>
               {Array.from({ length: pages }, (_, index) => <option key={index} value={index}>Topics {index * pageSize + 1}–{Math.min(entries.length, (index + 1) * pageSize)}</option>)}
             </select>
           </label>}
           <div className="focus-game-actions mt-3">
+            {!entries.length && <button type="button" className="focus-game-button is-primary" onClick={showAllTopics}>Show all topics</button>}
             <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
             {onBack && <button type="button" className="focus-game-button" onClick={leave}>Back</button>}
           </div>
