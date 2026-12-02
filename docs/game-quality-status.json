@@ -2607,5 +2607,16 @@
     "verifiedAt": "2026-12-02T12:46:44+00:00",
     "evidence": "docs/qa-evidence/catalogue-pair-07-20261202/README.md",
     "scope": "Subtraction Station and Time Teller all 18 questions each, actual models, saved replay and Back."
+  },
+  "latestCataloguePair08": {
+    "runtime": "050c0568cc75b6e376e9adc96c1897249c9e6cdc",
+    "backendUrl": "https://dinospace-8e5qteaa8-memas-projects-23a0001d.vercel.app",
+    "worker": "amari-discovery-v126",
+    "backendDeployment": "dpl_8MQrMRye67k5BhaM4fTsxnBu2K6m",
+    "gatewayDeployment": "6b10138212950a9083d45d23",
+    "entry": "/assets/arcade-PJ942oba.js",
+    "verifiedAt": "2026-12-02T12:48:15+00:00",
+    "evidence": "docs/qa-evidence/catalogue-pair-08-20261202/README.md",
+    "scope": "All three chapters in each game, picture/rule selection, clues, retries, chapter persistence and Back."
   }
 }

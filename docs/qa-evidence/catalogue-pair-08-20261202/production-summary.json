@@ -1,0 +1,138 @@
+{
+  "runtime": "050c0568cc75b6e376e9adc96c1897249c9e6cdc",
+  "backendUrl": "https://dinospace-8e5qteaa8-memas-projects-23a0001d.vercel.app",
+  "worker": "amari-discovery-v126",
+  "backendDeployment": "dpl_8MQrMRye67k5BhaM4fTsxnBu2K6m",
+  "gatewayDeployment": "6b10138212950a9083d45d23",
+  "entry": "/assets/arcade-PJ942oba.js",
+  "verifiedAt": "2026-12-02T12:48:15+00:00",
+  "evidence": "docs/qa-evidence/catalogue-pair-08-20261202/README.md",
+  "scope": "All three chapters in each game, picture/rule selection, clues, retries, chapter persistence and Back.",
+  "progression": [
+    {
+      "activity": "oddoneout",
+      "width": 390,
+      "height": 740,
+      "game": "Odd One Out",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 3,
+      "clues": 3,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "oddoneout",
+      "width": 820,
+      "height": 1180,
+      "game": "Odd One Out",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 3,
+      "clues": 3,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "oddoneout",
+      "width": 1440,
+      "height": 900,
+      "game": "Odd One Out",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 3,
+      "clues": 3,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "pattern",
+      "width": 390,
+      "height": 740,
+      "game": "Pattern Parade",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 3,
+      "clues": 3,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "pattern",
+      "width": 820,
+      "height": 1180,
+      "game": "Pattern Parade",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 3,
+      "clues": 3,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "pattern",
+      "width": 1440,
+      "height": 900,
+      "game": "Pattern Parade",
+      "chapters": 3,
+      "rounds": 18,
+      "wrongRetries": 3,
+      "clues": 3,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    }
+  ],
+  "assetParity": {
+    "site": "https://dinospace.netlify.app",
+    "backend": "https://dinospace-8e5qteaa8-memas-projects-23a0001d.vercel.app",
+    "worker": "amari-discovery-v126",
+    "checks": [
+      {
+        "path": "/",
+        "sha256": "cca3d4dbb6b6f27729257fab8cebba21abf78c644705e441b2f47d9bd104de26"
+      },
+      {
+        "path": "/index.html",
+        "sha256": "cca3d4dbb6b6f27729257fab8cebba21abf78c644705e441b2f47d9bd104de26"
+      },
+      {
+        "path": "/sw.js",
+        "sha256": "fc45870f6f6a3018287cdb172ad53c96c655c799332b775cedea1dedb4ba281f"
+      },
+      {
+        "path": "/manifest.webmanifest",
+        "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+      },
+      {
+        "path": "/assets/arcade-PJ942oba.js",
+        "sha256": "54f3f74e75d61edd804fd9c6fd2319ed1b1813c8cef89b5135a0a995f90d6be6"
+      },
+      {
+        "path": "/assets/DiscoveryHeader-F_VM_v9u.js",
+        "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+      },
+      {
+        "path": "/assets/codeProgress-0F1BWzlV.js",
+        "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+      },
+      {
+        "path": "/assets/FocusMenu-Bq8vIJIZ.js",
+        "sha256": "0ef9dc2454ac3069c1831b0ccd5558018b77a06fdf9854ddd96564684bf7be26"
+      },
+      {
+        "path": "/assets/DiscoveryHeader-D2PIxOU6.css",
+        "sha256": "47ba8ec9d9fe12856881b1f1700f5c02848ed30334971f99eeaa4f3e254f5cb9"
+      },
+      {
+        "path": "/assets/arcade-CFLlej-b.css",
+        "sha256": "499ac1a7072be120a4cb9159b6f2cb4e828fd87194153e53b4b4c2fa7e45b47a"
+      }
+    ]
+  }
+}
