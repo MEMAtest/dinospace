@@ -16,14 +16,23 @@ const STARS_FOR = (firstTryCount) => firstTryCount >= 5 ? 3 : firstTryCount >= 3
 const tokenColors = ['bg-amber-500', 'bg-sky-500'];
 
 const CounterModel = ({ question, locked, animationCount, showHint, clueShown, guidedSteps, onStep, onResetSteps }) => {
+  const [marked, setMarked] = useState([]);
   const model = question.model;
   if (model.type === 'count') {
     const accessibleLabels = monsterCountVisualLabels(model);
     return (
       <div className="rounded-2xl border-2 border-amber-200 bg-white p-2.5 shadow-md sm:rounded-3xl sm:border-4 sm:p-4">
-        <p className="mb-2 text-center text-xs font-black uppercase tracking-widest text-amber-700 sm:mb-3 sm:text-sm">Count each picture once</p>
+        <p className="mb-2 text-center font-extrabold text-amber-900 sm:mb-3">{locked ? 'Count each picture once' : 'Tap each picture as you count.'}</p>
         <div role="group" aria-label={accessibleLabels.group} className="mx-auto grid max-w-[22rem] grid-cols-5 justify-items-center gap-1.5 sm:gap-2">
-          {Array.from({ length: model.count }, (_, index) => <span key={index} role="img" aria-label={accessibleLabels.picture} className={`grid h-11 w-11 place-items-center rounded-xl sm:h-12 sm:w-12 sm:rounded-2xl ${locked && animationCount > index ? 'bg-emerald-100' : 'bg-amber-50'} text-2xl sm:text-3xl shadow-sm`}>{model.emoji}</span>)}
+          {Array.from({ length: model.count }, (_, index) => {
+            const checked = locked ? animationCount > index : marked.includes(index);
+            return <button key={index} type="button" className="monster-count-token" aria-pressed={checked}
+              aria-label={`${accessibleLabels.picture} ${index + 1}`} disabled={locked}
+              onClick={() => setMarked(current => current.includes(index) ? current.filter(value => value !== index) : [...current, index])}>
+              <span aria-hidden="true">{model.emoji}</span>
+              {checked && <span className="monster-count-mark" aria-hidden="true">✓</span>}
+            </button>;
+          })}
         </div>
         {locked && <p className="mt-3 text-center text-lg font-black text-emerald-700" aria-live="polite">{monsterCountResultText(model.count)}</p>}
       </div>
@@ -433,13 +442,13 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
     };
   });
   const playChoices = [
-    ...(!locked && !hadHint ? [{ label: question?.model.type === 'number-line' ? 'Try the jumps' : 'Show me a clue', action: () => { closeOptions(); requestHint(); } }] : []),
     soundChoice,
     { label: 'Back to Maths Missions', action: leaveGame },
   ];
   const menuError = !progressState.ok ? 'Saved progress could not be checked.' : rewardClaimError ? 'Confirm the saved reward before starting.' : startStorageError;
 
-  return <div data-board-focus="" className="focus-game" data-monster-phase={phase} data-monster-question={menu ? undefined : question?.id}>
+  return <div data-board-focus="" className="focus-game monster-focus" data-monster-phase={phase}
+    data-monster-model-kind={question?.model.type} data-monster-question={menu ? undefined : question?.id}>
     <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : ''}`}>
       <header className="focus-game-heading">
         {!menu && <p>Monster Math · {episode.title} · {roundIndex + 1} of {rounds.length}</p>}
@@ -456,18 +465,22 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
         </div>
       </> : question && <>
         <div className="my-3" data-monster-model>
-          <CounterModel question={question} locked={locked} animationCount={animationCount} showHint={showHint && question.model.type === 'number-line'} clueShown={hadHint} guidedSteps={guidedSteps}
+          <CounterModel key={question.id} question={question} locked={locked} animationCount={animationCount} showHint={showHint && question.model.type === 'number-line'} clueShown={hadHint} guidedSteps={guidedSteps}
             onStep={() => setGuidedSteps(steps => monsterNumberLineStep(question.model, steps).completed + 1)} onResetSteps={() => setGuidedSteps(0)} />
         </div>
-        {!locked && <div role="group" aria-label="Choose the answer" className="my-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {question.options.map(option => <button key={option} type="button" className="focus-game-button text-xl" onClick={() => checkAnswer(option)}>{option}</button>)}
-        </div>}
-        {(feedback || showHint) && <p className="focus-game-message" role="status">{feedback || question.clue}</p>}
+        {!locked && <>
+          <p className="monster-answer-prompt">Choose the answer.</p>
+          <div role="group" aria-label="Choose the answer" className="monster-answer-grid">
+            {question.options.map(option => <button key={option} type="button" className="focus-game-button" onClick={() => checkAnswer(option)}>{option}</button>)}
+          </div>
+        </>}
+        {(feedback || showHint) && <p className="focus-game-message monster-feedback" data-correct={locked || undefined} role="status">{feedback || question.clue}</p>}
         {completionPending && <p className="focus-game-message" role={completionError ? 'alert' : 'status'}>{completionError || 'Saving your result…'}</p>}
         <div className="focus-game-actions">
           {completionError ? <button ref={nextRef} type="button" className="focus-game-button is-primary" onClick={() => void finishEpisode(pendingCompletionRef.current)} disabled={completionBusyRef.current || rewardDrainBusy}>Retry saving this result</button>
             : locked && !completionPending && <button ref={nextRef} type="button" className="focus-game-button is-primary" disabled={!animationDone} onClick={nextQuestion}>{!animationDone ? 'Watch the counters…' : roundIndex + 1 < rounds.length ? 'Next question' : 'Finish episode'}</button>}
           {!completionPending && <>
+            {!locked && !hadHint && <button type="button" className="focus-game-button monster-hint" onClick={requestHint}>{question.model.type === 'number-line' ? 'Try the jumps' : 'Show me a clue'}</button>}
             {!locked && soundOn && <button type="button" className="focus-game-button" onClick={replayPrompt}>Hear the question again</button>}
             <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
           </>}

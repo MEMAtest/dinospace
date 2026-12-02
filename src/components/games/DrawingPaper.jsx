@@ -1,13 +1,18 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import ColouringPicture from './ColouringPicture.jsx';
 import { drawMarks, drawStamps, inkPoint, makeInkSurface } from './creativeInk.js';
 import { MAX_POINTS, MAX_STAMPS, MAX_STROKES } from '../../data/creativeCanvasState.js';
 
+const CENTRE = { x: .5, y: .5 };
+const PAPER_CURSORS = {
+  ArrowLeft: [-.025, 0], ArrowRight: [.025, 0], ArrowUp: [0, -.025], ArrowDown: [0, .025],
+};
+const clampPosition = (value) => Math.max(0, Math.min(1, value));
 const positionIn = (event) => {
   const r = event.currentTarget.getBoundingClientRect();
   return {
-    x: Math.max(0, Math.min(1, (event.clientX - r.left) / r.width)),
-    y: Math.max(0, Math.min(1, (event.clientY - r.top) / r.height)),
+    x: clampPosition((event.clientX - r.left) / r.width),
+    y: clampPosition((event.clientY - r.top) / r.height),
   };
 };
 const paintFrame = (canvas, base, preview) => {
@@ -28,7 +33,12 @@ export default function DrawingPaper({ sheet, picture, tool, colour, size, stamp
   const [preview, setPreview] = useState(null);
   const [cursor, setCursor] = useState(null);
   const [drawing, setDrawing] = useState(false);
+  const [keyboardPosition, setKeyboardPosition] = useState(null);
+  const keyboardHelpId = useId();
   const markTool = tool === 'brush' || tool === 'eraser';
+  const keyboardDrawing = !picture && (markTool || tool === 'stamp');
+  const keyboardDirections = tool === 'stamp' ? 'Arrow keys move. Space places a stamp.'
+    : `Arrow keys move. Use Space for a dot or hold Shift with an arrow to ${tool === 'eraser' ? 'erase' : 'draw'}.`;
 
   useLayoutEffect(() => {
     const element = canvas.current;
@@ -61,6 +71,7 @@ export default function DrawingPaper({ sheet, picture, tool, colour, size, stamp
 
   const start = (event) => {
     if (active.current || event.button !== 0 || !base.current) return;
+    setKeyboardPosition(null);
     const position = positionIn(event);
     const region = event.target.closest?.('[data-canvas-region]')?.getAttribute('data-canvas-region');
     if (tool === 'stamp') {
@@ -118,18 +129,46 @@ export default function DrawingPaper({ sheet, picture, tool, colour, size, stamp
     onChange({ ...sheet, strokes: [...sheet.strokes, { colour, erasing, points, size, ...(region ? { region } : {}), ...(artSpace ? { artSpace } : {}) }].slice(-MAX_STROKES) });
   };
 
+  const handleKeyboard = (event) => {
+    const direction = PAPER_CURSORS[event.key];
+    const mark = event.key === ' ' || event.key === 'Enter';
+    if (!keyboardDrawing || !base.current || active.current || (!direction && !mark)) return;
+    event.preventDefault();
+    const position = keyboardPosition || CENTRE;
+    const next = direction ? { x: clampPosition(position.x + direction[0]), y: clampPosition(position.y + direction[1]) } : position;
+    setKeyboardPosition(next);
+    setCursor(null);
+    if (tool === 'stamp') {
+      if (mark && !event.repeat) onChange({ ...sheet, stamps: [...sheet.stamps, { kind: stamp, colour, point: inkPoint(base.current, next) }].slice(-MAX_STAMPS) });
+      return;
+    }
+    if (!mark && (!event.shiftKey || (position.x === next.x && position.y === next.y))) return;
+    const erasing = tool === 'eraser';
+    if (erasing && !sheet.strokes.some(stroke => !stroke.erasing)) return;
+    const points = mark ? [inkPoint(base.current, next)] : [inkPoint(base.current, position), inkPoint(base.current, next)];
+    onChange({ ...sheet, strokes: [...sheet.strokes, { colour, erasing, size, points }].slice(-MAX_STROKES) });
+  };
+
   return <div className="overflow-hidden rounded-2xl border-2 border-slate-300 bg-white shadow-sm">
-    <div role="group" aria-label={picture ? `${picture.label} canvas` : 'Blank drawing canvas'}
+    <div role={keyboardDrawing ? 'application' : 'group'} aria-label={picture ? `${picture.label} canvas` : 'Blank drawing canvas'}
+      tabIndex={keyboardDrawing ? 0 : undefined} aria-describedby={keyboardDrawing ? keyboardHelpId : undefined}
       className={`relative isolate block h-[max(350px,55dvh)] w-full touch-none select-none overflow-hidden sm:h-[min(65dvh,640px)] ${tool === 'eraser' ? 'cursor-none' : 'cursor-crosshair'}`}
       style={{ backgroundColor: sheet.fill }} onPointerDown={start} onPointerEnter={move} onPointerMove={move}
       onPointerUp={finish} onPointerCancel={(event) => finish(event, true)} onLostPointerCapture={(event) => finish(event, true)}
+      onKeyDown={handleKeyboard} onFocus={event => { if (keyboardDrawing && event.currentTarget.matches(':focus-visible')) setKeyboardPosition(CENTRE); }}
+      onBlur={() => setKeyboardPosition(null)}
       onPointerLeave={() => { if (!active.current) setCursor(null); }}>
       {picture && <ColouringPicture picture={picture} colours={sheet.colours} textures={sheet.textures} tool={tool} onRegion={onRegion}/>}
       <canvas ref={stampCanvas} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full"/>
       <canvas ref={canvas} data-brush-ink aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full"/>
-      {tool === 'eraser' && cursor && <span aria-hidden="true" data-eraser-cursor
+      {tool === 'eraser' && cursor && !keyboardPosition && <span aria-hidden="true" data-eraser-cursor
         className={`pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-950 ring-2 ring-white ${drawing ? 'bg-white/30' : ''}`}
         style={{ width: size, height: size, left: `${cursor.x * 100}%`, top: `${cursor.y * 100}%` }}/>}
+      {keyboardPosition && <span aria-hidden="true" data-keyboard-drawing-cursor
+        className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-950 ring-2 ring-white"
+        style={{ width: tool === 'eraser' ? size : 18, height: tool === 'eraser' ? size : 18,
+          left: `${keyboardPosition.x * 100}%`, top: `${keyboardPosition.y * 100}%` }}/>}
     </div>
+    {keyboardDrawing && <p id={keyboardHelpId} hidden={!keyboardPosition} className="px-3 py-2 text-sm font-bold text-slate-800">{keyboardDirections}</p>}
   </div>;
 }

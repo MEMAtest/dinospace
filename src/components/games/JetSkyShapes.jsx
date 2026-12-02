@@ -566,7 +566,6 @@ const JetSkyShapes = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, spea
       action: () => { closeOptions(); startSky(index); },
     })) : []),
     ...(phase === 'play' && !traceReady ? [
-      { label: 'Show a tracing hint', action: () => { closeOptions(); showHint(); } },
       { label: 'Restart flight', action: () => { closeOptions(); resetMission(); } },
       { label: 'Keyboard help', description: 'Focus the tracing board. Press Enter, then Space or an arrow key to guide the jet.', button: 'Back to tracing', action: closeOptions },
     ] : []),
@@ -611,12 +610,17 @@ const JetSkyShapes = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, spea
   const canContinue = flightSaveState === 'saved' && !rewardBusy && !rewardError && progressState.ok && pendingSkyShapesRewards(progressState.progress).length === 0;
 
   return <div className="focus-game sky-focused" data-board-focus="">
-    <main className="focus-game-body" data-sky-mission={mission?.id}>
+    <main className="focus-game-body" data-sky-mission={mission?.id} data-sky-part={pathIndex + 1}>
       <header className="focus-game-heading">
         <p>Sky Shapes · Flight {roundIndex + 1} of {queue.length}{totalPathCount > 1 && !traceReady ? ` · Part ${pathIndex + 1} of ${totalPathCount}` : ''}</p>
         <h1>{traceReady ? `${mission?.name} finished!` : `Trace the ${mission?.name.toLowerCase()}`}</h1>
       </header>
-      {!traceReady && <p className="focus-game-message">Start at the green dot. Follow the line to the flag.</p>}
+      {!traceReady && <div className="sky-focus-cue">
+        <p>{routeStarted ? 'Trace to the flag' : `Start at green ${pathIndex + 1}`}</p>
+        <div><strong data-sky-percent>{overallProgress}%</strong>
+          <progress className="sky-focus-progress" aria-label="Tracing progress" value={overallProgress} max={100} />
+        </div>
+      </div>}
       <div className={`sky-focus-paper${traceReady ? ' is-finished' : ''}`}>
             <svg
             ref={svgRef}
@@ -648,8 +652,8 @@ const JetSkyShapes = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, spea
               const flag = skyFinishFlagPosition(start, end);
               return (
                 <g key={mission?.paths[index]?.id} aria-hidden="true">
-                  <polyline points={pathString} fill="none" stroke={complete ? '#078458' : active ? '#657387' : '#aeb9c8'} strokeWidth="30" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="3 18" />
-                  <polyline points={pathString} fill="none" stroke={active ? '#dce7f5' : '#f2f5fa'} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="2 21" />
+                  <polyline points={pathString} fill="none" stroke={complete ? '#078458' : active ? '#3c63b3' : '#aeb9c8'} strokeWidth="30" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="3 18" />
+                  <polyline points={pathString} fill="none" stroke={active ? '#ccedf9' : '#f2f5fa'} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="2 21" />
                   {visited > 1 && <polyline points={points.slice(0, visited).map(pointString).join(' ')} fill="none" stroke="#34d399" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" />}
                   {trail.length > 1 && <polyline points={trail.map(pointString).join(' ')} fill="none" stroke="#f97316" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" opacity=".8" />}
                   {!complete && <path d="M -14 -10 L 14 0 L -14 10 Z" transform={`translate(${arrowPoint[0]} ${arrowPoint[1]}) rotate(${arrowAngle})`} fill="#fde047" stroke="#0f172a" strokeWidth="3" />}
@@ -668,10 +672,7 @@ const JetSkyShapes = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, spea
           </svg>
         </div>
 
-      {!traceReady && <>
-        <progress className="sky-focus-progress" aria-label="Tracing progress" value={overallProgress} max={100} />
-        {feedback && <p className="focus-game-message" role="status">{feedback}</p>}
-      </>}
+      {!traceReady && feedback && <p className="focus-game-message sky-focus-feedback" role="status">{feedback}</p>}
       {traceReady && <>
         <p className="focus-game-message" role="status">{keyboardCompletion ? 'Keyboard-guided completion · 1 participation star.' : `${missionAccuracy}% accuracy · ${missionStars} of 3 stars.`}</p>
         {!keyboardCompletion && (hadMiss || hadHint) && <p className="text-sm">Completed with a hint or retry.</p>}
@@ -684,6 +685,7 @@ const JetSkyShapes = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, spea
         {traceReady && (flightSaveState === 'failed'
           ? <button type="button" className="focus-game-button is-primary" disabled={rewardBusy} onClick={retrySavedProgress}>{flightSaveError.startsWith('Your flight is saved') ? 'Retry saved stars' : 'Retry saving flight'}</button>
           : canContinue && <button type="button" className="focus-game-button is-primary" onClick={continueMission}>{roundIndex + 1 < queue.length ? 'Next mission' : 'Complete this sky'}</button>)}
+        {!traceReady && <button type="button" className="focus-game-button sky-focus-hint" onClick={showHint}>Tracing hint</button>}
         <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
       </div>
     </main>
