@@ -2629,5 +2629,16 @@
     "verifiedAt": "2026-12-02T12:49:48+00:00",
     "evidence": "docs/qa-evidence/catalogue-pair-09-20261202/README.md",
     "scope": "All four Hangman levels, and chess human and bot moves plus saved match resume."
+  },
+  "latestCataloguePair10": {
+    "runtime": "dd3d1d5d1da4719e99d93949d71b6a28d571f7d8",
+    "backendUrl": "https://dinospace-rgriydlhb-memas-projects-23a0001d.vercel.app",
+    "worker": "amari-discovery-v128",
+    "backendDeployment": "dpl_5S1a4tvPiSw8wumQinyEaXkpjqAZ",
+    "gatewayDeployment": "6b1014540a87b4a0494ed4ba",
+    "entry": "/assets/arcade-DNrJLKsx.js",
+    "verifiedAt": "2026-12-02T12:52:00+00:00",
+    "evidence": "docs/qa-evidence/catalogue-pair-10-20261202/README.md",
+    "scope": "All three Astronaut Academy missions including project placement, and two Memory Match boards and next-board retention."
   }
 }
