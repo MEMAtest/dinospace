@@ -70,3 +70,11 @@ test('shared maths links wait for player selection and retain their destination 
   }
   assert.equal(routeHash({ name: 'game', id: 'factfinder', module: 'nature-lab' }), '#/play/factfinder');
 });
+
+test('malformed link encoding recovers at Home or the player chooser', () => {
+  for (const hash of ['#/play/%E0%A4%A', '#/world/%ZZ']) {
+    assert.deepEqual(parseRoute(hash), { name: 'home' });
+    assert.deepEqual(startupNavigation(hash, { depth: 3 }, 'reload'), { hash: '#/', state: { depth: 0 } });
+    assert.deepEqual(startupNavigation(hash, null, 'navigate'), { hash: '#/', state: { depth: 0 } });
+  }
+});

@@ -285,6 +285,19 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
   const currentImage = selectedBook?.custom ? readerScreenMedia.image : (isCover ? selectedBook?.cover : currentPage?.image);
   const totalScreens = pages.length + 1;
   const screenNumber = pageIndex + 2;
+  const readerImageKey = `${selectedBook?.slug}-${isCover ? 'cover' : pageIndex}`;
+
+  useEffect(() => {
+    if (selectedBook?.custom || !currentImage) return undefined;
+    const retryIllustration = () => setImageErrors((errors) => {
+      if (!errors[readerImageKey]) return errors;
+      const next = { ...errors };
+      delete next[readerImageKey];
+      return next;
+    });
+    window.addEventListener('online', retryIllustration);
+    return () => window.removeEventListener('online', retryIllustration);
+  }, [currentImage, readerImageKey, selectedBook?.custom]);
 
   useEffect(() => {
     const hydrator = createStorybookHydrator({ readAsset: getStoryAssetInventory });
@@ -692,6 +705,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
     if (!audio) return;
     if (audio.paused) {
       setStarted(true);
+      if (audio.error) audio.load();
       await playCurrentAudio();
     } else {
       audio.pause();
@@ -1309,8 +1323,8 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
         {(!readerAccess.verified || progressSaveError || pendingCompletion) && <p className="focus-game-message" role="status">{pendingCompletion ? completionSaveError : progressSaveError || readerCheckError || readerAccessMessage}</p>}
         <section className="stories-focus-reading" aria-label="Story page">
           <div className="stories-focus-illustration">
-            {currentImage && !imageErrors[`${selectedBook.slug}-${isCover ? 'cover' : pageIndex}`]
-              ? <img src={currentImage} alt={isCover ? `${selectedBook.title} cover` : `${selectedBook.title}, ${currentPage.title}`} onError={() => onImageError(`${selectedBook.slug}-${isCover ? 'cover' : pageIndex}`)} />
+            {currentImage && !imageErrors[readerImageKey]
+              ? <img src={currentImage} alt={isCover ? `${selectedBook.title} cover` : `${selectedBook.title}, ${currentPage.title}`} onError={() => onImageError(readerImageKey)} />
               : <span aria-hidden="true">{selectedBook.emoji}</span>}
           </div>
           <div className="stories-focus-page" role="region" aria-label="Story words">

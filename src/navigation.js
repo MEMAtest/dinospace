@@ -14,7 +14,14 @@ import { LEARNING_WORLDS, MATHS_LESSON_GAME_IDS } from './data/learningWorlds.js
 const PAGES = new Set(['home', 'stickers', 'grownups']);
 
 export const parseRoute = (hash = '') => {
-  const [head, arg, module] = String(hash).replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  const segments = String(hash).replace(/^#\/?/, '').split('/').filter(Boolean);
+  let decoded;
+  try {
+    decoded = segments.map(decodeURIComponent);
+  } catch {
+    return { name: 'home' };
+  }
+  const [head, arg, module] = decoded;
   if (!head) return { name: 'welcome' };
   if (PAGES.has(head)) return { name: head };
   if (head === 'world' && arg) return { name: 'world', id: arg };
