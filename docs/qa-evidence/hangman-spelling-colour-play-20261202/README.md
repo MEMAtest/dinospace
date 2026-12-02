@@ -6,4 +6,6 @@ Each size completed 16 rescues across four levels and 31 spelling words across s
 
 Hosted draft and public production both passed at 390, 820 and 1440 pixels with fresh synthetic saves. The public entry, stylesheets and worker matched the pinned backend. 779 source tests passed.
 
+At 320 × 568, a wrong letter dropped the shield count from 6 to 5 and kept the same clue. The spelling marker moved to the next space and Undo returned it to the first space.
+
 [Production results](production-summary.json)

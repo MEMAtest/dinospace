@@ -2786,5 +2786,17 @@
     "verifiedAt": "2026-12-02T20:03:49.685Z",
     "testsPassed": 779,
     "evidence": "docs/qa-evidence/hangman-spelling-colour-play-20261202/README.md"
+  },
+  "latestColourPlayPair09": {
+    "runtime": "a7d5e23cb155167f6c29e4009de06a2679dd5e65",
+    "worker": "amari-discovery-v142",
+    "entry": "/assets/arcade-CFcECi-Q.js",
+    "backendUrl": "https://dinospace-iq3rlb37u-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_F4We69HEB85yspH5rTSpain8nstf",
+    "gatewayDeployment": "6b107a7b7b3c652d42a1051f",
+    "gatewayDraft": "6b107a3bc88b0ec2cea37693",
+    "verifiedAt": "2026-12-02T20:08:14.450Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/chess-memory-colour-play-20261202/README.md"
   }
 }

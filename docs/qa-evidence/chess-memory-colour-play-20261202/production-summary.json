@@ -1,0 +1,139 @@
+{
+  "release": {
+    "runtime": "a7d5e23cb155167f6c29e4009de06a2679dd5e65",
+    "worker": "amari-discovery-v142",
+    "entry": "/assets/arcade-CFcECi-Q.js",
+    "backendUrl": "https://dinospace-iq3rlb37u-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_F4We69HEB85yspH5rTSpain8nstf",
+    "gatewayDeployment": "6b107a7b7b3c652d42a1051f",
+    "gatewayDraft": "6b107a3bc88b0ec2cea37693",
+    "verifiedAt": "2026-12-02T20:08:14.450Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/chess-memory-colour-play-20261202/README.md"
+  },
+  "liveRuns": [
+    {
+      "activity": "chess",
+      "width": 390,
+      "height": 740,
+      "game": "Chess Explorers",
+      "boardWidth": 366,
+      "input": "touch",
+      "moves": 33,
+      "checkmate": true,
+      "botReply": true,
+      "savedMatch": true,
+      "reviewedFinalBoard": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "chess",
+      "width": 820,
+      "height": 1180,
+      "game": "Chess Explorers",
+      "boardWidth": 748,
+      "input": "touch",
+      "moves": 33,
+      "checkmate": true,
+      "botReply": true,
+      "savedMatch": true,
+      "reviewedFinalBoard": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "chess",
+      "width": 1440,
+      "height": 900,
+      "game": "Chess Explorers",
+      "boardWidth": 748,
+      "input": "keyboard",
+      "moves": 33,
+      "checkmate": true,
+      "botReply": true,
+      "savedMatch": true,
+      "reviewedFinalBoard": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "memory",
+      "width": 390,
+      "height": 740,
+      "game": "Memory Match",
+      "boards": 3,
+      "totalPairs": 22,
+      "attempts": 35,
+      "savedNextBoard": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "memory",
+      "width": 820,
+      "height": 1180,
+      "game": "Memory Match",
+      "boards": 3,
+      "totalPairs": 22,
+      "attempts": 34,
+      "savedNextBoard": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "memory",
+      "width": 1440,
+      "height": 900,
+      "game": "Memory Match",
+      "boards": 3,
+      "totalPairs": 22,
+      "attempts": 34,
+      "savedNextBoard": true,
+      "errors": [],
+      "providerRequests": 0
+    }
+  ],
+  "verifiedAssetHashes": [
+    {
+      "path": "/",
+      "sha256": "88068ce67389d4d3763c85f89bccb10e6ee9834358b16e24081342ee9b7e7d77"
+    },
+    {
+      "path": "/index.html",
+      "sha256": "88068ce67389d4d3763c85f89bccb10e6ee9834358b16e24081342ee9b7e7d77"
+    },
+    {
+      "path": "/sw.js",
+      "sha256": "acb4c34dc2076f0d5746425cd4bdd57020b64e95d501e66c4ae36c8e98eed6cf"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+    },
+    {
+      "path": "/assets/arcade-CFcECi-Q.js",
+      "sha256": "9cd59f5cae7e658b994ffdeb5619fdf2480c17d4dc73cd9f8ecec9cb4e1fe511"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-CilomJPO.js",
+      "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+    },
+    {
+      "path": "/assets/codeProgress-0F1BWzlV.js",
+      "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+    },
+    {
+      "path": "/assets/FocusMenu-CW6OzUgn.js",
+      "sha256": "461fc1f0c8cebcdd39885808fbc1fb8f61eeeeeb367e679db7673fbf692721ca"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-CTrcCPym.css",
+      "sha256": "6abab7682b76f7052c2c99739c8d95f98d7fed82e6c388961ded023ec76c5e21"
+    },
+    {
+      "path": "/assets/arcade-Dw_BrhJA.css",
+      "sha256": "99ecf0000c0206a8b3c0e0070f7b72bd637a31dfd373cbf8c6aabca654dca39d"
+    }
+  ]
+}
