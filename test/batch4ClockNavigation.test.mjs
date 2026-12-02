@@ -3,6 +3,20 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { gameReturnRoute, nextRouteHistoryState, parseRoute, routeHash, startupNavigation } from '../src/navigation.js';
 
+test('Fact Finder links return to the library after a reload without changing direct catalog launches', () => {
+  const factFinder = { name: 'game', id: 'factfinder' };
+  for (const target of ['solar', 'dino', 'worldmap']) {
+    const game = { name: 'game', id: target, ...(target === 'worldmap' ? { module: 'nature-lab' } : {}) };
+    const state = nextRouteHistoryState(factFinder, game, { depth: 2 }, 3);
+    assert.deepEqual(gameReturnRoute(game, state), factFinder);
+    const restored = startupNavigation(routeHash(game), state, 'reload');
+    assert.deepEqual(gameReturnRoute(parseRoute(restored.hash), restored.state), factFinder);
+    const direct = nextRouteHistoryState({ name: 'world', id: 'explore' }, game, state, 2);
+    assert.deepEqual(gameReturnRoute(game, direct), { name: 'world', id: 'explore' });
+  }
+  assert.deepEqual(gameReturnRoute({ name: 'game', id: 'letters' }, { factFinderOrigin: true }), { name: 'world', id: 'read-write' });
+});
+
 test('related clock lessons retain their curriculum origin across reload and same-game replacement', () => {
   const curriculum = { name: 'game', id: 'worldmap', module: 'time-detectives' };
   const clock = { name: 'game', id: 'timeteller' };

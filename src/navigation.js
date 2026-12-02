@@ -58,12 +58,19 @@ export const parentRoute = (route) => {
 
 export const sameRoute = (a, b) => routeHash(a) === routeHash(b);
 
-// A related clock lesson returns to the curriculum that launched it. Store
-// only this known route, so a reload preserves the origin without trusting
-// arbitrary routes or carrying another game's origin forward.
-export const gameReturnRoute = (route, historyState) => route?.name === 'game'
-  && route.id === 'timeteller' && historyState?.clockLessonOrigin === 'worldmap'
-  ? { name: 'game', id: 'worldmap', module: 'time-detectives' } : parentRoute(route);
+const isFactFinderGame = (route) => route?.name === 'game'
+  && ['solar', 'dino', 'worldmap'].includes(route.id);
+
+// Related game links keep their known return destination through a reload.
+export const gameReturnRoute = (route, historyState) => {
+  if (route?.name === 'game' && route.id === 'timeteller' && historyState?.clockLessonOrigin === 'worldmap') {
+    return { name: 'game', id: 'worldmap', module: 'time-detectives' };
+  }
+  if (isFactFinderGame(route) && historyState?.factFinderOrigin === true) {
+    return { name: 'game', id: 'factfinder' };
+  }
+  return parentRoute(route);
+};
 
 export const nextRouteHistoryState = (from, next, previousState, depth) => ({
   depth,
@@ -71,6 +78,9 @@ export const nextRouteHistoryState = (from, next, previousState, depth) => ({
     && ((from?.name === 'game' && from.id === 'worldmap')
       || (from?.name === 'game' && from.id === 'timeteller' && previousState?.clockLessonOrigin === 'worldmap'))
     ? { clockLessonOrigin: 'worldmap' } : {}),
+  ...(isFactFinderGame(next) && from?.name === 'game'
+    && (from.id === 'factfinder' || (from.id === next.id && previousState?.factFinderOrigin === true))
+    ? { factFinderOrigin: true } : {}),
 });
 
 // A reload or browser history restoration keeps the known screen and its
@@ -88,6 +98,7 @@ export const startupNavigation = (hash, state, navigationType) => {
     state: {
       depth,
       ...(route.name === 'game' && route.id === 'timeteller' && state?.clockLessonOrigin === 'worldmap' ? { clockLessonOrigin: 'worldmap' } : {}),
+      ...(isFactFinderGame(route) && state?.factFinderOrigin === true ? { factFinderOrigin: true } : {}),
       ...(route.name === 'welcome' && MATHS_LESSON_GAME_IDS.includes(state?.requestedGame) ? { requestedGame: state.requestedGame } : {}),
     },
   };

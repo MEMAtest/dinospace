@@ -106,7 +106,8 @@ const PlayerSession = ({
   const currentGame = route.name === 'game' ? getGame(route.id) : null;
   const gameWorld = currentGame && LEARNING_WORLDS.find(world => world.gameIds.includes(currentGame.id));
   const gameParent = currentGame && !little ? gameReturnRoute(route, window.history.state) : null;
-  const exitDestination = gameParent?.id === 'worldmap' ? 'Time Detectives' : little ? 'Home' : gameWorld?.title || 'Home';
+  const exitDestination = gameParent?.id === 'worldmap' ? 'Time Detectives'
+    : gameParent?.id === 'factfinder' ? 'Fact Finder' : little ? 'Home' : gameWorld?.title || 'Home';
   const exitGame = useCallback(() => back({ toParent: !little, toHome: little }), [back, little]);
 
   const save = useCallback((key, value) => saveSafe(playerStorageKey(player.id, key), value), [player.id]);
