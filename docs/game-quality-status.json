@@ -2563,5 +2563,16 @@
     "verifiedAt": "2026-12-02T12:36:31+00:00",
     "evidence": "docs/qa-evidence/catalogue-pair-03-20261202/README.md",
     "scope": "Sky Shapes lesson discovery and first chapter; Monster Math all three episodes; Back checked from play."
+  },
+  "latestCataloguePair04": {
+    "runtime": "4e341403c048f6edc5bac57455c7c4d2b48440f4",
+    "backendUrl": "https://dinospace-gsclje5c9-memas-projects-23a0001d.vercel.app",
+    "worker": "amari-discovery-v122",
+    "backendDeployment": "dpl_9M1EKXYHk2iejTTV3ck8tgFLoQZK",
+    "gatewayDeployment": "6b10114fa040a57636173c21",
+    "entry": "/assets/arcade-2EFred7N.js",
+    "verifiedAt": "2026-12-02T12:39:32+00:00",
+    "evidence": "docs/qa-evidence/catalogue-pair-04-20261202/README.md",
+    "scope": "Count the Stars all 18 scenes, Letter Trace eight opening letters, keyboard mode retained, and exits."
   }
 }
