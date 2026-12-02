@@ -2618,5 +2618,16 @@
     "verifiedAt": "2026-12-02T12:48:15+00:00",
     "evidence": "docs/qa-evidence/catalogue-pair-08-20261202/README.md",
     "scope": "All three chapters in each game, picture/rule selection, clues, retries, chapter persistence and Back."
+  },
+  "latestCataloguePair09": {
+    "runtime": "11be79d26f9c4318459aa0ed1e4692f4d443da8c",
+    "backendUrl": "https://dinospace-omu9n11bx-memas-projects-23a0001d.vercel.app",
+    "worker": "amari-discovery-v127",
+    "backendDeployment": "dpl_GhMK2rjZz8mmkoWKgVQkhp5ewDJS",
+    "gatewayDeployment": "6b1013dfdc25deb63dc64cc7",
+    "entry": "/assets/arcade-CN8u-Wv_.js",
+    "verifiedAt": "2026-12-02T12:49:48+00:00",
+    "evidence": "docs/qa-evidence/catalogue-pair-09-20261202/README.md",
+    "scope": "All four Hangman levels, and chess human and bot moves plus saved match resume."
   }
 }
