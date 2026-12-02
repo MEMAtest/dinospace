@@ -2927,5 +2927,19 @@
     "testsPassed": 783,
     "verifiedAt": "2026-12-02T21:49:34.941Z",
     "evidence": "docs/qa-evidence/real-dinosaur-story-20261202/README.md"
+  },
+  "latestStoryPicturesOnly": {
+    "runtime": "58fa230dc29d2f0bd7903af79a5917e2503d466b",
+    "worker": "amari-discovery-v154",
+    "backendUrl": "https://dinospace-pr4igyck2-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_7FZjDokr6nt9MyDoVLKPrkfmcsno",
+    "gatewayDeployment": "6b109581b7f18c6c6da6ab4a",
+    "testsPassed": 784,
+    "fixtureViewports": [390, 1440],
+    "fixtureImagesSaved": 7,
+    "fixtureNarrationRequests": 0,
+    "fixtureBackupExportVerified": true,
+    "liveExistingDraftReopenedAfterReload": true,
+    "liveImagesDecoded": 7
   }
 }
