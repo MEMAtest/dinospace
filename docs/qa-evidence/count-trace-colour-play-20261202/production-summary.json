@@ -126,5 +126,16 @@
       "path": "/assets/arcade-D184Pq8b.css",
       "sha256": "5c4e383b50090c2991ffc4257704830dd3b22f7dc18e8a70b375c18ea95e9424"
     }
-  ]
+  ],
+  "supplemental320": {
+    "activity": "count",
+    "width": 320,
+    "height": 568,
+    "game": "Count the Stars",
+    "rounds": 18,
+    "objects": 124,
+    "savedReplay": true,
+    "errors": [],
+    "providerRequests": 0
+  }
 }

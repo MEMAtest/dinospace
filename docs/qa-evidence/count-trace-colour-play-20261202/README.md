@@ -6,4 +6,6 @@ Each size completed 18 counting scenes and 24 letter rounds across all three cha
 
 Hosted draft and public production both passed at 390, 820 and 1440 pixels with fresh synthetic saves. The public entry, stylesheets and worker matched the pinned backend. 779 source tests passed.
 
+The 320 × 568 production follow-up completed all 18 Count the Stars scenes and found no blocked targets. Independent checks covered 20 fresh Star Garden starts, a recount within the same round and a moving Letter Trace demo that left progress at zero.
+
 [Production results](production-summary.json)
