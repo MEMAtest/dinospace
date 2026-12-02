@@ -2714,5 +2714,17 @@
     "verifiedAt": "2026-12-02T19:37:27.260Z",
     "testsPassed": 779,
     "evidence": "docs/qa-evidence/puzzle-spot-colour-play-20261202/README.md"
+  },
+  "latestColourPlayPair03": {
+    "runtime": "267b2990fc858220f14cb6573f083d49a5c59083",
+    "worker": "amari-discovery-v136",
+    "entry": "/assets/arcade-CZMoezx0.js",
+    "backendUrl": "https://dinospace-4ifxd9p53-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_3yZMxGF3jKXag3bsWHeHG8YGrZ4D",
+    "gatewayDeployment": "6b10749f6474fe9b276bc1a4",
+    "gatewayDraft": "6b1074554d61a81694fffe50",
+    "verifiedAt": "2026-12-02T19:43:36.365Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/sky-monster-colour-play-20261202/README.md"
   }
 }

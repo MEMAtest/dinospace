@@ -1,0 +1,130 @@
+{
+  "release": {
+    "runtime": "267b2990fc858220f14cb6573f083d49a5c59083",
+    "worker": "amari-discovery-v136",
+    "entry": "/assets/arcade-CZMoezx0.js",
+    "backendUrl": "https://dinospace-4ifxd9p53-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_3yZMxGF3jKXag3bsWHeHG8YGrZ4D",
+    "gatewayDeployment": "6b10749f6474fe9b276bc1a4",
+    "gatewayDraft": "6b1074554d61a81694fffe50",
+    "verifiedAt": "2026-12-02T19:43:36.365Z",
+    "testsPassed": 779,
+    "evidence": "docs/qa-evidence/sky-monster-colour-play-20261202/README.md"
+  },
+  "liveRuns": [
+    {
+      "activity": "sky",
+      "width": 390,
+      "height": 740,
+      "game": "Sky Shapes",
+      "missions": 12,
+      "chapters": 3,
+      "input": "touch trace",
+      "savedUnlock": true,
+      "paperSaved": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "sky",
+      "width": 820,
+      "height": 1180,
+      "game": "Sky Shapes",
+      "missions": 12,
+      "chapters": 3,
+      "input": "touch trace",
+      "savedUnlock": true,
+      "paperSaved": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "sky",
+      "width": 1440,
+      "height": 900,
+      "game": "Sky Shapes",
+      "missions": 12,
+      "chapters": 3,
+      "input": "keyboard guide",
+      "savedUnlock": true,
+      "paperSaved": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "monster",
+      "width": 390,
+      "height": 740,
+      "game": "Monster Math",
+      "questions": 18,
+      "episodes": 3,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "monster",
+      "width": 820,
+      "height": 1180,
+      "game": "Monster Math",
+      "questions": 18,
+      "episodes": 3,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    },
+    {
+      "activity": "monster",
+      "width": 1440,
+      "height": 900,
+      "game": "Monster Math",
+      "questions": 18,
+      "episodes": 3,
+      "savedReplay": true,
+      "errors": [],
+      "providerRequests": 0
+    }
+  ],
+  "verifiedAssetHashes": [
+    {
+      "path": "/",
+      "sha256": "063ba59d70c87a099d77ea00750eee55afdeb16a901ca1eb8290947a60ae1ea7"
+    },
+    {
+      "path": "/index.html",
+      "sha256": "063ba59d70c87a099d77ea00750eee55afdeb16a901ca1eb8290947a60ae1ea7"
+    },
+    {
+      "path": "/sw.js",
+      "sha256": "4cb6c017f8c2f41dd783f017d9267d22f5800df86daca6c525252b2dbea2d3e6"
+    },
+    {
+      "path": "/manifest.webmanifest",
+      "sha256": "6a6322d8fc7dd19afcebf2553e127fd8a540d730552bf78b73ac49de5e4ac80c"
+    },
+    {
+      "path": "/assets/arcade-CZMoezx0.js",
+      "sha256": "c5a9fa30fc845e65750b0cd5de615a397c27e65003f72170d1366699487099c0"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-DIO4KHh5.js",
+      "sha256": "6bc7f37edf235cf4ee4d8c25bca84b4adac4c468e835b3ef8f70a48f59f4bacc"
+    },
+    {
+      "path": "/assets/codeProgress-0F1BWzlV.js",
+      "sha256": "0191a33e035f2168f65a11919a71ca0c1607cb033ad80b8cc0a088b503b48e66"
+    },
+    {
+      "path": "/assets/FocusMenu-Cdtq_CNu.js",
+      "sha256": "a1f6c1360c29127b675ae4a0f45acc8bf6bb6a7a89ebd28f50cb5ba628165a0a"
+    },
+    {
+      "path": "/assets/DiscoveryHeader-_Gyf8dTr.css",
+      "sha256": "1b802f61e65ccf635656cb94cda573b63878a2084de9ef5612076f55302a74c8"
+    },
+    {
+      "path": "/assets/arcade-D184Pq8b.css",
+      "sha256": "5c4e383b50090c2991ffc4257704830dd3b22f7dc18e8a70b375c18ea95e9424"
+    }
+  ]
+}
