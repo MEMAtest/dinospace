@@ -289,6 +289,7 @@ const AstronautAcademy = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, 
     cancelNarration();
     if (feedback.kind === 'retry') {
       setFeedback(null);
+      setProjectSelection(null);
       return;
     }
     setFeedback(null);

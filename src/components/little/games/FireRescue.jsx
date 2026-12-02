@@ -246,9 +246,9 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
         </>
         )}
 
-        <p className="fire-focus-count" role="status">{firesLeft} {firesLeft === 1 ? 'fire' : 'fires'} left</p>
-        <div role="status" aria-live="polite" className="pointer-events-none fire-focus-guidance">
-          {guidance}
+        <p className="fire-focus-count" data-all-out={allOut || undefined} role="status"><strong data-fires-left>{firesLeft}</strong> {firesLeft === 1 ? 'fire' : 'fires'} left</p>
+        <div role="status" aria-live="polite" className="pointer-events-none fire-focus-guidance" data-spraying={aim ? true : undefined}>
+          {allOut ? 'The house is safe.' : aim ? guidance : 'Hold the water on a flame.'}
         </div>
 
         {fires.map((fire) => (

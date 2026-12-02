@@ -266,7 +266,7 @@ export default function CodeCadets({ player: playerProp, playerId = 'amari', reg
   }[view];
 
   const programList = program.length > 0 && <ol className="cc-command-list" aria-label="Pip’s commands">
-    {program.map((op, index) => <li key={`${index}-${op}`} data-code-block={index + 1} aria-current={active === index ? 'step' : undefined}>{COMMAND_NAMES[op]}</li>)}
+    {program.map((op, index) => <li key={`${index}-${op}`} data-code-block={index + 1} data-command={op} aria-current={active === index ? 'step' : undefined}>{COMMAND_NAMES[op]}</li>)}
   </ol>;
 
   const nextActions = () => {
@@ -299,7 +299,7 @@ export default function CodeCadets({ player: playerProp, playerId = 'amari', reg
       const x = index % BOARD_SIZE, y = Math.floor(index / BOARD_SIZE), here = rover.x === x && rover.y === y;
       const goal = mission.goal.x === x && mission.goal.y === y, sample = mission.sample?.x === x && mission.sample?.y === y;
       const isWall = wallAt(x, y), startSquare = mission.start.x === x && mission.start.y === y;
-      return <div key={index} className={`cc-square ${rover.trail.includes(`${x},${y}`) ? 'visited' : ''} ${isWall ? 'is-wall' : ''}`} data-rover-coordinate={`${String.fromCharCode(65 + x)}${BOARD_SIZE - y}`} aria-hidden="true">
+      return <div key={index} className={`cc-square ${rover.trail.includes(`${x},${y}`) ? 'visited' : ''} ${isWall ? 'is-wall' : ''}`} data-rover-coordinate={`${String.fromCharCode(65 + x)}${BOARD_SIZE - y}`} data-rover-goal={goal || undefined} aria-hidden="true">
         {startSquare && <span className="cc-tile-label">Start</span>}
         {goal && <span className="cc-flag">⚑</span>}
         {sample && !rover.collected && <span className="cc-sample">◆</span>}
@@ -330,7 +330,7 @@ export default function CodeCadets({ player: playerProp, playerId = 'amari', reg
       <div className="cc-actions">{nextActions()}</div>
     </div> : <div className="cc-play">
       <div className="cc-next">
-        <p className="cc-goal">{won ? `${titleText} saved.` : mission.prompt}</p>
+        <p className="cc-goal" data-goal-saved={won || undefined}>{won ? `${titleText} saved.` : mission.prompt}</p>
         <div className="cc-actions" aria-label="What to do next">{nextActions()}</div>
         {pendingCompletion || draftFailed
           ? <p className="cc-feedback" role="alert">{pendingCompletion ? message : status}</p>

@@ -673,8 +673,11 @@
   color: #172840;
   font-weight: 850;
 }
-.fire-focus-count { right: 2.5%; }
+.fire-focus-count { right: 2.5%; background: #fff0c4; color: #692d16; }
+.fire-focus-count strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.fire-focus-count[data-all-out] { background: #dcfae8; color: #23563c; }
 .fire-focus-guidance { left: 2.5%; max-width: 55%; }
+.fire-focus-guidance[data-spraying] { background: #d4f3ff; color: #174a70; }
 
 .spelling-focus, .trace-focused { background: #edf4fb; }
 .spelling-focus { --play-paper: #edf3ff; --play-ink: #263c72; --play-action: #3155a0; }
