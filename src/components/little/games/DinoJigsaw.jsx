@@ -117,9 +117,9 @@ const JigsawRound = ({ scene, grid: [cols, rows], complete, mistake, speak, play
     <div className={`dino-jigsaw-stage mx-auto flex w-full max-w-3xl flex-1 flex-col items-center gap-4 px-3 pb-6 lg:max-w-5xl lg:flex-row lg:items-start ${bigKid ? 'text-lg' : ''}`}>
       <div className={`dino-jigsaw-board-column relative w-full ${bigKid ? 'max-w-xl' : 'max-w-lg'} overflow-visible lg:flex-1`}>
         <h2 className="dino-jigsaw-heading">{jigsawTaskLine(scene)}</h2>
-        <div className="dino-jigsaw-board-controls"><p className="dino-jigsaw-progress" aria-live="polite">{placed.length} of {cols * rows} in place</p>
+        <div className="dino-jigsaw-board-controls"><p className="dino-jigsaw-progress" aria-live="polite"><strong data-jigsaw-pieces>{placed.length}/{cols * rows}</strong> pieces in place</p>
         {guideMode === 'on-demand' && <button type="button" className="dino-jigsaw-clue-toggle" aria-expanded={showPictureClue} onClick={() => { const next = !showPictureClue; setShowPictureClue(next); if (next) usedPictureClue.current = true; }}>{showPictureClue ? 'Hide picture clue' : 'Show picture clue'}</button>}</div>
-        <div className={`dino-jigsaw-board relative overflow-hidden rounded-[1.6rem] border-[9px] border-amber-700 bg-white/60 shadow-2xl ${solved ? 'ring-8 ring-amber-300' : ''}`} style={{ aspectRatio: '4 / 3' }}>
+        <div className={`dino-jigsaw-board relative overflow-hidden rounded-[1.6rem] border-[9px] border-amber-700 bg-white/60 shadow-2xl ${solved ? 'ring-8 ring-amber-300' : ''}`} data-piece-selected={selected != null && !solved || undefined} style={{ aspectRatio: '4 / 3' }}>
           {guideMode === 'full' && <PuzzlePicture scene={scene} className="opacity-35 grayscale" />}
           <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)` }}>
             {pieces.map((piece) => {
@@ -172,7 +172,7 @@ const JigsawRound = ({ scene, grid: [cols, rows], complete, mistake, speak, play
           })}
         </div>
       )}
-      <p className="dino-jigsaw-feedback" role="status" aria-live="polite">{feedback || (selected != null ? 'Piece selected. Now choose a picture space.' : 'Choose a picture piece to begin.')}</p>
+      <p className="dino-jigsaw-feedback" data-piece-selected={selected != null && !solved || undefined} role="status" aria-live="polite">{feedback || (selected != null ? 'Piece selected. Now choose a picture space.' : 'Choose a picture piece to begin.')}</p>
       <HandHint
         show={autoHintVisible}
         from={() => trayRef.current?.querySelector(`[data-piece="${hintPiece}"]`)}

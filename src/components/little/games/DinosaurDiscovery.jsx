@@ -113,11 +113,12 @@ const CreatureVisit = ({ creature, collected, collect, say, onReturn, returnLabe
       {won ? <>
         <h2 className="text-xl font-extrabold">You found {creature.name}!</h2>
         {activity === 'food' && <p className="focus-game-message">{creature.name} ate {FOODS[creature.food].name.toLowerCase()}.</p>}
-        <p className="focus-game-message" role={saveFailed ? 'alert' : 'status'}>{saveFailed ? 'This sticker has not saved yet.' : `★ ${creature.name} is in your sticker book.`}</p>
+        <p className="focus-game-message discovery-sticker-earned" role={saveFailed ? 'alert' : 'status'}>{saveFailed ? 'Retry to save your sticker.' : `★ ${creature.name} is in your sticker book.`}</p>
         <div className="focus-game-actions">
           {saveFailed
             ? <button type="button" className="focus-game-button is-primary" onClick={() => setSaveFailed(!collect(creature.id))}>Retry save</button>
             : <button type="button" className="focus-game-button is-primary" onClick={onReturn}>Meet another</button>}
+          {!saveFailed && <button type="button" className="focus-game-button discovery-sticker-book" onClick={showStickers}>My sticker book</button>}
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
         </div>
       </> : <>
@@ -230,7 +231,7 @@ export default function DinosaurDiscovery({ playerId, bigKid, onBack, soundOn, o
   const backLabel = bigKid ? 'Back to Explore & Languages' : 'Go home';
   const shelfOptions = [
     ...(showAlbum ? [{ label: 'Back to habitats', action: () => { setPanel(null); returnToHabitats(); } }]
-      : [{ label: 'My sticker book', action: showStickers }]),
+      : []),
     { label: 'Facts and picture credits', action: () => setPanel('credits') },
     { label: soundOn ? 'Turn sound off' : 'Turn sound on', action: () => { onToggleSound?.(); setPanel(null); } },
     { label: backLabel, action: leave },
@@ -255,7 +256,7 @@ export default function DinosaurDiscovery({ playerId, bigKid, onBack, soundOn, o
         <button type="button" className="focus-game-button mt-3" onClick={() => setPanel(null)}>Back to discovery</button>
       </> : <>
         {showAlbum ? <>
-          <p className="focus-game-message" role="status">{album.unavailable ? 'This browser could not read your sticker book.' : `${collected.length} of ${DISCOVERY_CREATURES.length} stickers`}</p>
+          <p className="focus-game-message discovery-sticker-count" role="status">{album.unavailable ? 'This browser could not read your sticker book.' : <>Stickers <strong data-creature-sticker-count>{collected.length}/{DISCOVERY_CREATURES.length}</strong></>}</p>
           {collected.length > 0 && <div className="dinosaur-discovery__grid dinosaur-discovery__catalogue" aria-label="Collected creatures">
             {collected.map(item => <CreatureTile key={item.id} creature={item} onClick={() => visit(item)} collected />)}
           </div>}
@@ -265,7 +266,7 @@ export default function DinosaurDiscovery({ playerId, bigKid, onBack, soundOn, o
               {DISCOVERY_HABITATS.map(item => <option key={item.id} value={item.id}>{item.icon} {item.name} · {item.group}</option>)}
             </select>
           </label>
-          <p className="focus-game-message">Choose a creature to meet.</p>
+          <p className="focus-game-message discovery-habitat-prompt">Choose a creature to meet.</p>
           <div className="dinosaur-discovery__grid dinosaur-discovery__catalogue" aria-label="Creatures in this habitat">
             {habitat.creatures.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map(item => <CreatureTile key={item.id} creature={item} onClick={() => visit(item)} collected={album.stickers.includes(item.id)} />)}
           </div>
@@ -276,6 +277,7 @@ export default function DinosaurDiscovery({ playerId, bigKid, onBack, soundOn, o
           </label>}
         </>}
         <div className="focus-game-actions mt-3">
+          {!showAlbum && <button type="button" className="focus-game-button discovery-sticker-book" onClick={showStickers}>My sticker book</button>}
           <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
           <button type="button" className="focus-game-button" onClick={showAlbum ? returnToHabitats : leave}>{showAlbum ? 'Back to habitats' : 'Back'}</button>
         </div>

@@ -19,6 +19,9 @@
 .dino-jigsaw-instruction{grid-column:1/-1;font-size:.95rem;font-weight:750}
 .dino-jigsaw-board-controls{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px}
 .dino-jigsaw-progress{flex:1;margin:0;border-radius:999px;background:#fff9e9;padding:7px 12px;text-align:center;font-weight:900;color:#563416}
+.dino-jigsaw-progress strong{font-size:1.35rem;font-variant-numeric:tabular-nums}
+.dino-jigsaw-board[data-piece-selected]{border-color:#a65a1d;box-shadow:inset 0 0 0 4px #ffd45f,0 9px 0 #87441b,0 17px 24px #4a241d66}
+.dino-jigsaw-feedback[data-piece-selected]{background:#ffedb4;color:#6c4113;border-color:#d2a144}
 .dino-jigsaw-clue-toggle{min-height:48px;margin:0 0 9px;border:2px solid #713d19;border-radius:999px;background:#ffdb74;padding:8px 16px;font-weight:900;color:#3b2516;box-shadow:0 4px 0 #9a5724}
 .dino-jigsaw-clue-toggle:focus-visible,.dino-jigsaw-board button:focus-visible,.dino-jigsaw-tray [data-piece]:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 7px #114d91}
 .dino-jigsaw-board button{min-width:0;min-height:0;touch-action:manipulation}
