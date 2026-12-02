@@ -2585,5 +2585,16 @@
     "verifiedAt": "2026-12-02T12:42:42+00:00",
     "evidence": "docs/qa-evidence/catalogue-pair-05-20261202/README.md",
     "scope": "Cosmic all nine tactics boards and a saved bot match; Dino Detective 20 finds and next band unlocked."
+  },
+  "latestCataloguePair06": {
+    "runtime": "9ee2d8db04bfbabc6b733fcb01f30498c705df15",
+    "backendUrl": "https://dinospace-lh10d17f5-memas-projects-23a0001d.vercel.app",
+    "worker": "amari-discovery-v124",
+    "backendDeployment": "dpl_Gp5Cuq1Qf7To7H3W8gZAGTF9iMMc",
+    "gatewayDeployment": "6b1012952a576a95234a2cc4",
+    "entry": "/assets/arcade-WffZ26Yh.js",
+    "verifiedAt": "2026-12-02T12:44:45+00:00",
+    "evidence": "docs/qa-evidence/catalogue-pair-06-20261202/README.md",
+    "scope": "All three Addition Adventure and Number Line Jump chapters, saved replay, wrong retry and shared Back."
   }
 }
