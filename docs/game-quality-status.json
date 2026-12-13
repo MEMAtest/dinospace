@@ -2959,5 +2959,14 @@
     "gatewayDeployment": "6b1ee88b14ca14ac7527e009",
     "testsPassed": 788,
     "liveChecks": "Live Chromium. Each of three Pip modes finished 12/12 on a different viewport and reopened its stars. Mission one, undo and Back passed on all nine combinations. Odd One Out completed 18/18 on all three viewports, including retries and clues."
+  },
+  "pipRoverAndStudios20261213": {
+    "runtime": "9cfefb405ad69b970a9f1a5442491ab15d253782",
+    "worker": "amari-discovery-v157",
+    "backendUrl": "https://dinospace-5b0pmv37k-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_53LE2oA7QLr1YJbQTdffJQWRR2Fr",
+    "gatewayDeployment": "6b1eeaed44018de9f08b069d",
+    "testsPassed": 806,
+    "liveChecks": "Terra completed 108/108 live missions sequentially at 390, 820 and 1440 after parallel run timeouts. All 9 WebGL sessions retained stars on reload and returned to Creative Lab. Luna verified movement, reduced motion and Rocket Workshop launch/landing. Story Studio saved and reopened at five sizes. See docs/qa-evidence/illustrated-adventures-20261213."
   }
 }
