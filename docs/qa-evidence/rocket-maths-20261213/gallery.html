@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rocket Builder and Make 10</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.45 system-ui;background:#101738;color:#f8faff;margin:0 auto;max-width:1240px;padding:1.3rem}h1{margin:.2rem 0}header{display:flex;gap:1rem;justify-content:space-between;align-items:center;flex-wrap:wrap}small,footer{color:#a5c7ff}button{font:inherit;cursor:pointer;padding:.7rem 1rem;border:0;background:#29396c;color:white;border-radius:2rem;margin:.14rem}button[aria-pressed=true]{background:#70f5dc;color:#082645;font-weight:bold}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1rem}main.wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr))}img{display:block;width:100%;border-radius:1rem}h2{font-size:1.1rem;margin:1.25rem 0 .6rem}footer{padding:1rem 0}a{color:inherit}
+</style>
+<header><div><small>13 December 2026 · Preview v159</small><h1>Rocket Builder &amp; Make 10</h1></div>
+<nav aria-label="Viewports"><button value="390">Phone</button><button value="820">Tablet</button><button value="1440">Desktop</button></nav></header>
+<main></main><footer id="note"></footer>
+<script>
+const labels=['Rocket Builder','Make 10','Eight plus eight','Six stars earned'];
+const board=document.querySelector('main');
+function show(w){
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(w===b.value)));
+ board.classList.toggle('wide',w!=='390');
+ board.innerHTML=labels.map((name,i)=>'<section><h2>'+name+'</h2><a href="'+w+'-'+i+'.jpg"><img alt="'+name+' preview" src="'+w+'-'+i+'.jpg"></a></section>').join('');
+ document.getElementById('note').textContent='Luna · Chromium at '+w+' × '+({390:844,820:1100,1440:900})[w]+' · Select an image for its original size.';
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.value));show('390');
+</script>
+</html>

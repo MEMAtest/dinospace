@@ -1,0 +1,123 @@
+390 Rocket Builder 3D canvas [ 470, 576, 375.96875, 461.4375, 210, 671 ]
+390 Rocket Builder start [390,845,[376,461,210,671],[376,100,721,821]]
+390 Rocket Builder assembled [390,845,[376,413,210,623],[376,100,673,773],[196,48,783,831]]
+390 Rocket Builder 3D canvas [ 470, 516, 375.96875, 413.4375, 210, 623 ]
+390 Rocket Builder drag and keyboard f8c098b6f1 1be2fb743f 5ed902da02 0 97 127
+390 Rocket Builder ready [390,845,[376,413,210,623],[376,100,673,773],[150,48,783,831]]
+390 Rocket Builder landing 8196 no-preference Perfect landing!
+390 Rocket Builder PASS no-preference
+390 Make 10 3D canvas [ 473, 518, 378, 414.203125, 165, 579 ]
+390 Make 10 round 1 [390,845,[109,26,621,647],[358,82,687,769],[378,414,165,579]]
+390 Make 10 wrong feedback Maths Missions
+🔊
+1
+2
+3
+4
+5
+6
+Make 10
+6 + ? = 10
+
+6 + 2 = 8. Try a bigger number.
+
+2
+3
+4
+6
+💡 Hint
+Check answer
+390 Make 10 overcount 6 + 6 = 12. Try a smaller number. extra 2
+390 Make 10 correct [390,845,[109,26,621,647],[358,82,687,769],[378,414,165,579]]
+390 Make 10 solved 1 6 + ? = 10 4 { round: 0, solved: true, best: 1 }
+390 Make 10 solved 2 3 + ? = 10 7 { round: 1, solved: true, best: 2 }
+390 Make 10 overcount 8 + 8 = 16. Try a smaller number. extra 6
+390 Make 10 solved 3 8 + ? = 10 2 { round: 2, solved: true, best: 3 }
+390 Make 10 solved 4 5 + ? = 10 5 { round: 3, solved: true, best: 4 }
+390 Make 10 solved 5 1 + ? = 10 9 { round: 4, solved: true, best: 5 }
+390 Make 10 solved 6 7 + ? = 10 3 { round: 5, solved: true, best: 6 }
+390 Make 10 saved { round: 6, solved: false, best: 6 }
+390 Make 10 3D canvas [ 473, 518, 378, 414.203125, 165, 579 ]
+390 Make 10 PASS no-preference
+820 Rocket Builder 3D canvas [ 989, 804, 790.5, 643.25, 239, 883 ]
+820 Rocket Builder start [820,1101,[791,643,239,883],[768,130,943,1074]]
+820 Rocket Builder assembled [820,1101,[791,587,239,827],[768,130,887,1018],[261,56,1031,1087]]
+820 Rocket Builder 3D canvas [ 989, 734, 790.5, 587.09375, 239, 827 ]
+820 Rocket Builder drag and keyboard fef5273957 c2c49e8cee 0913ec09b9 0 97 127
+820 Rocket Builder ready [820,1101,[791,587,239,827],[768,130,887,1018],[199,56,1031,1087]]
+820 Rocket Builder landing 8287 reduce Perfect landing!
+820 Rocket Builder PASS reduce
+820 Make 10 3D canvas [ 994, 664, 795.40625, 530.546875, 218, 749 ]
+820 Make 10 round 1 [820,1101,[185,45,804,850],[594,106,901,1008],[795,531,218,749]]
+820 Make 10 wrong feedback Maths Missions
+🔊
+1
+2
+3
+4
+5
+6
+Make 10
+6 + ? = 10
+
+6 + 2 = 8. Try a bigger number.
+
+2
+3
+4
+6
+💡 Hint
+Check answer
+820 Make 10 overcount 6 + 6 = 12. Try a smaller number. extra 2
+820 Make 10 correct [820,1101,[186,45,804,850],[594,106,901,1008],[795,531,218,749]]
+820 Make 10 solved 1 6 + ? = 10 4 { round: 0, solved: true, best: 1 }
+820 Make 10 solved 2 3 + ? = 10 7 { round: 1, solved: true, best: 2 }
+820 Make 10 overcount 8 + 8 = 16. Try a smaller number. extra 6
+820 Make 10 solved 3 8 + ? = 10 2 { round: 2, solved: true, best: 3 }
+820 Make 10 solved 4 5 + ? = 10 5 { round: 3, solved: true, best: 4 }
+820 Make 10 solved 5 1 + ? = 10 9 { round: 4, solved: true, best: 5 }
+820 Make 10 solved 6 7 + ? = 10 3 { round: 5, solved: true, best: 6 }
+820 Make 10 saved { round: 6, solved: false, best: 6 }
+820 Make 10 3D canvas [ 994, 664, 795.40625, 530.546875, 218, 749 ]
+820 Make 10 PASS reduce
+1440 Rocket Builder 3D canvas [ 880, 949, 703.640625, 758.5625, 128, 887 ]
+1440 Rocket Builder start [1440,901,[704,759,128,887],[670,112,476,588]]
+1440 Rocket Builder assembled [1440,901,[704,759,128,887],[670,112,476,588],[286,61,599,660]]
+1440 Rocket Builder 3D canvas [ 880, 949, 703.640625, 758.5625, 128, 887 ]
+1440 Rocket Builder drag and keyboard 32d0c1495c e24d0fb0dd d033929c2b 0 97 127
+1440 Rocket Builder ready [1440,901,[704,759,128,887],[670,112,476,588],[218,61,599,660]]
+1440 Rocket Builder landing 8299 no-preference Perfect landing!
+1440 Rocket Builder PASS no-preference
+1440 Make 10 3D canvas [ 993, 921, 793.5625, 737.421875, 150, 888 ]
+1440 Make 10 round 1 [1440,901,[204,50,393,442],[578,88,518,605],[794,737,150,888]]
+1440 Make 10 wrong feedback Maths Missions
+🔊
+1
+2
+3
+4
+5
+6
+Make 10
+6 + ? = 10
+
+6 + 2 = 8. Try a bigger number.
+
+2
+3
+4
+6
+💡 Hint
+Check answer
+1440 Make 10 overcount 6 + 6 = 12. Try a smaller number. extra 2
+1440 Make 10 correct [1440,901,[204,50,393,442],[578,88,518,605],[794,737,150,888]]
+1440 Make 10 solved 1 6 + ? = 10 4 { round: 0, solved: true, best: 1 }
+1440 Make 10 solved 2 3 + ? = 10 7 { round: 1, solved: true, best: 2 }
+1440 Make 10 overcount 8 + 8 = 16. Try a smaller number. extra 6
+1440 Make 10 solved 3 8 + ? = 10 2 { round: 2, solved: true, best: 3 }
+1440 Make 10 solved 4 5 + ? = 10 5 { round: 3, solved: true, best: 4 }
+1440 Make 10 solved 5 1 + ? = 10 9 { round: 4, solved: true, best: 5 }
+1440 Make 10 solved 6 7 + ? = 10 3 { round: 5, solved: true, best: 6 }
+1440 Make 10 saved { round: 6, solved: false, best: 6 }
+1440 Make 10 3D canvas [ 993, 921, 793.5625, 737.421875, 150, 888 ]
+1440 Make 10 PASS no-preference

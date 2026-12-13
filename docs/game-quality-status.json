@@ -2977,5 +2977,14 @@
     "gatewayDeployment": "6b1ef97e836c1d10ea69aaea",
     "testsPassed": 818,
     "liveChecks": "Luna 36/36 and Terra 108/108 before publication, all four 3D worlds at 390, 820 and 1440. Public Little Explorer 36/36 with 1500 projected hit checks, saved progress and Back. See docs/qa-evidence/pip-terrain-20261213."
+  },
+  "rocketMaths20261213": {
+    "runtime": "26280a56ba4082da9e652ebfc75ce0c488ca1606",
+    "worker": "amari-discovery-v159",
+    "backendUrl": "https://dinospace-8ol01pq61-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_5CBGAcRRVzsqjVLx5b66ZvrAStu7",
+    "gatewayDeployment": "6b1efeafad6e351409371714",
+    "testsPassed": 826,
+    "liveChecks": "Luna and Terra independently passed both games at 390, 820 and 1440 before publication. Live 6/6 sessions including three rocket landings, 18 Make 10 rounds, overshoots, persistence and Back. See docs/qa-evidence/rocket-maths-20261213."
   }
 }

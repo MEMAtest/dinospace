@@ -1,0 +1,71 @@
+390 rocket start 390 844 {"scroll":[390,845],"canvas":[7,210,376,461,383,671],"gl":true,"pixels":[470,576],"minButton":44,"bottom":813,"unreachable":[]}
+390 rocket assembled 390 844 {"scroll":[390,845],"canvas":[7,210,376,413,383,623],"gl":true,"pixels":[470,516],"minButton":44,"bottom":831,"unreachable":[]}
+390 rocket angles 0 108 138 108
+390 rocket spin touch 6314292bdf 841b211459 e72a72df99
+390 rocket resize 360 640 {"scroll":[360,641],"canvas":[6,184,347,264,354,447],"gl":true,"pixels":[434,330],"minButton":44,"bottom":627,"unreachable":[]}
+390 rocket resize 740 390 {"scroll":[740,391],"canvas":[13,109,363,274,377,383],"gl":true,"pixels":[454,343],"minButton":44,"bottom":349,"unreachable":[]}
+390 rocket resize 768 1024 {"scroll":[768,1025],"canvas":[14,234,740,533,754,767],"gl":true,"pixels":[925,666],"minButton":44,"bottom":1011,"unreachable":[]}
+390 rocket resize 1024 660 {"scroll":[1024,661],"canvas":[18,117,500,530,519,647],"gl":true,"pixels":[625,663],"minButton":44,"bottom":498,"unreachable":[]}
+390 rocket resize 390 844 {"scroll":[390,845],"canvas":[7,210,376,413,383,623],"gl":true,"pixels":[470,516],"minButton":44,"bottom":831,"unreachable":[]}
+390 rocket ready 390 844 {"scroll":[390,845],"canvas":[7,210,376,413,383,623],"gl":true,"pixels":[470,516],"minButton":44,"bottom":831,"unreachable":[]}
+390 rocket stages [["three",1],["two",952],["one",2237],["flight",3747],["landing",6198],["landed",8247]]
+390 rocket landed 390 844 {"scroll":[390,845],"canvas":[7,210,376,413,383,623],"gl":true,"pixels":[470,516],"minButton":44,"bottom":831,"unreachable":[]}
+390 rocket saved {"rocket_workshop_v1:amari":"[0,1,3,2,3,0]"}
+390 rocket back http://127.0.0.1:4528/#/world/creative
+390 rocket PASS
+390 maths start 390 844 {"scroll":[390,845],"canvas":[6,165,378,414,384,579],"gl":true,"pixels":[473,518],"minButton":44,"bottom":824,"unreachable":[]}
+390 maths resize 360 640 {"scroll":[360,641],"canvas":[6,161,348,246,354,406],"gl":true,"pixels":[435,308],"minButton":44,"bottom":620,"unreachable":[]}
+390 maths resize 740 390 {"scroll":[740,391],"canvas":[4,108,412,279,416,387],"gl":true,"pixels":[515,349],"minButton":44,"bottom":330,"unreachable":[]}
+390 maths resize 768 1024 {"scroll":[768,1025],"canvas":[12,209,745,486,756,695],"gl":true,"pixels":[931,608],"minButton":44,"bottom":994,"unreachable":[]}
+390 maths resize 1024 660 {"scroll":[1024,661],"canvas":[10,128,564,523,574,651],"gl":true,"pixels":[705,654],"minButton":44,"bottom":512,"unreachable":[]}
+390 maths resize 390 844 {"scroll":[390,845],"canvas":[6,165,378,414,384,579],"gl":true,"pixels":[473,518],"minButton":44,"bottom":824,"unreachable":[]}
+390 maths wrong-retry 6 + ? = 10 6 6 purple counters and 6 blue counters. 0 empty spaces. 2 extra. 6 + 6 = 12. Try a smaller number.
+390 maths correct 390 844 {"scroll":[390,845],"canvas":[6,165,378,414,384,579],"gl":true,"pixels":[473,518],"minButton":44,"bottom":824,"unreachable":[]}
+390 maths wrong-retry 8 + ? = 10 8 8 purple counters and 8 blue counters. 0 empty spaces. 6 extra. 8 + 8 = 16. Try a smaller number.
+390 maths solved [["6 + ? = 10",4],["3 + ? = 10",7],["8 + ? = 10",2],["5 + ? = 10",5],["1 + ? = 10",9],["7 + ? = 10",3]]
+390 maths reward {"make10_v1:amari":"{\"round\":6,\"solved\":false,\"best\":6}"}
+390 maths restored {"make10_v1:amari":"{\"round\":0,\"solved\":false,\"best\":6}"}
+390 maths reopen 390 844 {"scroll":[390,845],"canvas":[6,165,378,414,384,579],"gl":true,"pixels":[473,518],"minButton":44,"bottom":824,"unreachable":[]}
+390 maths back http://127.0.0.1:4528/#/world/maths
+390 maths PASS
+820 rocket start 820 1100 {"scroll":[820,1101],"canvas":[15,239,791,643,805,883],"gl":true,"pixels":[989,804],"minButton":44,"bottom":1064,"unreachable":[]}
+820 rocket assembled 820 1100 {"scroll":[820,1101],"canvas":[15,239,791,587,805,827],"gl":true,"pixels":[989,734],"minButton":44,"bottom":1087,"unreachable":[]}
+820 rocket angles 0 108 138 108
+820 rocket spin touch 5e338565e5 b6d9c00a1d 877324a648
+820 rocket ready 820 1100 {"scroll":[820,1101],"canvas":[15,239,791,587,805,827],"gl":true,"pixels":[989,734],"minButton":44,"bottom":1087,"unreachable":[]}
+820 rocket stages [["three",2],["two",941],["one",2226],["flight",3514],["landing",5976],["landed",8271]]
+820 rocket landed 820 1100 {"scroll":[820,1101],"canvas":[15,239,791,587,805,827],"gl":true,"pixels":[989,734],"minButton":44,"bottom":1087,"unreachable":[]}
+820 rocket saved {"rocket_workshop_v1:amari":"[0,1,3,2,3,0]"}
+820 rocket back http://127.0.0.1:4528/#/world/creative
+820 rocket PASS
+820 maths start 820 1100 {"scroll":[820,1101],"canvas":[12,218,795,531,808,749],"gl":true,"pixels":[994,664],"minButton":44,"bottom":1069,"unreachable":[]}
+820 maths wrong-retry 6 + ? = 10 6 6 purple counters and 6 blue counters. 0 empty spaces. 2 extra. 6 + 6 = 12. Try a smaller number.
+820 maths correct 820 1100 {"scroll":[820,1101],"canvas":[12,218,795,531,808,749],"gl":true,"pixels":[994,664],"minButton":44,"bottom":1069,"unreachable":[]}
+820 maths wrong-retry 8 + ? = 10 8 8 purple counters and 8 blue counters. 0 empty spaces. 6 extra. 8 + 8 = 16. Try a smaller number.
+820 maths solved [["6 + ? = 10",4],["3 + ? = 10",7],["8 + ? = 10",2],["5 + ? = 10",5],["1 + ? = 10",9],["7 + ? = 10",3]]
+820 maths reward {"make10_v1:amari":"{\"round\":6,\"solved\":false,\"best\":6}"}
+820 maths restored {"make10_v1:amari":"{\"round\":0,\"solved\":false,\"best\":6}"}
+820 maths reopen 820 1100 {"scroll":[820,1101],"canvas":[12,218,795,531,808,749],"gl":true,"pixels":[994,664],"minButton":44,"bottom":1069,"unreachable":[]}
+820 maths back http://127.0.0.1:4528/#/world/maths
+820 maths PASS
+1440 rocket start 1440 900 {"scroll":[1440,901],"canvas":[26,128,704,759,730,887],"gl":true,"pixels":[880,949],"minButton":44,"bottom":577,"unreachable":[]}
+1440 rocket assembled 1440 900 {"scroll":[1440,901],"canvas":[26,128,704,759,730,887],"gl":true,"pixels":[880,949],"minButton":44,"bottom":660,"unreachable":[]}
+1440 rocket angles 0 108 138 108
+1440 rocket spin mouse 057ff9358a ff6ca073c1 865573a0ea
+1440 rocket ready 1440 900 {"scroll":[1440,901],"canvas":[26,128,704,759,730,887],"gl":true,"pixels":[880,949],"minButton":44,"bottom":660,"unreachable":[]}
+1440 rocket stages [["three",4],["two",957],["one",2245],["flight",3722],["landing",6341],["landed",8303]]
+1440 rocket landed 1440 900 {"scroll":[1440,901],"canvas":[26,128,704,759,730,887],"gl":true,"pixels":[880,949],"minButton":44,"bottom":660,"unreachable":[]}
+1440 rocket saved {"rocket_workshop_v1:amari":"[0,1,3,2,3,0]"}
+1440 rocket back http://127.0.0.1:4528/#/world/creative
+1440 rocket PASS
+1440 maths start 1440 900 {"scroll":[1440,901],"canvas":[14,150,794,737,807,888],"gl":true,"pixels":[993,921],"minButton":44,"bottom":681,"unreachable":[]}
+1440 maths wrong-retry 6 + ? = 10 6 6 purple counters and 6 blue counters. 0 empty spaces. 2 extra. 6 + 6 = 12. Try a smaller number.
+1440 maths correct 1440 900 {"scroll":[1440,901],"canvas":[14,150,794,737,807,888],"gl":true,"pixels":[993,921],"minButton":44,"bottom":681,"unreachable":[]}
+1440 maths wrong-retry 8 + ? = 10 8 8 purple counters and 8 blue counters. 0 empty spaces. 6 extra. 8 + 8 = 16. Try a smaller number.
+1440 maths solved [["6 + ? = 10",4],["3 + ? = 10",7],["8 + ? = 10",2],["5 + ? = 10",5],["1 + ? = 10",9],["7 + ? = 10",3]]
+1440 maths reward {"make10_v1:amari":"{\"round\":6,\"solved\":false,\"best\":6}"}
+1440 maths restored {"make10_v1:amari":"{\"round\":0,\"solved\":false,\"best\":6}"}
+1440 maths reopen 1440 900 {"scroll":[1440,901],"canvas":[14,150,794,737,807,888],"gl":true,"pixels":[993,921],"minButton":44,"bottom":681,"unreachable":[]}
+1440 maths back http://127.0.0.1:4528/#/world/maths
+1440 maths PASS
+issues 0
