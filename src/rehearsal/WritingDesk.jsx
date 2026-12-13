@@ -5,6 +5,7 @@ import TextAlign from '@tiptap/extension-text-align';
 import Image from '@tiptap/extension-image';
 import { FocusMenu } from '../components/shared/FocusMenu.jsx';
 import './writingDesk.css';
+import SceneBook from './SceneBook.jsx';
 import {
   WRITING_PROJECTS, checkWritingProject, countWritingBodyWords, writingHeadingText,
 } from './writingProjects.js';
@@ -19,7 +20,14 @@ const blankDocument = (project) => ({ type: 'doc', content: [
   { type: 'paragraph', content: [] },
   ...(project.id === 'planet-mini-report' ? [{ type: 'paragraph', content: [] }, { type: 'paragraph', content: [] }] : []),
 ] });
-export default function WritingDesk({ player = 'amari', playerId = player, registerDirty, onCelebrate = () => {}, onGameEvent, onPhaseChange, cancelNarration = () => {}, soundOn = false, onBack }) {
+export default function WritingDesk(props) {
+  const [projects, setProjects] = useState(false);
+  const player = props.playerId ?? props.player ?? 'amari';
+  if (!projects) return <SceneBook key={player} {...props} player={player} openProjects={() => setProjects(true)} />;
+  return <WritingProjects {...props} openStudio={() => setProjects(false)} />;
+}
+
+function WritingProjects({ openStudio, player = 'amari', playerId = player, registerDirty, onCelebrate = () => {}, onGameEvent, onPhaseChange, cancelNarration = () => {}, soundOn = false, onBack }) {
   const [screen, setScreen] = useState('map');
   const [panel, setPanel] = useState(null);
   const [activeProjectId, setActiveProjectId] = useState(null);
@@ -507,6 +515,7 @@ export default function WritingDesk({ player = 'amari', playerId = player, regis
       <div className="focus-game-body is-menu">
         <header className="focus-game-heading"><h1 id="writing-map-title">{complete ? `${activeProject.title} complete!` : 'My Writing Desk'}</h1></header>
         {panel ? <FocusMenu choices={projectOptions} onBack={closePanel} /> : <>
+          {!complete && <button type="button" className="focus-game-button" onClick={openStudio}>Story Studio</button>}
           <div className="writing-focus-planet">
             <img src={`/models/${primaryProject.planet === 'Earth' ? 'solar-v2' : 'solar-v1'}/${primaryProject.planet.toLowerCase()}.png`} alt={primaryProject.planet} />
           </div>

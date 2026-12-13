@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import RocketWorkshop from './RocketWorkshop.jsx';
 import LittleGameShell from '../LittleGameShell.jsx';
 import DragItem from '../DragItem.jsx';
 import HandHint from '../HandHint.jsx';
@@ -191,8 +192,10 @@ const BuildRound = ({ missing, colour, complete, mistake, speak, playSfx, firstR
 const RocketBuilder = (props) => {
   const { speak, playSfx } = props;
   const speakExact = useCallback((text) => speakPackagedOnly(speak, text, (line) => Boolean(getOfflineVoiceClip(line, 'en-US'))), [speak]);
+  const [lesson, setLesson] = useState(false);
   const [colourOrder] = useState(() => shuffled(ROCKET_COLOURS.map((colour, index) => ({ ...colour, index }))));
 
+  if (!lesson) return <RocketWorkshop key={props.playerId} {...props} speak={speakExact} lessons={() => setLesson(true)} />;
   return (
     <LittleGameShell
       {...props}

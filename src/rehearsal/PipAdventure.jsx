@@ -1,3 +1,4 @@
+import PipRover from './PipRover.jsx';
 import { useEffect, useRef, useState } from 'react';
 import {
   ARROWS,
@@ -192,6 +193,7 @@ function Mission({
       </header>
       <div className="pip-layout">
         <div className="pip-map" aria-label={world.title}>
+          <PipRover pos={pip.pos} facing={pip.facing} bounce={bounce} won={won} rewind={cursor === 0 || (!code.length && !bounce)} />
           {Array.from({ length: 25 }, (_, cell) => {
             const wall = map.walls.includes(cell);
             const locked = cell === map.gate && !pip.got;
@@ -215,6 +217,7 @@ function Mission({
                 key={cell}
                 className="pip-tile"
                 data-cell={cell}
+                data-obstacle={wall || undefined}
                 data-visited={visit >= 0 || undefined}
                 data-near={(mode === 0 && neighbour && !wall && !locked && !won) || undefined}
                 data-hint={cue || undefined}

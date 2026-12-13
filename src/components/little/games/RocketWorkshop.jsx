@@ -1,0 +1,201 @@
+import { useEffect, useRef, useState } from 'react';
+import { RocketPart } from '../VehicleArt.jsx';
+import { LITTLE_LINES, ROCKET_COLOURS } from '../../../data/littleGames.js';
+import { steps, stickers, variants, timings, nextSlot, readDesign, saveDesign } from './rocketWorkshop.js';
+import './rocketWorkshop.css';
+
+const boxes = ['49 78 102 146', '42 5 116 105', '5 150 190 110', '40 184 120 92'];
+const trims = ['#2267ed', '#ff458b', '#9534df', '#ef7204', '#018895'];
+function Module({ slot, choice, colour, lit }) {
+  const art = (part) => <RocketPart part={part} colour={colour} illustrated />;
+  if (slot === 0)
+    return (
+      <>
+        {art('body')}
+        <path
+          d="M57 106 Q100 111 143 106 M58 205 Q100 210 142 205"
+          stroke={trims[choice]}
+          strokeWidth="10"
+          fill="none"
+        />
+        <path d="M60 95 Q100 100 140 95" stroke="#ffffff99" strokeWidth="2" fill="none" />
+        {choice === 3 &&
+          Array.from({ length: 8 }, (_, i) => (
+            <rect key={i} x={60 + 10 * i} y={i % 2 ? 189 : 179} width="10" height="10" fill="#122349" />
+          ))}
+        {choice === 2 && <path d="M61 165 L70 156 M130 175 L139 166" stroke="#9b44df" strokeWidth="6" />}
+        {art('window')}
+      </>
+    );
+  if (slot === 1)
+    return (
+      <g
+        transform={`translate(100 103) scale(${[1, 1, 0.98, 0.86, 1.12][choice]} ${[1, 1.12, 0.72, 1.02, 0.9][choice]}) translate(-100 -92)`}
+      >
+        {art('nose')}
+      </g>
+    );
+  if (slot === 2)
+    return (
+      <g
+        transform={`translate(100 200) scale(${[1, 0.95, 0.85, 1.14, 1.12][choice]} ${[1, 1.26, 0.74, 1, 0.69][choice]}) translate(-100 -200)`}
+      >
+        {art('fins')}
+      </g>
+    );
+  const jets = [[100], [78, 122], [69, 100, 131], [100], [100]][choice];
+  return (
+    <>
+      {jets.map((x) => (
+        <g key={x} transform={`translate(${x} 215) scale(${[0.8, 0.56, 0.46, 1.07, 0.59][choice]})`}>
+          {lit && <g transform="translate(-100 -192) scale(1 .95)">{art('flame')}</g>}
+          <path d="M-21 -10 H21 L31 28 Q0 36 -31 28Z" fill="#334584" stroke="#95b9ff" strokeWidth="3" />
+          <path d="M-14 -6 H-6 L-9 26 H-21Z" fill="#9bcbff" />
+          <rect
+            x="-33"
+            y="20"
+            width="66"
+            height="11"
+            rx="5"
+            fill={lit ? '#fff270' : '#ff9230'}
+            stroke="#fff"
+            strokeWidth="2"
+          />
+        </g>
+      ))}
+    </>
+  );
+}
+
+function Icon({ slot, choice, colour }) {
+  if (slot === 4) return <span className="rw-paint" style={{ backgroundColor: ROCKET_COLOURS[choice].hex }} />;
+  if (slot === 5) return <span>{stickers[choice]}</span>;
+  return (
+    <svg aria-hidden="true" viewBox={boxes[slot]}>
+      <Module slot={slot} choice={choice} colour={colour} />
+    </svg>
+  );
+}
+
+const phases = {
+  testing: 'Testing engines…',
+  ready: 'Engines ready!',
+  three: '3',
+  two: '2',
+  one: '1',
+  flight: 'Blast off!',
+  landing: 'Coming home…',
+  landed: 'Perfect landing!',
+};
+export default function RocketWorkshop({
+  playerId = 'amari',
+  playSfx,
+  speak,
+  soundOn = true,
+  onPhaseChange,
+  lessons,
+}) {
+  const [design, setDesign] = useState(() => readDesign(playerId) ?? Array(6).fill(null));
+  const [slot, setSlot] = useState(() => Math.max(0, nextSlot(design)));
+  const [phase, setPhase] = useState('build');
+  const [unsaved, setUnsaved] = useState(false);
+  const audio = useRef();
+  useEffect(() => {
+    audio.current = { soundOn, speak, playSfx };
+  });
+  useEffect(() => {
+    onPhaseChange?.(phase === 'landed' ? 'finish' : 'play');
+  }, [phase, onPhaseChange]);
+  useEffect(() => {
+    if (!timings[phase]) return;
+    const [delay, next] = timings[phase];
+    const idx = ['three', 'two', 'one', 'flight'].indexOf(phase);
+    if (audio.current.soundOn && idx >= 0) {
+      audio.current.speak?.(LITTLE_LINES.countdown[idx]);
+      audio.current.playSfx?.(idx === 3 ? 'launch' : 'countdown');
+    }
+    const timer = setTimeout(() => setPhase(next), delay);
+    return () => clearTimeout(timer);
+  }, [phase]);
+  const busy = !!timings[phase];
+  const missing = nextSlot(design);
+  const colour = ROCKET_COLOURS[design[4] ?? 0].hex;
+  const choose = (i) => {
+    const next = design.map((v, k) => (k === slot ? i : v));
+    setDesign(next);
+    setUnsaved(!saveDesign(playerId, next));
+    if (soundOn) playSfx?.('click');
+    if (nextSlot(next) !== -1) setSlot(nextSlot(next));
+    setPhase('build');
+  };
+  const hero = phase === 'ready' ? 'Launch!' : phase === 'landed' ? 'Build again' : 'Test engines';
+  return (
+    <section className="rw-bay" data-board-focus="" data-flight={phase}>
+      <header>
+        <h1>🚀 Rocket Builder</h1>
+        <button type="button" disabled={busy} onClick={lessons}>
+          Lessons
+        </button>
+      </header>
+      <nav aria-label="Rocket parts">
+        {steps.map((name, k) => (
+          <button type="button" key={name} aria-pressed={slot === k} disabled={busy} onClick={() => setSlot(k)}>
+            <Icon slot={k} choice={design[k] ?? 0} colour={colour} />
+            <b>{name}</b>
+            {design[k] != null && <i>✓</i>}
+          </button>
+        ))}
+      </nav>
+      <div className="rw-stage">
+        <svg className="rw-ship" viewBox="0 0 200 305" role="img" aria-label="My rocket">
+          {[3, 2, 0, 1].map((k) => (
+            <g key={k} opacity={design[k] === null ? 0.56 : 1}>
+              <Module
+                slot={k}
+                choice={design[k] ?? 0}
+                colour={colour}
+                lit={['testing', 'flight', 'landing'].includes(phase)}
+              />
+            </g>
+          ))}
+          {design[5] != null && (
+            <text textAnchor="middle" x="100" y="191" fontSize="29">
+              {stickers[design[5]]}
+            </text>
+          )}
+        </svg>
+      </div>
+      <p role="status">
+        {phases[phase] ?? (missing < 0 ? 'Ready to test your rocket?' : 'Pick your ' + steps[slot].toLowerCase())}
+      </p>
+      <div className="rw-palette">
+        {variants[slot].map((name, i) => (
+          <button
+            key={name}
+            type="button"
+            disabled={busy}
+            aria-label={name + ' ' + steps[slot]}
+            aria-pressed={design[slot] === i}
+            onClick={() => choose(i)}
+          >
+            <Icon slot={slot} choice={i} colour={colour} />
+          </button>
+        ))}
+      </div>
+      {unsaved && (
+        <button type="button" onClick={() => setUnsaved(!saveDesign(playerId, design))}>
+          Couldn’t save. Try again
+        </button>
+      )}
+      {!busy && missing < 0 && (
+        <button
+          type="button"
+          className="rw-go"
+          onClick={() => setPhase(phase === 'ready' ? 'three' : phase === 'landed' ? 'build' : 'testing')}
+        >
+          {hero}
+        </button>
+      )}
+    </section>
+  );
+}

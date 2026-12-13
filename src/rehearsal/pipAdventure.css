@@ -26,7 +26,7 @@
 .pip-trip[data-world="1"] { --surface:#10895f; --rim:#155536; --tile:#2d7a3e99; --scene:right top; }
 .pip-trip[data-world="2"] { --surface:#057dc0; --rim:#103c86; --tile:#0b6ba466; --scene:left bottom; }
 .pip-trip[data-world="3"] { --surface:#9446c4; --rim:#612286; --tile:#67449c80; --scene:right bottom; }
-.pip-trip > header { display:flex; align-items:center; justify-content:space-between; width:min(100%,85rem);gap:4px;color:white;font-size:clamp(.87rem,2vw,1.25rem); text-shadow:0 2px 4px #03063a; }
+.pip-trip > header { position:relative; z-index:4; display:flex; align-items:center; justify-content:space-between; width:min(100%,85rem);gap:4px;color:white;font-size:clamp(.87rem,2vw,1.25rem); text-shadow:0 2px 4px #03063a; }
 .pip-trip button { touch-action:manipulation; padding:5px 9px; }
 .pip-trip > header button { background:#fff; font-size:clamp(.85rem,2vw,1rem); }
 .pip-layout { width:100%; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; align-items:center; align-content:center; gap:clamp(.5rem,1.6vw,1.5rem); flex:1; }
@@ -42,7 +42,7 @@
 .pip-bot img {width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #001544aa);}
 .pip-bot b {position:absolute; bottom:-3%;right:-5%; background:white;color:#132974;border-radius:50%;width:42%;aspect-ratio:1;display:grid; place-items:center;font-size:6cqw;}
 .pip-bot i {position:absolute; top:-10%;left:0;font-size:7cqw;}
-.pip-console { display:grid; width:min(100%,40rem); gap:clamp(5px,1.05dvh,12px); padding:clamp(7px,1.6vmin,20px); border:2px solid white; border-radius:1.25rem; background:#f3fafff5; box-shadow:0 5px var(--rim); grid-template-columns:minmax(0,1fr); }
+.pip-console { position:relative; z-index:4; display:grid; width:min(100%,40rem); gap:clamp(5px,1.05dvh,12px); padding:clamp(7px,1.6vmin,20px); border:2px solid white; border-radius:1.25rem; background:#f3fafff5; box-shadow:0 5px var(--rim); grid-template-columns:minmax(0,1fr); }
 .pip-console h1 { color:#172958; font-size:clamp(1.13rem,3vw,2rem); line-height:1.1; margin:0; font-weight:950; }
 .pip-console p {margin:0;line-height:1.15;font-size:clamp(.9rem,1.95vw,1.15rem);}
 .pip-code { display:flex; align-items:center; gap:.4rem; overflow-x:auto; background:#e1ecff; border-radius:.65rem; padding:.3rem; white-space:nowrap; }
@@ -166,3 +166,37 @@
 }
 .pip-trip .pip-code span { flex-shrink:0; }
 .pip-trip .pip-console .pip-pad button:active { transform:translateY(3px); }
+
+/* Keep each hit target on the logical board, above the painted island. */
+.pip-trip .pip-map {
+  position:relative;
+  isolation:isolate;
+  background:none;
+  box-shadow:none;
+  padding: 0;
+  gap: 0;
+  border: clamp(14px,4vmin,48px) solid transparent;
+}
+.pip-map::before {
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  inset:-10% -9% -10%;
+  background:url('/art/adventures/terrain.webp') var(--scene) / 202% 205% no-repeat;
+  filter:drop-shadow(0 6px 5px #180e5199);
+}
+.pip-trip[data-world="0"] .pip-map::before,.pip-trip[data-world="1"] .pip-map::before { background-size:201% 214%; }
+.pip-trip[data-world] .pip-map .pip-tile:not([data-hint],[data-visited],[data-near]):not(:has(.pip-sprite-star)) {
+  background: #ffffff12; border: 1px solid #fffc; border-radius: 16%; box-shadow: inset 0 -3px 6px #30104325;
+}
+.pip-trip[data-world] .pip-map .pip-tile[data-obstacle] {
+  background:#54316040; border-color:transparent; box-shadow:inset 0 -6px 7px #32155355;
+}
+.pip-trip[data-world] .pip-map .pip-tile[data-near]:not([data-visited],[data-hint]) { background:#fff7a269; border:3px solid #fff; }
+.pip-map [data-pip-3d] { position:absolute; width:25%; height:auto; aspect-ratio:1; z-index:3; pointer-events:none; transform:translate(-50%,-52%); filter:drop-shadow(0 4px 2px #38173566); }
+.pip-map[data-rendered] .pip-bot .pip-sprite { visibility:hidden; }
+.pip-map[data-rendered] .pip-bot b,.pip-map[data-rendered] .pip-bot i { z-index:4; }
+.pip-map .pip-tile { touch-action:manipulation; }
+.pip-map .pip-tile[data-obstacle] { font-size:13cqw; }
+.pip-trip[data-world="3"] .pip-map::before { background-size: 201% 194%; }
+@media(max-height:740px) { .pip-trip .pip-map { border-width: 12px; } }
+.pip-trip { overflow-x:clip; }
+.pip-trip .pip-map .pip-tile:focus-visible { outline:4px solid #501ba4; outline-offset:-4px; }
