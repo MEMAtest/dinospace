@@ -152,7 +152,7 @@ const JigsawRound = ({ scene, grid: [cols, rows], complete, mistake, speak, play
       </div>
 
       {!solved && (
-        <div ref={trayRef} className={`dino-jigsaw-tray grid w-full ${bigKid ? 'max-w-xl lg:w-96' : 'max-w-lg lg:w-80'} gap-3 rounded-[1.6rem] p-3 shadow-inner`} style={{ gridTemplateColumns: `repeat(${trayCols}, 1fr)` }} aria-label={`${pieces.length} picture pieces; ${tray.length} left`}>
+        <div ref={trayRef} data-piece-count={pieces.length} className={`dino-jigsaw-tray grid w-full ${bigKid ? 'max-w-xl lg:w-96' : 'max-w-lg lg:w-80'} gap-3 rounded-[1.6rem] p-3 shadow-inner`} style={{ gridTemplateColumns: `repeat(${trayCols}, 1fr)` }} aria-label={`${pieces.length} picture pieces; ${tray.length} left`}>
           {tray.map((pieceId, trayIndex) => {
             return (
               <DragItem

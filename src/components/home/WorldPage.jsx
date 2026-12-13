@@ -9,7 +9,7 @@ const WorldPage = ({
   world, games, bonusGameIds, favouriteGames, gamesPlayed, onLaunch, onToggleFavourite, onBack, soundOn, onToggleSound,
 }) => (
   <div className={`discovery-world-page relative flex min-h-[100dvh] w-full flex-col items-center gap-5 bg-gradient-to-b ${world.color} p-3 pb-10 sm:p-6`}>
-    <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/10 via-white/60 to-white/90" />
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-cover bg-center" style={{ backgroundImage: "url(/art/discovery-v2/environment.webp)" }} />
     <PageHeader
       title={world.title}
       subtitle={world.desc}

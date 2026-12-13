@@ -467,12 +467,13 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
   }, [intro, playing, optionsOpen, sceneIndex]);
 
   return <div ref={rootRef} data-board-focus="" className="puzzle-pop-root focus-game" data-puzzle-phase={phase}>
-    <main className={`focus-game-body ${intro || optionsOpen || !playing ? 'is-menu' : ''} ${playing && !optionsOpen ? 'puzzle-focus-main' : ''}`}>
+    <main style={{ '--side': chapter.grid }} className={`focus-game-body ${intro || optionsOpen || !playing ? 'is-menu' : ''} ${playing && !optionsOpen ? 'puzzle-focus-main' : ''}`}>
       <header className="focus-game-heading puzzle-focus-title">
         {!intro && scene && <p>Puzzle Pop · {chapter.name} · Picture {sceneIndex + 1} of {queue.length}</p>}
         <h1 ref={intro || playing ? headingRef : completionHeadingRef} tabIndex={-1}>{intro ? 'Puzzle Pop' : playing ? scene?.title : pendingSceneSave ? 'Picture ready to save' : phase === 'chapter-complete' ? `${chapter.name} saved!` : 'Picture complete!'}</h1>
       </header>
       {optionsOpen ? <FocusMenu choices={intro ? [...chapters, sound] : playOptions} onBack={closeOptions} /> : intro ? <>
+        <img className="puzzle-cover" src={chapter.scenes[0].image} alt={chapter.scenes[0].alt} />
         {saveNeedsRetry ? <p role="alert" className="focus-game-message">{retryMessage}</p> : <p className="focus-game-message">{chapter.grid}×{chapter.grid} puzzles · {chapter.skill}</p>}
         <div className="focus-game-actions">
           {saveNeedsRetry ? <button type="button" className="focus-game-button is-primary" disabled={rewardDrainBusy} onClick={retry}>{retryLabel}</button>
@@ -513,6 +514,7 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
                       const target = movePuzzlePopBoardFocus(slotIndex, event.key, chapter.grid);
                       if (target !== slotIndex) focusBoardSlot(target);
                     }} data-puzzle-slot={slotIndex} data-empty={!piece && hintSlot !== slotIndex || undefined} onClick={(event) => placePiece(slotIndex, selected, event.detail === 0)} aria-label={`Puzzle space ${slotIndex + 1}, ${piece ? 'piece in place' : 'empty'}${hintSlot === slotIndex ? ', hint space' : ''}`} className={`relative h-full w-full min-h-12 min-w-12 overflow-hidden rounded-md border border-white/80 focus-visible:z-10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-400 ${wrongSlot === slotIndex ? 'animate-shake bg-rose-100' : piece ? 'bg-white' : hintSlot === slotIndex ? 'bg-yellow-200 ring-4 ring-yellow-400' : 'bg-emerald-50'}`}>
+                      {!piece && <img aria-hidden="true" src={scene.image} alt="" draggable="false" className="pointer-events-none absolute max-w-none opacity-40" style={puzzlePopTileImageStyle(slotIndex, chapter.grid)} />}
                       {piece && <span aria-hidden="true" className="absolute inset-0 overflow-hidden"><img src={scene.image} alt="" draggable="false" className="absolute max-w-none object-cover" style={puzzlePopTileImageStyle(slotIndex, chapter.grid)} /><span className="absolute inset-0 border border-white/15" /></span>}
                       {!piece && hintSlot === slotIndex && <Lightbulb className="absolute inset-0 m-auto text-orange-600" aria-hidden="true" />}
                       {piece && <Check className="absolute right-0.5 top-0.5 rounded-full bg-emerald-600 p-0.5 text-white" size={20} aria-hidden="true" />}
@@ -522,13 +524,13 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
               </div>
             ))}
           </div>
-          <div className="puzzle-focus-tray">
-            <p className="font-bold">Pieces · {tray.length} left {tray.length > 10 && <span className="text-sm font-semibold sm:hidden">· swipe for more</span>}</p>
-            <div className="puzzle-piece-tray grid gap-1.5 sm:gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(48px, 1fr))' }} role="group" aria-label="Picture piece tray">
+        </section>
+        <div className="puzzle-focus-tray">
+            <p className="font-bold">Pieces · {tray.length} left</p>
+            <div className="puzzle-piece-tray grid gap-1.5 sm:gap-2" role="group" aria-label="Picture piece tray">
               {tray.map((piece, trayIndex) => <button type="button" key={piece.id} ref={(element) => { trayPieceRefs.current[piece.id] = element; }} onPointerDown={(event) => beginPiecePointer(event, piece)} onPointerMove={movePiecePointer} onPointerUp={finishPiecePointer} onPointerCancel={(event) => finishPiecePointer(event, true)} onLostPointerCapture={(event) => finishPiecePointer(event, true)} onClick={(event) => choosePiece(piece, event)} aria-pressed={selected?.id === piece.id} aria-label={`Choose loose piece ${trayIndex + 1}`} className={`puzzle-tray-piece relative aspect-square min-h-[48px] min-w-[48px] overflow-hidden rounded-xl border-2 bg-white shadow-sm focus-visible:outline focus-visible:outline-4 focus-visible:outline-orange-400 ${selected?.id === piece.id ? 'border-orange-600 ring-4 ring-orange-200' : 'border-white'}`}><span aria-hidden="true" className="absolute inset-0 overflow-hidden"><img src={scene.image} alt="" draggable="false" className="absolute max-w-none object-cover" style={puzzlePopTileImageStyle(piece.correctSlot, chapter.grid)} /></span></button>)}
             </div>
-          </div>
-        </section>
+        </div>
       </> : scene && <>
         <img src={scene.image} alt={`Completed puzzle: ${scene.alt}`} className="mx-auto mb-3 aspect-square w-[min(68vw,19rem)] rounded-xl object-cover" />
         <p role="status" className="focus-game-message">{scene.fact}</p>

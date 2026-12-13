@@ -4,9 +4,13 @@
 }
 .puzzle-pop-root .focus-game-button.is-primary { background: #68309a; border-color: #68309a; }
 .focus-game-body.puzzle-focus-main {
-  width: min(100%, 72rem);
+  width: 100%;
+  padding: .5rem;
+  background: linear-gradient(135deg,#effaffeb,#fff4ffed);
+  min-height: calc(100dvh - var(--game-exit-height, 56px));
+  align-content: start;
   display: grid;
-  grid-template-areas: "title" "preview" "play";
+  grid-template-areas: "title" "preview" "play" "tray";
   align-items: start;
   gap: .6rem;
 }
@@ -24,7 +28,7 @@
   align-items: center;
   justify-content: space-between;
   gap: .5rem;
-  min-height: 2.45rem;
+  min-height: 2.65rem;
   padding-inline: .55rem;
   border-inline-start: .25rem solid #74439e;
   border-radius: .4rem;
@@ -42,13 +46,13 @@
 }
 .puzzle-placed-meter strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
 .puzzle-placed-meter progress { width: min(45%, 14rem); height: .7rem; accent-color: #793daf; }
-.puzzle-board { max-width: min(34rem, max(24rem, calc(100dvh - 13rem))); border-color: #9173b4; }
+.puzzle-board { max-width: min(100%, max(17rem, calc(100dvh - 19rem - var(--side) * 6.25dvh))); border-color: #9173b4; }
 .puzzle-board[data-piece-selected] { border-color: #b04a21; }
 .puzzle-board [data-empty] { background: #e9e0fa; border-color: #c7a9e8; }
 .puzzle-board [data-empty].animate-shake { background: #ffd0cf; }
-.puzzle-focus-tray { width: min(100%, 34rem); margin-inline: auto; }
-.puzzle-piece-tray { margin-top: .35rem; padding: .3rem; border-radius: .7rem; background: #daddfc; }
-.puzzle-tray-piece { touch-action: pan-x pinch-zoom; cursor: grab; }
+.puzzle-focus-tray { grid-area: tray; width: 100%; min-width: 0; margin-inline: auto; }
+.puzzle-piece-tray { grid-template-columns: repeat(var(--side), minmax(0,1fr)); margin-top: .35rem; padding: .3rem; border-radius: .7rem; background: #daddfc; }
+.puzzle-tray-piece { touch-action: none; cursor: grab; }
 .puzzle-drag-preview {
   position: fixed;
   z-index: 30;
@@ -61,21 +65,31 @@
   pointer-events: none;
   transform: translate(-50%, -50%);
 }
-@media (min-width: 740px) {
-  .focus-game-body.puzzle-focus-main { grid-template-areas: "title title" "preview play"; grid-template-columns: minmax(12rem, .58fr) minmax(0, 1fr); gap: 1rem; }
-  .puzzle-focus-preview { grid-template-columns: 1fr; }
-  .puzzle-focus-picture { width: min(100%, 19rem); }
-}
-@media (max-width: 639px) {
-  .puzzle-piece-tray {
-    grid-auto-flow: column;
-    grid-template-columns: none !important;
-    grid-template-rows: repeat(2, 48px);
-    grid-auto-columns: 48px;
-    max-width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-x: contain;
+.puzzle-cover { width: 100%; height: min(45dvh, 26rem); object-fit: contain; margin-bottom: .75rem; }
+.puzzle-focus-picture { box-shadow: 0 0 0 3px white, 0 3px 8px #20355a38; }
+.puzzle-focus-main .puzzle-focus-title { margin: 0; }
+.puzzle-focus-main .puzzle-focus-title h1 { font-size: clamp(1.3rem,3vw,2rem); }
+.puzzle-focus-main .puzzle-piece-tray { gap: .35rem; }
+@media (orientation: portrait), (max-width: 699px) {
+  .focus-game-body.puzzle-focus-main { gap: .35rem; }
+  .puzzle-focus-preview { grid-template-columns: 3rem 1fr; }
+  .puzzle-focus-play { gap: .25rem; }
+  .puzzle-focus-tray { max-width: none; }
+  .puzzle-focus-tray .puzzle-piece-tray {
+    grid-template-columns: repeat(auto-fill, minmax(clamp(48px,6.4dvh,6rem), 1fr));
   }
-  .puzzle-piece-tray > button { height: 48px; width: 48px; }
+}
+@media (min-width: 700px) and (orientation: landscape) {
+  .focus-game-body.puzzle-focus-main {
+    --board: min(59vw, max(18rem, calc(100dvh - 11rem)));
+    grid-template-areas: "play title" "play preview" "play tray";
+    grid-template-columns: var(--board) minmax(18rem, min(37vw, max(18rem, calc(100dvh - 19rem))));
+    grid-template-rows: auto auto 1fr;
+    gap: .65rem clamp(.75rem, 2vw, 2.5rem);
+    justify-content: center;
+    align-content: start;
+    padding: .75rem;
+  }
+  .puzzle-focus-preview { grid-template-columns: min(11dvh, 28%) 1fr; }
+  .puzzle-focus-main .puzzle-board { max-width: none; }
 }
