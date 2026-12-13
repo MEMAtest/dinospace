@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 426">
+<defs>
+<radialGradient id="p" cx=".32" cy=".21" r=".78"><stop stop-color="#dcfaff"/><stop offset=".28" stop-color="#39cffe"/><stop offset=".74" stop-color="#2845e9"/><stop offset="1" stop-color="#4e128e"/></radialGradient>
+<linearGradient id="g" x2="0" y2="1"><stop stop-color="#fff485"/><stop offset=".7" stop-color="#ffb700"/><stop offset="1" stop-color="#ff690a"/></linearGradient>
+<path id="s" d="M0 -41L12 -14L44 -11L20 9L26 40L0 25L-26 40L-20 9L-44 -11L-12 -14Z" fill="url(#g)" stroke="#fff5a3" stroke-width="4" stroke-linejoin="round"/>
+</defs>
+<circle cx="320" cy="216" r="176" fill="url(#p)" stroke="#afffff" stroke-width="6"/>
+<ellipse cx="320" cy="233" rx="283" ry="54" transform="rotate(-18 320 233)" fill="none" stroke="url(#g)" stroke-width="22"/>
+<text x="318" y="279" font-family="system-ui,sans-serif" text-anchor="middle" font-weight="1000" font-size="198" stroke="#3c1681" stroke-width="17" paint-order="stroke" fill="white">10</text>
+<use href="#s" transform="translate(114 108) rotate(-14)"/><use href="#s" transform="translate(534 297) rotate(14) scale(.88)"/>
+</svg>

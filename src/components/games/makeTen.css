@@ -1,0 +1,258 @@
+.discovery-game-content > .mt-game {
+  min-height: calc(100dvh - var(--game-exit-height, 56px));
+  border: 0;
+  border-radius: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(185px, 1fr) auto;
+  padding: clamp(6px, 1.5vmin, 22px);
+  gap: clamp(4px, 1dvh, 15px);
+  justify-items: center;
+  background:
+    linear-gradient(#030e68a8, #104fed44),
+    url('/art/discovery-v2/environment.webp') center/cover;
+  color: white;
+  text-align: center;
+  font-weight: 900;
+}
+.mt-game header,
+.mt-actions,
+.mt-progress {
+  display: flex;
+  gap: clamp(6px, 1vw, 18px);
+  justify-content: center;
+  align-items: center;
+}
+.mt-game h1,
+.mt-game button,
+.mt-progress b,
+.mt-game h2 {
+  margin: 0;
+  line-height: 1.15;
+  font-weight: 1000;
+  border: 2px solid #f3faff;
+  color: white;
+  text-shadow: 0 2px 3px #29116e;
+  background: linear-gradient(#819bff, #542ee7 55%, #271fad);
+  box-shadow:
+    inset 0 3px 5px #ffffff88,
+    0 4px 0 #1d158f,
+    0 0 14px #61d7ff80;
+  border-radius: 2rem;
+}
+.mt-game h1 {
+  font-size: clamp(1.25rem, 4.4vmin, 2.8rem);
+  padding: 0.22em 0.87em;
+}
+.mt-game button {
+  min-height: 44px;
+  min-width: 44px;
+  touch-action: manipulation;
+  padding: 0.4em;
+  font-size: clamp(1rem, 2.3vmin, 1.55rem);
+}
+.mt-game button:focus-visible {
+  outline: 4px solid #6efffb;
+  outline-offset: 4px;
+}
+.mt-progress {
+  position: relative;
+  margin: 0.35rem 0;
+  isolation: isolate;
+}
+.mt-progress::before {
+  content: '';
+  position: absolute;
+  inset: 47% 0 auto;
+  height: 4px;
+  background: white;
+  box-shadow: 0 0 8px #ffe600;
+  z-index: -1;
+}
+.mt-progress b {
+  display: grid;
+  place-items: center;
+  width: clamp(30px, 6.6vmin, 64px);
+  aspect-ratio: 1;
+  font-size: clamp(1rem, 3vmin, 1.85rem);
+  background: radial-gradient(circle at 35% 20%, #9bffff, #036fed 47%, #291082);
+}
+.mt-progress [data-now='true'],
+.mt-controls h2,
+.mt-actions .mt-go {
+  color: #391073;
+  text-shadow: 0 2px 1px white;
+  background: linear-gradient(#fff9af, #ffd739 45%, #ff9616);
+  box-shadow:
+    0 4px #d5541d,
+    inset 0 0 6px white,
+    0 0 13px #ffdb47;
+}
+.mt-progress [data-earned='true'] {
+  background: linear-gradient(#65f5be, #008240);
+  color: #ffed59;
+}
+.mt-stage {
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+.mt-flat {
+  display: grid;
+  width: min(90%, 26rem, 51dvh);
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.4rem;
+  font-size: 5rem;
+}
+.mt-flat b {
+  border: 3px solid white;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.mt-flat [data-type='purple'] {
+  background: #971fff;
+}
+.mt-flat [data-type='blue'] {
+  background: #04eaff;
+}
+.mt-flat[data-hint='true'] [data-type='empty'],
+.mt-extra b {
+  border-color: #ffe432;
+}
+.mt-extra {
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+}
+.mt-extra b {
+  width: 14%;
+}
+.mt-stage:has([data-ready]) .mt-flat {
+  display: none;
+}
+.mt-controls {
+  display: grid;
+  width: min(100%, 39rem);
+  gap: clamp(6px, 1.25dvh, 17px);
+  align-content: center;
+  justify-items: center;
+  background: linear-gradient(145deg, #371993eb, #063e9aeb);
+  border: 2px solid #9beaff;
+  box-shadow:
+    inset 0 0 22px #0bcaff,
+    0 5px 12px #25196a88;
+  padding: clamp(8px, 1.6vmin, 20px);
+  border-radius: 1.75rem;
+}
+.mt-controls h2 {
+  font-size: clamp(1.25rem, 3.5vmin, 2.6rem);
+  padding: 0.12em 1.4em;
+  margin-top: -0.97em;
+}
+.mt-controls p {
+  font-size: clamp(0.95rem, 2.4vmin, 1.65rem);
+  line-height: 1.24;
+  margin: 0;
+}
+.mt-question {
+  font-size: clamp(1.5rem, 5vmin, 3rem);
+  line-height: 1.1;
+  font-weight: 1000;
+}
+.mt-answers {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(6px, 1.4vmin, 16px);
+  width: 100%;
+  padding-bottom: 0.25rem;
+}
+.mt-answers button {
+  height: clamp(54px, 9.3dvh, 110px);
+  padding: 0;
+  font-size: clamp(2rem, 6vmin, 4.2rem);
+  text-shadow:
+    0 3px 1px #320774,
+    -1px -1px 1px #461374;
+  background:
+    radial-gradient(ellipse 9% 5% at 24% 13%, white 40%, transparent 100%),
+    linear-gradient(var(--a), var(--b));
+  border-radius: 25%;
+  --a: #ffea20;
+  --b: #ff8500;
+}
+.mt-answers button:nth-child(2) {
+  --a: #ff78ed;
+  --b: #ef086a;
+}
+.mt-answers button:nth-child(3) {
+  --a: #bafe30;
+  --b: #059b30;
+}
+.mt-answers button:nth-child(4) {
+  --a: #00faff;
+  --b: #0454ea;
+}
+.mt-answers button[aria-pressed='true'] {
+  outline: 4px solid #fff75e;
+  box-shadow: 0 0 12px 4px #ffc024;
+  transform: translateY(-3px);
+}
+.mt-actions {
+  width: 100%;
+  padding-bottom: 5px;
+}
+.mt-actions .mt-go {
+  width: 65%;
+  font-size: clamp(1.1rem, 2.7vmin, 1.8rem);
+}
+.mt-actions .mt-go:disabled {
+  background: #c4cbe7;
+  box-shadow: none;
+  color: #4b4e77;
+  text-shadow: none;
+}
+@media (orientation: landscape) and (min-width: 650px) {
+  .discovery-game-content > .mt-game {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .mt-game header {
+    grid-column: 1;
+  }
+  .mt-progress {
+    grid-area: 1/2;
+  }
+  .mt-stage {
+    grid-area: 2/1;
+  }
+  .mt-controls {
+    grid-area: 2/2;
+    align-self: center;
+    gap: clamp(7px, 2.7dvh, 26px);
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .discovery-game-content > .mt-game {
+    padding: 4px;
+    gap: 3px;
+  }
+  .mt-controls {
+    padding: 5px;
+    gap: 4px;
+    margin-top: 8px;
+  }
+  .mt-controls h2 {
+    font-size: 1rem;
+  }
+  .mt-answers button {
+    height: 44px;
+  }
+  .mt-controls p {
+    font-size: 0.85rem;
+  }
+  .mt-actions .mt-go {
+    font-size: 1rem;
+  }
+}

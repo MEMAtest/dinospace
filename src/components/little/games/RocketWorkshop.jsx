@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { RocketPart } from '../VehicleArt.jsx';
 import { LITTLE_LINES, ROCKET_COLOURS } from '../../../data/littleGames.js';
 import { steps, stickers, variants, timings, nextSlot, readDesign, saveDesign } from './rocketWorkshop.js';
+import ToyStage from '../../shared/ToyStage.jsx';
+import { rocketModel } from './rocketModel.js';
 import './rocketWorkshop.css';
 
 const boxes = ['49 78 102 146', '42 5 116 105', '5 150 190 110', '40 184 120 92'];
@@ -117,6 +119,7 @@ export default function RocketWorkshop({
     const timer = setTimeout(() => setPhase(next), delay);
     return () => clearTimeout(timer);
   }, [phase]);
+  const model = useMemo(() => () => rocketModel(design, phase), [design, phase]);
   const busy = !!timings[phase];
   const missing = nextSlot(design);
   const colour = ROCKET_COLOURS[design[4] ?? 0].hex;
@@ -147,6 +150,8 @@ export default function RocketWorkshop({
         ))}
       </nav>
       <div className="rw-stage">
+        <ToyStage name="rocket" model={model} label="My rocket. Drag or press left and right to turn. Home faces forward." turnable />
+        {!busy && <small className="rw-turn">↔ Drag to turn</small>}
         <svg className="rw-ship" viewBox="0 0 200 305" role="img" aria-label="My rocket">
           {[3, 2, 0, 1].map((k) => (
             <g key={k} opacity={design[k] === null ? 0.56 : 1}>

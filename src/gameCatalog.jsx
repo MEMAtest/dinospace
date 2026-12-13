@@ -33,6 +33,7 @@ import StorybookStudio from './components/games/StorybookStudio.jsx';
 import DinoJigsaw from './components/little/games/DinoJigsaw.jsx';
 import ShadowMatch from './components/little/games/ShadowMatch.jsx';
 import DinosaurDiscovery from './components/little/games/DinosaurDiscovery.jsx';
+import MakeTen from './components/games/MakeTen.jsx';
 import RocketBuilder from './components/little/games/RocketBuilder.jsx';
 import FuelUp from './components/little/games/FuelUp.jsx';
 import FireRescue from './components/little/games/FireRescue.jsx';
@@ -50,7 +51,9 @@ const SolarSystem = lazy(() => import('./components/games/SolarSystem.jsx'));
 
 const icon = (Icon, tone, label, kind = 'default') => <GameIcon Icon={Icon} tone={tone} label={label} kind={kind} image={kind === 'letters' ? letterRocketArt : undefined} />;
 
+
 const GAME_MENU_DEFINITIONS = [
+  { id: 'make10', title: 'Make 10', desc: 'Find the missing planet', catalogueArt: '/art/adventures/make-ten.svg', color: 'bg-gradient-to-br from-indigo-500 to-blue-800', category: 'Maths', badge: 'NEW', component: MakeTen },
   {id:'codecadets',icon:<GameIcon image="/art/discovery-v2/pip.webp" alt="Pip the rover" label="Code Cadets"/>,title:'Code Cadets',desc:'Build, fix and shorten Pip’s programs',color:'bg-gradient-to-br from-blue-500 to-cyan-500',category:'Create',badge:'NEW',component:CodeCadetsGame},
   {id:'writingdesk',icon:icon(PenLine,'text-fuchsia-500','My Writing Desk'),title:'My Writing Desk',desc:'Postcards, field notes and reports',color:'bg-gradient-to-br from-violet-500 to-pink-500',category:'Create',badge:'NEW',component:WritingDeskGame},
   { id: 'tictactoe', icon: icon(Grid3X3, 'text-cyan-600', 'Cosmic noughts and crosses', 'tictactoe'), title: 'Cosmic Tic-Tac-Toe', desc: 'Dinos vs rockets!', color: 'bg-gradient-to-br from-slate-800 via-indigo-800 to-cyan-700', category: 'Quick Think', badge: 'NEW' , component: TicTacToe },

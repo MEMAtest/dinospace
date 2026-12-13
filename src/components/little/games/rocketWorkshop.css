@@ -292,3 +292,8 @@
     animation: none;
   }
 }
+.rw-stage:has([data-ready]) .rw-ship, .rw-stage:not(:has([data-ready])) .rw-turn {display:none}
+.rw-stage [data-scene]{cursor:grab}
+.rw-stage [data-scene]:active{cursor:grabbing}
+.rw-stage [data-scene]:focus-visible{outline:3px solid #8affff;outline-offset:-4px;border-radius:24px}
+.rw-turn{position:absolute;bottom:0;right:1%;pointer-events:none;padding:.19em .62em;border-radius:18px;background:#151c6bd9;font-size:clamp(.74rem,1.8vmin,1.05rem)}

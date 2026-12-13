@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { BONUS_GAME_IDS, gameSearchTerms, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, LITTLE_MATHS_GAME_IDS, matchesGameSearch, PRACTICE_GAME_IDS } from '../src/data/learningWorlds.js';
 
 const EXPECTED_GAME_IDS = [
-  'tictactoe', 'hangman', 'dino', 'jet', 'solar', 'german', 'math', 'letters',
+  'make10', 'tictactoe', 'hangman', 'dino', 'jet', 'solar', 'german', 'math', 'letters',
   'memory', 'pattern', 'spot', 'puzzle', 'trace', 'phonics', 'addition', 'subtraction',
   'astronaut', 'worldmap', 'counting', 'words', 'storybooks', 'colormix', 'oddoneout', 'timeteller', 'numberline', 'chess',
   'dinojigsaw', 'shadowmatch', 'rocketbuilder', 'fuelup', 'firerescue', 'ladder',
@@ -31,7 +31,7 @@ test('little explorer games all exist in a world and never include reading-heavy
 test('both maths homes give counting and the four chapter games an early route', () => {
   const starters = ['counting', 'addition', 'numberline', 'subtraction', 'timeteller'];
   assert.deepEqual(LITTLE_MATHS_GAME_IDS, starters);
-  assert.deepEqual(LEARNING_WORLDS.find(({ id }) => id === 'maths').gameIds.slice(0, starters.length), starters);
+  assert.deepEqual(LEARNING_WORLDS.find(({ id }) => id === 'maths').gameIds.slice(0, starters.length + 1), ['make10', ...starters]);
   assert.ok(starters.every(id => LITTLE_EXPLORER_GAME_IDS.includes(id)));
 });
 

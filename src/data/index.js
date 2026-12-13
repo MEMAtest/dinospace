@@ -969,6 +969,7 @@ export const GAME_LABELS = {
   dino: 'Dino Detective',
   jet: 'Sky Shapes',
   german: 'German Garage',
+  make10: 'Make 10',
   math: 'Monster Math',
   letters: 'Letter Launch',
   memory: 'Memory Match',
