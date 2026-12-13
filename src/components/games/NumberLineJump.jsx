@@ -1,3 +1,4 @@
+import { Welcome } from './NumberStage.jsx';
 import { createArithmeticSeed } from '../../data/arithmeticAdventure.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { NUMBER_LINE_CHAPTERS, createNumberLineRun } from '../../data/timeLineAdventure.js';
@@ -399,13 +400,14 @@ export default function NumberLineJump({
   const limit = chapter.max;
   const missingStart = q?.type === 'missing' && q.missing === 0 && !locked && !hintUsed;
   const missingEnd = q?.type === 'missing' && q.missing === 2 && !locked && !hintUsed;
-  return <div data-board-focus="" className="focus-game maths-focus" data-numberline-phase={phase} data-numberline-question={menu ? undefined : q.id} data-run-seed={menu ? undefined : seed} data-chapter={menu ? undefined : chapter.id} data-mission-index={menu ? undefined : ri + 1}>
+  return <div data-board-focus="" className="focus-game orbit-school trail-school maths-focus" data-numberline-phase={phase} data-numberline-question={menu ? undefined : q.id} data-run-seed={menu ? undefined : seed} data-chapter={menu ? undefined : chapter.id} data-mission-index={menu ? undefined : ri + 1}>
     <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : ''}`} data-mission-type={menu ? undefined : q.type}>
       <header className="focus-game-heading">
         {!menu && <p>Number Line Jump · {chapter.title} · {ri + 1} of 6</p>}
         <h1 ref={headingRef} tabIndex={-1}>{ phase === 'done' ? 'Progress saved!' : menu ? 'Number Line Jump' : q.prompt}</h1>
       </header>
       {optionsOpen ? <FocusMenu choices={menu ? [...chapterChoices, soundChoice] : playChoices} onBack={closeOptions} /> : menu ? <>
+        <Welcome counting={true} />
         {phase === 'done' && <p role="status" className="focus-game-message">{feedback}</p>}
         {startBlocked || startError ? <p role="alert" className="focus-game-message">{startError || (!progressState.ok ? 'Saved progress could not be checked.' : 'Confirm the saved reward before starting.')}</p> : <p className="focus-game-message">{nextChapter.skill} · six missions</p>}
         <div className="focus-game-actions">
@@ -418,10 +420,10 @@ export default function NumberLineJump({
           <p>Hops made <strong data-hops-made>{trail.length}/{q.b}</strong></p>
           <progress aria-label="Hops made" value={trail.length} max={q.b} />
         </div>}
-        {q.type === 'compare' ? <div className="maths-play-model my-3 grid gap-2">
-          <NumberLineJourney compact limit={limit} start={q.start1} end={q.end1} position={q.end1} showRoute label={`Frog A · ${q.hops1} hops`} />
-          <NumberLineJourney compact limit={limit} start={q.start2} end={q.end2} position={q.end2} showRoute label={`Frog B · ${q.hops2} hops`} />
-        </div> : <div className="maths-play-model my-3"><NumberLineJourney compact limit={limit} label={q.type === 'hop' ? locked ? `${trail.length} of ${q.b} hops made` : 'Follow the frog' : q.missing === 0 ? 'Find the start' : q.missing === 1 ? 'Count the spaces' : 'Find the landing number'}
+        {q.type === 'compare' ? <div className="maths-play-model trail-play grid gap-2">
+          <NumberLineJourney compact limit={limit} start={q.start1} end={q.end1} position={q.end1} showRoute label={`Frog A · ${q.hops1} hop${q.hops1 === 1 ? '' : 's'}`} />
+          <NumberLineJourney compact limit={limit} start={q.start2} end={q.end2} position={q.end2} showRoute label={`Frog B · ${q.hops2} hop${q.hops2 === 1 ? '' : 's'}`} />
+        </div> : <div className="maths-play-model trail-play"><NumberLineJourney compact limit={limit} label={q.type === 'hop' ? locked ? `${trail.length} of ${q.b} hops made` : 'Follow the frog' : q.missing === 0 ? 'Find the start' : q.missing === 1 ? 'Count the spaces' : 'Find the landing number'}
           start={q.type === 'hop' ? q.a : missingStart ? undefined : q.start} end={q.type === 'hop' || missingEnd ? undefined : q.end} position={q.type === 'hop' ? position : missingEnd ? q.start : q.end}
           trail={trail} showRoute={q.type === 'missing' && (hintUsed || locked)} onSwipe={q.type === 'hop' ? direction => hopTo(position + direction) : undefined} disabled={locked} /></div>}
         {activeHop && <div className="focus-game-actions my-3" role="group" aria-label="Hop controls">

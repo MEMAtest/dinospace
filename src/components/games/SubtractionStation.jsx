@@ -1,3 +1,5 @@
+import { TakeStage } from './TrailStage.jsx';
+import { Welcome } from './NumberStage.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SUBTRACTION_CHAPTERS, arithmeticNarrationSegments, createSubtractionRun, createArithmeticSeed, arithmeticRewardUnits, scoreArithmeticResults } from '../../data/arithmeticAdventure.js';
 import {
@@ -212,10 +214,10 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
     if (!correct) {
       setMistake(true);
       const guidance = question.type !== 'compare'
-        ? question.b === 0 ? 'Nothing is taken away. The starting group stays the same.' : `Tap ${question.b} ${question.b === 1 ? question.one : question.many} to mark them as taken away. Count the ones left.`
+        ? question.b === 0 ? question.clue : 'Once you’ve taken them away, count the toys without a cross.'
         : question.a === question.b
-          ? 'Pair one counter from each group. They have the same number, so none are left unpaired.'
-          : 'Pair one counter from each group. Count what is left unpaired.';
+          ? 'Each blue counter has a gold partner. How many are left without a partner?'
+          : 'Look for empty rings. Count the counters without a partner.';
       setFeedback(guidance);
       tell(speak, question.clue, arithmeticNarrationSegments(question, 'clue'));
       playSfx('wrong');
@@ -351,14 +353,16 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
       const paired = Math.min(question.a, question.b);
       const pairCount = Math.max(question.a, question.b);
       return <div className="maths-subtraction-board rounded-2xl border-2 border-violet-200 bg-white p-2 sm:p-4">
-        <p className="subtraction-compare-cue"><span>Group A</span><span>Group B</span><strong>Count the unpaired counters.</strong></p>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-1 sm:gap-2" role="group" aria-label={`Aligned pairs: Group A has ${question.a}; Group B has ${question.b}`}>
+        <p className="subtraction-compare-cue"><span>Blue · A</span><span>Gold · B</span><strong>Count the unpaired counters.</strong></p>
+        <div className="compare-grid">
+          <TakeStage question={question} removed={removedTokens} />
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-1 sm:gap-2" role="group" aria-label={`Aligned pairs: Group A has ${question.a}; Group B has ${question.b}`}>
           {pairCount === 0 ? <p className="col-span-full rounded-xl bg-slate-50 p-2 text-center text-sm font-bold">Both groups are empty. There are 0 unpaired.</p> : Array.from({ length: pairCount }, (_, index) => <div key={index} aria-label={`Pair position ${index + 1}`} className="flex min-h-10 items-center justify-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 p-1 sm:min-h-12 sm:gap-1 sm:rounded-xl sm:p-2">
             <span aria-label={index < question.a ? `Group A counter ${index + 1}${index < paired ? ', paired' : ', unpaired'}` : 'No Group A counter'} className={`flex h-7 w-7 items-center justify-center rounded-md ${index < question.a ? 'bg-sky-100' : 'bg-white'} ${index >= paired && index < question.a ? 'ring-2 ring-amber-500' : ''}`}>{index < question.a ? <span className={`h-5 w-5 rounded-full ${colorClass.blue}`} /> : <span aria-hidden="true" className="text-slate-300">·</span>}</span>
             <span aria-hidden="true" className={`text-sm font-black ${index < paired ? 'text-violet-700' : 'text-slate-300'}`}>{index < paired ? '↔' : ' '}</span>
             <span aria-label={index < question.b ? `Group B counter ${index + 1}${index < paired ? ', paired' : ', unpaired'}` : 'No Group B counter'} className={`flex h-7 w-7 items-center justify-center rounded-md ${index < question.b ? 'bg-amber-100' : 'bg-white'} ${index >= paired && index < question.b ? 'ring-2 ring-amber-500' : ''}`}>{index < question.b ? <span className={`h-5 w-5 rounded-full ${colorClass.gold}`} /> : <span aria-hidden="true" className="text-slate-300">·</span>}</span>
           </div>)}
-        </div>
+        </div></div>
       </div>;
     }
     const selected = new Set(removedTokens);
@@ -367,7 +371,8 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
       {!locked && <p className="subtraction-step">{removedTokens.length < question.b ? `Tap ${question.b - removedTokens.length} more to take away.` : `${question.b === 0 ? 'Nothing is taken away. ' : ''}Choose how many are left.`}</p>}
       <div role="group" aria-label={`Starting group: ${question.a} ${question.a === 1 ? question.one : question.many}. ${removedTokens.length} marked to take away.`} className="maths-subtraction-group rounded-xl border-2 border-slate-200 bg-slate-50 p-2 sm:p-3">
         <div className="mb-1 flex flex-wrap items-center justify-between gap-1 text-sm"><b>Starting group · {question.a}</b><span className="font-bold text-rose-700">Take away · {question.b}</span></div>
-        <div className="flex flex-wrap justify-center gap-1 sm:gap-2" aria-label="Tap objects to mark them for taking away">
+        <div className="take-grid flex flex-wrap justify-center gap-1 sm:gap-2" style={{'--cols': Math.max(1,Math.min(question.a,Math.ceil(Math.sqrt(question.a*1.22))))}} aria-label="Tap objects to mark them for taking away">
+          <TakeStage question={question} removed={removedTokens} />
           {Array.from({ length: question.a }, (_, index) => <button key={index} type="button" disabled={locked || (!selected.has(index) && removedTokens.length >= question.b)} onClick={() => setRemovedTokens(previous => {
             if (previous.includes(index)) return previous.filter(item => item !== index);
             return previous.length < question.b ? [...previous, index] : previous;
@@ -411,13 +416,14 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
   const equation = question?.type === 'compare'
     ? `${question.a} and ${question.b} → ${locked ? question.answer : '?'} unpaired`
     : null;
-  return <div data-board-focus="" className="focus-game maths-focus" data-subtraction-phase={phase} data-subtraction-question={menu ? undefined : question?.id} data-subtraction-run-seed={menu ? undefined : seed}>
+  return <div data-board-focus="" className="focus-game orbit-school trail-school maths-focus" data-subtraction-phase={phase} data-subtraction-question={menu ? undefined : question?.id} data-subtraction-run-seed={menu ? undefined : seed}>
     <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : ''}`}>
       <header className="focus-game-heading">
         {!menu && <p>Subtraction Station · {chapter.title} · {roundIndex + 1} of 6</p>}
         <h1 ref={headingRef} tabIndex={-1}>{phase === 'done' ? 'Chapter saved!' : menu ? 'Subtraction Station' : question?.prompt}</h1>
       </header>
       {optionsOpen ? <FocusMenu choices={menu ? [...chapterChoices, soundChoice] : playChoices} onBack={closeOptions} /> : menu ? <>
+        <Welcome counting={false} />
         {phase === 'done' && <p role="status" className="focus-game-message">{feedback}</p>}
         {startBlocked || startError
           ? <p role="alert" className="focus-game-message">{startError || (!progressState.ok ? 'Saved chapter progress could not be checked.' : 'Confirm the saved reward before starting.')}</p>
@@ -428,8 +434,8 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
         </div>
       </> : <>
-        {equation && <p className="mb-3 text-center text-2xl font-black" aria-label={`Equation: ${equation}`}>{equation}</p>}
-        <div className="maths-play-model my-3" data-subtraction-model>{model}</div>
+        {equation && <p className="addition-equation" aria-label={`Equation: ${equation}`}>{equation}</p>}
+        <div className="maths-play-model trail-play" data-subtraction-model>{model}</div>
         {!locked && <div className="maths-answer-grid my-3 grid grid-cols-2 gap-2" role="group" aria-label="Choose the answer">
           {question?.options.map(option => <button key={option} type="button" onClick={() => attempt(option)} className="focus-game-button text-xl" aria-label={`Answer ${option}`}>{option}</button>)}
         </div>}

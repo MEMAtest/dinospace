@@ -1,0 +1,201 @@
+.orbit-school.trail-school .trail-play {
+  flex: 1 1 0;
+  min-height: 190px;
+  margin: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.trail-school .trail-play figure,
+.trail-school .trail-play .maths-subtraction-board {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin: 0;
+  max-width: none;
+  border-radius: 22px;
+  border: 2px solid #8cefff;
+  box-shadow: inset 0 0 24px #7053ff77;
+  background: linear-gradient(#31227cdd, #1454bcbb);
+  padding: 6px;
+  color: white;
+}
+.trail-school .trail-play figure {
+  background:
+    linear-gradient(#14189844 0%, #c3f6ff55 62%, #20d6dcbb 62%, #138fc0ed),
+    url('/art/discovery-v2/environment.webp') center/cover;
+}
+.trail-school .trail-play figcaption,
+.trail-school .trail-play .subtraction-step,
+.trail-school .trail-play .subtraction-compare-cue,
+.trail-school .number-line-hop-count {
+  background: #fff9de;
+  color: #23185c;
+  font-size: clamp(14px, 2.2vmin, 23px);
+  padding: 3px 8px;
+  margin: 0 auto;
+  border-radius: 14px;
+}
+.trail-school .trail-play .number-line-track {
+  height: auto !important;
+  flex: 1;
+  min-height: 0;
+}
+.trail-school .trail-play .number-line-track:has([data-ready]) .number-line-frog {
+  top: 0;
+  height: 62%;
+  width: 18%;
+  z-index: 2;
+  justify-content: flex-end;
+  padding-bottom: min(16cqw, 46cqh);
+}
+.trail-school .number-line-track:has([data-ready]) .number-line-frog svg {
+  display: none;
+}
+.trail-school .number-line-frog span {
+  font-size: clamp(16px, 3vmin, 28px);
+}
+.trail-school .number-line-track .text-slate-800 {
+  color: #160946;
+  background: #e2ffff;
+  border-radius: 6px;
+  font-size: clamp(13px, 2vmin, 24px);
+  padding: 1px;
+}
+.trail-school .trail-play .maths-subtraction-board > div[role='group'] {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: white;
+  max-width: none;
+}
+.trail-school .maths-subtraction-board .text-rose-700 {
+  color: #ffe260;
+}
+.trail-school .take-grid,
+.trail-school .compare-grid {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.trail-school .take-grid:has([data-ready]) {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-auto-rows: 1fr;
+  gap: 0;
+}
+.trail-school .take-grid:has([data-ready]) button {
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+}
+.trail-school .take-grid:has([data-ready]) button[aria-pressed='true'] {
+  background: #0003;
+  border: 2px dashed #fbcdf0;
+}
+.trail-school .take-grid:has([data-ready]) svg,
+.trail-school .compare-grid:has([data-ready]) > div {
+  display: none;
+}
+.trail-school .maths-subtraction-board .subtraction-equation,
+.trail-school .subtraction-model-counts {
+  color: #ffe756;
+  background: transparent;
+  font-size: clamp(19px, 3.2vmin, 32px);
+  line-height: 1.15;
+  padding: 3px;
+  margin: 0;
+  border: 0;
+}
+.orbit-school[data-numberline-phase] .maths-answer-grid button.focus-game-button {
+  font-size: clamp(18px, 3vmin, 31px);
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .orbit-school.trail-school[data-board-focus].focus-game .focus-game-body .trail-play {
+    grid-row: 1/9;
+    grid-column: 1;
+    height: calc(100dvh - 74px);
+    min-width: 0;
+    align-self: center;
+  }
+  .trail-school .trail-play figcaption,
+  .trail-school .trail-play .subtraction-step {
+    font-size: 12px;
+  }
+}
+.trail-school .subtraction-model-counts span,
+.trail-school .subtraction-model-counts span:last-child {
+  background: #fef5c1;
+  color: #39156e;
+  border-radius: 12px;
+  padding: 4px 9px;
+}
+.trail-school .number-line-hop-count {
+  width: min(92%, 520px);
+  justify-content: space-around;
+}
+.trail-school .number-line-hop-count p {
+  white-space: nowrap;
+}
+.trail-school .number-line-hop-count progress {
+  height: 14px;
+  flex: 1;
+}
+.trail-school .number-line-track canvas {
+  pointer-events: none;
+  z-index: 1;
+}
+.trail-school .number-line-track {
+  container-type: size;
+}
+.trail-school .number-line-track > div:not(.number-line-frog) {
+  z-index: 2;
+  pointer-events: none;
+}
+.trail-school .number-line-track [data-hop-arc] {
+  stroke: #00509c;
+  stroke-width: 3;
+}
+@container (max-height: 135px) {
+  .trail-school .trail-play .number-line-track:has([data-ready]) .number-line-frog {
+    padding-bottom: 38cqh;
+  }
+}
+.trail-school .number-line-track:has([data-ready]) .number-line-frog span {
+  font-size: clamp(14px, 3vmin, 26px);
+  line-height: 1.15;
+}
+.trail-school .take-grid:has([data-ready]) > span {
+  display: none;
+}
+.trail-school .take-grid:has([data-ready]) button[aria-pressed='true'] span {
+  background: white;
+  box-shadow: 0 1px 3px #3f005e;
+  height: 4px;
+}
+.trail-school .take-grid button:focus-visible {
+  outline: 3px solid #fff358;
+}
+.trail-school .number-line-track [data-start] .text-slate-800 {
+  background: #ffe650;
+}
+.trail-school .number-line-track [data-land] .text-slate-800 {
+  background: #13533a;
+  color: white;
+}
+@container (max-width:540px) {
+  .trail-school .number-line-track:has(> div:nth-of-type(21)) > div:nth-of-type(even) .text-slate-800 {
+    transform: translateY(85%);
+  }
+}

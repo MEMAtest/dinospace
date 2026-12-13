@@ -30,7 +30,7 @@ export default function ToyStage({ name, model, label, turnable = false }) {
       if (!current || context.isContextLost()) return;
       const t = performance.now() - start;
       current.group.rotation.y = angle.current;
-      const animate = current.pose(t, reduced.matches);
+      const animate = current.pose(t, reduced.matches, camera.aspect);
       renderer.render(scene, camera);
       canvas.dataset.angle = String(Math.round((angle.current * 180) / Math.PI));
       canvas.dataset.ready = 'true';
