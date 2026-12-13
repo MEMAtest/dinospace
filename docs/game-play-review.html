@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DinoSpace • Play review</title>
+<style>
+body{max-width:46rem;margin:auto;padding:1.4rem;background:#f3f6ff;color:#192859;font:1rem/1.45 system-ui}
+h1{margin:0} label{display:block}select,input,textarea,button{font:inherit;padding:.4rem;border:1px solid #7585aa;border-radius:.6rem}
+section{background:white;border-radius:1rem;padding:1rem;margin-block:1rem}
+.row{display:grid;grid-template-columns:1fr 4rem 4rem;align-items:center;gap:.5rem;padding:.65rem 0;border-bottom:1px solid #dce2f3}
+small{display:block;color:#435477}textarea{width:95%}output{font-size:1.25rem;font-weight:bold}button{background:#263e87;color:white}
+@media print{button{display:none}}
+</style>
+<h1>Play review</h1>
+<p>Play from a fresh profile first. Record the build, screen sizes and observations. Leave untested areas blank.</p>
+<form>
+<label>Game and version <input required placeholder="Game · build"></label>
+<section id="ratings"></section>
+<label>Evidence and fixes <textarea rows="4" placeholder="Describe the move, what happened and what still needs work."></textarea></label>
+<section>
+<label><input type="checkbox"> Phone, tablet and desktop playable through the next round</label>
+<label><input type="checkbox"> Wrong attempts, Back, retry, replay and progress after reload verified</label>
+<label><input type="checkbox"> Privacy and safety reviewed, with no pressure to keep playing</label>
+<p><output aria-live="polite"></output></p>
+<button type="button" onclick="print()">Print review</button> <button type="reset">Reset</button>
+</section>
+</form>
+<script>
+const rows=[
+['Immediate play',15,'Can a child start and find the next move without help?'],
+['Difficulty',15,'Can beginners recover and experienced players progress?'],
+['Learning',20,'Does the action teach the skill and explain mistakes?'],
+['Art and motion',15,'Does the scene make the goal and feedback visible?'],
+['Replay',10,'Can a child try another approach without losing earned rewards?'],
+['Sound',10,'Listen to the spoken guidance. Check replay and mute.'],
+['Mobile use',10,'Can children see and touch every target without hunting or scrolling?'],
+['Accessibility',5,'Check focus, keyboard, contrast, muted play and reduced motion.']
+];
+document.querySelector('#ratings').innerHTML=rows.map(([name,weight,note])=>'<label class="row"><span><b>'+name+'</b><small>'+note+'</small></span>'+weight+'%<select><option value="">–</option>'+[1,2,3,4,5].map(n=>'<option>'+n+'</option>').join('')+'</select></label>').join('');
+function update(){
+ const values=Array.from(document.querySelectorAll('select'),s=>Number(s.value));
+ const total=values.reduce((sum,v,i)=>sum+v*rows[i][1]/5,0);
+ const gates=document.querySelectorAll(':checked[type=checkbox]').length===3&&document.querySelector('input').value.trim()&&document.querySelector('textarea').value.trim();
+ document.querySelector('output').textContent=values.includes(0)?'Unscored · '+values.filter(Boolean).length+'/8 assessed':total+'/100 · '+(total<85?'Below suggested 85':gates?'Ready for review':'Checks or evidence outstanding');
+}
+document.oninput=update;document.forms[0].onreset=()=>setTimeout(update);update();
+</script></html>

@@ -2950,5 +2950,14 @@
     "gatewayDeployment": "6b1ee60fddcde4689f2ee483",
     "testsPassed": 784,
     "liveChecks": "Read & Write and Creative Lab opened. First Puzzle Pop and Dino Jigsaw boards solved after wrong placement on 390x844, 820x1100, 850x660 and 1440x900. Boards and trays visible."
+  },
+  "pipAndSorting20261213": {
+    "runtime": "ef840e09cca19bb137d19f9a758efae366dbffd3",
+    "worker": "amari-discovery-v156",
+    "backendUrl": "https://dinospace-imta5ajwo-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_67JBXwG9hmFtVkPSXCZT5AeZ2ivv",
+    "gatewayDeployment": "6b1ee88b14ca14ac7527e009",
+    "testsPassed": 788,
+    "liveChecks": "Live Chromium. Each of three Pip modes finished 12/12 on a different viewport and reopened its stars. Mission one, undo and Back passed on all nine combinations. Odd One Out completed 18/18 on all three viewports, including retries and clues."
   }
 }
