@@ -1,0 +1,110 @@
+{
+  "runtime": "52ccb484303c07eaf9f44e1c00cff070c2300f19",
+  "worker": "v162",
+  "live": "https://dinospace.netlify.app",
+  "gateway": "6b1f0ab0b057a9fd66183783",
+  "assets": {
+    "/assets/arcade-BQGhu3Rj.js": "6dba8caf56724bfdcb49d412ff05fd9358b42f327edaad04eba7aaa72568cad6",
+    "/assets/arcade-CkPri0y0.css": "0affd4624e74be95531102c5d1ef57190671cd46fa549e174cc7915104a01b40",
+    "/assets/three.module-BmqtWlvZ.js": "60c961c373d92bffe94e9ff81c1d55da3b3c25c34f794d62038c225c33d0d1a9",
+    "/assets/AmariCountTheStars-CGOholha.js": "77f566ad92de430f99868b83c77d51541a57f33464c029e2470f618d7c2120ff"
+  },
+  "tests": 829,
+  "previewLuna": [
+    "390 Time Teller PASS no-preference",
+    "390 Monster Math PASS no-preference",
+    "820 Time Teller PASS reduce",
+    "820 Monster Math PASS reduce",
+    "1440 Time Teller PASS no-preference",
+    "1440 Monster Math PASS no-preference"
+  ],
+  "previewTerra": [
+    "390 timeteller PASS 18 rounds 0 counted",
+    "390 math PASS 18 rounds 1 counted",
+    "820 timeteller PASS 18 rounds 0 counted",
+    "820 math PASS 18 rounds 6 counted",
+    "1440 timeteller PASS 18 rounds 0 counted",
+    "1440 math PASS 18 rounds 0 counted"
+  ],
+  "public": [
+    "390 Time Teller PASS no-preference",
+    "390 Monster Math PASS no-preference",
+    "820 Time Teller PASS reduce",
+    "820 Monster Math PASS reduce",
+    "1440 Time Teller PASS no-preference",
+    "1440 Monster Math PASS no-preference"
+  ],
+  "recheckLuna": [
+    "390 Time Teller PASS no-preference",
+    "390 Monster Math PASS no-preference",
+    "820 Time Teller PASS reduce",
+    "820 Monster Math PASS reduce",
+    "1440 Time Teller PASS no-preference",
+    "1440 Monster Math PASS no-preference"
+  ],
+  "recheckTerra": [
+    "390 timeteller PASS 18 rounds 0 counted",
+    "390 math PASS 18 rounds 6 counted",
+    "820 timeteller PASS 18 rounds 0 counted",
+    "820 math PASS 6 rounds 6 counted",
+    "1440 timeteller PASS 6 rounds 0 counted",
+    "1440 math PASS 6 rounds 6 counted"
+  ],
+  "finalControlChecks": [
+    [
+      "390 Monster Math action Take away 3 { x: 97.09375, y: 632.1875, width: 195.796875, height: 46 }",
+      "390 Monster Math action Put them back { x: 97.09375, y: 632.1875, width: 195.796875, height: 46 }",
+      "390 Monster Math undo ok 390",
+      "820 Monster Math action Take away 3 { x: 201.15625, y: 850.96875, width: 417.671875, height: 46 }",
+      "820 Monster Math action Put them back { x: 201.15625, y: 850.96875, width: 417.671875, height: 46 }",
+      "820 Monster Math undo ok 820",
+      "1440 Monster Math action Take away 3 { x: 394.125, y: 647.203125, width: 651.75, height: 46 }",
+      "1440 Monster Math action Put them back { x: 394.125, y: 647.203125, width: 651.75, height: 46 }",
+      "1440 Monster Math undo ok 1440",
+      "1440 Monster Math confirmed leave",
+      "1440 Monster Math PASS no-preference"
+    ],
+    [
+      "390 math takeaway 390 subtract:11:9 9 511a4754d6 81f4cbbee5 511a4754d6",
+      "390 math takeaway 820 subtract:11:9 9 9a7890d6a9 4188862b2b 9a7890d6a9",
+      "390 math takeaway 1440 subtract:11:9 9 c85f38e25e 671c79ec58 c85f38e25e",
+      "390 math PASS 3 sizes"
+    ]
+  ],
+  "publicRegression": [
+    [
+      "390 Count the Stars PASS no-preference",
+      "390 Addition Adventure PASS no-preference",
+      "820 Count the Stars PASS reduce",
+      "820 Addition Adventure PASS reduce",
+      "1440 Count the Stars PASS no-preference",
+      "1440 Addition Adventure PASS no-preference"
+    ],
+    [
+      "390 Subtraction Station PASS no-preference",
+      "390 Number Line Jump PASS no-preference",
+      "820 Subtraction Station PASS reduce",
+      "820 Number Line Jump PASS reduce",
+      "1440 Subtraction Station PASS no-preference",
+      "1440 Number Line Jump PASS no-preference"
+    ]
+  ],
+  "earlierGames": [
+    [
+      "390 Count the Stars PASS no-preference",
+      "390 Addition Adventure PASS no-preference",
+      "820 Count the Stars PASS reduce",
+      "820 Addition Adventure PASS reduce",
+      "1440 Count the Stars PASS no-preference",
+      "1440 Addition Adventure PASS no-preference"
+    ],
+    [
+      "390 Subtraction Station PASS no-preference",
+      "390 Number Line Jump PASS no-preference",
+      "820 Subtraction Station PASS reduce",
+      "820 Number Line Jump PASS reduce",
+      "1440 Subtraction Station PASS no-preference",
+      "1440 Number Line Jump PASS no-preference"
+    ]
+  ]
+}

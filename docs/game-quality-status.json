@@ -3004,5 +3004,14 @@
     "gatewayDeployment": "6b1f07e448d47f20665479e2",
     "testsPassed": 828,
     "liveChecks": "Both games passed 36 public opening chapter rounds across phone, tablet and desktop emulation after independent preview tests. See docs/qa-evidence/subtract-jump-3d-20261213."
+  },
+  "timeMonster3D20261213": {
+    "runtime": "52ccb484303c07eaf9f44e1c00cff070c2300f19",
+    "worker": "amari-discovery-v162",
+    "backendUrl": "https://dinospace-o3xrgld1d-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_3xBD6eZP7s4oy1A5iRmA7cvxZSeM",
+    "gatewayDeployment": "6b1f0ab0b057a9fd66183783",
+    "testsPassed": 829,
+    "liveChecks": "Both games passed 36 public opening chapter rounds across phone, tablet and desktop emulation after independent preview tests. See docs/qa-evidence/clock-monster-3d-20261213."
   }
 }
