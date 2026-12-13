@@ -2968,5 +2968,14 @@
     "gatewayDeployment": "6b1eeaed44018de9f08b069d",
     "testsPassed": 806,
     "liveChecks": "Terra completed 108/108 live missions sequentially at 390, 820 and 1440 after parallel run timeouts. All 9 WebGL sessions retained stars on reload and returned to Creative Lab. Luna verified movement, reduced motion and Rocket Workshop launch/landing. Story Studio saved and reopened at five sizes. See docs/qa-evidence/illustrated-adventures-20261213."
+  },
+  "pipTerrain20261213": {
+    "runtime": "5847b8a0e95a8fff8abbe48210044b2f3e5eb1fe",
+    "worker": "amari-discovery-v158",
+    "backendUrl": "https://dinospace-29o247w76-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_FcyU8Cfwd6dpd3hPXe8nvqmYKwCx",
+    "gatewayDeployment": "6b1ef97e836c1d10ea69aaea",
+    "testsPassed": 818,
+    "liveChecks": "Luna 36/36 and Terra 108/108 before publication, all four 3D worlds at 390, 820 and 1440. Public Little Explorer 36/36 with 1500 projected hit checks, saved progress and Back. See docs/qa-evidence/pip-terrain-20261213."
   }
 }

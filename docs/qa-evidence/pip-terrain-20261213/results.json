@@ -1,0 +1,1179 @@
+{
+  "runtime": "5847b8a0e95a8fff8abbe48210044b2f3e5eb1fe",
+  "environment": "Isolated Chromium preview. Touch at 390 and 820, desktop clicks at 1440.",
+  "luna": [
+    {
+      "width": 390,
+      "world": 0,
+      "image": "390-0.jpg",
+      "sha256": "a729bb2ecebda1e0ac6c708a0f4c2f1ea7704615efa37a3ee89fc47669e8993b",
+      "motion": "regular",
+      "changedPercent": [
+        98,
+        98
+      ],
+      "transientPercent": [
+        9,
+        87
+      ]
+    },
+    {
+      "width": 390,
+      "world": 1,
+      "image": "390-1.jpg",
+      "sha256": "b568dbe3a4b8edb09d9c2ec640bf9223877fcc596d8e90e53201c2392f8ef87b",
+      "motion": "regular",
+      "changedPercent": [
+        98,
+        97
+      ],
+      "transientPercent": [
+        8,
+        86
+      ]
+    },
+    {
+      "width": 390,
+      "world": 2,
+      "image": "390-2.jpg",
+      "sha256": "5f1547f0f77c2a00548b141d25598170be0809ae1219732be1cc6bdf85c3b93b",
+      "motion": "regular",
+      "changedPercent": [
+        92,
+        96
+      ],
+      "transientPercent": [
+        0,
+        73
+      ]
+    },
+    {
+      "width": 390,
+      "world": 3,
+      "image": "390-3.jpg",
+      "sha256": "c35a37071b6f476e70f464cf6dac403791d0a46b63702ea354cd002cf08a7aa7",
+      "motion": "regular",
+      "changedPercent": [
+        97,
+        96
+      ],
+      "transientPercent": [
+        4,
+        86
+      ]
+    },
+    {
+      "width": 820,
+      "world": 0,
+      "image": "820-0.jpg",
+      "sha256": "3c6d11e3b4413379e84bb26f4bc43a9c7fc05e4c0420abe644db9ce5d7f9838d",
+      "motion": "reduced",
+      "changedPercent": [
+        98,
+        97
+      ],
+      "transientPercent": [
+        0,
+        0
+      ]
+    },
+    {
+      "width": 820,
+      "world": 1,
+      "image": "820-1.jpg",
+      "sha256": "66227b327117b8e067987eaba2087ba035b00df16ed404af310d9b431092fab1",
+      "motion": "reduced",
+      "changedPercent": [
+        98,
+        97
+      ],
+      "transientPercent": [
+        0,
+        0
+      ]
+    },
+    {
+      "width": 820,
+      "world": 2,
+      "image": "820-2.jpg",
+      "sha256": "203a97cec055c67509fb78c2f4b67e96059e7164fcdbefa49a85b161a56a0b98",
+      "motion": "reduced",
+      "changedPercent": [
+        92,
+        97
+      ],
+      "transientPercent": [
+        0,
+        0
+      ]
+    },
+    {
+      "width": 820,
+      "world": 3,
+      "image": "820-3.jpg",
+      "sha256": "fe147860501d929562ec6acaf685bce66e296062d3ff058cea0df10ca4d463f8",
+      "motion": "reduced",
+      "changedPercent": [
+        97,
+        96
+      ],
+      "transientPercent": [
+        0,
+        0
+      ]
+    },
+    {
+      "width": 1440,
+      "world": 0,
+      "image": "1440-0.jpg",
+      "sha256": "d514b2483aa8a376fb7e4280576bca64fe6df000ded176bd954de89d419bd32a",
+      "motion": "regular",
+      "changedPercent": [
+        98,
+        98
+      ],
+      "transientPercent": [
+        0,
+        57
+      ]
+    },
+    {
+      "width": 1440,
+      "world": 1,
+      "image": "1440-1.jpg",
+      "sha256": "1c16afafd298e966328fa4e9e2b2ab18229c55bdaf1fbb9b30724eec5342d962",
+      "motion": "regular",
+      "changedPercent": [
+        98,
+        97
+      ],
+      "transientPercent": [
+        0,
+        17
+      ]
+    },
+    {
+      "width": 1440,
+      "world": 2,
+      "image": "1440-2.jpg",
+      "sha256": "deaf2931ebced1ceb6adeadac4b4d03bea9791b104de8f166546198261847146",
+      "motion": "regular",
+      "changedPercent": [
+        93,
+        95
+      ],
+      "transientPercent": [
+        0,
+        4
+      ]
+    },
+    {
+      "width": 1440,
+      "world": 3,
+      "image": "1440-3.jpg",
+      "sha256": "f2549db6f132d08105b507e7928d45b25609d184ee4d77c0ea06223afd996ade",
+      "motion": "regular",
+      "changedPercent": [
+        97,
+        96
+      ],
+      "transientPercent": [
+        0,
+        48
+      ]
+    }
+  ],
+  "terra": [
+    {
+      "width": 390,
+      "mode": "Little Explorer",
+      "won": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "starsAfterReload": 12,
+      "back": true,
+      "worlds": [
+        {
+          "theme": "0",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            627,
+            627
+          ],
+          "canvas": [
+            418,
+            418
+          ],
+          "board": [
+            378,
+            378
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "1",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            627,
+            627
+          ],
+          "canvas": [
+            418,
+            418
+          ],
+          "board": [
+            378,
+            378
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "2",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            627,
+            627
+          ],
+          "canvas": [
+            418,
+            418
+          ],
+          "board": [
+            378,
+            378
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "3",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            627,
+            627
+          ],
+          "canvas": [
+            418,
+            418
+          ],
+          "board": [
+            378,
+            378
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        }
+      ],
+      "runMs": {
+        "7": 3699,
+        "8": 3941,
+        "12": 5267
+      }
+    },
+    {
+      "width": 390,
+      "mode": "Code Cadet",
+      "won": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "starsAfterReload": 12,
+      "back": true,
+      "worlds": [
+        {
+          "theme": "0",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            627,
+            627
+          ],
+          "canvas": [
+            418,
+            418
+          ],
+          "board": [
+            378,
+            378
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "1",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            627,
+            627
+          ],
+          "canvas": [
+            418,
+            418
+          ],
+          "board": [
+            378,
+            378
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "2",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            627,
+            627
+          ],
+          "canvas": [
+            418,
+            418
+          ],
+          "board": [
+            378,
+            378
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "3",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            627,
+            627
+          ],
+          "canvas": [
+            418,
+            418
+          ],
+          "board": [
+            378,
+            378
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        }
+      ],
+      "runMs": {
+        "7": 4193,
+        "8": 4119,
+        "12": 5370
+      }
+    },
+    {
+      "width": 390,
+      "mode": "Master Coder",
+      "won": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "starsAfterReload": 12,
+      "back": true,
+      "worlds": [
+        {
+          "theme": "0",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            627,
+            627
+          ],
+          "canvas": [
+            418,
+            418
+          ],
+          "board": [
+            378,
+            378
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "1",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            627,
+            627
+          ],
+          "canvas": [
+            418,
+            418
+          ],
+          "board": [
+            378,
+            378
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "2",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            627,
+            627
+          ],
+          "canvas": [
+            418,
+            418
+          ],
+          "board": [
+            378,
+            378
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "3",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            627,
+            627
+          ],
+          "canvas": [
+            418,
+            418
+          ],
+          "board": [
+            378,
+            378
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        }
+      ],
+      "runMs": {
+        "1": 2248,
+        "2": 4436,
+        "3": 5485,
+        "4": 5506,
+        "5": 7083,
+        "6": 8548,
+        "7": 5982,
+        "8": 6564,
+        "9": 4744,
+        "10": 4030,
+        "11": 5754,
+        "12": 7288
+      }
+    },
+    {
+      "width": 820,
+      "mode": "Little Explorer",
+      "won": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "starsAfterReload": 12,
+      "back": true,
+      "worlds": [
+        {
+          "theme": "0",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            1088,
+            1088
+          ],
+          "canvas": [
+            725,
+            725
+          ],
+          "board": [
+            668,
+            668
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "1",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            1088,
+            1088
+          ],
+          "canvas": [
+            725,
+            725
+          ],
+          "board": [
+            668,
+            668
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "2",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            1088,
+            1088
+          ],
+          "canvas": [
+            725,
+            725
+          ],
+          "board": [
+            668,
+            668
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "3",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            1088,
+            1088
+          ],
+          "canvas": [
+            725,
+            725
+          ],
+          "board": [
+            668,
+            668
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        }
+      ],
+      "runMs": {
+        "7": 3931,
+        "8": 3995,
+        "12": 5663
+      }
+    },
+    {
+      "width": 820,
+      "mode": "Code Cadet",
+      "won": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "starsAfterReload": 12,
+      "back": true,
+      "worlds": [
+        {
+          "theme": "0",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            800,
+            800
+          ],
+          "canvas": [
+            533,
+            533
+          ],
+          "board": [
+            508,
+            508
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "1",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            800,
+            800
+          ],
+          "canvas": [
+            533,
+            533
+          ],
+          "board": [
+            508,
+            508
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "2",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            800,
+            800
+          ],
+          "canvas": [
+            533,
+            533
+          ],
+          "board": [
+            508,
+            508
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "3",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            800,
+            800
+          ],
+          "canvas": [
+            533,
+            533
+          ],
+          "board": [
+            508,
+            508
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        }
+      ],
+      "runMs": {
+        "7": 3909,
+        "8": 3933,
+        "12": 5425
+      }
+    },
+    {
+      "width": 820,
+      "mode": "Master Coder",
+      "won": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "starsAfterReload": 12,
+      "back": true,
+      "worlds": [
+        {
+          "theme": "0",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            885,
+            885
+          ],
+          "canvas": [
+            590,
+            590
+          ],
+          "board": [
+            556,
+            556
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "1",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            885,
+            885
+          ],
+          "canvas": [
+            590,
+            590
+          ],
+          "board": [
+            556,
+            556
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "2",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            885,
+            885
+          ],
+          "canvas": [
+            590,
+            590
+          ],
+          "board": [
+            556,
+            556
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "3",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            885,
+            885
+          ],
+          "canvas": [
+            590,
+            590
+          ],
+          "board": [
+            556,
+            556
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        }
+      ],
+      "runMs": {
+        "1": 2493,
+        "2": 4797,
+        "3": 5457,
+        "4": 5493,
+        "5": 7864,
+        "6": 9679,
+        "7": 6481,
+        "8": 6359,
+        "9": 4379,
+        "10": 3474,
+        "11": 5564,
+        "12": 6617
+      }
+    },
+    {
+      "width": 1440,
+      "mode": "Little Explorer",
+      "won": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "starsAfterReload": 12,
+      "back": true,
+      "worlds": [
+        {
+          "theme": "0",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            1209,
+            1209
+          ],
+          "canvas": [
+            806,
+            806
+          ],
+          "board": [
+            744,
+            744
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "1",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            1209,
+            1209
+          ],
+          "canvas": [
+            806,
+            806
+          ],
+          "board": [
+            744,
+            744
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "2",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            1209,
+            1209
+          ],
+          "canvas": [
+            806,
+            806
+          ],
+          "board": [
+            744,
+            744
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "3",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            1209,
+            1209
+          ],
+          "canvas": [
+            806,
+            806
+          ],
+          "board": [
+            744,
+            744
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        }
+      ],
+      "runMs": {
+        "7": 4763,
+        "8": 4738,
+        "12": 7204
+      }
+    },
+    {
+      "width": 1440,
+      "mode": "Code Cadet",
+      "won": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "starsAfterReload": 12,
+      "back": true,
+      "worlds": [
+        {
+          "theme": "0",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            1209,
+            1209
+          ],
+          "canvas": [
+            806,
+            806
+          ],
+          "board": [
+            744,
+            744
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "1",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            1209,
+            1209
+          ],
+          "canvas": [
+            806,
+            806
+          ],
+          "board": [
+            744,
+            744
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "2",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            1209,
+            1209
+          ],
+          "canvas": [
+            806,
+            806
+          ],
+          "board": [
+            744,
+            744
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "3",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            1209,
+            1209
+          ],
+          "canvas": [
+            806,
+            806
+          ],
+          "board": [
+            744,
+            744
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        }
+      ],
+      "runMs": {
+        "7": 4642,
+        "8": 4197,
+        "12": 5683
+      }
+    },
+    {
+      "width": 1440,
+      "mode": "Master Coder",
+      "won": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "starsAfterReload": 12,
+      "back": true,
+      "worlds": [
+        {
+          "theme": "0",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            1209,
+            1209
+          ],
+          "canvas": [
+            806,
+            806
+          ],
+          "board": [
+            744,
+            744
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "1",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            1209,
+            1209
+          ],
+          "canvas": [
+            806,
+            806
+          ],
+          "board": [
+            744,
+            744
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "2",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            1209,
+            1209
+          ],
+          "canvas": [
+            806,
+            806
+          ],
+          "board": [
+            744,
+            744
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        },
+        {
+          "theme": "3",
+          "rendered": "true",
+          "gl": true,
+          "size": [
+            1209,
+            1209
+          ],
+          "canvas": [
+            806,
+            806
+          ],
+          "board": [
+            744,
+            744
+          ],
+          "visible": true,
+          "coverage": 25,
+          "blocked": 0
+        }
+      ],
+      "runMs": {
+        "1": 2382,
+        "2": 4548,
+        "3": 6009,
+        "4": 5620,
+        "5": 7841,
+        "6": 11703,
+        "7": 5826,
+        "8": 5920,
+        "9": 6849,
+        "10": 3589,
+        "11": 5837,
+        "12": 7208
+      }
+    }
+  ],
+  "hitTestPoints": 500
+}
