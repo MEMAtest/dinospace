@@ -2941,5 +2941,14 @@
     "fixtureBackupExportVerified": true,
     "liveExistingDraftReopenedAfterReload": true,
     "liveImagesDecoded": 7
+  },
+  "illustratedWorlds20261213": {
+    "runtime": "04ba095f2ee6fc49eba7cb3d97538ea5b54b344c",
+    "worker": "amari-discovery-v155",
+    "backendUrl": "https://dinospace-2h98r1z5x-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_EgZgLpaiiXcM6EM4dqQ6tTn3o3Zd",
+    "gatewayDeployment": "6b1ee60fddcde4689f2ee483",
+    "testsPassed": 784,
+    "liveChecks": "Read & Write and Creative Lab opened. First Puzzle Pop and Dino Jigsaw boards solved after wrong placement on 390x844, 820x1100, 850x660 and 1440x900. Boards and trays visible."
   }
 }
