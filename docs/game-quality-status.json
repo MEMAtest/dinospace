@@ -2995,5 +2995,14 @@
     "gatewayDeployment": "6b1f05cc5798fc629982b575",
     "testsPassed": 828,
     "liveChecks": "Both games passed 36 public opening chapter rounds across phone, tablet and desktop emulation after independent preview tests. See docs/qa-evidence/count-add-3d-20261213."
+  },
+  "subtractionNumberLine3D20261213": {
+    "runtime": "78638d8e14689576a7c59c03d41cbccff551c19c",
+    "worker": "amari-discovery-v161",
+    "backendUrl": "https://dinospace-myqhru44q-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_3C88PqXnbXp12nshJ8FsUuAUdsvY",
+    "gatewayDeployment": "6b1f07e448d47f20665479e2",
+    "testsPassed": 828,
+    "liveChecks": "Both games passed 36 public opening chapter rounds across phone, tablet and desktop emulation after independent preview tests. See docs/qa-evidence/subtract-jump-3d-20261213."
   }
 }

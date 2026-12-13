@@ -1,0 +1,53 @@
+{
+  "runtime": "78638d8e14689576a7c59c03d41cbccff551c19c",
+  "worker": "v161",
+  "live": "https://dinospace.netlify.app",
+  "gateway": "6b1f07e448d47f20665479e2",
+  "assets": {
+    "/assets/arcade-kU06XUqV.js": "4e3324e01af2b87627aba1b37e1858ecf6fc6530c5bec6a38b193e1d383c866b",
+    "/assets/arcade-DHC2dYH1.css": "93033e6fdaa6ee3d2de5aa1d9b0dc60620e2c4687a2b444f2d3a4636d3dc03ce",
+    "/assets/three.module-CPfAOPqL.js": "a01b01b58773d01def482b3d41697bb6faa1b489a66db7e634f39cb25493544a",
+    "/assets/AmariCountTheStars-DtJlg7Gl.js": "8573bede103853ad81ddce4b7bf252a804a4dd92edfca80c82ebfe8cbef7d155"
+  },
+  "tests": 828,
+  "previewLuna": [
+    "390 Subtraction Station PASS no-preference",
+    "390 Number Line Jump PASS no-preference",
+    "820 Subtraction Station PASS reduce",
+    "820 Number Line Jump PASS reduce",
+    "1440 Subtraction Station PASS no-preference",
+    "1440 Number Line Jump PASS no-preference"
+  ],
+  "previewTerra": [
+    "390 subtraction PASS 18 rounds 51 counted",
+    "390 numberline PASS 18 rounds 19 counted",
+    "820 subtraction PASS 18 rounds 64 counted",
+    "820 numberline PASS 18 rounds 22 counted",
+    "1440 subtraction PASS 18 rounds 50 counted",
+    "1440 numberline PASS 18 rounds 23 counted"
+  ],
+  "public": [
+    "390 Subtraction Station PASS no-preference",
+    "390 Number Line Jump PASS no-preference",
+    "820 Subtraction Station PASS reduce",
+    "820 Number Line Jump PASS reduce",
+    "1440 Subtraction Station PASS no-preference",
+    "1440 Number Line Jump PASS no-preference"
+  ],
+  "recheckLuna": [
+    "390 Subtraction Station PASS no-preference",
+    "390 Number Line Jump PASS no-preference",
+    "820 Subtraction Station PASS reduce",
+    "820 Number Line Jump PASS reduce",
+    "1440 Subtraction Station PASS no-preference",
+    "1440 Number Line Jump PASS no-preference"
+  ],
+  "recheckTerra": [
+    "390 subtraction PASS",
+    "390 numberline PASS",
+    "820 subtraction PASS",
+    "820 numberline PASS",
+    "1440 subtraction PASS",
+    "1440 numberline PASS"
+  ]
+}
