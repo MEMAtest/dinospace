@@ -2986,5 +2986,14 @@
     "gatewayDeployment": "6b1efeafad6e351409371714",
     "testsPassed": 826,
     "liveChecks": "Luna and Terra independently passed both games at 390, 820 and 1440 before publication. Live 6/6 sessions including three rocket landings, 18 Make 10 rounds, overshoots, persistence and Back. See docs/qa-evidence/rocket-maths-20261213."
+  },
+  "countingAddition3D20261213": {
+    "runtime": "ea117a65d22f906c2141648996e1255b7f886b70",
+    "worker": "amari-discovery-v160",
+    "backendUrl": "https://dinospace-d7sdbjj13-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_5y7qQkUzsNtEVVz6qkYAmUy66BU5",
+    "gatewayDeployment": "6b1f05cc5798fc629982b575",
+    "testsPassed": 828,
+    "liveChecks": "Both games passed 36 public opening chapter rounds across phone, tablet and desktop emulation after independent preview tests. See docs/qa-evidence/count-add-3d-20261213."
   }
 }

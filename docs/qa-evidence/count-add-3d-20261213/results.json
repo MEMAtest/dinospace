@@ -1,0 +1,53 @@
+{
+  "runtime": "ea117a65d22f906c2141648996e1255b7f886b70",
+  "worker": "v160",
+  "live": "https://dinospace.netlify.app",
+  "gateway": "6b1f05cc5798fc629982b575",
+  "assets": {
+    "/assets/arcade-9422hEL-.js": "78cdb956b9eaf00834b0fe630e3781621a24ba9e5ab11f8a1ad7ff9cb9dfcb9b",
+    "/assets/arcade-OTQoWe3u.css": "f61b0b2dfdf6149b078d1481d7d4a4b3cebf464305d564a1691ef8b6574ab4d4",
+    "/assets/three.module-CPfAOPqL.js": "a01b01b58773d01def482b3d41697bb6faa1b489a66db7e634f39cb25493544a",
+    "/assets/AmariCountTheStars-DXOzq1d4.js": "90968a8672063795ebec10524b95386e149d32be9e79bb969f3451acb6c004d9"
+  },
+  "tests": 828,
+  "previewLuna": [
+    "390 Count the Stars PASS no-preference",
+    "390 Addition Adventure PASS no-preference",
+    "820 Count the Stars PASS reduce",
+    "820 Addition Adventure PASS reduce",
+    "1440 Count the Stars PASS no-preference",
+    "1440 Addition Adventure PASS no-preference"
+  ],
+  "previewTerra": [
+    "390 counting PASS 18 rounds 147 counted",
+    "390 addition PASS 18 rounds 0 counted",
+    "820 counting PASS 18 rounds 137 counted",
+    "820 addition PASS 18 rounds 0 counted",
+    "1440 counting PASS 18 rounds 139 counted",
+    "1440 addition PASS 18 rounds 0 counted"
+  ],
+  "public": [
+    "390 Count the Stars PASS no-preference",
+    "390 Addition Adventure PASS no-preference",
+    "820 Count the Stars PASS reduce",
+    "820 Addition Adventure PASS reduce",
+    "1440 Count the Stars PASS no-preference",
+    "1440 Addition Adventure PASS no-preference"
+  ],
+  "recheckLuna": [
+    "390 Count the Stars PASS no-preference",
+    "390 Addition Adventure PASS no-preference",
+    "820 Count the Stars PASS reduce",
+    "820 Addition Adventure PASS reduce",
+    "1440 Count the Stars PASS no-preference",
+    "1440 Addition Adventure PASS no-preference"
+  ],
+  "recheckTerra": [
+    "390 counting PASS",
+    "390 addition PASS",
+    "820 counting PASS",
+    "820 addition PASS",
+    "1440 counting PASS",
+    "1440 addition PASS"
+  ]
+}
