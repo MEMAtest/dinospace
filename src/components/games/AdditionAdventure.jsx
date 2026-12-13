@@ -1,3 +1,4 @@
+import { Sum, Welcome } from './NumberStage.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ARITHMETIC_CHAPTERS, arithmeticNarrationSegments, createAdditionRun, createArithmeticSeed, arithmeticRewardUnits, scoreArithmeticResults } from '../../data/arithmeticAdventure.js';
 import {
@@ -429,13 +430,14 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
   const equation = question?.type === 'bond'
     ? `${question.a} + ${locked ? question.b : '?'} = ${question.total}`
     : `${question?.a} + ${question?.b} = ${locked ? question?.answer : '?'}`;
-  return <div data-board-focus="" className="focus-game maths-focus" data-addition-phase={phase} data-addition-question={menu ? undefined : question?.id} data-addition-run-seed={menu ? undefined : seed}>
+  return <div data-board-focus="" className="focus-game orbit-school maths-focus" data-addition-phase={phase} data-addition-question={menu ? undefined : question?.id} data-addition-run-seed={menu ? undefined : seed}>
     <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : ''}`}>
       <header className="focus-game-heading">
         {!menu && <p>Addition Adventure · {chapter.title} · {roundIndex + 1} of 6</p>}
         <h1 ref={headingRef} tabIndex={-1}>{phase === 'done' ? 'Chapter saved!' : menu ? 'Addition Adventure' : question?.prompt}</h1>
       </header>
       {optionsOpen ? <FocusMenu choices={menu ? [...chapterChoices, soundChoice] : playChoices} onBack={closeOptions} /> : menu ? <>
+          <Welcome counting={false} />
         {phase === 'done' && <p role="status" className="focus-game-message">{feedback}</p>}
         {startBlocked || startError
           ? <p role="alert" className="focus-game-message">{startError || (!progressState.ok ? 'Saved chapter progress could not be checked.' : 'Confirm the saved reward before starting.')}</p>
@@ -447,7 +449,10 @@ export default function AdditionAdventure({ onBack, playSfx = () => {}, soundOn,
         </div>
       </> : <>
         {equation && <p className="addition-equation" aria-label={`Equation: ${equation}`}>{equation}</p>}
-        <div className="maths-play-model my-3" data-addition-model data-groups-joined={modelJoined || undefined}>{model}</div>
+        <div className="maths-play-model my-3" data-addition-model data-groups-joined={modelJoined || undefined}>
+          <Sum question={question} joined={modelJoined} solved={locked} />
+          <div className="orbit-flat">{model}</div>
+        </div>
         {!locked && question?.type !== 'bond' && <div className="focus-game-actions">
           <button type="button" onClick={() => setModelJoined(joined => !joined)} className="focus-game-button maths-model-action">{modelJoined ? 'Split the groups apart' : 'Bring the groups together'}</button>
         </div>}

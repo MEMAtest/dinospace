@@ -1,3 +1,5 @@
+import {surveySize} from './numberToys.js';
+import { Survey, Welcome } from './NumberStage.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import { countAnswerNarration, countCorrectNarration } from '../../data/batch3Narration.js';
@@ -352,7 +354,7 @@ const AmariCountTheStars = ({ onBack, playSfx = () => {}, speak = () => {}, canc
     : phase === 'count' ? 'Tap each object once.' : phase === 'answer' ? `How many ${pluralOf(round.scene.noun)} did you count?` : 'Count complete!';
   const readAgain = () => speak(COUNT_THE_STARS_NARRATION.instruction, { premium: false, segments: [COUNT_THE_STARS_NARRATION.instruction] });
 
-  return <div data-board-focus="" className="focus-game count-survey-focus" data-count-phase={phase}>
+  return <div data-board-focus="" className="focus-game orbit-school count-survey-focus" data-count-phase={phase}>
     <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : ''}`}>
       <header className="focus-game-heading">
         {!menu && <p>Count the Stars · {episode.name} · {roundIndex + 1} of {run.rounds.length}</p>}
@@ -370,6 +372,7 @@ const AmariCountTheStars = ({ onBack, playSfx = () => {}, speak = () => {}, canc
           </div>
           <button type="button" className="focus-game-button" onClick={() => { cancelNarration(); setPhase('map'); }}>Back to surveys</button>
         </> : menu ? <>
+          <Welcome counting={true} />
           {phase === 'complete' && <p className="focus-game-message" role="status">{episode.name} saved. {lastResult?.newlyEarnedPage ? 'New constellation page earned. ' : ''}Best: {progress.bestStars[episode.id] || 0} stars.</p>}
           {(saveMessage || receiptError || !progressState.ok)
             ? <p role="alert" className="focus-game-message">{saveMessage || receiptError || 'Saved progress could not be checked.'}</p>
@@ -385,8 +388,9 @@ const AmariCountTheStars = ({ onBack, playSfx = () => {}, speak = () => {}, canc
             <p aria-live="polite">Counted <strong data-counted-total>{tappedIds.length}</strong></p>
             <p>{strategy}</p>
           </div>}
-          <div className={`my-3 rounded-2xl bg-gradient-to-br p-1 ${round.scene.backdrop}`}>
-          <div className={`relative mx-auto aspect-square w-full rounded-3xl border border-white/25 bg-black/20  ${phase === 'count' ? 'max-w-[32rem]' : phase === 'answer' ? 'max-w-[18rem] sm:max-w-[22rem]' : 'max-w-[160px] sm:max-w-[220px]'}`} data-layout-variant={round.layoutVariant} data-count-episode={episode.id} data-count-question={round.id} data-run-seed={run.seed} data-round-index={roundIndex + 1} role="group" aria-label={`Counting board for ${round.scene.title}; ${layoutDescription}`}>
+          <div className={`orbit-field my-3 rounded-2xl bg-gradient-to-br p-1 ${round.scene.backdrop}`}>
+          <div className={`relative mx-auto aspect-square w-full rounded-3xl border border-white/25 bg-black/20  ${phase === 'count' ? 'max-w-[32rem]' : phase === 'answer' ? 'max-w-[18rem] sm:max-w-[22rem]' : 'max-w-[160px] sm:max-w-[220px]'}`} style={{'--diameter': surveySize(round.objects)*20+'%'}} data-layout-variant={round.layoutVariant} data-count-episode={episode.id} data-count-question={round.id} data-run-seed={run.seed} data-round-index={roundIndex + 1} role="group" aria-label={`Counting board for ${round.scene.title}; ${layoutDescription}`}>
+            <Survey round={round} taps={tappedIds} />
             {round.objects.map((object) => {
               const countedIndex = tappedIds.indexOf(object.id);
               return <button key={object.id} type="button" aria-pressed={countedIndex >= 0} disabled={phase !== 'count'} onClick={() => handleTapObject(object.id)} aria-label={`${round.scene.noun}${countedIndex >= 0 ? `, counted as ${countedIndex + 1}` : ', not counted yet'}`} style={{ left: `${object.x}%`, top: `${object.y}%` }} className={`absolute grid ${phase === 'count' ? 'h-12 w-12 sm:h-14 sm:w-14' : 'h-8 w-8 sm:h-10 sm:w-10'} -translate-x-1/2 -translate-y-1/2 place-items-center rounded-2xl border-2 p-0 shadow-lg transition focus-visible:z-10 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-200 ${countedIndex >= 0 ? 'border-yellow-100 bg-yellow-200/30 opacity-75' : 'border-white/20 bg-white/10 hover:scale-105'} disabled:cursor-default`}>

@@ -1,0 +1,230 @@
+.discovery-game-content > .orbit-school[data-board-focus].focus-game {
+  --play-ink: white;
+  --play-action: #3935be;
+  background:
+    linear-gradient(#090965cc, #1936aa66),
+    url('/art/discovery-v2/environment.webp') center/cover;
+  min-height: calc(100dvh - var(--game-exit-height, 56px) - 1px);
+}
+.orbit-school[data-board-focus].focus-game .focus-game-body:not(:has(.focus-game-menu)) {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 1vh, 13px);
+  align-items: stretch;
+  height: calc(100dvh - var(--game-exit-height, 56px) - 1px);
+  min-height: 0;
+  padding: clamp(7px, 1.5vmin, 18px);
+  width: min(100%, 78rem);
+  max-width: none;
+  margin: auto;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  text-align: center;
+  color: white;
+  font-weight: 850;
+}
+.orbit-school[data-board-focus] .focus-game-body.is-menu:before {
+  display: none !important;
+}
+.orbit-school[data-board-focus] .focus-game-heading,
+.orbit-school[data-board-focus] .focus-game-heading p {
+  margin: 0;
+  color: #cbfaff;
+  text-shadow: 0 2px 4px #090550;
+}
+.orbit-school[data-board-focus] .focus-game-heading h1 {
+  font-size: clamp(19px, 3.4vmin, 40px);
+  line-height: 1.16;
+  text-shadow: 0 3px 0 #331784;
+}
+.orbit-school[data-board-focus]
+  :is(.focus-game-message, .count-survey-meter, .maths-next-cue, .addition-equation) {
+  margin: 0 auto;
+  padding: 5px 14px;
+  border-radius: 20px;
+  background: #eff8fffa;
+  color: #241878;
+  line-height: 1.2;
+  font-size: clamp(14px, 2vmin, 22px);
+  text-align: center;
+}
+.orbit-school[data-board-focus] .addition-equation {
+  font-size: clamp(25px, 4.4vmin, 48px);
+  background: linear-gradient(#fff49a, #ffbb24);
+  border: 2px solid white;
+  min-width: 48%;
+  box-shadow: 0 4px #d27626;
+}
+.orbit-school[data-board-focus] :is(.orbit-welcome, .orbit-field, [data-addition-model]) {
+  flex: 1 1 0;
+  min-height: 176px;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #abefff;
+  border-radius: 28px;
+  box-shadow:
+    inset 0 0 25px #51bfffaa,
+    0 3px 12px #17096660;
+  background: radial-gradient(ellipse at 50% 75%, #2567e6aa, #160662d9);
+}
+.orbit-school[data-board-focus] .orbit-welcome {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+.orbit-school[data-board-focus] .orbit-field {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.orbit-school[data-board-focus] [data-count-question] {
+  width: min(100cqw, 100cqh);
+  max-width: none;
+  background: none;
+  border: none;
+}
+.orbit-school [data-count-question]:has([data-ready]) button {
+  width: max(44px, var(--diameter));
+  height: max(44px, var(--diameter));
+  background: none;
+  box-shadow: none;
+  opacity: 1;
+  border: none;
+}
+.orbit-school [data-count-question]:has([data-ready]) button svg {
+  visibility: hidden;
+}
+.orbit-school [data-count-question] button span {
+  right: 3%;
+  top: 3%;
+  height: clamp(22px, 4vmin, 40px);
+  width: clamp(22px, 4vmin, 40px);
+  font-size: clamp(14px, 2.4vmin, 26px);
+}
+.orbit-school [data-addition-model]:has([data-ready]) .orbit-flat {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.orbit-school [data-addition-model]:not(:has([data-ready])) {
+  color: #152457;
+  background: white;
+  flex: auto;
+}
+.orbit-school[data-board-focus] :is(.maths-answer-grid, .count-survey-answers, .focus-game-actions) {
+  width: min(100%, 850px);
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: clamp(5px, 1vw, 16px);
+}
+.orbit-school[data-board-focus] .focus-game-body .focus-game-button {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  line-height: 1.1;
+  font-size: clamp(14px, 2vmin, 22px);
+  padding: 5px;
+  border-radius: 17px;
+  color: #211964;
+  background: linear-gradient(white, #c7d9ff);
+  border: 2px solid white;
+  box-shadow:
+    inset 0 -4px 3px #251d9152,
+    0 3px #272796;
+}
+.orbit-school[data-board-focus] .focus-game-body .focus-game-button:is(.is-primary, .maths-model-action) {
+  background: linear-gradient(#fff580, #ffac11);
+  color: #432069;
+  flex: 2;
+}
+.orbit-school[data-board-focus] :is(.maths-answer-grid, .count-survey-answers) .focus-game-button {
+  min-height: clamp(52px, 8vmin, 85px);
+  font-size: clamp(27px, 4vmin, 46px);
+  color: white;
+  text-shadow: 0 2px 2px #26104d;
+  background: linear-gradient(#29dbff, #0062ee);
+}
+.orbit-school[data-board-focus] :is(.maths-answer-grid, .count-survey-answers) button:nth-child(2) {
+  background: linear-gradient(#ff6bbb, #be126e);
+}
+.orbit-school[data-board-focus] :is(.maths-answer-grid, .count-survey-answers) button:nth-child(3) {
+  background: linear-gradient(#65df48, #008449);
+}
+.orbit-school[data-board-focus] :is(.maths-answer-grid, .count-survey-answers) button:nth-child(4) {
+  background: linear-gradient(#b776ff, #6527e8);
+}
+.orbit-school[data-board-focus] button:active {
+  filter: brightness(1.2);
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .orbit-school[data-board-focus].focus-game .focus-game-body:not(:has(.focus-game-menu)) {
+    display: grid;
+    grid-template-columns: 51% 1fr;
+    grid-auto-rows: min-content;
+    align-content: center;
+    gap: 4px;
+  }
+  .orbit-school[data-board-focus] :is(.orbit-welcome, .orbit-field, [data-addition-model]) {
+    grid-row: 1/9;
+    grid-column: 1;
+    height: calc(100dvh - var(--game-exit-height, 56px) - 1px - 16px);
+    align-self: center;
+    min-width: 0;
+  }
+  .orbit-school[data-board-focus]
+    .focus-game-body
+    > :not(.orbit-field, .orbit-welcome, [data-addition-model]) {
+    grid-column: 2;
+  }
+  .orbit-school[data-board-focus] .focus-game-body .focus-game-button {
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .orbit-school[data-board-focus] .focus-game-heading p {
+    display: none;
+  }
+}
+@media (max-height: 700px) {
+  .orbit-school[data-board-focus] .focus-game-heading h1 {
+    font-size: 17px;
+  }
+  .orbit-school[data-board-focus] .focus-game-body .maths-next-cue {
+    display: none;
+  }
+  .orbit-school[data-board-focus] :is(.focus-game-message, .count-survey-meter) {
+    font-size: 13px;
+    padding: 4px 6px;
+  }
+}
+.orbit-school .orbit-field,
+.orbit-school [data-addition-model] {
+  isolation: isolate;
+}
+.orbit-school :is(.orbit-field, [data-addition-model])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at center, transparent 40%, #17157b88),
+    url('/art/discovery-v2/environment.webp') center/cover;
+  opacity: 0.28;
+}
+.orbit-school .orbit-survey {
+  pointer-events: none;
+}
+.orbit-school[data-board-focus] .focus-game-body:has(.focus-game-menu) {
+  color: #201b6b;
+  --play-ink: #201b6b;
+}
+.orbit-school[data-board-focus] .focus-game-body:has(.focus-game-menu) .focus-game-heading * {
+  text-shadow: none;
+  color: #201b6b;
+}
