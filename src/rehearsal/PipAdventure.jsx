@@ -193,7 +193,8 @@ function Mission({
       </header>
       <div className="pip-layout">
         <div className="pip-map" aria-label={world.title}>
-          <PipRover pos={pip.pos} facing={pip.facing} bounce={bounce} won={won} rewind={cursor === 0 || (!code.length && !bounce)} />
+          <PipRover map={map} world={Math.floor(index/3)} got={pip.got} pos={pip.pos} facing={pip.facing} bounce={bounce} won={won} rewind={cursor === 0 || (!code.length && !bounce)} />
+          <div className="pip-plane">
           {Array.from({ length: 25 }, (_, cell) => {
             const wall = map.walls.includes(cell);
             const locked = cell === map.gate && !pip.got;
@@ -217,6 +218,7 @@ function Mission({
                 key={cell}
                 className="pip-tile"
                 data-cell={cell}
+                data-model={token && !here && token !== "🌈" ? true : undefined}
                 data-obstacle={wall || undefined}
                 data-visited={visit >= 0 || undefined}
                 data-near={(mode === 0 && neighbour && !wall && !locked && !won) || undefined}
@@ -246,6 +248,7 @@ function Mission({
               </Cell>
             );
           })}
+          </div>
         </div>
         <div className="pip-console">
           <h1><Sprite kind="dino" />{won ? 'You did it!' : map.prompt}</h1>

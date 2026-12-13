@@ -158,7 +158,7 @@
 .pip-console h1 .pip-sprite { display: none; }
 @media (orientation: landscape) and (min-height: 615px), (orientation: portrait) and (min-height: 750px) {
   .pip-console h1 { padding-inline: 2rem; }
-  .pip-console h1 .pip-sprite { display:block; position:absolute; width:3.15rem; top:50%; left:-.82rem; transform:translateY(-58%); }
+  .pip-console h1 .pip-sprite { display:block; position:absolute; width:2.65rem; top:50%; left:-.75rem; transform:translateY(-58%); }
 }
 .pip-trip > header .pip-mission { padding:.18rem .55rem; background:linear-gradient(#8465ff,#351ba4); border-radius:1.25rem; border:2px solid #fff; box-shadow:0 2px 8px #3231ca; }
 @media (max-width:420px), (max-height:480px) {
@@ -167,7 +167,7 @@
 .pip-trip .pip-code span { flex-shrink:0; }
 .pip-trip .pip-console .pip-pad button:active { transform:translateY(3px); }
 
-/* Keep each hit target on the logical board, above the painted island. */
+/* Keep each hit target on the logical board, above the 3D island. */
 .pip-trip .pip-map {
   position:relative;
   isolation:isolate;
@@ -177,13 +177,9 @@
   gap: 0;
   border: clamp(14px,4vmin,48px) solid transparent;
 }
-.pip-map::before {
-  content:""; position:absolute; z-index:-1; pointer-events:none;
-  inset:-10% -9% -10%;
-  background:url('/art/adventures/terrain.webp') var(--scene) / 202% 205% no-repeat;
-  filter:drop-shadow(0 6px 5px #180e5199);
-}
-.pip-trip[data-world="0"] .pip-map::before,.pip-trip[data-world="1"] .pip-map::before { background-size:201% 214%; }
+.pip-plane {position:absolute; inset:0; display:grid; grid-template:repeat(5,minmax(0,1fr))/repeat(5,minmax(0,1fr));}
+.pip-map[data-rendered] .pip-plane {transform:var(--projection);}
+.pip-trip .pip-map:not([data-rendered]) { background:var(--surface); }
 .pip-trip[data-world] .pip-map .pip-tile:not([data-hint],[data-visited],[data-near]):not(:has(.pip-sprite-star)) {
   background: #ffffff12; border: 1px solid #fffc; border-radius: 16%; box-shadow: inset 0 -3px 6px #30104325;
 }
@@ -191,12 +187,18 @@
   background:#54316040; border-color:transparent; box-shadow:inset 0 -6px 7px #32155355;
 }
 .pip-trip[data-world] .pip-map .pip-tile[data-near]:not([data-visited],[data-hint]) { background:#fff7a269; border:3px solid #fff; }
-.pip-map [data-pip-3d] { position:absolute; width:25%; height:auto; aspect-ratio:1; z-index:3; pointer-events:none; transform:translate(-50%,-52%); filter:drop-shadow(0 4px 2px #38173566); }
-.pip-map[data-rendered] .pip-bot .pip-sprite { visibility:hidden; }
+.pip-map [data-pip-world] { position:absolute; left:-10%; top:-10%; width:120%; height:120%; max-width:none; z-index:-1; pointer-events:none; }
+.pip-map[data-rendered] .pip-bot .pip-sprite, .pip-map[data-rendered] [data-model] .pip-sprite { visibility:hidden; }
+.pip-trip[data-world] .pip-map[data-rendered] .pip-plane .pip-tile[data-cell] { background:none; border:0; box-shadow:none; }
+.pip-trip[data-world] .pip-map[data-rendered] .pip-tile[data-model] { color:transparent; text-shadow:none; font-size:0; }
+.pip-trip[data-world] .pip-map[data-rendered] .pip-plane .pip-tile[data-cell][data-visited]:not(:has(.pip-bot)) { background:#007bc7cf; box-shadow:inset 0 0 0 2px #bcffff; }
+.pip-trip[data-world] .pip-map[data-rendered] .pip-plane .pip-tile[data-cell][data-near] { box-shadow:inset 0 0 0 3px white; }
+.pip-trip[data-world] .pip-map[data-rendered] .pip-plane .pip-tile[data-cell][data-hint] { box-shadow:inset 0 0 0 4px #fff, inset 0 0 0 8px #ffbd00; }
+.pip-trip[data-world] .pip-map[data-rendered] .pip-plane .pip-tile[data-cell][data-hint] small { text-shadow:0 2px 3px #17366c; }
 .pip-map[data-rendered] .pip-bot b,.pip-map[data-rendered] .pip-bot i { z-index:4; }
 .pip-map .pip-tile { touch-action:manipulation; }
 .pip-map .pip-tile[data-obstacle] { font-size:13cqw; }
-.pip-trip[data-world="3"] .pip-map::before { background-size: 201% 194%; }
+
 @media(max-height:740px) { .pip-trip .pip-map { border-width: 12px; } }
 .pip-trip { overflow-x:clip; }
 .pip-trip .pip-map .pip-tile:focus-visible { outline:4px solid #501ba4; outline-offset:-4px; }

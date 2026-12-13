@@ -1,3 +1,4 @@
+import { buildTerrain, slope, square } from './pipTerrain.js';
 import { useLayoutEffect, useRef } from 'react';
 import {
   AmbientLight,
@@ -5,13 +6,13 @@ import {
   Group,
   Mesh,
   MeshStandardMaterial,
-  OrthographicCamera,
+  PerspectiveCamera,
   Scene,
   SphereGeometry,
   WebGLRenderer,
 } from 'three';
 
-// A single persistent model drives across the accessible DOM board. Only
+// Pip and terrain share one scene under the accessible DOM grid. Only
 // render during movement. The illustrated piece remains available without GL.
 function buildPip() {
   const scene = new Scene(),
@@ -83,7 +84,7 @@ function buildPip() {
   };
 }
 
-export default function PipRover({ pos, facing, bounce, won, rewind }) {
+export default function PipRover({ map, world, got, pos, facing, bounce, won, rewind }) {
   const canvas = useRef(null),
     animator = useRef(null);
   useLayoutEffect(() => {
@@ -98,11 +99,33 @@ export default function PipRover({ pos, facing, bounce, won, rewind }) {
       // Some devices expose a context but cannot initialise the renderer.
       return;
     }
-    renderer.setSize(256, 256, false);
-    const camera = new OrthographicCamera(-0.89, 0.89, 0.89, -0.89, 0.1, 30);
-    camera.position.set(0, 3.6, 7);
-    camera.lookAt(0, 0.08, 0);
+    // The same pinhole projection drives the camera and the touch plane.
+    // Each cell is one unit wide. The canvas includes half a unit on either side.
+    const distance = 18,
+      span = 7.22,
+      lift = 0.54,
+      cosine = Math.sqrt(1 - slope * slope);
+    const camera = new PerspectiveCamera((360 / Math.PI) * Math.atan(span / (2 * distance)), 1, 0.1, 40);
+    camera.setViewOffset(6, 6, 0, lift, 6, 6);
+    camera.position.set(0, distance * slope, distance * cosine);
+    camera.lookAt(0, 0, 0);
     const robot = buildPip();
+    robot.chassis.scale.setScalar(0.74);
+    const terrain = buildTerrain(robot.scene, world, map);
+    function size() {
+      const px = Math.min(
+        1280,
+        Math.round(el.clientWidth * Math.min(2, Math.max(1.5, window.devicePixelRatio || 1))),
+      );
+      renderer.setSize(px, px, false);
+      const scale = 6 / span;
+      const perspective = -cosine / (slope * distance * Math.max(1, board.clientWidth / 5));
+      board.style.setProperty(
+        '--projection',
+        `translateY(${-lift * 20}%) matrix3d(${scale},0,0,0,0,${scale},0,${perspective},0,0,1,0,0,0,0,1)`,
+      );
+    }
+    size();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let frame,
       point,
@@ -111,10 +134,12 @@ export default function PipRover({ pos, facing, bounce, won, rewind }) {
     function show(x, y, yaw, hop, roll, celebrate) {
       point = { x, y };
       angle = yaw;
-      el.style.left = x + 'px';
-      el.style.top = y + 'px';
+      robot.chassis.position.set(x, 0.38 + hop, y + 0.13);
+      terrain.shadow.position.set(x, 0, y + 0.13);
+      terrain.pickup.visible = terrain.gate.visible = !last.got;
+      terrain.goal.visible = last.pos !== map.goal;
       robot.chassis.rotation.y = yaw;
-      robot.chassis.position.y = hop;
+
       robot.head.rotation.y = Math.sin(yaw) * -0.45;
       robot.head.rotation.z = celebrate;
       robot.wheels.forEach((w) => (w.rotation.x += roll));
@@ -123,9 +148,7 @@ export default function PipRover({ pos, facing, bounce, won, rewind }) {
     }
     function go(target, snap = false) {
       cancelAnimationFrame(frame);
-      const cell = board.querySelector('[data-cell="' + target.pos + '"]');
-      const x = cell.offsetLeft + cell.offsetWidth / 2,
-        y = cell.offsetTop + cell.offsetHeight / 2;
+      const [x, y] = square(target.pos);
       const yaw = ((2 - target.facing) * Math.PI) / 2;
       const bump = target.bounce && target.bounce !== last?.bounce;
       const dance = target.won && !last?.won;
@@ -137,7 +160,7 @@ export default function PipRover({ pos, facing, bounce, won, rewind }) {
       const from = point,
         startAngle = angle,
         delta = Math.atan2(Math.sin(yaw - angle), Math.cos(yaw - angle));
-      const distance = Math.hypot(x - from.x, y - from.y) / cell.offsetWidth;
+      const distance = Math.hypot(x - from.x, (y - from.y) * slope);
       const start = performance.now();
       let previous = 0;
       function step(now) {
@@ -161,6 +184,7 @@ export default function PipRover({ pos, facing, bounce, won, rewind }) {
     }
     animator.current = go;
     const resize = new ResizeObserver(() => {
+      size();
       if (last) go(last, true);
     });
     resize.observe(board);
@@ -175,12 +199,13 @@ export default function PipRover({ pos, facing, bounce, won, rewind }) {
       resize.disconnect();
       lost();
       el.removeEventListener('webglcontextlost', lost);
+      terrain.dispose();
       robot.dispose();
       renderer.dispose();
     };
-  }, []);
+  }, [world, map]);
   useLayoutEffect(() => {
-    animator.current?.({ pos, facing, bounce, won, rewind });
-  }, [pos, facing, bounce, won, rewind]);
-  return <canvas ref={canvas} data-pip-3d="" aria-hidden="true" />;
+    animator.current?.({ got, pos, facing, bounce, won, rewind });
+  }, [got, pos, facing, bounce, won, rewind]);
+  return <canvas ref={canvas} data-pip-world={world} aria-hidden="true" />;
 }
