@@ -43,6 +43,44 @@ export function toy(k, parent, kind) {
         ball(p, 0x5b251c, 0.48 * Math.sin(i * 2.4), 0.48 * Math.cos(i * 2.4), 0.21, 0.093);
       ball(p, 0x5b251c, 0, 0, 0.26, 0.12);
       break;
+    case 'balloon':
+      ball(p, 0xff1468, 0, 0.15, 0, 0.54, 0.64, 0.54);
+      band(p, 0xffffee, -0.65, 0.023, 0.39);
+      band(p, 0xfb0b51, -0.48, 0.04, 0.13, 0.115);
+      break;
+    case 'orange':
+      ball(p, 0xff7c00, 0, 0, 0, 0.71);
+      ball(p, 0x4fd222, 0.2, 0.64, 0, 0.3, 0.1, 0.14).rotation.z = 0.33;
+      break;
+    case 'kite':
+      bevel(p, 0xf53576, [
+        [0, 0.83],
+        [-0.6, 0.21],
+        [0, -0.62],
+        [0.6, 0.21],
+      ]);
+      bevel(p, gold, [
+        [0, 0.8],
+        [0.55, 0.21],
+        [0, 0.21],
+      ]).position.z = 0.046;
+      bevel(p, sky, [
+        [0, -0.59],
+        [-0.55, 0.21],
+        [0, 0.21],
+      ]).position.z = 0.046;
+      band(p, 0xffffff, -0.69, 0.026, 0.3);
+      break;
+    case 'moon':
+      ball(p, 0xffdf4d, 0, 0, 0, 0.74);
+      for (const [x, y] of [
+        [-0.43, 0.24],
+        [0.33, 0.37],
+        [-0.24, -0.38],
+      ])
+        ball(p, 0xe69321, x, y, 0.55, 0.168, 0.17, 0.1);
+      break;
+    case 'crystal':
     case 'gem':
     case 'crater-gem':
     case 'ring-stone':

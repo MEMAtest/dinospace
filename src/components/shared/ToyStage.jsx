@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { Scene, PerspectiveCamera, DirectionalLight, HemisphereLight, WebGLRenderer } from 'three';
 
 // One renderer per game. Draw on demand, including after a resize or a context restore.
-export default function ToyStage({ name, model, label, turnable = false }) {
+export default function ToyStage({ name, model, state, label, turnable = false }) {
   const ref = useRef(null),
     view = useRef(null),
     angle = useRef(0);
@@ -24,13 +24,13 @@ export default function ToyStage({ name, model, label, turnable = false }) {
     rim.position.set(3, 4, -3);
     scene.add(key, rim, new HemisphereLight(0xfffaff, 0xbaa8fe, 1.65));
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let frame, current, start, drag;
+    let frame, current, start, drag, factory, snapshot;
     function draw() {
       cancelAnimationFrame(frame);
       if (!current || context.isContextLost()) return;
       const t = performance.now() - start;
       current.group.rotation.y = angle.current;
-      const animate = current.pose(t, reduced.matches, camera.aspect);
+      const animate = current.pose(t, reduced.matches, camera.aspect, snapshot);
       renderer.render(scene, camera);
       canvas.dataset.angle = String(Math.round((angle.current * 180) / Math.PI));
       canvas.dataset.ready = 'true';
@@ -61,10 +61,14 @@ export default function ToyStage({ name, model, label, turnable = false }) {
       resources.forEach((r) => r.dispose());
       current = null;
     }
-    view.current = (build) => {
-      release();
-      current = build();
-      scene.add(current.root);
+    view.current = (build, data) => {
+      snapshot = data;
+      if (factory !== build) {
+        release();
+        current = build();
+        factory = build;
+        scene.add(current.root);
+      }
       start = performance.now();
       resize();
     };
@@ -113,8 +117,8 @@ export default function ToyStage({ name, model, label, turnable = false }) {
     };
   }, [turnable]);
   useLayoutEffect(() => {
-    view.current?.(model);
-  }, [model]);
+    view.current?.(model, state);
+  }, [model, state, turnable]);
   return (
     <canvas
       ref={ref}

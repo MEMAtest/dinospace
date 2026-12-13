@@ -1,0 +1,211 @@
+.clockwork-school .clock-stage,
+.clockwork-school.monster-focus .monster-play [data-monster-model] {
+  display: flex;
+  position: relative;
+  flex: 1 1 0;
+  min-height: 190px;
+  margin: 0;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: none;
+}
+.clockwork-school .maths-learning-clock,
+.clockwork-school .monster-play [data-monster-model] > div {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: none;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+.clockwork-school .clock-window {
+  container-type: size;
+  flex: 1;
+  min-height: 145px;
+  display: grid;
+  place-items: center;
+}
+.clockwork-school .clock-bezel {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+.clockwork-school .clock-bezel svg.maths-clock-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+}
+.clockwork-school .clock-bezel:has([data-ready]) svg {
+  opacity: 0;
+}
+.clockwork-school [data-clock-hand] {
+  color: #23196b;
+  background: white;
+}
+.clockwork-school .maths-learning-clock > p,
+.clockwork-school .clock-next-cue,
+.clockwork-school .monster-answer-prompt {
+  margin: 0 auto;
+  padding: 3px 9px;
+  color: #241963;
+  background: #eff8ff;
+  border-radius: 15px;
+  font-size: clamp(13px, 1.8vmin, 20px);
+}
+.clockwork-school .maths-learning-clock > .flex {
+  margin: 2px auto;
+}
+.clockwork-school .maths-learning-clock .clock-set-time {
+  font-size: 19px;
+  margin: 6px auto;
+}
+.clockwork-school .maths-learning-clock .clock-set-time strong {
+  color: #352177;
+}
+.clockwork-school[data-timeteller-phase] .focus-game-body .maths-answer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+.clockwork-school[data-timeteller-phase] .focus-game-body .maths-answer-grid .focus-game-button {
+  font-size: clamp(16px, 2.5vmin, 30px);
+  min-height: 44px;
+}
+.clockwork-school .monster-play [data-monster-model] > div {
+  background: radial-gradient(#1c45cdae, #190f68db);
+  border: 2px solid #a1faff;
+  border-radius: 25px;
+  box-shadow: inset 0 0 20px #3b76ff;
+}
+.clockwork-school .monster-play [data-monster-model] > div > p,
+.clockwork-school .monster-play [data-monster-model] .text-amber-950 {
+  color: #fff9bc;
+  margin: 2px;
+  font-weight: 900;
+  font-size: clamp(14px, 2vmin, 22px);
+}
+.clockwork-school .monster-count-grid,
+.machine-frame,
+.machine-jump {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.clockwork-school .monster-count-grid:has([data-ready]) {
+  width: 100%;
+  max-width: none;
+  grid-template-columns: repeat(var(--monster-columns), 1fr);
+  grid-auto-rows: 1fr;
+  gap: 0;
+  align-content: stretch;
+  justify-items: stretch;
+}
+.clockwork-school .monster-count-grid:has([data-ready]) .monster-count-token {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  aspect-ratio: auto;
+  background: none;
+  border: none;
+  box-shadow: none;
+  min-height: 0;
+  padding: 0;
+}
+.clockwork-school .monster-count-grid:has([data-ready]) button > span:first-child {
+  opacity: 0;
+}
+.clockwork-school .monster-count-grid:has([data-ready]) .monster-count-token[aria-pressed='true'] {
+  outline: 3px solid #ffdb3c;
+  outline-offset: -3px;
+  background: #c2edff33;
+}
+.clockwork-school .monster-count-grid .monster-count-mark {
+  right: 5%;
+  top: 6%;
+  color: #201650;
+  background: #ffe549;
+  font-size: 22px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+.machine-frame:has([data-ready]) > div {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  overflow: hidden;
+}
+.clockwork-school [data-monster-model] .max-w-3xl {
+  background: white;
+  border-radius: 14px;
+  color: #192565;
+  max-width: none;
+  width: 100%;
+  padding-top: 5px;
+}
+.clockwork-school [data-monster-model] .max-w-3xl .top-8 {
+  top: 15px;
+}
+.clockwork-school [data-monster-model] .max-w-3xl .text-\[10px\] {
+  font-size: clamp(11px, 1.9vmin, 21px);
+}
+@media (max-height: 710px) {
+  .clockwork-school .maths-learning-clock > p:not(.clock-set-time) {
+    display: none;
+  }
+  .clockwork-school .maths-learning-clock > div:has(> [data-clock-hand]) {
+    margin: 0 auto;
+  }
+  .clockwork-school .maths-learning-clock .clock-set-time {
+    font-size: 15px;
+    margin: 2px auto;
+  }
+  .clockwork-school .maths-learning-clock [data-clock-hand] {
+    min-height: 40px;
+  }
+  .clockwork-school .maths-learning-clock .clock-window {
+    min-height: 113px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .orbit-school.clockwork-school[data-board-focus].focus-game
+    .focus-game-body
+    :is(.clock-stage, [data-monster-model]) {
+    grid-column: 1;
+    grid-row: 1/9;
+    height: calc(100dvh - 74px);
+    align-self: center;
+    min-width: 0;
+  }
+  .clockwork-school[data-timeteller-phase] .focus-game-body .maths-answer-grid .focus-game-button {
+    font-size: 14px;
+  }
+}
+.clockwork-school .clock-window {
+  overflow: hidden;
+  isolation: isolate;
+}
+.clockwork-school .focus-game-body.maths-clock-practice > button.focus-game-button,
+.clockwork-school .focus-game-body.monster-play [data-monster-model] button.frame-move {
+  flex: 0 0 auto;
+  align-self: center;
+  min-width: 55%;
+  background: linear-gradient(#fffba6, #ffb821);
+}
+.clockwork-school .focus-game-body .maths-answer-grid {
+  position: relative;
+  z-index: 1;
+}
+.clockwork-school .machine-jump {
+  background:
+    linear-gradient(#1c147c44, #704af426),
+    url('/art/discovery-v2/environment.webp') center/cover;
+  border-radius: 17px;
+}
+.clockwork-school .monster-play [data-monster-model] .machine-jump + div {
+  padding-inline: 0;
+}

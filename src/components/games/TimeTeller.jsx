@@ -1,3 +1,4 @@
+import { Welcome } from './NumberStage.jsx';
 import { createArithmeticSeed } from '../../data/arithmeticAdventure.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { TIME_CHAPTERS, createTimeRun, formatClock, timeLabel } from '../../data/timeLineAdventure.js';
@@ -371,16 +372,17 @@ export default function TimeTeller({
     soundChoice,
     { label: backLabel, action: leave },
   ];
-  return <div data-board-focus="" className="focus-game maths-focus" data-timeteller-phase={phase} data-timeteller-question={menu ? undefined : q.id} data-run-seed={menu ? undefined : seed} data-chapter={menu ? undefined : chapter.id} data-mission-index={menu ? undefined : ri + 1}>
+  return <div data-board-focus="" className="focus-game orbit-school clockwork-school maths-focus" data-timeteller-phase={phase} data-timeteller-question={menu ? undefined : q.id} data-run-seed={menu ? undefined : seed} data-chapter={menu ? undefined : chapter.id} data-mission-index={menu ? undefined : ri + 1}>
     <main className={`focus-game-body ${practice ? 'maths-clock-practice' : menu || optionsOpen ? 'is-menu' : ''}`} data-mission-type={menu ? undefined : q.type}>
       <header className="focus-game-heading">
         {!menu && <p>Time Teller · {chapter.title} · {ri + 1} of 6</p>}
         <h1 ref={headingRef} tabIndex={-1}>{practice ? 'Practise the clock' : phase === 'done' ? 'Progress saved!' : menu ? 'Time Teller' : q.prompt}</h1>
       </header>
       {practice ? <>
-        <div className="maths-play-model my-3 text-center"><LearningClock time={practiceTime} onChange={setPracticeTime} label="Practice clock" /></div>
+        <div className="maths-play-model clock-stage"><LearningClock time={practiceTime} onChange={setPracticeTime} label="Practice clock" /></div>
         <button type="button" className="focus-game-button" onClick={() => setPractice(false)}>Back to chapters</button>
       </> : optionsOpen ? <FocusMenu choices={menu ? [...chapterChoices, soundChoice] : playChoices} onBack={closeOptions} /> : menu ? <>
+        <Welcome counting={true} />
         {phase === 'done' && <p role="status" className="focus-game-message">{feedback}</p>}
         {startBlocked || startError ? <p role="alert" className="focus-game-message">{startError || (!progressState.ok ? 'Saved progress could not be checked.' : 'Confirm the saved reward before starting.')}</p> : <p className="focus-game-message">{nextChapter.skill} · six missions</p>}
         <div className="focus-game-actions">
@@ -391,7 +393,7 @@ export default function TimeTeller({
         </div>
       </> : <>
         {!locked && <p className="clock-next-cue">{q.type === 'set' ? 'Move the hands, then check the clock.' : 'Look at both hands. Then choose the time.'}</p>}
-        <div className="maths-play-model my-3 text-center"><LearningClock compact time={q.type === 'set' ? setTime : q.target} onChange={q.type === 'set' && !locked ? setSetTime : undefined} label={q.type === 'set' ? 'Clock setting controls' : locked ? `Clock showing ${timeLabel(q.target)}` : 'Clock face with short red hour hand and long blue minute hand'} /></div>
+        <div className="maths-play-model clock-stage"><LearningClock compact time={q.type === 'set' ? setTime : q.target} onChange={q.type === 'set' && !locked ? setSetTime : undefined} label={q.type === 'set' ? 'Clock setting controls' : locked ? `Clock showing ${timeLabel(q.target)}` : 'Clock face with short red hour hand and long blue minute hand'} /></div>
         {!locked && q.type !== 'set' && <div className="maths-answer-grid my-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Choose the time">
           {q.options.map(time => <button key={formatClock(time)} type="button" onClick={() => attempt(time)} className="focus-game-button">{timeLabel(time)}</button>)}
         </div>}

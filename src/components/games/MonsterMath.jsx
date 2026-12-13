@@ -1,10 +1,12 @@
+import { Nursery } from './Clockwork.jsx';
+import { Welcome } from './NumberStage.jsx';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import { monsterMathNarration } from '../../data/batch2Narration.js';
 import { rewardClaimToken } from '../../data/playerRewards.js';
 import {
   createMonsterMathRun, createMonsterRunSeed, MONSTER_MATH_EPISODES,
-  monsterCountResultText, monsterCountVisualLabels, monsterNumberLineStep, monsterNumberLineValues, numberLineInstruction, tenFrameAccessibleLabel, tenFrameCellModel, tenFrameModelTeaching,
+  monsterCountVisualLabels, monsterNumberLineStep, monsterNumberLineValues, numberLineInstruction, tenFrameAccessibleLabel, tenFrameCellModel, tenFrameModelTeaching,
 } from '../../data/monsterMathEpisodes.js';
 import {
   getMonsterMathProgressStrict, getMonsterMathPendingRewardReceiptsStrict,
@@ -16,14 +18,17 @@ const STARS_FOR = (firstTryCount) => firstTryCount >= 5 ? 3 : firstTryCount >= 3
 const tokenColors = ['bg-amber-500', 'bg-sky-500'];
 
 const CounterModel = ({ question, locked, animationCount, showHint, clueShown, guidedSteps, onStep, onResetSteps }) => {
+  const [taken, setTaken] = useState(false);
   const [marked, setMarked] = useState([]);
   const model = question.model;
   if (model.type === 'count') {
+    const columns = Math.ceil(Math.sqrt(model.count * 1.3));
     const accessibleLabels = monsterCountVisualLabels(model);
     return (
       <div className="monster-count-stage rounded-2xl border-2 border-amber-200 p-2.5 sm:p-4">
         <p className="mb-2 text-center font-extrabold text-amber-900 sm:mb-3">{locked ? 'Count each picture once' : 'Tap each picture as you count.'}</p>
-        <div role="group" aria-label={accessibleLabels.group} className="monster-count-grid" style={{ '--monster-columns': Math.min(model.count, 5) }}>
+        <div role="group" aria-label={accessibleLabels.group} className="monster-count-grid" style={{ '--monster-columns': Math.min(columns, model.count) }}>
+          <Nursery model={model} cols={Math.min(columns,model.count)} state={{last:locked ? animationCount - 1 : marked.at(-1)}} />
           {Array.from({ length: model.count }, (_, index) => {
             const checked = locked ? animationCount > index : marked.includes(index);
             return <button key={index} type="button" className="monster-count-token" aria-pressed={checked}
@@ -34,7 +39,6 @@ const CounterModel = ({ question, locked, animationCount, showHint, clueShown, g
             </button>;
           })}
         </div>
-        {locked && <p className="mt-3 text-center text-lg font-black text-emerald-700" aria-live="polite">{monsterCountResultText(model.count)}</p>}
       </div>
     );
   }
@@ -44,15 +48,18 @@ const CounterModel = ({ question, locked, animationCount, showHint, clueShown, g
     return (
       <div className="rounded-2xl border-2 border-orange-200 bg-white p-2 shadow-md sm:rounded-3xl sm:border-4 sm:p-4">
         <p className="mb-1.5 text-center text-xs font-black uppercase tracking-widest text-orange-700 sm:mb-2 sm:text-sm">Two ten frames · count the counters</p>
-        <div role="img" className="mx-auto grid max-w-[34rem] grid-cols-2 gap-2" aria-label={tenFrameAccessibleLabel(model, locked)}>
+        <div className="machine-frame">
+          <Nursery model={model} cols={5} state={{cells,taken:taken||locked}}/>
+          <div role="img" className="mx-auto grid max-w-[34rem] grid-cols-2 gap-2" aria-label={tenFrameAccessibleLabel(model, locked)}>
           {[0, 1].map((frame) => <div key={frame} aria-hidden="true" className="grid grid-cols-5 gap-0.5 rounded-xl bg-orange-100 p-1.5 sm:gap-1 sm:p-2">
           {cells.slice(frame * 10, frame * 10 + 10).map((cell) => {
             const color = cell.group === 'more' ? tokenColors[1] : tokenColors[0];
             return <span key={cell.index} className={`grid aspect-square min-h-5 place-items-center rounded-full border-2 border-white ${cell.visible ? color : 'bg-white'} ${cell.removed ? 'scale-75 opacity-35' : ''} ${cell.counted && !cell.removed ? 'ring-2 ring-emerald-400' : ''}`} aria-hidden="true">{cell.removed ? <span className="text-xs font-black text-white">✓</span> : null}</span>;
           })}</div>)}
-        </div>
+        </div></div>
         <p className="mt-1 text-center text-base font-black text-slate-800 sm:mt-2 sm:text-lg" aria-live="polite">{model.first} {model.operation === 'add' ? '+' : '−'} {model.second} = {locked ? model.answer : '?'}</p>
-        {tenFrameModelTeaching(model, locked, clueShown) && <p className="text-center text-sm font-bold text-emerald-700">{tenFrameModelTeaching(model, locked, clueShown)}</p>}
+        {model.operation==='subtract' && !locked && model.second>0 && <button type="button" className="focus-game-button frame-move" aria-pressed={taken} onClick={()=>setTaken(value=>!value)}>{taken?'Put them back':`Take away ${model.second}`}</button>}
+        {model.operation==='add' && tenFrameModelTeaching(model, locked, clueShown) && <p className="text-center text-sm font-bold text-emerald-700">{tenFrameModelTeaching(model, locked, clueShown)}</p>}
       </div>
     );
   }
@@ -61,9 +68,14 @@ const CounterModel = ({ question, locked, animationCount, showHint, clueShown, g
   const end = locked ? model.answer : null;
   const guided = showHint && !locked ? monsterNumberLineStep(model, guidedSteps) : null;
   const values = monsterNumberLineValues(model);
+  const step=locked?model.second:guided?.completed||0;
+  const indexAt=n=>values.indexOf(monsterNumberLineStep(model,n).position);
   return (
     <div className="rounded-2xl border-2 border-indigo-200 bg-white p-2 shadow-md sm:rounded-3xl sm:border-4 sm:p-4">
       <p className="mb-1.5 text-center text-xs font-black uppercase tracking-widest text-indigo-700 sm:mb-3 sm:text-sm">Number line · follow each jump</p>
+      <div className="machine-jump">
+        <Nursery model={model} state={{to:indexAt(step),from:indexAt(locked?0:step-1),length:values.length}} />
+      </div>
       <div className="relative mx-auto max-w-3xl overflow-hidden px-1 pb-2 pt-4">
         <div className="absolute left-2 right-2 top-8 h-1.5 rounded-full bg-indigo-200" />
         <div className="relative grid" style={{ gridTemplateColumns: `repeat(${values.length}, minmax(0, 1fr))` }}>
@@ -447,7 +459,7 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
   ];
   const menuError = !progressState.ok ? 'Saved progress could not be checked.' : rewardClaimError ? 'Confirm the saved reward before starting.' : startStorageError;
 
-  return <div data-board-focus="" className="focus-game monster-focus" data-monster-phase={phase}
+  return <div data-board-focus="" className="focus-game orbit-school clockwork-school monster-focus" data-monster-phase={phase}
     data-monster-model-kind={question?.model.type} data-monster-question={menu ? undefined : question?.id}>
     <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : 'monster-play'}`}>
       <header className="focus-game-heading">
@@ -455,6 +467,7 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
         <h1 ref={headingRef} tabIndex={-1}>{phase === 'done' ? 'Episode saved!' : menu ? 'Monster Math' : question?.prompt}</h1>
       </header>
       {optionsOpen ? <FocusMenu choices={menu ? [...episodeChoices, soundChoice] : playChoices} onBack={closeOptions} /> : menu ? <>
+        <Welcome counting={false} />
         {phase === 'done' && <p className="focus-game-message" role="status">{episode.title} saved with {runStars} {runStars === 1 ? 'star' : 'stars'}. {newEpisodeBadge && 'New badge earned.'}</p>}
         {menuError ? <p role="alert" className="focus-game-message">{menuError}</p> : <p className="focus-game-message">{recommended.subtitle}</p>}
         <div className="focus-game-actions">
@@ -470,7 +483,7 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
         </div>
         {!locked && <>
           <p className="monster-answer-prompt">Choose the answer.</p>
-          <div role="group" aria-label="Choose the answer" className="monster-answer-grid">
+          <div role="group" aria-label="Choose the answer" className="monster-answer-grid maths-answer-grid">
             {question.options.map(option => <button key={option} type="button" className="focus-game-button" onClick={() => checkAnswer(option)}>{option}</button>)}
           </div>
         </>}
