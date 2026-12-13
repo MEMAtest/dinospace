@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import PipAdventure from './PipAdventure.jsx';
 import RoverArt from './RoverArt.jsx';
 import { BLOCKS, BOARD_SIZE, CHAPTERS, MAX_PROGRAM_BLOCKS, MISSION_BY_ID, MISSION_ORDER, MISSIONS, advanceRover, expandProgram, judgeRover, startRover, validateProgram } from './rover.js';
 import { codeAttemptAttribution, completeCodeMission, isCodeMissionUnlocked, readCodeProgress, saveCodeDraft } from './codeProgress.js';
@@ -34,7 +35,14 @@ function previewRoute(mission, program) {
 const legacyMission = (legacyIndex) => [MISSION_BY_ID['first-route'], MISSION_BY_ID['debug-turn'], MISSION_BY_ID['repeat-rescue']][legacyIndex] || null;
 const safeInitialMission = (progress) => isCodeMissionUnlocked(progress, progress.currentMissionId) ? progress.currentMissionId : MISSION_ORDER[Math.min(progress.unlockedMissionIndex, MISSION_ORDER.length - 1)];
 
-export default function CodeCadets({ player: playerProp, playerId = 'amari', registerDirty = () => {}, onCelebrate = () => {}, onGameEvent, onPhaseChange, playSfx = () => {}, soundOn = true, onToggleSound, onBack, cancelNarration = () => {} }) {
+export default function CodeCadets(props) {
+  const [classic, setClassic] = useState(false);
+  const player = props.player ?? props.playerId ?? 'amari';
+  if (classic) return <ClassicCodeCadets {...props} />;
+  return <PipAdventure key={player} {...props} player={player} openClassic={() => setClassic(true)} />;
+}
+
+function ClassicCodeCadets({ player: playerProp, playerId = 'amari', registerDirty = () => {}, onCelebrate = () => {}, onGameEvent, onPhaseChange, playSfx = () => {}, soundOn = true, onToggleSound, onBack, cancelNarration = () => {} }) {
   const player = playerProp ?? playerId;
   const [profile, setProfile] = useState(() => ({ player, progress: readCodeProgress(player) }));
   const progress = profile.player === player ? profile.progress : readCodeProgress(player);

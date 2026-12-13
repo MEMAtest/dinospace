@@ -9,11 +9,25 @@ import {
   readOddOneOutProgress, recentOddOneOutRoundIds, recordOddOneOutRound,
 } from '../../data/oddOneOutProgress.js';
 
+import toySheet from '../../assets/game-scenes/odd-toys.webp';
+import { toyFrames } from './oddArt.js';
+import './oddPictures.css';
+
 const INK = '#253b46';
 const createRunSeed = () => Math.floor(Math.random() * 0x7fffffff) + 1;
 
 function PictureArt({ entry }) {
   const { art, color, count = 3, text, size } = entry;
+  const [missing, setMissing] = useState(false);
+  if (toyFrames[art] && !missing) {
+    const [x, y, w, h] = toyFrames[art];
+    return <span className="odd-toy" aria-hidden="true">
+      <span style={{ width: `${100 * w / Math.max(w, h)}%`, aspectRatio: `${w}/${h}` }}>
+        <img src={toySheet} alt="" draggable="false" onError={() => setMissing(true)}
+          style={{ width: `${125400 / w}%`, left: `${-100 * x / w}%`, top: `${-100 * y / h}%` }} />
+      </span>
+    </span>;
+  }
   const fill = color === 'red' ? '#df6558' : color === 'blue' ? '#4c91c6' : '#f0b85b';
   const scale = size === 'small' ? 0.65 : size === 'medium' ? 0.82 : 1;
   const dotPoints = [[42, 35], [70, 35], [98, 35], [42, 65], [70, 65], [98, 65]];
@@ -249,18 +263,21 @@ export default function OddOneOut({ onBack, playSfx, soundOn, onToggleSound, spe
     <main className={`focus-game-body${optionsOpen || !isPlaying ? ' is-menu' : ''}`} data-odd-round={isPlaying ? round.id : undefined}>
       <header className="focus-game-heading">
         {isPlaying && !optionsOpen && <p>Odd One Out · {chapter.title} · {roundIndex + 1} of {run.length}</p>}
-        <h1>{isPlaying && !optionsOpen ? answerSaved ? 'You found it!' : step === 'pick' ? 'Which one is different?' : 'Why is it different?' : 'Odd One Out'}</h1>
+        <h1>{isPlaying && !optionsOpen ? answerSaved ? 'You found it!' : step === 'pick' ? round.title : 'Why is it different?' : 'Odd One Out'}</h1>
       </header>
       {optionsOpen ? <FocusMenu key={phase} choices={options} onBack={closeOptions} /> : <>
         {phase === 'intro' && <>
-          <p className="focus-game-message">Read the rule. Pick the picture that doesn’t fit.</p>
+          <div className="odd-intro-art" aria-hidden="true">
+            {['tiger','zebra','bee','ladybird'].map(art => <PictureArt key={art} entry={{ art }} />)}
+          </div>
+          <p className="focus-game-message">Tap the picture that doesn’t fit. Then tell me why.</p>
           <div className="focus-game-actions">
             <button type="button" className="focus-game-button is-primary" onClick={() => startChapter(progress.unlockedChapter)}>Start: {ODD_ONE_OUT_CHAPTERS[unlockedIndex]?.title}</button>
             <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
           </div>
         </>}
         {isPlaying && <>
-          {!answerSaved && <p className="odd-focus-rule">{round.property}</p>}
+          {!answerSaved && <p className="odd-focus-rule">{step === 'pick' ? round.property : round.property.split('?')[0].split('.')[0] + '.'}</p>}
           {clueVisible && !answerSaved && <p className="thinking-focus-clue focus-game-message" role="status">{round.clue}</p>}
           {!answerSaved && step === 'pick' && <>
             {round.id === 'rule-pattern' && <div className="odd-focus-reference" aria-label="Reference pattern: circle, square, circle, square">
@@ -278,7 +295,7 @@ export default function OddOneOut({ onBack, playSfx, soundOn, onToggleSound, spe
           {step === 'reason' && !answerSaved && !saveError && <div className="odd-focus-reasons" role="group" aria-label="Choose why this item does not belong">
             {round.choices.map(choice => <button key={choice.id} type="button" className="focus-game-button" onClick={() => chooseReason(choice)}>{choice.text}</button>)}
           </div>}
-          {wrong && !answerSaved && <p className="thinking-focus-retry focus-game-message" role="status">{step === 'reason' ? 'Try another reason. Read the rule again.' : 'Try another picture. Check the rule again.'}</p>}
+          {wrong && !answerSaved && <p className="thinking-focus-retry focus-game-message" role="status">{step === 'reason' ? 'Try another reason. Read the rule again.' : 'That one fits the group. Try another picture.'}</p>}
           {saveError && <p className="focus-game-message" role="alert">{saveError}</p>}
           {answerSaved && <div className="pattern-focus-explanation" role="status">
             <p>{resultMessage}</p>
