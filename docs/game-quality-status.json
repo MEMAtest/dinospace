@@ -3013,5 +3013,14 @@
     "gatewayDeployment": "6b1f0ab0b057a9fd66183783",
     "testsPassed": 829,
     "liveChecks": "Both games passed 36 public opening chapter rounds across phone, tablet and desktop emulation after independent preview tests. See docs/qa-evidence/clock-monster-3d-20261213."
+  },
+  "playChoices20261214": {
+    "runtime": "dea2b9852fa73c6f958c14f534a8074d33e8be43",
+    "worker": "amari-discovery-v163",
+    "backendUrl": "https://dinospace-qixk939jo-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_3jrJW6nhaPoJdc3jNQwAXNKGYBqS",
+    "gatewayDeployment": "6b20485ed2275379fa8960ae",
+    "testsPassed": 830,
+    "liveChecks": "Six games tested on public Netlify at three browser sizes. See docs/qa-evidence/play-choices-20261214/index.html and checks.json."
   }
 }
