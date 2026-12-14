@@ -51,3 +51,8 @@
   .odd-focus-chosen .odd-toy { animation: toy-pop .4s ease-out; }
   @keyframes toy-pop { from { transform: scale(.7) rotate(-9deg); } 70% { transform: scale(1.05); } }
 }
+@media (orientation:portrait) {
+  .odd-focused .focus-game-body:has(.thinking-focus-retry,.thinking-focus-clue) .odd-focus-pictures button > :is(.odd-toy,svg) {
+    width: min(100%,max(5rem,calc(50dvh - 17rem)));
+  }
+}

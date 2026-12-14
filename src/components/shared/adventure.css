@@ -71,3 +71,34 @@
   .adventure-panel { padding:10px;gap:7px }
   .adventure-panel button img {width:44px}
 }
+
+/* Shared play screens keep the same title, hint and next action across activities. */
+.adventure-heading { text-align:center; color:#35256b }
+.adventure-heading h1 { font-size:clamp(22px,3vmin,36px);font-weight:950;line-height:1.15 }
+.adventure-heading p { color:#494079;font-weight:850 }
+:is(.odd-focused,.memory-match-app) .focus-game-actions .focus-game-button {
+  border-radius:24px;box-shadow:0 3px #a2acd7;background:#fff;color:#3e3275;border:2px solid #c4c9e8;
+}
+:is(.odd-focused,.memory-match-app) .focus-game-actions :is(.adventure-hint,.is-primary) {
+  background:linear-gradient(#fff7ae,#ffd452);border-color:#f7b730;box-shadow:0 3px #d38927;
+}
+.odd-example { display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;height:100%;gap:5px;background:#aca2ec }
+.odd-example button { min-height:0;display:grid;place-items:center;background:white }
+.odd-example button[aria-pressed=true],.odd-example button:focus-visible { box-shadow:inset 0 0 0 6px #6b59d8 }
+.odd-example button .odd-toy { width:auto;height:88%;max-width:100%;min-height:0 }
+.adventure-start figure:has(.odd-example)::after { display:none }
+.odd-example-help { background:#d8f9ed;color:#215846;border-radius:16px;padding:10px }
+.odd-focused .odd-focus-pictures button[data-tried], .odd-focused .odd-focus-reasons button[data-tried] {
+  background:#fff2c4;outline:3px dashed #b2671d;outline-offset:-5px;
+}
+.odd-focused .odd-focus-pictures button[data-tried] .odd-toy {mix-blend-mode:multiply}
+.memory-match-app[data-focus-mode] .memory-mystery { width:76%;height:76%;object-fit:contain;z-index:1;filter:drop-shadow(0 5px 5px #22236e66) }
+.memory-match-app[data-focus-mode] .memory-card-back {
+  background:radial-gradient(ellipse at 50% 20%,#abdeff,#7760dd 72%,#473caa);
+  border-radius:18px;border:3px solid white;
+}
+.memory-match-app[data-focus-mode] .memory-card-back::after { display:none }
+.memory-match-app[data-focus-mode] .memory-card.is-matched .memory-card-front { background:#c6fbe5;box-shadow:inset 0 0 0 4px #098868 }
+.memory-match-app[data-focus-mode] .memory-match-counters { background:#413594;border-radius:24px; }
+.memory-match-app[data-focus-mode] .memory-focused-body { padding-bottom:12px }
+.memory-match-app[data-focus-mode] .memory-next-move { background:white;color:#372c72;border-radius:24px;padding-inline:18px }

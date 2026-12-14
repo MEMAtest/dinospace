@@ -253,6 +253,12 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
   const [completionSaved, setCompletionSaved] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [completionMessage, setCompletionMessage] = useState('');
+  const [peek, setPeek] = useState('ready');
+  useEffect(() => {
+    if (peek !== 'showing') return;
+    const timer = setTimeout(() => setPeek('used'), 2500);
+    return () => clearTimeout(timer);
+  }, [peek]);
   const [feedback, setFeedback] = useState('');
   const [timer, setTimer] = useState(0);
   const [bestTimes, setBestTimes] = useState(() => loadSaved(`${playerId}_memory_best`, {}));
@@ -374,7 +380,7 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
   };
 
   const handleFlip = (index) => {
-    if (locked) return;
+    if (locked || peek === 'showing') return;
     if (deck[index].flipped || deck[index].matched || flipped.includes(index)) return;
     setFeedback('');
     const nextFlipped = [...flipped, index];
@@ -424,6 +430,7 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
   };
 
   const startLevel = (nextIndex) => {
+    setPeek('ready');
     setOptionsOpen(false);
     setFeedback('');
     clearTimeout(mismatchRef.current);
@@ -458,14 +465,14 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
   };
 
   const renderCard = (card, index) => {
-    const isFaceUp = card.flipped || card.matched;
+    const isFaceUp = card.flipped || card.matched || peek === 'showing';
     const art = memoryCardIllustration(card.emoji, level.id) ? amariCardArt(card.emoji, level.id) : null;
     return (
       <div key={card.id} className="memory-card-frame" style={{ perspective: '900px' }}>
         <button
           type="button"
           onClick={() => handleFlip(index)}
-          disabled={card.matched || locked}
+          disabled={card.matched || locked || peek === 'showing'}
           aria-label={isFaceUp ? `${cardName(card.emoji, level.id)} card${card.matched ? ', matched' : ''}` : `Face-down memory card ${index + 1}`}
           className={littleMode ? `memory-little-card ${card.matched ? 'is-matched' : ''}` : `memory-card ${card.matched ? 'is-matched' : ''}`}
         >
@@ -480,7 +487,7 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
               className={littleMode ? 'memory-little-card-back' : 'memory-card-side memory-card-back'}
               style={{ backfaceVisibility: 'hidden' }}
             >
-              {littleMode ? <span aria-hidden="true" className="memory-little-paw">✦</span> : <><Sparkles className="memory-card-back-mark" aria-hidden="true" /><span className="memory-card-back-label" aria-hidden="true">AMARI</span></>}
+              {littleMode ? <span aria-hidden="true" className="memory-little-paw">✦</span> : <img className="memory-mystery" src="/art/catalog-v3/game-memory.webp" alt="" draggable="false" />}
             </div>
             <div
               aria-hidden={!isFaceUp}
@@ -568,7 +575,7 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
     </main> : <>
       <div className="memory-atmosphere" aria-hidden="true" />
       <main className="memory-main memory-focused-body">
-        <header className="text-center">
+        <header className="text-center adventure-heading">
           <p className="text-sm font-bold">Memory Match · {level.name} · {levelIndex + 1} of {levels.length}</p>
           <h1 className="text-xl font-black sm:text-2xl">{showLevelComplete ? 'Board complete!' : 'Find the matching pairs'}</h1>
           <div className="memory-match-counters" aria-label="Round statistics">
@@ -578,13 +585,15 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
           </div>
         </header>
         <section ref={playAreaRef} id="memory-play-area" tabIndex={-1} className="memory-play-area" aria-label={`${level.name} memory board`}>
-          {!showLevelComplete && <p className="memory-next-move">{flipped.length === 1 ? 'Flip one more card.' : flipped.length === 2 ? 'Watch the two pictures.' : matches ? 'Flip another card.' : 'Flip a card to start.'}</p>}
+          {!showLevelComplete && <p className="memory-next-move" role="status">
+            {peek === 'showing' ? 'Look for pairs!' : locked ? 'Remember these two.' : flipped.length ? 'Find its twin.' : feedback ? (feedback.startsWith('You matched') ? 'A pair! Pick another card.' : 'Try two different cards.') : 'Tap a card to start.'}
+          </p>}
           <div className="memory-board" data-pairs={level.emojis.length} style={{
             '--memory-columns': level.columns,
             '--memory-rows': Math.ceil(deck.length / level.columns),
             '--memory-phone-rows': Math.ceil(deck.length / (level.emojis.length >= 13 ? 5 : 4)),
           }}>{deck.map(renderCard)}</div>
-          {feedback && !showLevelComplete && <p className="memory-feedback" role="status">{feedback}</p>}
+
         </section>
         {showLevelComplete && <section ref={completePanelRef} className="memory-focus-result">
           <p className="font-black" role="status">{completionMessage}</p>
@@ -593,6 +602,12 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
         </section>}
         {saveWarning && <p role="alert" className="memory-save-warning">{saveWarning}</p>}
         <div className="focus-game-actions memory-focus-actions">
+          {!showLevelComplete && !moves && !flipped.length && peek !== 'used' &&
+            <button type="button" className="focus-game-button adventure-hint" disabled={peek === 'showing'} onClick={() => {
+              hintCountRef.current += 1;
+              recordGameDiagnostic('memory', 'hint', { ...diagnosticsRef.current, hintType: 'peek', hints: hintCountRef.current });
+              setPeek('showing');
+            }}><Sparkles aria-hidden="true" size={20} /> Peek</button>}
           {showLevelComplete ? completionSaved
             ? <button type="button" className="focus-game-button is-primary" onClick={handleNextLevel}>{levelIndex < levels.length - 1 ? `Next: ${levels[levelIndex + 1].name}` : 'Replay this level'}</button>
             : <button type="button" className="focus-game-button is-primary" onClick={() => pendingCompletion && commitCompletion(pendingCompletion)}>Retry saving this board</button>

@@ -143,3 +143,10 @@ test('storage read and write failures return safe defaults and never claim a sav
   assert.equal(result.newlyCompletedChapter, false);
   assert.equal(readOddOneOutProgress('amari', brokenRead).completedRoundIds.length, 0);
 });
+
+test('the travel clue asks for the exception, never a passenger vehicle', () => {
+  const travel = ODD_ONE_OUT_ROUNDS.find(round => round.id === 'semantic-vehicles');
+  assert.equal(travel.oddItemId, 'tulip');
+  assert.equal(travel.clue, 'Which one does not belong?');
+  assert.match(oddOneOutComponentSource, /Look for something that grows/);
+});

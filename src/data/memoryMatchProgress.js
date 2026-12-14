@@ -148,6 +148,11 @@ export function buildSeededMemoryDeck(level, seed) {
     const other = (state >>> 0) % (index + 1);
     [cards[index], cards[other]] = [cards[other], cards[index]];
   }
+  // A deck made entirely of adjacent pairs gives away every match in reading order.
+  if (cards.length >= 8 && cards.every((card, index) => card.emoji === cards[index ^ 1].emoji)) {
+    const second = cards.filter((_, index) => index % 2);
+    second.forEach((card, index) => { cards[(index * 2 + 5) % cards.length] = card; });
+  }
   return cards;
 }
 

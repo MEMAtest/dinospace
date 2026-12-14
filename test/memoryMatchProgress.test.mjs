@@ -227,3 +227,11 @@ test('Memory diagnostics retain seeded lifecycle and answer events without promp
   assert.ok(diagnostics.events.every(({ level, seed }) => level === 2 && seed === 4721));
   assert.ok(diagnostics.events.every((entry) => !('prompt' in entry)));
 });
+
+test('the first board never deals every matching pair consecutively', () => {
+  for (let seed = 1; seed <= 2000; seed++) {
+    const deck = buildSeededMemoryDeck(MEMORY_LEVELS[0], seed);
+    assert.equal(new Set(deck.map(card => card.id)).size, 8);
+    assert.ok(deck.some((card, i) => card.emoji !== deck[i ^ 1].emoji));
+  }
+});

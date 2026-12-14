@@ -429,7 +429,7 @@
 .discovery-game-surface:has(.memory-match-app[data-focus-mode='true']) > .discovery-header { display: none; }
 .discovery-game-surface:has(.memory-match-app[data-focus-mode='true']) .discovery-game-content { padding: 0; }
 .discovery-game-surface:has(.memory-match-app[data-focus-mode='true']) .discovery-game-content > .memory-match-app {
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--game-exit-height, 56px));
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -544,4 +544,35 @@
   }
   .memory-board[data-pairs="4"] > .memory-card-frame { grid-column: span 2; }
   .memory-board[data-pairs="4"] > .memory-card-frame:nth-child(7) { grid-column: 2 / span 2; }
+}
+
+/* Let the board use the space remaining after the actual heading and actions,
+   including wrapped names and the completion explanation. */
+.memory-match-app[data-focus-mode] .memory-main.memory-focused-body {
+  height: calc(100dvh - var(--game-exit-height, 56px));
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  align-items: stretch;
+  gap: .4rem;
+}
+.memory-match-app[data-focus-mode] .memory-focused-body .memory-play-area {
+  display: flex; flex-direction: column; min-height: 0; overflow: auto;
+}
+.memory-match-app[data-focus-mode] .memory-play-area .memory-board[data-pairs] {
+  flex: 1; grid-auto-rows: minmax(48px, 1fr); margin: 0;
+}
+.memory-match-app[data-focus-mode] .memory-card-frame { min-height:0; min-width:0 }
+.memory-match-app[data-focus-mode] .memory-focus-actions .adventure-hint {
+  display:flex; justify-content:center; align-items:center; gap:6px;
+}
+.memory-match-app[data-focus-mode] .memory-focus-actions { grid-row:4; }
+@media (orientation:portrait) and (min-width:681px) {
+  .memory-match-app[data-focus-mode] .memory-board[data-pairs="4"] {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+@media (max-height:550px) {
+  .memory-match-app[data-focus-mode] .memory-main.memory-focused-body { height:auto; min-height:calc(100dvh - 56px) }
 }

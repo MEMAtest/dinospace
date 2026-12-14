@@ -1,3 +1,4 @@
+import AdventureStart from '../shared/AdventureStart.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import { getOfflineVoiceClip } from '../../data/offlineVoice.js';
@@ -104,6 +105,7 @@ export default function OddOneOut({ onBack, playSfx, soundOn, onToggleSound, spe
   const [roundIndex, setRoundIndex] = useState(0);
   const [step, setStep] = useState('pick');
   const [selectedId, setSelectedId] = useState('');
+  const [example, setExample] = useState('');
   const [wrong, setWrong] = useState(false);
   const [hadMistake, setHadMistake] = useState(false);
   const [clueUsed, setClueUsed] = useState(false);
@@ -203,7 +205,7 @@ export default function OddOneOut({ onBack, playSfx, soundOn, onToggleSound, spe
     if (!round || step !== 'pick' || answerSaved) return;
     cancelNarration?.();
     if (entry.id !== round.oddItemId) {
-      setWrong(true); setHadMistake(true); playSfx?.('wrong');
+      setWrong(entry.id); setHadMistake(true); playSfx?.('wrong');
       onGameEvent?.('oddoneout', 'answer_wrong', { skill: chapterId, item: round.id, response: entry.id, expected: round.oddItemId, correct: false });
       return;
     }
@@ -213,7 +215,7 @@ export default function OddOneOut({ onBack, playSfx, soundOn, onToggleSound, spe
     if (step !== 'reason' || answerSaved) return;
     cancelNarration?.();
     if (!choice.correct) {
-      setWrong(true); setHadMistake(true); playSfx?.('wrong'); return;
+      setWrong(choice.id); setHadMistake(true); playSfx?.('wrong'); return;
     }
     setWrong(false); recordCorrectAnswer();
   };
@@ -259,32 +261,38 @@ export default function OddOneOut({ onBack, playSfx, soundOn, onToggleSound, spe
     { label: 'Back to Thinking & Play', action: leave },
   ];
 
+  if (phase === 'intro' && !optionsOpen) {
+    return <AdventureStart title="Odd One Out" prompt="Three have stripes. Tap the one with spots!"
+      onOptions={openOptions} onStart={() => startChapter(progress.unlockedChapter)}
+      label={`Start: ${ODD_ONE_OUT_CHAPTERS[unlockedIndex].title}`}
+      picture={<div className="odd-example">
+        {['tiger', 'zebra', 'bee', 'ladybird'].map(art =>
+          <button key={art} type="button" aria-label={art} aria-pressed={example === art}
+            onClick={() => { setExample(art); playSfx?.(art === 'ladybird' ? 'sparkle' : 'click'); }}>
+            <PictureArt entry={{ art }} />
+          </button>)}
+      </div>}>
+      <p className="odd-example-help" role="status">{!example ? 'Try it here or start the game.' : example === 'ladybird'
+        ? 'Yes! The ladybird has spots. Ready to play?' : 'Look closely. That one has stripes.'}</p>
+    </AdventureStart>;
+  }
+
   return <div className="focus-game odd-focused" data-board-focus="">
     <main className={`focus-game-body${optionsOpen || !isPlaying ? ' is-menu' : ''}`} data-odd-round={isPlaying ? round.id : undefined}>
-      <header className="focus-game-heading">
+      <header className="focus-game-heading adventure-heading">
         {isPlaying && !optionsOpen && <p>Odd One Out · {chapter.title} · {roundIndex + 1} of {run.length}</p>}
         <h1>{isPlaying && !optionsOpen ? answerSaved ? 'You found it!' : step === 'pick' ? round.title : 'Why is it different?' : 'Odd One Out'}</h1>
       </header>
       {optionsOpen ? <FocusMenu key={phase} choices={options} onBack={closeOptions} /> : <>
-        {phase === 'intro' && <>
-          <div className="odd-intro-art" aria-hidden="true">
-            {['tiger','zebra','bee','ladybird'].map(art => <PictureArt key={art} entry={{ art }} />)}
-          </div>
-          <p className="focus-game-message">Tap the picture that doesn’t fit. Then tell me why.</p>
-          <div className="focus-game-actions">
-            <button type="button" className="focus-game-button is-primary" onClick={() => startChapter(progress.unlockedChapter)}>Start: {ODD_ONE_OUT_CHAPTERS[unlockedIndex]?.title}</button>
-            <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
-          </div>
-        </>}
         {isPlaying && <>
           {!answerSaved && <p className="odd-focus-rule">{step === 'pick' ? round.property : round.property.split('?')[0].split('.')[0] + '.'}</p>}
-          {clueVisible && !answerSaved && <p className="thinking-focus-clue focus-game-message" role="status">{round.clue}</p>}
+          {clueVisible && !answerSaved && <p className="thinking-focus-clue focus-game-message" role="status">{round.id === 'semantic-vehicles' && 'Look for something that grows. '}{round.clue}</p>}
           {!answerSaved && step === 'pick' && <>
             {round.id === 'rule-pattern' && <div className="odd-focus-reference" aria-label="Reference pattern: circle, square, circle, square">
               {['circle', 'square', 'circle', 'square'].map((art, index) => <span key={index}><PictureArt entry={{ art }} /></span>)}
             </div>}
             <div className="odd-focus-pictures" role="group" aria-label="Choose a picture">
-              {round.options.map(entry => <button key={entry.id} type="button" aria-label={`Choose ${entry.label}`} onClick={() => chooseItem(entry)}>
+              {round.options.map(entry => <button key={entry.id} type="button" data-tried={wrong === entry.id || undefined} aria-label={`Choose ${entry.label}`} onClick={() => chooseItem(entry)}>
                 <PictureArt entry={entry} /><span>{entry.label}</span>
               </button>)}
             </div>
@@ -293,7 +301,7 @@ export default function OddOneOut({ onBack, playSfx, soundOn, onToggleSound, spe
             <PictureArt entry={chosenItem} /><div><span>Your pick</span><strong>{chosenItem.label}</strong></div>
           </div>}
           {step === 'reason' && !answerSaved && !saveError && <div className="odd-focus-reasons" role="group" aria-label="Choose why this item does not belong">
-            {round.choices.map(choice => <button key={choice.id} type="button" className="focus-game-button" onClick={() => chooseReason(choice)}>{choice.text}</button>)}
+            {round.choices.map(choice => <button key={choice.id} data-tried={wrong === choice.id || undefined} type="button" className="focus-game-button" onClick={() => chooseReason(choice)}>{choice.text}</button>)}
           </div>}
           {wrong && !answerSaved && <p className="thinking-focus-retry focus-game-message" role="status">{step === 'reason' ? 'Try another reason. Read the rule again.' : 'That one fits the group. Try another picture.'}</p>}
           {saveError && <p className="focus-game-message" role="alert">{saveError}</p>}
@@ -306,7 +314,7 @@ export default function OddOneOut({ onBack, playSfx, soundOn, onToggleSound, spe
               ? <button type="button" className="focus-game-button is-primary" onClick={recordCorrectAnswer}>Retry save</button>
               : <>
                 {answerSaved && <button ref={advanceRef} type="button" className="focus-game-button is-primary" onClick={nextRound}>{roundIndex === run.length - 1 ? 'Finish chapter' : 'Next round'}</button>}
-                {!answerSaved && !clueUsed && <button type="button" className="focus-game-button thinking-clue-button" onClick={showClue}>Show clue</button>}
+                {!answerSaved && !clueUsed && <button type="button" className="focus-game-button thinking-clue-button adventure-hint" onClick={showClue}>Show clue</button>}
                 <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
               </>}
           </div>
