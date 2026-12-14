@@ -3022,5 +3022,14 @@
     "gatewayDeployment": "6b20485ed2275379fa8960ae",
     "testsPassed": 830,
     "liveChecks": "Six games tested on public Netlify at three browser sizes. See docs/qa-evidence/play-choices-20261214/index.html and checks.json."
+  },
+  "puzzleStudio20261214": {
+    "runtime": "66113c97f0f848eff5aeae7d746e9d74309a98ab",
+    "worker": "amari-discovery-v164",
+    "backendUrl": "https://dinospace-ftth2lnn1-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_5wSkkLt9sQmsfP2BJqPxZU1nom8F",
+    "gatewayDeployment": "6b2057d94b0dde690a7bc568",
+    "testsPassed": 830,
+    "liveChecks": "Luna and Terra previewed both collections at 390, 820 and 1440 in Chromium. Terra completed 24 boards and checked reload. Six live first boards passed. See puzzle-studio-20261214."
   }
 }
