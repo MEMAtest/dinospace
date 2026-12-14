@@ -1,0 +1,101 @@
+{
+  "runtime": "1f76ac9cf2108bca6cda820147d1826920078c4a",
+  "hashes": {
+    "/assets/arcade-B1t9VyqY.js": "71d9698a15be6a5222dc720fe035f2e7742f4a6d04bbadb2c27f754a165121b5",
+    "/assets/arcade-_YbXsjqP.css": "c768b19a44761ab3dda4a78fe71dc7536a693f27d7f04f7456f11ebffb72cee7",
+    "/assets/three.module-Dp4ExwLM.js": "76ea663a0cb3045cf2fbaf91705227eca1f62e80daf437858d5bc719848c6c79",
+    "/assets/SceneBook-BpTUZ2d7.js": "7cd7af86d160af9987040a60f2a09487f2753eee58d9823318da71f764306420"
+  },
+  "luna165-release": [
+    "390 Memory Match board bounds [390,845,[376,598,174,772],[121,181,215,396]]",
+    "390 Memory Match solved 6 tries 2 misses",
+    "390 Memory Match PASS no-preference",
+    "390 Odd One Out board bounds [390,845,[369,430,209,639],[190,48,656,704]]",
+    "390 Odd One Out solved 6 rounds",
+    "390 Odd One Out PASS no-preference",
+    "820 Memory Match board bounds [820,1181,[791,931,177,1108],[389,215,218,433]]",
+    "820 Memory Match solved 6 tries 2 misses",
+    "820 Memory Match PASS reduce",
+    "820 Odd One Out board bounds [820,1181,[767,829,198,1027],[310,48,1045,1093]]",
+    "820 Odd One Out solved 6 rounds",
+    "820 Odd One Out PASS reduce",
+    "1440 Memory Match board bounds [1440,901,[1176,649,180,828],[283,295,221,516]]",
+    "1440 Memory Match solved 6 tries 2 misses",
+    "1440 Memory Match PASS no-preference",
+    "1440 Odd One Out board bounds [1440,901,[1378,414,228,642],[310,48,660,708]]",
+    "1440 Odd One Out solved 6 rounds",
+    "1440 Odd One Out PASS no-preference"
+  ],
+  "terra165-release": [
+    "390 memory saved {\"version\":1,\"resumeIndex\":1,\"unlockedIndex\":1,\"passport\":{\"forest\":{\"bestMoves\":5,\"stars\":3,\"lastMoves\":5}}} audio 3",
+    "390 memory PASS 0",
+    "390 odd entry {\"doc\":[390,845],\"play\":[],\"off\":[]}",
+    "390 odd art bounds [",
+    "390 odd saved {\"version\":2,\"unlockedChapter\":\"look-and-notice\",\"completedRoundIds\":[\"semantic-tools\",\"semantic-clothing\",\"semantic-habitat\",\"semantic-vehicles\",\"semantic-fruit\",\"semantic-weather\"],\"completedChapterIds\":[\"things-and-places\"],\"re audio 2",
+    "390 odd PASS 0",
+    "820 memory saved {\"version\":1,\"resumeIndex\":1,\"unlockedIndex\":1,\"passport\":{\"forest\":{\"bestMoves\":4,\"stars\":3,\"lastMoves\":4}}} audio 2",
+    "820 memory PASS 0",
+    "820 odd entry {\"doc\":[820,1181],\"play\":[],\"off\":[]}",
+    "820 odd art bounds [",
+    "820 odd saved {\"version\":2,\"unlockedChapter\":\"look-and-notice\",\"completedRoundIds\":[\"semantic-weather\",\"semantic-clothing\",\"semantic-tools\",\"semantic-fruit\",\"semantic-habitat\",\"semantic-vehicles\"],\"completedChapterIds\":[\"things-and-places\"],\"re audio 2",
+    "820 odd PASS 0",
+    "1440 memory saved {\"version\":1,\"resumeIndex\":1,\"unlockedIndex\":1,\"passport\":{\"forest\":{\"bestMoves\":5,\"stars\":3,\"lastMoves\":5}}} audio 2",
+    "1440 memory PASS 0",
+    "1440 odd entry {\"doc\":[1440,901],\"play\":[],\"off\":[]}",
+    "1440 odd art bounds [",
+    "1440 odd saved {\"version\":2,\"unlockedChapter\":\"look-and-notice\",\"completedRoundIds\":[\"semantic-tools\",\"semantic-fruit\",\"semantic-habitat\",\"semantic-clothing\",\"semantic-weather\",\"semantic-vehicles\"],\"completedChapterIds\":[\"things-and-places\"],\"re audio 2",
+    "1440 odd PASS 0"
+  ],
+  "live165": [
+    "390 Memory Match board bounds [390,845,[376,598,174,772],[121,181,215,396]]",
+    "390 Memory Match solved 7 tries 3 misses",
+    "390 Memory Match PASS no-preference",
+    "390 Odd One Out board bounds [390,845,[369,430,209,639],[190,48,656,704]]",
+    "390 Odd One Out solved 6 rounds",
+    "390 Odd One Out PASS no-preference",
+    "820 Memory Match board bounds [820,1181,[791,931,177,1108],[389,215,218,433]]",
+    "820 Memory Match solved 5 tries 1 misses",
+    "820 Memory Match PASS reduce",
+    "820 Odd One Out board bounds [820,1181,[767,829,198,1027],[310,48,1045,1093]]",
+    "820 Odd One Out solved 6 rounds",
+    "820 Odd One Out PASS reduce",
+    "1440 Memory Match board bounds [1440,901,[1176,649,180,828],[283,295,221,516]]",
+    "1440 Memory Match solved 6 tries 2 misses",
+    "1440 Memory Match PASS no-preference",
+    "1440 Odd One Out board bounds [1440,901,[1378,414,228,642],[310,48,660,708]]",
+    "1440 Odd One Out solved 6 rounds",
+    "1440 Odd One Out PASS no-preference"
+  ],
+  "deviceScope": "Chromium viewport emulation, 390x844 and 820x1180 touch, 1440x900 desktop. Fresh synthetic state, service workers blocked.",
+  "unitTests": 832,
+  "puzzleRetest": [
+    "390 Dino Jigsaw PASS no-preference",
+    "390 Puzzle Pop PASS no-preference",
+    "820 Dino Jigsaw PASS reduce",
+    "820 Puzzle Pop PASS reduce",
+    "1440 Dino Jigsaw PASS no-preference",
+    "1440 Puzzle Pop PASS no-preference"
+  ],
+  "routes": [
+    "Puzzle Pop https://dinospace.netlify.app/#/play/puzzle Start: Picture Pioneers",
+    "Dino Jigsaw https://dinospace.netlify.app/#/play/dinojigsaw Play level 3",
+    "Puzzle Pop https://dinospace.netlify.app/#/play/puzzle Start: Picture Pioneers",
+    "preview matched",
+    "back amari https://dinospace.netlify.app/#/world/creative",
+    "askia 0/2",
+    "back askia https://dinospace.netlify.app/#/home"
+  ],
+  "vehicleClue": [
+    "390 odd vehicle clue Look for something that grows. Which one does not belong?",
+    "820 odd vehicle clue Look for something that grows. Which one does not belong?",
+    "1440 odd vehicle clue Look for something that grows. Which one does not belong?"
+  ],
+  "layout": [
+    "390 memory board2 {\"doc\":[390,845],\"play\":[[9,215,372,552]],\"off\":[]}",
+    "390 odd vehicle-clue {\"doc\":[390,845],\"play\":[[10,283,369,408]],\"off\":[]}",
+    "820 memory board2 {\"doc\":[820,1181],\"play\":[[17,218,787,885]],\"off\":[]}",
+    "820 odd vehicle-clue {\"doc\":[820,1181],\"play\":[[27,249,767,761]],\"off\":[]}",
+    "1440 memory board2 {\"doc\":[1440,901],\"play\":[[134,221,1172,602]],\"off\":[]}",
+    "1440 odd vehicle-clue {\"doc\":[1440,901],\"play\":[[31,278,1378,414]],\"off\":[]}"
+  ]
+}
