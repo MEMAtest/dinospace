@@ -110,7 +110,7 @@
 
 /* Full chess and dinosaur puzzles share the compact header, not a second
    viewport-height frame beneath it. Their game CSS owns the board layout. */
-.discovery-game-surface[data-discovery-game="dinojigsaw"] .discovery-game-content > [data-little-game="dinojigsaw"] { min-height: calc(100dvh - 80px); }
+.discovery-game-surface[data-discovery-game="dinojigsaw"] .discovery-game-content > [data-little-game="dinojigsaw"] { min-height: calc(100dvh - var(--game-exit-height, 56px)); }
 
 /* Active boards bring their own navigation and use the full play surface. */
 .discovery-game-surface[data-discovery-game]:has([data-board-focus]) {

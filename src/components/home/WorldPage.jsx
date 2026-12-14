@@ -6,8 +6,12 @@ import './discoveryVisuals.css';
 // One learning world on its own page, so opening a world never leaves the
 // games hidden below the fold.
 const WorldPage = ({
-  world, games, bonusGameIds, favouriteGames, gamesPlayed, onLaunch, onToggleFavourite, onBack, soundOn, onToggleSound,
-}) => (
+  world, games: entries, bonusGameIds, favouriteGames, gamesPlayed, onLaunch, onToggleFavourite, onBack, soundOn, onToggleSound,
+}) => {
+  const merged = entries.some(g => g.id === 'dinojigsaw') && entries.some(g => g.id === 'puzzle');
+  const games = merged ? entries.filter(g => g.id !== 'puzzle').map(g => g.id === 'dinojigsaw'
+    ? { ...g, title: 'Puzzle Studio', desc: 'Dino Jigsaw & Puzzle Pop' } : g) : entries;
+  return (
   <div className={`discovery-world-page relative flex min-h-[100dvh] w-full flex-col items-center gap-5 bg-gradient-to-b ${world.color} p-3 pb-10 sm:p-6`}>
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-cover bg-center" style={{ backgroundImage: "url(/art/discovery-v2/environment.webp)" }} />
     <PageHeader
@@ -31,7 +35,9 @@ const WorldPage = ({
     </div>
     <div className="discovery-world-grid relative z-10 grid w-full max-w-7xl grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
       {games.map((game) => {
-        const favourite = favouriteGames.includes(game.id);
+        const studio = merged && game.id === 'dinojigsaw';
+        const favouriteId = studio && favouriteGames.includes('puzzle') ? 'puzzle' : game.id;
+        const favourite = favouriteGames.includes(favouriteId);
         const bonus = bonusGameIds.has(game.id);
         return (
           <div key={game.id} className="discovery-world-page-card relative">
@@ -43,12 +49,12 @@ const WorldPage = ({
               color={game.color}
               badge={bonus ? 'PRACTICE' : game.little ? 'NEW' : game.badge}
               category={bonus ? 'Bonus play' : game.category}
-              playedCount={gamesPlayed[game.id] || 0}
+              playedCount={(gamesPlayed[game.id] || 0) + (studio ? gamesPlayed.puzzle || 0 : 0)}
               onClick={() => onLaunch(game.id)}
             />
             <button
               type="button"
-              onClick={() => onToggleFavourite(game.id)}
+              onClick={() => onToggleFavourite(favouriteId)}
               className={`absolute right-2 top-2 sm:right-4 sm:top-4 z-20 grid h-11 w-11 place-items-center rounded-full border border-white/50 text-xl shadow-md backdrop-blur transition hover:scale-105 active:scale-95 ${favourite ? 'bg-amber-300 text-amber-900' : 'bg-white/25 text-white'}`}
               aria-label={`${favourite ? 'Remove' : 'Add'} ${game.title} ${favourite ? 'from' : 'to'} favourites`}
               aria-pressed={favourite}
@@ -61,5 +67,6 @@ const WorldPage = ({
     </div>
   </div>
 );
+};
 
 export default WorldPage;

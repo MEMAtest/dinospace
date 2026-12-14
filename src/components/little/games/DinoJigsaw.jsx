@@ -1,3 +1,4 @@
+import PuzzleStudio from '../../games/PuzzleStudio.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import LittleGameShell from '../LittleGameShell.jsx';
 import DragItem from '../DragItem.jsx';
@@ -108,7 +109,11 @@ const JigsawRound = ({ scene, grid: [cols, rows], complete, mistake, speak, play
     return true;
   };
 
-  const slotAt = (point) => slotRefs.current.findIndex((el) => el && pointInRect(point, el.getBoundingClientRect(), 6));
+  const slotAt = (point) => {
+    const hit = pad => slotRefs.current.findIndex(el => el && pointInRect(point, el.getBoundingClientRect(), pad));
+    const exact = hit(0);
+    return exact >= 0 ? exact : hit(6);
+  };
   const trayCols = pieces.length <= 2 ? 2 : pieces.length <= 6 ? 3 : 4;
   const glowSlot = automaticHintAllowed && hint.strongHint && !solved ? hintPiece : null;
 
@@ -187,6 +192,12 @@ const DinoJigsaw = (props) => {
   const { speak, playSfx } = props;
   const [order] = useState(() => shuffled(JIGSAW_SCENES));
 
+  const sceneFor = (level, config, round, playId) => {
+    // Show newly unlocked pictures first; rotate otherwise to keep replays fresh.
+    const newlyUnlocked = level === 0 || config.scenes > (JIGSAW_LEVELS[level - 1]?.scenes ?? 0);
+    return jigsawSceneForRound(JIGSAW_SCENES, order, config.scenes, round, playId, newlyUnlocked);
+  };
+
   return (
     <LittleGameShell
       {...props}
@@ -201,15 +212,18 @@ const DinoJigsaw = (props) => {
       manualNextPrompt="Picture complete! Ready to build the next one?"
       manualNextReviewLabel="Dinosaur picture explanation"
       background="from-amber-300 via-orange-200 to-lime-200"
+      renderStart={props.bigKid && (({ level, config, start, openOptions, playId }) =>
+        <PuzzleStudio selected="dinojigsaw" onLaunchGame={props.onLaunchGame}
+          picture={<PuzzlePicture scene={sceneFor(level, config, 0, playId)} />}
+          prompt={`Join ${config.grids[0][0] * config.grids[0][1]} pieces to make the picture.`}
+          onOptions={openOptions} onStart={start} label={`Play level ${level + 1}`} />)}
       startArt={<div className="dino-jigsaw-preview"><PuzzlePicture scene={order[0]} /></div>}
       renderUnlock={(config) => (config.unlock === 'picture'
         ? <div className="dino-jigsaw-preview"><PuzzlePicture scene={JIGSAW_SCENES[config.scenes - 1]} /></div>
         : null)}
     >
       {({ round, complete, mistake, playId, config, level }) => {
-        // Show newly unlocked pictures first; rotate otherwise to keep replays fresh.
-        const newlyUnlocked = level === 0 || config.scenes > (JIGSAW_LEVELS[level - 1]?.scenes ?? 0);
-        const scene = jigsawSceneForRound(JIGSAW_SCENES, order, config.scenes, round, playId, newlyUnlocked);
+        const scene = sceneFor(level, config, round, playId);
         return (
           <JigsawRound
             key={`${playId}-${round}`}

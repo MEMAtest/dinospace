@@ -1,3 +1,4 @@
+import PuzzleStudio from './PuzzleStudio.jsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, Lightbulb } from 'lucide-react';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
@@ -25,7 +26,7 @@ const createSeed = () => Math.floor(Math.random() * 0xffffffff) || 1;
 // eslint-disable-next-line react-refresh/only-export-components -- exported for focused navigation regression coverage.
 export const nextPuzzleChapterIndex = (currentIndex, chapterCount) => Math.min(Math.max(0, currentIndex + 1), chapterCount - 1);
 
-const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak = () => {}, onCelebrate = () => {}, onGameEvent, playerId, onPhaseChange }) => {
+const PuzzlePlay = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggleSound, speak = () => {}, onCelebrate = () => {}, onGameEvent, playerId, onPhaseChange }) => {
   const [progressState, setProgressState] = useState(() => {
     const loaded = getPuzzlePopProgressStrict(playerId);
     return loaded.ok
@@ -34,6 +35,7 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
   });
   const savedProgress = progressState.progress;
   const [chapterIndex, setChapterIndex] = useState(() => getPuzzlePopProgress(playerId).unlockedChapter);
+  const [previewSeed] = useState(createSeed);
   const [phase, setPhase] = useState('intro');
   const [queue, setQueue] = useState([]);
   const [sceneIndex, setSceneIndex] = useState(0);
@@ -207,7 +209,7 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
   const startChapter = (nextChapterIndex = chapterIndex) => {
     const nextChapter = PUZZLE_POP_CHAPTERS[nextChapterIndex];
     if (!progressState.ready || pendingSceneSave || pendingRewardReceipt || rewardClaimError || rewardDrainBusy || claimingReceiptsRef.current.size > 0 || !nextChapter || nextChapterIndex > savedProgress.unlockedChapter) return;
-    const nextSeed = createSeed();
+    const nextSeed = phase === 'intro' ? previewSeed : createSeed();
     const nextQueue = createPuzzlePopSceneQueue(nextChapterIndex, nextSeed, savedProgress.lastSceneQueue, savedProgress.lastCompletedSceneId);
     saveQueueAndStart({ chapterIndex: nextChapterIndex, seed: nextSeed, queue: nextQueue });
   };
@@ -465,6 +467,16 @@ const PuzzlePlay = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak 
   useEffect(() => {
     if (!optionsOpen && (intro || playing)) headingRef.current?.focus({ preventScroll: true });
   }, [intro, playing, optionsOpen, sceneIndex]);
+
+  if (intro && !optionsOpen && !saveNeedsRetry && onLaunchGame) {
+    const [preview] = createPuzzlePopSceneQueue(chapterIndex, previewSeed, savedProgress.lastSceneQueue, savedProgress.lastCompletedSceneId);
+    return <PuzzleStudio selected="puzzle" onLaunchGame={onLaunchGame}
+      picture={<img src={preview.image} alt={preview.alt} />}
+      prompt={`Match ${chapter.grid ** 2} pieces to the picture.`}
+      onOptions={() => setOptionsOpen(true)} onStart={() => startChapter()}
+      disabled={!progressState.ready || !canAdvanceSavedScene}
+      label={rewardDrainBusy ? 'Checking saved stars…' : `${completedInChapter === chapter.scenes.length ? 'Replay' : 'Start'}: ${chapter.name}`} />;
+  }
 
   return <div ref={rootRef} data-board-focus="" className="puzzle-pop-root focus-game" data-puzzle-phase={phase}>
     <main style={{ '--side': chapter.grid }} className={`focus-game-body ${intro || optionsOpen || !playing ? 'is-menu' : ''} ${playing && !optionsOpen ? 'puzzle-focus-main' : ''}`}>

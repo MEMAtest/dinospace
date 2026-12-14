@@ -95,6 +95,7 @@ const LittleGameShell = ({
   title,
   intro,
   startArt,
+  renderStart,
   renderUnlock,
   backgroundArtName,
   backgroundArtPortrait,
@@ -465,6 +466,10 @@ const LittleGameShell = ({
     { label: backLabel, action: onBack },
   ] : [];
 
+
+  if (renderStart && phase === 'start' && !optionsOpen && !pairSaveWarning && !restoredDinoReward) {
+    return renderStart({ level, config, start, openOptions, playId: playId + 1 });
+  }
 
   return (
     <div

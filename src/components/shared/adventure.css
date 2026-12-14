@@ -1,0 +1,73 @@
+.adventure-start, .discovery-game-surface:is([data-discovery-game="puzzle"],[data-discovery-game="dinojigsaw"]) {
+  --ink:#382769;
+  --frame:#6960c5;
+  --sun:linear-gradient(#fff5a7,#ffd34e 70%,#ffb731);
+}
+.adventure-start {
+  display:grid; place-items:center; color:var(--ink);
+  min-height:calc(100dvh - var(--game-exit-height,56px));
+  background:linear-gradient(#b8d9ff44,#dde3ff66),url(/art/discovery-v2/environment.webp) center/cover;
+  padding:clamp(10px,2.5vmin,32px);
+}
+.adventure-start section {
+  width:min(100%,1280px); display:grid; align-items:center;
+  grid-template-columns:minmax(0,1.25fr) minmax(330px,1fr); gap:3vw;
+}
+.adventure-start figure {
+  position:relative; overflow:hidden; border:6px solid white; border-radius:clamp(24px,4vw,54px);
+  box-shadow:0 8px #8c87d7,0 18px 32px #26296655;
+  height:min(69dvh,46vw); background:#def5ff;
+}
+.adventure-start figure>img { width:100%;height:100%;object-fit:cover }
+.adventure-start figure::after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 49.7%,#fff9 50%, transparent 50.3%),
+   linear-gradient(transparent 49.7%,#fff9 50%, transparent 50.3%);
+}
+.adventure-panel {
+  display:grid; gap:clamp(10px,2vh,24px); text-align:center; font-weight:900;
+  padding:clamp(14px,3vmin,36px); background:linear-gradient(#fffffff7,#eeeaffef);
+  border:3px solid white;border-radius:32px; box-shadow:0 7px #b5b4ed,0 16px 30px #27306844;
+}
+.adventure-panel h1 { font-size:clamp(30px,4vw,56px);line-height:1.1;letter-spacing:-.035em }
+.adventure-panel p { font-size:clamp(16px,1.55vw,22px) }
+.adventure-panel [role=group] { display:grid;gap:12px }
+.adventure-panel button {
+  display:flex; align-items:center;justify-content:center;gap:10px;min-height:44px;
+  border-radius:22px;font-weight:900;line-height:1.2;
+}
+.adventure-panel button:focus-visible { outline:4px solid #1746bd;outline-offset:3px }
+.adventure-panel button:active { transform:translateY(2px) }
+.adventure-panel button[aria-pressed] {
+  justify-content:flex-start; padding:5px 12px; text-align:left;
+  font-size:clamp(19px,2vw,28px); background:white;border:3px solid #d7d5f6;box-shadow:0 4px #d7d5f6;
+}
+.adventure-panel button[aria-pressed=true] { background:linear-gradient(110deg,#d2fbf2,#eaf9ff); border-color:#15987b;box-shadow:0 4px #12725f }
+.adventure-panel button img { width:clamp(56px,9vmin,90px); aspect-ratio:1;object-fit:contain }
+.adventure-panel small { display:block; font-size:clamp(14px,1.2vw,18px);font-weight:700 }
+.adventure-panel button[aria-pressed] svg { margin-left:auto;color:white;background:#13866c;border-radius:50%;padding:4px;width:30px;height:30px }
+.adventure-panel .adventure-play {
+  margin-top:6px;min-height:clamp(54px,8dvh,80px);font-size:clamp(20px,2vw,30px);
+  background:var(--sun);border:3px solid #fff9d5;box-shadow:0 5px #db8019,0 9px 14px #cd770c38;border-radius:44px;
+}
+.adventure-panel .adventure-options { justify-self:center;padding:0 20px;background:#e1ddfa }
+@media(max-aspect-ratio:1/1),(max-width:740px) {
+  .adventure-start section { grid-template-columns:1fr;gap:16px;max-width:740px }
+  .adventure-start figure { height:clamp(140px,calc(100dvh - 552px),min(47dvh,82vw)) }
+  .adventure-panel { gap:clamp(10px,1.45dvh,18px) }
+}
+.discovery-game-surface:is([data-discovery-game="puzzle"],[data-discovery-game="dinojigsaw"]) .shared-game-exit {background:#daeaff}
+[data-discovery-game="dinojigsaw"] .little-focus-header button { min-width:6rem }
+[data-discovery-game="dinojigsaw"] [data-little-game] .dino-jigsaw-board,
+[data-discovery-game="puzzle"] .puzzle-board {
+  border-color:var(--frame);box-shadow:0 5px #49378f,0 9px 20px #44308733;
+}
+[data-discovery-game="dinojigsaw"] [data-little-game] .dino-jigsaw-tray,
+[data-discovery-game="puzzle"] .puzzle-piece-tray { background:#e7e4ff;border-color:white }
+[data-discovery-game="dinojigsaw"] .dino-jigsaw-clue-toggle,
+[data-discovery-game="puzzle"] .puzzle-focus-preview button:first-of-type { background:var(--sun);color:var(--ink) }
+@media(max-height:750px) and (orientation:portrait) {
+  .adventure-start figure {height: max(110px,calc(100dvh - 500px))}
+  .adventure-panel { padding:10px;gap:7px }
+  .adventure-panel button img {width:44px}
+}
