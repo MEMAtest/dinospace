@@ -202,3 +202,14 @@
 @media(max-height:740px) { .pip-trip .pip-map { border-width: 12px; } }
 .pip-trip { overflow-x:clip; }
 .pip-trip .pip-map .pip-tile:focus-visible { outline:4px solid #501ba4; outline-offset:-4px; }
+
+.pip-trip .pip-console .pip-pad button {color:#2c2059; text-shadow:0 1px #fff8; --top:#c5afff; --base:#a18af1;}
+.pip-trip .pip-pad button[data-direction="2"] {--top:#c3ffa1; --base:#80dc6c;}
+.pip-trip .pip-pad button:is([data-direction="3"],[data-direction="left"]) {--top:#fff293; --base:#ffbd49;}
+.pip-trip .pip-pad button:is([data-direction="1"],[data-direction="right"]) {--top:#b8ffe5; --base:#51d7bc;}
+.pip-trip .pip-console .pip-code span {background:linear-gradient(#f7fdff,#c1afff);color:#30236c;box-shadow:0 2px 1px #8271cd;}
+.pip-trip .pip-console {background:linear-gradient(#fafafffa,#e3ddfffa);box-shadow:0 4px 12px #2d286266,inset 0 -4px 8px #cbdfff;}
+.pip-trip > header .pip-mission {background:linear-gradient(#9989df,#544590);box-shadow:0 4px 8px #3321565c;}
+.pip-intro button[data-pip-mode] {background:linear-gradient(white,#c7fae9);box-shadow:inset 0 -4px 7px #25819529,0 5px #257766;}
+.pip-intro button[data-pip-mode="1"] {background:linear-gradient(white,#dbd6ff);box-shadow:inset 0 -4px 7px #625ba82e,0 5px #625ba8;}
+.pip-intro button[data-pip-mode="2"] {background:linear-gradient(white,#ffdd8e);box-shadow:inset 0 -4px 7px #c7853333,0 5px #c78533;}

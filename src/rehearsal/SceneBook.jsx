@@ -13,7 +13,6 @@ import {
   storeScenes,
   storyLine,
 } from './sceneBook.js';
-import './sceneBook.css';
 
 const backdrop = (src, i) => ({
   backgroundImage: 'url("' + src + '")',
@@ -40,6 +39,7 @@ function Scene({ page }) {
 export default function SceneBook({
   player,
   openProjects,
+  projectsLabel = 'Writing projects',
   soundOn = true,
   onToggleSound,
   registerDirty,
@@ -147,7 +147,7 @@ export default function SceneBook({
               : openProjects
           }
         >
-          {reader ? 'Edit story' : 'Writing projects'}
+          {reader ? 'Edit story' : projectsLabel}
         </button>
         <h1>
           Story <em>Studio</em>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildLetterLaunchRound, CASE_CONFUSABLES, letterLaunchClueCaption, letterLaunchExplanation, letterLaunchNextSoundPrompt, letterLaunchPromptFor, letterLaunchSessionTarget, letterLaunchTargetForPlayer, letterLaunchRandomFor, LETTER_LAUNCH_PROMPT_CORPUS } from '../src/data/letterLaunch.js';
+import { letterLaunchChoices, buildLetterLaunchRound, CASE_CONFUSABLES, letterLaunchClueCaption, letterLaunchExplanation, letterLaunchNextSoundPrompt, letterLaunchPromptFor, letterLaunchSessionTarget, letterLaunchTargetForPlayer, letterLaunchRandomFor, LETTER_LAUNCH_PROMPT_CORPUS } from '../src/data/letterLaunch.js';
 import { getTaughtGraphemes, LITERACY_PROFILE_KEY, PHASE_WORDS } from '../src/data/literacy.js';
 import { SESSION_LEVELS } from '../src/data/sessionLevels.js';
 import { getOfflineVoiceClip } from '../src/data/offlineVoice.js';
@@ -207,4 +207,24 @@ test('offline voice corpus contains every reachable round prompt and next CVC so
 test('a completed sound-tile word has no next-sound cue and does not crash', () => {
   for (const completed of [undefined, null, '']) assert.equal(letterLaunchNextSoundPrompt(completed), '');
   assert.equal(typeof letterLaunchNextSoundPrompt('s'), 'string');
+});
+
+test('each activity at every difficulty keeps a playable answer, stable through a retry', () => {
+  const taught = getTaughtGraphemes();
+  for (let activity = 0; activity < 4; activity++) {
+    for (let rank = 0; rank < 3; rank++) {
+      for (let seed = 0; seed < 100; seed++) {
+        const cursor = seed % 6;
+        const round = buildLetterLaunchRound(activity, [], letterLaunchRandomFor(seed, cursor), cursor, taught);
+        const tiles = () => letterLaunchChoices(round, rank, taught, seed, cursor);
+        const options = tiles();
+        assert.deepEqual(options, tiles());
+        const key = tile => (tile.grapheme || tile.letter).toLowerCase();
+        const keys = new Set(options.map(key));
+        assert.equal(keys.size, activity === 3 ? [3, 4, 6][rank] : rank + 2);
+        assert.equal(keys.size, options.length);
+        for (const sound of round.target.graphemes || [key(round.target)]) assert.ok(keys.has(sound));
+      }
+    }
+  }
 });

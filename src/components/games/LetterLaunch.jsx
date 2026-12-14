@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Play, RotateCcw, Settings, Star, Volume2, VolumeX } from 'lucide-react';
 import { getPraise } from '../../utils.js';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import { GameBackButton } from '../shared/Navigation.jsx';
 import { makeLearningEvent, getTaughtGraphemes } from '../../data/literacy.js';
 import { useGameDifficulty } from '../../hooks/useGameDifficulty.js';
 import {
-  buildLetterLaunchRound, letterLaunchClueCaption, letterLaunchExplanation,
+  letterLaunchChoices, buildLetterLaunchRound, letterLaunchClueCaption, letterLaunchExplanation,
   letterLaunchNextSoundPrompt, letterLaunchPromptFor, letterLaunchRandomFor,
   letterLaunchTargetForPlayer,
 } from '../../data/letterLaunch.js';
@@ -29,6 +30,59 @@ const CHAPTERS = Object.freeze([
   { id: 'letters-letter-match-maker', title: 'Big and little letters', subtitle: 'Match a little letter to its capital shape.', badge: 'Letter Match Maker' },
   { id: 'letters-cvc-blender', title: 'Build and read a word', subtitle: 'Blend taught sounds, then try longer decodable words when ready.', badge: 'CVC Word Builder' },
 ]);
+// Keep words whose emoji would name a different thing visually unambiguous.
+function PictureToy({ word }) {
+  return <svg className="ll-toy" viewBox="0 0 180 180" aria-hidden="true">
+    <defs>
+      <linearGradient id="ll-red"><stop stopColor="#a90943"/><stop offset=".45" stopColor="#ff5574"/><stop offset="1" stopColor="#c71541"/></linearGradient>
+      <linearGradient id="ll-gold"><stop stopColor="#ff9106"/><stop offset=".45" stopColor="#fff685"/><stop offset="1" stopColor="#ec7605"/></linearGradient>
+    </defs>
+    <ellipse cx="90" cy="161" rx="59" ry="7" fill="#71459225"/>
+    {word==='Top' && <g transform="rotate(12,90,120)">
+      <path fill="#404880" d="M77 123h26l-9 34q-4 10-8 0Z"/>
+      <path fill="url(#ll-red)" d="M22 87Q90 8 158 87Q90 196 22 87Z"/>
+      <ellipse cx="90" cy="86" rx="69" ry="19" fill="url(#ll-gold)"/>
+      <ellipse cx="90" cy="77" rx="57" ry="17" fill="#4876ff"/>
+      <ellipse cx="90" cy="65" rx="43" ry="14" fill="url(#ll-red)"/>
+      <rect x="81" y="22" width="18" height="43" rx="8" fill="url(#ll-gold)"/>
+      <ellipse cx="90" cy="23" rx="21" ry="10" fill="#3777ec"/>
+      <path d="M14 95q-6 17 42 22m96-59q41 23 2 39m-43 23q53-1 58-18" fill="none" stroke="#8e78d9" strokeWidth="4" strokeLinecap="round"/>
+    </g>}
+    {word==='Jam' && <>
+      <rect x="31" y="42" width="118" height="115" rx="24" fill="url(#ll-red)" stroke="#dbe7ff" strokeWidth="6"/>
+      <rect x="28" y="30" width="124" height="24" rx="9" fill="url(#ll-gold)"/>
+      <rect x="35" y="73" width="110" height="60" rx="16" fill="#fff6d5"/>
+      <text x="90" y="120" fontSize="48" textAnchor="middle">🍓</text>
+      <path d="M46 62v63" stroke="#ffffff82" strokeWidth="7" strokeLinecap="round"/>
+    </>}
+    {word==='Queen'&&<text x="90" y="135" fontSize="122" textAnchor="middle">👸🏾</text>}
+    {word==='Zip'&&<>
+      <path d="M36 23L83 85v71M144 23L97 85v71" fill="none" stroke="#465ece" strokeWidth="32"/>
+      <path d="M38 20L86 84v73M142 20L94 84v73" fill="none" stroke="white" strokeWidth="10" strokeDasharray="5 5"/>
+      <rect x="67" y="70" width="46" height="37" rx="10" fill="url(#ll-gold)"/>
+      <rect x="80" y="86" width="20" height="42" rx="8" fill="none" stroke="#ef8300" strokeWidth="8"/>
+    </>}
+    {word==='Yak'&&<>
+      <path d="M52 71Q12 68 17 20Q28 49 65 47M128 71Q168 68 163 20Q152 49 115 47" fill="#ffdc98" stroke="#aa6735" strokeWidth="4"/>
+      <path d="M90 36Q34 29 24 140L40 128L43 158L55 141L65 155L85 144L97 159L110 139L127 154L130 134L150 150Q150 30 90 36" fill="#713e33"/>
+      <ellipse cx="90" cy="94" rx="48" ry="50" fill="#ad6043"/>
+      {[64,116].map(x=><g key={x}><circle cx={x} cy="88" r="11" fill="white"/><circle cx={x} cy="89" r="7" fill="#2d1923"/><circle cx={x+3} cy="86" r="2.5" fill="white"/></g>)}
+      <ellipse cx="90" cy="121" rx="33" ry="21" fill="#ffd3ac"/>
+      <path d="M78 116v3m24-3v3" stroke="#5a2d22" strokeLinecap="round" strokeWidth="7"/>
+      <path d="M36 79Q48 14 101 30Q132 29 144 77L119 60L110 74L101 57L80 84L78 62L59 73L59 58Z" fill="#723729"/>
+    </>}
+  </svg>;
+}
+
+const activities = [
+  ['Word sounds', 'Listen to a word. Find the letter it starts with.', 'phonics'],
+  ['First letter', 'Say the word slowly. Find its first sound.', 'letters'],
+  ['Letter match', 'Find the big letter that goes with the little one.', 'trace'],
+  ['Build a word', 'Choose the sounds in order to make a word.', 'words'],
+];
+const ranks = ['Explorer', 'Cadet', 'Pilot'];
+
+// Keep the same taught target, history and seeded order through retries.
 const historyKey = (playerId, level) => playerStorageKey(playerId, `letter_launch_recent_v1_${level}`);
 const loadRecentKeys = (playerId, level) => {
   try {
@@ -100,8 +154,11 @@ const LetterLaunch = ({
   const canHearNextSound = Boolean(nextSoundText && speak && getOfflineVoiceClip(nextSoundText, 'en-US'));
   const targetWordText = round?.kind === 'build-word' ? round.target.word.toLowerCase() : '';
   const canHearTargetWord = Boolean(targetWordText && speak && getOfflineVoiceClip(targetWordText, 'en-US'));
-  const options = round?.kind === 'build-word' ? round.tiles : round?.options || [];
-  const columns = options.length <= 2 ? 'grid-cols-2' : options.length <= 3 ? 'grid-cols-3' : options.length <= 4 ? 'grid-cols-4' : 'grid-cols-3 sm:grid-cols-6';
+  const [rank, setRank] = useState(0);
+  const [selection, setSelection] = useState(null);
+  const [practice, setPractice] = useState(false);
+  const options = useMemo(() => letterLaunchChoices(round, rank, selectedSoundSet, runSeed, roundCount), [round, rank, selectedSoundSet, runSeed, roundCount]);
+  const columns = options.length < 3 ? 'grid-cols-2' : options.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3';
 
   const setSessionPhase = useCallback((nextPhase) => { setPhase(nextPhase); }, []);
 
@@ -241,9 +298,11 @@ const LetterLaunch = ({
   };
 
   const beginChapter = (index) => {
-    if (!progressState?.ok || index > progressState.progress.unlockedChapterIndex || pendingLetterLaunchRewards(progressState.storedProgress).length > 0 || claimError) return;
+    if (!progressState?.ok || index < 0 || !CHAPTERS[index] || pendingLetterLaunchRewards(progressState.storedProgress).length > 0 || claimError) return;
     setOptionsOpen(false);
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    setPractice(index > progressState.progress.unlockedChapterIndex || completedIds.has(CHAPTERS[index].id));
+    setSelection(index);
     const recent = loadRecentKeys(playerId, index);
     const seed = newRunSeed();
     const target = buildLetterLaunchRound(index, recent, letterLaunchRandomFor(seed, 0), 0, selectedSoundSet);
@@ -347,7 +406,12 @@ const LetterLaunch = ({
     });
     onGameEvent?.('letters', 'learning_attempt', makeLearningEvent({ skill, item: round.key, response, correct: true, firstTry: !mistake && !hintUsed, difficulty }));
     playSfx?.('success');
-    if (finalRound) completeChapter(chapterIndex);
+    if (finalRound) {
+      if (practice) {
+        setChapterSaved(true);
+        playSfx?.('complete');
+      } else completeChapter(chapterIndex);
+    }
   };
 
   const handlePick = (option) => {
@@ -407,6 +471,7 @@ const LetterLaunch = ({
   const nextMission = () => {
     if (!held || !round) return;
     if (chapterSaved) {
+      setSelection(practice ? chapterIndex : null);
       setSessionPhase('review');
       setRound(null);
       return;
@@ -435,25 +500,13 @@ const LetterLaunch = ({
   const needsReward = available && (pendingClaims.length > 0 || claimError);
   const openOptions = () => setOptionsOpen(true);
   const closeOptions = () => setOptionsOpen(false);
-  const nextIndex = phase === 'review' && chapterIndex < unlockedIndex ? chapterIndex + 1 : Math.max(0, unlockedIndex);
+  const nextIndex = selection ?? Math.max(0, unlockedIndex);
   const next = CHAPTERS[nextIndex];
   const canStart = available && !needsReward;
   const menu = phase === 'menu' || phase === 'review';
   const isUnavailable = !menu && (!round || round.kind === 'unavailable');
   const review = phase === 'review';
   const switchSound = { label: soundOn ? 'Turn sound off' : 'Turn sound on', action: () => { closeOptions(); onToggleSound?.(); } };
-  const chapterChoices = CHAPTERS.map((item, index) => {
-    const earned = earnedBadgeIds.includes(item.id);
-    const complete = completedIds.has(item.id);
-    const legacyNoReward = available && index <= (progressState.legacy?.rewardCeiling ?? -1) && !complete;
-    return {
-      label: `${item.title}${index > unlockedIndex ? ' · Locked' : earned ? ' · Badge earned' : complete ? ' · Complete' : ''}`,
-      button: complete ? `Replay: ${item.title}` : `Start: ${item.title}`,
-      description: complete || legacyNoReward ? 'Practice only. This chapter does not award another badge.' : item.subtitle,
-      disabled: !canStart || index > unlockedIndex,
-      action: () => beginChapter(index),
-    };
-  });
   const backLabel = littleMode ? 'Back to home' : 'Back to Read & Write';
   const playChoices = [
     ...(canHearTargetWord && soundOn ? [{ label: 'Hear the whole word', action: () => { closeOptions(); hearTargetWord(); } }] : []),
@@ -463,39 +516,73 @@ const LetterLaunch = ({
   ];
   const retryText = !available ? 'Retry progress check' : claimError ? 'Retry saved reward' : 'Confirm saved reward';
   const replay = completedIds.has(next.id);
-  const nextLabel = replay ? `Replay: ${next.title}` : review ? `Next: ${next.title}` : `Start: ${next.title}`;
+  const preview = nextIndex > unlockedIndex;
+  const nextLabel = replay ? 'Play again' : preview ? 'Practise' : review ? 'Play next' : 'Start game';
   const instruction = round?.kind === 'build-word' ? 'Choose the sound tiles in order.'
     : round?.kind === 'case-match' ? 'Choose the matching capital letter.' : 'Choose the letter that spells the first sound.';
   const word = round?.target?.word;
-  const picture = word ? learningPictureFor(word) : null;
+  const picture = word ? learningPictureFor(word) || (['sat','pat','mat','rag'].includes(word.toLowerCase()) ? {src:'/art/spelling-v1/'+word.toLowerCase()+'.webp'} : null) : null;
+  const progress = Math.min(roundCount + (held ? 0 : 1), targetCount);
+  const targetLabel = round?.kind === 'build-word' ? round?.target?.hint : word;
+  const hear = () => {
+    if (!soundOn) { onToggleSound?.(); return; }
+    if (round?.kind === 'build-word' && canHearTargetWord) hearTargetWord();
+    else replayClue();
+  };
 
   return <div data-board-focus="" className="focus-game letter-launch-focus" data-letter-phase={phase} data-letter-task={menu ? undefined : round?.kind} data-letter-chapter={menu ? undefined : chapter.id} data-run-seed={menu ? undefined : runSeed}>
-    <main className={`focus-game-body ${menu || optionsOpen || isUnavailable ? 'is-menu' : ''}`}>
-      <div className="game-back-bar">
+    <main className={`ll-main ${menu ? 'll-menu' : 'll-play'}`}>
+      <div className="game-back-bar ll-nav">
         <GameBackButton onClick={optionsOpen ? closeOptions : menu ? leaveGame : exitToMenu}
           label={optionsOpen ? (menu ? 'Back to chapters' : 'Back to lesson') : menu ? backLabel : 'Back to chapters'} />
+        <span aria-label={`${earnedBadgeIds.length} badges`} className="ll-score"><Star fill="#ffca25" color="#e69708" size={22}/>{earnedBadgeIds.length}</span>
+        <button type="button" className="ll-gear" aria-label="Options" aria-expanded={optionsOpen} onClick={optionsOpen ? closeOptions : openOptions}><Settings/></button>
       </div>
-      <header className="focus-game-heading">
-        {!menu && !isUnavailable && <p>{chapter.title} · <strong className="letter-launch-progress">Mission {Math.min(roundCount + (held ? 0 : 1), targetCount)} of {targetCount}</strong></p>}
-        <h1 ref={headingRef} tabIndex={-1}>{review ? 'Chapter saved!' : menu ? 'Letter Launch' : isUnavailable ? 'Choose a taught sound first' : instruction}</h1>
-      </header>
-      {optionsOpen ? <FocusMenu choices={menu ? [...chapterChoices, switchSound] : playChoices} /> : menu ? <>
-        {review && <p className="focus-game-message letter-launch-feedback" data-cue="success" role="status">{chapter.badge} saved.</p>}
-        {canStart ? <p className="focus-game-message letter-launch-start-cue">{next.subtitle}</p> : <p className="focus-game-message" role="alert">{progressState?.error || claimError || 'Confirm the saved chapter reward before starting.'}</p>}
-        <div className="focus-game-actions">
-          {canStart ? <button type="button" className="focus-game-button is-primary" onClick={() => beginChapter(nextIndex)}>{nextLabel}</button>
-            : <button type="button" className="focus-game-button is-primary" disabled={claimRetryBusy} onClick={available ? retryPendingClaims : refreshProgress}>{claimRetryBusy ? 'Retrying…' : retryText}</button>}
-          <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
+      {optionsOpen ? <FocusMenu choices={menu ? [switchSound,{label:backLabel,action:leaveGame}] : playChoices} onBack={closeOptions}/> : menu ? <>
+        <header className="ll-hero">
+          <img src="/art/catalog-v3/game-letters.webp" alt=""/>
+          <div><h1 ref={headingRef} tabIndex={-1}>Letter Launch</h1>
+          <p aria-live="polite">{activities[nextIndex][1]}</p></div>
+        </header>
+        {review && <p className="ll-earned" role="status">{practice ? 'Great practice!' : chapter.badge+' saved!'}</p>}
+        <div className="ll-menus">
+          <section><h2>Choose a level</h2>
+          <div className="ll-ranks">{ranks.map((title,i)=><button type="button" key={title} aria-pressed={rank===i} onClick={()=>setRank(i)}>
+            <span>{ranks.map((_,j)=><Star key={j} size={18} color={j<=i?'#de8d08':'#b6b6da'} fill={j<=i?'#ffce36':'#fff'}/>)}</span>
+            {title}<small>{nextIndex===3?[3,4,6][i]:i+2} tiles</small>
+          </button>)}</div></section>
+          <section><h2>Choose an activity</h2>
+          <div className="ll-activities">{activities.map(([title,,art],i)=><button key={title} type="button" aria-pressed={i===nextIndex} onClick={()=>setSelection(i)}>
+            <img src={`/art/catalog-v3/game-${art}.webp`} alt=""/><span>{title}</span>
+            {earnedBadgeIds.includes(CHAPTERS[i].id)&&<Star className="ll-badge" aria-label="Badge earned" fill="#ffce36" color="#ce7e08"/>}
+            <i>{i===nextIndex&&<Check size={17} strokeWidth={4}/>}</i>
+          </button>)}</div></section>
+        </div>
+        <div className="ll-actions">
+          {canStart ? <>
+            <p>{replay ? 'Badge earned · Try fresh questions' : preview ? 'Free practice · Play '+activities[unlockedIndex][0]+' next for a badge' : 'Finish this activity to earn a badge'}</p>
+            <button type="button" className="ll-primary" data-letter-start onClick={() => beginChapter(nextIndex)}>{replay?<RotateCcw/>:<Play fill="currentColor"/>}{nextLabel}</button>
+          </> : <><p role="alert">{progressState?.error || claimError || 'Confirm the saved chapter reward before starting.'}</p>
+            <button type="button" className="ll-primary" disabled={claimRetryBusy} onClick={available ? retryPendingClaims : refreshProgress}>{claimRetryBusy ? 'Retrying…' : retryText}</button></>}
         </div>
       </> : isUnavailable ? <>
         <p className="focus-game-message">Ask a grown-up to select letter sounds in the Phonics learning profile.</p>
       </> : <>
-        <div className="letter-launch-clue" aria-label={round.kind === 'case-match' ? `Little letter ${round.target.letter.toLowerCase()}` : `Picture clue for ${word}`}>
-          {round.kind === 'case-match' ? <span>{round.target.letter.toLowerCase()}</span> : picture ? <img className="letter-launch-picture" src={picture.src} alt="" /> : round.target.emoji}
+        <header className="ll-prompt">
+          <p>{activities[chapterIndex][0]} · <strong className="letter-launch-progress">Mission {progress} of {targetCount}</strong></p>
+          <progress value={roundCount} max={targetCount} aria-label="Completed missions"/>
+          <h1 ref={headingRef} tabIndex={-1}>{instruction}</h1>
+        </header>
+        <div className="ll-picture">
+        <div className="letter-launch-clue"  aria-label={round.kind === 'case-match' ? `Little letter ${round.target.letter.toLowerCase()}` : `Picture clue for ${word}`}>
+          {round.kind === 'case-match' ? <span>{round.target.letter.toLowerCase()}</span> : ['Top','Yak','Queen','Jam','Zip'].includes(word) ? <PictureToy word={word}/> : picture ? <img className="letter-launch-picture" src={picture.src} alt="" /> : round.target.emoji}
         </div>
-        {['letter-sound', 'first-sound'].includes(round.kind) && <p className="letter-launch-caption">{word}</p>}
+        {targetLabel && (held || !soundOn || !canReplayPrompt || mistake || round.kind==='build-word') && <p className="letter-launch-caption">{targetLabel}</p>}
         {letterLaunchClueCaption(round) && <p className="letter-launch-caption">{letterLaunchClueCaption(round)}</p>}
-        {round.kind === 'build-word' && <div className="letter-launch-slots" aria-label={`${selectedTiles.length} of ${round.target.graphemes.length} sounds placed`}>
+        {held && <img src={rocketArt} alt="" className="letter-launch-rocket" />}
+        </div>
+        <div className="ll-console">
+        {round.kind === 'build-word' && <div className="letter-launch-slots"  aria-label={`${selectedTiles.length} of ${round.target.graphemes.length} sounds placed`}>
           {round.target.graphemes.map((_, index) => <span key={index} className="letter-launch-slot" data-filled={Boolean(selectedTiles[index])}>{selectedTiles[index]?.toUpperCase() || '·'}</span>)}
         </div>}
         {!held && <div className={`letter-launch-options ${columns}`} aria-label="Answer tiles">
@@ -505,16 +592,15 @@ const LetterLaunch = ({
             return <button key={buildWord ? option.id : key} type="button" onClick={() => handlePick(option)} disabled={buildWord && selectedTiles.includes(option.grapheme)} className="letter-launch-choice">{buildWord ? key.toUpperCase() : key}</button>;
           })}
         </div>}
-        {held && <div className="letter-launch-stage is-launching" aria-hidden="true"><img src={rocketArt} alt="" className="letter-launch-rocket" /></div>}
         {feedback && <p className="focus-game-message letter-launch-feedback" data-cue={held ? 'success' : 'retry'} role="status">{feedback}</p>}
         {saveError && <p className="focus-game-message" role="alert">{saveError}</p>}
-        {chapterSaved && <h2 ref={finishHeadingRef} tabIndex={-1} className="focus-game-message">{chapter.badge} saved!</h2>}
+        {chapterSaved && <h2 ref={finishHeadingRef} tabIndex={-1} className="ll-earned">{practice?'Practice complete!':chapter.badge+' saved!'}</h2>}
         <div className="focus-game-actions">
           {saveError ? <button ref={retryButtonRef} type="button" disabled={saving} onClick={retrySave} className="focus-game-button is-primary">{saving ? 'Saving…' : 'Retry save'}</button>
-            : held ? <button ref={nextButtonRef} type="button" disabled={saving} onClick={nextMission} className="focus-game-button is-primary">{saving ? 'Saving…' : chapterSaved ? 'Finish chapter' : 'Next mission'}</button>
-            : canReplayPrompt && soundOn && <button type="button" onClick={replayClue} className="focus-game-button">Hear the clue again</button>}
-          {!saveError && !saving && <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>}
-        </div>
+            : held ? <button ref={nextButtonRef} type="button" disabled={saving} onClick={nextMission} className="ll-primary">{saving ? 'Saving…' : chapterSaved ? 'Finish chapter' : 'Next mission'}</button>
+            : (canReplayPrompt || canHearTargetWord) && <button type="button" onClick={hear} className="ll-hear">{soundOn?<Volume2/>:<VolumeX/>}{soundOn ? 'Hear the clue again' : 'Turn sound on'}</button>}
+          {!held && !saveError && canHearNextSound && soundOn && <button type="button" className="ll-hear" onClick={hearNextSound}>Next sound</button>}
+        </div></div>
       </>}
     </main>
   </div>;

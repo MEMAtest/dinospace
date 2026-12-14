@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { FocusMenu } from '../../shared/FocusMenu.jsx';
 import { collectDiscoverySticker, DISCOVERY_CREATURES, DISCOVERY_HABITATS, readDiscoveryStickers } from '../../../data/dinosaurDiscovery.js';
 import { DinoSticker } from '../../shared/StickerArt.jsx';
+import ToyStage from '../../shared/ToyStage.jsx';
+import { buildCreature, discoveryColours } from './discoveryModel.js';
 import ShadowDino from '../ShadowDino.jsx';
 import './dinosaurDiscovery.css';
 
@@ -38,7 +40,25 @@ function getActivityOptions(creature) {
   };
 }
 
+function MovingPortrait({ creature }) {
+  const [call, setCall] = useState(0);
+  const state = useMemo(() => ({ call }), [call]);
+  const build = useMemo(() => () => buildCreature(creature.id), [creature]);
+  return <div className="discovery-wild">
+    <div className="dinosaur-discovery__portrait discovery-focus-portrait">
+      <CreatureArt creature={creature} large />
+      {discoveryColours[creature.id] && <ToyStage key={creature.id} turnable name="dinosaur" model={build}
+        state={state} label={creature.name + ' walking. Drag or use the arrow keys to turn.'} />}
+    </div>
+    {discoveryColours[creature.id] && <div className="discovery-turn">
+      <span>↔ Drag to turn</span>
+      <button type="button" onClick={() => setCall(n => n + 1)}>Say hello!</button>
+    </div>}
+  </div>;
+}
+
 const CreatureVisit = ({ creature, collected, collect, say, onReturn, returnLabel, showStickers, onBack, backLabel, soundOn, toggleSound }) => {
+  const [choosing, setChoosing] = useState(false);
   const [feature, setFeature] = useState(false);
   const [activity, setActivity] = useState(null);
   const [retry, setRetry] = useState(false);
@@ -48,7 +68,9 @@ const CreatureVisit = ({ creature, collected, collect, say, onReturn, returnLabe
   const activityRef = useRef(null);
   const name = creature.spokenName || creature.name;
   const options = getActivityOptions(creature);
-  const prompt = activity === 'food' ? `What did ${creature.name} eat?` : `Find the other picture of ${creature.name}.`;
+  const habitat = DISCOVERY_HABITATS.find(item => item.creatures.includes(creature));
+  const movePrompt = 'How did ' + creature.name + (creature.id === 'spino' ? ' move on land?' : ' move?');
+  const prompt = activity === 'move' ? movePrompt : activity === 'food' ? `What did ${creature.name} eat?` : `Find the other picture of ${creature.name}.`;
 
   useEffect(() => {
     if (!activity || optionsOpen) return;
@@ -65,14 +87,15 @@ const CreatureVisit = ({ creature, collected, collect, say, onReturn, returnLabe
     setOptionsOpen(false);
     setRetry(false);
     setWon(false);
+    setChoosing(false);
     setActivity(kind);
-    say(kind === 'food' ? `What did ${name} eat?` : `Find the other picture of ${name}.`);
+    say(kind === 'move' ? movePrompt : kind === 'food' ? `What did ${name} eat?` : `Find the other picture of ${name}.`);
   };
 
   const choose = correct => {
     if (!correct) {
       setRetry(true);
-      say('Try the other one.');
+      say(activity === 'move' ? 'Try another way.' : 'Try the other one.');
       return;
     }
     setWon(true);
@@ -99,18 +122,27 @@ const CreatureVisit = ({ creature, collected, collect, say, onReturn, returnLabe
 
   return <div className="discovery-focus-visit">
     {!activity ? <>
-      <div className="dinosaur-discovery__portrait discovery-focus-portrait">
-        <CreatureArt creature={creature} large />
-      </div>
-      {feature && <p className="pattern-focus-explanation" role="status">{creature.feature}</p>}
-      {collected && <p className="focus-game-message">★ Sticker collected</p>}
-      <div className="focus-game-actions mt-3">
-        <button type="button" className="focus-game-button is-primary" onClick={() => start('picture')}>Match picture</button>
-        <button type="button" className="focus-game-button" onClick={reveal}>Look closer</button>
-        <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
-      </div>
+      <MovingPortrait creature={creature} />
+      {choosing ? <>
+        <p className="discovery-habitat-prompt" role="status">Pick a game!</p>
+        <div className="focus-game-actions mt-3">
+          <button type="button" className="focus-game-button" onClick={() => start('picture')}><span aria-hidden="true">🖼️ </span>Match picture</button>
+          <button type="button" className="focus-game-button" onClick={() => start('move')}><span aria-hidden="true">👣 </span>How do I move?</button>
+          {creature.food && <button type="button" className="focus-game-button" onClick={() => start('food')}><span aria-hidden="true">🍴 </span>Find food</button>}
+        </div>
+        <button type="button" className="focus-game-button mt-3" onClick={() => setChoosing(false)}>Back to {creature.name}</button>
+      </> : <>
+        <p className="discovery-habitat-prompt" role="status">{feature ? creature.feature : collected ? '★ Pick another game to play!' : 'Play a game to win my sticker!'}</p>
+        <button type="button" className="focus-game-button discovery-play" onClick={() => setChoosing(true)}><span aria-hidden="true">▶ </span>Play</button>
+        <div className="focus-game-actions mt-3">
+          <button type="button" className="focus-game-button" onClick={onReturn}>{returnLabel}</button>
+          <button type="button" className="focus-game-button" onClick={reveal}>Look closer</button>
+        </div>
+      </>}
     </> : <section ref={activityRef} tabIndex={-1} aria-label={prompt}>
       {won ? <>
+        <div className="discovery-focus-reference discovery-earned"><CreatureArt creature={creature} large /></div>
+        {activity === 'move' && <p>{creature.name} {{land: 'walked on land.', sea: 'swam in the sea.', sky: 'flew through the sky.'}[habitat.id]}</p>}
         <h2 className="text-xl font-extrabold">You found {creature.name}!</h2>
         {activity === 'food' && <p className="focus-game-message">{creature.name} ate {FOODS[creature.food].name.toLowerCase()}.</p>}
         <p className="focus-game-message discovery-sticker-earned" role={saveFailed ? 'alert' : 'status'}>{saveFailed ? 'Retry to save your sticker.' : `★ ${creature.name} is in your sticker book.`}</p>
@@ -123,14 +155,16 @@ const CreatureVisit = ({ creature, collected, collect, say, onReturn, returnLabe
         </div>
       </> : <>
         <h2 className="text-xl font-extrabold">{prompt}</h2>
-        {activity === 'picture' && <div className="discovery-focus-reference"><CreatureArt creature={creature} large /></div>}
+        <div className="discovery-focus-reference"><CreatureArt creature={creature} large /></div>
         <div className="dinosaur-discovery__grid" aria-label="Creature activity choices">
-          {activity === 'picture' ? options.pictures.map(option => <CreatureTile key={option.id} creature={option} onClick={() => choose(option === creature)} />)
+          {activity === 'move' ? DISCOVERY_HABITATS.map(place => <button type="button" key={place.id} className="dinosaur-discovery__tile" onClick={() => choose(place === habitat)}>
+              <span className="dinosaur-discovery__food" aria-hidden="true">{{ land: '👣', sea: '🏊', sky: '🪽' }[place.id]}</span>{{land:'Walk', sea:'Swim', sky:'Fly'}[place.id]}
+            </button>) : activity === 'picture' ? options.pictures.map(option => <CreatureTile key={option.id} creature={option} onClick={() => choose(option === creature)} />)
             : options.foods.map(food => <button key={food} type="button" className="dinosaur-discovery__tile" onClick={() => choose(food === creature.food)}>
               <span className="dinosaur-discovery__food" aria-hidden="true">{FOODS[food].icon}</span>{FOODS[food].name}
             </button>)}
         </div>
-        {retry && <p className="focus-game-message" role="status">Try the other one.</p>}
+        {retry && <p className="focus-game-message" role="status">{activity === 'move' ? 'Try another way.' : 'Try the other one.'}</p>}
         <button type="button" className="focus-game-button mt-3" onClick={() => setOptionsOpen(true)}>Options</button>
       </>}
     </section>}
@@ -191,6 +225,7 @@ export default function DinosaurDiscovery({ playerId, bigKid, onBack, soundOn, o
   const visit = item => {
     moveFocus.current = true;
     setCreature(item);
+    if (showAlbum) { setHabitatId(DISCOVERY_HABITATS.find(place => place.creatures.includes(item)).id); setPage(0); }
     say(`Meet ${item.spokenName || item.name}.`);
   };
 
@@ -261,25 +296,24 @@ export default function DinosaurDiscovery({ playerId, bigKid, onBack, soundOn, o
             {collected.map(item => <CreatureTile key={item.id} creature={item} onClick={() => visit(item)} collected />)}
           </div>}
         </> : <>
-          <label className="focus-game-menu mb-3">Choose a habitat
-            <select value={habitatId} onChange={event => selectHabitat(DISCOVERY_HABITATS.find(item => item.id === event.target.value))}>
-              {DISCOVERY_HABITATS.map(item => <option key={item.id} value={item.id}>{item.icon} {item.name} · {item.group}</option>)}
-            </select>
-          </label>
-          <p className="focus-game-message discovery-habitat-prompt">Choose a creature to meet.</p>
+          <div className="dinosaur-discovery__habitats" role="group" aria-label="Choose a habitat">
+            {DISCOVERY_HABITATS.map(item => <button key={item.id} type="button" aria-pressed={item === habitat} onClick={() => selectHabitat(item)}>
+              <span aria-hidden="true">{item.icon}</span>{item.name}</button>)}
+          </div>
+          <p className="discovery-habitat-prompt">{habitat.group} · Tap a friend to play!</p>
           <div className="dinosaur-discovery__grid dinosaur-discovery__catalogue" aria-label="Creatures in this habitat">
             {habitat.creatures.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map(item => <CreatureTile key={item.id} creature={item} onClick={() => visit(item)} collected={album.stickers.includes(item.id)} />)}
           </div>
-          {maxPage > 0 && <label className="focus-game-menu mt-3">More creatures
-            <select value={page} onChange={event => setPage(Number(event.target.value))}>
-              {Array.from({ length: maxPage + 1 }, (_, index) => <option key={index} value={index}>{habitat.creatures.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE).map(item => item.name).join(' · ')}</option>)}
-            </select>
-          </label>}
+          {maxPage > 0 && <div className="dinosaur-discovery__pages">
+            <button type="button" className="focus-game-button" onClick={() => setPage((page + maxPage) % (maxPage + 1))}>← Previous</button>
+            <span aria-live="polite">{page + 1} / {maxPage + 1}</span>
+            <button type="button" className="focus-game-button" onClick={() => setPage((page + 1) % (maxPage + 1))}>More →</button>
+          </div>}
         </>}
         <div className="focus-game-actions mt-3">
           {!showAlbum && <button type="button" className="focus-game-button discovery-sticker-book" onClick={showStickers}>My sticker book</button>}
           <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
-          <button type="button" className="focus-game-button" onClick={showAlbum ? returnToHabitats : leave}>{showAlbum ? 'Back to habitats' : 'Back'}</button>
+          <button type="button" className={showAlbum ? 'focus-game-button' : 'focus-game-button discovery-local-back'} onClick={showAlbum ? returnToHabitats : leave}>{showAlbum ? 'Back to habitats' : 'Back'}</button>
         </div>
       </>}
     </main>

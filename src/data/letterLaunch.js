@@ -169,3 +169,21 @@ export const letterLaunchTargetForPlayer = (level = 0, littleMode = false) => {
   const targets = littleMode ? [4, 4, 5, 5] : [6, 6, 7, 8];
   return targets[level] || targets[0];
 };
+
+export function letterLaunchChoices(round, rank, taught, seed, cursor) {
+  if (!round?.target) return [];
+  const build = round.kind === 'build-word';
+  const required = build ? round.target.graphemes : [(round.target.grapheme || round.target.letter).toLowerCase()];
+  const wanted = build ? [3, 4, 6][rank] : rank + 2;
+  const pool = [...(build ? round.tiles : round.options)];
+  const key = item => (item.grapheme || item.letter).toLowerCase();
+  const random = letterLaunchRandomFor(seed, 73 + cursor);
+  const more = [...taught].filter(sound => (sound.length === 1 || round.kind === 'first-sound') && !pool.some(item => key(item) === sound));
+  while (!build && pool.length < wanted && more.length) {
+    const letter = more.splice(Math.floor(random() * more.length), 1)[0].toUpperCase();
+    pool.splice(Math.floor(random() * (pool.length + 1)), 0, { letter });
+  }
+  let extras = wanted - required.length;
+  // Shuffle again so trimming distractors cannot make the last tile more likely.
+  return shuffleWith(pool.filter(item => required.includes(key(item)) || extras-- > 0), random);
+}

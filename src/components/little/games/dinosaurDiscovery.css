@@ -194,3 +194,99 @@
 .discovery-sticker-count, .discovery-sticker-earned { padding: .55rem .75rem; border: 2px solid #d0a34c; border-radius: .7rem; background: #fff1bc; color: #6a4217; }
 .discovery-sticker-count strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
 .discovery-sticker-book.focus-game-button { background: #ffedaa; border-color: #bc9044; color: #634016; }
+
+.discovery-focus.dinosaur-discovery .focus-game-body:not(.is-menu) {
+  background: linear-gradient(165deg, #ffffffdf, var(--light) 68%, var(--wash));
+  border-radius: 2rem;
+  text-align: center;
+  color: var(--ink);
+}
+.discovery-focus .dinosaur-discovery__habitats { margin: 0 0 10px; }
+.discovery-focus .dinosaur-discovery__habitats button,
+.discovery-focus .dinosaur-discovery__tile,
+.discovery-focus .focus-game-button,
+.discovery-turn button {
+  border: 2px solid white;
+  border-radius: 1.25rem;
+  background: linear-gradient(white, #f2f0ff);
+  box-shadow: 0 4px 0 #352d7133, 0 6px 14px #1e37661f;
+}
+.discovery-focus .dinosaur-discovery__habitats button { display:flex; align-items:center; justify-content:center; gap:.3em; min-height:58px; }
+.discovery-focus .dinosaur-discovery__habitats button[aria-pressed=true],
+.discovery-turn button {
+  background: linear-gradient(#fff7af, #ffbe42);
+  color:#532e19;
+  border-color: #fff;
+}
+.discovery-focus .discovery-habitat-prompt { background:transparent; font-size:clamp(1rem, 2.6vw, 1.35rem); font-weight:850; margin: .25rem 0; }
+.discovery-focus .dinosaur-discovery__tile { background: radial-gradient(ellipse at 50% 38%, white, #ffffffe0 52%, #ffffff69); }
+.discovery-focus .dinosaur-discovery__tile .dinosaur-discovery__art { height:clamp(94px, 17svh, 175px); }
+.discovery-focus .dinosaur-discovery__art svg { max-height:100%; max-width:100%; }
+.discovery-focus .dinosaur-discovery__art img { filter: drop-shadow(0 6px 4px #2817602b); }
+.discovery-focus .dinosaur-discovery__pages { gap: 1rem; }
+.discovery-focus .focus-game-actions { justify-content:center; gap:.6rem; }
+.discovery-focus .focus-game-actions > button { flex:1 1 auto; padding: 8px 10px; }
+.discovery-focus .discovery-focus-portrait {
+  overflow:hidden;
+  height:clamp(240px, 47svh, 580px);
+  background:radial-gradient(ellipse at 50% 25%, #fff8cf, transparent 52%), linear-gradient(#89d9ff, #dbf8fb 65%, #a9e77f 65%, #6fbd49);
+}
+.discovery-focus:not([data-habitat=land]) .discovery-focus-portrait { background:linear-gradient(#8cceff, #fff, var(--light)); }
+.discovery-focus-portrait:has(canvas[data-ready=true]) .dinosaur-discovery__art { visibility:hidden; }
+.discovery-turn { display:flex; align-items:center; justify-content:center; gap:1rem; padding-top:.5rem; font-weight:800; }
+.discovery-turn button { padding-inline:1rem; }
+.discovery-wild:not(:has(canvas[data-ready=true])) .discovery-turn {display:none}
+.discovery-focus .discovery-earned { background:radial-gradient(ellipse, #ffd95b, #fff8bf 65%); border:3px solid white; }
+.discovery-focus .dinosaur-discovery__grid:has(>button:nth-child(3):last-child):not(.dinosaur-discovery__catalogue) {grid-template-columns:repeat(3,1fr)}
+@media(min-width:700px){
+  .discovery-focus .dinosaur-discovery__catalogue:has(>button:nth-child(3):last-child) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .discovery-focus .dinosaur-discovery__catalogue:has(>button:nth-child(2):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .discovery-focus .dinosaur-discovery__catalogue .dinosaur-discovery__art {height:clamp(152px, 33svh, 320px)}
+}
+.discovery-game-surface .discovery-focus.focus-game.dinosaur-discovery[data-board-focus] { min-height: calc(100dvh - var(--game-exit-height, 0px) - 1px); }
+
+.discovery-game-surface[data-shared-game-exit] .discovery-focus .discovery-local-back { display:none; }
+.discovery-focus .focus-game-body .dinosaur-discovery__catalogue:has(>button:nth-child(2):last-child) .dinosaur-discovery__art { height:clamp(174px, 36svh, 355px); }
+@media(min-width:700px) and (orientation:portrait) {
+  .discovery-focus .dinosaur-discovery__catalogue:has(>button:nth-child(4)) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .discovery-focus .dinosaur-discovery__catalogue:has(>button:nth-child(4)) .dinosaur-discovery__art {height:clamp(130px, 24svh, 278px)}
+}
+@media(max-height:760px) {
+  .discovery-focus .discovery-focus-portrait {height: max(178px, calc(100svh - 467px));}
+  .discovery-focus .dinosaur-discovery__tile .dinosaur-discovery__art {height:clamp(73px, calc(50svh - 235px), 140px)}
+}
+.discovery-focus .focus-game-button.discovery-play {
+  width: min(100%, 26rem);
+  background: linear-gradient(#fff5a0, #ffb21c);
+  color:#552905;
+  border: 2px solid white;
+  font-size: 1.45rem;
+  box-shadow: 0 4px 0 #dc8827, 0 7px 15px #934e1530;
+}
+.discovery-focus .discovery-turn button { background: white; color: var(--ink); }
+/* The source sticker sheet interleaves Bubbles' tail with Snap's jaws.
+   Keep both outlines separate even when a tile is smaller than the art. */
+.discovery-focus .dinosaur-discovery__art {container-type:size;}
+.discovery-focus .dinosaur-discovery__art > span[role=img] {
+  width:min(97cqw, 96cqh) !important;
+  height:min(97cqw, 96cqh) !important;
+}
+.discovery-focus .dinosaur-discovery__art > span[aria-label="Bubbles the Elasmosaurus"] {
+  background-size: 464.44% 423.65% !important;
+  background-position: 1.42% 86.01% !important;
+  clip-path: polygon(0 0,78% 0,78% 49%,84% 59%,100% 62%,100% 100%,0 100%);
+}
+.discovery-focus .dinosaur-discovery__art > span[aria-label="Snap the Mosasaurus"] {
+  background-size: 591.51% 529.11% !important;
+  background-position: 23.23% 86.92% !important;
+  clip-path: polygon(0 0,87% 0,87% 30%,100% 45%,100% 100%,22% 100%,22% 49%,0 49%);
+}
+.discovery-focus .discovery-focus-reference:has(+ .dinosaur-discovery__grid) {
+  max-height:none; height:clamp(140px,calc(100svh - 546px),560px);
+  background: radial-gradient(ellipse,#fff, var(--light));border: 2px solid white;
+}
+.discovery-focus .discovery-focus-reference:has(+ .dinosaur-discovery__grid) .dinosaur-discovery__art--large { height:100%;max-height:none; }
+.discovery-focus .dinosaur-discovery__grid:not(.dinosaur-discovery__catalogue) .dinosaur-discovery__tile { min-height:clamp(90px,16svh,175px); }
+@media(min-width:700px) {
+  .discovery-focus .discovery-focus-reference:has(+ .dinosaur-discovery__grid) {height:clamp(135px,calc(100svh - 618px),560px);}
+}

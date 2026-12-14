@@ -1,3 +1,7 @@
+import { BookOpen, ChevronLeft, ChevronRight, Settings, WandSparkles, Palette } from 'lucide-react';
+import { loadScenes } from '../../rehearsal/sceneBook.js';
+import SceneBook from '../../rehearsal/SceneBook.jsx';
+import './storybookShelf.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import { GameBackButton } from '../shared/Navigation.jsx';
@@ -201,6 +205,8 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
   const [comprehensionHadMistake, setComprehensionHadMistake] = useState(false);
   const [comprehensionActive, setComprehensionActive] = useState(false);
   const [initialSeriesId, setInitialSeriesId] = useState('');
+  const [drawing, setDrawing] = useState(false);
+  const [featuredSlug, setFeaturedSlug] = useState('');
   const [shelf, setShelf] = useState('all');
   const [ageFilter, setAgeFilter] = useState('all');
   const [seriesFilter, setSeriesFilter] = useState('all');
@@ -271,6 +277,11 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
     childId: activeChild.id,
     favourites: activeReaderProgress,
   }).filter((book) => !storySearch.trim() || `${book.title} ${book.subtitle} ${book.summary} ${book.seriesName || ''}`.toLocaleLowerCase().includes(storySearch.trim().toLocaleLowerCase())), [activeChild.id, activeReaderProgress, ageFilter, decoratedLibrary, seriesFilter, shelf, storySearch]);
+  const picturePages = useMemo(() => {
+    if (drawing || !readerAccess.verified) return 0;
+    const saved = loadScenes(activeChild.id);
+    return saved.raw ? saved.pages.length : 0;
+  }, [drawing, readerAccess.verified, activeChild.id]);
   const visibleBooks = useMemo(() => filteredBooks.slice(libraryPage * LIBRARY_PAGE_SIZE, (libraryPage + 1) * LIBRARY_PAGE_SIZE), [filteredBooks, libraryPage]);
 
   const selectedBook = useMemo(
@@ -1243,7 +1254,16 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
   }
 
   if (!selectedBook) {
+    if (drawing) return <div className="picture-workshop" data-board-focus=""><SceneBook key={activeChild.id} player={activeChild.id} soundOn={soundOn}
+      onToggleSound={onToggleSound} projectsLabel="Back to books" openProjects={() => setDrawing(false)} /></div>;
+    const featured = visibleBooks.find(book => book.slug === featuredSlug) || visibleBooks[0];
+    const featureArt = featured?.custom ? coverMedia[featured.id]?.image : featured?.cover;
+    const browse = direction => {
+      const index = (visibleBooks.indexOf(featured) + direction + visibleBooks.length) % visibleBooks.length;
+      setFeaturedSlug(visibleBooks[index].slug);
+    };
     const inMyStories = shelf === 'my-stories';
+    const showPictureBook = inMyStories && picturePages > 0 && !storySearch.trim() && ageFilter === 'all' && seriesFilter === 'all' && libraryPage === 0;
     const libraryExitLabel = askia ? 'Back to home' : 'Back to Read & Write';
     const totalPages = Math.max(1, Math.ceil(filteredBooks.length / LIBRARY_PAGE_SIZE));
     const libraryChoices = [
@@ -1262,7 +1282,10 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
           <GameBackButton onClick={focusPanel ? closeOptions : inMyStories ? () => showShelf('all') : leaveToWorld}
             label={focusPanel ? (inMyStories ? 'Back to My stories' : 'Back to story library') : inMyStories ? 'Back to all stories' : libraryExitLabel} />
         </div>
-        <header className="focus-game-heading"><h1>{focusPanel === 'filters' ? 'Find a story' : inMyStories && !focusPanel ? 'My stories' : 'Storybook Studio'}</h1></header>
+        <header className="library-title">
+          <h1>{focusPanel === 'filters' ? 'Find a story' : inMyStories && !focusPanel ? 'My stories' : 'Storybook Studio'}</h1>
+          {!focusPanel && <button type="button" aria-label="Options" onClick={() => setFocusPanel('library')}><Settings /></button>}
+        </header>
         {focusPanel === 'library' ? <FocusMenu choices={libraryChoices} />
           : focusPanel === 'filters' ? <div className="focus-game-menu">
             <label>Search stories <input type="search" value={storySearch} onChange={event => setStorySearch(event.target.value)} placeholder="Title or series" /></label>
@@ -1274,22 +1297,41 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
             </select></label>}
             <button type="button" className="focus-game-button is-primary" onClick={closeOptions}>Show stories</button>
           </div> : <>
-            <p role="status" aria-label="Story library inventory" className="focus-game-message stories-focus-inventory">
-              <strong>{bundledBooks.length}</strong> included · {libraryStorageState === 'available' ? <><strong>{customRecords.length}</strong> saved on this browser</> : libraryStorageState === 'loading' ? 'checking saved stories' : 'saved stories could not be read'}
-            </p>
-            {libraryStorageState === 'unavailable' && <p role="status">Keep this browser’s site data intact. You can still read included stories.</p>}
-            <div className="focus-game-actions">
-              <button type="button" className="focus-game-button" onClick={() => showShelf(inMyStories ? 'all' : 'my-stories')} disabled={!inMyStories && libraryStorageState !== 'available'}>{inMyStories ? 'All stories' : 'My stories'}</button>
-              <button type="button" className="focus-game-button is-primary" onClick={beginCreation} disabled={creatorBusy || customRecords.length >= LIBRARY_LIMIT || libraryStorageState !== 'available' || !readerAccess.verified}>Create a story</button>
-              <button type="button" className="focus-game-button" onClick={() => setFocusPanel('library')}>Options</button>
-            </div>
+            <nav className="book-choices" aria-label="Story activities">
+              <button type="button" onClick={() => showShelf(inMyStories ? 'all' : 'my-stories')} disabled={!inMyStories && libraryStorageState !== 'available'}><BookOpen/>{inMyStories ? 'All stories' : 'My stories'}</button>
+              <button type="button" onClick={() => { cancelNarration?.(); setDrawing(true); }} disabled={!readerAccess.verified}><Palette/>Make a picture story</button>
+              <button type="button" onClick={beginCreation} disabled={creatorBusy || customRecords.length >= LIBRARY_LIMIT || libraryStorageState !== 'available' || !readerAccess.verified}><WandSparkles/>Create a story</button>
+            </nav>
+            {showPictureBook &&
+              <button type="button" className="saved-picture-story" onClick={() => setDrawing(true)}>
+                <img alt="" src="/art/discovery-v2/pip.webp"/>
+                <span>My picture story<small>{picturePages} {picturePages === 1 ? 'page' : 'pages'} · Read or edit</small></span>
+                <ChevronRight/>
+              </button>}
+            {featured && <div className="storybook-stage">
+              {visibleBooks.length > 1 && <button type="button" aria-label="Previous book" onClick={() => browse(-1)}><ChevronLeft/></button>}
+              <div className="open-spread">
+                <div key={featured.slug} className="illustration">
+                  {featureArt && !imageErrors[featured.slug+'-cover'] ? <img alt="" src={featureArt} onError={() => onImageError(featured.slug+'-cover')}/> : <span>{featured.emoji || '📖'}</span>}
+                </div>
+                <div className="book-invite" aria-live="polite">
+                  <h2>{featured.title}</h2>
+                  <p>{featured.subtitle || featured.seriesName}</p>
+                  {featured.custom && featured.status !== 'ready'
+                    ? <button type="button" disabled={creatorBusy || !readerAccess.verified} onClick={() => resumeCustomStory(featured)}>Finish my story</button>
+                    : <button type="button" onClick={() => openBook(featured)}><BookOpen/>{readingActionLabel(featured) === 'Continue story' ? 'Keep reading' : 'Read this book'}</button>}
+                </div>
+              </div>
+              {visibleBooks.length > 1 && <button type="button" aria-label="Next book" onClick={() => browse(1)}><ChevronRight/></button>}
+            </div>}
+            {visibleBooks.length > 0 && <h2 className="pick-book">Pick a book</h2>}
             <section className="stories-focus-library" aria-label="Storybook library">
               {visibleBooks.map(book => {
                 const cover = book.custom ? coverMedia[book.id]?.image : book.cover;
                 const hasPlace = readingActionLabel(book) === 'Continue story';
                 const unfinished = book.custom && book.status !== 'ready';
                 return <div className="stories-focus-book-card" key={book.slug}>
-                  <button type="button" className="stories-focus-book" onClick={() => openBook(book)} data-story-resume={hasPlace || undefined} aria-label={`${hasPlace ? 'Continue' : 'Open'} ${book.title}`}>
+                  <button type="button" className="stories-focus-book" data-featured={featured === book} onClick={() => openBook(book)} data-story-resume={hasPlace || undefined} aria-label={`${hasPlace ? 'Continue' : 'Open'} ${book.title}`}>
                   <span className="stories-focus-cover">
                     {cover && !imageErrors[`${book.slug}-cover`] ? <img src={cover} alt="" onError={() => onImageError(`${book.slug}-cover`)} /> : <span aria-hidden="true">{book.emoji}</span>}
                   </span>
@@ -1299,7 +1341,11 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
                 </div>;
               })}
             </section>
-            {!visibleBooks.length && <p className="focus-game-message">{inMyStories ? 'No saved stories are visible on this shelf.' : 'No stories match these filters.'}</p>}
+            {!visibleBooks.length && !showPictureBook && <p className="focus-game-message">{inMyStories ? 'Your shelf is waiting! Tap Create a story to start your first book.' : 'No stories match these filters.'}</p>}
+            <p role="status" aria-label="Story library inventory" className="focus-game-message stories-focus-inventory">
+              <strong>{bundledBooks.length}</strong> included · {libraryStorageState === 'available' ? <><strong>{customRecords.length + Number(picturePages > 0)}</strong> saved on this browser</> : libraryStorageState === 'loading' ? 'checking saved stories' : 'saved stories could not be read'}
+            </p>
+            {libraryStorageState === 'unavailable' && <p role="status">Keep this browser’s site data intact. You can still read included stories.</p>}
             {totalPages > 1 && <label className="focus-game-menu mt-3">Library page
               <select value={libraryPage} onChange={event => setLibraryPage(Number(event.target.value))}>{Array.from({ length: totalPages }, (_, page) => <option key={page} value={page}>{page + 1} of {totalPages}</option>)}</select>
             </label>}

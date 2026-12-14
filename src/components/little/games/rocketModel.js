@@ -136,7 +136,7 @@ export function rocketModel(design, phase) {
     root,
     group,
     height: 6.35,
-    width: 4.9,
+    width: 5.95,
     pose(ms, reduced) {
       const t = Math.min(1, ms / (timings[phase]?.[0] ?? 550));
       const test = phase === 'testing',

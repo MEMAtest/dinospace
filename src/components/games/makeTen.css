@@ -256,3 +256,11 @@
     font-size: 1rem;
   }
 }
+
+.mt-game .mt-controls {background:linear-gradient(#fafafffa,#d6e3fffa);color:#342565;}
+.mt-game .mt-answers button {color:#31235f;text-shadow:0 2px 1px #fff6;--a:#fff899;--b:#ffbf44;box-shadow:inset 0 4px 6px #ffffffe0,0 4px #766bb6;}
+.mt-game .mt-answers button:nth-child(2) {--a:#eddcff;--b:#ac94ee}
+.mt-game .mt-answers button:nth-child(3) {--a:#c9ffef;--b:#62dfbf}
+.mt-game .mt-answers button:nth-child(4) {--a:#cee9ff;--b:#74b0ff}
+.mt-game .mt-answers button[aria-pressed=true] {outline:4px solid #5a39ae;box-shadow:0 0 0 7px white;transform:translateY(-3px)}
+.mt-game .mt-actions .mt-go:not(:disabled),.mt-game .mt-controls h2 {color:#35246e;text-shadow:none;background:linear-gradient(#fffca0,#ffc959);box-shadow:inset 0 2px 5px #fff,0 4px #bf762d;}

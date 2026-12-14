@@ -297,3 +297,15 @@
 .rw-stage [data-scene]:active{cursor:grabbing}
 .rw-stage [data-scene]:focus-visible{outline:3px solid #8affff;outline-offset:-4px;border-radius:24px}
 .rw-turn{position:absolute;bottom:0;right:1%;pointer-events:none;padding:.19em .62em;border-radius:18px;background:#151c6bd9;font-size:clamp(.74rem,1.8vmin,1.05rem)}
+
+.rw-bay nav button[aria-pressed=false], .rw-bay h1 {
+  background:linear-gradient(#a89cf6,#6758be 70%,#6053be);
+  box-shadow:inset 0 2px 6px #fff9,0 3px #463680;
+}
+.rw-bay header button, .rw-bay .rw-go:not(:disabled) {
+  color:#342658;text-shadow:none;background:linear-gradient(#fffdef,#dedaff);
+  box-shadow:inset 0 -4px 7px #958cdf70,0 4px #51478d;
+}
+.rw-bay .rw-go:not(:disabled) { background:linear-gradient(#fffba7,#ffbf34);box-shadow:inset 0 3px 5px white,0 5px #c17724; }
+.rw-bay .rw-palette { background:linear-gradient(#fdfaff,#c5d1fc);box-shadow:0 5px 14px #27175875; }
+.rw-bay p {background:#f6f5ff;color:#392360;box-shadow:0 3px 8px #1808544d;}
