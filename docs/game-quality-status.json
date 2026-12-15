@@ -3058,5 +3058,14 @@
     "gatewayDeployment": "6b208dd6afbde8a9fe2ff0d5",
     "testsPassed": 832,
     "liveChecks": "Sky Shapes and Colour Mixing Lab. Independent Luna and Terra previews and public Chromium 390, 820, 1440 journeys. Completed all 12 flights and 18 mixes per size, including multi-part traces, wrong answers, saved unlocks, Learn and free canvas. Spot and Pattern completed again. Offline unvisited art gap noted. See docs/qa-evidence/sky-paint-20261215."
+  },
+  "illustratedOffline20261215": {
+    "runtime": "d8c4a0957e4f357a33f7ee59dda32230c047629e",
+    "worker": "amari-discovery-v168",
+    "backendUrl": "https://dinospace-6d9rriigb-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_Hpw4sKQ9Z61QhRTFeLj8U9ZhJngx",
+    "gatewayDeployment": "6b208f1920ebdf9c89951ca1",
+    "testsPassed": 833,
+    "liveChecks": "Worker fix for 13 illustrated game covers. Luna and Terra checked offline reloading in preview. Public worker enabled and disconnected on all three screen sizes. Decoded all 13 covers per device, navigated and registered a first difference. Full online reruns passed 12 Spot scenes, 18 patterns, 12 sky flights and 18 paint mixes per size. See docs/qa-evidence/studio-20261215."
   }
 }

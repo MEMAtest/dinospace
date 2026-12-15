@@ -1,0 +1,159 @@
+{
+  "date": "2026-12-15",
+  "origin": "https://dinospace.netlify.app",
+  "runtime": "d8c4a0957e4f357a33f7ee59dda32230c047629e",
+  "worker": "amari-discovery-v168",
+  "publicAndDraftHashes": {
+    "/assets/arcade-DIhOzkU1.js": "88de2c83f45b891d50fac4b5ae61a54b94d3feda4a848c062eb7dbbaddf80c40",
+    "/assets/arcade-D1G9gJU4.css": "1a2264552222ce3329746d8bb8c771b22836aac41203e504623e8f27a2deb5a0",
+    "/assets/three.module-Dp4ExwLM.js": "76ea663a0cb3045cf2fbaf91705227eca1f62e80daf437858d5bc719848c6c79",
+    "/assets/SceneBook-BpTUZ2d7.js": "7cd7af86d160af9987040a60f2a09487f2753eee58d9823318da71f764306420"
+  },
+  "siteDeployment": "6b208f1920ebdf9c89951ca1",
+  "desktopTabletPhone": "Chromium at 1440x900, 820x1180 and 390x844. Touch emulated at portrait widths. Synthetic saves only. Provider API routes blocked.",
+  "reg168": [
+    "390 spot PASS 12",
+    "390 pattern PASS 18",
+    "820 spot PASS 12",
+    "820 pattern PASS 18",
+    "1440 spot PASS 12",
+    "1440 pattern PASS 18"
+  ],
+  "live168": [
+    "390 Sky Shapes PASS no-preference",
+    "390 Colour Mixing Lab PASS no-preference",
+    "820 Sky Shapes PASS reduce",
+    "820 Colour Mixing Lab PASS reduce",
+    "1440 Sky Shapes PASS no-preference",
+    "1440 Colour Mixing Lab PASS no-preference"
+  ],
+  "full168live": [
+    "390 Sky Shapes PASS no-preference",
+    "390 Colour Mixing Lab PASS no-preference",
+    "820 Sky Shapes PASS reduce",
+    "820 Colour Mixing Lab PASS reduce",
+    "1440 Sky Shapes PASS no-preference",
+    "1440 Colour Mixing Lab PASS no-preference"
+  ],
+  "terra168live": [
+    "390 jet PASS 0",
+    "390 colormix PASS 0",
+    "820 jet PASS 0",
+    "820 colormix PASS 0",
+    "1440 jet PASS 0",
+    "1440 colormix PASS 0"
+  ],
+  "runs": {
+    "phone": {
+      "width": 390,
+      "offline": [
+        "cache [ 'amari-discovery-v168' ]",
+        "390 decoded offline covers 13",
+        "offline colormix illustration and navigation passed",
+        "offline pattern illustration and navigation passed",
+        "offline spot illustration and navigation passed",
+        "First difference recorded offline Superhero City",
+        "PASS v168 controlled offline reload, cross-game navigation and Spot board opened"
+      ],
+      "sky": [
+        "390 Sky Shapes Traced sky-triangle 1 strokes without hint",
+        "390 Sky Shapes Traced sky-circle 1 strokes without hint",
+        "390 Sky Shapes Traced sky-diamond 1 strokes without hint",
+        "390 Sky Shapes Traced sky-square 1 strokes without hint",
+        "390 Sky Shapes Traced sky-heart 1 strokes without hint",
+        "390 Sky Shapes Traced sky-star 1 strokes without hint",
+        "390 Sky Shapes Traced sky-house 2 strokes without hint",
+        "390 Sky Shapes Traced sky-cloud 1 strokes without hint",
+        "390 Sky Shapes Traced sky-observatory 4 strokes without hint",
+        "390 Sky Shapes Traced sky-castle 6 strokes without hint",
+        "390 Sky Shapes Traced sky-rocket 4 strokes without hint",
+        "390 Sky Shapes Traced sky-airplane 3 strokes without hint"
+      ],
+      "lift": [
+        "390 jet lift progress 49 vertical shift 0"
+      ],
+      "bowl": [
+        "390 Colour Mixing Lab paint model [{\"sel\":\".colour-focus-stage\",\"w\":370,\"h\":443,\"container\":\"size\",\"computed\":\"370px x 442.859px\"},{\"sel\":\".colour-focus-bowl\",\"w\":333,\"h\":270,\"container\":\"normal\",\"computed\":\"333px x 270.078px\"},{\"sel\":\".colour-focus-object svg\",\"w\":241,\"h\":168,\"container\":\"normal\",\"computed\":\"240.5px x 168.281px\"}]"
+      ],
+      "colourChaptersVerifiedAfterReload": [
+        1,
+        2,
+        3
+      ]
+    },
+    "tablet": {
+      "width": 820,
+      "offline": [
+        "cache [ 'amari-discovery-v168' ]",
+        "820 decoded offline covers 13",
+        "offline colormix illustration and navigation passed",
+        "offline pattern illustration and navigation passed",
+        "offline spot illustration and navigation passed",
+        "First difference recorded offline Superhero City",
+        "PASS v168 controlled offline reload, cross-game navigation and Spot board opened"
+      ],
+      "sky": [
+        "820 Sky Shapes Traced sky-diamond 1 strokes without hint",
+        "820 Sky Shapes Traced sky-triangle 1 strokes without hint",
+        "820 Sky Shapes Traced sky-square 1 strokes without hint",
+        "820 Sky Shapes Traced sky-circle 1 strokes without hint",
+        "820 Sky Shapes Traced sky-house 2 strokes without hint",
+        "820 Sky Shapes Traced sky-cloud 1 strokes without hint",
+        "820 Sky Shapes Traced sky-heart 1 strokes without hint",
+        "820 Sky Shapes Traced sky-star 1 strokes without hint",
+        "820 Sky Shapes Traced sky-rocket 4 strokes without hint",
+        "820 Sky Shapes Traced sky-castle 6 strokes without hint",
+        "820 Sky Shapes Traced sky-airplane 3 strokes without hint",
+        "820 Sky Shapes Traced sky-observatory 4 strokes without hint"
+      ],
+      "lift": [
+        "820 jet lift progress 49 vertical shift 0"
+      ],
+      "bowl": [
+        "820 Colour Mixing Lab paint model [{\"sel\":\".colour-focus-stage\",\"w\":783,\"h\":705,\"container\":\"size\",\"computed\":\"783.219px x 705.328px\"},{\"sel\":\".colour-focus-bowl\",\"w\":496,\"h\":378,\"container\":\"normal\",\"computed\":\"495.594px x 377.594px\"},{\"sel\":\".colour-focus-object svg\",\"w\":509,\"h\":268,\"container\":\"normal\",\"computed\":\"509.078px x 268.016px\"}]"
+      ],
+      "colourChaptersVerifiedAfterReload": [
+        1,
+        2,
+        3
+      ]
+    },
+    "desktop": {
+      "width": 1440,
+      "offline": [
+        "cache [ 'amari-discovery-v168' ]",
+        "1440 decoded offline covers 13",
+        "offline colormix illustration and navigation passed",
+        "offline pattern illustration and navigation passed",
+        "offline spot illustration and navigation passed",
+        "First difference recorded offline Superhero City",
+        "PASS v168 controlled offline reload, cross-game navigation and Spot board opened"
+      ],
+      "sky": [
+        "1440 Sky Shapes Traced sky-triangle 1 strokes without hint",
+        "1440 Sky Shapes Traced sky-square 1 strokes without hint",
+        "1440 Sky Shapes Traced sky-diamond 1 strokes without hint",
+        "1440 Sky Shapes Traced sky-circle 1 strokes without hint",
+        "1440 Sky Shapes Traced sky-star 1 strokes without hint",
+        "1440 Sky Shapes Traced sky-cloud 1 strokes without hint",
+        "1440 Sky Shapes Traced sky-heart 1 strokes without hint",
+        "1440 Sky Shapes Traced sky-house 2 strokes without hint",
+        "1440 Sky Shapes Traced sky-observatory 4 strokes without hint",
+        "1440 Sky Shapes Traced sky-airplane 3 strokes without hint",
+        "1440 Sky Shapes Traced sky-rocket 4 strokes without hint",
+        "1440 Sky Shapes Traced sky-castle 6 strokes without hint"
+      ],
+      "lift": [
+        "1440 jet lift progress 50 vertical shift 0"
+      ],
+      "bowl": [
+        "1440 Colour Mixing Lab paint model [{\"sel\":\".colour-focus-stage\",\"w\":960,\"h\":404,\"container\":\"size\",\"computed\":\"960px x 404.469px\"},{\"sel\":\".colour-focus-bowl\",\"w\":441,\"h\":342,\"container\":\"normal\",\"computed\":\"441px x 342px\"},{\"sel\":\".colour-focus-object svg\",\"w\":382,\"h\":288,\"container\":\"normal\",\"computed\":\"382px x 288px\"}]"
+      ],
+      "colourChaptersVerifiedAfterReload": [
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}
