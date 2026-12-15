@@ -3049,5 +3049,14 @@
     "gatewayDeployment": "6b208affc8b6341ffc2fede1",
     "testsPassed": 832,
     "liveChecks": "Spot the Difference and Pattern Parade. Luna and Terra each passed six preview journeys. Live 390, 820 and 1440 Chromium runs completed all 12 scenes with authored coordinates and all 18 patterns per size, with separate hint, retry, practice, next and exit checks. See docs/qa-evidence/spot-pattern-20261215."
+  },
+  "skyPaint20261215": {
+    "runtime": "5322b808b460e40cf496f90c306f23cf278cd60c",
+    "worker": "amari-discovery-v167",
+    "backendUrl": "https://dinospace-hx1on3k71-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_DzXnsEKh9gzmgcxa4eS2zJDqbrJg",
+    "gatewayDeployment": "6b208dd6afbde8a9fe2ff0d5",
+    "testsPassed": 832,
+    "liveChecks": "Sky Shapes and Colour Mixing Lab. Independent Luna and Terra previews and public Chromium 390, 820, 1440 journeys. Completed all 12 flights and 18 mixes per size, including multi-part traces, wrong answers, saved unlocks, Learn and free canvas. Spot and Pattern completed again. Offline unvisited art gap noted. See docs/qa-evidence/sky-paint-20261215."
   }
 }
