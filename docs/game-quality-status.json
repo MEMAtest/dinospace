@@ -3040,5 +3040,14 @@
     "gatewayDeployment": "6b2059898a38d5f51c73d212",
     "testsPassed": 832,
     "liveChecks": "Luna and Terra tested Memory Match and Odd One Out in Chromium at 390, 820 and 1440. Public runs passed all six including 18 Odd rounds. Puzzle Studio passed all six public regression checks again. See thinking-pair-20261214."
+  },
+  "spotPattern20261215": {
+    "runtime": "ac0db91e93170243653719a176710956620065fa",
+    "worker": "amari-discovery-v166",
+    "backendUrl": "https://dinospace-bgo3p3a5v-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_5QyWyYCVHY6uLJ4yWznrkVq7ywrD",
+    "gatewayDeployment": "6b208affc8b6341ffc2fede1",
+    "testsPassed": 832,
+    "liveChecks": "Spot the Difference and Pattern Parade. Luna and Terra each passed six preview journeys. Live 390, 820 and 1440 Chromium runs completed all 12 scenes with authored coordinates and all 18 patterns per size, with separate hint, retry, practice, next and exit checks. See docs/qa-evidence/spot-pattern-20261215."
   }
 }
