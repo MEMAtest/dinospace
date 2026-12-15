@@ -1,3 +1,4 @@
+import StudioStart from '../shared/StudioStart.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import { PATTERN_CHAPTERS, PATTERN_INTRO_RULE, PATTERN_RUN_LENGTH, PATTERN_SHAPES, createPatternRun, seededPatternRunSeed } from '../../data/patternAdventure.js';
@@ -26,7 +27,7 @@ function PatternShape({ token, size = 40, count = 1 }) {
   </span>;
 }
 
-const PatternParade = ({ onBack = noop, playSfx = noop, speak = noop, soundOn, onToggleSound, cancelNarration = noop, onCelebrate = noop, onGameEvent, onPhaseChange, playerId = 'amari', littleMode = false }) => {
+const PatternParade = ({ onLaunchGame, onBack = noop, playSfx = noop, speak = noop, soundOn, onToggleSound, cancelNarration = noop, onCelebrate = noop, onGameEvent, onPhaseChange, playerId = 'amari', littleMode = false }) => {
   const [progressState, setProgressState] = useState(() => ({ playerId, progress: readPatternProgress(playerId) }));
   const progress = progressState.playerId === playerId ? progressState.progress : readPatternProgress(playerId);
   const storeProgress = (value) => setProgressState({ playerId, progress: value });
@@ -36,6 +37,7 @@ const PatternParade = ({ onBack = noop, playSfx = noop, speak = noop, soundOn, o
   const setSelectedChapter = (index) => setSelectionState({ playerId, index });
   const [run, setRun] = useState(null);
   const [roundIndex, setRoundIndex] = useState(0);
+  const [attempt, setAttempt] = useState(null);
   const [answerState, setAnswerState] = useState(null);
   const [hadMistake, setHadMistake] = useState(false);
   const [hintUsed, setHintUsed] = useState(false);
@@ -119,15 +121,16 @@ const PatternParade = ({ onBack = noop, playSfx = noop, speak = noop, soundOn, o
     if (choice !== round.answer) {
       cancelNarration();
       setHadMistake(true);
+      setAttempt(choice);
       setAnswerState('wrong');
-      onGameEvent?.('pattern', 'answer_wrong', { level: liveChapterIndex, round: roundIndex, seed: run.seed, item: round.id, response: choice, correct: false, firstAttempt: !hadMistake, independent: !hadMistake });
+      onGameEvent?.('pattern', 'answer_wrong', { level: liveChapterIndex, round: roundIndex, seed: run.seed, item: round.id, response: choice, correct: false, firstAttempt: !hadMistake, independent: !hadMistake && !hintUsed });
       playSfx('oops');
       return;
     }
     const isLast = roundIndex === run.rounds.length - 1;
     cancelNarration();
     setAnswerState('correct');
-    onGameEvent?.('pattern', 'answer_correct', { level: liveChapterIndex, round: roundIndex, seed: run.seed, item: round.id, response: choice, correct: true, firstAttempt: !hadMistake, independent: !hadMistake, assisted: hintUsed });
+    onGameEvent?.('pattern', 'answer_correct', { level: liveChapterIndex, round: roundIndex, seed: run.seed, item: round.id, response: choice, correct: true, firstAttempt: !hadMistake, independent: !hadMistake && !hintUsed, assisted: hintUsed });
     playSfx('sparkle');
     playExactNarration(round.rule);
     if (isLast) {
@@ -215,6 +218,16 @@ const PatternParade = ({ onBack = noop, playSfx = noop, speak = noop, soundOn, o
     exitChoice,
   ];
 
+  if (phase === 'intro' && !optionsOpen) {
+    return <StudioStart id="pattern" description="Find the rule. Pick what comes next."
+      levels={PATTERN_CHAPTERS.map((item, index) => ({
+        title: item.title, locked: !isPatternChapterUnlocked(progress, index),
+        done: progress.completedChapterIds.includes(item.id),
+      }))}
+      selected={selectedChapter} onSelect={setSelectedChapter} onOptions={openOptions}
+      onPlay={() => startChapter(selectedChapter)} onLaunchGame={littleMode ? null : onLaunchGame} />;
+  }
+
   return <div className="focus-game pattern-focused" data-board-focus="">
     <main className={`focus-game-body${optionsOpen || !isPlaying ? ' is-menu' : ''}`} data-pattern-round={isPlaying ? round.id : undefined}>
       <header className="focus-game-heading">
@@ -222,18 +235,10 @@ const PatternParade = ({ onBack = noop, playSfx = noop, speak = noop, soundOn, o
         <h1>{isPlaying && !optionsOpen ? answerState === 'correct' ? 'You found it!' : 'What comes next?' : 'Pattern Parade'}</h1>
       </header>
       {optionsOpen ? <FocusMenu key={phase} choices={options} onBack={closeOptions} /> : <>
-        {phase === 'intro' && <>
-          <p className="focus-game-message">Look at the pictures. Find what comes next.</p>
-          {littleMode && <div className="pattern-focus-example" aria-hidden="true"><PatternShape token="coral" size={42} /><PatternShape token="gold" size={42} /><PatternShape token="coral" size={42} /><span>?</span></div>}
-          <div className="focus-game-actions">
-            <button type="button" className="focus-game-button is-primary" onClick={() => startChapter(selectedChapter)}>Start: {chapter.title}</button>
-            <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
-          </div>
-        </>}
         {isPlaying && <>
-          <div className="pattern-focus-sequence" data-showing-clue={hintShown && answerState !== 'correct' || undefined} aria-label={round.kind === 'growing' ? 'Growing groups' : 'Repeating pattern'}>
+          <div className="pattern-focus-sequence" data-kind={round.kind} style={{ '--steps': round.sequence.length + 1, '--half': Math.ceil((round.sequence.length + 1) / 2) }} data-showing-clue={hintShown && answerState !== 'correct' || undefined} aria-label={round.kind === 'growing' ? 'Growing groups' : 'Repeating pattern'}>
             {round.sequence.map((value, index) => <div className="pattern-focus-token" key={index} style={{ '--pattern-step': index }}>
-              {round.kind === 'growing' ? <><PatternShape token={round.token} size={30} count={value} /><span>{value} shapes</span></> : <PatternShape token={value} size={54} />}
+              {round.kind === 'growing' ? <><PatternShape token={round.token} size={30} count={value} /><span>{value} {value === 1 ? 'shape' : 'shapes'}</span></> : <PatternShape token={value} size={54} />}
             </div>)}
             <div className={`pattern-focus-token ${answerState === 'correct' ? 'is-answer' : 'is-missing'}`} aria-label={answerState === 'correct' ? 'Correct next step' : 'Missing next step'}>
               {answerState !== 'correct' ? '?' : round.kind === 'growing'
@@ -244,7 +249,7 @@ const PatternParade = ({ onBack = noop, playSfx = noop, speak = noop, soundOn, o
           {answerState !== 'correct' && <div className="pattern-focus-answers" role="group" aria-label="Choose what comes next">
             {round.options.map(value => {
               const label = round.kind === 'growing' ? `${value} ${PATTERN_SHAPES[round.token].name}s` : PATTERN_SHAPES[value]?.name;
-              return <button type="button" key={value} data-pattern-choice={label} aria-label={label} onClick={() => handleAnswer(value)}>{selection(value)}</button>;
+              return <button type="button" key={value} data-pattern-choice={label} data-tried={answerState === 'wrong' && attempt === value || undefined} aria-label={label} onClick={() => handleAnswer(value)}>{selection(value)}</button>;
             })}
           </div>}
           {answerState === 'wrong' && <p className="thinking-focus-retry focus-game-message" role="status">Try another picture. Look at the shapes in order.</p>}

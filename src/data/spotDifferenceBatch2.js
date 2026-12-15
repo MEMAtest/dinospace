@@ -143,7 +143,7 @@ export const SPOT_DIFFERENCE_SCENES = Object.freeze([
     colorEdits: [
       // Colour selection protects the pale underside, eyes and neighbouring plants.
       { shape: 'path', d: DINO_PARK_COLOUR_PATH, transform: 'scale(0.06906077348 0.09208103131)', hue: 70, alphaMatrix: '0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -2 -3 5 0 -0.4' },
-      { shape: 'ellipse', cx: 86.5, cy: 14.4, rx: 4.2, ry: 5.7, hue: -30 },
+      { shape: 'ellipse', cx: 86.5, cy: 14.4, rx: 4.2, ry: 5.7, tint: '1 0 0 0 0  0 .47 0 0 0  0 0 .12 0 0  0 0 0 1 0' },
       { shape: 'rect', x: 12.2, y: 87.5, width: 8.8, height: 10.5, hue: 150, alphaMatrix: '0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 4 -8 4 0 -0.8' },
     ],
     differences: [
