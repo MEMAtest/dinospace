@@ -1,8 +1,15 @@
 // Bump the app shell cache when compiled application assets change. Media has
 // its own stable cache so an app upgrade does not discard clips already used.
-const CACHE_NAME = 'amari-discovery-v167';
+const CACHE_NAME = 'amari-discovery-v168';
 const MEDIA_CACHE_NAME = 'amari-discovery-media-v1';
 const PRECACHE_ASSETS = []; // __PRECACHE_ASSETS__
+// The illustrated selectors use public URLs outside the compiled assets.
+// Keep their small set of covers available on first offline use.
+const STUDIO_COVERS = [
+  'spot', 'pattern', 'memory', 'oddoneout', 'shadowmatch', 'chess', 'tictactoe',
+  'jet', 'colormix', 'rocketbuilder', 'writingdesk', 'puzzle', 'trace',
+].map(id => `/art/catalog-v3/game-${id}.webp`);
+const isCoverImage = response => response.headers.get('content-type')?.startsWith('image/');
 const CORE_APP_SHELL = [
   '/',
   '/index.html',
@@ -135,6 +142,14 @@ self.addEventListener('install', (event) => {
       .then(async (cache) => {
         await cache.addAll(CORE_APP_SHELL);
         await cacheInBatches(cache, PRECACHE_ASSETS);
+        // A missing cover must never block the game or cache a fallback HTML page.
+        const signal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout?.(5000);
+        await Promise.allSettled(STUDIO_COVERS.map(async path => {
+          const response = await fetch(path, signal ? { signal } : {});
+          if (response.ok && response.type === 'basic' && isCoverImage(response)) {
+            await cache.put(new URL(path, self.location.origin).href, response);
+          }
+        }));
       })
       .then(() => self.skipWaiting()),
   );
@@ -203,6 +218,7 @@ self.addEventListener('fetch', (event) => {
 
   const isMedia = isMediaPath(url.pathname);
   const isAppAsset = url.pathname.startsWith('/assets/')
+    || STUDIO_COVERS.includes(url.pathname)
     || isMedia
     || url.pathname.startsWith('/icons/')
     || url.pathname === '/manifest.webmanifest';
@@ -266,14 +282,17 @@ self.addEventListener('fetch', (event) => {
   const finishLifetime = extendFetchLifetime(event);
   event.respondWith((async () => {
     const appCache = await caches.open(CACHE_NAME);
-    const cached = await appCache.match(request);
-    if (cached) {
+    // Precache fetches can omit Origin while module requests include it.
+    // Only ignore Vary for the exact public, compiled files in this build.
+    const cover = STUDIO_COVERS.includes(url.pathname);
+    const cached = await appCache.match(request, { ignoreVary: PRECACHE_ASSETS.includes(url.pathname) });
+    if (cached && (!cover || isCoverImage(cached))) {
       finishLifetime();
       return cached;
     }
     try {
       const networkResponse = await fetch(request);
-      if (networkResponse.ok && networkResponse.type === 'basic') {
+      if (networkResponse.ok && networkResponse.type === 'basic' && (!cover || isCoverImage(networkResponse))) {
         const copy = networkResponse.clone();
         const cacheWrite = appCache.put(request, copy);
         cacheWrite.then(finishLifetime, finishLifetime);
