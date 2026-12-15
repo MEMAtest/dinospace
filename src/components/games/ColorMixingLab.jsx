@@ -1,3 +1,4 @@
+import StudioStart from '../shared/StudioStart.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { COLOUR_LABS, COLOUR_LAB_MISSIONS, COLOUR_PAINTS, COLOUR_MAKE_RECIPE_CHOICES, seededColourMissionOrder, colourRecipeMatches } from '../../data/colourLabAdventure.js';
 import {
@@ -36,8 +37,8 @@ export const COLOUR_LAB_ROUND_DATA = COLOUR_LAB_MISSIONS.map((mission) => Object
   recipeChoices: COLOUR_MAKE_RECIPE_CHOICES[mission.id] || Object.freeze([]),
 }));
 
-export default function ColorMixingLab({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebrate, onGameEvent, onReviewComplete, onPhaseChange, cancelNarration, playerId = 'default' }) {
-  const [freePaint, setFreePaint] = useState(true);
+export default function ColorMixingLab({ onLaunchGame, onBack, playSfx, soundOn, onToggleSound, speak, onCelebrate, onGameEvent, onReviewComplete, onPhaseChange, cancelNarration, playerId = 'default' }) {
+  const [freePaint, setFreePaint] = useState(false);
   const [progressState, setProgressState] = useState(() => readColourLabProgressStrict(playerId));
   const progress = progressState.ok ? progressState.progress : { version: 1, completed: [], chapters: [], recentMissionIds: [], rewardReceipts: {} };
   const [rewardDrainBusy, setRewardDrainBusy] = useState(true);
@@ -262,6 +263,20 @@ export default function ColorMixingLab({ onBack, playSfx, soundOn, onToggleSound
     { label: 'Back to Creative Lab', action: leave },
   ];
 
+  if (phase === 'intro' && panel === 'lesson') {
+    const retry = !progressState.ok || rewardClaimError;
+    return <StudioStart id="colormix" description="Scoop the paint, then mix it in the bowl." selected={labPosition}
+      levels={COLOUR_LABS.map(({title,id}) => ({title, locked:!labUnlocked(id), done:progress.chapters.includes(id)}))}
+      onSelect={i => setActiveLab(COLOUR_LABS[i].id)} onFree={goCanvas} onLaunchGame={onLaunchGame}
+      onOptions={() => setPanel('options')} onPlay={retry ? retryProgress : () => startLab()}
+      disabled={retry ? rewardDrainBusy : !canStartLab || !labUnlocked(activeLab)}
+      playLabel={retry ? 'Retry saved progress' : progress.chapters.includes(activeLab) ? 'Replay lab' : startLabel+' mixing'}>
+      {!progressState.ok && <p role="alert">Saved paints could not be read.</p>}
+      {rewardClaimError && <p role="alert">A saved paint star still needs confirmation.</p>}
+      {saveError && <p role="alert">{saveError}</p>}
+    </StudioStart>;
+  }
+
   return <div className="focus-game colour-lessons-focus" data-board-focus="">
     <main className={`focus-game-body${inPlay && panel === 'lesson' ? '' : ' is-menu'}`} data-colour-mission={inPlay ? mission.id : undefined}>
       <header className="focus-game-heading">
@@ -273,19 +288,6 @@ export default function ColorMixingLab({ onBack, playSfx, soundOn, onToggleSound
         <ul className="colour-focus-palette">{COLOUR_LAB_MISSIONS.filter(item => progress.completed.includes(item.id)).map(item => <li key={item.id}><span style={{ backgroundColor: colourFor(item.resultColor) }} />{item.resultColor}</li>)}</ul>
         <button type="button" className="focus-game-button" onClick={closeOptions}>Back to lessons</button>
       </> : <>
-        {phase === 'intro' && <>
-          <p className="focus-game-message">Add paint to the bowl and see what colour it makes.</p>
-          {!progressState.ok && <p className="focus-game-message" role="alert">Saved paints could not be read.</p>}
-          {rewardClaimError && <p className="focus-game-message" role="alert">A saved paint star still needs confirmation.</p>}
-          {saveError && <p className="focus-game-message" role="alert">{saveError}</p>}
-          <div className="focus-game-actions">
-            {!progressState.ok || rewardClaimError
-              ? <button type="button" className="focus-game-button is-primary" onClick={retryProgress} disabled={rewardDrainBusy}>Retry saved progress</button>
-              : <button type="button" data-colour-lab-start className="focus-game-button is-primary" disabled={!canStartLab || !labUnlocked(activeLab)} onClick={() => startLab()}>{startLabel}: {labInfo.title}</button>}
-            <button type="button" className="focus-game-button" onClick={goCanvas}>Paint canvas</button>
-            <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
-          </div>
-        </>}
         {phase === 'chapter-results' && <>
           <p className="focus-game-message">{labInfo.title} finished. All six recipes are saved in your palette.</p>
           <div className="focus-game-actions">
@@ -309,9 +311,9 @@ export default function ColorMixingLab({ onBack, playSfx, soundOn, onToggleSound
           <div className="colour-focus-stage" data-mixed={mixed || undefined}>
             <div className="colour-focus-bowl" aria-label="Paints in mixing bowl" style={mixed ? { backgroundColor: mixedColour } : undefined}>
               {mixed ? <span>Mixed paint</span> : Object.entries(added).filter(([, count]) => count).flatMap(([name,count]) => Array.from({length:count},(_,index) => <span key={`${name}-${index}`} className="colour-scoop" style={{ backgroundColor: colourFor(name) }} aria-label={`${name} scoop`} />))}
-              {!mixed && !totalAdded && <span>Empty bowl</span>}
+              {!mixed && !totalAdded && <span>Tap a paint pot</span>}
             </div>
-            <div className="colour-focus-object"><ObjectArt type={mission.object} color={answer || activeLab === 'make' ? colourFor(mission.resultColor) : '#a8c8b7'}/></div>
+            <div className="colour-focus-object" data-filled={Boolean(answer) || undefined}><ObjectArt type={mission.object} color={answer || activeLab === 'make' ? colourFor(mission.resultColor) : '#a8c8b7'}/></div>
           </div>
           {saveError && <p role="alert" className="focus-game-message">{saveError}</p>}
           {!answer && !mixed && (activeLab !== 'make' || selectedRecipeCard) && <div className="colour-focus-pots" role="group" aria-label="Paint pots">

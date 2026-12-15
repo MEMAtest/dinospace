@@ -41,7 +41,13 @@ test('Sky finish flags stay in bounds and clear of numbered starts, including cl
     for (const outline of mission.paths) {
       const start = outline.points[0];
       const end = outline.closed ? start : outline.points.at(-1);
-      const flag = skyFinishFlagPosition(start, end);
+      const route = mission.paths.flatMap(path => tracePointsForOutline(path));
+      const flag = skyFinishFlagPosition(start, end, route);
+      for (const [x,y] of route) {
+        const dx = Math.max(flag.x - x, 0, x - flag.x - 46);
+        const dy = Math.max(flag.y - 34 - y, 0, y - flag.y - 24);
+        assert.ok(Math.hypot(dx,dy) > 30, `${mission.id} flag clears all dotted lines`);
+      }
       assert.ok(flag.x >= 48 && flag.x <= 950, `${mission.id}:${outline.id} flag x in view`);
       assert.ok(flag.y >= 50 && flag.y <= 610, `${mission.id}:${outline.id} flag y in view`);
       const gapX = Math.max(flag.x - start[0], 0, start[0] - (flag.x + 48));

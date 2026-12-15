@@ -1,11 +1,15 @@
 import { useState } from 'react';
-import { BookOpen, Check, Circle, Diamond, Gamepad2, Lock, Play, Settings, Square, Star, Target, Triangle } from 'lucide-react';
+import { BookOpen, Check, Circle, Diamond, Gamepad2, Paintbrush, Lock, Play, Settings, Square, Star, Target, Triangle } from 'lucide-react';
 import './studio.css';
 
 const modes = [['Play', Gamepad2], ['Learn', BookOpen], ['Practice', Target]];
 const games = {
   spot: 'Spot the Difference', pattern: 'Pattern Parade', memory: 'Memory Match',
   oddoneout: 'Odd One Out', shadowmatch: 'Shadow Match', chess: 'Chess', tictactoe: 'Cosmic Tic-Tac-Toe',
+};
+const creativeGames = {
+  jet: 'Sky Shapes', colormix: 'Colour Mixing Lab', rocketbuilder: 'Rocket Builder',
+  writingdesk: 'My Writing Desk', puzzle: 'Puzzle Studio', trace: 'Letter Trace', pattern: 'Pattern Parade',
 };
 const art = id => `/art/catalog-v3/game-${id}.webp`;
 const shapes = [[Circle, 'circle', '#ec826b'], [Square, 'square', '#6ca9ee'], [Star, 'star', '#ffc545'], [Diamond, 'diamond', '#9576d8'], [Triangle, 'triangle', '#57bc96']];
@@ -38,18 +42,49 @@ function Sample({ spot, guided }) {
   </div>;
 }
 
-export default function StudioStart({ id, description, levels, selected, onSelect, onPlay, onOptions, onLaunchGame, children }) {
+function FirstFlight() {
+  const [step, setStep] = useState(0);
+  return <div className="studio-sample">
+    <p role="status">{step === 3 ? 'Three sides make a triangle!' : 'Tap the green dot.'}</p>
+    <div className="studio-flight">
+      <svg viewBox="0 0 200 120" aria-hidden="true">
+        <path d="M25 90L100 25L175 90Z" fill={step === 3 ? '#e6f5ff' : 'none'} stroke="#aaa6cf" strokeWidth="5" strokeDasharray="6 5"/>
+        <path d="M25 90L100 25L175 90Z" pathLength="3" strokeDasharray={step+' 3'} fill="none" stroke="#148563" strokeWidth="6" />
+      </svg>
+      {['left','top','right'].map((side,i) => <button key={side} disabled={step!==i}
+        onClick={() => setStep(i+1)}>{step>i ? <Check/> : i+1}</button>)}
+    </div>
+    {step===3 && <button onClick={() => setStep(0)}>Try again</button>}
+  </div>;
+}
+
+function FirstMix() {
+  const [paint, setPaint] = useState([]);
+  return <div className="studio-sample studio-first-mix">
+    <p role="status">{paint.length===2 ? 'Red and blue make purple!' : paint.length ? 'Now tap '+(paint[0]==='Red'?'blue':'red')+'.' : 'Tap a paint pot.'}</p>
+    <div>{['Red','Blue'].map((name,i) => <button key={name} disabled={paint.includes(name)}
+      onClick={() => setPaint([...paint,name])}><span style={{background:i?'#327ad4':'#ef4256'}}/>{name}</button>)}
+      <span className="mix-demo" style={{backgroundColor:paint.length===2?'#8f57c9':paint[0]==='Blue'?'#327ad4':paint[0]?'#ef4256':'#fff'}}/>
+    </div>
+    {paint.length===2 && <button onClick={() => setPaint([])}>Try again</button>}
+  </div>;
+}
+
+export default function StudioStart({ id, onFree, disabled, playLabel,  description, levels, selected, onSelect, onPlay, onOptions, onLaunchGame, children }) {
   const [mode, setMode] = useState('Play');
-  const title = games[id];
+  const catalogue = onFree ? creativeGames : games;
+  const title = catalogue[id];
+  const tabs = onFree ? [...modes.slice(0,2),[id === 'jet' ? 'Free draw' : 'Free paint',Paintbrush]] : modes;
+  const learnText = id === 'jet' ? 'Join the dots to draw a triangle.' : 'Mix two colours in the bowl.';
   const playing = mode === 'Play';
   return <main className="studio-start" data-board-focus="">
     <section>
       <header><h1>{title}</h1><p>{playing ? description : mode === 'Learn' ?
-        (id === 'spot' ? 'Compare each shape with the one below it.' : 'The first two shapes repeat in order.') : 'Try a quick round without scoring.'}</p></header>
+        onFree ? learnText : (id === 'spot' ? 'Compare each shape with the one below it.' : 'The first two shapes repeat in order.') : 'Try a quick round without scoring.'}</p></header>
       <div className="studio-hero"><img src={art(id)} alt="" /></div>
       <div className="studio-controls">
         <div className="studio-pill" role="group" aria-label="Choose an activity">
-          {modes.map(([name, Icon]) => <button key={name} type="button" aria-pressed={name === mode} onClick={() => setMode(name)}><Icon aria-hidden="true"/>{name}</button>)}
+          {tabs.map(([name, Icon], index) => <button key={name} type="button" aria-pressed={name === mode} onClick={index === 2 && onFree ? onFree : () => setMode(name)}><Icon aria-hidden="true"/>{name}</button>)}
         </div>
         {playing ? <div className="studio-level">
           <strong>Level</strong>
@@ -58,16 +93,16 @@ export default function StudioStart({ id, description, levels, selected, onSelec
               aria-pressed={i === selected} disabled={locked} onClick={() => onSelect(i)}>{i+1}{locked ? <Lock/> : done ? <Check/> : null}</button>)}
           </div>
           <span>{levels[selected].title}</span>
-        </div> : <Sample key={mode} spot={id === 'spot'} guided={mode === 'Learn'}/>}
+        </div> : id === 'jet' ? <FirstFlight/> : id === 'colormix' ? <FirstMix/> : <Sample key={mode} spot={id === 'spot'} guided={mode === 'Learn'}/>}
         {children}
         <div className="studio-actions">
-          <button type="button" className="studio-go" onClick={onPlay}><Play fill="currentColor" aria-hidden="true"/>Start game</button>
+          <button type="button" className="studio-go" disabled={disabled} onClick={onPlay}><Play fill="currentColor" aria-hidden="true"/> {playLabel || 'Start game'}</button>
           <button type="button" aria-label="Options" onClick={onOptions}><Settings aria-hidden="true"/></button>
         </div>
       </div>
     </section>
     {onLaunchGame && <aside><h2>More games for you</h2>
-      <nav aria-label="More games">{Object.entries(games).filter(([key]) => key !== id).map(([key,name]) =>
+      <nav aria-label="More games">{Object.entries(catalogue).filter(([key]) => key !== id).map(([key,name]) =>
         <button type="button" key={key} onClick={() => onLaunchGame(key,{replace:true})}><img alt="" src={art(key)}/>{name}</button>)}</nav>
     </aside>}
   </main>;

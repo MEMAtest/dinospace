@@ -100,18 +100,20 @@ export const SKY_SHAPE_MISSIONS = Object.freeze(SKY_EPISODES.flatMap((episode, e
 }))));
 export const SKY_SHAPE_MISSION_BY_ID = Object.freeze(Object.fromEntries(SKY_SHAPE_MISSIONS.map((mission) => [mission.id, mission])));
 
-export const skyFinishFlagPosition = (start, end) => {
-  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-  const offsets = [[82, -68], [82, 68], [-82, -68], [-82, 68], [0, -98], [0, 98], [-98, 0], [98, 0]];
-  const best = offsets.map(([dx, dy]) => {
-    const x = clamp(end[0] + dx, 48, 950);
-    const y = clamp(end[1] + dy, 50, 610);
-    const gapX = Math.max(x - start[0], 0, start[0] - (x + 48));
-    const gapY = Math.max((y - 44) - start[1], 0, start[1] - (y + 22));
-    const gap = Math.hypot(gapX, gapY);
-    const endpointDistance = Math.hypot(x - end[0], y - end[1]);
-    return { x, y, gap, endpointDistance };
-  }).sort((a, b) => b.gap - a.gap || a.endpointDistance - b.endpointDistance)[0];
+// Keep the flag off every drawn edge, particularly where a loop closes.
+export const skyFinishFlagPosition = (start, end, route = [start]) => {
+  let best = null;
+  for (const radius of [90, 116, 142, 168]) {
+    for (let i = 0; i < 16; i += 1) {
+      const angle = i * Math.PI / 8;
+      const x = Math.max(48, Math.min(950, end[0] + radius * Math.cos(angle)));
+      const y = Math.max(50, Math.min(610, end[1] + radius * Math.sin(angle)));
+      const distance = ([px, py]) => Math.hypot(Math.max(x - px, 0, px - x - 48), Math.max(y - 44 - py, 0, py - y - 26));
+      const clearance = route.reduce((gap, pt) => Math.min(gap, distance(pt)), distance(start));
+      if (clearance >= 40) return { x, y };
+      if (!best || clearance > best.clearance) best = { x, y, clearance };
+    }
+  }
   return { x: best.x, y: best.y };
 };
 

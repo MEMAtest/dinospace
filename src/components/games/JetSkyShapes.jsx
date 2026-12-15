@@ -1,3 +1,4 @@
+import StudioStart from '../shared/StudioStart.jsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import CreativeCanvas from './CreativeCanvas.jsx';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
@@ -18,8 +19,8 @@ const VIEW_HEIGHT = 650;
 const pointString = (point) => `${point[0]},${point[1]}`;
 const percentFor = (done, all) => all ? Math.min(100, Math.round((done / all) * 100)) : 0;
 
-const JetSkyShapes = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak = () => {}, onCelebrate = () => {}, onGameEvent, onPhaseChange, playerId = 'amari' }) => {
-  const [freeDraw, setFreeDraw] = useState(true);
+const JetSkyShapes = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggleSound, speak = () => {}, onCelebrate = () => {}, onGameEvent, onPhaseChange, playerId = 'amari' }) => {
+  const [freeDraw, setFreeDraw] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const svgRef = useRef(null);
   const pointerRef = useRef({ id: null, drawing: false });
@@ -75,6 +76,24 @@ const JetSkyShapes = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, spea
   const confirmedEpisodeIds = progress.completedEpisodeIds.filter((id) => !pendingEpisodeIds.includes(id));
   const mission = queue[roundIndex] || null;
   const guidePaths = useMemo(() => mission?.paths.map((path) => tracePointsForOutline(path)) || [], [mission]);
+  // Fit the complete route, including flags and the jet, in a stable drawing area.
+  const flags = useMemo(() => {
+    const route = guidePaths.flat();
+    return guidePaths.map(points => skyFinishFlagPosition(points[0], points.at(-1), route));
+  }, [guidePaths]);
+  const frame = useMemo(() => {
+    if (!guidePaths.length) return [0, 0, VIEW_WIDTH, VIEW_HEIGHT];
+    const all = guidePaths.flat();
+    const xs = all.map(([x]) => x), ys = all.map(([,y]) => y);
+    for (const flag of flags) {
+      xs.push(flag.x);
+      ys.push(flag.y + 24);
+      xs.push(flag.x + 44);
+      ys.push(flag.y - 34);
+    }
+    const x = Math.min(...xs) - 72, y = Math.min(...ys) - 72;
+    return [x, y, Math.max(...xs) + 72 - x, Math.max(...ys) + 72 - y];
+  }, [flags, guidePaths]);
   const guideTolerance = episodeIndex === 0 ? 82 : episodeIndex === 1 ? 68 : 56;
   const overallProgress = skyTraceProgressPercent(guidePaths, pathIndex, cursorIndex, traceReady);
 
@@ -320,9 +339,10 @@ const JetSkyShapes = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, spea
   };
 
   const viewPoint = (event) => {
-    const bounds = svgRef.current?.getBoundingClientRect();
-    if (!bounds?.width || !bounds?.height) return null;
-    return [((event.clientX - bounds.left) / bounds.width) * VIEW_WIDTH, ((event.clientY - bounds.top) / bounds.height) * VIEW_HEIGHT];
+    const matrix = svgRef.current?.getScreenCTM();
+    if (!matrix) return null;
+    const p = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    return [p.x, p.y];
   };
 
   const appendTrail = (index, points) => {
@@ -392,7 +412,7 @@ const JetSkyShapes = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, spea
       }
       return;
     }
-    setFeedback((completedPaths.length > 0 || index > 0) ? `Good flying. ${percentFor(donePoints, totalPoints)}% of this outline is traced.` : `Follow the glowing route to the checkered finish flag. ${percentFor(donePoints, totalPoints)}% traced.`);
+    setFeedback((completedPaths.length > 0 || index > 0) ? `Good flying. ${percentFor(donePoints, totalPoints)}% of this outline is traced.` : `Follow the dots to the flag. ${percentFor(donePoints, totalPoints)}% traced.`);
   };
 
   const guidePointMove = (point) => {
@@ -426,13 +446,13 @@ const JetSkyShapes = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, spea
   };
 
   const handlePointerDown = (event) => {
-    if (routeFinishedRef.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if (pointerRef.current.drawing || routeFinishedRef.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
     const point = viewPoint(event);
     const outline = guidePaths[pathIndexRef.current];
     const anchor = outline?.[cursorRef.current];
     if (!point || !anchor) return;
     if (Math.hypot(point[0] - anchor[0], point[1] - anchor[1]) > guideTolerance * 1.35) {
-      registerMiss(pathIndexRef.current === 0 && cursorRef.current === 0 ? 'Start at the green 1 dot. The route will guide your jet.' : 'Start close to the last green guide dot.');
+      registerMiss(pathIndexRef.current === 0 && cursorRef.current === 0 ? 'Start at green 1 and follow the dots.' : 'Start close to the last green guide dot.');
       return;
     }
     event.preventDefault();
@@ -475,7 +495,7 @@ const JetSkyShapes = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, spea
       attemptedMovesRef.current += 1;
       setAttemptedMoves(attemptedMovesRef.current);
       setGuidedProgress(index, 0);
-      setFeedback('Keyboard flight started. Press Space or an arrow key to follow each glowing dot.');
+      setFeedback('Press Space or an arrow key to fly.');
       return;
     }
     attemptedMovesRef.current += 1;
@@ -580,20 +600,21 @@ const JetSkyShapes = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, spea
 
   if (freeDraw) return <CreativeCanvas playerId={playerId} onBack={leaveGame} onLessons={() => setFreeDraw(false)} />;
 
-  if (optionsOpen || phase === 'start' || phase === 'done') return <div className="focus-game sky-focused" data-board-focus="">
+  if (!optionsOpen && phase === 'start') {
+    const retry = !progressState.ok || rewardError;
+    return <StudioStart id="jet" description="Fly from the green dot to the flag." selected={episodeIndex}
+      levels={SKY_SHAPE_EPISODES.map(({title,id}, i) => ({title, locked:i > progress.unlockedEpisode, done:confirmedEpisodeIds.includes(id)}))}
+      onSelect={setEpisodeIndex} onFree={() => setFreeDraw(true)} onLaunchGame={onLaunchGame}
+      onOptions={openOptions} onPlay={retry ? retrySavedProgress : () => startSky()}
+      disabled={retry ? rewardBusy : !canStart} playLabel={retry ? 'Retry saved progress' : startError ? startLabel : confirmedEpisodeIds.includes(episode.id) ? 'Replay sky' : 'Start tracing'}>
+      {(retry || startError) && <p role="alert">{progressState.error || rewardError || startError}</p>}
+    </StudioStart>;
+  }
+
+  if (optionsOpen || phase === 'done') return <div className="focus-game sky-focused" data-board-focus="">
     <main className="focus-game-body is-menu">
       <header className="focus-game-heading"><h1>{phase === 'done' && !optionsOpen ? `${episode.title} complete!` : 'Sky Shapes'}</h1></header>
-      {optionsOpen ? <FocusMenu key={phase} choices={options} onBack={closeOptions} /> : phase === 'start' ? <>
-        <p className="focus-game-message">Trace the dotted outline from the green circle to the flag.</p>
-        {(!progressState.ok || rewardError || startError) && <p className="focus-game-message" role="alert">{progressState.error || rewardError || startError}</p>}
-        <div className="focus-game-actions">
-          {!progressState.ok || rewardError
-            ? <button type="button" className="focus-game-button is-primary" disabled={rewardBusy} onClick={retrySavedProgress}>Retry saved progress</button>
-            : <button type="button" className="focus-game-button is-primary" disabled={!canStart} onClick={() => startSky()}>{startLabel}</button>}
-          <button type="button" className="focus-game-button" onClick={() => setFreeDraw(true)}>Free draw</button>
-          <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
-        </div>
-      </> : <>
+      {optionsOpen ? <FocusMenu key={phase} choices={options} onBack={closeOptions} /> : <>
         <p className="focus-game-message">{episodeBadge ? 'Your Aviator badge and flight stars are saved.' : 'Your best flight results are saved.'}</p>
         <div className="focus-game-actions">
           {nextEpisode && progress.unlockedEpisode > episodeIndex && <button type="button" className="focus-game-button is-primary" onClick={() => startSky(episodeIndex + 1)}>Next: {nextEpisode.title}</button>}
@@ -624,9 +645,9 @@ const JetSkyShapes = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, spea
       <div className={`sky-focus-paper${traceReady ? ' is-finished' : ''}`}>
             <svg
             ref={svgRef}
-            viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+            viewBox={frame.join(' ')}
             className="relative z-10 block h-auto w-full touch-none focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300"
-            style={{ aspectRatio: `${VIEW_WIDTH}/${VIEW_HEIGHT}` }}
+            style={{ aspectRatio: frame[2] / frame[3] }}
             role={traceReady ? 'img' : 'application'}
             tabIndex={traceReady ? -1 : 0}
             aria-label={traceReady ? `Completed route preview for ${mission?.name}.` : `Tracing board for ${mission?.name}. Start at the numbered circle and follow the dots to the checkered flag. Press Enter, then Space or an arrow key to trace.`}
@@ -644,12 +665,11 @@ const JetSkyShapes = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, spea
               const trail = trails[index] || [];
               const visited = visitedByPath[index] || 0;
               const start = points[0] || [500, 330];
-              const end = points[points.length - 1] || start;
               const arrowIndex = Math.min(points.length - 1, Math.max(1, Math.floor(points.length * 0.12)));
               const arrowPoint = points[arrowIndex] || start;
               const arrowNext = points[Math.min(points.length - 1, arrowIndex + 1)] || arrowPoint;
               const arrowAngle = Math.atan2(arrowNext[1] - arrowPoint[1], arrowNext[0] - arrowPoint[0]) * (180 / Math.PI);
-              const flag = skyFinishFlagPosition(start, end);
+              const flag = flags[index];
               return (
                 <g key={mission?.paths[index]?.id} aria-hidden="true">
                   <polyline points={pathString} fill="none" stroke={complete ? '#078458' : active ? '#3c63b3' : '#aeb9c8'} strokeWidth="30" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="3 18" />
@@ -659,12 +679,11 @@ const JetSkyShapes = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, spea
                   {!complete && <path d="M -14 -10 L 14 0 L -14 10 Z" transform={`translate(${arrowPoint[0]} ${arrowPoint[1]}) rotate(${arrowAngle})`} fill="#fde047" stroke="#0f172a" strokeWidth="3" />}
                   <circle cx={start[0]} cy={start[1]} r={active ? 33 : 22} fill={complete ? '#059669' : active ? '#16a34a' : '#075985'} stroke="#fff" strokeWidth="8" />
                   <text x={start[0]} y={start[1] + 8} textAnchor="middle" fontSize="24" fontWeight="900" fill="#fff">{index + 1}</text>
-                  <g transform={`translate(${flag.x} ${flag.y})`}>
-                    <path d="M0 -34 V24" fill="none" stroke="#fff" strokeWidth="8" strokeLinecap="round" />
+                  {active && <g transform={`translate(${flag.x} ${flag.y})`}>
+                    <path d="M0 -34 V24" fill="none" stroke="#253358" strokeWidth="8" strokeLinecap="round" />
                     <path d="M3 -32 H44 V-4 H3 Z" fill="#fff" stroke="#0f172a" strokeWidth="3" />
                     <path d="M3 -32 H23.5 V-18 H3 Z M23.5 -18 H44 V-4 H23.5 Z" fill="#0f172a" />
-                    {complete && <path d="M10 -17 l7 7 l14 -16" fill="none" stroke="#059669" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />}
-                  </g>
+                  </g>}
                 </g>
               );
             })}
@@ -672,7 +691,7 @@ const JetSkyShapes = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, spea
           </svg>
         </div>
 
-      {!traceReady && feedback && <p className="focus-game-message sky-focus-feedback" role="status">{feedback}</p>}
+      {!traceReady && <p className="focus-game-message sky-focus-feedback" role="status">{feedback || 'Slide your finger along the dots.'}</p>}
       {traceReady && <>
         <p className="focus-game-message" role="status">{keyboardCompletion ? 'Keyboard-guided completion · 1 participation star.' : `${missionAccuracy}% accuracy · ${missionStars} of 3 stars.`}</p>
         {!keyboardCompletion && (hadMiss || hadHint) && <p className="text-sm">Completed with a hint or retry.</p>}

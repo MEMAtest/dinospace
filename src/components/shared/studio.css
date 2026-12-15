@@ -114,3 +114,74 @@
  .studio-start nav img {height:8dvh}
  .studio-hero img {height:min(26dvh,51vw)}
 }
+
+.studio-actions .studio-go:disabled {opacity:.65}
+.studio-sample .studio-flight {position:relative;width:200px;height:120px;margin:auto}
+.studio-flight svg {width:100%}
+.studio-flight button {position:absolute;width:48px;transform:translate(-50%,-50%);background:#078260;color:#fff;font-size:1.35rem}
+.studio-flight button:disabled {background:#eeeaff;color:#65538e}
+.studio-start .studio-flight button:active {transform:translate(-50%,-50%)}
+.studio-flight button:nth-of-type(1) {left:12.5%;top:75%}
+.studio-flight button:nth-of-type(2) {left:50%;top:21%}
+.studio-flight button:nth-of-type(3) {left:87.5%;top:75%}
+.studio-first-mix span {width:24px;height:28px;border-radius:4px 4px 12px 12px;box-shadow:inset 0 -5px 0 #2316521c}
+.studio-first-mix .mix-demo {height:68px;border-radius:12px 12px 50px 50px;border:4px solid #ddd9ef;transition:background-color .35s}
+
+.discovery-game-surface :is(.sky-focused,.colour-lessons-focus) .focus-game-body:not(.is-menu) {
+  width:min(100%,80rem);min-height:calc(100dvh - var(--game-exit-height,56px));
+  display:flex;flex-direction:column;justify-content:center;padding:clamp(10px,2vw,24px);
+  background:linear-gradient(155deg,#e6f6ff,#fffaff 55%,#e7e4ff);color:#282e54;
+  --play-ink:#282e54;--play-action:#605e91;
+}
+:is(.sky-focused,.colour-lessons-focus) .focus-game-heading {text-align:center}
+:is(.sky-focused,.colour-lessons-focus) .focus-game-heading h1 {font-size:clamp(1.5rem,3.5vw,2.7rem)}
+:is(.sky-focused,.colour-lessons-focus) .focus-game-actions {width:100%}
+:is(.sky-focused,.colour-lessons-focus) .focus-game-body:not(.is-menu) .focus-game-button {
+ border-radius:20px;min-height:clamp(50px,7vh,74px);font-size:clamp(1rem,2vw,1.45rem);box-shadow:0 4px 0 #43398220;
+}
+.sky-focused .sky-focus-paper {width:100%;border:3px solid #c5d4f8;border-radius:26px;box-shadow:0 6px 20px #939cd338;background:white}
+.sky-focused .sky-focus-paper:not(.is-finished) svg {height:clamp(230px,calc(100dvh - 420px),72vw);min-height:min(95vw,44dvh)}
+.sky-focused .sky-focus-paper.is-finished svg {max-height:32dvh}
+.sky-focused .sky-focus-cue {border-radius:20px;margin-bottom:12px}
+.colour-lessons-focus .colour-focus-stage {grid-template-columns:1.4fr 1fr;align-items:center;flex:1 0 auto;container-type:size;min-height:clamp(148px,26dvh,340px);gap:3vw;margin:1vh auto;width:min(100%,960px)}
+.colour-lessons-focus .colour-focus-bowl {
+  min-height:0;width:100%;height:100%;max-height:38dvh;max-width:49dvh;justify-self:center;border:5px solid #b5b1e3;border-top:12px solid #9e9ad9;
+  border-radius:15% 15% 50% 50% / 15% 15% 82% 82%;background-image:linear-gradient(110deg,#8883cf36,transparent 28%,#fffb 32%,transparent 40%);
+  box-shadow:inset 0 -14px 15px #554ba929,0 12px 16px -8px #4c358465;text-align:center;
+}
+.colour-lessons-focus .colour-focus-object {background:transparent;min-height:0;height:100%;width:100%;max-width:100%;justify-self:center;padding:0}
+.colour-lessons-focus .colour-focus-object svg {width:100%;height:100%;max-height:32dvh;filter:drop-shadow(0 10px 4px #62437120)}
+.colour-lessons-focus .colour-focus-pots {width:min(100%,960px);margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,43%),1fr))}
+.colour-lessons-focus .colour-focus-pots button {padding:8px 4px}
+.colour-lessons-focus .colour-focus-pots button span,.colour-lessons-focus .colour-scoop {border:1px solid #27245735;width:clamp(32px,5vw,60px);height:auto;aspect-ratio:1;box-shadow:inset 0 -5px 3px #30245826,inset 1px 4px 3px #fff8;border-radius:50%}
+.colour-lessons-focus .colour-focus-pots button[style] span {border-radius:6px 6px 40% 40%;border-top:5px solid #32355d99}
+.colour-lessons-focus .colour-mix-instruction {font-size:clamp(18px,2vw,24px);text-align:center}
+@media(max-height:730px) {
+ .colour-lessons-focus .colour-focus-stage {max-width:380px;min-height:130px}
+ .sky-focused .sky-focus-paper:not(.is-finished) svg {min-height:220px}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .colour-focus-object[data-filled],.colour-lessons-focus .colour-scoop,.colour-focus-stage[data-mixed] .colour-focus-bowl {animation:studio-pour .4s ease-out}
+ @keyframes studio-pour{0%{transform:translateY(-10px) rotate(-5deg) scale(.94)}65%{transform:translateY(2px) rotate(3deg)}}
+}
+/* Keep the drawing surface still when a drag starts, misses or changes parts. */
+.sky-focused .sky-focus-feedback {
+  min-height:3.9em;font-size:clamp(16px,1.5vw,19px);line-height:1.3;display:grid;
+  align-items:center;text-align:center;margin:3px auto;color:#393775;
+}
+@media (orientation:portrait) {
+  .colour-lessons-focus .colour-focus-stage {grid-template-columns:1fr;grid-template-rows:38% 62%;gap:0}
+  .colour-lessons-focus .colour-focus-object {grid-row:1}
+  .colour-lessons-focus .colour-focus-object svg {max-width:65%}
+  .colour-lessons-focus .colour-focus-bowl {width:90%;max-width:42dvh;max-height:32dvh}
+  .colour-lessons-focus .colour-focus-bowl .colour-scoop {width:clamp(22px,11vw,66px)}
+}
+body:has(.sky-focused,.colour-lessons-focus) .sticker-reward {
+  inset:calc(4px + env(safe-area-inset-top)) 8px auto auto;
+  width:max-content;max-width:calc(100% - 120px);min-height:0;
+  gap:6px;padding:2px 8px;box-shadow:0 2px 0 #b292c655;
+}
+body:has(.sky-focused,.colour-lessons-focus) .sticker-reward-placement,
+body:has(.sky-focused,.colour-lessons-focus) .sticker-reward-placement>* {max-width:36px;max-height:36px;width:36px;height:36px}
+body:has(.sky-focused,.colour-lessons-focus) .sticker-reward p {display:none}
+body:has(.sky-focused,.colour-lessons-focus) .sticker-reward strong {font-size:14px}
