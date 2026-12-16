@@ -8,6 +8,15 @@ const workerSource = await readFile('public/sw.js', 'utf8');
 const origin = 'https://amari.test';
 const covers = ['spot', 'pattern', 'memory', 'oddoneout', 'shadowmatch', 'chess', 'tictactoe',
   'jet', 'colormix', 'rocketbuilder', 'writingdesk', 'puzzle', 'trace'].map(id => `/art/catalog-v3/game-${id}.webp`);
+const flightArt = [
+  '/art/discovery-v2/environment.webp',
+  '/art/adventures/hangar.webp',
+  '/models/solar-v1/saturn.png',
+  ...['creative', 'explore', 'maths', 'read-write', 'thinking'].map(id => `/art/catalog-v3/world-${id}.webp`),
+  ...['codecadets', 'counting', 'dinojigsaw', 'phonics'].map(id => `/art/catalog-v3/game-${id}.webp`),
+  ...['body', 'fins', 'flame', 'nose', 'window'].map(id => `/art/rocket-parts-v2/rocket-${id}.webp`),
+  '/models/solar-v2/earth.glb',
+];
 const shellAssets = [
   '/',
   '/index.html',
@@ -172,7 +181,7 @@ const createWorker = ({ precacheAssets = [], networkRoutes = new Map() } = {}) =
 };
 
 test('service worker source keeps its shell and media caches separate', () => {
-  assert.match(workerSource, /const CACHE_NAME = 'amari-discovery-v170'/);
+  assert.match(workerSource, /const CACHE_NAME = 'amari-discovery-v171'/);
   assert.doesNotMatch(workerSource, /const CACHE_NAME = 'amari-discovery-v40'/);
   assert.match(workerSource, /const MEDIA_CACHE_NAME = 'amari-discovery-media-v1'/);
   assert.match(workerSource, /await cache\.addAll\(CORE_APP_SHELL\)/);
@@ -220,7 +229,10 @@ test('the installed worker contains only compiled assets and stays under the eag
   const coverBytes = await Promise.all(covers.map(async url => (await stat(path.join(buildDirectory, url.slice(1)))).size));
   const extra = coverBytes.reduce((a,b) => a + b, 0);
   assert.ok(extra < 1024 * 1024, 'optional selector art stays below 1 MiB');
-  bytes += extra;
+  const artSizes = await Promise.all(flightArt.map(async url => (await stat(path.join(buildDirectory, url.slice(1)))).size));
+  const flightBytes = artSizes.reduce((a,b) => a + b, 0);
+  assert.ok(flightBytes < 1.75 * 1024 * 1024, 'extra flight and home artwork is bounded');
+  bytes += extra + flightBytes;
   assert.ok(bytes <= 40 * 1024 * 1024, `eager compiled assets use ${bytes} bytes, above 40 MiB`);
 
   const shippedEnglishAudio = await readdir(path.join(buildDirectory, 'audio', 'en'));
@@ -247,7 +259,7 @@ test('install fetches the shell and compiled assets but never requests narration
   const install = await worker.dispatch('install');
   await install.settle();
 
-  assert.deepEqual(worker.fetched.map((url) => new URL(url).pathname), [...shellAssets, '/assets/index.js', '/assets/index.css', ...covers]);
+  assert.deepEqual(worker.fetched.map((url) => new URL(url).pathname), [...shellAssets, '/assets/index.js', '/assets/index.css', ...covers, ...flightArt]);
   assert.equal(worker.fetched.some((url) => /\/(audio|storybooks)\//.test(url)), false);
   assert.equal(worker.skipWaitingCalls, 1);
 
@@ -319,7 +331,7 @@ test('a temporary server error preserves and serves the good arcade shell', asyn
 
 test('an unrelated page or non-HTML response cannot replace the offline arcade', async () => {
   const worker = createWorker({ networkRoutes: new Map([['/', 'plain data']]) });
-  const cache = await worker.seedCache('amari-discovery-v170', [['/index.html', '<title>Arcade</title>']]);
+  const cache = await worker.seedCache('amari-discovery-v171', [['/index.html', '<title>Arcade</title>']]);
   const otherPage = await worker.dispatch('fetch', { request: navigationRequest('/robots.txt') });
   assert.equal(otherPage.responsePromise, undefined);
   const nonHtml = await worker.dispatch('fetch', { request: navigationRequest('/') });
@@ -449,13 +461,29 @@ test('fresh offline selectors keep illustrations even when another cover failed 
   ])});
   await (await worker.dispatch('install')).settle();
   assert.equal(worker.skipWaitingCalls, 1);
-  assert.equal(await worker.cachesByName.get('amari-discovery-v170').match(origin + covers[0]), undefined);
+  assert.equal(await worker.cachesByName.get('amari-discovery-v171').match(origin + covers[0]), undefined);
   const html = await worker.dispatch('fetch', { request: new Request(origin + covers[1]) });
   await html.responsePromise;
   await html.settle();
-  assert.equal(await worker.cachesByName.get('amari-discovery-v170').match(origin + covers[1]), undefined);
+  assert.equal(await worker.cachesByName.get('amari-discovery-v171').match(origin + covers[1]), undefined);
   worker.setOnline(false);
   const event = await worker.dispatch('fetch', {request:new Request(origin + covers[8])});
   assert.equal(await (await event.responsePromise).text(), 'paint');
   await event.settle();
+});
+
+test('first offline flight serves the hangar, rocket pieces and globe but rejects an HTML impostor', async () => {
+  const worker = createWorker({ networkRoutes: new Map(flightArt.map(path => [
+    path, () => asBasicResponse(path, { headers: {
+      'Content-Type': path === flightArt[0] ? 'text/html' : path.endsWith('.glb') ? 'model/gltf-binary' : 'image/webp',
+    } }),
+  ])) });
+  await (await worker.dispatch('install')).settle();
+  assert.equal(await worker.cachesByName.get('amari-discovery-v171').match(origin + flightArt[0]), undefined);
+  worker.setOnline(false);
+  for (const path of flightArt.slice(1)) {
+    const event = await worker.dispatch('fetch', { request: new Request(origin + path) });
+    assert.equal(await (await event.responsePromise).text(), path);
+    await event.settle();
+  }
 });

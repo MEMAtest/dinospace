@@ -1,6 +1,6 @@
 // Bump the app shell cache when compiled application assets change. Media has
 // its own stable cache so an app upgrade does not discard clips already used.
-const CACHE_NAME = 'amari-discovery-v170';
+const CACHE_NAME = 'amari-discovery-v171';
 const MEDIA_CACHE_NAME = 'amari-discovery-media-v1';
 const PRECACHE_ASSETS = []; // __PRECACHE_ASSETS__
 // The illustrated selectors use public URLs outside the compiled assets.
@@ -9,7 +9,22 @@ const STUDIO_COVERS = [
   'spot', 'pattern', 'memory', 'oddoneout', 'shadowmatch', 'chess', 'tictactoe',
   'jet', 'colormix', 'rocketbuilder', 'writingdesk', 'puzzle', 'trace',
 ].map(id => `/art/catalog-v3/game-${id}.webp`);
-const isCoverImage = response => response.headers.get('content-type')?.startsWith('image/');
+// The shared home, Creative Lab and the two flight scenes use public files
+// outside the compiled asset list. Only cache explicitly named visuals.
+const FLIGHT_ART = [
+  '/art/discovery-v2/environment.webp',
+  '/art/adventures/hangar.webp',
+  '/models/solar-v1/saturn.png',
+  ...['creative', 'explore', 'maths', 'read-write', 'thinking'].map(id => `/art/catalog-v3/world-${id}.webp`),
+  ...['codecadets', 'counting', 'dinojigsaw', 'phonics'].map(id => `/art/catalog-v3/game-${id}.webp`),
+  ...['body', 'fins', 'flame', 'nose', 'window'].map(id => `/art/rocket-parts-v2/rocket-${id}.webp`),
+  '/models/solar-v2/earth.glb',
+];
+const OPTIONAL_ART = new Set([...STUDIO_COVERS, ...FLIGHT_ART]);
+const validArt = (path, response) => {
+  const mime = response.headers.get('content-type')?.split(';')[0];
+  return path.endsWith('.glb') ? mime === 'model/gltf-binary' : mime?.startsWith('image/');
+};
 const CORE_APP_SHELL = [
   '/',
   '/index.html',
@@ -144,9 +159,9 @@ self.addEventListener('install', (event) => {
         await cacheInBatches(cache, PRECACHE_ASSETS);
         // A missing cover must never block the game or cache a fallback HTML page.
         const signal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout?.(5000);
-        await Promise.allSettled(STUDIO_COVERS.map(async path => {
+        await Promise.allSettled([...OPTIONAL_ART].map(async path => {
           const response = await fetch(path, signal ? { signal } : {});
-          if (response.ok && response.type === 'basic' && isCoverImage(response)) {
+          if (response.ok && response.type === 'basic' && validArt(path, response)) {
             await cache.put(new URL(path, self.location.origin).href, response);
           }
         }));
@@ -218,7 +233,7 @@ self.addEventListener('fetch', (event) => {
 
   const isMedia = isMediaPath(url.pathname);
   const isAppAsset = url.pathname.startsWith('/assets/')
-    || STUDIO_COVERS.includes(url.pathname)
+    || OPTIONAL_ART.has(url.pathname)
     || isMedia
     || url.pathname.startsWith('/icons/')
     || url.pathname === '/manifest.webmanifest';
@@ -283,16 +298,16 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const appCache = await caches.open(CACHE_NAME);
     // Precache fetches can omit Origin while module requests include it.
-    // Only ignore Vary for the exact public, compiled files in this build.
-    const cover = STUDIO_COVERS.includes(url.pathname);
-    const cached = await appCache.match(request, { ignoreVary: PRECACHE_ASSETS.includes(url.pathname) });
-    if (cached && (!cover || isCoverImage(cached))) {
+    // Limit this to public, explicitly listed assets in this build.
+    const art = OPTIONAL_ART.has(url.pathname);
+    const cached = await appCache.match(request, { ignoreVary: art || PRECACHE_ASSETS.includes(url.pathname) });
+    if (cached && (!art || validArt(url.pathname, cached))) {
       finishLifetime();
       return cached;
     }
     try {
       const networkResponse = await fetch(request);
-      if (networkResponse.ok && networkResponse.type === 'basic' && (!cover || isCoverImage(networkResponse))) {
+      if (networkResponse.ok && networkResponse.type === 'basic' && (!art || validArt(url.pathname, networkResponse))) {
         const copy = networkResponse.clone();
         const cacheWrite = appCache.put(request, copy);
         cacheWrite.then(finishLifetime, finishLifetime);
