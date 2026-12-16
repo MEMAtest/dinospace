@@ -1,3 +1,4 @@
+import OrbitTrip from './OrbitTrip.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RocketPart } from '../VehicleArt.jsx';
 import { LITTLE_LINES, ROCKET_COLOURS } from '../../../data/littleGames.js';
@@ -116,10 +117,12 @@ export default function RocketWorkshop({
       audio.current.speak?.(LITTLE_LINES.countdown[idx]);
       audio.current.playSfx?.(idx === 3 ? 'launch' : 'countdown');
     }
+    if(phase==='flight')return;
     const timer = setTimeout(() => setPhase(next), delay);
     return () => clearTimeout(timer);
   }, [phase]);
   const model = useMemo(() => () => rocketModel(design, phase), [design, phase]);
+  if(phase==='flight')return <OrbitTrip design={design} land={()=>setPhase('landing')} soundOn={soundOn} playSfx={playSfx}/>;
   const busy = !!timings[phase];
   const missing = nextSlot(design);
   const colour = ROCKET_COLOURS[design[4] ?? 0].hex;

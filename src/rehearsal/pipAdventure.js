@@ -1,6 +1,6 @@
 // Squares are numbered in reading order. Directions are absolute until Master Coder.
 export const MODES = [
-  ['Little Explorer', 'Tap a glowing square'],
+  ['Little Explorer', 'Tap where Pip should go'],
   ['Code Cadet', 'Move with four arrows'],
   ['Master Coder', 'Turn, move and repeat'],
 ];
@@ -79,6 +79,28 @@ export function hintDirection(map, state) {
       if (next) queue.push({ ...next, first: current.first ?? direction });
     }
   }
+}
+
+// Only the youngest explorers get automatic routing. They still choose the
+// destination and must find the pickup before the star will open.
+export function walkTo(map, start, cell) {
+  if (!Number.isInteger(cell) || cell<0 || cell>=25 || (!start.got && cell===map.goal)) return null;
+  const queue=[{...start,path:[]}], seen=new Set();
+  for (const node of queue) {
+    if(node.pos===cell)return node.path;
+    const key=node.pos+':'+node.got;
+    if(seen.has(key)) continue;
+    seen.add(key);
+    for (let direction=0;direction<4;direction++){
+      const next=move(node,direction,map);
+      if (!next || (next.pos===map.goal && next.got)) {
+        if (next?.pos===cell && next.got) return [...node.path,direction];
+        continue;
+      }
+      queue.push({...next,path:[...node.path,direction]});
+    }
+  }
+  return null;
 }
 
 export function groupCode(code) {

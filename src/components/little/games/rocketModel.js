@@ -135,6 +135,17 @@ export function rocketModel(design, phase) {
   return {
     root,
     group,
+    fly(ms,reduce,bank,seconds) {
+      for(const child of root.children)child.visible=child===group;
+      ship.rotation.z=bank;
+      ship.rotation.y=.24+(reduce?0:.24*Math.sin(ms*.002));
+      flames.forEach((f,i)=>{
+        const len=(3.4/seconds)*(i%2?.52:.83)*(reduce?1:1+.09*Math.sin(ms*.035));
+        f.visible=true;
+        f.scale.y=len;
+        f.position.y=-1.83-len*.83;
+      });
+    },
     height: 6.35,
     width: 7.45,
     pose(ms, reduced) {

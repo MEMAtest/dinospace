@@ -1,0 +1,23 @@
+.orbit-trip {
+  height:calc(100dvh - var(--game-exit-height,56px) - 1px);min-height:285px;isolation:isolate;
+  position:relative;overflow:hidden;background:linear-gradient(#318aff,#c3f4ff);
+  color:white;text-align:center;font-weight:900;--night:0;--ship:50%;
+}
+.orbit-trip:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 68% 95%,#702ca9,#162770 58%,#061139);opacity:var(--night)}
+.orbit-trip canvas{width:100%;height:100%;touch-action:none;cursor:crosshair;position:absolute;inset:0}
+.orbit-trip header,.orbit-trip footer {position:absolute;display:flex;align-items:center;justify-content:center;gap:10px;left:0;width:100%;pointer-events:none}
+.orbit-trip header{top:3%;font-size:clamp(18px,4.8vmin,35px)}
+.orbit-trip :is(h1,b,p,small,button:not(.orbit-star)){background:#272668ea;color:white;padding:6px 18px;box-shadow:0 4px 0 #242a7333;border:2px solid #d0d8ff;border-radius:99px;font-weight:900}
+.orbit-trip b,.orbit-trip button:not(.orbit-star){background:linear-gradient(#fff49c,#ffc334);color:#4c310e;border-color:white}
+.orbit-trip footer{bottom:max(3%,env(safe-area-inset-bottom));flex-direction:column;font-size:clamp(16px,4.4vmin,29px)}
+.orbit-trip small{font-size:clamp(14px,3.6vmin,21px)}
+.orbit-trip button{pointer-events:auto;touch-action:manipulation;cursor:pointer;min-width:50px;min-height:48px}
+.orbit-trip .orbit-star{position:absolute;top:31%;transform:translate(-50%,-50%);line-height:1;font-size:clamp(66px,15vmin,104px);padding:0;color:#ffda26;filter:drop-shadow(0 3px #ff8316) drop-shadow(0 0 14px #fffa64);-webkit-text-stroke:2px #fff9dc;animation:orbit-glow 1.3s ease-in-out infinite alternate}
+@keyframes orbit-glow{to{filter:drop-shadow(0 4px #ff8316) drop-shadow(0 0 25px #ffe75f)}}
+@media(prefers-reduced-motion:reduce){.orbit-trip .orbit-star{animation:none}}
+.orbit-flat{position:absolute;top:52%;left:var(--ship);transform:translate(-50%,-50%) rotate(-45deg);font-size:22vmin;pointer-events:none}
+@media(max-height:510px) and (orientation:landscape){.orbit-trip footer{flex-direction:row}.orbit-trip .orbit-star{top:36%}}
+
+.orbit-spark{position:absolute;top:30%;pointer-events:none;color:#ffed87;text-shadow:0 0 10px #ffb121;font-size:clamp(24px,5vmin,42px);transform:translate(-50%,-50%);white-space:nowrap;animation:star-pickup .53s ease-out forwards}
+@keyframes star-pickup{to{top:46%;opacity:0;transform:translate(-50%,-50%) scale(.4)}}
+@media(prefers-reduced-motion:reduce){.orbit-spark{display:none}}

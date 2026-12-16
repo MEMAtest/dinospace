@@ -4,7 +4,7 @@
 }
 .studio-shell.code-cadets-shell > main:has(:is(.pip-intro,.pip-trip)) { max-width: none; padding: 0; }
 .pip-intro, .pip-trip {
-  min-height: calc(100dvh - var(--game-exit-height,56px));
+  min-height: calc(100dvh - var(--game-exit-height,56px) - 1px);
   color: #102b54; font-weight: 800; text-align: center;
   display: flex; flex-direction: column; align-items: center;
   gap: clamp(6px,1.2dvh,15px); padding: clamp(6px,1.5vmin,18px);
@@ -213,3 +213,11 @@
 .pip-intro button[data-pip-mode] {background:linear-gradient(white,#c7fae9);box-shadow:inset 0 -4px 7px #25819529,0 5px #257766;}
 .pip-intro button[data-pip-mode="1"] {background:linear-gradient(white,#dbd6ff);box-shadow:inset 0 -4px 7px #625ba82e,0 5px #625ba8;}
 .pip-intro button[data-pip-mode="2"] {background:linear-gradient(white,#ffdd8e);box-shadow:inset 0 -4px 7px #c7853333,0 5px #c78533;}
+
+.pip-trip[data-world] .pip-map .pip-tile[data-route]:not([data-model]) {
+  background:linear-gradient(#87fff4,#1ac9b1);border:2px solid #fff;box-shadow:0 0 10px #fff;
+}
+.pip-trip .pip-location{color:#533891;text-shadow:none;font-size:clamp(14px,2.1vh,23px);line-height:1.1}
+@media(max-height:700px){.pip-location{display:none}}
+/* Let the game own the available height including the exit bar border. */
+.discovery-game-content > div.code-cadets-shell[data-board-focus]:not([role]):has(.pip-trip,.pip-intro) {min-height:0}

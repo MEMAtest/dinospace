@@ -10,6 +10,7 @@ import {
   groupCode,
   hintDirection,
   trace,
+  walkTo,
   readStars,
   saveMission,
 } from './pipAdventure.js';
@@ -20,7 +21,7 @@ function Sprite({kind}) {
   return <span aria-hidden="true" className={'pip-sprite pip-sprite-' + kind} />;
 }
 const SYMBOL = { left: '↶', right: '↷', go: '⬆', ...ARROWS };
-const lesson = ['Tap a glowing square.', 'Use the arrows to move.', 'Turn Pip, then move ahead.'];
+const lesson = ['Tap where you want Pip to go.', 'Use the arrows to move.', 'Turn Pip, then move ahead.'];
 function say(line) {
   if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
   window.speechSynthesis.cancel();
@@ -56,7 +57,9 @@ function Mission({
   const [failed, setFailed] = useState(false);
   const [prize, setPrize] = useState(false);
   const strip = useRef(null);
-  const plan = mode === 2 || map.plan;
+  const plan = mode === 2 || (mode===1 && map.plan);
+  const [steps,setSteps]=useState([]);
+  const walking=steps.length>0;
   const running = cursor !== null;
   const preview = trace(map, code);
   const pip = running ? trace(map, code.slice(0, cursor)) : preview;
@@ -68,7 +71,7 @@ function Mission({
         ? 'Turn left.'
         : 'Turn right.'
       : NAMES[guide] && 'Move ' + NAMES[guide].toLowerCase() + '.';
-  const instruction = map.prompt + ' ' + lesson[mode] + (plan ? ' Plan first, then press Run.' : '');
+  const instruction = (mode===0 ? (!pip.got ? 'Collect the treasure first.' : 'Help Pip reach the star!') : map.prompt) + ' ' + lesson[mode] + (plan ? ' Plan first, then press Run.' : '');
   const phase = won ? 'finish' : 'play';
   useEffect(() => {
     onPhaseChange?.(phase);
@@ -147,21 +150,46 @@ function Mission({
       setNotice('Pick up the ' + (map.item != null ? world.item : '') + ' first.');
     if (end.won && !plan) finish(result);
   }
+  const walkRef=useRef();
+  useEffect(()=>{
+    walkRef.current=()=>{
+      setSteps(steps.slice(1));
+      add(steps[0]);
+    };
+  });
+  useEffect(()=>{
+    if (!walking) return;
+    const timer=setTimeout(()=>walkRef.current(),340);
+    return ()=>clearTimeout(timer);
+  },[walking,steps]);
+  const ahead=new Map();
+  let square=pip.pos;
+  for(const direction of steps){
+    square=adjacent(square,direction);
+    ahead.set(square,direction);
+  }
   function pick(cell) {
-    const direction = ARROWS.findIndex((_, i) => adjacent(pip.pos, i) === cell);
-    if (direction < 0) {
-      setNotice('Tap a square next to Pip.');
+    if (won || failed || running) return;
+    const path=walkTo(map,pip,cell);
+    setSteps([]);
+    if(!path){
+      setNotice(!pip.got && (cell===map.goal || cell===map.gate)
+        ? 'Find '+world.item+' first!' : 'That way is blocked. Tap a clear tile.');
+      setBounce(n=>n+1);
       setHint(true);
       return;
     }
-    add(direction);
+    if(path.length===0){setNotice('Tap a new spot!');return;}
+    if(code.length+path.length>72){setNotice('Reset to start a new trail.');return;}
+    add(path[0]);
+    setSteps(path.slice(1));
   }
-  const status = running
+  const status = walking ? 'Follow Pip’s arrows!' : running
     ? 'Watch Pip follow your code!'
     : plan && pip.won
       ? 'Press Run to try your route.'
       : notice ||
-        (hint && hintText) ||
+        (mode===0 ? (!pip.got ? 'Tap '+world.item+' to collect it!' : 'Tap the star or choose a path!') : hint && hintText) ||
         (repeat ? 'Choose a direction for three steps.' : plan ? 'Plan your path, then press Run.' : lesson[mode]);
   const Cell = mode === 0 ? 'button' : 'span';
   const controls =
@@ -221,6 +249,7 @@ function Mission({
                 data-model={token && !here && token !== "🌈" ? true : undefined}
                 data-obstacle={wall || undefined}
                 data-visited={visit >= 0 || undefined}
+                data-route={ahead.has(cell)||undefined}
                 data-near={(mode === 0 && neighbour && !wall && !locked && !won) || undefined}
                 data-hint={cue || undefined}
                 aria-label={
@@ -243,7 +272,7 @@ function Mission({
                   </span>
                 ) : (
                   token === '⭐' ? <Sprite kind="star" /> : token === '🪨' ? <Sprite kind="rock" /> :
-                  token || (cue ? <small>{ARROWS[guide]}</small> : visit >= 0 ? <small>{ARROWS[[-5,1,5,-1].indexOf(pip.trail[visit+1] - cell)]}</small> : null)
+                  token || (ahead.has(cell) ? <small>{ARROWS[ahead.get(cell)]}</small> : cue ? <small>{ARROWS[guide]}</small> : visit >= 0 ? <small>{ARROWS[[-5,1,5,-1].indexOf(pip.trail[visit+1] - cell)]}</small> : null)
                 )}
               </Cell>
             );
@@ -251,7 +280,8 @@ function Mission({
           </div>
         </div>
         <div className="pip-console">
-          <h1><Sprite kind="dino" />{won ? 'You did it!' : map.prompt}</h1>
+          {mode===0&&<strong className="pip-location">{world.title}</strong>}
+          <h1><Sprite kind="dino" />{won ? 'You did it!' : mode===0 ? (!pip.got ? 'Find the '+['moon','egg','gem','paint'][Math.floor(index/3)]+'!' : 'Take Pip to the star!') : map.prompt}</h1>
           {won ? (
             <div className="pip-won" role="status">
               <strong>⭐ {prize ? world.prize + ' ' + world.name + ' unlocked!' : 'Mission complete!'}</strong>
@@ -287,7 +317,7 @@ function Mission({
                     {SYMBOL[op]}
                   </span>
                 ))}
-                {!code.length && <small>{mode === 0 ? 'Tap beside Pip' : 'Choose a move'}</small>}
+                {!code.length && <small>{mode === 0 ? 'Tap a destination' : 'Choose a move'}</small>}
               </div>
               {mode !== 0 && (
                 <div className="pip-pad">
@@ -311,6 +341,7 @@ function Mission({
                   type="button"
                   disabled={running}
                   onClick={() => {
+                    setSteps([]);
                     setHint(true);
                     setNotice('');
                     if (soundOn) say(hintText || status);
@@ -322,6 +353,7 @@ function Mission({
                   type="button"
                   disabled={!history.length || running}
                   onClick={() => {
+                    setSteps([]);
                     change(code.slice(0, history.at(-1)));
                     setHistory(history.slice(0, -1));
                   }}
@@ -332,6 +364,7 @@ function Mission({
                   type="button"
                   disabled={running}
                   onClick={() => {
+                    setSteps([]);
                     change([]);
                     setHistory([]);
                   }}
