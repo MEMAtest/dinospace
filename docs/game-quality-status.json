@@ -3076,5 +3076,14 @@
     "gatewayDeployment": "6b21fca047962ca3bbddf24f",
     "testsPassed": 838,
     "liveChecks": "Dinosaur Discovery and Colour Mixing Lab. Luna and Terra each passed six preview and six public sessions at 390, 820 and 1440 in Chromium. 54 guided mixes, 15 T-Rex finds and 3 Spino food checks live. 24 complete trails on phone preview. Offline phone scarf and three habitat checks. See docs/qa-evidence/expedition-paint-20261216."
+  },
+  "rocketPip20261216": {
+    "runtime": "1e9d3ad10837de2c14df509d2e558b62bd313786",
+    "worker": "amari-discovery-v170",
+    "backendUrl": "https://dinospace-r9sly7867-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_7td7owgUwM57bGTMu1d4K6tezdN3",
+    "gatewayDeployment": "6b21ffb92b8fda7d0d464040",
+    "testsPassed": 840,
+    "liveChecks": "Luna and Terra tested both games on Chromium phone, iPad and desktop layouts in preview and live. 36 public Little Explorer mission completions, 12/12 after reload per layout and 9 flight stars. Phone audio renderer error on first flight, unchanged rerun passed. Extra fresh offline run found uncached scene art. See docs/qa-evidence/rocket-pip-20261216."
   }
 }

@@ -1,0 +1,37 @@
+# Kidspace gameplay upgrades
+
+A child should be able to touch something meaningful in the first scene, see what changed and work out what to try next. Keep Back visible. Use a visual cue before adding instructions. Preserve the existing artwork, profile boundaries, routes, saved work and earned records.
+
+## Released pairs
+
+- [Dinosaur Discovery and Colour Mixing Lab](qa-evidence/expedition-paint-20261216/index.html) · v169
+- [Rocket Builder and Code Cadets](qa-evidence/rocket-pip-20261216/index.html) · v170
+
+## Next builds
+
+Work down the list in pairs. Move each row to the release record with the actual build and links to the verified results. Puzzle Studio covers the two existing puzzle routes.
+
+| Pair | Games | What to try in play |
+| --- | --- | --- |
+| 03 | Fire Truck Rescue and Solar System | Aim a water stream across the scene and see each flame shrink. Pilot a ship between worlds and spin a planet to discover it. |
+| 04 | Fuel Up and Ladder Rescue | Fill a tank and see how far it takes the rocket. Move a ladder to reach a stranded friend. Link to the related adventures while keeping both saves. |
+| 05 | Astronaut Academy and Dino Detective | Try the job in space. Follow clues in the landscape and identify the animal from the evidence. |
+| 06 | Sky Shapes and Letter Trace | Follow a flight path and draw the shape. Trace a letter with a finger, then try it unaided. |
+| 07 | Pattern Parade and Odd One Out | Extend a moving pattern. Choose a picture and see the common feature of its neighbours. |
+| 08 | Count the Stars and Addition Adventure | Gather stars one by one. Bring two groups together and see how the total changes. |
+| 09 | Subtraction Station and Number Line Jump | Move objects away and see what remains. Travel the number line with every hop in view. |
+| 10 | Make 10 and Monster Math | Fill the missing spaces. Feed a monster the right quantity and see the count change. |
+| 11 | Time Teller and Curriculum Quest | Turn clock hands to set up a day. Visit places on a map to discover what happens there. |
+| 12 | Letter Launch and Sound Safari | Launch the first sound. Locate an animal by listening, with accessible replay. |
+| 13 | Spelling Studio and Dino Hangman | Build and hear a word. Use its sounds to rescue a dinosaur. |
+| 14 | German Garage and Fact Finder | Use familiar objects to practise words. Explore a picture to investigate a question. |
+| 15 | My Writing Desk and Storybook Studio | Write directly on a postcard. Keep the library and offer speech or typing, editable recognition and illustrated style previews. Protect original books. |
+| 16 | Memory Match and Shadow Match | Use the full area for stable, readable cards and silhouettes. Match by touch or keyboard. |
+| 17 | Spot the Difference and Puzzle Studio | Keep both pictures legible. Fit pieces to a visible guide in both puzzle collections. |
+| 18 | Chess Explorers and Cosmic Tic-Tac-Toe | Keep the whole board visible. Animate the move, show the consequence and make the next turn clear. |
+
+## Release checks
+
+Luna and Terra each play both games from a fresh synthetic start on phone, iPad and desktop layouts. Check direct interaction, a mistake and recovery, completion, replay, persistence, visible Back, touch and keyboard as appropriate, pictures, audio behaviour and clipping. Use isolated data and block provider calls. Distinguish emulation from real hardware, and playback from listening.
+
+Keep the previous release available until the new build has passed its checks. Validate the draft, confirm the public gateway and play both games again live. Capture a compact before and after, actual results and any limitations. Keep one pair per build. Continue after the deployed version and main agree.
