@@ -3067,5 +3067,14 @@
     "gatewayDeployment": "6b208f1920ebdf9c89951ca1",
     "testsPassed": 833,
     "liveChecks": "Worker fix for 13 illustrated game covers. Luna and Terra checked offline reloading in preview. Public worker enabled and disconnected on all three screen sizes. Decoded all 13 covers per device, navigated and registered a first difference. Full online reruns passed 12 Spot scenes, 18 patterns, 12 sky flights and 18 paint mixes per size. See docs/qa-evidence/studio-20261215."
+  },
+  "dinoPaint20261216": {
+    "runtime": "e1f5ee3cb6ed8727f2c35aac568e83f9ddce0838",
+    "worker": "amari-discovery-v169",
+    "backendUrl": "https://dinospace-fmxocn519-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_3mg9PTbsrXB4zjdpwikQxX28R4A6",
+    "gatewayDeployment": "6b21fca047962ca3bbddf24f",
+    "testsPassed": 838,
+    "liveChecks": "Dinosaur Discovery and Colour Mixing Lab. Luna and Terra each passed six preview and six public sessions at 390, 820 and 1440 in Chromium. 54 guided mixes, 15 T-Rex finds and 3 Spino food checks live. 24 complete trails on phone preview. Offline phone scarf and three habitat checks. See docs/qa-evidence/expedition-paint-20261216."
   }
 }
