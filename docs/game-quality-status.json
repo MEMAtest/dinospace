@@ -3094,5 +3094,14 @@
     "gatewayDeployment": "6b22029caa1a7982bdee11d5",
     "testsPassed": 841,
     "liveChecks": "Rocket Builder and Code Cadets. All 18 new assets were available offline at three sizes on preview, draft and Netlify production. Luna completed six offline preview runs. Terra checked decoding, selection and Pip movement. Six public online runs confirmed flights, reloads, Back and the first two Pip missions. Audio remains on demand. See docs/qa-evidence/rocket-pip-20261216/offline-repair.json."
+  },
+  "rescueSolar20261216": {
+    "runtime": "5ac41492162f80b395c5ea8f0104c7273f031597",
+    "worker": "amari-discovery-v172",
+    "backendUrl": "https://dinospace-k2498dlum-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_AYLqFD1GMdfgUEFjw7zAP3ujeqz2",
+    "gatewayDeployment": "6b2310912cb073503fc80688",
+    "testsPassed": 845,
+    "liveChecks": "Luna and Terra preview and live scripts at 390, 820 and 1440. Five rescue rounds per run, aim and release, all nine destinations, Mars retry, saved progress, Back. Nine mission completions and 27 discoveries reloaded at 375. Offline hose and Mars interaction with 33 visuals at all three sizes. Muted Chromium emulation. See docs/qa-evidence/rescue-solar-20261216."
   }
 }

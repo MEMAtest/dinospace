@@ -6,6 +6,7 @@ A child should be able to touch something meaningful in the first scene, see wha
 
 - [Dinosaur Discovery and Colour Mixing Lab](qa-evidence/expedition-paint-20261216/index.html) · v169
 - [Rocket Builder and Code Cadets](qa-evidence/rocket-pip-20261216/index.html) · v170 and offline scene repair v171
+- [Fire Truck Rescue and Solar System Explorer](qa-evidence/rescue-solar-20261216/index.html) · v172
 
 ## Next builds
 
@@ -13,7 +14,6 @@ Work down the list in pairs. Move each row to the release record with the actual
 
 | Pair | Games | What to try in play |
 | --- | --- | --- |
-| 03 | Fire Truck Rescue and Solar System | Aim a water stream across the scene and see each flame shrink. Pilot a ship between worlds and spin a planet to discover it. |
 | 04 | Fuel Up and Ladder Rescue | Fill a tank and see how far it takes the rocket. Move a ladder to reach a stranded friend. Link to the related adventures while keeping both saves. |
 | 05 | Astronaut Academy and Dino Detective | Try the job in space. Follow clues in the landscape and identify the animal from the evidence. |
 | 06 | Sky Shapes and Letter Trace | Follow a flight path and draw the shape. Trace a letter with a finger, then try it unaided. |
