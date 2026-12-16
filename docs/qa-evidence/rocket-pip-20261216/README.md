@@ -12,3 +12,11 @@ Open index.html to compare the v169 production build on local preview with the v
 Terra’s first phone flight logged an AudioContext renderer error after all stars, landing, saving and Back. An isolated repeat against the same published build passed without changing assertions. The cause is unknown. The isolated log counts zero Pip missions because it only runs the flight.
 
 Extra disconnected testing found missing background and parts images after a fresh install. The first offline check assumed a missing Earth attribute. The game explicitly marked the fallback as simple when the model request failed. The corrected run completed flight using the lightweight globe and completed Pip’s first two missions. Previously unused narration is available on demand. These limitations are separate from the online runs.
+
+## Offline follow-up · v171
+
+The service worker now keeps the 17 scene images and the Earth model with the game. A failed optional download will not prevent installation. Unit tests include an HTML response in place of an image. All 841 passed. Only the worker and its tests changed. The published entry matched v170 after accounting for the deployment hostname and five hashed import references. The stylesheet, Three.js, Code Cadets and SceneBook chunks matched byte for byte.
+
+Luna completed six offline preview sessions including steering, landing, saved ship, two Pip missions and Back, with no image or model misses. Terra’s independent check ran on preview, the Netlify draft and the public site at all three sizes. In each freshly installed session, all 17 pictures decoded offline, the binary Earth model and its texture loaded, a rocket part was selected and Pip moved to tile 12. The app can display a simpler Earth when disconnected. The network update check and five previously unused voice clips were unavailable offline. Audio remains on demand.
+
+The online flight and two opening Pip missions passed again at each public size. Full 12-mission results above refer to v170. See offline-repair.json for the v171 measurements.

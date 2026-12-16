@@ -5,7 +5,7 @@ A child should be able to touch something meaningful in the first scene, see wha
 ## Released pairs
 
 - [Dinosaur Discovery and Colour Mixing Lab](qa-evidence/expedition-paint-20261216/index.html) · v169
-- [Rocket Builder and Code Cadets](qa-evidence/rocket-pip-20261216/index.html) · v170
+- [Rocket Builder and Code Cadets](qa-evidence/rocket-pip-20261216/index.html) · v170 and offline scene repair v171
 
 ## Next builds
 

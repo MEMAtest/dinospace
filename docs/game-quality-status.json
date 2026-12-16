@@ -3085,5 +3085,14 @@
     "gatewayDeployment": "6b21ffb92b8fda7d0d464040",
     "testsPassed": 840,
     "liveChecks": "Luna and Terra tested both games on Chromium phone, iPad and desktop layouts in preview and live. 36 public Little Explorer mission completions, 12/12 after reload per layout and 9 flight stars. Phone audio renderer error on first flight, unchanged rerun passed. Extra fresh offline run found uncached scene art. See docs/qa-evidence/rocket-pip-20261216."
+  },
+  "flightOffline20261216": {
+    "runtime": "63ed713b128b4f6e9f5de91bd1e6a28afc56dcfc",
+    "worker": "amari-discovery-v171",
+    "backendUrl": "https://dinospace-5ybdq9p75-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_Gqzw72NczppCP3Rm421m4k2LKCct",
+    "gatewayDeployment": "6b22029caa1a7982bdee11d5",
+    "testsPassed": 841,
+    "liveChecks": "Rocket Builder and Code Cadets. All 18 new assets were available offline at three sizes on preview, draft and Netlify production. Luna completed six offline preview runs. Terra checked decoding, selection and Pip movement. Six public online runs confirmed flights, reloads, Back and the first two Pip missions. Audio remains on demand. See docs/qa-evidence/rocket-pip-20261216/offline-repair.json."
   }
 }
