@@ -675,6 +675,7 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
 });
 
 const quizClues = { Mercury:3, Venus:0, Earth:1, Mars:3, Jupiter:2, Saturn:0, Uranus:0, Neptune:4, Pluto:1 };
+const counted = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 const portrait = planet => `/models/solar-v1/${planet.name.toLowerCase()}.png`;
 
 const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaunchGame, playSfx, soundOn, onToggleSound, speak, cancelNarration = () => {}, onCelebrate, playerId, onPhaseChange, registerDirty }) => {
@@ -940,7 +941,7 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
             {stage === 'compare' && <button type="button" className="focus-game-button is-primary" onClick={() => continueMission('challenge')}>Next: Challenge</button>}
             {stage === 'complete' && <button type="button" className="focus-game-button is-primary" onClick={() => setMission(null)}>Explore another world</button>}
           </>}
-          <p className="solar-passport" aria-label="Discovery passport">Passport · {Object.keys(discoveredFacts).length} facts · {Object.keys(completedQuizzes).length} missions · {badges.length} badges</p>
+          <p className="solar-passport" aria-label="Discovery passport">Passport · {counted(Object.keys(discoveredFacts).length, 'fact')} · {counted(Object.keys(completedQuizzes).length, 'mission')} · {counted(badges.length, 'badge')}</p>
           {rehearsalJourney && <nav aria-label="Continue your discovery" className="mt-3 flex flex-wrap gap-3">
             <a href="#/play/codecadets" onClick={event => { event.preventDefault(); onLaunchGame?.('codecadets'); }}>Next: Code Cadets</a>
             <a href="#/play/writingdesk" onClick={event => { event.preventDefault(); onLaunchGame?.('writingdesk'); }}>Write a discovery report</a>
