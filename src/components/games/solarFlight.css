@@ -1,0 +1,69 @@
+.discovery-game-content > .solar-trip[data-board-focus]:not([role]), .solar-focus.solar-trip {
+  background:radial-gradient(ellipse at 80% 30%,#30286a,#091941 70%);
+  color:#fff; min-height:calc(100dvh - var(--game-exit-height,56px) - 1px);
+}
+.solar-trip.solar-focus .focus-game-body.solar-play {
+  display:flex;flex-direction:column;width:100%;height:calc(100dvh - var(--game-exit-height,56px) - 1px);
+  min-height:460px;padding:0;text-align:center;font-weight:800;
+}
+.solar-trip .is-menu {background:#edf6ff;color:#223166;border-radius:0 0 24px 24px}
+.solar-play .focus-game-heading {display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 3%;margin:0}
+.solar-play .focus-game-heading h1 {font-size:clamp(18px,4.7vw,32px);text-align:left}
+.solar-play button {cursor:pointer;touch-action:manipulation}
+.solar-play button:focus-visible {outline:3px solid #ffcf43;outline-offset:1px}
+.solar-play .solar-focus-model {
+  flex:1 1 auto;min-height:150px;position:relative;border:0;border-radius:0;
+  background:radial-gradient(ellipse at 14% 90%,#41388a,transparent 47%),radial-gradient(ellipse at 90% 32%,#185079,transparent 55%),#080f32;
+}
+.solar-universe {width:100%;height:100%;position:absolute;inset:0;cursor:grab}
+.solar-universe:active {cursor:grabbing}
+.solar-static {display:flex;width:100%;height:100%;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.solar-static img {height:70%;object-fit:contain}
+.solar-tools,.solar-spin {
+  min-height:44px;padding:6px 15px;background:#edf5ff;color:#163774;border-radius:25px;
+  border:2px solid white;box-shadow:0 3px 0 #89a2dc;font-weight:900;
+}
+.solar-spin {position:absolute;bottom:5%;right:3%;font-size:clamp(16px,2vw,22px);background:#83fbe6;border-color:#c6fffa}
+.solar-callout {position:absolute;top:4%;left:3%;text-align:left;pointer-events:none;text-shadow:0 2px 5px #081134,0 0 10px #081134}
+.solar-callout strong,.solar-callout span {display:block;line-height:1.2}
+.solar-callout strong {font-size:clamp(24px,4vw,48px);color:#ffdf70}
+.solar-callout span {font-size:clamp(14px,2vw,20px)}
+.solar-play .solar-console {
+  display:grid;gap:clamp(6px,1.05vh,14px);padding:clamp(8px,1.5vh,18px) max(2%,calc((100% - 1120px)/2)) max(7px,env(safe-area-inset-bottom));
+  background:linear-gradient(#eaf4ff,#d4e7ff);border-top:3px solid #89cbff;color:#172b59;box-shadow:0 -5px 18px #37aef24a;
+}
+.solar-trip .solar-prompt {font-size:clamp(17px,2.4vw,25px);line-height:1.22;margin:0}
+.solar-trip .solar-last {font-size:clamp(15px,2vw,20px);line-height:1.24}
+.solar-ports {display:flex;gap:clamp(3px,1vw,10px);justify-content:center;flex-wrap:wrap}
+.solar-ports button {
+  width:calc((100% - 8 * clamp(3px,1vw,10px))/9);position:relative;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  color:#fff;background:linear-gradient(#394d96,#142866);border-radius:16px;
+  border:2px solid transparent;font-size:clamp(12px,1.65vw,17px);padding:2px 0 5px;line-height:1.18;
+}
+.solar-ports button img {height:clamp(46px,8.6vh,84px);max-width:100%;object-fit:contain;filter:drop-shadow(2px 4px 6px #0a153e)}
+.solar-ports button b {position:absolute;top:0;right:5%;color:#ffda3f;text-shadow:0 1px 2px #261865}
+.solar-ports button[aria-pressed=true] {border-color:#ffb624;background:linear-gradient(#11507a,#0e3475);box-shadow:inset 0 0 0 2px #fff5a7;color:#ffeb96}
+.solar-actions,.solar-trip .solar-answers {display:flex;gap:8px;justify-content:center}
+.solar-trip .solar-actions button,.solar-trip .solar-answers button {flex:1 1 0;max-width:420px;text-align:center}
+.solar-play .solar-console .focus-game-button {padding:5px 6px;min-height:48px;font-size:clamp(15px,2.1vw,21px);line-height:1.08;font-weight:900;border-radius:18px}
+.solar-play .solar-console .is-primary {background:linear-gradient(#ffdf63,#ffb732);border:2px solid #ffab00;color:#372467;box-shadow:0 3px 0 #c58931}
+.solar-trip .solar-numbered {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,80px);gap:5px;justify-content:center}
+.solar-trip .solar-numbered button {text-align:center}
+.solar-trip .solar-numbered button[aria-pressed=true] {background:#076659;color:white}
+.solar-trip .solar-discovery-meter {margin:0;padding:4px 10px}
+.solar-trip .solar-passport {font-size:clamp(13px,1.65vw,17px);color:#314d84;line-height:1.25}
+@media(max-width:695px){
+  .solar-ports button {width:19%;border-radius:13px}
+  .solar-ports button img {height:clamp(33px,6.2vh,56px)}
+}
+@media(max-height:540px) and (min-width:650px){
+  .solar-trip.solar-focus .focus-game-body.solar-play {display:grid;grid-template-columns:1fr 48%;grid-template-rows:auto 1fr;min-height:315px}
+  .solar-play .focus-game-heading {grid-column:span 2}
+  .solar-play .solar-console {align-content:center}
+  .solar-ports button {width:18%;font-size:11px;border-radius:12px}
+  .solar-ports button img {height:33px}
+  .solar-callout span {display:none}
+}
+.solar-trip .solar-play .solar-callout,.solar-trip .solar-static {color:#fff}
+.solar-trip .focus-game-body.solar-play .solar-console .focus-game-button.is-primary {background:linear-gradient(#ffdf63,#ffb732);border-color:#ffab00;color:#372467}

@@ -8,6 +8,10 @@ import { FocusMenu } from '../shared/FocusMenu.jsx';
 import { readDiscoveryPassport, saveDiscoveryPassport, seededPlanetOptions, discoveredPlanetBadges, solarPassportAwardTransitions } from '../../data/solarDiscoveryPassport.js';
 import { getOfflineVoiceClip } from '../../data/offlineVoice.js';
 
+import { readDesign } from '../little/games/rocketWorkshop.js';
+import { rocketModel } from '../little/games/rocketModel.js';
+import { flightPose, inspectionDistance, nextDiscovery } from './solarFlight.js';
+
 const PLANET_COLORS = {
   Mercury: 0x8c8c8c,
   Venus: 0xd89b44,
@@ -214,7 +218,10 @@ const addPlanetTexture = (mesh, planetName, planetAnchor = mesh) => {
   return null;
 };
 
-const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selectedPlanet }, ref) {
+const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selectedPlanet, playerId, onArrive, onDiscover }, ref) {
+  const flight = useRef(null);
+  const discover = useRef(onDiscover);
+  useEffect(() => { discover.current = onDiscover; }, [onDiscover]);
   const mountRef = useRef(null);
   const onSelectRef = useRef(onSelect);
   const pausedRef = useRef(paused);
@@ -259,6 +266,7 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
     },
     resetView: () => {
       if (!cameraRef.current || !controlsRef.current) return;
+      flight.current = null;
       focusedPlanetRef.current = null;
       cameraRef.current.position.set(0, -0.5 * fitDistanceRef.current, 0.87 * fitDistanceRef.current);
       controlsRef.current.target.set(0, 0, 0);
@@ -268,23 +276,22 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
       const anchor = planetAnchorsRef.current.get(planetName);
       const camera = cameraRef.current;
       const controls = controlsRef.current;
-      if (!anchor || !camera || !controls) return;
-      anchor.updateWorldMatrix(true, false);
-      const target = new THREE.Vector3();
-      anchor.getWorldPosition(target);
+      if (!anchor || !camera || !controls || webglUnavailable) {
+        onArrive(false);
+        return;
+      }
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const offset = camera.position.clone().sub(controls.target);
-      const minFocusDistance = 1.8;
-      const planetRadius = anchor.userData.planetRadius || 1;
-      controls.minDistance = Math.max(0.8, planetRadius * 1.5);
-      const distance = THREE.MathUtils.clamp(Math.max(planetRadius * (planetName === 'Saturn' ? 6 : 3.7), minFocusDistance), controls.minDistance, controls.maxDistance);
-      offset.set(0.2, 0.15, 1);
-      offset.setLength(distance);
-      controls.target.copy(target);
-      camera.position.copy(target).add(offset);
-      focusedPlanetRef.current = planetName;
-      controls.update();
+      flight.current = {
+        name: planetName, start: performance.now() - (reduced ? 1700 : 0),
+        origin: controls.target.clone(), distance: offset.length(), direction: offset.normalize(),
+      };
+      focusedPlanetRef.current = null;
+      controls.minDistance = .4;
+      controls.enabled = false;
+      onArrive(true);
     },
-  }), [changeZoom]);
+  }), [changeZoom, onArrive, webglUnavailable]);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -296,7 +303,7 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x020617);
+    scene.background = null;
     scene.fog = new THREE.FogExp2(0x020617, 0.005);
 
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
@@ -304,7 +311,7 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
 
     let renderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
     } catch {
       // Some low-end Android/WebView devices cannot create WebGL. Keep the
       // lesson usable through the planet list and fact panel instead of
@@ -324,10 +331,10 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.enabled = true;
-    controls.touches.ONE = null;
+    controls.touches.ONE = THREE.TOUCH.ROTATE;
     controls.touches.TWO = THREE.TOUCH.DOLLY_ROTATE;
     controls.enableZoom = false;
-    renderer.domElement.style.touchAction = 'pan-y';
+    renderer.domElement.style.touchAction = 'none';
     controls.dampingFactor = 0.06;
     controls.minDistance = 3.5;
     controls.maxDistance = 72;
@@ -345,6 +352,16 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
     inspectionLight.target.position.set(0, 0, -6);
     camera.add(inspectionLight, inspectionLight.target);
     scene.add(camera);
+    const design = readDesign(playerId);
+    const ship = rocketModel(design && !design.includes(null) ? design : [0,0,0,0,0,0], 'flight');
+    camera.add(ship.root);
+    const lost = event => {
+      event.preventDefault();
+      flight.current = null;
+      onArrive(false);
+      setWebglUnavailable(true);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', lost);
     const sunlight = new THREE.PointLight(0xffe7a3, 250, 100, 1.5);
     scene.add(sunlight);
 
@@ -503,10 +520,15 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerDown = null;
-    const handlePointerDown = (event) => { pointerDown = { x: event.clientX, y: event.clientY }; };
+    const handlePointerDown = (event) => {
+      if (event.isPrimary && !flight.current) pointerDown = { x: event.clientX, y: event.clientY, id: event.pointerId };
+      else pointerDown = null;
+    };
     const handlePointer = (event) => {
-      if (pointerDown && Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y) > 12) {
+      if (!pointerDown || pointerDown.id !== event.pointerId || flight.current) return;
+      if (Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y) > 12) {
         pointerDown = null;
+        if (focusedPlanetRef.current) discover.current();
         return;
       }
       pointerDown = null;
@@ -521,45 +543,77 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
         : clickableMeshes;
       const hit = raycaster.intersectObjects(visibleTargets, false)[0];
       const planetName = hit?.object?.userData?.planetName;
-      if (planetName) onSelectRef.current(planetName);
+      if (planetName && focusedPlanetRef.current) {
+        orbitGroups[PLANETS.findIndex(p => p.name === planetName)].userData.mesh.rotation.y += .4;
+        discover.current();
+      } else if (planetName) onSelectRef.current(planetName);
     };
     renderer.domElement.addEventListener('pointerdown', handlePointerDown);
     renderer.domElement.addEventListener('pointerup', handlePointer);
 
+    const focusDistance = anchor => inspectionDistance(anchor.userData.planetRadius,
+      anchor.userData.planetName === 'Saturn', camera.fov, camera.aspect);
+    function arrive(anchor) {
+      const target = anchor.getWorldPosition(new THREE.Vector3());
+      controls.minDistance = anchor.userData.planetRadius * 1.5;
+      controls.target.copy(target);
+      camera.position.copy(target).add(new THREE.Vector3(.2,.15,1).normalize().multiplyScalar(focusDistance(anchor)));
+      focusedPlanetRef.current = anchor.userData.planetName;
+      controls.enabled = true;
+      controls.update();
+    }
+    let previousWidth, previousHeight;
     const resize = () => {
-      const width = Math.max(320, mount.clientWidth);
-      const height = Math.max(360, mount.clientHeight);
-      const compact = width < 640;
+      const width = mount.clientWidth, height = mount.clientHeight;
+      if (!width || !height || (previousWidth === width && previousHeight === height)) return;
+      previousWidth = width;
+      previousHeight = height;
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
-      camera.fov = compact ? 52 : 48;
+      camera.fov = width < 640 ? 52 : 48;
       camera.updateProjectionMatrix();
       const outerOrbit = 3.8 + (PLANETS.length - 1) * 1.75;
       fitDistanceRef.current = (outerOrbit + 1.1) / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.min(1, camera.aspect)) * 1.08;
-      if (compact && controls.target.length() < 0.01) {
-        camera.position.set(0, 0, fitDistanceRef.current);
-        controls.minDistance = 3.5;
-      } else if (!compact && controls.target.length() < 0.01) {
-        camera.position.set(0, 0, fitDistanceRef.current);
-        controls.minDistance = 3.5;
-      }
+      controls.maxDistance = Math.max(72, fitDistanceRef.current * 1.4);
+      const anchor = planetAnchors.get(focusedPlanetRef.current);
+      if (anchor) arrive(anchor);
+      else if (!flight.current) camera.position.set(0, 0, fitDistanceRef.current);
     };
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(mount);
     resize();
-    const initialAnchor = planetAnchors.get(selectedPlanetRef.current);
-    if (initialAnchor) {
-      initialAnchor.updateWorldMatrix(true, false);
-      const target = initialAnchor.getWorldPosition(new THREE.Vector3());
-      controls.minDistance = Math.max(0.8, initialAnchor.userData.planetRadius * 1.5);
-      controls.target.copy(target);
-      camera.position.copy(target).add(new THREE.Vector3(0.2, 0.15, 1).normalize().multiplyScalar(Math.max(1.8, initialAnchor.userData.planetRadius * 3.7)));
-      controls.update();
-    }
 
     let frameId;
     const animate = () => {
       frameId = requestAnimationFrame(animate);
+      if (!mount.clientWidth || !mount.clientHeight || renderer.getContext().isContextLost()) return;
+      const now = performance.now();
+      const trip = flight.current;
+      const { progress, lift, landed } = flightPose(trip ? now - trip.start : 1640);
+      if (trip) {
+        const destination = planetAnchors.get(trip.name);
+        if (landed) {
+          arrive(destination);
+          flight.current = null;
+          onArrive(false);
+        } else {
+          const target = destination.getWorldPosition(new THREE.Vector3());
+          const coast = 9 + target.distanceTo(trip.origin) * .72;
+          const z = THREE.MathUtils.lerp(trip.distance, focusDistance(destination), progress) + coast * lift;
+          controls.target.lerpVectors(trip.origin, target, progress);
+          const direction = trip.direction.clone().lerp(new THREE.Vector3(.2,.15,1), progress);
+          direction.y -= .33 * lift;
+          camera.position.copy(controls.target).add(direction.setLength(z));
+        }
+      }
+      // The pilot's ship banks across the foreground while the real orbits move below.
+      ship.root.visible = Boolean(trip || focusedPlanetRef.current);
+      const view = Math.tan(camera.fov*Math.PI/360);
+      const drift = motionPreference.matches || pausedRef.current ? 0 : Math.sin(now * .0017);
+      ship.group.position.set(view * camera.aspect * (-.70 + .92 * lift),
+        view * (-.52 + .84 * lift + .04 * drift), -1);
+      ship.group.scale.setScalar(view * Math.min(1, camera.aspect) * (.095 + .032 * lift));
+      ship.fly(now, motionPreference.matches || pausedRef.current, -.62 - lift * .85, 4);
       selectionRings.forEach((ring, planetName) => {
         ring.visible = !focusedPlanetRef.current && planetName === selectedPlanetRef.current;
         ring.scale.setScalar(!pausedRef.current && !motionPreference.matches && ring.visible ? 1 + Math.sin(performance.now() / 260) * 0.08 : 1);
@@ -598,6 +652,7 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
       disposed = true;
       cancelAnimationFrame(frameId);
       resizeObserver.disconnect();
+      renderer.domElement.removeEventListener('webglcontextlost', lost);
       renderer.domElement.removeEventListener('pointerdown', handlePointerDown);
       renderer.domElement.removeEventListener('pointerup', handlePointer);
       controls.dispose();
@@ -608,26 +663,25 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
       if (renderer.domElement.parentNode === mount) mount.removeChild(renderer.domElement);
       planetAnchors.clear();
     };
-  }, []);
+  }, [playerId, onArrive]);
 
   if (webglUnavailable) {
-    return (
-      <div className="grid h-full min-h-[360px] place-items-center bg-[radial-gradient(circle_at_center,#172554,#030712_72%)] p-6 text-center text-white">
-        <div className="max-w-sm rounded-3xl border border-cyan-200/30 bg-slate-950/80 p-6 shadow-2xl">
-          <div className="text-6xl" aria-hidden="true">🪐</div>
-          <h3 className="mt-3 text-xl font-black text-cyan-200">3D view unavailable</h3>
-          <p className="mt-2 text-sm font-bold text-white/70">Choose a world below to explore its facts and challenge.</p>
-        </div>
-      </div>
-    );
+    return <button type="button" className="solar-static" onClick={onDiscover}>
+      <img src={portrait(selectedPlanet)} alt={selectedPlanet.name} />Tap for a fact
+    </button>;
   }
 
-  return <div ref={mountRef} className="h-[min(54svh,470px)] min-h-[360px] w-full md:h-[580px]" />;
+  return <div ref={mountRef} className="solar-universe" />;
 });
+
+const quizClues = { Mercury:3, Venus:0, Earth:1, Mars:3, Jupiter:2, Saturn:0, Uranus:0, Neptune:4, Pluto:1 };
+const portrait = planet => `/models/solar-v1/${planet.name.toLowerCase()}.png`;
 
 const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaunchGame, playSfx, soundOn, onToggleSound, speak, cancelNarration = () => {}, onCelebrate, playerId, onPhaseChange, registerDirty }) => {
   const difficulty = useGameDifficulty('solar');
   const orreryRef = useRef(null);
+  const [flying,setFlying] = useState(false);
+  const [revealed,setRevealed] = useState(false);
   const [selectedPlanet, setSelectedPlanet] = useState(PLANETS[2]);
   const [exploreSeed, setExploreSeed] = useState(() => crypto.getRandomValues(new Uint32Array(1))[0]);
   const [mission, setMission] = useState(null);
@@ -688,7 +742,7 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
 
 
   const selectPlanet = useCallback((planetName, focus = true) => {
-    if (pendingSave) return;
+    if (pendingSave || flying || mission) return;
     const planet = PLANETS.find((item) => item.name === planetName);
     if (!planet) return;
     cancelNarration();
@@ -697,14 +751,17 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
     setOverview(false);
     setSelectedPlanet(planet);
     setActiveFact(0);
+    setRevealed(false);
     setQuizFeedback(completedQuizzes[planet.name] ? 'Correct — this challenge is already in your passport.' : '');
     playSfx('chime');
     sayPackaged(`${planet.name}. ${planet.subtitle}. ${planet.mission}`);
     if (focus) orreryRef.current?.focusPlanet(planet.name);
     else orreryRef.current?.resetView();
-  }, [cancelNarration, completedQuizzes, pendingSave, playSfx, sayPackaged]);
+  }, [cancelNarration, completedQuizzes, pendingSave, playSfx, sayPackaged, flying, mission]);
 
   const startMission = () => {
+    if (overview) { orreryRef.current?.focusPlanet(selectedPlanet.name); setOverview(false); }
+    setRevealed(false);
     cancelNarration();
     setQuizFeedback('');
     setMission({ planet: selectedPlanet.name, seed: crypto.getRandomValues(new Uint32Array(1))[0], difficulty, stage: 'discover', factsSeen: [] });
@@ -728,6 +785,7 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
     const fact = selectedPlanet.facts[index];
     const key = `${selectedPlanet.name}-${index}`;
     setActiveFact(index);
+    setRevealed(true);
     playSfx('sparkle');
     sayPackaged(`Discovery ${index + 1}. ${fact}`);
 
@@ -778,7 +836,11 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
 
   const rehearsalJourney = new URLSearchParams(window.location.search).get('journey') === 'discovery';
   const inMission = Boolean(currentMissionStage);
-  const showScene = panel === 'play' && !inMission;
+  const showScene = panel === 'play';
+  const spin = () => {
+    if (!showScene || flying || overview || (inMission && currentMissionStage !== 'discover')) return;
+    handleFact(nextDiscovery(selectedPlanet, discoveredFacts, mission?.factsSeen, revealed ? activeFact : -1));
+  };
   const closeOptions = () => setPanel('play');
   const leave = () => { cancelNarration(); onBack?.(); };
   const orbitAction = action => { action(); closeOptions(); };
@@ -803,19 +865,32 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
     { label: backLabel, action: leave },
   ];
 
-  return <div className="focus-game solar-focus" data-board-focus="">
-    <main className={`focus-game-body${panel !== 'play' ? ' is-menu' : ''}`}>
+  const name = selectedPlanet.name;
+  const stage = currentMissionStage;
+  const facts = selectedPlanet.facts;
+  const fact = revealed && !overview && (!stage || stage === 'discover' || stage === 'compare') && facts[activeFact];
+  const prompt = flying ? `Flying to ${name}…` : overview ? 'Tap a world to fly there!' :
+    stage === 'challenge' ? selectedPlanet.quiz.question :
+    stage === 'complete' ? 'Mission saved!' :
+    stage === 'compare' ? selectedPlanet.compare :
+    fact || (stage === 'discover' ? 'Spin the world to find three facts!' : 'Spin the world or fly to another one!');
+  return <div className="focus-game solar-focus solar-trip" data-board-focus="">
+    <main className={`focus-game-body${!showScene ? ' is-menu' : ' solar-play'}`}>
       <header className="focus-game-heading">
-        {inMission && panel === 'play' && <p>Solar System Explorer · {selectedPlanet.name}</p>}
-        <h1>{panel === 'details' ? `About ${selectedPlanet.name}` : inMission && panel === 'play' ? currentMissionStage === 'complete' ? 'Mission saved!' : `${selectedPlanet.name} mission` : 'Solar System Explorer'}</h1>
+        <h1>{panel === 'details' ? `About ${name}` : inMission && showScene ? `${name} mission` : 'Solar System Explorer'}</h1>
+        {showScene && <button className="solar-tools" type="button" disabled={flying} onClick={() => setPanel('options')}>Options</button>}
       </header>
-      {showScene && <label className="focus-game-menu solar-focus-world">Choose a world
-        <select value={selectedPlanet.name} disabled={Boolean(pendingSave)} onChange={event => selectPlanet(event.target.value)}>
-          {PLANETS.map(planet => <option key={planet.name} value={planet.name}>{planet.name}{planet.name === 'Pluto' ? ' (dwarf planet)' : ''}{badges.includes(planet.name) ? ' ★' : ''}</option>)}
-        </select>
-      </label>}
-      <div className={showScene ? 'solar-focus-model' : 'hidden'} data-solar-view={overview ? 'overview' : selectedPlanet.name}>
-        <SolarOrrery ref={orreryRef} onSelect={selectPlanet} paused={paused} selectedPlanet={selectedPlanet} />
+      <div className={showScene ? 'solar-focus-model' : 'hidden'} data-solar-view={overview ? 'overview' : name} data-flight={flying ? 'flying' : 'landed'}>
+        <SolarOrrery ref={orreryRef} onSelect={selectPlanet} onDiscover={spin} onArrive={setFlying} playerId={playerId} paused={paused} selectedPlanet={selectedPlanet} />
+        <div className="solar-callout">
+          <strong>{overview ? 'Our Solar System' : name}</strong>
+          <span>{overview ? 'Sizes and distances simplified' : selectedPlanet.subtitle}</span>
+        </div>
+        {!overview && !flying && (!stage || stage === 'discover') &&
+          <button type="button" className="solar-spin" disabled={Boolean(pendingSave)} onClick={() => {
+            orreryRef.current?.rotate('y',.7);
+            spin();
+          }}>↻ Spin</button>}
       </div>
       {panel === 'options' ? <FocusMenu choices={options} onBack={closeOptions} /> : panel === 'details' ? <>
         <p className="focus-game-message">{selectedPlanet.subtitle}</p>
@@ -824,49 +899,53 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
         <p>{selectedPlanet.compare}</p>
         <button type="button" className="focus-game-button mt-3" onClick={closeOptions}>Back to exploration</button>
       </> : <>
-        {!inMission ? <>
-          <p className="focus-game-message">Drag to turn the model. Sizes and distances are simplified.</p>
-          <div className="focus-game-actions">
-            <button type="button" className="focus-game-button is-primary" disabled={Boolean(pendingSave)} onClick={startMission}>{completedQuizzes[selectedPlanet.name] ? 'Replay' : 'Start'} {selectedPlanet.name} mission</button>
-            <button type="button" className="focus-game-button solar-model-button" onClick={toggleOverview}>{overview ? `Inspect ${selectedPlanet.name}` : 'Show all planets'}</button>
-            <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
-          </div>
-        </> : <>
-          {currentMissionStage === 'discover' && <>
-            <div className="solar-discovery-meter">
-              <p>Discoveries <strong data-solar-facts-seen>{mission.factsSeen.length}/3</strong></p>
-              <progress aria-label="Discoveries seen" value={mission.factsSeen.length} max={3} />
-            </div>
-            <p className="focus-game-message">Tap three facts to open the challenge.</p>
-            <div className="solar-focus-facts" aria-label="Discovery facts">
-              {selectedPlanet.facts.map((fact,index) => <button key={fact} type="button" className="focus-game-button" disabled={Boolean(pendingSave)} onClick={() => handleFact(index)} aria-pressed={mission.factsSeen.includes(index)}>
-                {mission.factsSeen.includes(index) ? '✓ ' : ''}{fact}
+        <section className="solar-console">
+          {stage === 'compare' && fact && <p className="solar-last">{fact}</p>}
+          {stage === 'complete' ? <h2 className="solar-prompt">{prompt}</h2> : <p className="solar-prompt" aria-live="polite">{prompt}</p>}
+          {saveWarning && <p role="alert">{saveWarning}</p>}
+          {saveWarning && pendingSave && <button type="button" className="focus-game-button is-primary" onClick={retryPassportSave}>Retry save</button>}
+          {!inMission ? <>
+            <nav className="solar-ports" aria-label="Choose a world">
+              {PLANETS.map(planet => <button key={planet.name} type="button" disabled={Boolean(pendingSave)||flying}
+                aria-label={`Fly to ${planet.name}${planet.name === 'Pluto' ? ', a dwarf planet' : ''}`}
+                aria-pressed={!overview && planet.name === name} data-fly-to={planet.name} onClick={() => selectPlanet(planet.name)}>
+                <img src={portrait(planet)} alt="" />
+                {badges.includes(planet.name) && <b aria-label="Badge earned">★</b>}
+                {planet.name}
               </button>)}
+            </nav>
+            <div className="solar-actions">
+              <button type="button" className="focus-game-button is-primary" disabled={Boolean(pendingSave)||flying} onClick={startMission}>{completedQuizzes[name] ? 'Replay' : 'Start'} {name} mission</button>
+              <button type="button" className="focus-game-button solar-model-button" disabled={Boolean(pendingSave)||flying} onClick={toggleOverview}>{overview ? `Inspect ${name}` : 'Show all planets'}</button>
             </div>
+          </> : <>
+            {stage === 'discover' && <>
+              <div className="solar-discovery-meter">
+                <p>Discoveries <strong data-solar-facts-seen>{mission.factsSeen.length}/3</strong></p>
+                <progress aria-label="Discoveries seen" value={mission.factsSeen.length} max={3} />
+              </div>
+              <div className="solar-focus-facts solar-numbered" aria-label="Discovery facts">
+                {facts.map((text,index) => <button key={text} type="button" aria-label={`Discovery ${index+1}`} className="focus-game-button" disabled={Boolean(pendingSave)||flying} onClick={() => handleFact(index)} aria-pressed={mission.factsSeen.includes(index)}>
+                  {mission.factsSeen.includes(index) ? '✓' : index+1}
+                </button>)}
+              </div>
+            </>}
+            {stage === 'challenge' && <>
+              <div className="solar-focus-facts solar-answers" aria-label="Choose your answer">
+                {quizOptions.map(option => <button key={option} type="button" className="focus-game-button" disabled={Boolean(pendingSave)} onClick={() => handleQuiz(option)}>{option}</button>)}
+              </div>
+              {quizFeedback && <p role="status" className="solar-last">{quizFeedback.startsWith('Not quite') ? `Try again. ${facts[quizClues[name]]}` : quizFeedback}</p>}
+            </>}
+            {stage === 'complete' && <p role="status">Your {name} mission is saved in the discovery passport.</p>}
+            {stage === 'compare' && <button type="button" className="focus-game-button is-primary" onClick={() => continueMission('challenge')}>Next: Challenge</button>}
+            {stage === 'complete' && <button type="button" className="focus-game-button is-primary" onClick={() => setMission(null)}>Explore another world</button>}
           </>}
-          {currentMissionStage === 'compare' && <p className="pattern-focus-explanation">{selectedPlanet.compare}</p>}
-          {currentMissionStage === 'challenge' && <>
-            <p className="focus-game-message">{selectedPlanet.quiz.question}</p>
-            <div className="solar-focus-facts" aria-label="Choose your answer">
-              {quizOptions.map(option => <button key={option} type="button" className="focus-game-button" disabled={Boolean(pendingSave)} onClick={() => handleQuiz(option)}>{option}</button>)}
-            </div>
-            {quizFeedback && <p role="status" className="focus-game-message">{quizFeedback}</p>}
-          </>}
-          {currentMissionStage === 'complete' && <p role="status" className="pattern-focus-explanation">Your {selectedPlanet.name} mission is saved in the discovery passport.</p>}
-          {saveWarning && <p role="alert" className="focus-game-message">{saveWarning}</p>}
-          <div className="focus-game-actions mt-3">
-            {saveWarning && pendingSave
-              ? <button type="button" className="focus-game-button is-primary" onClick={retryPassportSave}>Retry save</button>
-              : currentMissionStage === 'compare' ? <button type="button" className="focus-game-button is-primary" onClick={() => continueMission('challenge')}>Next: Challenge</button>
-                : currentMissionStage === 'complete' && <button type="button" className="focus-game-button is-primary" onClick={() => setMission(null)}>Explore another world</button>}
-            <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
-          </div>
-        </>}
-        <p className="mt-3 text-sm font-bold" aria-label="Discovery passport">Passport · {Object.keys(discoveredFacts).length} facts · {Object.keys(completedQuizzes).length} missions · {badges.length} badges</p>
-        {rehearsalJourney && <nav aria-label="Continue your discovery" className="mt-3 flex flex-wrap gap-3">
-          <a href="#/play/codecadets" onClick={event => { event.preventDefault(); onLaunchGame?.('codecadets'); }}>Next: Code Cadets</a>
-          <a href="#/play/writingdesk" onClick={event => { event.preventDefault(); onLaunchGame?.('writingdesk'); }}>Write a discovery report</a>
-        </nav>}
+          <p className="solar-passport" aria-label="Discovery passport">Passport · {Object.keys(discoveredFacts).length} facts · {Object.keys(completedQuizzes).length} missions · {badges.length} badges</p>
+          {rehearsalJourney && <nav aria-label="Continue your discovery" className="mt-3 flex flex-wrap gap-3">
+            <a href="#/play/codecadets" onClick={event => { event.preventDefault(); onLaunchGame?.('codecadets'); }}>Next: Code Cadets</a>
+            <a href="#/play/writingdesk" onClick={event => { event.preventDefault(); onLaunchGame?.('writingdesk'); }}>Write a discovery report</a>
+          </nav>}
+        </section>
       </>}
     </main>
   </div>;

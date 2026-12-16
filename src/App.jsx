@@ -1,3 +1,4 @@
+import './components/games/solarFlight.css';
 import DiscoveryHeader from './components/shared/DiscoveryHeader.jsx';
 import LetterLaunchBadgeCollection from './components/shared/LetterLaunchBadgeCollection.jsx';
 import Batch3BadgeCollections from './components/shared/Batch3BadgeCollections.jsx';

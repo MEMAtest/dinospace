@@ -123,3 +123,19 @@ test('Fire narration accepts exact packaged single and chained clips, and fails 
   assert.equal(exactRescueSegments('6 All the fires are out!', { segments: ['', LITTLE_LINES.fireDone] }, hasClip), null);
   assert.equal(exactRescueSegments('6 All the fires are out!', { segments: [] }, hasClip), null);
 });
+
+import { rescueLayout, sprayTarget } from '../src/components/little/games/rescueLayout.js';
+
+test('six fire targets fit their 3D windows on rotation, and each jet reaches just the nearest burning window', () => {
+  for(const [width,height] of [[320,510],[390,784],[820,1120],[1440,840],[844,330],[1180,760]]){
+    const layout=rescueLayout(width,height);
+    const fires=layout.windows.map((_,id)=>({id,slot:id,health:1}));
+    assert.equal(sprayTarget(layout,fires,{x:.04*width,y:.20*height}),null);
+    for(const [i,point] of layout.windows.entries()){
+      const r=Math.max(22,layout.size/2);
+      assert.ok(point.x>r && point.x<width-r && point.y>r && point.y<height-r);
+      assert.equal(sprayTarget(layout,fires,point),i);
+      assert.equal(sprayTarget(layout,fires.map(f=>f.id===i?{...f,health:0}:f),point),null);
+    }
+  }
+});

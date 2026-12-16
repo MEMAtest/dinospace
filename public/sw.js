@@ -1,6 +1,6 @@
 // Bump the app shell cache when compiled application assets change. Media has
 // its own stable cache so an app upgrade does not discard clips already used.
-const CACHE_NAME = 'amari-discovery-v171';
+const CACHE_NAME = 'amari-discovery-v172';
 const MEDIA_CACHE_NAME = 'amari-discovery-media-v1';
 const PRECACHE_ASSETS = []; // __PRECACHE_ASSETS__
 // The illustrated selectors use public URLs outside the compiled assets.
@@ -20,7 +20,14 @@ const FLIGHT_ART = [
   ...['body', 'fins', 'flame', 'nose', 'window'].map(id => `/art/rocket-parts-v2/rocket-${id}.webp`),
   '/models/solar-v2/earth.glb',
 ];
-const OPTIONAL_ART = new Set([...STUDIO_COVERS, ...FLIGHT_ART]);
+const RESCUE_SOLAR_ART = [
+  '/art/catalog-v3/game-solar.webp', '/art/catalog-v3/game-firerescue.webp',
+  '/art/adventures/make-ten.svg', '/art/shadow-match-v2/spino.webp',
+  ...['addition','subtraction','timeteller','numberline','fuelup','math','german','worldmap','dino','factfinder','astronaut'].map(id => `/art/catalog-v3/game-${id}.webp`),
+  ...['mercury','venus','mars','jupiter','saturn','uranus','neptune','pluto'].map(id => `/models/solar-v1/${id}.glb`),
+  ...['mercury','venus','earth','mars','jupiter','uranus','neptune','pluto'].map(id => `/models/solar-v1/${id}.png`),
+];
+const OPTIONAL_ART = new Set([...STUDIO_COVERS, ...FLIGHT_ART, ...RESCUE_SOLAR_ART]);
 const validArt = (path, response) => {
   const mime = response.headers.get('content-type')?.split(';')[0];
   return path.endsWith('.glb') ? mime === 'model/gltf-binary' : mime?.startsWith('image/');
@@ -158,7 +165,7 @@ self.addEventListener('install', (event) => {
         await cache.addAll(CORE_APP_SHELL);
         await cacheInBatches(cache, PRECACHE_ASSETS);
         // A missing cover must never block the game or cache a fallback HTML page.
-        const signal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout?.(5000);
+        const signal = typeof AbortSignal !== 'undefined' && AbortSignal.timeout?.(12000);
         await Promise.allSettled([...OPTIONAL_ART].map(async path => {
           const response = await fetch(path, signal ? { signal } : {});
           if (response.ok && response.type === 'basic' && validArt(path, response)) {

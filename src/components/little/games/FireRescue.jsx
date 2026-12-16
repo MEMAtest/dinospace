@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import LittleGameShell from '../LittleGameShell.jsx';
 import HandHint from '../HandHint.jsx';
-import { Smoke } from '../VehicleArt.jsx';
+import { Check, Droplets } from 'lucide-react';
+import { rescueVillage } from './rescueVillage.js';
+import { rescueLayout, sprayTarget } from './rescueLayout.js';
+import './fireRescue.css';
 import { artUrl } from '../littleArt.js';
 import { useRoundHint } from '../useRoundHint.js';
 import { LITTLE_LINES } from '../../../data/littleGames.js';
@@ -9,15 +12,8 @@ import { getOfflineVoiceClip } from '../../../data/offlineVoice.js';
 import { pairRoundAttribution } from './pairAttemptAttribution.js';
 import { bindRescuePauseCancellation, buildFireMissionTargets, exactRescueSegments } from './rescueMissionLogic.js';
 
-// Positions are percentages of the authored scene. The house stays on the
-// right and the truck stays on the left, so the hose sprays across the scene.
-const FIRE_SPOTS = [
-  { x: 52, y: 44 }, { x: 70, y: 44 }, { x: 88, y: 44 },
-  { x: 52, y: 66 }, { x: 88, y: 66 }, { x: 70, y: 24 },
-];
-const NOZZLE = { x: 28, y: 83 };
+const FIRE_SPOTS = Array.from({length:6}, (_,slot)=>({slot}));
 const HOUSE_COLOURS = ['#fca5a5', '#fde68a', '#bfdbfe', '#c4b5fd', '#bbf7d0'];
-const HIT_RADIUS = 11;
 const SPRAY_MS = 1200;
 const EMPTY_AIM_GUIDANCE_MS = 650;
 const RESCUE_TRUCK = artUrl('rescue-firetruck');
@@ -26,7 +22,58 @@ const RESCUE_FLAME = artUrl('rescue-flame');
 const RescueTruck = ({ className = '' }) => <img src={RESCUE_TRUCK} alt="Fire truck" className={`object-contain ${className}`} draggable={false} />;
 const RescueFlame = ({ className = '', style }) => <img src={RESCUE_FLAME} fetchPriority="high" alt="" className={`object-contain ${className}`} style={style} draggable={false} />;
 
-const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, firstRound, playId, round, paused, focusFirstTarget }) => {
+function Village({layout, colour, aim, destination}) {
+  const ref = useRef(null);
+  const village = useRef(null);
+  const [fallback, setFallback] = useState(false);
+  useLayoutEffect(() => {
+    const canvas = ref.current;
+    const lose = () => setFallback(true);
+    try {
+      village.current = rescueVillage(canvas, layout, colour);
+      canvas.dataset.ready = 'true';
+    } catch { lose(); }
+    canvas.addEventListener('webglcontextlost', lose);
+    return () => {
+      canvas.removeEventListener('webglcontextlost', lose);
+      village.current?.dispose();
+      village.current = null;
+    };
+  }, [layout, colour]);
+  useLayoutEffect(() => {
+    village.current?.aim(aim || destination || layout.windows[0]);
+  }, [aim, destination, layout]);
+  return <>
+    <canvas className="absolute inset-0 h-full w-full" aria-hidden="true" ref={ref} data-rescue-village="" hidden={fallback}/>
+    {fallback && <>
+      <div className="rescue-house" style={{background:colour,width:layout.w,height:layout.h-layout.roof,left:layout.x-layout.w/2,top:layout.bottom-layout.h+layout.roof}}/>
+      {layout.windows.map(({x,y},i)=><div key={i} className="rescue-window" style={{left:x,top:y,width:layout.size}}/>)}
+      <div className="absolute" style={{width:layout.truck,left:layout.truckX-layout.truck/2,bottom:layout.height-layout.truckY}}><RescueTruck className="w-full"/></div>
+    </>}
+  </>;
+}
+
+function Water({layout, aim}) {
+  const {nozzle,truck}=layout;
+  const dx=aim.x-nozzle.x, dy=aim.y-nozzle.y;
+  const length=Math.hypot(dx,dy);
+  const offset=Math.min(.2*truck, length)/Math.max(length,1);
+  const x=nozzle.x+dx*offset, y=nozzle.y+dy*offset;
+  const arc=Math.min(length*.17,layout.height*.09);
+  const d=`M${x} ${y} Q${(x+aim.x)/2} ${(y+aim.y)/2-arc} ${aim.x} ${aim.y}`;
+  const r=Math.max(6,layout.size*.105);
+  return <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+    <path d={d} stroke="#126fbe" strokeWidth={r*1.72} strokeLinecap="round" fill="none"/>
+    <path d={d} stroke="#58eaff" strokeWidth={r*1.32} strokeLinecap="round" fill="none"/>
+    <path d={d} stroke="white" strokeWidth={r*.54} strokeLinecap="round" strokeDasharray="16 12" fill="none" className="rescue-rush"/>
+    <circle cx={aim.x} cy={aim.y} r={r*1.35} fill="#c1f7ff" stroke="white" strokeWidth="2"/>
+    {Array.from({length:8},(_,i)=><g key={i} transform={`translate(${aim.x} ${aim.y}) rotate(${i*45})`}>
+      <ellipse cy={r*2.1} rx={r*.32} ry={r*.61} fill={i%2?'#78eaff':'white'} className="rescue-drop" style={{animationDelay:i%2?'-.22s':'0s'}}/>
+    </g>)}
+  </svg>;
+}
+
+const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, firstRound, paused, focusFirstTarget }) => {
   const hint = useRoundHint({ demo: firstRound });
   const [initialFires] = useState(() => targetSpots.map((spot, id) => ({ ...spot, id, health: 1 })));
   const [fires, setFires] = useState(initialFires);
@@ -35,6 +82,7 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
   const [aim, setAim] = useState(null);
   const [guidance, setGuidance] = useState('Hold the water on a flame to put it out.');
   const sceneRef = useRef(null);
+  const [layout,setLayout] = useState(null);
   const aimRef = useRef(null);
   const inputRef = useRef(null);
   const finishedKeyboardTargetRef = useRef(null);
@@ -50,6 +98,7 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
   const allOut = fires.length > 0 && fires.every((fire) => fire.health <= 0);
   const firesLeft = fires.filter((fire) => fire.health > 0).length;
 
+  const spraying = Boolean(aim);
   const stopSpray = useCallback(() => {
     inputRef.current = null;
     emptyAimSinceRef.current = null;
@@ -57,11 +106,24 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
     setAim(null);
   }, []);
 
+  useLayoutEffect(() => {
+    const scene=sceneRef.current;
+    const resize=()=>{
+      const {width,height}=scene.getBoundingClientRect();
+      if(!width || !height)return;
+      stopSpray();
+      setLayout(prev=>prev?.width===width && prev?.height===height?prev:rescueLayout(width,height));
+    };
+    resize();
+    const observer=new ResizeObserver(resize);
+    observer.observe(scene);
+    return ()=>observer.disconnect();
+  },[stopSpray]);
+
   const exposeGuidance = useCallback(() => {
     if (emptyAimGuidanceRef.current) return;
     emptyAimGuidanceRef.current = true;
     hintExposedRef.current = true;
-    setGuidance('Keep the water on the flame. Hold to spray.');
   }, []);
 
   useEffect(() => {
@@ -74,17 +136,22 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
   }, [stopSpray]);
 
   useEffect(() => {
-    if (paused) stopSpray();
+    if (paused) {
+      // Discard the held input before the menu can close.
+      inputRef.current=null;
+      aimRef.current=null;
+      const clear=requestAnimationFrame(stopSpray);
+      return ()=>cancelAnimationFrame(clear);
+    }
   }, [paused, stopSpray]);
 
   useEffect(() => {
-    if (focusFirstTarget) sceneRef.current?.querySelector('[data-fire-keyboard-target]')?.focus();
-  }, [focusFirstTarget]);
+    if (focusFirstTarget && layout) sceneRef.current?.querySelector('[data-fire-keyboard-target]')?.focus();
+  }, [focusFirstTarget,layout]);
 
   useEffect(() => {
     if (finishedKeyboardTargetRef.current == null) return;
     finishedKeyboardTargetRef.current = null;
-    stopSpray();
     // The extinguished button has been removed. Keep keyboard play in the
     // scene unless the user deliberately moved focus outside it.
     if (document.activeElement !== document.body && !sceneRef.current?.contains(document.activeElement)) return;
@@ -110,7 +177,7 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
         ...pairRoundAttribution({ mistakes: hint.mistakes, hintExposed: hintExposedRef.current }),
         review: (
           <div className="mx-auto max-w-sm rounded-2xl border-2 border-orange-200 bg-orange-50 p-3 text-orange-950">
-            <p className="text-lg font-black">You put out all {count} {count === 1 ? 'fire' : 'fires'}.</p>
+            <p className="text-lg font-black">{count === 1 ? 'You put out the fire!' : `You put out all ${count} fires!`}</p>
             <p className="mt-1 font-bold">You held the water on each flame until it went out.</p>
           </div>
         ),
@@ -120,6 +187,7 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
   }, [allOut, count, hint.mistakes]);
 
   useEffect(() => {
+    if (!layout || !spraying || paused || allOut) return;
     let frame;
     let last = performance.now();
     const tick = (now) => {
@@ -128,12 +196,10 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
       last = now;
       const target = aimRef.current;
       if (inputRef.current && target) {
-        let foundFire = false;
-        let changed = false;
+        const hit = sprayTarget(layout,firesRef.current,target);
+
         const next = firesRef.current.map((fire) => {
-          if (fire.health <= 0 || Math.hypot(fire.x - target.x, fire.y - target.y) > HIT_RADIUS) return fire;
-          foundFire = true;
-          changed = true;
+          if (fire.id !== hit) return fire;
           const health = Math.max(0, fire.health - dt / SPRAY_MS);
           if (health === 0) {
             if (inputRef.current.type === 'keyboard' && inputRef.current.fireId === fire.id) {
@@ -145,31 +211,34 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
           }
           return { ...fire, health };
         });
-        if (foundFire) {
+        if (hit !== null) {
           emptyAimSinceRef.current = null;
-          setGuidance('Keep holding the water on the flame.');
-        } else {
-          if (emptyAimSinceRef.current == null) emptyAimSinceRef.current = now;
-          if (now - emptyAimSinceRef.current >= EMPTY_AIM_GUIDANCE_MS) exposeGuidance();
-        }
-        if (changed) {
+          setGuidance('Keep holding!');
           firesRef.current = next;
           setFires(next);
+          if(finishedKeyboardTargetRef.current !== null || outCountRef.current === count) stopSpray();
+        } else {
+          if (emptyAimSinceRef.current == null) emptyAimSinceRef.current = now;
+          if (now - emptyAimSinceRef.current >= EMPTY_AIM_GUIDANCE_MS) {
+            exposeGuidance();
+            setGuidance('Move the water to a flame!');
+          } else setGuidance('Aim at a flame.');
         }
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [count, exposeGuidance]);
+  }, [count, exposeGuidance, layout, spraying, paused, allOut, stopSpray]);
 
   const toScene = (event) => {
     const rect = sceneRef.current?.getBoundingClientRect();
     if (!rect?.width || !rect?.height) return null;
-    return { x: ((event.clientX - rect.left) / rect.width) * 100, y: ((event.clientY - rect.top) / rect.height) * 100 };
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   };
 
   const beginSpray = (point, input) => {
+    setGuidance('Aim at a flame.');
     inputRef.current = input;
     hint.touch();
     aimRef.current = point;
@@ -178,7 +247,7 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
   };
 
   const startPointerSpray = (event) => {
-    if (paused || allOut || inputRef.current || (event.button != null && event.button !== 0)) return;
+    if (!layout || paused || allOut || inputRef.current || (event.button != null && event.button !== 0)) return;
     const point = toScene(event);
     if (!point) return;
     event.preventDefault();
@@ -191,7 +260,7 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
   const moveSpray = (event) => {
     if (!ownsPointer(event)) return;
     const point = toScene(event);
-    if (!point) return;
+    if (!point || point.x < 0 || point.x > layout.width || point.y < 0 || point.y > layout.height) return stopSpray();
     aimRef.current = point;
     setAim(point);
   };
@@ -205,7 +274,7 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
     event.preventDefault();
     event.stopPropagation();
     if (paused || allOut || inputRef.current || event.repeat) return;
-    beginSpray({ x: fire.x, y: fire.y }, { type: 'keyboard', key: event.key, fireId: fire.id });
+    beginSpray(layout.windows[fire.slot], { type: 'keyboard', key: event.key, fireId: fire.id });
   };
 
   const stopKeyboardSpray = (event, fire) => {
@@ -216,7 +285,7 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
   };
 
   return (
-    <div className="absolute inset-0 overflow-hidden">
+    <div className="rescue-stage">
       <div
         ref={sceneRef}
         onPointerDown={startPointerSpray}
@@ -228,76 +297,40 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
         onContextMenu={(event) => event.preventDefault()}
         role="application"
         aria-label="Hold and aim water at the flames. Keyboard users can focus a flame and hold Space or Enter."
-        className="relative mx-auto h-full touch-none overflow-hidden bg-gradient-to-b from-sky-300 to-sky-100 shadow-2xl"
-        style={{ width: 'min(100%, max(26rem, 56.25dvh))' }}
+        className="rescue-town"
       >
-        {artUrl('fire-house') ? (
-          <img src={artUrl('fire-house')} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-fill" draggable={false} />
-        ) : (
-        <>
-          <div className="absolute inset-x-0 bottom-0 h-[16%] bg-gradient-to-b from-lime-400 to-green-600" />
-          <div className="absolute bottom-[16%] left-[42%] right-[3%] h-[62%] rounded-t-lg border-4 border-slate-800" style={{ background: houseColour }}>
-            <div className="absolute bottom-0 left-[38%] h-[36%] w-[24%] rounded-t-full border-4 border-b-0 border-slate-800 bg-amber-700" />
-          </div>
-          <div className="absolute left-[39%] right-0 top-[4%] h-[20%] border-slate-800 bg-rose-700" style={{ clipPath: 'polygon(50% 0, 100% 100%, 0 100%)' }} />
-          {[{ x: 52, y: 44 }, { x: 70, y: 44 }, { x: 88, y: 44 }, { x: 52, y: 66 }, { x: 88, y: 66 }].map((window) => (
-            <div key={`${window.x}-${window.y}`} className="absolute h-[13%] w-[11%] -translate-x-1/2 -translate-y-1/2 rounded-md border-4 border-slate-800 bg-sky-200" style={{ left: `${window.x}%`, top: `${window.y}%` }} />
-          ))}
-        </>
-        )}
-
         <p className="fire-focus-count" data-all-out={allOut || undefined} role="status"><strong data-fires-left>{firesLeft}</strong> {firesLeft === 1 ? 'fire' : 'fires'} left</p>
         <div role="status" aria-live="polite" className="pointer-events-none fire-focus-guidance" data-spraying={aim ? true : undefined}>
-          {allOut ? 'The house is safe.' : aim ? guidance : 'Hold the water on a flame.'}
+          <Droplets aria-hidden="true"/>
+          {allOut ? 'The house is safe!' : aim ? guidance : 'Hold a flame to spray!'}
         </div>
-
-        {fires.map((fire) => (
-          <div key={`${playId}-${round}-${fire.id}`} data-fire={fire.health > 0 ? 'burning' : 'out'} className="pointer-events-none absolute -translate-x-1/2 -translate-y-[70%]" style={{ left: `${fire.x}%`, top: `${fire.y}%`, width: '19%' }}>
-            {fire.health > 0
-              ? <RescueFlame className="w-full animate-flicker" style={{ transform: `scale(${0.35 + fire.health * 0.65})`, transformOrigin: '50% 90%' }} />
-              : <Smoke className="w-full animate-float-up" />}
-            <div className="mx-auto mt-[-4%] h-2 w-4/5 overflow-hidden rounded-full border border-slate-900 bg-white/90 shadow" role="progressbar" aria-label={`Fire ${fire.id + 1} spray progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((1 - fire.health) * 100)}>
-              <div className="h-full bg-sky-500 transition-[width]" style={{ width: `${Math.round((1 - fire.health) * 100)}%` }} />
-            </div>
-          </div>
-        ))}
-
-        {fires.filter((fire) => fire.health > 0).map((fire) => (
-          <button
-            key={`keyboard-target-${playId}-${round}-${fire.id}`}
-            type="button"
-            data-fire-keyboard-target=""
-            aria-label={`Hold Space or Enter to spray fire ${fire.id + 1}`}
-            onKeyDown={(event) => startKeyboardSpray(event, fire)}
-            onKeyUp={(event) => stopKeyboardSpray(event, fire)}
-            onBlur={() => { if (inputRef.current?.type === 'keyboard') stopSpray(); }}
-            className="absolute z-10 h-[13%] w-[15%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-transparent focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-blue-950"
-            style={{ left: `${fire.x}%`, top: `${fire.y}%` }}
-          />
-        ))}
-
-        <div className="pointer-events-none absolute bottom-[3%] left-[1%] w-[50%]">
-          <RescueTruck className="w-full" />
-        </div>
-
-        {aim && (
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
-            <path
-              d={`M${NOZZLE.x} ${NOZZLE.y} Q${(NOZZLE.x + aim.x) / 2} ${Math.min(NOZZLE.y, aim.y) - 12} ${aim.x} ${aim.y}`}
-              fill="none"
-              stroke="#38bdf8"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              strokeDasharray="3 2"
-              className="animate-water"
-              opacity=".9"
-            />
-            <circle cx={aim.x} cy={aim.y} r="3.2" fill="#bae6fd" opacity=".85" />
-          </svg>
-        )}
+        {layout && <>
+          <Village layout={layout} colour={houseColour} aim={aim} destination={layout.windows[fires.find(f=>f.health>0)?.slot]}/>
+          {fires.map(fire=>{
+            const {x,y}=layout.windows[fire.slot];
+            return <div key={fire.id} data-fire={fire.health>0?'burning':'out'} className="rescue-spot" style={{left:x,top:y,width:layout.size}}>
+              {fire.health>0
+                ? <RescueFlame className="rescue-flame" style={{ transform: `scale(${0.32+fire.health*.68})` }}/>
+                : <Check className="rescue-check" strokeWidth={4} aria-hidden="true"/>}
+              <div className="rescue-meter" role="progressbar" aria-label={`Fire ${fire.id + 1} spray progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((1 - fire.health) * 100)}>
+                <div style={{width:`${(1-fire.health)*100}%`}}/>
+              </div>
+            </div>;
+          })}
+          {fires.filter(f=>f.health>0).map(fire=>{
+            const {x,y}=layout.windows[fire.slot];
+            return <button key={fire.id} type="button" data-fire-keyboard-target=""
+              aria-label={`Hold Space or Enter to spray fire ${fire.id+1}`}
+              onKeyDown={event=>startKeyboardSpray(event,fire)}
+              onKeyUp={event=>stopKeyboardSpray(event,fire)}
+              onBlur={()=>{if(inputRef.current?.type==='keyboard')stopSpray();}}
+              className="rescue-target" style={{left:x,top:y,width:Math.max(44,layout.size)}}/>;
+          })}
+          {aim && <Water layout={layout} aim={aim}/>}
+        </>}
       </div>
       <HandHint
-        show={hint.showHint && !allOut}
+        show={Boolean(layout) && hint.showHint && !paused && !allOut}
         onShown={() => { hintExposedRef.current = true; }}
         from={() => sceneRef.current?.querySelector('[data-fire="burning"]')}
         mode="hold"
@@ -355,8 +388,6 @@ const FireRescue = (props) => {
             speak={speakPackaged}
             playSfx={playSfx}
             firstRound={round === 0}
-            playId={playId}
-            round={round}
             paused={paused}
             focusFirstTarget={focusFirstTarget}
           />
