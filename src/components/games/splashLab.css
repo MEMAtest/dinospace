@@ -1,0 +1,54 @@
+.splash-lab{
+ --ink:#302459;--lift:0 4px 0 #cabee9,0 6px 13px #3625621c;
+ background:radial-gradient(circle at 98% 25%,#fff2b7,transparent 32%),radial-gradient(circle at 5% 80%,#bddfff,transparent 35%),linear-gradient(135deg,#f9effe,#f2e9ff);
+ color:var(--ink);height:calc(100dvh - var(--game-exit-height,56px) - 1px);min-height:430px;
+ padding:clamp(6px,1.5vh,16px) clamp(10px,2.2vw,42px) clamp(12px,2vh,22px);
+ display:grid;grid-template-rows:auto auto minmax(148px,1fr) auto auto;
+ gap:clamp(7px,1.35vh,18px);font-weight:850;font-size:clamp(16px,1.55vw,26px);line-height:1.15
+}
+.splash-lab :is(header,footer,button,strong),.splash-goal,.splash-paints,.splash-equation,.splash-toast{
+ display:flex;align-items:center;justify-content:center;gap:clamp(5px,1vw,14px)
+}
+.splash-lab header{justify-content:space-between}
+.splash-lab h1{font-size:clamp(19px,4.9vw,40px);letter-spacing:-.04em;font-weight:950;margin:0}
+.splash-lab :is(header,footer) button,.splash-new,.splash-return{
+ background:white;color:#302459;border:2px solid white;box-shadow:var(--lift);border-radius:100px;
+ font-weight:900;min-height:46px;padding:5px clamp(10px,1.5vw,28px)
+}
+.splash-return{margin:auto;padding:6px 20px}
+.splash-lab button:disabled{opacity:.6}
+.splash-lab :is(button,canvas):focus-visible{outline:4px solid #3554cd;outline-offset:2px}
+.splash-lab button:not(:disabled):active{transform:translateY(3px)}
+.splash-lab header button{font-size:clamp(14px,1.4vw,22px)}
+.splash-lab header svg{width:1.25em}
+.splash-goal{justify-content:space-between;padding:0 1%;font-size:clamp(14px,4vw,26px)}
+.splash-equation i{display:block;border-radius:50%;width:clamp(24px,6.8vw,46px);aspect-ratio:1;box-shadow:inset 0 -5px 4px #3424402e,0 1px 2px #39215952;background-image:radial-gradient(circle at 30% 22%,#fff9,transparent 25%);border:2px solid white}
+.splash-paper{
+ position:relative;min-height:0;background:#fffefa;border:5px solid white;border-radius:clamp(18px,3vw,36px);
+ box-shadow:0 5px 0 #d0c1e5,0 9px 22px #42226024,inset 0 0 16px #a38ab323;overflow:hidden
+}
+.splash-paper canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.splash-paper canvas:focus-visible{outline-offset:-6px;border-radius:inherit}
+.splash-ghost{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;gap:1.4vh}
+.splash-ghost>div{
+ position:relative;height:50%;max-width:65vw;aspect-ratio:1.1;border-radius:52% 47% 42% 64%/59% 58% 45% 42%;transform:rotate(-14deg);
+ background:radial-gradient(ellipse at 30% 20%,#fffb,transparent 18%),linear-gradient(175deg,transparent 55%,#36152c45),var(--colour);
+ box-shadow:inset -3px -9px 4px #4a224025,0 6px 14px #83394b33
+}
+.splash-ghost>div:before,.splash-ghost>div:after{content:"";position:absolute;width:16%;aspect-ratio:1;border-radius:55% 45% 69% 31%;background:var(--colour);box-shadow:inset -2px -4px 4px #4a224026,0 2px 5px #55345b33;left:-18%;top:15%}
+.splash-ghost>div:after{width:11%;left:105%;top:70%}
+.splash-ghost svg{position:absolute;inset:31% 0 0 34%;width:48%;height:53%;fill:white;color:#302459;filter:drop-shadow(2px 5px 2px #74213336);animation:splash-tap 1.7s infinite}
+@keyframes splash-tap{50%{transform:scale(.83) translateY(5%)}}
+@media(prefers-reduced-motion:reduce){.splash-ghost svg{animation:none}}
+.splash-ghost b{font-size:clamp(21px,3.8vw,44px);font-weight:900;letter-spacing:-.025em}
+.splash-lab .splash-new{position:absolute;top:8px;right:8px;width:46px;height:46px;min-height:0;padding:0}
+.splash-toast,.splash-paper [role=alert]{position:absolute;pointer-events:none;left:50%;transform:translateX(-50%);bottom:2%;width:max-content;max-width:95%;padding:7px 14px;border-radius:28px;background:#fffefaed;box-shadow:0 3px 10px #332a5022;text-align:center}
+.splash-paints{justify-content:space-evenly;gap:3px}
+.splash-paints button{flex-direction:column;gap:5px;font-weight:900;font-size:clamp(12px,3.2vw,21px);width:min(18%,160px);padding:0}
+.splash-paints button span{display:grid;place-items:center;width:min(100%,10vh,118px);aspect-ratio:1.14;min-width:46px;background:radial-gradient(ellipse at 34% 18%,#fff9,transparent 20%),var(--colour);border:5px solid white;border-radius:50%;box-shadow:inset 0 6px 5px #2e13442e,0 5px 0 color-mix(in srgb,var(--colour) 72%,#35275c),0 6px 10px #34204f42}
+.splash-paints button[aria-pressed=true] span{outline:3px solid #473476;outline-offset:2px}
+.splash-paints button svg{color:white;background:#302459c9;border-radius:50%;padding:4px;width:55%;height:auto}
+.splash-lab footer button{flex:1;max-width:420px}
+.splash-lab footer button[data-scarf-colour]{flex:1.65;background:#544096;color:white;border-color:#7053ac;box-shadow:0 4px #392d65;white-space:nowrap}
+.splash-lab footer svg:first-child{width:clamp(24px,4vh,40px);height:clamp(24px,4vh,40px)}
+@media(max-width:365px){.splash-lab footer button{padding-inline:4px;font-size:14px}.splash-lab header button{padding-inline:6px}.splash-lab h1{font-size:17px}}

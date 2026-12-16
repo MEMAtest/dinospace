@@ -13,7 +13,7 @@ const WORLDS = [
   { id: 'maths', title: 'Maths World', gameIds: LITTLE_MATHS_GAME_IDS, scene: '/art/catalog-v3/world-maths.webp', tone: 'gold' },
   { id: 'rocket', title: 'Rocket World', gameIds: ['rocketbuilder', 'fuelup'], scene: rocketScene, art: 'fuel-rocket', tone: 'blue' },
   { id: 'rescue', title: 'Rescue World', gameIds: ['firerescue', 'ladder'], scene: fireScene, art: 'rescue-firetruck', tone: 'red' },
-  { id: 'thinkers', title: 'Little Thinkers', gameIds: ['memory', 'pattern'], scene: memoryScene, art: 'detective-ankylo', tone: 'purple' },
+  { id: 'thinkers', title: 'Little Thinkers', gameIds: ['memory', 'pattern', 'colormix'], scene: memoryScene, art: 'detective-ankylo', tone: 'purple' },
 ];
 const TODAY_GAMES = ['fuelup', 'dino', 'memory'];
 const GAME_ART = {
@@ -22,7 +22,7 @@ const GAME_ART = {
 };
 
 const GameSymbol = ({ id }) => {
-  if (LITTLE_MATHS_GAME_IDS.includes(id)) return <img src={`/art/catalog-v3/game-${id}.webp`} alt="" className="h-9 w-9 shrink-0 rounded-md object-cover" />;
+  if (id === 'colormix' || LITTLE_MATHS_GAME_IDS.includes(id)) return <img src={`/art/catalog-v3/game-${id}.webp`} alt="" className="h-9 w-9 shrink-0 rounded-md object-cover" />;
   if (id === 'memory') return <span aria-hidden="true" className="relative block h-9 w-9 shrink-0">
     <span className="absolute left-0 top-1 grid h-7 w-6 -rotate-12 place-items-center rounded-md border-2 border-white bg-sky-500 text-sm text-white shadow-sm">♥</span>
     <span className="absolute right-0 top-0 grid h-7 w-6 rotate-12 place-items-center rounded-md border-2 border-white bg-pink-500 text-sm text-white shadow-sm">★</span>

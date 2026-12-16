@@ -1,3 +1,4 @@
+import SplashLab from './SplashLab.jsx';
 import StudioStart from '../shared/StudioStart.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { COLOUR_LABS, COLOUR_LAB_MISSIONS, COLOUR_PAINTS, COLOUR_MAKE_RECIPE_CHOICES, seededColourMissionOrder, colourRecipeMatches } from '../../data/colourLabAdventure.js';
@@ -37,7 +38,9 @@ export const COLOUR_LAB_ROUND_DATA = COLOUR_LAB_MISSIONS.map((mission) => Object
   recipeChoices: COLOUR_MAKE_RECIPE_CHOICES[mission.id] || Object.freeze([]),
 }));
 
-export default function ColorMixingLab({ onLaunchGame, onBack, playSfx, soundOn, onToggleSound, speak, onCelebrate, onGameEvent, onReviewComplete, onPhaseChange, cancelNarration, playerId = 'default' }) {
+export default function ColorMixingLab({ littleMode, onLaunchGame, onBack, playSfx, soundOn, onToggleSound, speak, onCelebrate, onGameEvent, onReviewComplete, onPhaseChange, cancelNarration, playerId = 'default' }) {
+  const [splash,setSplash] = useState(true);
+  const [padSession,setPadSession] = useState(null);
   const [freePaint, setFreePaint] = useState(false);
   const [progressState, setProgressState] = useState(() => readColourLabProgressStrict(playerId));
   const progress = progressState.ok ? progressState.progress : { version: 1, completed: [], chapters: [], recentMissionIds: [], rewardReceipts: {} };
@@ -240,6 +243,7 @@ export default function ColorMixingLab({ onLaunchGame, onBack, playSfx, soundOn,
     if (loaded.ok) void drainPendingRewards();
   };
 
+  if (splash) return <SplashLab key={playerId} playerId={playerId} onLaunchGame={onLaunchGame} prior={padSession?.playerId===playerId?padSession:null} onLessons={snapshot=>{setPadSession(snapshot);setSplash(false);}} playSfx={playSfx} soundOn={soundOn}/>;
   if (freePaint) return <CreativeCanvas playerId={playerId} mixing onLessons={() => setFreePaint(false)} onBack={leave} />;
 
   const inPlay = phase === 'play';
@@ -267,10 +271,11 @@ export default function ColorMixingLab({ onLaunchGame, onBack, playSfx, soundOn,
     const retry = !progressState.ok || rewardClaimError;
     return <StudioStart id="colormix" description="Scoop the paint, then mix it in the bowl." selected={labPosition}
       levels={COLOUR_LABS.map(({title,id}) => ({title, locked:!labUnlocked(id), done:progress.chapters.includes(id)}))}
-      onSelect={i => setActiveLab(COLOUR_LABS[i].id)} onFree={goCanvas} onLaunchGame={onLaunchGame}
+      onSelect={i => setActiveLab(COLOUR_LABS[i].id)} onFree={goCanvas} onLaunchGame={littleMode ? undefined : onLaunchGame}
       onOptions={() => setPanel('options')} onPlay={retry ? retryProgress : () => startLab()}
       disabled={retry ? rewardDrainBusy : !canStartLab || !labUnlocked(activeLab)}
       playLabel={retry ? 'Retry saved progress' : progress.chapters.includes(activeLab) ? 'Replay lab' : startLabel+' mixing'}>
+      <button type="button" className="splash-return" onClick={()=>setSplash(true)}>Splash paint</button>
       {!progressState.ok && <p role="alert">Saved paints could not be read.</p>}
       {rewardClaimError && <p role="alert">A saved paint star still needs confirmation.</p>}
       {saveError && <p role="alert">{saveError}</p>}
