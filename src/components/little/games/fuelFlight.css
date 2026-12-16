@@ -1,0 +1,112 @@
+[data-little-game]:is([data-little-game="fuelup"],[data-little-game="ladder"]) .little-focus-header{max-width:none}
+:is([data-little-game="fuelup"],[data-little-game="ladder"])[data-little-phase="play"]>div.contents>main.absolute{position:relative;flex:1}
+:is([data-little-game="fuelup"],[data-little-game="ladder"])[data-little-phase="start"] main{justify-content:center;gap:clamp(8px,2vh,20px);background:linear-gradient(#4681da30,#14325968)}
+:is([data-little-game="fuelup"],[data-little-game="ladder"]) .pair-compact-start-hero{height:min(46dvh,72vw);max-width:min(80vw,640px);filter:drop-shadow(0 9px 8px #10234655)}
+:is([data-little-game="fuelup"],[data-little-game="ladder"]) .little-focus-start{min-height:54px;font-size:clamp(20px,3.3vmin,34px);border-radius:99px;background:linear-gradient(#ffdf64,#ffa211);color:#24184a;box-shadow:0 5px #b94700,0 10px 20px #29395a4f}
+.fuel-adventure{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;overflow:hidden;text-align:center;font-weight:900;background:linear-gradient(#153eb22b,#72dfff44)}
+.fuel-sky{position:relative;min-height:0;isolation:isolate}
+.fuel-stars{position:absolute;inset:0;z-index:-1;opacity:0;background:radial-gradient(1.8px 1.8px at 20% 50%,white,transparent) 0 0/57px 71px,radial-gradient(2px 2px at 41% 20%,#fff8b8,transparent) 0 0/87px 51px,linear-gradient(#0c1348,#444ab1 62%,#31aff7);transition:opacity 1.8s}
+[data-launch="Space"] .fuel-stars{opacity:1}
+[data-launch="Sky"] .fuel-stars{opacity:.65}
+[data-launch="Clouds"] .fuel-stars{opacity:.22}
+.fuel-adventure .fuel-focus-goal{top:2%;gap:.6em;padding:.25em .8em;border-radius:1.6em;box-shadow:0 5px #1d2e7644;font-size:clamp(16px,2.65vmin,28px);line-height:1.1}
+.fuel-focus-goal strong{font-size:1.6em;background:#ffda58;color:#573420;border-radius:50%;padding:.1em;min-width:1.4em}
+[data-fuel-rocket]{position:absolute;inset:14% 12% 0;filter:drop-shadow(0 12px 14px #11163a59)}
+.fuel-fallback{height:100%;width:100%;object-fit:contain;pointer-events:none}
+[data-fuel-rocket] canvas[data-ready]+img{display:none}
+.fuel-tower,.fuel-flight-path{position:absolute;bottom:11%;height:69%;display:flex;flex-direction:column-reverse;align-items:center}
+.fuel-tower{right:4%;width:clamp(32px,7.8vmin,74px);background:#152651;border:4px solid #caeeff;box-shadow:0 4px 0 #252953;gap:3px;padding:4px;border-radius:18px}
+.fuel-tower i{flex:1;width:100%;border-radius:10px;background:#3d5085}
+.fuel-tower [data-filled=true]{background:linear-gradient(115deg,#e4ff91,#68ec33 55%,#16bd62)}
+.fuel-tower [data-over=true]{background:#ff9348}
+.fuel-flight-path{left:5%;justify-content:space-evenly;gap:2px}
+.fuel-flight-path i{display:grid;place-items:center;aspect-ratio:1;height:min(9%,6vmin);border-radius:50%;font-style:normal;color:#fff;background:#253c7e;border:2px solid #eee;font-size:clamp(12px,2.3vmin,25px)}
+.fuel-flight-path i[data-lit=true]{background:#ffdb56;color:#342152}
+.fuel-depot{position:relative;align-self:center;width:min(100%,820px);justify-self:center;background:linear-gradient(#123976ee,#101a49f7);border:2px solid #b4ebff;border-radius:28px 28px 0 0;padding:clamp(6px,1.25vmin,16px) 3% max(1.5vmin,env(safe-area-inset-bottom));display:grid;gap:clamp(6px,1.2vmin,14px)}
+.fuel-depot .fuel-loading-count{display:flex;flex-wrap:nowrap;justify-content:center;font-size:clamp(16px,2.3vmin,25px);gap:.7em;border-radius:19px;line-height:1.1;padding:5px 10px}
+.fuel-depot .fuel-loading-count strong{font-size:1.55em}
+.fuel-rack{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(3px,.9vmin,12px)}
+.fuel-rack button{min-width:0;height:clamp(44px,min(16vw,9dvh),132px);position:relative;border-radius:20%;background:linear-gradient(#fff,#c8eaff);box-shadow:0 4px #5385bc}
+.fuel-rack button.fuel-used{background:#1b3770;box-shadow:inset 0 3px 5px #071b3b}
+.fuel-used svg{opacity:.16}
+.fuel-actions{display:flex;gap:12px;padding-top:4px}
+.fuel-actions button{display:flex;justify-content:center;align-items:center;gap:6px;min-height:48px;flex:1;background:#fff;color:#17305d;border-radius:22px;font-size:clamp(18px,2.8vmin,30px)}
+.fuel-actions button[data-ready]{flex:2;background:linear-gradient(#ffeb7a,#ffad16)}
+.fuel-actions button[data-ready=true]{background:linear-gradient(#daff92,#69ef75)}
+.fuel-actions button:disabled{opacity:.55}
+.fuel-adventure button:focus-visible{outline:4px solid #f75ffe}
+@media(min-aspect-ratio:6/5){
+ .fuel-adventure{grid-template-rows:1fr;grid-template-columns:minmax(0,1fr) 39%}
+ .fuel-depot{width:95%;margin-right:5%;border-radius:28px;gap:2.7vh;padding:2.2vh 4%}
+ .fuel-rack button{height:clamp(44px,min(9vw,15dvh),152px)}
+ .fuel-actions button{min-height:clamp(44px,9vh,80px)}
+}
+@media(max-height:490px){
+ .fuel-depot{gap:6px;padding:5px}
+ .fuel-rack{gap:4px}
+ .fuel-actions{gap:4px}
+ .fuel-actions button,.fuel-depot .fuel-loading-count{font-size:14px}
+ .fuel-adventure .fuel-focus-goal{font-size:13px}
+ .fuel-flight-path i{border-width:1px;font-size:10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .fuel-adventure:not([data-launch="pad"]) .fuel-flight-path i{animation:reach-marker .36s ease-in-out}
+ .fuel-adventure:not([data-launch="pad"]) .fuel-fallback{animation:fuel-rise 2s ease forwards}
+ .fuel-adventure:not([data-launch="pad"]) .fuel-stars{animation:star-trail 2.5s ease-in-out forwards}
+}
+@keyframes reach-marker{50%{transform:scale(1.42);box-shadow:0 0 20px yellow}}
+@keyframes fuel-rise{to{transform:translateY(-22%) scale(.58)}}
+@keyframes star-trail{to{background-position:0 280px,0 440px,0 0}}
+.fuel-tower [data-goal=true]{outline:3px solid #ffda58;outline-offset:1px}
+:is([data-little-game="fuelup"],[data-little-game="ladder"]) .pair-compact-done {
+  justify-content: safe center;
+  background: linear-gradient(#08245140, #0e224f85);
+}
+:is([data-little-game="fuelup"],[data-little-game="ladder"]) .pair-compact-done-art {
+  height: clamp(48px, calc(100dvh - 530px), 30dvh);
+}
+:is([data-little-game="fuelup"],[data-little-game="ladder"]) .pair-compact-rewards > :only-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  :is([data-little-game="fuelup"],[data-little-game="ladder"]) .pair-compact-done {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: center;
+    justify-items: center;
+  }
+  :is([data-little-game="fuelup"],[data-little-game="ladder"]) .pair-compact-done-art {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 620px) {
+  :is([data-little-game="fuelup"],[data-little-game="ladder"]) .pair-compact-review {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    grid-template-rows: auto auto auto;
+    max-width: 46rem;
+    justify-items: center;
+    align-content: center;
+  }
+  :is([data-little-game="fuelup"],[data-little-game="ladder"]) .pair-compact-review > [role="group"] {
+    grid-row: 1 / 4;
+  }
+  :is([data-little-game="fuelup"],[data-little-game="ladder"]) .pair-compact-review-art img {
+    height: 24dvh !important;
+    margin: auto;
+  }
+  :is([data-little-game="fuelup"],[data-little-game="ladder"]) .pair-compact-review h2 {
+    font-size: clamp(16px, 5dvh, 24px);
+    line-height: 1.1;
+  }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+  :is([data-little-game="fuelup"],[data-little-game="ladder"]) .pair-compact-review-art img {
+    height: 14dvh !important;
+  }
+  :is([data-little-game="fuelup"],[data-little-game="ladder"]) .pair-compact-review h2 {
+    font-size: 20px;
+    line-height: 1.1;
+  }
+}

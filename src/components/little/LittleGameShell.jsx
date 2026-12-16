@@ -113,6 +113,8 @@ const LittleGameShell = ({
   onCelebrate,
   onGameEvent,
   onNextGame,
+  relatedGame,
+  onLaunchGame,
   onPhaseChange,
   registerDirty,
   pairSafeProgress = false,
@@ -627,6 +629,8 @@ const LittleGameShell = ({
               ))}
             </div>
           )}
+          {relatedGame && onLaunchGame && <button className="focus-game-button" type="button"
+            onClick={() => onLaunchGame(relatedGame.id)}>Play {relatedGame.title}</button>}
           <PairLevelSelector enabled={pairSafeProgress && !focusedControls} level={level} highestLevel={highestLevel} minimumLevel={minimumPairLevel} showRange={gameId === 'shadowmatch'} onSelect={setLevel} compact={compactDone} />
           <div className={`flex items-end ${compactDone ? 'gap-3' : 'mt-2 gap-5'}`}>
             <div className="flex flex-col items-center gap-1">

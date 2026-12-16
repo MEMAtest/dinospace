@@ -43,7 +43,7 @@ import { gameReturnRoute } from './navigation.js';
 const BONUS_GAMES = new Set(BONUS_GAME_IDS);
 const MAX_RECENT_GAMES = 4;
 // These games already provide Back at each step, including internal screens.
-const GAME_OWNED_BACK = new Set(['firerescue', 'letters', 'words', 'storybooks']);
+const GAME_OWNED_BACK = new Set(['firerescue', 'fuelup', 'ladder', 'letters', 'words', 'storybooks']);
 const SOUND_PREFERENCE_KEY = 'amari-sound-on';
 // Leaving a game straight after opening it (a mis-tap) needs no confirmation;
 // after this long, a "leave the game?" check protects the child's progress.

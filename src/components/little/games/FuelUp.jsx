@@ -1,29 +1,78 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Rocket as RocketIcon } from 'lucide-react';
 import LittleGameShell from '../LittleGameShell.jsx';
 import DragItem from '../DragItem.jsx';
 import HandHint from '../HandHint.jsx';
 import { FuelCan } from '../VehicleArt.jsx';
 import { useRoundHint } from '../useRoundHint.js';
-import { pointInRect } from '../littleKit.js';
 import { LITTLE_LINES, fuelPrompt } from '../../../data/littleGames.js';
 import { getOfflineVoiceClip } from '../../../data/offlineVoice.js';
 import { artUrl } from '../littleArt.js';
 import { buildFuelTargetOrder } from './fuelUpLogic.js';
 import { pairRoundAttribution } from './pairAttemptAttribution.js';
 
+import { toolkit } from '../../shared/toyParts.js';
+import ToyStage from '../../shared/ToyStage.jsx';
+import { readDesign } from './rocketWorkshop.js';
+import { rocketModel } from './rocketModel.js';
+import { climb, hitsRocket, rocketLift } from './adventureMotion.js';
+import './fuelFlight.css';
+
 const ROCKET_ART = artUrl('fuel-rocket');
 
 // Levels 1–2: the tank has exactly the right number of spaces and launches
 // by itself when full. From level 3 the tank is bigger than the number, so
 // the child must count and stop, then press the launch button.
-const FuelRound = ({ target, exact, tankSize, complete, mistake, speak, playSfx, firstRound }) => {
-  const [filled, setFilled] = useState(0);
+function Flight({ playerId, launched, filled }) {
+  const makeShip = useMemo(() => () => {
+    const design = readDesign(playerId);
+    const ship = rocketModel(design && !design.includes(null) ? design : [0,0,0,0,0,0], 'build');
+    const parked = ship.pose;
+    ship.width = 4.9;
+    ship.height = 6.6;
+    ship.root.position.y = rocketLift;
+    const sky = toolkit();
+    ship.root.add(sky.root);
+    sky.root.visible = false;
+    // Fly past successive banks of clouds, then a ringed planet.
+    for (let i=0;i<5;i++) {
+      const x = i%2 ? -1.94 : 1.94;
+      for (let j=-1;j<=1;j++) {
+        sky.ball(sky.group,0xfffaff,x+j*.52,i*2.5+.37-(j?.19:0),-1.4,.58,j?.3:.54,.44);
+      }
+    }
+    sky.ball(sky.group,0xeeba77,-1.48,14.6,-1.7,.79);
+    const rings = sky.ring(sky.group,0xffd984,14.6,1.12,.092);
+    rings.position.x = -1.48;
+    rings.position.z = -1.7;
+    rings.rotation.set(1.17,-.34,0);
+    ship.pose = (ms, reduced, aspect, fuel) => {
+      if (!fuel) return parked(ms, reduced);
+      const {distance, progress} = climb(fuel, reduced ? 2250 : ms);
+      ship.fly(ms, reduced, reduced ? 0 : -.22 * Math.sin(progress * Math.PI), 3.4);
+      sky.root.visible = true;
+      sky.root.position.y = 2.7 - distance*1.87;
+      ship.group.position.y = -.35 + distance * .154;
+      ship.group.scale.setScalar(.8 - progress * .26);
+      return progress < 1;
+    };
+    return ship;
+  }, [playerId]);
+  return <>
+    <ToyStage name="fuel-flight" model={makeShip} state={launched ? filled : 0}
+      label={launched ? 'Rocket flying' : 'Rocket waiting for fuel'} turnable />
+    <img className="fuel-fallback" alt="Rocket" src={ROCKET_ART} draggable={false}/>
+  </>;
+}
+
+const FuelRound = ({ playerId, target, exact, tankSize, complete, mistake, speak, playSfx, firstRound }) => {
   const [launched, setLaunched] = useState(false);
   const [wrong, setWrong] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [cans] = useState(() => Array.from({ length: Math.min(10, tankSize + 2) }, (_, index) => index));
   const [used, setUsed] = useState([]);
+  const filled = used.length;
+  const tankRef = useRef(null);
   const rocketRef = useRef(null);
   const cansRef = useRef(null);
   const launchRef = useRef(null);
@@ -64,7 +113,7 @@ const FuelRound = ({ target, exact, tankSize, complete, mistake, speak, playSfx,
             <div className="my-2 flex flex-wrap justify-center gap-1" aria-hidden="true">
               {used.map((canId) => <FuelCan key={canId} className="h-10 w-9" />)}
             </div>
-            <p className="font-bold">You counted {filled}. The rocket needed {target}.</p>
+            <p className="font-bold">{filled} {filled === 1 ? 'can' : 'cans'} took us to {filled > 6 ? 'space' : 'the ' + climb(filled, 2250).destination.toLowerCase()}!</p>
             {getOfflineVoiceClip(String(filled)) && (
               <button type="button" onClick={() => latest.current.speak?.(String(filled))} aria-label={`Hear the number ${filled} again`} className="mt-2 min-h-12 rounded-full border-2 border-indigo-700 bg-white px-4 font-black text-indigo-950">
                 🔊 Hear the number {filled}
@@ -73,18 +122,24 @@ const FuelRound = ({ target, exact, tankSize, complete, mistake, speak, playSfx,
           </div>
         ),
       });
-    }, 2100);
+    }, 3000);
     return () => clearTimeout(launchTimer.current);
   }, [filled, launched, size, target, used]);
 
   const addFuel = (canId, point) => {
     if (launched || used.includes(canId) || filled >= size) return true;
-    if (point && !pointInRect(point, rocketRef.current?.getBoundingClientRect(), 30)) return false;
+    if (point && !hitsRocket(point, rocketRef.current?.getBoundingClientRect())) {
+      const r = tankRef.current?.getBoundingClientRect();
+      if (!r || point.x < r.left || point.x > r.right || point.y < r.top || point.y > r.bottom) {
+        setFeedback('Drop on the rocket or tap a can.');
+        return false;
+      }
+    }
     clearTimeout(autoLaunchTimer.current);
     autoLaunchTimer.current = null;
     const next = filled + 1;
     hint.touch();
-    setFilled(next);
+
     setUsed((current) => [...current, canId]);
     setFeedback('');
     playSfx?.('pop');
@@ -105,7 +160,7 @@ const FuelRound = ({ target, exact, tankSize, complete, mistake, speak, playSfx,
     const nextUsed = used.slice(0, -1);
     const nextFilled = Math.max(0, filled - 1);
     setUsed(nextUsed);
-    setFilled(nextFilled);
+
     setFeedback('');
     setWrong(false);
     hint.touch();
@@ -135,57 +190,60 @@ const FuelRound = ({ target, exact, tankSize, complete, mistake, speak, playSfx,
       : `Take out ${Math.abs(difference)} ${Math.abs(difference) === 1 ? 'can' : 'cans'} with Undo.`);
   };
 
+  const undoRef = useRef(null);
   const nextCan = cans.find((id) => !used.includes(id));
   const hintOnLaunch = !exact && filled === target;
   const fillState = filled === target ? 'ready' : filled > target ? 'over' : 'filling';
   const nextStep = launched ? 'Lift-off!' : filled < target ? 'Tap a can'
     : filled > target ? 'Tap Undo' : exact ? 'Ready to lift off' : 'Tap Launch';
 
+  const destination = climb(target, 2250).destination;
   return (
-    <div className="absolute inset-0 overflow-hidden text-center text-white">
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-indigo-950/40 via-transparent to-indigo-950/50" />
-      <div className="fuel-focus-goal" aria-label={`Put ${target} fuel ${target === 1 ? 'can' : 'cans'} in the rocket`}>
-        <span className="flex min-w-16 flex-col text-left">
-          <span className="text-4xl font-black sm:text-5xl">{target}</span>
-          <span className="text-xs font-extrabold leading-tight sm:text-sm">Put {target} fuel {target === 1 ? 'can' : 'cans'} in the rocket</span>
-        </span>
-        <span className="grid max-w-[11rem] grid-cols-5 gap-1" aria-hidden="true">
-          {Array.from({ length: target }, (_, index) => <span key={index} className={`h-5 w-5 rounded-full border-2 border-indigo-700 transition sm:h-6 sm:w-6 ${index < filled ? 'bg-amber-400' : 'bg-white'}`} />)}
-        </span>
-      </div>
-      {feedback && <p role="alert" aria-live="assertive" className="absolute left-1/2 top-[24%] z-30 w-max max-w-[92%] -translate-x-1/2 rounded-xl border-2 border-amber-200 bg-white/95 px-3 py-2 text-sm font-black text-indigo-950 shadow-lg sm:text-base">{feedback}</p>}
-
-      <div ref={rocketRef} className={`absolute left-1/2 top-[25%] z-10 h-[45%] w-[60%] max-w-80 -translate-x-1/2 ${wrong ? 'animate-shake' : ''}`}>
-        <img src={ROCKET_ART} alt="Rocket waiting for fuel" className={`h-full w-full object-contain drop-shadow-[0_16px_18px_rgba(0,0,0,.45)] transition-transform ease-in ${launched ? '-translate-y-[120vh] duration-[1800ms]' : 'duration-300'}`} draggable={false} />
-        {launched && <div className="pointer-events-none absolute bottom-[-3%] left-1/2 h-[30%] w-[23%] -translate-x-1/2 rounded-b-full bg-gradient-to-b from-yellow-200 via-orange-400 to-transparent blur-sm animate-pulse" />}
-        <div className="absolute right-[-20%] top-[20%] flex h-[65%] w-9 flex-col-reverse gap-1 rounded-full border-[3px] border-sky-200 bg-slate-900/80 p-1 shadow-[0_0_18px_rgba(125,211,252,.8)] sm:w-12" role="progressbar" aria-label="Fuel tank" aria-valuemin={0} aria-valuemax={size} aria-valuenow={filled}>
-          {Array.from({ length: size }, (_, index) => <span key={index} className={`flex-1 rounded-full transition-all duration-300 ${index < filled ? 'bg-gradient-to-r from-lime-300 to-green-500 animate-pop-in' : 'bg-slate-600'}`} />)}
+    <div className="fuel-adventure" data-launch={launched ? destination : 'pad'}>
+      <div className="fuel-sky">
+        <div className="fuel-stars" aria-hidden="true" />
+        <div className="fuel-focus-goal" aria-label={`Put ${target} fuel ${target === 1 ? 'can' : 'cans'} in the rocket`}>
+          <strong>{target}</strong>
+          <span>{launched ? `Off to ${destination === 'Space' ? 'space' : 'the ' + destination.toLowerCase()}!` :
+            `Put ${target} fuel ${target === 1 ? 'can' : 'cans'} in the rocket`}</span>
+        </div>
+        <div className="fuel-flight-path" aria-hidden="true">
+          {Array.from({length:target},(_,i)=>
+            <i key={i} data-lit={i<filled} style={{animationDelay:`${i * 2000 / target}ms`}}>{i+1}</i>)}
+        </div>
+        <div ref={rocketRef} data-fuel-rocket="" className={wrong ? 'animate-shake' : ''}>
+          <Flight playerId={playerId} launched={launched} filled={filled}/>
+        </div>
+        <div ref={tankRef} className="fuel-tower" role="progressbar" aria-label="Fuel tank" aria-valuemin={0} aria-valuemax={size} aria-valuenow={filled}>
+          {Array.from({length:size},(_,i)=><i key={i} data-goal={i===target-1} data-filled={i<filled} data-over={i>=target && i<filled}/>)}
         </div>
       </div>
-
-      <div ref={cansRef} className="absolute bottom-[3%] left-1/2 z-20 w-[96%] max-w-xl -translate-x-1/2 rounded-xl border-2 border-sky-200/80 bg-sky-800/80 p-2 shadow-[0_12px_30px_rgba(0,0,0,.45)] backdrop-blur-sm sm:p-3">
-        <div className="mb-2 grid grid-cols-[1fr_auto_auto] items-center gap-1.5 sm:gap-2">
-          <p className="fuel-loading-count" data-fuel-state={fillState} aria-live="polite">
-            <strong data-fuel-fill><span className="sr-only">Fuel cans </span>{filled}<span aria-hidden="true">/</span><span className="sr-only"> of </span>{target}</strong>
-            <span>{nextStep}</span>
-          </p>
-          {used.length > 0 && !launched && <button type="button" onClick={undoLastCan} aria-label="Undo last fuel can" className="min-h-11 rounded-full border-2 border-white bg-amber-300 px-2 text-xs font-black text-indigo-950 shadow disabled:opacity-50 sm:px-4 sm:text-sm">Undo</button>}
-          {!exact && filled > 0 && !launched && <button ref={launchRef} type="button" onClick={tryLaunch} aria-label="Launch the rocket" className={`flex min-h-11 items-center gap-1 rounded-full border-2 border-white px-2 text-xs font-black text-indigo-950 transition active:translate-y-1 active:shadow-none sm:px-4 sm:text-sm ${hintOnLaunch ? 'bg-lime-300 shadow-[0_4px_0_#3f6212]' : 'bg-sky-100 shadow-[0_4px_0_#075985]'}`}>
-            <RocketIcon size={20} strokeWidth={2.5} /> Launch!
-          </button>}
-        </div>
-        <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
-          {cans.map((canId) => (
-            <DragItem key={canId} label={`Fuel can ${canId + 1}`} data={{ can: canId }} disabled={launched || used.includes(canId)} onTap={() => addFuel(canId)} onDrop={(point) => addFuel(canId, point)} className={`aspect-[6/7] rounded-xl p-1 ${used.includes(canId) ? 'invisible' : 'bg-white/90 shadow-md'}`}>
+      <div ref={cansRef} className="fuel-depot">
+        <p className="fuel-loading-count" data-fuel-state={fillState} aria-live="polite">
+          <strong data-fuel-fill><span className="sr-only">Fuel cans </span>{filled}<span aria-hidden="true">/</span><span className="sr-only"> of </span>{target}</strong>
+          {feedback ? <span role="alert">{feedback}</span> : <span>{nextStep}</span>}
+        </p>
+        <div className="fuel-rack">
+          {cans.map(canId => (
+            <DragItem key={canId} label={`Fuel can ${canId+1}`} data={{can:canId}}
+              disabled={launched || filled>=size || used.includes(canId)}
+              onTap={() => addFuel(canId)} onDrop={point=>addFuel(canId,point)}
+              className={used.includes(canId) ? 'fuel-used' : ''}>
               <FuelCan />
             </DragItem>
           ))}
         </div>
+        <div className="fuel-actions">
+          <button ref={undoRef} type="button" onClick={undoLastCan} disabled={!filled || launched} aria-label="Undo last fuel can">Undo</button>
+          {!exact && <button ref={launchRef} type="button" onClick={tryLaunch} aria-label="Launch the rocket" disabled={!filled || launched} data-ready={hintOnLaunch}>
+            <RocketIcon size={23} /> Launch!
+          </button>}
+        </div>
       </div>
       <HandHint
-        show={hint.showHint && !launched && (hintOnLaunch || nextCan != null)}
+        show={hint.showHint && !launched && (filled > target || hintOnLaunch || (nextCan != null && filled < target))}
         onShown={markHintShown}
-        from={() => (hintOnLaunch ? launchRef.current : cansRef.current?.querySelector(`[data-can="${nextCan}"]`))}
+        from={() => (filled > target ? undoRef.current : hintOnLaunch ? launchRef.current : cansRef.current?.querySelector(`[data-can="${nextCan}"]`))}
         mode="tap"
       />
     </div>
@@ -212,6 +270,8 @@ const FuelUp = (props) => {
       compactStart
       compactDone
       focusedControls
+      visibleBack
+      relatedGame={{id: 'rocketbuilder', title: 'Rocket Builder'}}
       intro={LITTLE_LINES.fuelIntro}
       background="from-sky-500 via-indigo-300 to-violet-200"
       playFullBleed
@@ -229,6 +289,7 @@ const FuelUp = (props) => {
         return (
           <FuelRound
             key={`${playId}-${round}`}
+            playerId={props.playerId}
             target={target}
             exact={level < 2}
             tankSize={tankSize}

@@ -85,8 +85,8 @@ export function rescueVillage(canvas, layout, colour) {
       }
     }
   }
-  box(house,0xe07043,0,-wall*.49,4,w*.97,h*.034,24);
-  box(house,white,0,-wall*.5,11,w*.98,h*.026,23);
+  if (!layout.ladder) box(house,0xe07043,0,-wall*.49,4,w*.97,h*.034,24);
+  if (!layout.ladder) box(house,white,0,-wall*.5,11,w*.98,h*.026,23);
   box(house,0xd94938,w*.32,-wall-roof*.48,-35,w*.092,roof*.76,32);
   box(house,white,w*.32,-wall-roof*.85,-30,w*.121,roof*.14,43);
   const shape=new Shape();
@@ -154,10 +154,31 @@ export function rescueVillage(canvas, layout, colour) {
   mesh(turret,0x488bd9,barrel,.112,0,0).rotation.z=-Math.PI/2;
   box(turret,gold,.193,0,0,.042,.101,.095);
   ball(turret,0xb9f6ff,0,0,.062,.033);
+  // Rails rotate about the engine's pivot. Resize the rails along the local x axis
+  // and reveal equally spaced rungs as the ladder telescopes.
+  const rails=[],rungs=[];
+  if(layout.ladder){
+    turret.children[1].visible=false;
+    turret.children[2].visible=false;
+    for(const sign of [-1,1])rails.push(box(turret,white,0,sign*.046,.20,1,.022,.045));
+    for(let i=0;i<56;i++)rungs.push(box(turret,gold,0,0,.21,.018,.097,.026));
+  }
   return {
     aim(point){
       const angle=Math.atan2(nozzle.y-point.y,point.x-nozzle.x);
       turret.rotation.z=angle;
+      if(layout.ladder){
+        const length=Math.hypot(nozzle.y-point.y,point.x-nozzle.x)/t;
+        for(const rail of rails){
+          rail.scale.x=length;
+          rail.position.x=length/2;
+        }
+        const spacing=Math.max(.071,length/rungs.length);
+        rungs.forEach((rung,i)=>{
+          rung.position.x=(i+.5)*spacing;
+          rung.visible=rung.position.x<length;
+        });
+      }
       for(const eye of eyes){eye.position.y=.315+Math.sin(angle)*.014;eye.children[0].position.x=Math.cos(angle)*.01;}
       renderer.render(scene,camera);
     },
