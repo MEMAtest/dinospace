@@ -12,6 +12,7 @@ Keep play continuous. After a discovery, leave the useful feedback on screen whi
 - [Fuel Up and Ladder Rescue](qa-evidence/fuel-ladder-20261216/index.html) · v173
 - [Astronaut Academy and Dino Detective](qa-evidence/spacewalk-tracks-20261217/index.html) · v174 and device narration repair v175
 - [Sky Shapes and Letter Trace](qa-evidence/sky-trace-20261217/index.html) · v176
+- [Pattern Parade and Odd One Out](qa-evidence/parade-sorting-20261217/index.html) · v177
 
 ## Next builds
 
@@ -19,7 +20,6 @@ Work down the list in pairs. Move each row to the release record with the actual
 
 | Pair | Games | What to try in play |
 | --- | --- | --- |
-| 07 | Pattern Parade and Odd One Out | Extend a moving pattern. Choose a picture and see the common feature of its neighbours. |
 | 08 | Count the Stars and Addition Adventure | Gather stars one by one. Bring two groups together and see how the total changes. |
 | 09 | Subtraction Station and Number Line Jump | Move objects away and see what remains. Travel the number line with every hop in view. |
 | 10 | Make 10 and Monster Math | Fill the missing spaces. Feed a monster the right quantity and see the count change. |

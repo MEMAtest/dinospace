@@ -3139,5 +3139,14 @@
     "gatewayDeployment": "6b23a6602b5d54da7cf7eac0",
     "testsPassed": 857,
     "liveChecks": "Luna and Terra each completed first chapters on draft and live at 390, 820 and 1440. Extended runs completed 12 flights and 24 letters per layout with reload, replay, separate word attempts, rotation, Back, online hint playback events and first offline transitions. Muted Chromium simulation only. See docs/qa-evidence/sky-trace-20261217."
+  },
+  "paradeSorting20261217": {
+    "runtime": "ebf5eb5d537863a9cf443e2d7c9ad23c848f686b",
+    "worker": "amari-discovery-v177",
+    "backendUrl": "https://dinospace-fc38x4lys-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_Ak8GY1TstK8XRkdgDiZXgFaSo9e9",
+    "gatewayDeployment": "6b23b72615675861e14db145",
+    "testsPassed": 861,
+    "liveChecks": "Luna and Terra each completed first chapters on draft and live at 390, 820 and 1440. All three chapters per game completed at five sizes, including replay, reload, drag, keyboard, review, saved progress, rotation and save retry, Back and first offline transitions. Muted Chromium simulation. Playback events only. See docs/qa-evidence/parade-sorting-20261217."
   }
 }
