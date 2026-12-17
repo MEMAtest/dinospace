@@ -1,0 +1,399 @@
+.discovery-game-surface .discovery-game-content > div.case-game[data-board-focus] {
+  height: calc(100dvh - var(--game-exit-height, 56px) - 1px);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(#ade9ff, #fcf3ca);
+  color: #103f37;
+  text-align: center;
+  font-weight: 800;
+  line-height: 1.18;
+}
+.case-game header,
+.case-game footer,
+.case-prize {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1vw, 20px);
+}
+.case-game header {
+  padding: 6px 3%;
+  background: #eaf5ff;
+  text-align: left;
+}
+.case-game header > div {
+  flex: 1;
+}
+.case-game header p {
+  font-size: clamp(12px, 1.8vmin, 22px);
+}
+.case-game h1 {
+  font-size: clamp(21px, 3.7vmin, 42px);
+  font-weight: 950;
+  line-height: 1.1;
+}
+.case-game header strong {
+  background: #ffe182;
+  border-radius: 20px;
+  padding: 0.2em 0.6em;
+  font-size: clamp(21px, 3.4vmin, 34px);
+}
+.case-game footer {
+  padding: 9px 6px max(12px, env(safe-area-inset-bottom));
+  background: #114a47;
+}
+.case-game footer button {
+  min-height: 48px;
+  border: 2px solid #fff;
+  border-radius: 22px;
+  background: #effdfa;
+  padding: 5px clamp(7px, 2vw, 26px);
+  font-size: clamp(14px, 2.1vmin, 22px);
+  box-shadow: 0 4px #073228;
+}
+.case-game footer .case-go {
+  background: linear-gradient(#ffe87d, #ffb526);
+  font-size: clamp(17px, 2.6vmin, 30px);
+  min-width: 26%;
+  color: #543309;
+}
+.case-game button:focus-visible {
+  outline: 4px solid #0664df;
+  outline-offset: 1px;
+}
+.case-game [role='alert'] {
+  background: white;
+  color: #982020;
+  padding: 5px;
+}
+.case-game .case-cue {
+  padding: 8px;
+  background: #135448;
+  color: white;
+  font-size: clamp(15px, 2.55vmin, 28px);
+}
+.case-board {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: radial-gradient(ellipse, #e0f5a0, #76c881);
+  container-type: size;
+}
+.track-forest {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.case-board > svg {
+  pointer-events: none;
+}
+.case-cover,
+.detective-lens {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.case-cover {
+  width: clamp(48px, min(26cqw, 40cqh), 200px);
+  aspect-ratio: 1;
+  color: #153534;
+}
+.case-cover b {
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: 2px solid #fff;
+  background: #ffdd69;
+  box-shadow: 0 2px 4px #3e381794;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: clamp(16px, 3.5cqmin, 32px);
+  width: 1.65em;
+  aspect-ratio: 1;
+}
+.case-cover[data-shown='true'],
+.case-cover[data-over='true'] {
+  background: #fff9b4dc;
+  box-shadow:
+    0 0 0 4px #ffb521,
+    0 0 24px #ffffbb;
+}
+.case-cover[data-miss='true'] b {
+  background: #fff;
+  color: #ba442b;
+}
+.case-cover[data-miss='true'] {
+  background: #fff6;
+}
+.case-fallback {
+  font-size: min(14cqw, 24cqh, 110px);
+}
+.track-forest[data-ready] ~ .case-cover .case-fallback,
+.case-cover[data-shown='true'] .case-fallback {
+  display: none;
+}
+.detective-lens {
+  left: 50%;
+  top: min(92%, calc(100% - 28px));
+  width: clamp(44px, min(18cqw, 15cqh), 90px);
+  aspect-ratio: 1;
+  background: linear-gradient(#fffaaf, #ffa827);
+  border: 3px solid white;
+  box-shadow:
+    0 3px 0 #b2681b,
+    0 6px 14px #1235;
+  touch-action: none;
+  cursor: grab;
+}
+.detective-lens svg {
+  width: 72%;
+  height: 72%;
+  fill: #aff3ff;
+  stroke: #172f50;
+}
+.detective-lens[data-drag='true'] {
+  opacity: 0.78;
+  cursor: grabbing;
+}
+.case-review,
+.case-suspects,
+.discovery-game-content > div.case-game.case-start[data-board-focus] {
+  background:
+    linear-gradient(#eafcff99, #4da66665),
+    var(--park) center/cover;
+}
+.case-start {
+  align-items: center;
+  gap: 1.5vh;
+  padding-top: 3vh;
+}
+.case-start h1,
+.case-start > p,
+.case-prize,
+.case-review > [role='status'],
+.case-suspects > p,
+.case-suspects h2 {
+  padding: 0.4em 0.8em;
+  border-radius: 24px;
+  background: #fffffff2;
+  box-shadow: 0 5px 0 #143b3538;
+}
+.case-start h1 {
+  font-size: clamp(28px, 5vmin, 54px);
+}
+.case-start p,
+.case-prize,
+.case-review,
+.case-suspects {
+  font-size: clamp(16px, 2.5vmin, 28px);
+}
+.case-start footer {
+  width: 100%;
+  flex-wrap: wrap;
+}
+.case-animal {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  filter: drop-shadow(0 15px 7px #00351d55);
+}
+.case-animal > div {
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.case-animal canvas[data-ready] + div {
+  display: none;
+}
+.case-review,
+.case-suspects {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2vmin;
+  gap: 2vmin;
+}
+.case-review h2,
+.case-suspects h2 {
+  font-weight: 950;
+  color: #0c5647;
+  font-size: 1.25em;
+}
+.case-review [role='status'] {
+  max-width: 38em;
+  overflow-y: auto;
+}
+.case-review p {
+  margin: 0.4em 0;
+}
+.case-suspects > div {
+  display: flex;
+  gap: 1.5vw;
+  justify-content: center;
+  max-width: 100%;
+}
+.case-suspects button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fffce8;
+  border: 3px solid #ffc23e;
+  border-radius: 20px;
+  padding: 1vw;
+  min-width: 0;
+  width: min(30vw, 290px);
+  min-height: 30vh;
+  overflow-wrap: anywhere;
+  box-shadow: 0 6px #87592f;
+  font-size: clamp(14px, 2.1vmin, 26px);
+}
+.case-suspects button > * {
+  max-width: 100%;
+  max-height: 18dvh;
+}
+.case-suspects [data-miss='true'] {
+  opacity: 0.65;
+  border-color: #ba503c;
+}
+@media (orientation: landscape) {
+  .case-review {
+    flex-direction: row;
+  }
+  .case-review .case-animal {
+    height: 100%;
+    min-width: 0;
+  }
+  .case-review [role='status'] {
+    width: 40%;
+    max-height: 100%;
+  }
+}
+@media (max-height: 500px) {
+  .case-game header {
+    padding: 2px 12px;
+  }
+  .case-game header > :nth-child(2):not(strong) {
+    display: none;
+  }
+  .case-game footer {
+    padding: 4px 4px 7px;
+  }
+  .case-game .case-cue {
+    padding: 4px;
+  }
+  .case-start {
+    padding-top: 4px;
+    gap: 5px;
+  }
+  .case-start h1,
+  .case-start p {
+    padding: 4px 10px;
+  }
+  .case-prize {
+    position: absolute;
+    right: 3%;
+    top: 48%;
+    max-width: 33%;
+    font-size: 14px;
+  }
+  .case-suspects button {
+    min-height: 0;
+    flex-direction: row;
+  }
+  .case-suspects button > * {
+    max-width: 46%;
+  }
+  .case-review [role='status'] {
+    font-size: 14px;
+  }
+}
+
+.case-discovery {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  padding: 3px 4vw;
+  background: linear-gradient(#eaf5ff, #fffadc);
+  font-size: clamp(15px, 2.4vmin, 28px);
+  text-align: left;
+  justify-content: center;
+}
+.case-discovery .case-animal {
+  flex: 0 0 min(34vw, 32vh);
+  height: clamp(78px, 16dvh, 190px);
+}
+.case-discovery > div:last-child {
+  max-width: 29em;
+}
+.case-discovery b {
+  font-size: 0.86em;
+  color: #216b58;
+}
+.case-animal > div {
+  overflow: hidden;
+}
+.case-animal > div > * {
+  max-width: 100%;
+  max-height: 100%;
+}
+.case-cover[data-shown='true'] > *:not(b) {
+  max-height: 100%;
+  max-width: 100%;
+}
+@media (max-height: 500px) {
+  .case-discovery {
+    padding: 0 2vw;
+    font-size: 14px;
+  }
+  .case-discovery .case-animal {
+    height: 55px;
+    flex-basis: 100px;
+  }
+  .case-discovery > div:last-child {
+    max-width: 75vw;
+  }
+  .case-cover b {
+    font-size: 12px;
+  }
+}
+
+.case-track {
+  position: absolute;
+  width: clamp(14px, 5cqmin, 31px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.case-track svg {
+  fill: #ffefb4;
+  stroke: #6e360f;
+  stroke-width: 1.7;
+}
+.case-cover,
+.detective-lens {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .case-track svg {
+    animation: case-walk 0.36s var(--delay) ease-out backwards;
+  }
+  @keyframes case-walk {
+    from {
+      opacity: 0;
+      transform: scale(0.35);
+    }
+    65% {
+      transform: scale(1.22);
+    }
+  }
+}

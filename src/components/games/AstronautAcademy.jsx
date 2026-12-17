@@ -1,3 +1,4 @@
+import Spacewalk from './Spacewalk.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bird, Brain, Bug, Calendar, CalendarDays, Car,
@@ -146,6 +147,7 @@ const AstronautAcademy = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, 
   // A recommendation may change after a correct answer. Apply it to the
   // next mission so choices never move or multiply during feedback.
   const [runDifficulty, setRunDifficulty] = useState(difficulty);
+  const [walk,setWalk] = useState(true);
   const [mission, setMission] = useState(null);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [qIndex, setQIndex] = useState(0);
@@ -321,9 +323,11 @@ const AstronautAcademy = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, 
       ...(soundOn && feedback?.fact && getOfflineVoiceClip(feedback.fact) ? [audioChoice('Hear this fact', feedback.fact)] : []),
       { label: 'Back to missions', action: () => { closeOptions(); returnToMissions(); } },
     ] : []),
+    ...(!mission || complete ? [{label:'Spacewalk',action:()=>{closeOptions();returnToMissions();setWalk(true);}}]:[]),
     soundChoice, { label: 'Back to Explore & Languages', action: leaveAcademy },
   ];
 
+  if (walk) return <Spacewalk key={playerId} playerId={playerId} lessons={()=>setWalk(false)} soundOn={soundOn} playSfx={playSfx}/>;
   if (optionsOpen || !mission || complete) return <div className="focus-game astronaut-focus" data-board-focus="">
     <main className="focus-game-body is-menu">
       <header className="focus-game-heading"><h1>{complete && !optionsOpen ? `${mission.title} complete!` : 'Astronaut Academy'}</h1></header>
@@ -332,6 +336,7 @@ const AstronautAcademy = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, 
         <div className="focus-game-actions">
           {nextMission && <button type="button" className="focus-game-button is-primary" onClick={() => startSelected(nextMission)}>{complete ? 'Next' : 'Start'}: {nextMission.title}</button>}
           <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+          {!complete && <button type="button" className="focus-game-button" onClick={()=>setWalk(true)}>Spacewalk</button>}
           {complete && <button type="button" className="focus-game-button" onClick={leaveAcademy}>Finish</button>}
         </div>
       </>}
