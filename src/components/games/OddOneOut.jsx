@@ -1,5 +1,6 @@
-import AdventureStart from '../shared/AdventureStart.jsx';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import {Carrot,TreeDeciduous,Cherry,Flower2,Bus,Disc3,Footprints,Utensils,Shirt,CloudSun,CloudRain,ToyBrick,Axe,Wrench,Mountain,Waves,Fish,Sun,Cloud,Circle,Triangle,Square,Hexagon,CircleOff,Check,Lightbulb,Star,RotateCcw} from 'lucide-react';
+import {sortingLabels,reasonIndex,resumeOddTrail,oddTrailKey} from '../../data/oddTrail.js';
+import { useEffect, useCallback, useRef, useState } from 'react';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import { getOfflineVoiceClip } from '../../data/offlineVoice.js';
 import {
@@ -31,7 +32,7 @@ function PictureArt({ entry }) {
   }
   const fill = color === 'red' ? '#df6558' : color === 'blue' ? '#4c91c6' : '#f0b85b';
   const scale = size === 'small' ? 0.65 : size === 'medium' ? 0.82 : 1;
-  const dotPoints = [[42, 35], [70, 35], [98, 35], [42, 65], [70, 65], [98, 65]];
+  const dotPoints = [[42, 35], [42, 65], [70, 35], [70, 65], [98, 35], [98, 65]];
   let image;
   if (art === 'circle') image = <circle cx="70" cy="50" r="29" fill="#f5c967" stroke={INK} strokeWidth="4"/>;
   else if (art === 'oval') image = <ellipse cx="70" cy="50" rx="38" ry="24" fill="#8cc7d0" stroke={INK} strokeWidth="4"/>;
@@ -94,242 +95,536 @@ function AnimalArt({ type, fill }) {
   return <><ellipse cx="70" cy="52" rx="30" ry="23" fill="#d5845b" stroke={INK} strokeWidth="4"/><path d="M43 40 34 20l20 10m39 10 10-20-21 10" fill="#d5845b" stroke={INK} strokeWidth="4"/><path d="M47 54h45" stroke="#263b43" strokeWidth="8" strokeDasharray="8 7"/><circle cx="60" cy="46" r="3" fill={INK}/><circle cx="80" cy="46" r="3" fill={INK}/></>;
 }
 
-export default function OddOneOut({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebrate, onGameEvent, onReviewComplete, onPhaseChange, cancelNarration, playerId = 'default' }) {
-  const initialProgress = useMemo(() => readOddOneOutProgress(playerId), [playerId]);
-  const [progress, setProgress] = useState(initialProgress);
-  const rewardedChapters = useRef(new Set(initialProgress.completedChapterIds));
-  const [phase, setPhase] = useState('intro');
+const reasons = {
+  'semantic-fruit': [Carrot, TreeDeciduous, Cherry],
+  'semantic-vehicles': [Flower2, Bus, Disc3],
+  'semantic-clothing': [Utensils, Footprints, Shirt],
+  'semantic-weather': [Utensils, CloudSun, CloudRain],
+  'semantic-tools': [ToyBrick, Axe, Wrench],
+  'semantic-habitat': [Mountain, Waves, Fish],
+  'visual-sides': [Triangle, Square, Circle],
+  'visual-colour': ['🔴', '🔵', Fish],
+  'visual-parts': [CircleOff, Disc3, '↻'],
+  'visual-markings': ['⠿', '▥', '≡'],
+  'visual-sky': [Footprints, Cloud, Sun],
+  'visual-shape': [Circle, Square, '🔵'],
+  'rule-dots': ['••  •', '••  ••', '••  ••'],
+  'rule-letters': ['C', 'B', '→'],
+  'rule-shapes': [Triangle, Hexagon, '7+'],
+  'rule-pattern': [Triangle, Circle, Square],
+  'rule-size': ['↘', '↗', '••••'],
+  'rule-even': ['4 + 1', '2 + 2', '2, 4, 6'],
+};
+
+function startTray({ playerId, progress }) {
+  let saved;
+  try {
+    saved = resumeOddTrail(JSON.parse(localStorage.getItem(oddTrailKey(playerId))), progress);
+  } catch {
+    /* transient storage */
+  }
+  if (saved) return saved;
+  const chapterId = progress.unlockedChapter,
+    seed = createRunSeed(),
+    recent = recentOddOneOutRoundIds(chapterId, playerId).slice(-3);
+  return { chapterId, seed, recent, index: 0, run: seededOddOneOutRun(chapterId, seed, recent) };
+}
+
+function SortingGame({
+  onBack,
+  playSfx,
+  soundOn,
+  onToggleSound,
+  speak,
+  onCelebrate,
+  onGameEvent,
+  onReviewComplete,
+  onPhaseChange,
+  cancelNarration,
+  playerId = 'default',
+}) {
+  const [progress, setProgress] = useState(() => readOddOneOutProgress(playerId));
+  const [trail, setTrail] = useState(() => startTray({ playerId, progress }));
+  const { chapterId, seed, recent, index, run } = trail;
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const [chapterId, setChapterId] = useState(ODD_ONE_OUT_CHAPTERS[0].id);
-  const [run, setRun] = useState([]);
-  const [roundIndex, setRoundIndex] = useState(0);
-  const [step, setStep] = useState('pick');
-  const [selectedId, setSelectedId] = useState('');
-  const [example, setExample] = useState('');
-  const [wrong, setWrong] = useState(false);
-  const [hadMistake, setHadMistake] = useState(false);
-  const [clueUsed, setClueUsed] = useState(false);
-  const [clueVisible, setClueVisible] = useState(false);
-  const [answerSaved, setAnswerSaved] = useState(false);
-  const [saveError, setSaveError] = useState('');
-  const [roundHadSaveError, setRoundHadSaveError] = useState(false);
-  const [resultMessage, setResultMessage] = useState('');
-  const runSerial = useRef(0);
-  const runSeed = useRef(0);
-  const advanceRef = useRef(null);
-  const chapter = ODD_ONE_OUT_CHAPTERS.find((entry) => entry.id === chapterId) || ODD_ONE_OUT_CHAPTERS[0];
-  const round = run[roundIndex];
-  const hasRuleAudio = Boolean(round && getOfflineVoiceClip(round.prompt));
-  const hasExplanationAudio = Boolean(round && getOfflineVoiceClip(round.explanation));
-  const isFinalChapter = ODD_ONE_OUT_CHAPTERS.at(-1).id === chapterId;
-  const allAdventureComplete = ODD_ONE_OUT_CHAPTERS.every(({ id }) => progress.completedChapterIds.includes(id));
+  const [mistake, setMistake] = useState(!!trail.mistake);
+  const [wrong, setWrong] = useState('');
+  const [picked, setPicked] = useState(!!trail.picked);
+  const [clue, setClue] = useState(!!trail.clue);
+  const [showTip, setShowTip] = useState(!!trail.clue);
+  const [saveError, setSaveError] = useState(false);
+  const [drag, setDrag] = useState(null);
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const pointer = useRef(null),
+    dropRef = useRef(null),
+    suppressClick = useRef(false),
+    focusRef = useRef(null);
+  const chapterLevel = (id) => ODD_ONE_OUT_CHAPTERS.findIndex((c) => c.id === id);
+  const level = chapterLevel(chapterId),
+    chapter = ODD_ONE_OUT_CHAPTERS[level],
+    next = ODD_ONE_OUT_CHAPTERS[level + 1];
+  const unlocked = chapterLevel(progress.unlockedChapter);
+  const round = run[index],
+    last = run[index - 1];
+  const phase = round ? 'play' : 'chapter-results';
+  const odd = round?.items.find((item) => item.id === round.oddItemId);
+  const lastOdd = last?.items.find((item) => item.id === last.oddItemId);
 
-  useEffect(() => { onPhaseChange?.(phase); }, [phase, onPhaseChange]);
+  const speakLine = useCallback(
+    (line) => {
+      cancelNarration?.();
+      if (soundOn && line && getOfflineVoiceClip(line)) speak?.(line, { premium: false, segments: [line] });
+    },
+    [soundOn, speak, cancelNarration],
+  );
+
   useEffect(() => () => cancelNarration?.(), [cancelNarration]);
-  useEffect(() => { if (!soundOn) cancelNarration?.(); }, [soundOn, cancelNarration]);
-  useEffect(() => { if (answerSaved) advanceRef.current?.focus(); }, [answerSaved]);
   useEffect(() => {
-    if (phase !== 'play' || !round || !soundOn || !getOfflineVoiceClip(round.prompt)) return;
-    cancelNarration?.();
-    speak?.(round.prompt, { premium: false, segments: [round.prompt] });
-  }, [phase, round, soundOn, speak, cancelNarration]);
+    onPhaseChange?.(phase);
+  }, [phase, onPhaseChange]);
   useEffect(() => {
-    if (phase !== 'play' || !round) return;
-    const level = ODD_ONE_OUT_CHAPTERS.findIndex(({ id }) => id === chapterId);
-    onGameEvent?.('oddoneout', 'scene', { level, round: roundIndex, seed: runSeed.current, item: round.id });
-  }, [phase, round, chapterId, roundIndex, onGameEvent]);
+    if (!soundOn) {
+      cancelNarration?.();
+      return;
+    }
+    if (!optionsOpen && !reviewOpen && round && !picked) speakLine(round.prompt);
+  }, [round, picked, soundOn, optionsOpen, reviewOpen, speakLine, cancelNarration]);
 
-  const speakLine = (line) => {
-    cancelNarration?.();
-    if (soundOn && getOfflineVoiceClip(line)) speak?.(line, { premium: false, segments: [line] });
-  };
-  const clearRound = () => {
-    setStep('pick'); setSelectedId(''); setWrong(false); setHadMistake(false); setClueUsed(false); setClueVisible(false);
-    setAnswerSaved(false); setSaveError(''); setRoundHadSaveError(false); setResultMessage('');
-  };
-  const startChapter = (id = chapterId, replay = false) => {
-    const selectedChapter = ODD_ONE_OUT_CHAPTERS.find((entry) => entry.id === id);
-    if (!selectedChapter) return;
-    const unlockedIndex = ODD_ONE_OUT_CHAPTERS.findIndex(({ id: candidate }) => candidate === progress.unlockedChapter);
-    if (ODD_ONE_OUT_CHAPTERS.findIndex(({ id: candidate }) => candidate === id) > unlockedIndex) return;
-    cancelNarration?.();
-    const recent = recentOddOneOutRoundIds(id, playerId).slice(-3);
-    runSerial.current += 1;
-    const seed = createRunSeed() + runSerial.current;
-    runSeed.current = seed;
-    const frozenRun = seededOddOneOutRun(id, seed, recent);
+  const started = useRef(null);
+  useEffect(() => {
+    if (started.current !== seed) {
+      started.current = seed;
+      onGameEvent?.('oddoneout', trail.replay ? 'replay' : 'start', { level, round: index, seed });
+    }
+    if (round) onGameEvent?.('oddoneout', 'scene', { level, round: index, seed, item: round.id });
+  }, [seed, trail.replay, level, round, index, onGameEvent]);
+
+  useEffect(() => {
+    try {
+      if (!round) {
+        localStorage.removeItem(oddTrailKey(playerId));
+        return;
+      }
+      localStorage.setItem(
+        oddTrailKey(playerId),
+        JSON.stringify({ chapterId, seed, recent, index, roundId: round.id, picked, clue, mistake }),
+      );
+    } catch {
+      /* Earned records have their own explicit save & retry path. */
+    }
+  }, [playerId, chapterId, seed, recent, index, round, picked, clue, mistake]);
+
+  const focusNext = useRef(false);
+  useEffect(() => {
+    if (!optionsOpen && focusNext.current) {
+      focusNext.current = false;
+      focusRef.current?.focus({ preventScroll: true });
+    }
+  }, [round, picked, optionsOpen, reviewOpen]);
+
+  function clearBoard() {
+    setClue(false);
+    setShowTip(false);
+    setMistake(false);
+    setPicked(false);
+    setWrong('');
+    setSaveError(false);
     setOptionsOpen(false);
-    setChapterId(id); setRun(frozenRun); setRoundIndex(0); clearRound(); setPhase('play');
-    const level = ODD_ONE_OUT_CHAPTERS.findIndex(({ id: chapterKey }) => chapterKey === id);
-    onGameEvent?.('oddoneout', replay ? 'replay' : 'start', { level, round: 0, seed });
-  };
-  const leave = () => {
+    setReviewOpen(false);
+    setDrag(null);
+    suppressClick.current = false;
+    pointer.current = null;
+  }
+  function startChapter(id, replay = false) {
+    if (chapterLevel(id) < 0 || chapterLevel(id) > unlocked) return;
+    const recent = recentOddOneOutRoundIds(id, playerId).slice(-3),
+      seed = createRunSeed();
     cancelNarration?.();
-    const level = ODD_ONE_OUT_CHAPTERS.findIndex(({ id }) => id === chapterId);
-    onGameEvent?.('oddoneout', 'leave', { level, round: roundIndex, seed: runSeed.current });
+    clearBoard();
+    setTrail({ chapterId: id, index: 0, seed, recent, run: seededOddOneOutRun(id, seed, recent), replay });
+  }
+  function leave() {
+    cancelNarration?.();
+    onGameEvent?.('oddoneout', 'leave', { level, round: index, seed });
     onBack?.();
-  };
-  const recordCorrectAnswer = () => {
-    if (!round || answerSaved) return;
-    const independent = !hadMistake && !clueUsed;
+  }
+  const answerLock = useRef(null);
+  function recordAnswer() {
+    if (!round || !picked || answerLock.current === round) return;
+    const independent = !mistake && !clue;
     const updated = recordOddOneOutRound(playerId, chapterId, round.id, undefined, { independent });
     if (!updated.persisted) {
-      setRoundHadSaveError(true);
-      setSaveError('This answer is right, but progress could not be saved. Try saving again before moving on.');
+      setSaveError(true);
       return;
     }
-    setProgress(updated); setAnswerSaved(true); setSaveError(''); setWrong(false);
-    const phrase = 'You found the rule!';
-    setResultMessage(`${phrase} ${round.explanation}`);
+    answerLock.current = round;
+    setProgress(updated);
     playSfx?.('success');
-    speakLine(round.explanation);
-    if (updated.newlyCompletedChapter && !rewardedChapters.current.has(chapterId)) {
-      rewardedChapters.current.add(chapterId);
-      onCelebrate?.(`${chapter.title} complete!`, 4, 0, 'oddoneout', { quiet: true });
-    }
     if (updated.newlyCompletedChapter) {
-      const level = ODD_ONE_OUT_CHAPTERS.findIndex(({ id }) => id === chapterId);
-      onGameEvent?.('oddoneout', 'level_complete', { level, round: 6, seed: runSeed.current, firstAttempt: independent, independent, hints: clueUsed ? 1 : 0 });
-      const allDone = ODD_ONE_OUT_CHAPTERS.every(({ id }) => updated.completedChapterIds.includes(id));
-      if (allDone) {
-        onGameEvent?.('oddoneout', 'complete', { level, round: 6, seed: runSeed.current });
-      }
+      onCelebrate?.(chapter.title + ' complete!', 4, 0, 'oddoneout', { quiet: true });
+      onGameEvent?.('oddoneout', 'level_complete', {
+        level,
+        round: run.length,
+        seed,
+        firstAttempt: independent,
+        independent,
+        hints: Number(clue),
+      });
+      if (ODD_ONE_OUT_CHAPTERS.every((c) => updated.completedChapterIds.includes(c.id)))
+        onGameEvent?.('oddoneout', 'complete', { level, round: run.length, seed });
     }
     onGameEvent?.('oddoneout', 'answer_correct', {
-      skill: chapterId, item: round.id, response: selectedId, expected: round.oddItemId,
-      correct: true, firstAttempt: !hadMistake && !clueUsed, independent: !hadMistake && !clueUsed,
-      hints: clueUsed ? 1 : 0, deferFinish: true,
+      skill: chapterId,
+      item: round.id,
+      response: odd.id,
+      expected: round.oddItemId,
+      correct: true,
+      firstAttempt: independent,
+      independent,
+      hints: Number(clue),
+      deferFinish: true,
     });
-  };
-  const chooseItem = (entry) => {
-    if (!round || step !== 'pick' || answerSaved) return;
+    if (index + 1 === run.length) speakLine(round.explanation);
+    clearBoard();
+    setTrail({ ...trail, index: index + 1 });
+  }
+  function choose(item, keyboard) {
+    if (!round || picked) return;
     cancelNarration?.();
-    if (entry.id !== round.oddItemId) {
-      setWrong(entry.id); setHadMistake(true); playSfx?.('wrong');
-      onGameEvent?.('oddoneout', 'answer_wrong', { skill: chapterId, item: round.id, response: entry.id, expected: round.oddItemId, correct: false });
+    setShowTip(false);
+    if (item.id !== odd.id) {
+      setMistake(true);
+      setWrong(item.id);
+      playSfx?.('wrong');
+      onGameEvent?.('oddoneout', 'answer_wrong', {
+        skill: chapterId,
+        item: round.id,
+        response: item.id,
+        expected: odd.id,
+        correct: false,
+      });
       return;
     }
-    setWrong(false); setSelectedId(entry.id); setStep('reason'); playSfx?.('sparkle');
-  };
-  const chooseReason = (choice) => {
-    if (step !== 'reason' || answerSaved) return;
+    focusNext.current = keyboard;
+    setWrong('');
+    setPicked(true);
+    playSfx?.('sparkle');
+  }
+  function explain(choice, keyboard) {
+    if (!picked || saveError) return;
     cancelNarration?.();
+    setShowTip(false);
     if (!choice.correct) {
-      setWrong(choice.id); setHadMistake(true); playSfx?.('wrong'); return;
+      setMistake(true);
+      setWrong(choice.id);
+      playSfx?.('wrong');
+      return;
     }
-    setWrong(false); recordCorrectAnswer();
-  };
-  const showClue = () => {
-    if (!round || clueUsed || answerSaved) return;
-    setClueUsed(true); setClueVisible(true); speakLine(round.clue);
-    const level = ODD_ONE_OUT_CHAPTERS.findIndex(({ id }) => id === chapterId);
-    onGameEvent?.('oddoneout', 'hint', { level, round: roundIndex, seed: runSeed.current, hints: 1, hintType: 'clue' });
-  };
-  const nextRound = () => {
-    cancelNarration?.();
-    if (roundIndex >= run.length - 1) { cancelNarration?.(); setPhase('chapter-results'); return; }
-    setRoundIndex((current) => current + 1); clearRound();
-  };
-  const replayChapter = () => startChapter(chapterId, true);
-  const finish = () => { cancelNarration?.(); if (onReviewComplete) onReviewComplete(); else onBack?.(); };
-  const openOptions = () => { cancelNarration?.(); setOptionsOpen(true); };
-  const closeOptions = () => setOptionsOpen(false);
-  const unlockedIndex = ODD_ONE_OUT_CHAPTERS.findIndex(entry => entry.id === progress.unlockedChapter);
-  const nextChapter = ODD_ONE_OUT_CHAPTERS[ODD_ONE_OUT_CHAPTERS.findIndex(entry => entry.id === chapterId) + 1];
-  const canContinue = nextChapter && unlockedIndex >= ODD_ONE_OUT_CHAPTERS.indexOf(nextChapter);
-  const isPlaying = phase === 'play' && round;
-  const chosenItem = round?.items.find(item => item.id === selectedId);
+    focusNext.current = keyboard;
+    recordAnswer();
+  }
+  function showClue() {
+    if (!clue) onGameEvent?.('oddoneout', 'hint', { level, round: index, seed, hints: 1, hintType: 'clue' });
+    setClue(true);
+    setShowTip(true);
+    setWrong('');
+    speakLine(picked ? round.prompt : round.clue);
+  }
+  function beginDrag(event) {
+    if (!event.isPrimary || event.button !== 0 || pointer.current) return;
+    suppressClick.current = false;
+    pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function dragPoint(e) {
+    const point = pointer.current;
+    if (!point || point.id !== e.pointerId) return null;
+    const x = e.clientX,
+      y = e.clientY;
+    if (!point.moved && Math.hypot(x - point.x, y - point.y) < 10) return null;
+    point.moved = true;
+    const rect = dropRef.current.getBoundingClientRect();
+    return { x, y, inside: x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom };
+  }
+  function endDrag(e, item) {
+    if (pointer.current?.id !== e.pointerId) return;
+    const point = dragPoint(e);
+    suppressClick.current = !!point;
+    pointer.current = null;
+    setDrag(null);
+    if (point?.inside) choose(item, false);
+  }
+  function cancelDrag(e) {
+    if (pointer.current?.id !== e.pointerId) return;
+    pointer.current = null;
+    suppressClick.current = true;
+    setDrag(null);
+  }
+  function review() {
+    focusNext.current = true;
+    setReviewOpen(true);
+    speakLine(last.explanation);
+  }
   const options = [
-    ...(phase === 'intro' ? ODD_ONE_OUT_CHAPTERS.map((entry, index) => ({
-      label: entry.title,
-      description: progress.completedChapterIds.includes(entry.id) ? 'Chapter saved. Replay for practice.' : entry.shortLesson,
-      disabled: index > unlockedIndex,
+    ...ODD_ONE_OUT_CHAPTERS.map((c, i) => ({
+      label: c.title,
+      disabled: i > unlocked,
       button: 'Start chapter',
-      action: () => startChapter(entry.id),
-    })) : []),
-    ...(isPlaying && !answerSaved ? [
-      ...(soundOn && hasRuleAudio ? [{ label: 'Hear the rule', action: () => { closeOptions(); speakLine(round.prompt); } }] : []),
-    ] : []),
-    ...(isPlaying && answerSaved && soundOn && hasExplanationAudio ? [{
-      label: 'Hear the explanation', action: () => { closeOptions(); speakLine(round.explanation); },
-    }] : []),
-    ...(phase === 'chapter-results' || phase === 'finish' ? [
-      { label: 'Replay chapter', action: replayChapter },
-      { label: 'Choose a chapter', action: () => setPhase('intro') },
-    ] : []),
-    { label: soundOn ? 'Turn sound off' : 'Turn sound on', action: () => { cancelNarration?.(); closeOptions(); onToggleSound?.(); } },
+      description: c.shortLesson,
+      action: () => startChapter(c.id, true),
+    })),
+    ...(round && soundOn
+      ? [
+          {
+            label: 'Hear the rule',
+            action: () => {
+              setOptionsOpen(false);
+              if (picked) speakLine(round.prompt);
+            },
+          },
+        ]
+      : []),
+    ...(!round ? [{ label: 'Replay chapter', action: () => startChapter(chapterId, true) }] : []),
+    {
+      label: soundOn ? 'Turn sound off' : 'Turn sound on',
+      action: () => {
+        cancelNarration?.();
+        onToggleSound?.();
+        setOptionsOpen(false);
+      },
+    },
     { label: 'Back to Thinking & Play', action: leave },
   ];
-
-  if (phase === 'intro' && !optionsOpen) {
-    return <AdventureStart title="Odd One Out" prompt="Three have stripes. Tap the one with spots!"
-      onOptions={openOptions} onStart={() => startChapter(progress.unlockedChapter)}
-      label={`Start: ${ODD_ONE_OUT_CHAPTERS[unlockedIndex].title}`}
-      picture={<div className="odd-example">
-        {['tiger', 'zebra', 'bee', 'ladybird'].map(art =>
-          <button key={art} type="button" aria-label={art} aria-pressed={example === art}
-            onClick={() => { setExample(art); playSfx?.(art === 'ladybird' ? 'sparkle' : 'click'); }}>
-            <PictureArt entry={{ art }} />
-          </button>)}
-      </div>}>
-      <p className="odd-example-help" role="status">{!example ? 'Try it here or start the game.' : example === 'ladybird'
-        ? 'Yes! The ladybird has spots. Ready to play?' : 'Look closely. That one has stripes.'}</p>
-    </AdventureStart>;
-  }
-
-  return <div className="focus-game odd-focused" data-board-focus="">
-    <main className={`focus-game-body${optionsOpen || !isPlaying ? ' is-menu' : ''}`} data-odd-round={isPlaying ? round.id : undefined}>
-      <header className="focus-game-heading adventure-heading">
-        {isPlaying && !optionsOpen && <p>Odd One Out · {chapter.title} · {roundIndex + 1} of {run.length}</p>}
-        <h1>{isPlaying && !optionsOpen ? answerSaved ? 'You found it!' : step === 'pick' ? round.title : 'Why is it different?' : 'Odd One Out'}</h1>
+  if (optionsOpen)
+    return (
+      <div data-board-focus="" className="focus-game">
+        <main className="focus-game-body is-menu">
+          <FocusMenu choices={options} onBack={() => setOptionsOpen(false)} />
+        </main>
+      </div>
+    );
+  const clueText =
+    picked && odd
+      ? 'Compare ' + odd.label + ' with the group.'
+      : round?.id === 'semantic-vehicles'
+        ? 'Look for something that grows.'
+        : round?.clue;
+  const hint = showTip
+    ? clueText
+    : wrong
+      ? picked
+        ? 'Try a different reason.'
+        : 'That one fits! Try another picture.'
+      : '';
+  return (
+    <main
+      className="odd-park"
+      data-board-focus=""
+      data-odd-round={round?.id}
+      data-stage={reviewOpen ? 'review' : !round ? 'done' : picked ? 'reason' : 'pick'}
+    >
+      <header>
+        <b>Odd One Out</b>
+        {round && (
+          <strong>
+            {index + 1} / {run.length}
+          </strong>
+        )}
+        <button
+          onClick={() => {
+            cancelNarration?.();
+            setOptionsOpen(true);
+          }}
+        >
+          Options
+        </button>
       </header>
-      {optionsOpen ? <FocusMenu key={phase} choices={options} onBack={closeOptions} /> : <>
-        {isPlaying && <>
-          {!answerSaved && <p className="odd-focus-rule">{step === 'pick' ? round.property : round.property.split('?')[0].split('.')[0] + '.'}</p>}
-          {clueVisible && !answerSaved && <p className="thinking-focus-clue focus-game-message" role="status">{round.id === 'semantic-vehicles' && 'Look for something that grows. '}{round.clue}</p>}
-          {!answerSaved && step === 'pick' && <>
-            {round.id === 'rule-pattern' && <div className="odd-focus-reference" aria-label="Reference pattern: circle, square, circle, square">
-              {['circle', 'square', 'circle', 'square'].map((art, index) => <span key={index}><PictureArt entry={{ art }} /></span>)}
-            </div>}
-            <div className="odd-focus-pictures" role="group" aria-label="Choose a picture">
-              {round.options.map(entry => <button key={entry.id} type="button" data-tried={wrong === entry.id || undefined} aria-label={`Choose ${entry.label}`} onClick={() => chooseItem(entry)}>
-                <PictureArt entry={entry} /><span>{entry.label}</span>
-              </button>)}
+      {reviewOpen || !round ? (
+        <section className="odd-prize">
+          <h2>{reviewOpen ? last.title : chapter.title + ' sorted!'}</h2>
+          {!reviewOpen && (
+            <div className="odd-stars" aria-label={progress.bestStars[chapterId] + ' stars'}>
+              {[1, 2, 3].map((n) => (
+                <Star key={n} fill={n <= progress.bestStars[chapterId] ? '#ffcf40' : 'white'} />
+              ))}
             </div>
-          </>}
-          {chosenItem && step === 'reason' && <div className="odd-focus-chosen">
-            <PictureArt entry={chosenItem} /><div><span>Your pick</span><strong>{chosenItem.label}</strong></div>
-          </div>}
-          {step === 'reason' && !answerSaved && !saveError && <div className="odd-focus-reasons" role="group" aria-label="Choose why this item does not belong">
-            {round.choices.map(choice => <button key={choice.id} data-tried={wrong === choice.id || undefined} type="button" className="focus-game-button" onClick={() => chooseReason(choice)}>{choice.text}</button>)}
-          </div>}
-          {wrong && !answerSaved && <p className="thinking-focus-retry focus-game-message" role="status">{step === 'reason' ? 'Try another reason. Read the rule again.' : 'That one fits the group. Try another picture.'}</p>}
-          {saveError && <p className="focus-game-message" role="alert">{saveError}</p>}
-          {answerSaved && <div className="pattern-focus-explanation" role="status">
-            <p>{resultMessage}</p>
-            <p className="mt-1 text-sm">{roundHadSaveError ? 'Saved after a retry.' : clueUsed ? 'Clue used · assisted practice.' : hadMistake ? 'Saved after another try.' : 'Independent answer saved.'}</p>
-          </div>}
-          <div className="focus-game-actions mt-4">
-            {saveError
-              ? <button type="button" className="focus-game-button is-primary" onClick={recordCorrectAnswer}>Retry save</button>
-              : <>
-                {answerSaved && <button ref={advanceRef} type="button" className="focus-game-button is-primary" onClick={nextRound}>{roundIndex === run.length - 1 ? 'Finish chapter' : 'Next round'}</button>}
-                {!answerSaved && !clueUsed && <button type="button" className="focus-game-button thinking-clue-button adventure-hint" onClick={showClue}>Show clue</button>}
-                <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
-              </>}
-          </div>
-        </>}
-        {(phase === 'chapter-results' || phase === 'finish') && <>
-          <h2 className="text-xl font-black">{phase === 'finish' ? 'Sorting adventure complete' : `${chapter.title} sorted!`}</h2>
-          <p className="focus-game-message" role="status">Your answers are saved.</p>
-          <div className="focus-game-actions">
-            {phase === 'chapter-results' && canContinue && <button type="button" className="focus-game-button is-primary" onClick={() => startChapter(nextChapter.id)}>Next: {nextChapter.title}</button>}
-            {phase === 'chapter-results' && isFinalChapter && allAdventureComplete && <button type="button" className="focus-game-button is-primary" onClick={() => setPhase('finish')}>See adventure results</button>}
-            <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
-            <button type="button" className="focus-game-button" onClick={finish}>Finish</button>
-          </div>
-        </>}
-      </>}
+          )}
+          <Groups round={last} odd={lastOdd} />
+          <p>{last.fact}</p>
+          {reviewOpen ? (
+            <button
+              ref={focusRef}
+              onClick={() => {
+                focusNext.current = true;
+                setReviewOpen(false);
+                cancelNarration?.();
+              }}
+            >
+              Keep playing
+            </button>
+          ) : (
+            <>
+              <button ref={focusRef} onClick={() => startChapter(next?.id || chapterId, !next)}>
+                {next ? 'Next: ' + next.title : 'Play again'}
+              </button>
+              <button
+                onClick={() => {
+                  cancelNarration?.();
+                  (onReviewComplete || onBack)?.();
+                }}
+              >
+                Finish
+              </button>
+            </>
+          )}
+        </section>
+      ) : (
+        <>
+          <section key={round.id} className="odd-prompt">
+            <h1>{picked ? 'Why is it different?' : round.prompt}</h1>
+            {!picked && round.id === 'rule-pattern' && (
+              <div aria-label="Circle, square, circle, square">
+                {['circle', 'square', 'circle', 'square'].map((art, i) => (
+                  <PictureArt entry={{ art }} key={i} />
+                ))}
+              </div>
+            )}
+          </section>
+          {picked ? (
+            <Groups round={round} odd={odd} />
+          ) : (
+            <>
+              <div key={round.id} className="odd-focus-pictures" role="group" aria-label="Choose a picture">
+                {round.options.map((item, i) => (
+                  <button
+                    key={item.id}
+                    ref={i === 0 ? focusRef : null}
+                    aria-label={'Choose ' + item.label}
+                    data-tried={item.id === wrong || undefined}
+                    onPointerDown={beginDrag}
+                    onPointerCancel={cancelDrag}
+                    onLostPointerCapture={cancelDrag}
+                    onPointerMove={(e) => {
+                      const p = dragPoint(e);
+                      if (p) setDrag({ ...p, item });
+                    }}
+                    onPointerUp={(e) => endDrag(e, item)}
+                    onClick={(e) => {
+                      if (!e.detail || !suppressClick.current) choose(item, e.detail === 0);
+                    }}
+                  >
+                    <PictureArt entry={item} />
+                    <span>{item.label}</span>
+                  </button>
+                ))}
+              </div>
+              <div data-odd-drop="" data-over={!!drag?.inside} ref={dropRef}>
+                <svg viewBox="0 0 110 88" aria-hidden="true">
+                  <path d="M23 44 Q55 -24 87 44" fill="none" stroke="#914629" strokeWidth="10" />
+                  <path d="M8 36H102L87 79Q56 87 23 79Z" fill="#f7a323" stroke="#ae541e" strokeWidth="5" />
+                  <path d="M20 53H90 M28 68H82 M37 42L43 80 M73 42L67 80" stroke="#ffe07a" strokeWidth="6" />
+                  <rect
+                    x="3"
+                    y="30"
+                    width="104"
+                    height="15"
+                    rx="7"
+                    fill="#ffd458"
+                    stroke="#ae541e"
+                    strokeWidth="5"
+                  />
+                </svg>
+                {drag ? 'Drop it here!' : 'Tap one or drag it here'}
+              </div>
+              {drag && (
+                <div className="odd-drag" style={{ left: drag.x, top: drag.y }} aria-hidden="true">
+                  <PictureArt entry={drag.item} />
+                </div>
+              )}
+            </>
+          )}
+          {saveError ? (
+            <div className="odd-save" role="alert">
+              That’s right! We couldn’t save it yet.<button onClick={recordAnswer}>Retry save</button>
+            </div>
+          ) : (
+            picked && (
+              <div className="odd-focus-reasons" aria-label="Choose the reason" role="group">
+                {round.choices.map((choice, i) => {
+                  const position = reasonIndex(choice.id),
+                    Mark = reasons[round.id][position - 1];
+                  return (
+                    <button
+                      key={choice.id}
+                      ref={i === 0 ? focusRef : null}
+                      data-tried={wrong === choice.id || undefined}
+                      aria-label={choice.text}
+                      onClick={(e) => explain(choice, e.detail === 0)}
+                    >
+                      <span aria-hidden="true">{typeof Mark === 'string' ? Mark : <Mark />}</span>
+                      {sortingLabels[round.id][position]}
+                    </button>
+                  );
+                })}
+              </div>
+            )
+          )}
+          <footer>
+            {hint ? (
+              <p role="status">{hint}</p>
+            ) : last ? (
+              <button className="odd-review" onClick={review} aria-label={'Review. ' + last.fact}>
+                <Check />
+                <span>
+                  {lastOdd.label} · {sortingLabels[last.id][1]}
+                </span>
+                <RotateCcw />
+              </button>
+            ) : (
+              <span className="odd-dots" aria-label={chapter.title}>
+                {run.map((item, i) => (
+                  <i key={item.id} data-active={i === index} />
+                ))}
+              </span>
+            )}
+            <button className="odd-hint" onClick={showClue}>
+              <Lightbulb />
+              {clue ? 'Clue again' : 'Show clue'}
+            </button>
+          </footer>
+        </>
+      )}
     </main>
-  </div>;
+  );
+}
+
+function Groups({ round, odd }) {
+  return (
+    <div className="odd-sorted" aria-label="The pictures sorted into two groups">
+      <div>
+        <div>
+          {round.options
+            .filter((item) => item.id !== odd.id)
+            .map((item) => (
+              <span key={item.id}>
+                <PictureArt entry={item} />
+              </span>
+            ))}
+        </div>
+        <strong>{sortingLabels[round.id][0]}</strong>
+      </div>
+      <div>
+        <div>
+          <span>
+            <PictureArt entry={odd} />
+          </span>
+        </div>
+        <strong>{odd.label}</strong>
+      </div>
+    </div>
+  );
+}
+
+export default function OddOneOut(props) {
+  return <SortingGame key={props.playerId} {...props} />;
 }

@@ -1,58 +1,503 @@
-.odd-focused .focus-game-body[data-odd-round]:not(.is-menu) {
-  width: min(100%, 94rem);
-  min-height: calc(100dvh - var(--game-exit-height,56px));
-  padding: clamp(.65rem, 2vw, 2rem);
-  background: linear-gradient(155deg, #ebfff3ed, #d8f7ffcf);
-}
-.odd-focused .focus-game-heading { text-align: center; }
-.odd-focused .odd-focus-rule {
+.odd-park {
+  --ink: #173369;
+  --rim: #3272cb;
+  --gap: clamp(8px, 1.6vmin, 22px);
+  position: relative;
+  height: calc(100dvh - var(--game-exit-height, 56px) - 1px);
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: var(--gap) clamp(8px, 2.4vw, 46px) max(var(--gap), env(safe-area-inset-bottom));
+  background:
+    linear-gradient(#bbe7ffb5, #d3f9feb8 42%, #9bdacf99),
+    url(/art/discovery-v2/environment.webp) center/cover;
+  color: var(--ink);
+  font-weight: 900;
   text-align: center;
-  margin-block: .45rem .85rem;
-  background: #fff;
-  border: none;
+  line-height: 1.15;
+}
+.odd-park button {
   border-radius: 1.25rem;
-  padding: .7rem;
-}
-.odd-intro-art { display: grid; grid-template-columns: repeat(2,1fr); gap: .5rem; margin: auto; width: min(95%,44dvh); }
-.odd-toy { display: grid; place-items: center; width: 100%; aspect-ratio: 1; background: white; border-radius: 1rem; }
-.odd-toy > span { position: relative; display: block; overflow: hidden; }
-.odd-toy img { position: absolute; height: auto; max-width: none; pointer-events: none; }
-.odd-focus-chosen .odd-toy { width: clamp(5rem, 17dvh, 12rem); flex-shrink: 0; }
-.odd-focused .odd-focus-pictures { gap: clamp(.6rem, 1.4vw, 1.45rem); margin: auto; }
-.odd-focused .odd-focus-pictures button {
-  --rim: #2384d8;
-  border: 3px solid var(--rim);
+  min-height: 44px;
+  font-weight: 900;
   background: white;
-  border-radius: clamp(1rem, 2vw, 2rem);
-  padding: clamp(.4rem, 1.2vw, 1.25rem);
-  font-size: clamp(1rem, 2vw, 1.65rem);
-  gap: .4rem;
-  color: #122648;
-  box-shadow: 0 5px var(--rim), 0 12px 16px #22366822;
-  min-height: min(46dvh, 31vw);
+  box-shadow:
+    0 4px var(--rim),
+    0 7px 16px #1e40752e;
+  color: var(--ink);
+  padding: 0.5em 0.8em;
+  cursor: pointer;
 }
-.odd-focused .odd-focus-pictures button:nth-child(2) { --rim: #9a56ca; }
-.odd-focused .odd-focus-pictures button:nth-child(3) { --rim: #e0762a; }
-.odd-focused .odd-focus-pictures button:nth-child(4) { --rim: #0d9883; }
-.odd-focus-pictures button > :is(.odd-toy,svg) { width: min(100%, 35dvh); }
-.odd-focused .odd-focus-pictures button:active { transform: translateY(4px); box-shadow: none; }
-.odd-focused .focus-game-actions { max-width: 38rem; margin: 1.1rem auto 0; }
-.odd-focused .odd-focus-reasons button { font-size: clamp(1rem, 1.6vw, 1.4rem); min-height: 6rem; }
-@media (orientation: portrait), (max-width: 600px) {
-  .odd-focused .odd-focus-pictures { grid-template-columns: repeat(2, minmax(0,1fr)); max-width: 65dvh; }
-  .odd-focused .odd-focus-pictures button { min-height: 0; }
-  .odd-focus-pictures button > :is(.odd-toy,svg) { width: min(100%, max(5rem, calc(50dvh - 12rem))); }
-  .odd-focused .odd-focus-reasons button { min-height: 3.5rem; }
-  .odd-focused .odd-focus-rule { font-size: 1.05rem; line-height: 1.28; }
+.odd-park button:focus-visible {
+  outline: 4px solid #482c9d;
+  outline-offset: 3px;
+}
+.odd-park button:active {
+  transform: translateY(2px);
+}
+.odd-park > header {
+  position: absolute;
+  z-index: 46;
+  top: -56px;
+  left: clamp(115px, 15vw + 5px, 148px);
+  right: 2vw;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 2vw, 25px);
+  font-size: clamp(16px, 3vmin, 26px);
+}
+.odd-park > header b {
+  margin-right: auto;
+  font-weight: 950;
+}
+.odd-park > header button {
+  font-size: clamp(15px, 2vmin, 20px);
+  background: #fff;
+  box-shadow: 0 3px #a6bfe0;
+  border: 1px solid #bed8ff;
+}
+.odd-prompt {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.2em;
+  background: #ffffffed;
+  border-radius: 1.25em;
+  box-shadow: 0 4px #a7c9ef;
+  padding: 0.52em 1em;
+  font-size: clamp(19px, 4.1vmin, 38px);
+  max-width: 38em;
+}
+.odd-prompt h1 {
+  font: inherit;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.odd-prompt > div {
+  display: flex;
+  justify-content: center;
+}
+.odd-prompt svg {
+  height: 1.45em;
+  width: 2em;
+}
+.odd-park .odd-focus-pictures {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  gap: var(--gap);
+  align-items: stretch;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  margin: 0 0 4px;
+}
+.odd-park .odd-focus-pictures button,
+.odd-park .odd-focus-reasons button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  border: 3px solid var(--rim);
+  border-radius: clamp(18px, 3vmin, 42px);
+  background: linear-gradient(white 66%, #eef7ff);
+  gap: 0.2em;
+  font-size: clamp(17px, 3.5vmin, 36px);
+  padding: 0.3em;
+  min-width: 0;
+  min-height: 0;
+  line-height: 1.12;
+}
+.odd-park .odd-focus-pictures button {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+  container-type: size;
+}
+.odd-park .odd-focus-pictures button:nth-child(2),
+.odd-park .odd-focus-reasons button:nth-child(2) {
+  --rim: #9451c5;
+}
+.odd-park .odd-focus-pictures button:nth-child(3),
+.odd-park .odd-focus-reasons button:nth-child(3) {
+  --rim: #e88721;
+}
+.odd-park .odd-focus-pictures button:nth-child(4) {
+  --rim: #00937b;
+}
+.odd-park button[data-tried='true'] {
+  --rim: #bc570d !important;
+  background: #ffe6ae;
+}
+.odd-park button[data-tried='true'] .odd-toy {
+  mix-blend-mode: multiply;
+}
+.odd-toy {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 10%;
+  overflow: hidden;
+}
+.odd-toy > span {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+.odd-toy img {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+}
+.odd-park .odd-focus-pictures button > :is(.odd-toy, svg) {
+  width: min(100cqw, calc(100cqh - 1.45em));
+  height: auto;
+  max-width: none;
+  flex: none;
+  pointer-events: none;
+}
+.odd-park [data-odd-drop] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  align-self: center;
+  gap: 0.75em;
+  background: #ecfff5e8;
+  color: #135856;
+  min-width: 50%;
+  padding: 0.2em 1.3em;
+  border: 3px dashed #258469;
+  border-radius: 1.2em;
+  font-size: clamp(16px, 3.3vmin, 32px);
+}
+.odd-park [data-odd-drop] svg {
+  height: clamp(42px, 8.5dvh, 108px);
+  width: auto;
+}
+.odd-park [data-over='true'] {
+  background: #fff3ae;
+  border-color: #b1710c;
+}
+.odd-drag {
+  position: fixed;
+  z-index: 49;
+  transform: translate(-50%, -65%) rotate(-6deg);
+  pointer-events: none;
+  width: clamp(78px, 23vmin, 200px);
+  background: white;
+  box-shadow: 0 9px 16px #163b7066;
+  border-radius: 20%;
+  padding: 8px;
+}
+.odd-drag svg,
+.odd-sorted svg {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+.odd-sorted {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--gap);
+  min-height: 0;
+  flex: 1;
+  align-items: stretch;
+}
+.odd-sorted > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border: 4px solid #34ac99;
+  border-radius: 1.25em;
+  padding: 0.45em;
+  font-size: clamp(16px, 3.4vmin, 30px);
+}
+.odd-sorted > div + div {
+  border-color: #ffb92b;
+}
+.odd-sorted > div > div {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+.odd-sorted span:has(> .odd-toy),
+.odd-sorted span:has(> svg) {
+  width: min(33cqw, 100cqh);
+  aspect-ratio: 1;
+}
+.odd-sorted > div + div > div > span:only-child {
+  width: min(100cqw, 100cqh);
+}
+.odd-park .odd-focus-reasons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+  margin: 0 0 5px;
+  flex: 0.75;
+  min-height: 0;
+}
+.odd-park .odd-focus-reasons button {
+  padding: 0.3em;
+  font-size: clamp(16px, 3.1vmin, 32px);
+  gap: 0.55em;
+  text-wrap: balance;
+}
+.odd-focus-reasons button span {
+  display: grid;
+  place-items: center;
+  min-width: 1.7em;
+  height: 1.7em;
+  border-radius: 1em;
+  color: var(--rim);
+  background: #ebf6ff;
+  font-size: 1.45em;
+}
+.odd-focus-reasons button span svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+.odd-park footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: clamp(15px, 2.5vmin, 25px);
+  gap: 0.5em;
+  margin-bottom: 4px;
+  min-height: clamp(58px, 8dvh, 94px);
+  background: #ffffffeb;
+  border-radius: 1.3em;
+  padding: 0.3em 0.5em;
+}
+.odd-park footer button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+}
+.odd-park footer p {
+  flex: 1;
+  text-align: left;
+  padding-left: 0.3em;
+}
+.odd-park footer .odd-hint {
+  background: linear-gradient(#fff194, #ffc538);
+  --rim: #c87911;
+  flex: none;
+  color: #543413;
+}
+.odd-park footer .odd-review {
+  background: #c8f6de;
+  color: #12624c;
+  --rim: #439370;
+}
+.odd-park footer svg {
+  width: 1.35em;
+  flex: none;
+}
+.odd-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.48em;
+  flex: 1;
+}
+.odd-dots i {
+  background: #c3dbef;
+  border-radius: 50%;
+  width: 0.84em;
+  height: 0.84em;
+}
+.odd-dots i[data-active='true'] {
+  background: #247fe4;
+  box-shadow: 0 0 0 3px #8ac4ff;
+}
+.odd-prize,
+.odd-save {
+  margin: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+  width: min(100%, 1120px);
+  max-height: 100%;
+  border-radius: 1.4em;
+  padding: 1em;
+  background: #effbff;
+  font-size: clamp(18px, 3.2vmin, 34px);
+}
+.odd-prize .odd-sorted {
+  flex: 1 0 100%;
+  height: clamp(120px, 32dvh, 400px);
+}
+.odd-prize h2 {
+  font-size: 1.32em;
+  font-weight: 950;
+}
+.odd-prize p {
+  width: 100%;
+  text-wrap: balance;
+}
+.odd-prize button:first-of-type {
+  background: #245cc2;
+  color: white;
+  --rim: #163274;
+}
+.odd-stars {
+  display: flex;
+  color: #c67011;
+}
+.odd-stars svg {
+  width: 1.55em;
+  height: 1.55em;
+}
+@media (max-aspect-ratio: 6/5) {
+  .odd-park .odd-focus-pictures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .odd-park .odd-focus-reasons {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(3, 1fr);
+    flex: 1;
+  }
+  .odd-park .odd-focus-reasons button {
+    flex-direction: row;
+    font-size: clamp(19px, 4.4vmin, 32px);
+  }
+  .odd-sorted {
+    grid-template-columns: 1.65fr 1fr;
+  }
+  .odd-sorted > div > div:has(> span:nth-child(3)) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    justify-items: center;
+  }
+  .odd-sorted > div:first-child > div > span {
+    width: min(49cqw, 49cqh);
+  }
+  .odd-sorted > div:first-child > div > span:last-child {
+    grid-column: 1/3;
+  }
+}
+@media (max-width: 480px) {
+  .odd-prompt {
+    font-size: clamp(16px, 4.9vw, 21px);
+    padding: 0.4em 0.6em;
+  }
+  .odd-park footer {
+    min-height: 76px;
+    font-size: 14px;
+  }
+  .odd-park footer button {
+    padding: 0.3em 0.5em;
+  }
+  .odd-park [data-odd-drop] {
+    width: 100%;
+    padding: 0.12em;
+  }
+  .odd-park [data-odd-drop] svg {
+    height: 44px;
+  }
+  .odd-park > header b {
+    max-width: 6em;
+  }
+  .odd-park .odd-focus-pictures button {
+    font-size: clamp(15px, 4.3vw, 20px);
+  }
+}
+@media (max-width: 360px) {
+  .odd-park > header {
+    left: 108px;
+    font-size: 14px;
+  }
+  .odd-park > header button {
+    padding: 0.35em 0.45em;
+  }
+  .odd-park .odd-focus-reasons button {
+    font-size: 16px;
+  }
+  .odd-park footer {
+    font-size: 13px;
+    min-height: 60px;
+  }
+}
+@media (max-height: 540px) {
+  .odd-park {
+    --gap: 6px;
+    padding: 5px 12px;
+  }
+  .odd-prompt {
+    padding: 0.2em 0.55em;
+    font-size: 16px;
+    max-width: 100%;
+  }
+  .odd-park footer {
+    padding: 0 5px;
+    min-height: 46px;
+  }
+  .odd-park [data-odd-drop] {
+    padding: 0;
+    font-size: 15px;
+  }
+  .odd-park [data-odd-drop] svg {
+    height: 36px;
+  }
+  .odd-park .odd-focus-reasons button {
+    flex-direction: row;
+    font-size: 15px;
+  }
+  .odd-park .odd-focus-pictures button {
+    font-size: 15px;
+  }
+  .odd-prize {
+    font-size: 15px;
+    padding: 0.35em;
+    gap: 5px;
+  }
+  .odd-prize .odd-sorted {
+    height: 32dvh;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .odd-focused .odd-focus-pictures button { transition: transform .16s; }
-  .odd-focused .odd-focus-pictures button:hover { transform: translateY(-3px); }
-  .odd-focus-chosen .odd-toy { animation: toy-pop .4s ease-out; }
-  @keyframes toy-pop { from { transform: scale(.7) rotate(-9deg); } 70% { transform: scale(1.05); } }
+  .odd-sorted > div + div,
+  .odd-park .odd-review {
+    animation: odd-pop 0.35s ease-out;
+  }
+  .odd-park .odd-focus-pictures button[data-tried] {
+    animation: odd-wiggle 0.28s ease-out;
+  }
+  @keyframes odd-pop {
+    from {
+      transform: scale(0.7) rotate(5deg);
+    }
+    70% {
+      transform: scale(1.04);
+    }
+  }
+  @keyframes odd-wiggle {
+    30% {
+      transform: rotate(3deg);
+    }
+    65% {
+      transform: rotate(-3deg);
+    }
+  }
 }
-@media (orientation:portrait) {
-  .odd-focused .focus-game-body:has(.thinking-focus-retry,.thinking-focus-clue) .odd-focus-pictures button > :is(.odd-toy,svg) {
-    width: min(100%,max(5rem,calc(50dvh - 17rem)));
+
+@media (min-width: 360px) and (max-width: 600px) {
+  .odd-park > header b {
+    max-width: none;
+    font-size: 15px;
   }
 }
