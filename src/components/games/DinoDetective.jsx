@@ -92,7 +92,14 @@ const DinoDetective = ({
   useEffect(() => {
     onPhaseChange?.(phaseName(phase));
   }, [onPhaseChange, phase]);
-  useEffect(() => () => cancelNarration(), [cancelNarration]);
+  const stopVoice = useCallback(() => {
+    cancelNarration();
+    window.speechSynthesis?.cancel();
+  }, [cancelNarration]);
+  useEffect(() => {
+    if (!soundOn || optionsOpen) stopVoice();
+    return stopVoice;
+  }, [soundOn, optionsOpen, stopVoice]);
   useEffect(() => {
     nextLockRef.current = false;
   }, [roundIndex]);
@@ -133,7 +140,7 @@ const DinoDetective = ({
     const currentRead = readDinoDetectiveProgress(playerId);
     const currentProgress = currentRead.ok ? currentRead.progress : progress;
     if (index > currentProgress.unlockedWorldIndex) return;
-    cancelNarration();
+    stopVoice();
     const selected = DINO_DETECTIVE_WORLDS[index];
     const seed = createDinoRunSeed();
     const recent = currentRead.ok
@@ -182,7 +189,7 @@ const DinoDetective = ({
   };
 
   const continueHunt = () => {
-    cancelNarration();
+    stopVoice();
     setWorldIndex(resume.index);
     setRun(resume.run);
     setRoundIndex(resume.step);
@@ -201,11 +208,24 @@ const DinoDetective = ({
     finishLockRef.current = false;
     completionTransactionRef.current = null;
   };
-  const sayNote = (text) => speak(text, { premium: false, segments: [text] });
+  // Expedition notes use the same device narration as Dinosaur Discovery.
+  // Only the original game prompts and final facts have packaged recordings.
+  const canReadNote = typeof window !== 'undefined' &&
+    typeof window.speechSynthesis?.speak === 'function' &&
+    typeof window.SpeechSynthesisUtterance === 'function';
+  const sayNote = (text) => {
+    if (!soundOn || !canReadNote) return;
+    stopVoice();
+    const line = new window.SpeechSynthesisUtterance(text);
+    line.lang = 'en-GB';
+    line.rate = 0.88;
+    window.speechSynthesis.speak(line);
+  };
 
   const chooseSpot = (spotId, species) => {
     if (phase !== 'active' || found || !round || (identify && !species)) return;
     if (spotId !== round.targetSpotId) {
+      stopVoice();
       setWrongSpot(spotId);
       setMistakes((value) => value + 1);
       setRoundHadMistake(true);
@@ -225,7 +245,7 @@ const DinoDetective = ({
       return;
     }
     if (roundIndex === 4 && !species) {
-      cancelNarration();
+      stopVoice();
       setIdentify(true);
       playSfx('pop');
       return;
@@ -249,7 +269,7 @@ const DinoDetective = ({
     }
     setIdentify(false);
     setWrongSpot(null);
-    cancelNarration();
+    stopVoice();
     if (roundIndex < 4) {
       setRoundIndex(roundIndex + 1);
       setHintStage(0);
@@ -293,6 +313,7 @@ const DinoDetective = ({
 
   const showClue = () => {
     if (phase !== 'active' || found || !cluePlan || cluePlan.step >= cluePlan.maxStep) return;
+    stopVoice();
     const nextStep = cluePlan.step + 1;
     const nextPlan = getDinoCluePlan(world.bandIndex, nextStep, round);
     setHintStage(nextStep);
@@ -311,7 +332,7 @@ const DinoDetective = ({
   const next = () => {
     if (!found || !run || nextLockRef.current) return;
     nextLockRef.current = true;
-    cancelNarration();
+    stopVoice();
     if (finishLockRef.current) {
       nextLockRef.current = false;
       return;
@@ -384,7 +405,7 @@ const DinoDetective = ({
   };
 
   const back = () => {
-    cancelNarration();
+    stopVoice();
     if (run && phase === 'active')
       onGameEvent?.('dino', 'leave', {
         level: worldIndex,
@@ -398,12 +419,12 @@ const DinoDetective = ({
 
   const closeOptions = () => setOptionsOpen(false);
   const showMap = () => {
-    cancelNarration();
+    stopVoice();
     closeOptions();
     setPhase('map');
   };
   const showCollection = () => {
-    cancelNarration();
+    stopVoice();
     closeOptions();
     setPhase('collection');
   };
@@ -418,7 +439,7 @@ const DinoDetective = ({
     });
   const showWrittenClue = () => {
     setFeedback(world.hint);
-    sayNote(world.hint);
+    speak(world.hint, { premium: false, segments: [world.hint] });
   };
   const readFoundFacts = () => {
     const narration = dinoFoundNarration(world);
@@ -710,7 +731,7 @@ const DinoDetective = ({
             </button>
           )
         )}
-        {roundIndex > 0 && !found && !identify && soundOn && (
+        {roundIndex > 0 && !found && !identify && soundOn && canReadNote && (
           <button onClick={() => sayNote(notes[roundIndex - 1])}>Hear fact</button>
         )}
         <button type="button" onClick={() => setOptionsOpen(true)}>
