@@ -3148,5 +3148,14 @@
     "gatewayDeployment": "6b23b72615675861e14db145",
     "testsPassed": 861,
     "liveChecks": "Luna and Terra each completed first chapters on draft and live at 390, 820 and 1440. All three chapters per game completed at five sizes, including replay, reload, drag, keyboard, review, saved progress, rotation and save retry, Back and first offline transitions. Muted Chromium simulation. Playback events only. See docs/qa-evidence/parade-sorting-20261217."
+  },
+  "gatherAdd20261217": {
+    "runtime": "8604c8a3c7b77f760856f4ceb84a02ba1cd5e3bd",
+    "worker": "amari-discovery-v178",
+    "backendUrl": "https://dinospace-1x1cxccg3-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_Gfsj4mfrsfBnT2tTqcXru6UrebAQ",
+    "gatewayDeployment": "6b23c95183db0c6b5c952995",
+    "testsPassed": 866,
+    "liveChecks": "Luna and Terra each played both first chapters at 390, 820 and 1440 on draft and live. Full three-chapter rehearsals in 3D and fallback at all three sizes, two short screen checks, rotation, saved progress, retry, reload, Back and initial offline rounds. Muted Chromium emulation. See docs/qa-evidence/gather-add-20261217."
   }
 }
