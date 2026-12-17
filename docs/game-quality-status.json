@@ -3112,5 +3112,14 @@
     "gatewayDeployment": "6b231ab30adc595002756e5b",
     "testsPassed": 848,
     "liveChecks": "Luna and Terra played both games on phone, iPad and desktop layouts. Public reruns covered 50 and 30 rounds including empty drops, wrong floor, Undo, retry, saved levels, Back, custom rocket and both related games. Offline round per game and eight images at each size. Muted Chromium emulation. See docs/qa-evidence/fuel-ladder-20261216."
+  },
+  "spacewalkTracks20261217": {
+    "runtime": "ceddc09c93240de351ff51ac424b14ded10ccd5e",
+    "worker": "amari-discovery-v174",
+    "backendUrl": "https://dinospace-h85xc3rxa-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_Hp8Fce1KorxNonzgLFVkmK6cPnYp",
+    "gatewayDeployment": "6b238c1a7057f29c4c3ddc44",
+    "testsPassed": 852,
+    "liveChecks": "Live gameplay, offline assets and 12-world tours passed. Extended replay check found no packaged narration for four discovery notes. Superseded by v175."
   }
 }
