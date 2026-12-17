@@ -3130,5 +3130,14 @@
     "gatewayDeployment": "6b238da385b45491c66dce11",
     "testsPassed": 852,
     "liveChecks": "Both hosted suites repeated live at 390, 820 and 1440. Continuous finds, same clue restored at 2/5, 12 worlds with WebGL and fallback, 48 automatic and 48 replay text requests intercepted, mute and exit cancellation. Three spacewalks, lesson retry, replay, saves, offline first job and two finds at all sizes. Silent Chromium emulation. See docs/qa-evidence/spacewalk-tracks-20261217."
+  },
+  "skyTrace20261217": {
+    "runtime": "7088e87bc1bd9caf024f18a28358a457847e83da",
+    "worker": "amari-discovery-v176",
+    "backendUrl": "https://dinospace-cwewthpbn-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_CvuWnr1kct93yjPkVewWmLsuS5w1",
+    "gatewayDeployment": "6b23a6602b5d54da7cf7eac0",
+    "testsPassed": 857,
+    "liveChecks": "Luna and Terra each completed first chapters on draft and live at 390, 820 and 1440. Extended runs completed 12 flights and 24 letters per layout with reload, replay, separate word attempts, rotation, Back, online hint playback events and first offline transitions. Muted Chromium simulation only. See docs/qa-evidence/sky-trace-20261217."
   }
 }
