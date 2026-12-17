@@ -2,12 +2,15 @@
 
 A child should be able to touch something meaningful in the first scene, see what changed and work out what to try next. Keep Back visible. Use a visual cue before adding instructions. Preserve the existing artwork, profile boundaries, routes, saved work and earned records.
 
+Keep play continuous. After a discovery, leave the useful feedback on screen while the child can already act on the next clue. Keep a pause where the child needs to study a worked example or decide what happens next. Check that the next action works, that an interruption preserves progress and that finishing the last activity offers a way back into play.
+
 ## Released pairs
 
 - [Dinosaur Discovery and Colour Mixing Lab](qa-evidence/expedition-paint-20261216/index.html) · v169
 - [Rocket Builder and Code Cadets](qa-evidence/rocket-pip-20261216/index.html) · v170 and offline scene repair v171
 - [Fire Truck Rescue and Solar System Explorer](qa-evidence/rescue-solar-20261216/index.html) · v172
 - [Fuel Up and Ladder Rescue](qa-evidence/fuel-ladder-20261216/index.html) · v173
+- [Astronaut Academy and Dino Detective](qa-evidence/spacewalk-tracks-20261217/index.html) · v174 and device narration repair v175
 
 ## Next builds
 
@@ -15,7 +18,6 @@ Work down the list in pairs. Move each row to the release record with the actual
 
 | Pair | Games | What to try in play |
 | --- | --- | --- |
-| 05 | Astronaut Academy and Dino Detective | Try the job in space. Follow clues in the landscape and identify the animal from the evidence. |
 | 06 | Sky Shapes and Letter Trace | Follow a flight path and draw the shape. Trace a letter with a finger, then try it unaided. |
 | 07 | Pattern Parade and Odd One Out | Extend a moving pattern. Choose a picture and see the common feature of its neighbours. |
 | 08 | Count the Stars and Addition Adventure | Gather stars one by one. Bring two groups together and see how the total changes. |

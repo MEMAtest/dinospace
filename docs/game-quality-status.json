@@ -3121,5 +3121,14 @@
     "gatewayDeployment": "6b238c1a7057f29c4c3ddc44",
     "testsPassed": 852,
     "liveChecks": "Live gameplay, offline assets and 12-world tours passed. Extended replay check found no packaged narration for four discovery notes. Superseded by v175."
+  },
+  "spacewalkTracksVoice20261217": {
+    "runtime": "cf9fd808d2dc5b9a96b9b9f826a34eeb921cd783",
+    "worker": "amari-discovery-v175",
+    "backendUrl": "https://dinospace-pz824icm2-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_GNgSx3q1SkLARsdvcPy22Cbdx8hH",
+    "gatewayDeployment": "6b238da385b45491c66dce11",
+    "testsPassed": 852,
+    "liveChecks": "Both hosted suites repeated live at 390, 820 and 1440. Continuous finds, same clue restored at 2/5, 12 worlds with WebGL and fallback, 48 automatic and 48 replay text requests intercepted, mute and exit cancellation. Three spacewalks, lesson retry, replay, saves, offline first job and two finds at all sizes. Silent Chromium emulation. See docs/qa-evidence/spacewalk-tracks-20261217."
   }
 }
