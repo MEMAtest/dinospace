@@ -27,8 +27,7 @@ export function toy(k, parent, kind) {
       ball(p, 0x67e600, 0.24, 0.62, 0, 0.3, 0.13, 0.14).rotation.z = 0.43;
       break;
     case 'flower':
-      for (let i = 0; i < 6; i++)
-        ball(p, 0xff3399, 0.49 * Math.cos(i * 1.047), 0.49 * Math.sin(i * 1.047), 0, 0.32);
+      for (let i = 0; i < 6; i++) ball(p, 0xff3399, 0.49 * Math.cos(i * 1.047), 0.49 * Math.sin(i * 1.047), 0, 0.32);
       ball(p, gold, 0, 0, 0.2, 0.36);
       break;
     case 'shell':
@@ -39,8 +38,7 @@ export function toy(k, parent, kind) {
       break;
     case 'cookie':
       ball(p, 0xe78937, 0, 0, 0, 0.74, 0.74, 0.27);
-      for (let i = 0; i < 8; i++)
-        ball(p, 0x5b251c, 0.48 * Math.sin(i * 2.4), 0.48 * Math.cos(i * 2.4), 0.21, 0.093);
+      for (let i = 0; i < 8; i++) ball(p, 0x5b251c, 0.48 * Math.sin(i * 2.4), 0.48 * Math.cos(i * 2.4), 0.21, 0.093);
       ball(p, 0x5b251c, 0, 0, 0.26, 0.12);
       break;
     case 'balloon':
@@ -124,8 +122,7 @@ export function toy(k, parent, kind) {
       break;
     case 'berry':
       ball(p, 0x6242ff, 0, -0.05, 0, 0.66);
-      for (const s of [-1, 1])
-        ball(p, 0x5fea31, s * 0.22, 0.55, 0.01, 0.36, 0.16, 0.13).rotation.z = s * 0.47;
+      for (const s of [-1, 1]) ball(p, 0x5fea31, s * 0.22, 0.55, 0.01, 0.36, 0.16, 0.13).rotation.z = s * 0.47;
       break;
     case 'meteor':
     case 'comet-seed':
@@ -192,7 +189,7 @@ export function surveySize(objects) {
     ),
   );
 }
-export function surveyModel(round, taps) {
+export function surveyModel(round, taps = []) {
   const k = toolkit(),
     r = surveySize(round.objects);
   // A recessed observatory. Keep scenery behind the target plane so hit boxes never drift.
@@ -207,24 +204,25 @@ export function surveyModel(round, taps) {
     holder.position.set((x - 50) / 10, (50 - y) / 10, 0);
     holder.scale.setScalar(r);
     const figure = toy(k, holder, round.scene.motif);
-    if (taps.includes(id)) {
-      const halo = k.ring(holder, 0xffec38, 0, 0.93, 0.045, true);
-      halo.rotation.x = 0;
-      halo.position.z = -0.18;
-    }
-    return { figure, hit: id === taps.at(-1) };
+    // Allocate each halo once. A sweep updates the marks in the same scene.
+    const halo = k.ring(holder, 0xffec38, 0, 0.93, 0.045, true);
+    halo.rotation.x = 0;
+    halo.position.z = -0.18;
+    return { figure, halo, id };
   });
   return {
     ...k,
     width: 10,
     height: 10,
-    pose(ms, still) {
+    pose(ms, still, aspect, marks = taps) {
       const t = still ? 1 : Math.min(1, ms / 470);
-      pieces.forEach(({ figure, hit }) => {
+      pieces.forEach(({ figure, halo, id }) => {
+        const hit = id === marks.at(-1);
+        halo.visible = marks.includes(id);
         figure.rotation.y = 0.16 + (hit ? Math.PI * 2 * (1 - t) ** 2 : 0);
         figure.position.z = hit ? 0.48 * Math.sin(t * Math.PI) : 0;
       });
-      return t < 1 && taps.length > 0;
+      return t < 1 && marks.length > 0;
     },
   };
 }
@@ -239,7 +237,7 @@ export function slots(n, span, height) {
     d * 0.49,
   ]);
 }
-export function sumModel(q, joined, solved, split) {
+export function sumModel(q) {
   const k = toolkit(),
     { a, b, object } = q,
     bond = q.type === 'bond';
@@ -258,58 +256,60 @@ export function sumModel(q, joined, solved, split) {
     deck.scale.z = 0.58;
     return deck;
   }
-  if (bond) {
-    const points = slots(a + b, 9, 2.65);
-    points.forEach(([x, y, r], i) => {
-      const m = toy(k, k.group, i < a ? 'counter' : 'gold-counter');
-      m.position.set(x, y + 1.85, 0);
-      m.scale.setScalar(r);
-    });
-  }
-  const left = base(-3, bond ? -3 : -2.47, 2.56),
-    right = base(3, bond ? -3 : -2.47, 2.56);
-  const center = bond ? null : base(0, -2.47, 4.72);
-  const sign = k.label(k.group, '+', 0, bond ? -1.56 : 0, 0.1, 1.3);
+  const left = base(-3, -2.47, 2.56),
+    right = base(3, -2.47, 2.56),
+    center = base(0, -2.47, 4.72);
+  const sign = k.label(k.group, '+', 0, 0, 0.1, 1.3);
   for (const [n, offset, x] of [
     [a, 0, -3],
     [b, a, 3],
   ]) {
-    const hidden = bond && !solved && x > 0;
-    if (hidden || !n) {
-      const tag = k.label(k.group, hidden ? '?' : '0', x, bond ? -1.53 : 0, 0, 1.8);
-      sets.push({ tag });
+    if (!n) {
+      const tag = k.label(k.group, '0', x, 0, 0, 1.8);
+      sets.push({ tag, x });
       continue;
     }
-    slots(n, 4.85, bond ? 2.42 : 4.38).forEach(([u, v, s], i) => {
+    slots(n, 4.85, 4.38).forEach(([u, v, s], i) => {
       const m = toy(k, k.group, bond && x > 0 ? 'gold-counter' : object);
 
-      sets.push({ m, from: [x + u, v + (bond ? -1.45 : 0.16), s], to: all[i + offset] });
+      sets.push({ m, from: [x + u, v + 0.16, s], to: all[i + offset] });
     });
   }
+  // The same meshes track a finger and settle to the nearer tray on release.
+  // Number bonds start whole, then split into the known and missing parts.
+  let displayed, origin, previous;
   return {
     ...k,
     width: 11.9,
     height: 7.65,
-    pose(ms, still) {
-      const t = still || bond ? 1 : Math.min(1, ms / 720),
-        p = joined ? t * t * (3 - 2 * t) : split ? 1 - t * t * (3 - 2 * t) : 0;
+    pose(ms, still, aspect, state) {
+      const target = Number(state.joined !== bond);
+      if (previous !== state) {
+        origin = displayed ?? target;
+        previous = state;
+      }
+      const t = still ? 1 : Math.min(1, ms / 500);
+      const p =
+        state.position == null
+          ? origin + (target - origin) * t * t * (3 - 2 * t)
+          : bond
+            ? 1 - state.position
+            : state.position;
+      displayed = p;
       left.visible = right.visible = sign.visible = p < 0.5;
-      if (center) center.visible = p >= 0.5;
-      sets.forEach(({ tag, m, from, to }) => {
+      center.visible = p >= 0.5;
+      sets.forEach(({ tag, m, from, to, x: side }) => {
         if (tag) {
-          tag.visible = p < 0.5 || a + b === 0;
-          if (!a && !b && joined && !bond) {
-            tag.visible = tag.position.x <= 0;
-            tag.position.x = 0;
-          }
+          tag.visible = p < 0.5 || (a + b === 0 && side < 0);
+          tag.position.x = a + b === 0 ? side * (1 - p) : side;
           return;
         }
         const [x, y, r] = from.map((v, i) => v + (to[i] - v) * p);
         m.position.set(x, y + 0.65 * Math.sin(p * Math.PI), Math.sin(p * Math.PI) * 0.8);
-        m.rotation.y = 0.15 + Math.sin(Math.PI * t) * 0.87;
+        m.rotation.y = 0.15 + Math.sin(Math.PI * p) * 0.87;
         m.scale.setScalar(r);
       });
-      return t < 1;
+      return state.position == null && origin !== target && t < 1;
     },
   };
 }

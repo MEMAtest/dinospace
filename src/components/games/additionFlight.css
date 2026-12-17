@@ -1,0 +1,258 @@
+.addition-flight {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+  gap: clamp(6px, 1.2vmin, 13px);
+  padding: clamp(7px, 1.5vmin, 18px) max(2vw, calc((100% - 1360px) / 2));
+  height: calc(100dvh - var(--game-exit-height, 56px) - 1px);
+  min-height: 390px;
+  font-size: clamp(16px, 2.3vmin, 24px);
+  font-weight: 850;
+  text-align: center;
+  line-height: 1.18;
+  color: #fff;
+  background:
+    linear-gradient(#131464bb, #0e267677),
+    url('/art/discovery-v2/environment.webp') center/cover;
+}
+.addition-flight header,
+.sum-help {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: space-between;
+}
+.addition-flight header b {
+  margin-right: auto;
+  text-align: left;
+  color: #fff;
+}
+.addition-flight header b span {
+  display: inline-block;
+  color: #ffe56a;
+}
+.addition-flight button,
+.addition-last {
+  min-height: 45px;
+  border: 2px solid #fff;
+  border-radius: 22px;
+  background: linear-gradient(#fff, #e5e3ff);
+  color: #27245d;
+  padding: 6px 14px;
+  box-shadow: 0 3px #473992;
+  font-weight: 900;
+}
+.addition-flight button:focus-visible,
+.addition-last:focus-visible {
+  outline: 4px solid #fff37d;
+  outline-offset: 1px;
+}
+.addition-flight button:active {
+  filter: brightness(1.1);
+}
+.addition-flight h1 {
+  font-size: clamp(19px, 3.5vmin, 40px);
+  font-weight: 900;
+  text-shadow: 0 3px #201465;
+  margin: 0;
+  outline: 0;
+}
+.addition-flight .addition-equation {
+  margin: 0 auto;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  font-weight: 950;
+  border: 2px solid white;
+  border-radius: 2em;
+  padding: 0.11em 0.7em;
+  color: #332166;
+  background: linear-gradient(#fff9ad, #ffcc4c);
+  font-size: clamp(29px, 5.1vmin, 60px);
+  box-shadow: 0 4px #cd7329;
+}
+.addition-flight .sum-toys {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  position: relative;
+  min-height: 0;
+  isolation: isolate;
+  padding: 0 0 6px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  border-radius: clamp(28px, 5vmin, 56px);
+  border: 2px solid #acefff;
+  background: radial-gradient(ellipse at 50% 70%, #185ae944, #180f69ab);
+  box-shadow:
+    inset 0 0 42px #69dfff88,
+    0 5px 15px #1a1c6855;
+}
+.sum-toys:active {
+  cursor: grabbing;
+}
+.sum-canvas {
+  position: relative;
+  display: block;
+  min-height: 0;
+  pointer-events: none;
+}
+.sum-flat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sum-canvas canvas[data-ready] + .sum-flat {
+  display: none;
+}
+.sum-cue {
+  justify-self: center;
+  background: #22165bd9;
+  color: #fff;
+  border-radius: 20px;
+  padding: 6px 16px;
+}
+.addition-flight .maths-answer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(6px, 1.6vmin, 20px);
+  margin: auto;
+  width: min(100%, 1100px);
+}
+.addition-flight .maths-answer-grid button {
+  font-size: clamp(30px, 5.9vmin, 76px);
+  min-height: clamp(64px, 11dvh, 140px);
+  padding: 0;
+  color: #fff;
+  text-shadow: 0 3px 3px #302057;
+  font-weight: 950;
+  background: linear-gradient(#49e7ff, #1975df 60%, #1946c5);
+  box-shadow:
+    0 5px #312786,
+    inset 0 4px 4px #ffffff85;
+  border-radius: clamp(18px, 4vmin, 40px);
+}
+.addition-flight .maths-answer-grid button:nth-child(2) {
+  background: linear-gradient(#ff94d0, #dd2273 70%, #ae125a);
+}
+.addition-flight .maths-answer-grid button:nth-child(3) {
+  background: linear-gradient(#58ebbd, #018861 70%, #026757);
+}
+.addition-flight .maths-answer-grid button:nth-child(4) {
+  background: linear-gradient(#bf91ff, #783ecc 70%, #4226b4);
+}
+.addition-flight .sum-help {
+  margin: 4px auto 0;
+  width: min(100%, 1100px);
+  padding: 5px 7px;
+  border-radius: 26px;
+  background: #1c1754e0;
+}
+.addition-flight .sum-help span {
+  flex: 1;
+}
+.addition-flight .sum-hint {
+  flex-shrink: 0;
+  background: linear-gradient(#fff89b, #ffc840);
+}
+.addition-flight .addition-last {
+  background: #bdffe2;
+  color: #114739;
+}
+.addition-flight .sum-keep {
+  background: #fff080;
+  font-size: 1.25em;
+}
+@media (max-width: 600px) {
+  .addition-flight header,
+  .sum-help {
+    font-size: 14px;
+  }
+  .addition-flight header button,
+  .sum-help button {
+    padding: 4px 8px;
+  }
+}
+@media (max-height: 630px) {
+  .addition-flight {
+    gap: 5px;
+    font-size: 14px;
+  }
+  .addition-flight h1 {
+    font-size: 17px;
+  }
+  .addition-flight .maths-answer-grid button {
+    min-height: 50px;
+  }
+  .addition-flight .sum-cue {
+    padding: 3px 7px;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .addition-flight {
+    min-height: 295px;
+    grid-template-columns: 49% 1fr;
+    grid-template-rows: auto 1fr auto auto auto;
+    gap: 6px;
+  }
+  .addition-flight .sum-toys {
+    grid-column: 1;
+    grid-row: 1/6;
+  }
+  .addition-flight > *:not(.sum-toys) {
+    grid-column: 2;
+    align-self: center;
+  }
+  .addition-flight header button,
+  .addition-flight .sum-help button {
+    padding: 4px 6px;
+  }
+  .addition-flight .sum-help {
+    margin: 0;
+    padding: 2px;
+  }
+}
+
+.orbit-school[data-addition-phase] .orbit-welcome:not(:has(canvas[data-ready])) {
+  background: url('/art/catalog-v3/game-addition.webp') center/contain no-repeat;
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .orbit-school[data-addition-phase].focus-game .focus-game-body.is-menu:not(:has(.focus-game-menu)) {
+    display: flex;
+    position: relative;
+    justify-content: center;
+    padding-left: 45%;
+    padding-right: 2%;
+    gap: 7px;
+  }
+  .orbit-school[data-addition-phase] .focus-game-body.is-menu .orbit-welcome {
+    position: absolute;
+    inset: 4% auto 4% 0;
+    width: 44%;
+    height: 92%;
+  }
+  .orbit-school[data-addition-phase] .focus-game-body.is-menu .focus-game-actions {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-height: 365px) and (orientation: landscape) {
+  .addition-flight {
+    min-height: 246px;
+    grid-template-columns: 44% 1fr;
+    gap: 4px;
+    padding: 4px 7px;
+    font-size: 13px;
+  }
+  .addition-flight h1 {
+    font-size: 15px;
+  }
+  .addition-flight .addition-equation {
+    font-size: 22px;
+  }
+  .addition-flight .maths-answer-grid button {
+    min-height: 44px;
+    font-size: 26px;
+  }
+  .addition-flight .sum-help {
+    padding: 0;
+  }
+}

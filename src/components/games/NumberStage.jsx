@@ -1,8 +1,9 @@
-import { useMemo, useLayoutEffect, useRef } from 'react';
+import { useMemo } from 'react';
 import ToyStage from '../shared/ToyStage.jsx';
 import { toolkit, podium } from '../shared/toyParts.js';
 import { toy, surveyModel, sumModel } from './numberToys.js';
 import './numberStage.css';
+import './countGather.css';
 export function Welcome({ counting }) {
   const model = useMemo(
     () => () => {
@@ -36,29 +37,24 @@ export function Welcome({ counting }) {
   );
 }
 export function Survey({ round, taps }) {
-  const model = useMemo(() => () => surveyModel(round, taps), [round, taps]);
+  const model = useMemo(() => () => surveyModel(round), [round]);
   return (
     <div className="orbit-survey">
-      <ToyStage name="counting" model={model} label={round.scene.title} />
+      <ToyStage name="counting" model={model} state={taps} label={round.scene.title} />
     </div>
   );
 }
-export function Sum({ question, joined, solved }) {
-  const prior = useRef(null);
-  const model = useMemo(
-    () => () => sumModel(question, joined, solved, prior.current === question.id && !joined),
-    [question, joined, solved],
-  );
-  useLayoutEffect(() => {
-    prior.current = joined ? question.id : null;
-  }, [question.id, joined]);
+export function Sum({ question, joined, position }) {
+  const model = useMemo(() => () => sumModel(question), [question]);
+  const state = useMemo(() => ({ joined, position }), [joined, position]);
   return (
     <ToyStage
       name="addition"
       model={model}
+      state={state}
       label={
         question.type === 'bond'
-          ? 'Match the two colours to the whole'
+          ? 'Find the gold counters'
           : joined
             ? 'Count all the objects together'
             : 'Count the two groups'

@@ -35,3 +35,16 @@ test('Survey taps match the projected 3D centres, with all toys inside the board
       }
     }
 });
+
+test('Collecting and recounting update the same 3D objects and restore their rings', () => {
+  const round = createCountTheStarsRun(2, 928).rounds[0];
+  const scene = surveyModel(round);
+  const holders = [...scene.group.children];
+  const visible = () => holders.filter((holder) => holder.children.at(-1).visible).length;
+  const picked = round.objects.slice(0, 3).map((o) => o.id);
+  scene.pose(0, true, 1, picked);
+  assert.equal(visible(), picked.length);
+  scene.pose(0, true, 1, []);
+  assert.equal(visible(), 0);
+  holders.forEach((holder, i) => assert.equal(scene.group.children[i], holder));
+});
