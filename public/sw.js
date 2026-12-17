@@ -7,7 +7,7 @@ const PRECACHE_ASSETS = []; // __PRECACHE_ASSETS__
 // Keep their small set of covers available on first offline use.
 const STUDIO_COVERS = [
   'spot', 'pattern', 'memory', 'oddoneout', 'shadowmatch', 'chess', 'tictactoe',
-  'jet', 'colormix', 'rocketbuilder', 'writingdesk', 'puzzle', 'trace',
+  'jet', 'colormix', 'rocketbuilder', 'writingdesk', 'puzzle', 'trace', 'letters', 'words', 'hangman', 'storybooks',
 ].map(id => `/art/catalog-v3/game-${id}.webp`);
 // The shared home, Creative Lab and the two flight scenes use public files
 // outside the compiled asset list. Only cache explicitly named visuals.

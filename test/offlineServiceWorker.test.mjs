@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const workerSource = await readFile('public/sw.js', 'utf8');
 const origin = 'https://amari.test';
 const covers = ['spot', 'pattern', 'memory', 'oddoneout', 'shadowmatch', 'chess', 'tictactoe',
-  'jet', 'colormix', 'rocketbuilder', 'writingdesk', 'puzzle', 'trace'].map(id => `/art/catalog-v3/game-${id}.webp`);
+  'jet', 'colormix', 'rocketbuilder', 'writingdesk', 'puzzle', 'trace', 'letters', 'words', 'hangman', 'storybooks'].map(id => `/art/catalog-v3/game-${id}.webp`);
 const flightArt = [
   '/art/discovery-v2/environment.webp',
   '/art/adventures/hangar.webp',
