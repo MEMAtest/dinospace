@@ -1,0 +1,174 @@
+.clockwork-school .monster-play [data-monster-model] > .feast {
+  background:
+    linear-gradient(180deg, #1f0f6acd, #006dda44 54%, #21085ebd),
+    url('/art/discovery-v2/environment.webp') center/cover;
+  overflow: hidden;
+}
+.clockwork-school .monster-play [data-monster-model] > .feast > .feast-cue {
+  text-align: center;
+  line-height: 1.2;
+  color: white;
+  background: #261467dc;
+  padding: 6px 10px;
+  border-radius: 22px;
+  margin: 4px auto 0;
+}
+.feast-stage {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  overflow: hidden;
+}
+.feast-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+.feast-stage [data-monster-mouth] {
+  position: absolute;
+  top: 0;
+  left: 26%;
+  width: 48%;
+  height: var(--tray-top);
+  display: grid;
+  place-items: center;
+  font-size: min(31cqh, 34cqw);
+  line-height: 1;
+  background: radial-gradient(closest-side, #fffabada, #53eeff66 75%, transparent);
+}
+.feast-stage[data-dragging='true'] [data-monster-mouth] {
+  background: radial-gradient(closest-side, #ffba22, #ffeb70 76%, transparent);
+}
+.feast-total,
+.feast-undo {
+  position: absolute;
+  top: 20%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  font-size: clamp(14px, 3.7cqw, 24px);
+  font-weight: 900;
+  line-height: 1.05;
+  padding: 6px 10px;
+  border: 2px solid white;
+  border-radius: 18px;
+  box-shadow: 0 4px #2f1c70a8;
+}
+.feast-total {
+  left: 5%;
+  color: white;
+  background: #20237b;
+}
+.feast-total b {
+  color: #ffeb52;
+  font-size: clamp(22px, min(14cqh, 12cqw), 76px);
+}
+.feast-undo {
+  right: 4%;
+  min-height: 44px;
+  color: #281673;
+  background: linear-gradient(#fff, #cfedff);
+}
+.feast-undo:disabled {
+  opacity: 0.65;
+}
+.feast-slots {
+  position: absolute;
+  inset: var(--tray-top) 0 0;
+  pointer-events: none;
+  background: linear-gradient(#16488e80, #171965aa);
+  border-top: 2px solid #8befffad;
+  border-radius: 22px;
+}
+.monster-focus .feast-stage .monster-count-token {
+  container-type: size;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  aspect-ratio: auto;
+  min-height: 0;
+  min-width: 0;
+  max-width: none;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+  cursor: grab;
+}
+.monster-focus .feast-stage .monster-count-token::before {
+  content: '';
+  position: absolute;
+  width: min(92cqw, 92cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(#44bed8a1, #bbfaee33);
+  border: 2px solid #c7ffff8c;
+  box-shadow:
+    0 3px 0 #1f25858c,
+    inset 0 -6px 12px #4072ec7d;
+}
+.monster-focus .feast-stage .monster-count-token[aria-pressed='true']::before {
+  background: #24285ecc;
+  border-color: #9efddd;
+}
+.feast-stage .monster-count-token span,
+.feast-stage .monster-count-token b {
+  position: relative;
+  font-size: min(64cqw, 64cqh);
+  line-height: 1;
+  color: #fcffa6;
+  text-shadow: 0 2px 4px #06115c;
+}
+.feast-stage .monster-count-token b {
+  font-size: min(54cqw, 54cqh, 78px);
+}
+.feast-stage .monster-count-token:focus-visible {
+  outline: 4px solid #fff769;
+  outline-offset: -4px;
+}
+.feast-stage:has([data-ready]) :is(.monster-count-token span, [data-monster-mouth] span, .feast-ghost) {
+  display: none;
+}
+.feast-ghost {
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  font-size: 50px;
+}
+.clockwork-school .machine-frame:not(:has([data-ready])) {
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+.clockwork-school .machine-frame:not(:has([data-ready])) > div {
+  width: min(100%, 110cqh);
+  grid-template-columns: 1fr;
+  margin: auto;
+}
+.clockwork-school .machine-frame:not(:has([data-ready])) > div span {
+  min-height: 0;
+}
+.clockwork-school .machine-jump:not(:has([data-ready]))::before {
+  content: '👾';
+  position: absolute;
+  bottom: 3%;
+  left: clamp(13%, var(--hop-position), 87%);
+  transform: translateX(-50%);
+  font-size: clamp(24px, min(19vw, 12vh), 100px);
+  transition: left .26s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .clockwork-school .machine-jump:not(:has([data-ready]))::before {
+    transition: none;
+  }
+}
+.clockwork-school.monster-focus .monster-play [data-monster-model]:has(.machine-jump) {
+  min-height: 255px;
+}

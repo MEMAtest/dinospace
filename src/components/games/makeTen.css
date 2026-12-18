@@ -99,26 +99,7 @@
   place-items: center;
 }
 .mt-flat {
-  display: grid;
-  width: min(90%, 26rem, 51dvh);
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.4rem;
-  font-size: 5rem;
-}
-.mt-flat b {
-  border: 3px solid white;
-  border-radius: 50%;
-  aspect-ratio: 1;
-}
-.mt-flat [data-type='purple'] {
-  background: #971fff;
-}
-.mt-flat [data-type='blue'] {
-  background: #04eaff;
-}
-.mt-flat[data-hint='true'] [data-type='empty'],
-.mt-extra b {
-  border-color: #ffe432;
+  font-size: clamp(5rem, 22cqmin, 14rem);
 }
 .mt-extra {
   grid-column: 1/-1;
@@ -176,8 +157,7 @@
     0 3px 1px #320774,
     -1px -1px 1px #461374;
   background:
-    radial-gradient(ellipse 9% 5% at 24% 13%, white 40%, transparent 100%),
-    linear-gradient(var(--a), var(--b));
+    radial-gradient(ellipse 9% 5% at 24% 13%, white 40%, transparent 100%), linear-gradient(var(--a), var(--b));
   border-radius: 25%;
   --a: #ffea20;
   --b: #ff8500;
@@ -257,10 +237,237 @@
   }
 }
 
-.mt-game .mt-controls {background:linear-gradient(#fafafffa,#d6e3fffa);color:#342565;}
-.mt-game .mt-answers button {color:#31235f;text-shadow:0 2px 1px #fff6;--a:#fff899;--b:#ffbf44;box-shadow:inset 0 4px 6px #ffffffe0,0 4px #766bb6;}
-.mt-game .mt-answers button:nth-child(2) {--a:#eddcff;--b:#ac94ee}
-.mt-game .mt-answers button:nth-child(3) {--a:#c9ffef;--b:#62dfbf}
-.mt-game .mt-answers button:nth-child(4) {--a:#cee9ff;--b:#74b0ff}
-.mt-game .mt-answers button[aria-pressed=true] {outline:4px solid #5a39ae;box-shadow:0 0 0 7px white;transform:translateY(-3px)}
-.mt-game .mt-actions .mt-go:not(:disabled),.mt-game .mt-controls h2 {color:#35246e;text-shadow:none;background:linear-gradient(#fffca0,#ffc959);box-shadow:inset 0 2px 5px #fff,0 4px #bf762d;}
+.mt-game .mt-controls {
+  background: linear-gradient(#fafafffa, #d6e3fffa);
+  color: #342565;
+}
+.mt-game .mt-answers button {
+  color: #31235f;
+  text-shadow: 0 2px 1px #fff6;
+  --a: #fff899;
+  --b: #ffbf44;
+  box-shadow:
+    inset 0 4px 6px #ffffffe0,
+    0 4px #766bb6;
+}
+.mt-game .mt-answers button:nth-child(2) {
+  --a: #eddcff;
+  --b: #ac94ee;
+}
+.mt-game .mt-answers button:nth-child(3) {
+  --a: #c9ffef;
+  --b: #62dfbf;
+}
+.mt-game .mt-answers button:nth-child(4) {
+  --a: #cee9ff;
+  --b: #74b0ff;
+}
+.mt-game .mt-answers button[aria-pressed='true'] {
+  outline: 4px solid #5a39ae;
+  box-shadow: 0 0 0 7px white;
+  transform: translateY(-3px);
+}
+.mt-game .mt-actions .mt-go:not(:disabled),
+.mt-game .mt-controls h2 {
+  color: #35246e;
+  text-shadow: none;
+  background: linear-gradient(#fffca0, #ffc959);
+  box-shadow:
+    inset 0 2px 5px #fff,
+    0 4px #bf762d;
+}
+
+/* Ten-frame geometry mirrors the camera in mathsModel. */
+.mt-game .mt-stage {
+  container-type: size;
+  isolation: isolate;
+  background: radial-gradient(ellipse, #5541acdb, #051752d9);
+  border-radius: 25px;
+  box-shadow:
+    inset 0 0 0 2px #98e7ff,
+    inset 0 0 25px #47ceff8a;
+}
+.planet-slots {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  touch-action: none;
+  user-select: none;
+}
+.mt-stage[data-extra='true'] .planet-slots {
+  bottom: 16%;
+}
+@container (aspect-ratio < 1/1) {
+  .planet-slots {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+  }
+}
+.mt-game .planet-slots button[data-slot] {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  touch-action: none;
+  cursor: pointer;
+  opacity: 1;
+}
+.planet-slots button:focus-visible {
+  outline-offset: -4px;
+}
+.planet-slots button:disabled {
+  cursor: default;
+}
+.planet-slots button > * {
+  pointer-events: none;
+  position: absolute;
+}
+.planet-slots b {
+  font-size: clamp(20px, 47cqmin, 62px);
+  color: #d6feff;
+  line-height: 1;
+}
+.planet-slots i,
+.mt-extra b {
+  width: 78cqmin;
+  aspect-ratio: 1;
+  border: 3px solid #acdffd;
+  border-radius: 50%;
+  background: #141961;
+}
+.planet-slots [data-kind='purple'] i {
+  background: radial-gradient(circle at 35% 28%, #fbbaff, #9034f9, #251161);
+}
+.planet-slots [data-kind='blue'] i,
+.mt-extra b {
+  background: radial-gradient(circle at 35% 28%, #a5ffff, #109cfa, #031364);
+}
+.planet-slots [data-hint='true'],
+.mt-extra b {
+  border-color: gold;
+}
+.mt-game .mt-extra {
+  position: absolute;
+  inset: 84% 0 0;
+  align-items: center;
+  pointer-events: none;
+}
+.mt-game .mt-extra b {
+  width: min(13cqh, 14cqw);
+}
+.mt-stage:has([data-ready]) :is(.planet-slots i, .mt-extra) {
+  display: none;
+}
+.mt-game header [data-last-example] {
+  font-size: clamp(13px, 2vmin, 24px);
+  background: #191f70ea;
+  color: white;
+  padding: 5px 8px;
+  border-radius: 14px;
+}
+.mt-game .mt-sum {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mt-sum strong + strong {
+  color: #053475;
+  background: #abffff;
+  border: 2px solid #459fff;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: clamp(16px, 3vmin, 30px);
+}
+.mt-game .mt-actions {
+  gap: 6px;
+}
+.mt-game .mt-actions button {
+  flex: 1 1 auto;
+  width: auto;
+  font-size: clamp(14px, 2.4vmin, 22px);
+}
+.mt-game .mt-actions button:disabled {
+  background: #4a5088;
+  color: #e3eaff;
+  text-shadow: none;
+}
+.mt-game .mt-actions .mt-go {
+  flex-grow: 2;
+}
+.mt-game .last-turn {
+  margin: auto;
+  padding: 20px;
+  border: 4px solid white;
+  background: linear-gradient(white, #cafaff);
+  color: #292470;
+  border-radius: 28px;
+  font-size: clamp(18px, 4vmin, 32px);
+}
+.mt-game .last-turn::backdrop {
+  background: #0b0833b8;
+}
+.mt-game .last-turn strong {
+  display: block;
+  margin: 12px 0;
+  font-size: 1.4em;
+}
+@media (max-width: 460px) {
+  .mt-game .mt-controls {
+    padding: 6px;
+  }
+  .mt-game .mt-actions button {
+    padding: 3px;
+  }
+  .mt-game h1 {
+    font-size: 18px;
+    padding: 6px 10px;
+  }
+}
+@media (max-height: 710px) {
+  .mt-game .mt-answers button {
+    height: 46px;
+    font-size: 26px;
+  }
+  .mt-game .mt-progress {
+    margin: 0;
+  }
+  .mt-controls p {
+    font-size: 14px;
+  }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .discovery-game-content > .mt-game {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto minmax(170px, 1fr);
+  }
+  .mt-game header {
+    grid-column: 1;
+  }
+  .mt-game .mt-progress {
+    grid-area: 1/2;
+  }
+  .mt-game .mt-stage {
+    grid-area: 2/1;
+  }
+  .mt-game .mt-controls {
+    grid-area: 2/2;
+    margin: 0;
+    align-self: center;
+  }
+  .mt-game .mt-actions button {
+    font-size: 13px;
+  }
+  .mt-game h1 {
+    font-size: 16px;
+    padding: 6px;
+  }
+}

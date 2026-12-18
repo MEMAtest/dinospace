@@ -7,7 +7,7 @@ import {
   checkNumber,
   readProgress,
   saveProgress,
-  validProgress,
+  validProgress,readPick,savePick,shortcut,
 } from '../src/components/games/makeTen.js';
 import { mathsModel } from '../src/components/games/mathsModel.js';
 import { rocketModel } from '../src/components/little/games/rocketModel.js';
@@ -67,7 +67,7 @@ test('all guesses have matching 3D counters including over ten, and all rocket p
       for (const n of choices) {
         const model = mathsModel(k, n, false, false, false);
         const shown = model.group.children.filter(
-          (x) => x.isMesh && x.position.z === 1.14 && x.geometry.type === 'SphereGeometry',
+          (x) => x.name === 'planet' && x.children.some(part=>part.geometry?.type==='SphereGeometry'),
         );
         assert.equal(shown.length, k + n);
       }
@@ -84,4 +84,30 @@ test('all guesses have matching 3D counters including over ten, and all rocket p
     if (original === undefined) delete globalThis.document;
     else globalThis.document = original;
   }
+});
+test('sparse planets, old choices and surplus survive for just the correct player and round',()=>{
+ const m=new Map(),store={getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+ assert.ok(savePick('x',0,[9,6],store));
+ assert.deepEqual(readPick('x',initial,store),[9,6]);
+ assert.deepEqual(readPick('y',initial,store),[]);
+ assert.deepEqual(readPick('x',{round:1},store),[]);
+ assert.deepEqual(readPick('x',{round:0,solved:true},store),[]);
+ m.set('make10_pick:x',JSON.stringify({round:0,guess:6}));
+ assert.deepEqual(readPick('x',initial,store),shortcut(6,6));
+ for(const invalid of [[6,6],[1],[12],[6.5],[7,9,10]]) {
+   savePick('x',0,invalid,store);
+   assert.deepEqual(readPick('x',initial,store),[]);
+ }
+});
+test('planet centres line up with their selectable cells on wide and tall boards',()=>{
+ const model=mathsModel(6,2,false,false,false,[9,6]);
+ for(const aspect of [.51,1,1.73]){
+   model.pose(300,false,aspect);
+   const cols=aspect<1?2:5,w=Math.max(model.width,model.height*aspect);
+   model.group.children.forEach((node,index)=>{
+     assert.equal(node.name,[7,8].includes(index)?'socket':'planet');
+     assert.ok(Math.abs(node.position.x/w+.5-(index%cols+.5)/cols)<1e-6);
+     assert.ok(Math.abs(.5-node.position.y*aspect/w-(Math.floor(index/cols)+.5)/(10/cols))<1e-6);
+   });
+ }
 });

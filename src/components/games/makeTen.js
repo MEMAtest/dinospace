@@ -49,3 +49,34 @@ export function advance(p) {
   if (p.round === rounds.length) return { ...initial, best: p.best };
   return p.solved ? { ...p, round: p.round + 1, solved: false } : p;
 }
+
+// Keep the original progress schema and read old number-only drafts as well.
+const draftKey = (id) => 'make10_pick:' + id;
+export function shortcut(known, n) {
+  return Array.from({ length: n }, (_, i) => known + i);
+}
+export function readPick(id, progress, storage) {
+  if (!progress || progress.solved || !rounds[progress.round]) return [];
+  try {
+    const draft = JSON.parse((storage ?? globalThis.localStorage).getItem(draftKey(id)));
+    if (!draft || draft.round !== progress.round) return [];
+    const [known, options] = rounds[progress.round];
+    if (!Array.isArray(draft.slots)) return options.includes(draft.guess) ? shortcut(known, draft.guess) : [];
+    const slots = draft.slots;
+    if (slots.length > Math.max(...options) || new Set(slots).size !== slots.length) return [];
+    if (!slots.every((n) => Number.isInteger(n) && n >= known && n < Math.max(10, known + slots.length))) return [];
+    return slots;
+  } catch {
+    return [];
+  }
+}
+export function savePick(id, round, slots, storage) {
+  try {
+    const db = storage ?? globalThis.localStorage;
+    if (!slots.length) db.removeItem(draftKey(id));
+    else db.setItem(draftKey(id), JSON.stringify({ round, slots, guess: slots.length }));
+    return true;
+  } catch {
+    return false;
+  }
+}

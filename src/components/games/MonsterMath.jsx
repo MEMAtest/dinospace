@@ -1,3 +1,5 @@
+import MonsterTray from './MonsterTray.jsx';
+import MissionFlow from './MissionFlow.jsx';
 import useMathsBookmark from './useMathsBookmark.js';
 import { Nursery } from './Clockwork.jsx';
 import { Welcome } from './NumberStage.jsx';
@@ -7,7 +9,7 @@ import { monsterMathNarration } from '../../data/batch2Narration.js';
 import { rewardClaimToken } from '../../data/playerRewards.js';
 import {
   createMonsterMathRun, createMonsterRunSeed, MONSTER_MATH_EPISODES,
-  monsterCountVisualLabels, monsterNumberLineStep, monsterNumberLineValues, numberLineInstruction, tenFrameAccessibleLabel, tenFrameCellModel, tenFrameModelTeaching,
+  monsterNumberLineStep, monsterNumberLineValues, numberLineInstruction, tenFrameAccessibleLabel, tenFrameCellModel,
 } from '../../data/monsterMathEpisodes.js';
 import {
   getMonsterMathProgressStrict, getMonsterMathPendingRewardReceiptsStrict,
@@ -18,32 +20,19 @@ import {
 const STARS_FOR = (firstTryCount) => firstTryCount >= 5 ? 3 : firstTryCount >= 3 ? 2 : 1;
 const tokenColors = ['bg-amber-500', 'bg-sky-500'];
 
-const CounterModel = ({ taken, setTaken, marked, setMarked, question, locked, animationCount, showHint, clueShown, guidedSteps, onStep, onResetSteps }) => {
+const CounterModel = ({ taken, setTaken, marked, setMarked, question, locked, animationCount, playSfx, guidedSteps, onStep, onResetSteps }) => {
   const model = question.model;
   if (model.type === 'count') {
-    const columns = Math.ceil(Math.sqrt(model.count * 1.3));
-    const accessibleLabels = monsterCountVisualLabels(model);
-    return (
-      <div className="monster-count-stage rounded-2xl border-2 border-amber-200 p-2.5 sm:p-4">
-        <p className="mb-2 text-center font-extrabold text-amber-900 sm:mb-3">{locked ? 'Count each picture once' : 'Tap each picture as you count.'}</p>
-        <div role="group" aria-label={accessibleLabels.group} className="monster-count-grid" style={{ '--monster-columns': Math.min(columns, model.count) }}>
-          <Nursery model={model} cols={Math.min(columns,model.count)} state={{last:locked ? animationCount - 1 : marked.at(-1)}} />
-          {Array.from({ length: model.count }, (_, index) => {
-            const checked = locked ? animationCount > index : marked.includes(index);
-            return <button key={index} type="button" className="monster-count-token" aria-pressed={checked}
-              aria-label={`${accessibleLabels.picture} ${index + 1}`} disabled={locked}
-              onClick={() => setMarked(current => current.includes(index) ? current.filter(value => value !== index) : [...current, index])}>
-              <span aria-hidden="true">{model.emoji}</span>
-              {checked && <span className="monster-count-mark" aria-hidden="true">✓</span>}
-            </button>;
-          })}
-        </div>
-      </div>
-    );
+    return <MonsterTray model={model} marked={marked} setMarked={setMarked} locked={locked} playSfx={playSfx} />;
   }
 
   if (model.type === 'ten-frame') {
-    const cells = tenFrameCellModel(question, { locked, animationCount });
+    const adding = model.operation === 'add';
+    const cells = tenFrameCellModel(question, { locked, animationCount }).map(cell => ({
+      ...cell,
+      visible: cell.visible && (locked || taken || cell.group !== 'more'),
+      removed: cell.removed || (!adding && taken && cell.visible && cell.index >= model.answer),
+    }));
     return (
       <div className="rounded-2xl border-2 border-orange-200 bg-white p-2 shadow-md sm:rounded-3xl sm:border-4 sm:p-4">
         <p className="mb-1.5 text-center text-xs font-black uppercase tracking-widest text-orange-700 sm:mb-2 sm:text-sm">Two ten frames · count the counters</p>
@@ -57,22 +46,22 @@ const CounterModel = ({ taken, setTaken, marked, setMarked, question, locked, an
           })}</div>)}
         </div></div>
         <p className="mt-1 text-center text-base font-black text-slate-800 sm:mt-2 sm:text-lg" aria-live="polite">{model.first} {model.operation === 'add' ? '+' : '−'} {model.second} = {locked ? model.answer : '?'}</p>
-        {model.operation==='subtract' && !locked && model.second>0 && <button type="button" className="focus-game-button frame-move" aria-pressed={taken} onClick={()=>setTaken(value=>!value)}>{taken?'Put them back':`Take away ${model.second}`}</button>}
-        {model.operation==='add' && tenFrameModelTeaching(model, locked, clueShown) && <p className="text-center text-sm font-bold text-emerald-700">{tenFrameModelTeaching(model, locked, clueShown)}</p>}
+        {!locked && <button type="button" className="focus-game-button frame-move" aria-pressed={taken}
+          onClick={()=>setTaken(value=>!value)}>{adding ? taken ? 'Undo' : `Bring in ${model.second}` : taken ? 'Put them back' : `Take away ${model.second}`}</button>}
       </div>
     );
   }
 
   const start = model.first;
   const end = locked ? model.answer : null;
-  const guided = showHint && !locked ? monsterNumberLineStep(model, guidedSteps) : null;
+  const guided = !locked ? monsterNumberLineStep(model, guidedSteps) : null;
   const values = monsterNumberLineValues(model);
   const step=locked?model.second:guided?.completed||0;
   const indexAt=n=>values.indexOf(monsterNumberLineStep(model,n).position);
   return (
     <div className="rounded-2xl border-2 border-indigo-200 bg-white p-2 shadow-md sm:rounded-3xl sm:border-4 sm:p-4">
       <p className="mb-1.5 text-center text-xs font-black uppercase tracking-widest text-indigo-700 sm:mb-3 sm:text-sm">Number line · follow each jump</p>
-      <div className="machine-jump">
+      <div className="machine-jump" style={{ '--hop-position': (indexAt(step) + 0.5) / values.length * 100 + '%' }}>
         <Nursery model={model} state={{to:indexAt(step),from:indexAt(locked?0:step-1),length:values.length}} />
       </div>
       <div className="relative mx-auto max-w-3xl overflow-hidden px-1 pb-2 pt-4">
@@ -104,7 +93,7 @@ const CounterModel = ({ taken, setTaken, marked, setMarked, question, locked, an
   );
 };
 
-const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak = () => {}, onCelebrate = () => {}, onGameEvent, onPhaseChange, playerId = 'amari' }) => {
+const MonsterMath = ({ cancelNarration = () => {}, onBack, playSfx = () => {}, soundOn, onToggleSound, speak = () => {}, onCelebrate = () => {}, onGameEvent, onPhaseChange, playerId = 'amari' }) => {
   const [progressState, setProgressState] = useState(() => getMonsterMathProgressStrict(playerId));
   const progress = progressState.ok ? progressState.progress : { unlockedEpisode: 0, completedEpisodeIds: [], bestStars: {} };
   const [episodeIndex, setEpisodeIndex] = useState(() => (getMonsterMathProgressStrict(playerId).progress?.unlockedEpisode || 0));
@@ -123,6 +112,7 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
   const [guidedSteps, setGuidedSteps] = useState(0);
   const [firstTryCount, setFirstTryCount] = useState(0);
   const [animationCount, setAnimationCount] = useState(0);
+  const [speechDone, setSpeechDone] = useState(true);
   const [animationDone, setAnimationDone] = useState(false);
   const [feedback, setFeedback] = useState('Choose an episode, then start your six-question run.');
   const [showHint, setShowHint] = useState(false);
@@ -248,7 +238,7 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
     if (questionAnnouncementRef.current === key) return;
     questionAnnouncementRef.current = key;
     onGameEvent?.('math', 'question', { level: episodeIndex, round: roundIndex, seed: runSeed, difficulty: episode.band });
-    speak(question.prompt, { segments: monsterMathNarration.promptSegments(question) });
+    speak(question.prompt, { premium: false, segments: monsterMathNarration.promptSegments(question) });
   }, [episode.band, episodeIndex, onGameEvent, phase, question, roundIndex, runSeed, speak]);
 
   useEffect(() => { if (!optionsOpen) headingRef.current?.focus({ preventScroll: true }); }, [phase, roundIndex, optionsOpen]);
@@ -376,10 +366,12 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
     if (answer !== question.answer) {
       setHadMistake(true);
       setShowHint(hadHint && question.model.type === 'number-line');
-      setFeedback('Not yet. Try the clue, then count the model again.');
+      setFeedback(question.model.type === 'count'
+        ? marked.length === question.answer ? 'Try the number beside the monster.' : 'Give each picture to the monster. Try again.'
+        : question.model.type === 'number-line' ? 'Follow the monster. Where does it land?' : 'Count the counters that stay. Try again.');
       onGameEvent?.('math', 'answer_attempt', { level: episodeIndex, round: roundIndex, seed: runSeed, firstAttempt: !hadMistake, difficulty: episode.band });
       playSfx('wrong');
-      speak(monsterMathNarration.retry(question), { segments: monsterMathNarration.retrySegments(question) });
+      speak(monsterMathNarration.retry(question), { premium: false, segments: monsterMathNarration.retrySegments(question) });
       return;
     }
     const independent = !hadMistake && !hadHint;
@@ -396,14 +388,15 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
       correct: true, firstAttempt: independent, independent, hints: hadHint ? 1 : 0,
     });
     playSfx('success');
-    speak(question.explanation, { segments: monsterMathNarration.explanationSegments(question) });
+    setSpeechDone(!soundOn);
+    speak(question.explanation, { onPlaybackEnd: () => setSpeechDone(true), premium: false, segments: monsterMathNarration.explanationSegments(question) });
     animateAnswer(question.answer);
   };
 
   const replayPrompt = () => {
     if (!question) return;
     onGameEvent?.('math', 'hint', { level: episodeIndex, round: roundIndex, seed: runSeed, difficulty: episode.band, hintType: 'replay_clue' });
-    speak(question.prompt, { segments: monsterMathNarration.promptSegments(question) });
+    speak(question.prompt, { premium: false, segments: monsterMathNarration.promptSegments(question) });
   };
 
   const requestHint = () => {
@@ -412,13 +405,14 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
     setShowHint(true);
     setFeedback(question.clue);
     onGameEvent?.('math', 'hint', { level: episodeIndex, round: roundIndex, seed: runSeed, difficulty: episode.band, hintType: 'clue' });
-    speak(question.clue, { segments: monsterMathNarration.clueSegments(question) });
+    speak(question.clue, { premium: false, segments: monsterMathNarration.clueSegments(question) });
   };
 
   const nextQuestion = () => {
     if (!locked || !animationDone || completionPending) return;
+    cancelNarration();
     if (roundIndex < rounds.length - 1) {
-      setRoundIndex((index) => index + 1); setTaken(false); setMarked([]);
+      setRoundIndex(roundIndex + 1); setTaken(false); setMarked([]);
       setLocked(false);
       setHadMistake(false);
       setHadHint(false);
@@ -468,6 +462,7 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
     };
   });
   const playChoices = [
+    ...(!locked && soundOn && roundIndex > 0 ? [{ label: 'Hear the question', action: () => { closeOptions(); replayPrompt(); } }] : []),
     soundChoice,
     { label: 'Back to Maths Missions', action: leaveGame },
   ];
@@ -493,11 +488,10 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
         </div>
       </> : question && <>
         <div data-monster-model>
-          <CounterModel taken={taken} setTaken={setTaken} marked={marked} setMarked={setMarked} key={question.id} question={question} locked={locked} animationCount={animationCount} showHint={showHint && question.model.type === 'number-line'} clueShown={hadHint} guidedSteps={guidedSteps}
+          <CounterModel taken={taken} setTaken={setTaken} marked={marked} setMarked={setMarked} key={question.id} question={question} locked={locked} animationCount={animationCount} playSfx={playSfx} guidedSteps={guidedSteps}
             onStep={() => setGuidedSteps(steps => monsterNumberLineStep(question.model, steps).completed + 1)} onResetSteps={() => setGuidedSteps(0)} />
         </div>
         {!locked && <>
-          <p className="monster-answer-prompt">Choose the answer.</p>
           <div role="group" aria-label="Choose the answer" className="monster-answer-grid maths-answer-grid">
             {question.options.map(option => <button key={option} type="button" className="focus-game-button" onClick={() => checkAnswer(option)}>{option}</button>)}
           </div>
@@ -508,8 +502,12 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
           {completionError ? <button ref={nextRef} type="button" className="focus-game-button is-primary" onClick={() => void finishEpisode(pendingCompletionRef.current)} disabled={completionBusyRef.current || rewardDrainBusy}>Retry saving this result</button>
             : locked && !completionPending && <button ref={nextRef} type="button" className="focus-game-button is-primary" disabled={!animationDone} onClick={nextQuestion}>{!animationDone ? 'Watch the counters…' : roundIndex + 1 < rounds.length ? 'Next question' : 'Finish episode'}</button>}
           {!completionPending && <>
-            {!locked && !hadHint && <button type="button" className="focus-game-button monster-hint" onClick={requestHint}>{question.model.type === 'number-line' ? 'Try the jumps' : 'Show me a clue'}</button>}
-            {!locked && soundOn && <button type="button" className="focus-game-button" onClick={replayPrompt}>Hear the question again</button>}
+            <MissionFlow key={roundIndex} locked={locked} last={roundIndex === rounds.length - 1}
+              next={nextQuestion} speechDone={animationDone && (speechDone || !soundOn)}
+              previous={rounds[roundIndex - 1]} cancel={cancelNarration}
+              hear={soundOn ? item => speak(item.explanation, { premium: false, segments: monsterMathNarration.explanationSegments(item) }) : null} />
+            {!locked && !hadHint && <button type="button" className="focus-game-button monster-hint" onClick={requestHint}>Hint</button>}
+            {!locked && soundOn && roundIndex === 0 && <button type="button" className="focus-game-button" onClick={replayPrompt}>Listen</button>}
             <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
           </>}
         </div>

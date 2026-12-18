@@ -1,3 +1,4 @@
+import { feedingPose } from './monsterFeast.js';
 import { monsterTrack } from './monsterTrack.js';
 import { useMemo } from 'react';
 import { Group, BoxGeometry } from 'three';
@@ -60,35 +61,36 @@ function dial() {
 }
 export function Clockwork({ angles }) {
   return (
-    <ToyStage
-      name="timeteller"
-      model={dial}
-      state={angles}
-      label="Short red hour hand and long blue minute hand"
-    />
+    <ToyStage name="timeteller" model={dial} state={angles} label="Short red hour hand and long blue minute hand" />
   );
 }
-function monster(k) {
+function monster(k, parts) {
   const m = new Group();
   k.root.add(m);
   const { ball } = k;
   ball(m, 0x8845ed, 0, 0, 0, 0.81, 0.76, 0.54);
   for (const s of [-1, 1]) {
     ball(m, 0xffba10, 0.51 * s, 0.6, 0, 0.16, 0.38, 0.16).rotation.z = -s * 0.55;
-    ball(m, 0xce7aff, 0.72 * s, -0.16, 0, 0.24, 0.38, 0.26).rotation.z = s * 0.68;
+    const arm = ball(m, 0xce7aff, 0.72 * s, -0.16, 0, 0.24, 0.38, 0.26);
+    arm.rotation.z = s * 0.68;
+    parts?.arms.push(arm);
     ball(m, 0xfe53bd, 0.4 * s, -0.65, 0, 0.36, 0.22, 0.38);
     ball(m, 0xffffff, s * 0.29, 0.16, 0.44, 0.28);
-    ball(m, 0x2e136b, s * 0.27, 0.14, 0.62, 0.15);
+    const pupil = ball(m, 0x2e136b, s * 0.27, 0.14, 0.62, 0.15);
+    parts?.eyes.push(pupil);
     ball(m, 0xffffff, s * 0.27 - 0.04, 0.21, 0.74, 0.05, 0.05, 0.05, true);
   }
-  ball(m, 0x390852, 0, -0.24, 0.5, 0.31, 0.15, 0.07);
+  const face = ball(m, 0x390852, 0, -0.24, 0.5, 0.31, 0.15, 0.07);
   ball(m, 0xfb4596, 0, -0.3, 0.56, 0.19, 0.08, 0.03);
+  if (parts) parts.face = face;
   return m;
 }
 function nursery({ model, cols }) {
   const k = toolkit(),
     pieces = [];
+  const feeding = { arms: [], eyes: [] };
   if (model.type === 'count') {
+    feeding.buddy = monster(k, feeding);
     for (let i = 0; i < model.count; i++) pieces.push(toy(k, k.root, model.objectName));
   } else if (model.type === 'ten-frame') {
     for (let i = 0; i < 20; i++) {
@@ -114,6 +116,7 @@ function nursery({ model, cols }) {
       const w = Math.max(10, 3 * aspect),
         h = w / aspect,
         t = still ? 1 : Math.min(ms / 375, 1);
+      if (model.type === 'count') return feedingPose({ ...feeding, w, h, items: pieces }, state, t);
       if (model.type === 'number-line') {
         const { from, to, length } = state;
         if (previous !== to) {
@@ -135,27 +138,19 @@ function nursery({ model, cols }) {
         const rows = Math.ceil(pieces.length / cols);
         const d = Math.min(w / cols, h / (rows + 0.25));
         pieces.forEach((item, i) => {
-          const x = w * (((i % cols) + 0.5) / cols - 0.5),
-            y = h * (0.5 - (Math.floor(i / cols) + 0.5) / rows);
-          if (model.type === 'count') {
-            item.position.set(x, y, 0);
-            item.scale.setScalar(0.5 * d);
-            item.rotation.y = 0.19 + (i === state.last ? Math.PI * 2 * (1 - t) ** 2 : 0);
-          } else {
-            const { counter, strike, hole, g } = item,
-              cell = state.cells[i];
-            g.position.set(((i % 5) - 2) * d, (1.5 - Math.floor(i / 5) + (i < 10 ? 0.11 : -0.11)) * d, 0);
-            g.scale.setScalar(0.49 * d);
-            counter.visible = cell.visible;
-            const away = model.operation === 'subtract' && state.taken && cell.visible && i >= model.answer;
-            strike.visible = away;
-            counter.position.y = away ? -0.3 : 0;
-            hole.scale.setScalar(cell.counted ? 1.1 : 1);
-            counter.scale.setScalar(away ? 0.58 : cell.counted ? 1.05 : 0.86);
-          }
+          const { counter, strike, hole, g } = item,
+            cell = state.cells[i];
+          g.position.set(((i % 5) - 2) * d, (1.5 - Math.floor(i / 5) + (i < 10 ? 0.11 : -0.11)) * d, 0);
+          g.scale.setScalar(0.49 * d);
+          counter.visible = cell.visible;
+          const away = model.operation === 'subtract' && state.taken && cell.visible && i >= model.answer;
+          strike.visible = away;
+          counter.position.y = away ? -0.3 : 0;
+          hole.scale.setScalar(cell.counted ? 1.1 : 1);
+          counter.scale.setScalar(away ? 0.58 : cell.counted ? 1.05 : 0.86);
         });
       }
-      return t < 1;
+      return false;
     },
   };
 }
