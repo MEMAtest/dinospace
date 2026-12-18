@@ -1,0 +1,208 @@
+{
+  "runtime": "45b9b2166d1d9887e534727fe9dd4df90822388b",
+  "release": "v179",
+  "public": "https://dinospace.netlify.app",
+  "draft": "6b24db5d5a539febdba9590c",
+  "gateway": "6b24dbebacc83ec55db833c1",
+  "draftAndProduction": {
+    "/assets/arcade-DXQcef3-.js": "52049b6db9cd75a31b9a0c133431d6f8f44c1794adf3c484ff7695ef28a0ae9c",
+    "/assets/arcade-B7Dxqali.css": "d4b70c59d1901f0c565c4ad2f40582092aba2e2274657f4fb23d699e90e3094e",
+    "/assets/RoundedBoxGeometry-KjaGy6k6.js": "c9b193a5c608917da127acda789337235e653aa6ad8a771632c70f4d02ee1752",
+    "/assets/SceneBook-BpTUZ2d7.js": "7cd7af86d160af9987040a60f2a09487f2753eee58d9823318da71f764306420",
+    "/assets/CodeCadets-CftOg8iU.js": "ee4952a42cc5eb14ac7a48b6d998fcf6a37b65c4c7a5b262d1de9277db2fcf43",
+    "/assets/SolarSystem-BQfOwUhe.js": "d70273044b323de9ccb98ed98393f836b22ee5623426edd1b4e50ce8c907fd8a",
+    "/assets/AmariLetterTrace-CMImc3L6.js": "3a1cd71ba2ae846ff7dfb2631652ed4e3abec6a73aaaa1ece9e8f80123c5aa57",
+    "/assets/AmariLetterTrace-CI0TAZdy.css": "ac794ce2f5ed877f4bfcb7b53cb8d49bcdf92a92b141c3e6d3742fb4a3cc3f1a",
+    "/assets/odd-toys-Dek6SqMH.webp": "87ed97dba0a19b49130dc82c056586b6d3c90eac77db11f71154441a1c090fcb",
+    "/assets/AmariCountTheStars-BwyqMs0v.js": "a0e7a4cc25e2bb1cc247bbcd90d9581324a812cd8e94573824614e5848768707",
+    "/art/adventures/make-ten.webp": "1a7768304454f68746abedb93f280a45124a350178930d70ff8c45313d46dd54",
+    "/art/rescue-animals-v2/animal-kitten.webp": "4548dbbdab897769bcc13dc76480a9eb410ae2e583d076bafd6c6284566087f1"
+  },
+  "testsPassed": 873,
+  "devices": "Muted headless Chromium, fresh synthetic player data. Touch 390×844 and 820×1180, keyboard and mouse 1440×900. Monster Math partial taps also checked at 320×568. No paid calls.",
+  "firstDraft": "6b24d9debd8fb94b9e8e38ee",
+  "firstRuntime": "dcb254c61f057a4fb4b9612d52907aba6f469972",
+  "firstDraftFiles": {
+    "/assets/arcade-uKQsGlQ9.js": "6dc5256a6fdff989972837579a171038fc61a6e4cb5c04345635f40cb6b6972f",
+    "/assets/arcade-D2oGK7-c.css": "d7abf4cdf4b4251888a844a5c4531e2675eda643ee8268937d45832a4be81f6f",
+    "/assets/RoundedBoxGeometry-KjaGy6k6.js": "c9b193a5c608917da127acda789337235e653aa6ad8a771632c70f4d02ee1752",
+    "/assets/SceneBook-BpTUZ2d7.js": "7cd7af86d160af9987040a60f2a09487f2753eee58d9823318da71f764306420",
+    "/assets/CodeCadets-CftOg8iU.js": "ee4952a42cc5eb14ac7a48b6d998fcf6a37b65c4c7a5b262d1de9277db2fcf43",
+    "/assets/SolarSystem-BoBlHg_P.js": "59ac82dd13b0b6788ab9e74ffdb84369bf0d66a190fdd04d6f1858fbdfac5026",
+    "/assets/AmariLetterTrace-BOVJszi-.js": "c4e62b41fb493a054edd9ccf52c268ceae6c2cd8a016af583a1bfa5910e1fd6d",
+    "/assets/AmariLetterTrace-CI0TAZdy.css": "ac794ce2f5ed877f4bfcb7b53cb8d49bcdf92a92b141c3e6d3742fb4a3cc3f1a",
+    "/assets/odd-toys-Dek6SqMH.webp": "87ed97dba0a19b49130dc82c056586b6d3c90eac77db11f71154441a1c090fcb",
+    "/assets/AmariCountTheStars-DpR_tx9x.js": "90ad2f90d747262a6198e57e8ad3cf9387391db887f6f41155e1f4c436760860",
+    "/art/adventures/make-ten.webp": "1a7768304454f68746abedb93f280a45124a350178930d70ff8c45313d46dd54",
+    "/art/rescue-animals-v2/animal-kitten.webp": "4548dbbdab897769bcc13dc76480a9eb410ae2e583d076bafd6c6284566087f1"
+  },
+  "finalHeaderChecks": {
+    "luna": [
+      "390 Fire Truck Rescue PASS no-preference",
+      "820 Fire Truck Rescue PASS reduce",
+      "1440 Fire Truck Rescue PASS no-preference"
+    ],
+    "lunahop": [
+      "390 Number Line Jump PASS no-preference",
+      "820 Number Line Jump PASS reduce",
+      "1440 Number Line Jump PASS no-preference"
+    ],
+    "fire": [
+      "1440 fire PASS",
+      "390 fire PASS",
+      "820 fire PASS"
+    ],
+    "short": [
+      "320 Fire Truck Rescue refresh dimensions 44 44",
+      "320 Fire Truck Rescue PASS no-preference",
+      "640 Fire Truck Rescue refresh dimensions 44 44",
+      "640 Fire Truck Rescue PASS no-preference"
+    ]
+  },
+  "luna179-release": [
+    "390 Fire Truck Rescue cat reload ok",
+    "390 Fire Truck Rescue scene4 [390,844,[390,785,59,844],[77,77,310,387]]",
+    "390 Fire Truck Rescue audio network 9 playback events 0",
+    "390 Fire Truck Rescue PASS no-preference",
+    "820 Fire Truck Rescue cat reload ok",
+    "820 Fire Truck Rescue scene4 [820,1180,[820,1118,62,1180],[162,162,423,585]]",
+    "820 Fire Truck Rescue audio network 8 playback events 0",
+    "820 Fire Truck Rescue PASS reduce",
+    "1440 Fire Truck Rescue cat reload ok",
+    "1440 Fire Truck Rescue scene4 [1440,900,[1440,838,62,900],[169,169,374,542]]",
+    "1440 Fire Truck Rescue audio network 8 playback events 0",
+    "1440 Fire Truck Rescue PASS no-preference"
+  ],
+  "lunahop179-release": [
+    "390 Number Line Jump retry true refresh true",
+    "390 Number Line Jump PASS no-preference",
+    "820 Number Line Jump retry true refresh true",
+    "820 Number Line Jump PASS reduce",
+    "1440 Number Line Jump retry true refresh true",
+    "1440 Number Line Jump PASS no-preference"
+  ],
+  "terra179-release": [
+    "390 fire fire progress restored",
+    "390 fire cat progress restored",
+    "390 fire automatic street 6",
+    "390 fire PASS",
+    "390 maths hop restored hop:2:-1:2 1/2",
+    "390 maths PASS",
+    "390 amari assembled after reload",
+    "390 amari PASS",
+    "390 askia assembled after reload",
+    "390 askia PASS",
+    "820 fire fire progress restored",
+    "820 fire cat progress restored",
+    "820 fire automatic street 6",
+    "820 fire PASS",
+    "820 maths hop restored hop:2:-1:2 1/2",
+    "820 maths PASS",
+    "820 amari assembled after reload",
+    "820 amari PASS",
+    "820 askia assembled after reload",
+    "820 askia PASS",
+    "1440 fire fire progress restored",
+    "1440 fire cat progress restored",
+    "1440 fire automatic street 6",
+    "1440 fire PASS",
+    "1440 maths hop restored hop:2:-1:2 1/2",
+    "1440 maths PASS",
+    "1440 amari assembled after reload",
+    "1440 amari PASS",
+    "1440 askia assembled after reload",
+    "1440 askia PASS"
+  ],
+  "trail179-release": [
+    "1440 PASS six stages, 36 questions, interrupted saves, Back",
+    "820 PASS six stages, 36 questions, interrupted saves, Back",
+    "390 PASS six stages, 36 questions, interrupted saves, Back"
+  ],
+  "hub179-release": [
+    "320 PASS",
+    "390 PASS",
+    "820 PASS",
+    "1440 PASS"
+  ],
+  "offline179-release": [
+    "390 v179 controlled, uncached []",
+    "390 decoded 5 1536 failed []",
+    "390 PASS"
+  ],
+  "luna179-live": [
+    "390 Fire Truck Rescue cat reload ok",
+    "390 Fire Truck Rescue scene4 [390,844,[390,785,59,844],[77,77,310,387]]",
+    "390 Fire Truck Rescue audio network 8 playback events 0",
+    "390 Fire Truck Rescue PASS no-preference",
+    "820 Fire Truck Rescue cat reload ok",
+    "820 Fire Truck Rescue scene4 [820,1180,[820,1118,62,1180],[162,162,423,585]]",
+    "820 Fire Truck Rescue audio network 8 playback events 0",
+    "820 Fire Truck Rescue PASS reduce",
+    "1440 Fire Truck Rescue cat reload ok",
+    "1440 Fire Truck Rescue scene4 [1440,900,[1440,838,62,900],[169,169,374,542]]",
+    "1440 Fire Truck Rescue audio network 8 playback events 0",
+    "1440 Fire Truck Rescue PASS no-preference"
+  ],
+  "lunahop179-live": [
+    "390 Number Line Jump retry true refresh true",
+    "390 Number Line Jump PASS no-preference",
+    "820 Number Line Jump retry true refresh true",
+    "820 Number Line Jump PASS reduce",
+    "1440 Number Line Jump retry true refresh true",
+    "1440 Number Line Jump PASS no-preference"
+  ],
+  "terra179-live": [
+    "390 fire fire progress restored",
+    "390 fire cat progress restored",
+    "390 fire automatic street 6",
+    "390 fire PASS",
+    "390 maths hop restored hop:1:1:2 1/2",
+    "390 maths PASS",
+    "390 amari assembled after reload",
+    "390 amari PASS",
+    "390 askia assembled after reload",
+    "390 askia PASS",
+    "820 fire fire progress restored",
+    "820 fire cat progress restored",
+    "820 fire automatic street 6",
+    "820 fire PASS",
+    "820 maths hop restored hop:0:1:2 1/2",
+    "820 maths PASS",
+    "820 amari assembled after reload",
+    "820 amari PASS",
+    "820 askia assembled after reload",
+    "820 askia PASS",
+    "1440 fire fire progress restored",
+    "1440 fire cat progress restored",
+    "1440 fire automatic street 6",
+    "1440 fire PASS",
+    "1440 maths hop restored hop:0:1:2 1/2",
+    "1440 maths PASS",
+    "1440 amari assembled after reload",
+    "1440 amari PASS",
+    "1440 askia assembled after reload",
+    "1440 askia PASS"
+  ],
+  "trail179-live": [
+    "1440 PASS six stages, 36 questions, interrupted saves, Back",
+    "820 PASS six stages, 36 questions, interrupted saves, Back",
+    "390 PASS six stages, 36 questions, interrupted saves, Back"
+  ],
+  "hub179-live": [
+    "320 PASS",
+    "390 PASS",
+    "820 PASS",
+    "1440 PASS"
+  ],
+  "offline179-live": [
+    "390 v179 controlled, uncached []",
+    "390 decoded 5 1536 failed []",
+    "390 PASS"
+  ],
+  "offline": "First counting and addition rounds moved offline at phone size. Five cached images decoded. Previously unheard speech may need a connection.",
+  "issuesFixed": [
+    "A finger release after spraying could select a newly appeared cat. Require a fresh tap.",
+    "Refresh lost individual Monster Math taps. Preserve marks with the question.",
+    "Fixed the differing rocket card and layout across the two homes."
+  ]
+}

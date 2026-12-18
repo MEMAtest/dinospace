@@ -3157,5 +3157,14 @@
     "gatewayDeployment": "6b23c95183db0c6b5c952995",
     "testsPassed": 866,
     "liveChecks": "Luna and Terra each played both first chapters at 390, 820 and 1440 on draft and live. Full three-chapter rehearsals in 3D and fallback at all three sizes, two short screen checks, rotation, saved progress, retry, reload, Back and initial offline rounds. Muted Chromium emulation. See docs/qa-evidence/gather-add-20261217."
+  },
+  "patrolArithmetic20261218": {
+    "runtime": "45b9b2166d1d9887e534727fe9dd4df90822388b",
+    "worker": "amari-discovery-v179",
+    "backendUrl": "https://dinospace-iv8ae2aw0-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_GsJrQG4z86e4ZF2YYAUj86krGesM",
+    "gatewayDeployment": "6b24dbebacc83ec55db833c1",
+    "testsPassed": 873,
+    "liveChecks": "Luna and Terra rehearsed Fire Truck Rescue and Number Line Jump on hosted preview and public gateway at 390, 820 and 1440. Public runs passed five streets into six, 36 arithmetic questions in sequence at each size, Refresh, profile-specific rocket builds, reload, Back and a phone offline check. Muted Chromium simulation. See docs/qa-evidence/patrol-arithmetic-20261218."
   }
 }
