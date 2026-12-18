@@ -1,3 +1,4 @@
+import useMathsBookmark from './useMathsBookmark.js';
 import { TakeStage } from './TrailStage.jsx';
 import { Welcome } from './NumberStage.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -167,6 +168,7 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
     if (!attempt) {
       const newSeed = createArithmeticSeed();
       const recent = loaded.progress.recentQuestionIds[index] || [];
+      bookmark.recent.current=recent;
       const queue = createSubtractionRun({ chapter: index, seed: newSeed, recentIds: recent });
       attempt = { chapterIndex: index, seed: newSeed, queue };
     }
@@ -386,6 +388,19 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
 
   const closeOptions = () => setOptionsOpen(false);
   const backLabel = littleMode ? 'Back to home' : 'Back to Maths Missions';
+  const bookmark=useMathsBookmark({playerId,game:'subtraction',phase,
+    ready:canStart,unlocked:unlockedChapter,start,run:rounds,
+    state:{level:chapterIndex,seed,round:roundIndex,locked,mistake,hint:hintUsed,removed:removedTokens,results:completedResults},
+    restore:({level,seed,run,round,locked,mistake,hint,removed,results})=>{
+      const item=run[round];
+      setChapterIndex(level); setSeed(seed); setRounds(run); setRoundIndex(round); setLocked(locked);
+      setMistake(mistake); setHintUsed(hint); setRemovedTokens(removed); setCompletedResults(results);
+      const hints=results.reduce((n,r)=>n+r.hintCount,0);
+      setHintCount(hints+Number(!locked&&hint)); setFeedback(locked?item.explanation:hint?item.clue:'');
+      if(locked&&round===run.length-1) pendingCompletionRef.current={chapterIndex:level,rounds:run,seed,stars:scoreArithmeticResults(results).stars,hintCount:hints,completionEventSent:false};
+      setPhase('play');
+    }
+  });
   const menu = phase !== 'play';
   const nextIndex = pendingStartRef.current?.chapterIndex ?? unlockedChapter;
   const recommended = SUBTRACTION_CHAPTERS[nextIndex];
@@ -422,6 +437,7 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
         {!menu && <p>Subtraction Station · {chapter.title} · {roundIndex + 1} of 6</p>}
         <h1 ref={headingRef} tabIndex={-1}>{phase === 'done' ? 'Chapter saved!' : menu ? 'Subtraction Station' : question?.prompt}</h1>
       </header>
+      {bookmark.failed && phase==='play' && <p role="alert">This turn could not be saved. Keep playing here.</p>}
       {optionsOpen ? <FocusMenu choices={menu ? [...chapterChoices, soundChoice] : playChoices} onBack={closeOptions} /> : menu ? <>
         <Welcome counting={false} />
         {phase === 'done' && <p role="status" className="focus-game-message">{feedback}</p>}

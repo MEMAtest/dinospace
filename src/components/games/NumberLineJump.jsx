@@ -1,3 +1,4 @@
+import useMathsBookmark from './useMathsBookmark.js';
 import { Welcome } from './NumberStage.jsx';
 import { createArithmeticSeed } from '../../data/arithmeticAdventure.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -150,6 +151,7 @@ export default function NumberLineJump({
     if (!attempt) {
       const s = createArithmeticSeed();
       const recent = loaded.progress.recentQuestionIds[index] || [];
+      bookmark.recent.current=recent;
       const queue = createNumberLineRun({ chapter: index, seed: s, recentIds: recent });
       attempt = { chapterIndex: index, seed: s, run: queue };
     }
@@ -246,13 +248,13 @@ export default function NumberLineJump({
         skill: 'hop', item: q.id, response: value, correct: false, firstAttempt: !mistake,
       });
       setMistake(true);
-      setFeedback('Take one number at a time in the direction shown.');
+      setFeedback(q.direction>0?'Try the right arrow →':'Try the left arrow ←');
       tell(speak, q.clue, numberLineNarrationSegments(q, 'clue'));
       playSfx('wrong');
       return;
     }
     const nextTrail = [...trail, next];
-    setTrail(nextTrail);
+    setTrail(nextTrail); setFeedback('');
     setPosition(next);
     onGameEvent?.('numberline', 'hop', {
       level: chapterIndex,
@@ -372,6 +374,20 @@ export default function NumberLineJump({
 
   const closeOptions = () => setOptionsOpen(false);
   const backLabel = littleMode ? 'Back to home' : 'Back to Maths Missions';
+  const bookmark=useMathsBookmark({playerId,game:'numberline',phase,
+    ready:canStart,unlocked:progress.unlockedChapter,start,run,
+    state:{level:chapterIndex,seed,round:ri,locked,mistake,hint:hintUsed,first,hops:trail.length},
+    restore:({level,seed,run,round,locked,mistake,hint,first,hops})=>{
+      const item=run[round];
+      setChapterIndex(level); setSeed(seed); setRun(run); setRi(round); setLocked(locked);
+      setMistake(mistake); setHintUsed(hint); setFirst(first);
+      const steps=Array.from({length:hops},(_,i)=>item.a+item.direction*(i+1));
+      setTrail(steps); setPosition(steps.at(-1)??item.a??item.start??0);
+      setFeedback(locked?item.explanation:hint?item.clue:'');
+      if(locked&&round===run.length-1) completionRef.current={chapterIndex:level,run,seed,stars:first>=5?3:first>=3?2:1,earnedFirst:first,completionEventSent:false};
+      setPhase('play');
+    }
+  });
   const menu = phase !== 'play';
   const nextIndex = pendingStart?.chapterIndex ?? progress.unlockedChapter;
   const nextChapter = NUMBER_LINE_CHAPTERS[nextIndex];
@@ -404,8 +420,9 @@ export default function NumberLineJump({
     <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : ''}`} data-mission-type={menu ? undefined : q.type}>
       <header className="focus-game-heading">
         {!menu && <p>Number Line Jump · {chapter.title} · {ri + 1} of 6</p>}
-        <h1 ref={headingRef} tabIndex={-1}>{ phase === 'done' ? 'Progress saved!' : menu ? 'Number Line Jump' : q.prompt}</h1>
+        <h1 ref={headingRef} tabIndex={-1}>{ phase === 'done' ? 'Progress saved!' : menu ? 'Number Line Jump' : activeHop ? `${q.direction>0?'Right →':'← Left'} · ${q.b-trail.length} more ${q.b-trail.length===1?'hop':'hops'}` : q.prompt}</h1>
       </header>
+      {bookmark.failed && phase==='play' && <p role="alert">This turn could not be saved. Keep playing here.</p>}
       {optionsOpen ? <FocusMenu choices={menu ? [...chapterChoices, soundChoice] : playChoices} onBack={closeOptions} /> : menu ? <>
         <Welcome counting={true} />
         {phase === 'done' && <p role="status" className="focus-game-message">{feedback}</p>}
@@ -423,12 +440,12 @@ export default function NumberLineJump({
         {q.type === 'compare' ? <div className="maths-play-model trail-play grid gap-2">
           <NumberLineJourney compact limit={limit} start={q.start1} end={q.end1} position={q.end1} showRoute label={`Frog A · ${q.hops1} hop${q.hops1 === 1 ? '' : 's'}`} />
           <NumberLineJourney compact limit={limit} start={q.start2} end={q.end2} position={q.end2} showRoute label={`Frog B · ${q.hops2} hop${q.hops2 === 1 ? '' : 's'}`} />
-        </div> : <div className="maths-play-model trail-play"><NumberLineJourney compact limit={limit} label={q.type === 'hop' ? locked ? `${trail.length} of ${q.b} hops made` : 'Follow the frog' : q.missing === 0 ? 'Find the start' : q.missing === 1 ? 'Count the spaces' : 'Find the landing number'}
+        </div> : <div className="maths-play-model trail-play"><NumberLineJourney compact limit={limit} label={q.type === 'hop' ? locked ? `${trail.length} of ${q.b} hops made` : 'Swipe the frog or tap an arrow' : q.missing === 0 ? 'Find the start' : q.missing === 1 ? 'Count the spaces' : 'Find the landing number'}
           start={q.type === 'hop' ? q.a : missingStart ? undefined : q.start} end={q.type === 'hop' || missingEnd ? undefined : q.end} position={q.type === 'hop' ? position : missingEnd ? q.start : q.end}
           trail={trail} showRoute={q.type === 'missing' && (hintUsed || locked)} onSwipe={q.type === 'hop' ? direction => hopTo(position + direction) : undefined} disabled={locked} /></div>}
         {activeHop && <div className="focus-game-actions my-3" role="group" aria-label="Hop controls">
-          <button type="button" className="focus-game-button maths-model-action" disabled={position <= 0} onClick={() => hopTo(position - 1)} onKeyDown={event => { if (event.key === 'ArrowLeft') { event.preventDefault(); hopTo(position - 1); } }}><span aria-hidden="true">← </span>Hop back</button>
-          <button type="button" className="focus-game-button maths-model-action" disabled={position >= limit} onClick={() => hopTo(position + 1)} onKeyDown={event => { if (event.key === 'ArrowRight') { event.preventDefault(); hopTo(position + 1); } }}>Hop forward<span aria-hidden="true"> →</span></button>
+          <button type="button" className="focus-game-button maths-model-action" disabled={position <= 0} aria-label="Hop back, left" data-direction="-1" data-guide={q.direction===-1} onClick={() => hopTo(position - 1)} onKeyDown={event => { if (event.key === 'ArrowLeft') { event.preventDefault(); hopTo(position - 1); } }}><span aria-hidden="true">← </span>Left</button>
+          <button type="button" className="focus-game-button maths-model-action" disabled={position >= limit} aria-label="Hop forward, right" data-direction="1" data-guide={q.direction===1} onClick={() => hopTo(position + 1)} onKeyDown={event => { if (event.key === 'ArrowRight') { event.preventDefault(); hopTo(position + 1); } }}>Right<span aria-hidden="true"> →</span></button>
           <p className="sr-only" aria-live="polite">Frog at {position}. Accepted hops: {trail.join(', ') || 'none'}.</p>
         </div>}
         {!locked && q.type !== 'hop' && <><p className="maths-next-cue">Choose the answer.</p><div className="maths-answer-grid my-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Choose the answer">

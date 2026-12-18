@@ -1,3 +1,4 @@
+import Refresh from '../shared/Refresh.jsx';
 import { ArrowRight, Home, Lock, Star, Volume2, VolumeX } from 'lucide-react';
 import { RewardSticker } from '../shared/StickerArt.jsx';
 import { artUrl } from '../little/littleArt.js';
@@ -18,11 +19,11 @@ const WORLDS = [
 const TODAY_GAMES = ['fuelup', 'dino', 'memory'];
 const GAME_ART = {
   dinodiscovery: 'detective-trike', dinojigsaw: 'detective-ankylo', shadowmatch: 'detective-stego', dino: 'askia-detective',
-  rocketbuilder: 'fuel-rocket', fuelup: 'fuel-can', firerescue: 'rescue-firetruck', ladder: 'fire-house',
+  fuelup: 'fuel-can', firerescue: 'rescue-firetruck', ladder: 'fire-house',
 };
 
 const GameSymbol = ({ id }) => {
-  if (id === 'colormix' || LITTLE_MATHS_GAME_IDS.includes(id)) return <img src={`/art/catalog-v3/game-${id}.webp`} alt="" className="h-9 w-9 shrink-0 rounded-md object-cover" />;
+  if (id === 'rocketbuilder' || id === 'colormix' || LITTLE_MATHS_GAME_IDS.includes(id)) return <img src={`/art/catalog-v3/game-${id}.webp`} alt="" className="h-9 w-9 shrink-0 rounded-md object-contain" />;
   if (id === 'memory') return <span aria-hidden="true" className="relative block h-9 w-9 shrink-0">
     <span className="absolute left-0 top-1 grid h-7 w-6 -rotate-12 place-items-center rounded-md border-2 border-white bg-sky-500 text-sm text-white shadow-sm">♥</span>
     <span className="absolute right-0 top-0 grid h-7 w-6 rotate-12 place-items-center rounded-md border-2 border-white bg-pink-500 text-sm text-white shadow-sm">★</span>
@@ -45,6 +46,7 @@ const LittleHome = ({ player, points, games, onLaunch, onOpenPage, onSwitchPlaye
       </button>
       <span className="ml-auto whitespace-nowrap rounded-full border border-white bg-white/90 px-3 py-2 text-lg font-black text-amber-700 shadow-lg sm:px-5 sm:text-2xl" aria-label={`${points} stars`}>⭐ {points}</span>
       <button type="button" onClick={() => onOpenPage('stickers')} aria-label="My stickers" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white bg-white/90 shadow-lg sm:h-16 sm:w-16"><RewardSticker rewardId="dino" size={36} /></button>
+      <Refresh/>
       <button type="button" onClick={onToggleSound} aria-label={soundOn ? 'Turn sound off' : 'Turn sound on'} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white bg-white/90 text-slate-700 shadow-lg sm:h-16 sm:w-16">{soundOn ? <Volume2 size={26} /> : <VolumeX size={26} />}</button>
     </header>
 
@@ -66,7 +68,7 @@ const LittleHome = ({ player, points, games, onLaunch, onOpenPage, onSwitchPlaye
           <div className="askia-world__scene relative h-44 overflow-hidden sm:h-52">
             <img src={world.scene} alt="" className="absolute inset-0 h-full w-full object-cover" />
             <span className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent" />
-            {world.art && <img src={artUrl(world.art)} alt="" className="askia-world__art absolute bottom-0 left-[9%] h-[92%] w-[82%] object-contain drop-shadow-[0_12px_9px_#18332999]" />}
+            {world.art && <img src={world.id==='rocket'?'/art/catalog-v3/game-rocketbuilder.webp':artUrl(world.art)} alt="" className="askia-world__art absolute bottom-0 left-[9%] h-[92%] w-[82%] object-contain drop-shadow-[0_12px_9px_#18332999]" />}
           </div>
           <div className="relative px-3 pb-4 pt-2 sm:px-4">
             <h3 id={`${world.id}-title`} className="text-center text-2xl font-black text-white drop-shadow-[0_3px_1px_#15314766] sm:text-3xl">{world.title}</h3>

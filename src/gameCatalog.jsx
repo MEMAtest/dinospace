@@ -53,7 +53,7 @@ const icon = (Icon, tone, label, kind = 'default') => <GameIcon Icon={Icon} tone
 
 
 const GAME_MENU_DEFINITIONS = [
-  { id: 'make10', title: 'Make 10', desc: 'Find the missing planet', catalogueArt: '/art/adventures/make-ten.svg', color: 'bg-gradient-to-br from-indigo-500 to-blue-800', category: 'Maths', badge: 'NEW', component: MakeTen },
+  { id: 'make10', title: 'Make 10', desc: 'Fill the ten frame', catalogueArt: '/art/adventures/make-ten.webp', color: 'bg-gradient-to-br from-indigo-500 to-blue-800', category: 'Maths', badge: 'NEW', component: MakeTen },
   {id:'codecadets',icon:<GameIcon image="/art/discovery-v2/pip.webp" alt="Pip the rover" label="Code Cadets"/>,title:'Code Cadets',desc:'Build, fix and shorten Pip’s programs',color:'bg-gradient-to-br from-blue-500 to-cyan-500',category:'Create',badge:'NEW',component:CodeCadetsGame},
   {id:'writingdesk',icon:icon(PenLine,'text-fuchsia-500','My Writing Desk'),title:'My Writing Desk',desc:'Postcards, field notes and reports',color:'bg-gradient-to-br from-violet-500 to-pink-500',category:'Create',badge:'NEW',component:WritingDeskGame},
   { id: 'tictactoe', icon: icon(Grid3X3, 'text-cyan-600', 'Cosmic noughts and crosses', 'tictactoe'), title: 'Cosmic Tic-Tac-Toe', desc: 'Dinos vs rockets!', color: 'bg-gradient-to-br from-slate-800 via-indigo-800 to-cyan-700', category: 'Quick Think', badge: 'NEW' , component: TicTacToe },
@@ -94,7 +94,7 @@ const LITTLE_GAME_DEFINITIONS = [
   { id: 'shadowmatch', icon: <ArtIcon gameId="shadowmatch" label="Dino shadow"><Dino kind="stego" silhouette /></ArtIcon>, title: 'Shadow Match', desc: 'Whose shadow is it?', color: 'bg-gradient-to-br from-violet-500 to-indigo-600', category: 'Dino puzzles', component: ShadowMatch, little: true },
   { id: 'rocketbuilder', icon: <ArtIcon gameId="rocketbuilder" label="Half-built rocket"><RocketBlueprint colour="#ef4444" /></ArtIcon>, title: 'Rocket Builder', desc: 'Build it, then blast off!', color: 'bg-gradient-to-br from-indigo-600 to-sky-500', category: 'Rockets', component: RocketBuilder, little: true },
   { id: 'fuelup', icon: <ArtIcon gameId="fuelup" label="Rocket and fuel"><FuelUpIcon /></ArtIcon>, title: 'Fuel Up', desc: 'Count the fuel cans', color: 'bg-gradient-to-br from-sky-500 to-violet-600', category: 'Rockets', component: FuelUp, little: true },
-  { id: 'firerescue', icon: <ArtIcon gameId="firerescue" label="Fire"><Flame /></ArtIcon>, title: 'Fire Truck Rescue', desc: 'Spray out the fires!', color: 'bg-gradient-to-br from-red-500 to-orange-500', category: 'Fire trucks', component: FireRescue, little: true },
+  { id: 'firerescue', icon: <ArtIcon gameId="firerescue" label="Fire"><Flame /></ArtIcon>, title: 'Fire Truck Rescue', desc: 'Put out fires and rescue cats!', color: 'bg-gradient-to-br from-red-500 to-orange-500', category: 'Fire trucks', component: FireRescue, little: true },
   { id: 'ladder', icon: <ArtIcon gameId="ladder" label="Fire truck"><FireTruck /></ArtIcon>, title: 'Ladder Rescue', desc: 'Save the animals!', color: 'bg-gradient-to-br from-rose-500 to-red-600', category: 'Fire trucks', component: LadderRescue, little: true },
 ];
 

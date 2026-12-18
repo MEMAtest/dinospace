@@ -1,3 +1,4 @@
+import Refresh from '../shared/Refresh.jsx';
 import { useState } from 'react';
 import { Lock, Play, Search } from 'lucide-react';
 import { SoundToggle } from '../shared/index.jsx';
@@ -35,7 +36,7 @@ const ExplorerHome = ({
   const rank = getRank(points);
   const nextRank = getNextRank(points);
   return (
-    <div className="relative flex min-h-[100dvh] w-full flex-col items-center gap-5 overflow-hidden bg-gradient-to-b from-[#dff3ff] via-[#eef8ff] to-[#f8fbff] p-3 pb-28 sm:p-6 sm:pb-28">
+    <div className="discovery-home relative flex min-h-[100dvh] w-full flex-col items-center gap-5 overflow-hidden bg-gradient-to-b from-[#dff3ff] via-[#eef8ff] to-[#f8fbff] p-3 pb-28 sm:p-6 sm:pb-28">
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute top-32 right-8 h-40 w-40 rounded-full bg-orange-200/60 blur-2xl" />
         <div className="absolute bottom-16 left-10 h-52 w-52 rounded-full bg-green-200/60 blur-3xl" />
@@ -46,6 +47,7 @@ const ExplorerHome = ({
         <div className="flex items-center gap-2">
           <span className="rounded-full bg-amber-50 px-3 py-2 text-sm font-black text-amber-700 sm:text-base">⭐ {points}</span>
           <span className="hidden rounded-full bg-orange-50 px-3 py-2 text-sm font-black text-orange-700 sm:block">🔥 {streak} day{streak === 1 ? '' : 's'}</span>
+          <Refresh/>
           <SoundToggle soundOn={soundOn} onToggle={onToggleSound} />
         </div>
       </header>

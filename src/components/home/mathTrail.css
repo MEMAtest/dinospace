@@ -1,0 +1,337 @@
+.refresh-kids {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  color: #253f87;
+  background: linear-gradient(white, #e3eaff);
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow:
+    0 3px 0 #7f99db,
+    0 5px 10px #17336425;
+}
+.refresh-kids:disabled svg {
+  animation: spin 1s linear infinite;
+}
+.discovery-world-page > header,
+.shared-game-exit {
+  background:
+    linear-gradient(115deg, #143479ed, #3757baed 60%, #653cbfe8),
+    url(/art/discovery-v2/environment.webp) top/cover;
+  color: white;
+  border-color: #96ceff;
+}
+.discovery-world-page > header h1,
+.discovery-world-page > header p {
+  color: white;
+  white-space: normal;
+  line-height: 1.15;
+}
+.discovery-world-page > header p {
+  color: #dfedff;
+}
+.shared-game-exit {
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.exit-title {
+  font-size: clamp(0.88rem, 3.7vw, 1.18rem);
+  font-weight: 900;
+  text-shadow: 0 1px 2px #0a205e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-inline: auto;
+}
+.shared-game-exit:has(.exit-title:last-child) .exit-title {
+  margin-right: auto;
+  margin-left: 0;
+}
+.trail-onward,
+.trail-title button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.9rem;
+  min-height: 44px;
+  line-height: 1.12;
+  border-radius: 24px;
+  font-weight: 900;
+  background: linear-gradient(#ffed98, #ffbc28);
+  box-shadow: 0 3px 0 #bb680d;
+  color: #452662;
+  border: 2px solid #fff3a5;
+}
+.maths-trail {
+  position: relative;
+  width: min(80rem, 100%);
+  background: linear-gradient(145deg, #202866ed, #29459ce8);
+  color: white;
+  border: 2px solid #a4d5ff;
+  border-radius: 1.9rem;
+  padding: clamp(0.6rem, 1.5vw, 1.2rem);
+  box-shadow:
+    0 5px 0 #17265480,
+    0 12px 28px #15346744;
+}
+.trail-title {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.1rem 0.4rem 1rem;
+  font-weight: 900;
+}
+.trail-title h2 {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+.trail-title > span {
+  background: #122356ab;
+  padding: 0.3rem 0.8rem;
+  border-radius: 18px;
+}
+.trail-title button {
+  margin-left: auto;
+  min-height: 48px;
+  font-size: clamp(1rem, 1.75vw, 1.2rem);
+}
+.maths-trail ol {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(0.45rem, 1vw, 1rem);
+}
+.maths-trail li {
+  position: relative;
+}
+.maths-stop {
+  --hue: 227;
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+  border: 2px solid #ffffff80;
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(ellipse at 45% 28%, #ffffff80, transparent 58%),
+    linear-gradient(hsl(var(--hue) 84% 64%), hsl(var(--hue) 70% 34%));
+  padding: 1.45rem 0.12rem 0.45rem;
+  box-shadow: 0 3px 0 #111f5766;
+  text-shadow: 0 1px 4px #15163d87;
+}
+.maths-stop[aria-current] {
+  border-color: #ffdc47;
+  box-shadow: 0 0 0 2px #ffbe2a;
+}
+.maths-stop b,
+.trail-fav {
+  position: absolute;
+  top: 3px;
+  display: grid;
+  place-items: center;
+}
+.maths-stop b {
+  left: 5px;
+  border-radius: 50%;
+  background: #122560ca;
+  width: 26px;
+  height: 26px;
+}
+.maths-stop b:has(svg) {
+  background: #005e46;
+}
+.trail-fav {
+  right: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  z-index: 2;
+  padding: 0 0 9px 7px;
+}
+.trail-fav svg {
+  filter: drop-shadow(0 1px 2px #172859);
+}
+.maths-stop .catalogue-game-art {
+  width: 96%;
+  height: clamp(80px, 9.2vw, 136px);
+  object-fit: contain;
+  margin: auto;
+}
+.maths-stop span {
+  display: grid;
+  align-items: center;
+  max-width: 13ch;
+  font-weight: 900;
+  line-height: 1.1;
+  min-height: 2.25em;
+  font-size: clamp(0.92rem, 1.42vw, 1.1rem);
+}
+.maths-stop[data-trail-stage='addition'] {
+  --hue: 173;
+}
+.maths-stop[data-trail-stage='subtraction'] {
+  --hue: 269;
+}
+.maths-stop[data-trail-stage='numberline'] {
+  --hue: 153;
+}
+.maths-stop[data-trail-stage='make10'] {
+  --hue: 207;
+}
+.maths-stop[data-trail-stage='math'] {
+  --hue: 15;
+}
+@media (max-width: 930px) {
+  .maths-trail ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .maths-stop .catalogue-game-art {
+    height: clamp(68px, 16vw, 130px);
+  }
+}
+@media (max-width: 640px) {
+  .discovery-world-page > header {
+    gap: 6px;
+    padding: 10px 8px;
+  }
+  .discovery-world-page > header h1 {
+    font-size: clamp(1rem, 4.7vw, 1.4rem);
+  }
+  .discovery-world-page > header p {
+    font-size: 0.73rem;
+  }
+  .trail-title {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .trail-title > span {
+    margin-left: auto;
+  }
+  .trail-title button {
+    width: 100%;
+  }
+  .maths-stop span {
+    font-size: clamp(0.76rem, 3.48vw, 0.94rem);
+    overflow-wrap: anywhere;
+  }
+  .maths-trail {
+    padding: 0.55rem;
+  }
+  .maths-trail ol {
+    gap: 0.5rem;
+  }
+  .trail-onward {
+    font-size: 0.87rem;
+    padding: 0.3rem 0.5rem;
+  }
+}
+@media (max-width: 400px) {
+  .askia-home > header,
+  .discovery-home > header {
+    gap: 0.22rem;
+  }
+  .askia-home > header > span {
+    padding-inline: 0.28rem;
+    font-size: 1rem;
+  }
+  .askia-home > header button:first-child {
+    padding-right: 4px;
+  }
+  .askia-home > header button:first-child span {
+    font-size: 0.94rem;
+  }
+}
+@media (max-width: 355px) {
+  .askia-home > header button:first-child span,
+  .discovery-world-page > header p {
+    display: none;
+  }
+  .maths-stop span {
+    font-size: 0.71rem;
+  }
+  .maths-stop .catalogue-game-art {
+    height: 54px;
+  }
+}
+
+.fire-patrol .little-focus-header.game-back-bar {
+  background: linear-gradient(115deg, #143479, #3452ab 60%, #623bbb);
+  color: white;
+}
+.fire-patrol .little-focus-header.game-back-bar :is(h1, p) {
+  color: white;
+}
+.discovery-world-grid[data-extra-maths] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.trail-school .focus-game-actions [data-guide='true'] {
+  background: linear-gradient(#fff291, #ffc13d);
+  box-shadow:
+    0 3px 0 #b2620c,
+    0 0 0 3px white;
+}
+.trail-school .focus-game-actions [data-guide='false'] {
+  background: linear-gradient(white, #c3e2ff);
+  color: #1c3973;
+}
+@media (max-width: 720px) {
+  .discovery-world-grid[data-extra-maths] {
+    gap: 0.5rem;
+  }
+  .discovery-world-grid[data-extra-maths] .catalogue-game-card {
+    padding: 0.15rem;
+    min-height: 9rem;
+    border-radius: 1.2rem;
+  }
+  .discovery-world-grid[data-extra-maths] .catalogue-game-card__art {
+    height: clamp(3.5rem, 16vw, 6.4rem);
+    margin-top: 1.65rem;
+  }
+  .discovery-world-grid[data-extra-maths] .catalogue-game-card h2 {
+    text-align: center;
+    font-size: clamp(0.74rem, 3.6vw, 1.1rem);
+    line-height: 1.08;
+  }
+  .discovery-world-grid[data-extra-maths] .catalogue-game-card p {
+    display: none;
+  }
+  .discovery-world-grid[data-extra-maths] button[aria-pressed] {
+    top: 0;
+    right: 0;
+    background: none;
+    box-shadow: none;
+    border: none;
+    backdrop-filter: none;
+  }
+}
+@media (max-width: 400px) {
+  .discovery-home > header > div .text-sm {
+    white-space: nowrap;
+    padding-inline: 0.35rem;
+  }
+  .discovery-home > header button:first-child {
+    padding-right: 0.4rem;
+    gap: 0.2rem;
+  }
+  .discovery-home > header button:first-child span {
+    font-size: 1rem;
+  }
+  .discovery-home > header > div {
+    gap: 0.25rem;
+  }
+  .fire-patrol .little-focus-header.game-back-bar {
+    gap: 4px;
+    padding-inline: 5px;
+  }
+  .fire-patrol .little-focus-header.game-back-bar .focus-game-button {
+    padding-inline: 0.5rem;
+  }
+  .fire-patrol .little-focus-header.game-back-bar h1 {
+    font-size: 0.88rem;
+    line-height: 1;
+  }
+}

@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import LittleGameShell from '../LittleGameShell.jsx';
+import { startLevelFor } from '../../../data/littleProgress.js';
+import Refresh from '../../shared/Refresh.jsx';
+import { GameBackButton } from '../../shared/Navigation.jsx';
+import { FocusMenu } from '../../shared/FocusMenu.jsx';
+import { commitPairLittleResult,readPairLittleProgress } from '../../../data/pairLittleProgress.js';
+import { streetPlan,streetNames,newBlock,readPatrol,writePatrol,transaction } from './firePatrol.js';
 import HandHint from '../HandHint.jsx';
-import { Check, Droplets } from 'lucide-react';
+import { Check, Droplets, PawPrint } from 'lucide-react';
 import { rescueVillage } from './rescueVillage.js';
 import { rescueLayout, sprayTarget } from './rescueLayout.js';
 import './fireRescue.css';
@@ -10,9 +15,9 @@ import { useRoundHint } from '../useRoundHint.js';
 import { LITTLE_LINES } from '../../../data/littleGames.js';
 import { getOfflineVoiceClip } from '../../../data/offlineVoice.js';
 import { pairRoundAttribution } from './pairAttemptAttribution.js';
-import { bindRescuePauseCancellation, buildFireMissionTargets, exactRescueSegments } from './rescueMissionLogic.js';
+import { bindRescuePauseCancellation, exactRescueSegments } from './rescueMissionLogic.js';
 
-const FIRE_SPOTS = Array.from({length:6}, (_,slot)=>({slot}));
+const KITTEN = '/art/rescue-animals-v2/animal-kitten.webp';
 const HOUSE_COLOURS = ['#fca5a5', '#fde68a', '#bfdbfe', '#c4b5fd', '#bbf7d0'];
 const SPRAY_MS = 1200;
 const EMPTY_AIM_GUIDANCE_MS = 650;
@@ -73,9 +78,9 @@ function Water({layout, aim}) {
   </svg>;
 }
 
-const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, firstRound, paused, focusFirstTarget }) => {
+const FireRound = ({ record, remember, cats, count, targetSpots, houseColour, complete, speak, playSfx, firstRound, paused, focusFirstTarget }) => {
   const hint = useRoundHint({ demo: firstRound });
-  const [initialFires] = useState(() => targetSpots.map((spot, id) => ({ ...spot, id, health: 1 })));
+  const [initialFires] = useState(() => targetSpots.map((spot, id) => ({ ...spot, id, health: record.out.includes(spot.slot)?0:1 })));
   const [fires, setFires] = useState(initialFires);
   // The RAF loop owns the current health values; React state is its render mirror.
   const firesRef = useRef(initialFires);
@@ -88,16 +93,18 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
   const finishedKeyboardTargetRef = useRef(null);
   const focusReviewRef = useRef(false);
   const emptyAimSinceRef = useRef(null);
-  const outCountRef = useRef(0);
+  const outCountRef = useRef(record.out.length);
   const hintExposedRef = useRef(false);
   const emptyAimGuidanceRef = useRef(false);
   const completedRef = useRef(false);
-  const latest = useRef({ complete, speak, playSfx });
-  useEffect(() => { latest.current = { complete, speak, playSfx }; });
+  const pressedCat = useRef(null);
+  const latest = useRef({ complete, speak, playSfx, remember });
+  useEffect(() => { latest.current = { complete, speak, playSfx, remember }; });
 
   const allOut = fires.length > 0 && fires.every((fire) => fire.health <= 0);
   const firesLeft = fires.filter((fire) => fire.health > 0).length;
 
+  const waiting = cats.filter(slot=>!record.safe.includes(slot));
   const spraying = Boolean(aim);
   const stopSpray = useCallback(() => {
     inputRef.current = null;
@@ -127,8 +134,8 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
   }, []);
 
   useEffect(() => {
-    speak?.(firstRound ? LITTLE_LINES.fireIntro : LITTLE_LINES.fireStart);
-  }, [firstRound, speak]);
+    speak?.(allOut?'Rescue the kitten!':firstRound ? LITTLE_LINES.fireIntro : LITTLE_LINES.fireStart);
+  }, [firstRound, speak, allOut]);
 
   useEffect(() => {
     const unbind = bindRescuePauseCancellation(document, window, stopSpray);
@@ -161,30 +168,33 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
   }, [fires, stopSpray]);
 
   useEffect(() => {
-    if (!allOut || completedRef.current) return undefined;
-    const timer = setTimeout(() => {
-      if (completedRef.current) return;
-      completedRef.current = true;
-      latest.current.speak?.(`${count} ${LITTLE_LINES.fireDone}`, {
-        premium: false,
-        segments: [String(count), LITTLE_LINES.fireDone],
-      });
+    if(allOut && !paused && (focusReviewRef.current || focusFirstTarget) && layout)
+      sceneRef.current?.querySelector('[data-rescue-cat]')?.focus();
+  },[allOut,waiting.length,paused,focusFirstTarget,layout]);
+
+  useEffect(() => {
+    if(!allOut || waiting.length || paused || completedRef.current)return;
+    const timer=setTimeout(()=>{
+      completedRef.current=true;
       latest.current.complete({
-        praise: false,
-        delay: 1800,
-        focusNext: focusReviewRef.current,
-        art: <RescueTruck className="mx-auto w-full max-w-xs" />,
-        ...pairRoundAttribution({ mistakes: hint.mistakes, hintExposed: hintExposedRef.current }),
-        review: (
-          <div className="mx-auto max-w-sm rounded-2xl border-2 border-orange-200 bg-orange-50 p-3 text-orange-950">
-            <p className="text-lg font-black">{count === 1 ? 'You put out the fire!' : `You put out all ${count} fires!`}</p>
-            <p className="mt-1 font-bold">You held the water on each flame until it went out.</p>
-          </div>
-        ),
+        focusNext:focusReviewRef.current,
+        ...pairRoundAttribution({mistakes:hint.mistakes,hintExposed:hintExposedRef.current||record.assisted})
       });
-    }, 450);
-    return () => clearTimeout(timer);
-  }, [allOut, count, hint.mistakes]);
+    },950);
+    return ()=>clearTimeout(timer);
+  },[allOut,waiting.length,paused,hint.mistakes,record.assisted]);
+
+  const saveCat=(event,slot)=>{
+    // A touch ending the hose can synthesize a click on a cat that just
+    // appeared under the finger. Only a new press or keyboard action counts.
+    const ownsTap = pressedCat.current === slot;
+    pressedCat.current = null;
+    if(paused || !allOut || !waiting.includes(slot) || (event.detail && !ownsTap))return;
+    focusReviewRef.current=event.detail===0;
+    remember('safe',slot,hintExposedRef.current);
+    playSfx?.(waiting.length===1?'success':'tap');
+    speak?.(String(cats.length-waiting.length+1));
+  };
 
   useEffect(() => {
     if (!layout || !spraying || paused || allOut) return;
@@ -206,6 +216,7 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
               finishedKeyboardTargetRef.current = fire.id;
             }
             outCountRef.current += 1;
+            latest.current.remember('out',fire.slot,hintExposedRef.current);
             latest.current.playSfx?.('splash');
             if (outCountRef.current < count) latest.current.speak?.(String(outCountRef.current));
           }
@@ -296,17 +307,31 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
         onLostPointerCapture={stopPointerSpray}
         onContextMenu={(event) => event.preventDefault()}
         role="application"
-        aria-label="Hold and aim water at the flames. Keyboard users can focus a flame and hold Space or Enter."
+        aria-label={allOut?"Tap the kittens to rescue them.":"Hold and aim water at the flames. Keyboard users can focus a flame and hold Space or Enter."}
         className="rescue-town"
       >
-        <p className="fire-focus-count" data-all-out={allOut || undefined} role="status"><strong data-fires-left>{firesLeft}</strong> {firesLeft === 1 ? 'fire' : 'fires'} left</p>
+        <p className="fire-focus-count" data-all-out={allOut || undefined} role="status">
+          <strong data-fires-left hidden={allOut}>{firesLeft}</strong>
+          {allOut?<><strong data-cats-left>{waiting.length}</strong>{waiting.length===1?'cat':'cats'} left</>:firesLeft===1?'fire left':'fires left'}
+        </p>
         <div role="status" aria-live="polite" className="pointer-events-none fire-focus-guidance" data-spraying={aim ? true : undefined}>
-          <Droplets aria-hidden="true"/>
-          {allOut ? 'The house is safe!' : aim ? guidance : 'Hold a flame to spray!'}
+          {allOut?<PawPrint aria-hidden="true"/>:<Droplets aria-hidden="true"/>}
+          {allOut ? waiting.length?'Tap each cat!':'Everyone is safe!' : aim ? guidance : 'Hold a flame to spray!'}
         </div>
         {layout && <>
           <Village layout={layout} colour={houseColour} aim={aim} destination={layout.windows[fires.find(f=>f.health>0)?.slot]}/>
-          {fires.map(fire=>{
+          {allOut && cats.map((slot,index)=>{
+            const {x,y}=layout.windows[slot];
+            const style={left:x,top:y,width:Math.max(44,layout.size)};
+            return record.safe.includes(slot)
+              ? <div className="rescue-spot" key={slot} style={style}><Check className="rescue-check" aria-hidden="true"/></div>
+              : <button key={slot} data-rescue-cat={slot} className="rescue-target rescue-cat" style={style}
+                aria-label={'Rescue cat '+(index+1)} onPointerDown={e=>{if(e.isPrimary)pressedCat.current=slot}}
+                onPointerCancel={()=>{pressedCat.current=null}} onClick={e=>saveCat(e,slot)}>
+                <img alt="" draggable={false} src={KITTEN}/>
+              </button>;
+          })}
+          {!allOut && fires.map(fire=>{
             const {x,y}=layout.windows[fire.slot];
             return <div key={fire.id} data-fire={fire.health>0?'burning':'out'} className="rescue-spot" style={{left:x,top:y,width:layout.size}}>
               {fire.health>0
@@ -339,7 +364,7 @@ const FireRound = ({ count, targetSpots, houseColour, complete, speak, playSfx, 
   );
 };
 
-const FireRescue = (props) => {
+const Patrol = (props) => {
   const { speak, playSfx, soundOn } = props;
   const speechRef = useRef({ speak, soundOn });
   useEffect(() => { speechRef.current = { speak, soundOn }; }, [soundOn, speak]);
@@ -350,51 +375,74 @@ const FireRescue = (props) => {
     current.speak?.(text, { ...options, premium: false, segments });
   }, []);
 
-  return (
-    <LittleGameShell
-      {...props}
-      gameId="firerescue"
-      title="Fire Truck Rescue"
-      pairSafeProgress
-      compactStart
-      compactDone
-      focusedControls
-      visibleBack
-      manualNext
-      manualNextPrompt="Ready for the next rescue?"
-      manualNextReviewLabel="Fire rescue review"
-      intro={LITTLE_LINES.fireIntro}
-      background="from-rose-400 via-orange-300 to-amber-200"
-      backgroundArtName="fire-house"
-      playFullBleed
-      speak={speakPackaged}
-      startArt={<RescueTruck className="mx-auto h-full w-full max-w-sm" />}
-      renderUnlock={(config) => (
-        <div className="flex h-full w-full items-end justify-center">
-          {Array.from({ length: Math.max(...config.fires) }, (_, index) => <RescueFlame key={index} className="h-10 w-6" />)}
-        </div>
-      )}
-    >
-      {({ round, complete, playId, playOrdinal, config, paused, focusFirstTarget }) => {
-        const missions = buildFireMissionTargets(FIRE_SPOTS, config.fires, playOrdinal);
-        const targetSpots = missions[round] || [];
-        return (
-          <FireRound
-            key={`${playId}-${round}`}
-            count={config.fires[round]}
-            targetSpots={targetSpots}
-            houseColour={HOUSE_COLOURS[round % HOUSE_COLOURS.length]}
-            complete={complete}
-            speak={speakPackaged}
-            playSfx={playSfx}
-            firstRound={round === 0}
-            paused={paused}
-            focusFirstTarget={focusFirstTarget}
-          />
-        );
-      }}
-    </LittleGameShell>
-  );
-};
+  const {playerId,bigKid,onPhaseChange,onBack,onCelebrate,onGameEvent,onToggleSound,registerDirty}=props;
+  const [record,setRecord]=useState(()=>readPatrol(playerId,bigKid));
+  const current=useRef(record);
+  const [menu,setMenu]=useState(false);
+  const [error,setError]=useState(false);
+  const [unsaved,setUnsaved]=useState(false);
+  const [focus,setFocus]=useState(false);
+  const {street,level,plays,round}=record;
+  const {fires,cats,last}=streetPlan(record);
+  const index=(street-1)%streetNames.length;
+  useEffect(()=>{onPhaseChange?.('play')},[onPhaseChange]);
+  useEffect(()=>{
+    registerDirty?.(()=>error||unsaved);
+    return ()=>registerDirty?.(null);
+  },[registerDirty,error,unsaved]);
 
-export default FireRescue;
+  function store(next){
+    current.current=next;
+    setUnsaved(!writePatrol(playerId,next));
+    setRecord(next);
+  }
+  function remember(kind,slot,assisted){
+    const now=current.current;
+    if(now.street!==street || now[kind].includes(slot))return;
+    store({...now,[kind]:[...now[kind],slot],assisted:Boolean(assisted||now.assisted)});
+  }
+  function finish({focusNext,...credit}){
+    if(current.current.street!==street)return;
+    if(last){
+      const saved=commitPairLittleResult({playerId,bigKid,gameId:'firerescue',stars:3,
+        playedLevel:level,expectedLevel:level,transactionId:transaction(record)});
+      if(!saved.ok){setError(true);return}
+      setError(false);
+      store(newBlock(saved.level,saved.plays,street+1));
+      if(!saved.recovered && saved.rewardPoints>0)onCelebrate?.('All safe!',saved.rewardPoints,0,'firerescue',{quiet:true});
+      onGameEvent?.('firerescue','level_completed');
+      playSfx?.('levelup-big');
+    }else store({...newBlock(level,plays,street+1),round:round+1});
+    onGameEvent?.('firerescue','answer_correct',{correct:true,...credit,skill:'firerescue',item:'round-'+(round+1),difficulty:'starter',masteryEligible:false});
+    setFocus(focusNext);
+  }
+
+  const close=()=>setMenu(false);
+  const choices=menu?[
+    {label:'Keep rescuing',action:close},
+    ...(soundOn?[{label:'Hear instructions',action:()=>{close();speakPackaged(record.out.length===fires.length?'Rescue the kitten!':LITTLE_LINES.fireIntro)}}]:[]),
+    {label:soundOn?'Turn sound off':'Turn sound on',action:()=>{onToggleSound?.();close()}},
+    ...Array.from({length:readPairLittleProgress(playerId,'firerescue',bigKid).level+1},(_,i)=>({
+      label:'Restart level '+(i+1),description:'Start this level again. Keep your earned stars.',
+      action:()=>{store(newBlock(i,plays,street+1));close()}
+    })).slice(startLevelFor(bigKid))
+  ]:[];
+  return <div data-board-focus="" data-little-game="firerescue" data-little-phase="play" data-fire-street={street} className="fire-patrol">
+    <header className="little-focus-header game-back-bar">
+      <GameBackButton onClick={menu?close:onBack} label={menu?'Back to Fire Truck Rescue':bigKid?'Back to Maths Missions':'Back to home'}/>
+      <div className="min-w-0 flex-1"><h1>{streetNames[index]}</h1><p>{unsaved?'Not saved yet':`Street ${street} · Level ${level+1}`}</p></div>
+      {!menu&&!error&&!unsaved&&<Refresh/>}
+      {!menu&&!error&&<button className="focus-game-button" onClick={()=>setMenu(true)}>Options</button>}
+    </header>
+    {menu&&<main className="focus-game focus-game-body is-menu"><FocusMenu choices={choices}/></main>}
+    {error&&<main role="alert">We couldn’t save this rescue.<button className="focus-game-button" onClick={()=>finish({independent:false})}>Retry save</button></main>}
+    <main hidden={menu||error} className="fire-street">
+      <FireRound key={street} count={fires.length} targetSpots={fires} cats={cats} record={record} remember={remember}
+        houseColour={HOUSE_COLOURS[index]} complete={finish} speak={speakPackaged} playSfx={playSfx}
+        firstRound={street===1} paused={menu||error} focusFirstTarget={focus}/>
+    </main>
+  </div>;
+};
+export default function FireRescue(props){
+  return <Patrol key={props.playerId} {...props}/>;
+}

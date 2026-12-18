@@ -1,5 +1,5 @@
 .discovery-game-content > .mt-game {
-  min-height: calc(100dvh - var(--game-exit-height, 56px));
+  min-height: calc(100dvh - var(--game-exit-height, 56px) - 1px);
   border: 0;
   border-radius: 0;
   display: grid;

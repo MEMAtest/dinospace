@@ -1,13 +1,17 @@
 import { MenuCard } from '../shared/index.jsx';
 import { PageHeader } from '../shared/Navigation.jsx';
+import {trail} from '../../data/mathsTrail.js';
+import ArithmeticTrail from './ArithmeticTrail.jsx';
+import Refresh from '../shared/Refresh.jsx';
 import WorldIcon from '../shared/WorldIcon.jsx';
 import './discoveryVisuals.css';
 
 // One learning world on its own page, so opening a world never leaves the
 // games hidden below the fold.
 const WorldPage = ({
-  world, games: entries, bonusGameIds, favouriteGames, gamesPlayed, onLaunch, onToggleFavourite, onBack, soundOn, onToggleSound,
+  world, playerId, games: entries, bonusGameIds, favouriteGames, gamesPlayed, onLaunch, onToggleFavourite, onBack, soundOn, onToggleSound,
 }) => {
+  const maths=world.id==='maths';
   const merged = entries.some(g => g.id === 'dinojigsaw') && entries.some(g => g.id === 'puzzle');
   const games = merged ? entries.filter(g => g.id !== 'puzzle').map(g => g.id === 'dinojigsaw'
     ? { ...g, title: 'Puzzle Studio', desc: 'Dino Jigsaw & Puzzle Pop' } : g) : entries;
@@ -16,14 +20,16 @@ const WorldPage = ({
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-cover bg-center" style={{ backgroundImage: "url(/art/discovery-v2/environment.webp)" }} />
     <PageHeader
       title={world.title}
-      subtitle={world.desc}
+      subtitle={maths?'Pick a stop or follow the trail':world.desc}
       onBack={onBack}
       backLabel="Back to home"
       soundOn={soundOn}
       onToggleSound={onToggleSound}
-      right={<span className="hidden origin-right scale-[.6] sm:block"><WorldIcon world={world} compact /></span>}
+      right={<><Refresh/><span className="hidden origin-right scale-[.6] sm:block"><WorldIcon world={world} compact /></span></>}
     />
-    <div className="relative z-10 flex w-full max-w-7xl justify-end">
+    {maths && <ArithmeticTrail games={games} playerId={playerId} onLaunch={onLaunch} favouriteGames={favouriteGames} onToggleFavourite={onToggleFavourite}/>}
+    <div className="relative z-10 flex w-full max-w-7xl items-center justify-end">
+      {maths&&<h2 className="mr-auto rounded-full bg-indigo-950/90 px-4 py-2 text-lg font-black text-white">More games</h2>}
       <button
         type="button"
         disabled={!games.length}
@@ -33,8 +39,8 @@ const WorldPage = ({
         🎲 Surprise me
       </button>
     </div>
-    <div className="discovery-world-grid relative z-10 grid w-full max-w-7xl grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-      {games.map((game) => {
+    <div data-extra-maths={maths||undefined} className="discovery-world-grid relative z-10 grid w-full max-w-7xl grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+      {games.filter(g=>!maths||!trail.includes(g.id)).map((game) => {
         const studio = merged && game.id === 'dinojigsaw';
         const favouriteId = studio && favouriteGames.includes('puzzle') ? 'puzzle' : game.id;
         const favourite = favouriteGames.includes(favouriteId);

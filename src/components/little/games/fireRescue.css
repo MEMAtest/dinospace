@@ -37,3 +37,15 @@
 @keyframes rescue-pop{from{transform:scale(.2)}70%{transform:scale(1.17)}}
 @keyframes rescue-dance{from{rotate:-4deg}to{rotate:4deg}}
 @media(max-height:480px){.rescue-town :is(.fire-focus-count,.fire-focus-guidance){font-size:13px;min-height:32px}.rescue-town .fire-focus-guidance svg{display:none}}
+.fire-patrol{display:flex;flex-direction:column;height:100dvh;width:100%;background:#eaf5ff;color:#18304d;user-select:none}
+.fire-street{position:relative;flex:1;overflow:hidden}
+.fire-patrol .game-back-bar{text-align:center}
+.fire-patrol .rescue-cat{background:linear-gradient(#ffe78c,#ffac36);border:3px solid white;box-shadow:0 3px 0 #ef7117,0 0 18px #fff8a5;touch-action:manipulation}
+.fire-patrol .rescue-cat img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.fire-patrol .fire-focus-count strong[hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .fire-patrol .rescue-cat img{animation:cat-wave .7s ease infinite alternate}
+ .fire-patrol .rescue-stage{animation:street-arrival .32s ease-out}
+}
+@keyframes cat-wave{from{transform:translateY(2%) rotate(-4deg)}to{transform:translateY(-9%) rotate(4deg)}}
+@keyframes street-arrival{from{opacity:.5}}

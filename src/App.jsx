@@ -8,6 +8,8 @@ import ReasoningCollections from './components/shared/ReasoningCollections.jsx';
 import SpaceStrategyCollections from './components/shared/SpaceStrategyCollections.jsx';
 import CreativeProjectCollections from './components/shared/CreativeProjectCollections.jsx';
 import MemoryBadgeCollection from './components/shared/MemoryBadgeCollection.jsx';
+import Refresh from './components/shared/Refresh.jsx';
+import {trail,markStop,nextStage,trailState} from './data/mathsTrail.js';
 import { CurriculumBadgeCollection } from './components/shared/CurriculumBadges.jsx';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
@@ -107,6 +109,17 @@ const PlayerSession = ({
   const currentGame = route.name === 'game' ? getGame(route.id) : null;
   const gameWorld = currentGame && LEARNING_WORLDS.find(world => world.gameIds.includes(currentGame.id));
   const gameParent = currentGame && !little ? gameReturnRoute(route, window.history.state) : null;
+  const inTrail = !little && trail.includes(currentGame?.id);
+  const finishedStage = ['finish','complete'].includes(sessionPhase);
+  const following = inTrail && nextStage(currentGame.id);
+  useEffect(() => {
+    if (!inTrail || !currentGame) return;
+    if (sessionPhase==='play') markStop(player.id,currentGame.id);
+    else if (finishedStage) {
+      const state = trailState(player.id);
+      markStop(player.id, following || trail[state.complete.indexOf(false)] || trail[0]);
+    }
+  }, [currentGame, finishedStage, following, inTrail, player.id, sessionPhase]);
   const exitDestination = gameParent?.id === 'worldmap' ? 'Time Detectives'
     : gameParent?.id === 'factfinder' ? 'Fact Finder' : little ? 'Home' : gameWorld?.title || 'Home';
   const exitGame = useCallback(() => back({ toParent: !little, toHome: little }), [back, little]);
@@ -205,6 +218,7 @@ const PlayerSession = ({
     // Reset before the next game mounts; games with a start screen report
     // their own phase as they appear.
     gamePhaseRef.current = null;
+    setSessionPhase('intro');
     if (gameId !== 'factfinder') setRecentGames((current) => [gameId, ...current.filter((id) => id !== gameId)].slice(0, MAX_RECENT_GAMES));
     const curriculumModule = gameId === 'worldmap' && ['continents', 'time-detectives', 'nature-lab'].includes(module) ? module : undefined;
     navigate({ name: 'game', id: gameId, ...(curriculumModule ? { module: curriculumModule } : {}) }, { replace });
@@ -339,7 +353,7 @@ const PlayerSession = ({
     const world = LEARNING_WORLDS.find((item) => item.id === route.id);
     content = (
       <WorldPage
-        key={world.id}
+        key={world.id} playerId={player.id}
         world={world}
         games={byIds(world.gameIds)}
         bonusGameIds={BONUS_GAMES}
@@ -427,6 +441,10 @@ const PlayerSession = ({
   const gameExitBar = currentGame && !GAME_OWNED_BACK.has(currentGame.id) ? (
     <nav className="game-back-bar shared-game-exit" aria-label="Game navigation">
       <GameBackButton onClick={exitGame} label={`Back to ${exitDestination === 'Home' ? 'home' : exitDestination}`} />
+      {inTrail && finishedStage && following ?
+        <button className="trail-onward" type="button" onClick={()=>launchGame(following,'launch',{replace:true})}>Next · {getGame(following).title} →</button>
+        : <span className="exit-title">{inTrail ? 'Arithmetic · '+(trail.indexOf(currentGame.id)+1)+' / 6' : currentGame.title}</span>}
+      {(['addition','numberline','subtraction','math','make10','rocketbuilder'].includes(currentGame.id) || (!little && currentGame.id==='counting')) && <Refresh/>}
     </nav>
   ) : null;
 

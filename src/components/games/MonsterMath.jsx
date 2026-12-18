@@ -1,3 +1,4 @@
+import useMathsBookmark from './useMathsBookmark.js';
 import { Nursery } from './Clockwork.jsx';
 import { Welcome } from './NumberStage.jsx';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -17,9 +18,7 @@ import {
 const STARS_FOR = (firstTryCount) => firstTryCount >= 5 ? 3 : firstTryCount >= 3 ? 2 : 1;
 const tokenColors = ['bg-amber-500', 'bg-sky-500'];
 
-const CounterModel = ({ question, locked, animationCount, showHint, clueShown, guidedSteps, onStep, onResetSteps }) => {
-  const [taken, setTaken] = useState(false);
-  const [marked, setMarked] = useState([]);
+const CounterModel = ({ taken, setTaken, marked, setMarked, question, locked, animationCount, showHint, clueShown, guidedSteps, onStep, onResetSteps }) => {
   const model = question.model;
   if (model.type === 'count') {
     const columns = Math.ceil(Math.sqrt(model.count * 1.3));
@@ -119,6 +118,8 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
   const [locked, setLocked] = useState(false);
   const [hadMistake, setHadMistake] = useState(false);
   const [hadHint, setHadHint] = useState(false);
+  const [taken, setTaken] = useState(false);
+  const [marked, setMarked] = useState([]);
   const [guidedSteps, setGuidedSteps] = useState(0);
   const [firstTryCount, setFirstTryCount] = useState(0);
   const [animationCount, setAnimationCount] = useState(0);
@@ -265,6 +266,7 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
     if (!attempt) {
       const seed = createMonsterRunSeed();
       const recent = loaded.progress.recentQuestionIds[selectedIndex] || [];
+      bookmark.recent.current=recent;
       const queue = createMonsterMathRun({ episodeIndex: selectedIndex, seed, recentQuestionIds: recent });
       attempt = { episodeIndex: selectedIndex, seed, queue };
     }
@@ -284,7 +286,7 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
     setEpisodeIndex(selectedIndex);
     setRunSeed(seed);
     setRounds(queue);
-    setRoundIndex(0);
+    setRoundIndex(0); setTaken(false); setMarked([]);
     setLocked(false);
     setHadMistake(false);
     setHadHint(false);
@@ -416,7 +418,7 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
   const nextQuestion = () => {
     if (!locked || !animationDone || completionPending) return;
     if (roundIndex < rounds.length - 1) {
-      setRoundIndex((index) => index + 1);
+      setRoundIndex((index) => index + 1); setTaken(false); setMarked([]);
       setLocked(false);
       setHadMistake(false);
       setHadHint(false);
@@ -437,6 +439,18 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
   };
 
   const closeOptions = () => setOptionsOpen(false);
+  const bookmark=useMathsBookmark({playerId,game:'math',phase,
+    ready:canStartEpisode,unlocked:progress.unlockedEpisode,start:startEpisode,run:rounds,
+    state:{level:episodeIndex,seed:runSeed,round:roundIndex,locked,mistake:hadMistake,hint:hadHint,first:firstTryCount,steps:guidedSteps,taken,marked},
+    restore:({level,seed,run,round,locked,mistake,hint,first,steps,taken,marked})=>{
+      setTaken(taken); setMarked(marked);
+      const item=run[round];
+      setEpisodeIndex(level); setRunSeed(seed); setRounds(run); setRoundIndex(round); setLocked(locked);
+      setHadMistake(mistake); setHadHint(hint); setFirstTryCount(first); setGuidedSteps(steps); setShowHint(!locked&&hint);
+      setAnimationCount(locked?item.answer:0); setAnimationDone(locked); setFeedback(locked?item.explanation:'');
+      setPhase('play');
+    }
+  });
   const menu = phase !== 'play';
   const nextIndex = pendingStartRef.current?.episodeIndex ?? progress.unlockedEpisode;
   const recommended = MONSTER_MATH_EPISODES[nextIndex];
@@ -466,6 +480,7 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
         {!menu && <p>Monster Math · {episode.title} · {roundIndex + 1} of {rounds.length}</p>}
         <h1 ref={headingRef} tabIndex={-1}>{phase === 'done' ? 'Episode saved!' : menu ? 'Monster Math' : question?.prompt}</h1>
       </header>
+      {bookmark.failed && phase==='play' && <p role="alert">This turn could not be saved. Keep playing here.</p>}
       {optionsOpen ? <FocusMenu choices={menu ? [...episodeChoices, soundChoice] : playChoices} onBack={closeOptions} /> : menu ? <>
         <Welcome counting={false} />
         {phase === 'done' && <p className="focus-game-message" role="status">{episode.title} saved with {runStars} {runStars === 1 ? 'star' : 'stars'}. {newEpisodeBadge && 'New badge earned.'}</p>}
@@ -478,7 +493,7 @@ const MonsterMath = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak
         </div>
       </> : question && <>
         <div data-monster-model>
-          <CounterModel key={question.id} question={question} locked={locked} animationCount={animationCount} showHint={showHint && question.model.type === 'number-line'} clueShown={hadHint} guidedSteps={guidedSteps}
+          <CounterModel taken={taken} setTaken={setTaken} marked={marked} setMarked={setMarked} key={question.id} question={question} locked={locked} animationCount={animationCount} showHint={showHint && question.model.type === 'number-line'} clueShown={hadHint} guidedSteps={guidedSteps}
             onStep={() => setGuidedSteps(steps => monsterNumberLineStep(question.model, steps).completed + 1)} onResetSteps={() => setGuidedSteps(0)} />
         </div>
         {!locked && <>

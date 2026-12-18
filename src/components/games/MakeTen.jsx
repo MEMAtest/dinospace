@@ -1,19 +1,33 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { rounds, readProgress, saveProgress, initial, advance, checkNumber } from './makeTen.js';
 import { mathsModel } from './mathsModel.js';
 import ToyStage from '../shared/ToyStage.jsx';
 import './makeTen.css';
 
-export default function MakeTen({ playerId, playSfx, soundOn, onToggleSound }) {
+export default function MakeTen({ onPhaseChange, playerId, playSfx, soundOn, onToggleSound }) {
   const [stored] = useState(() => readProgress(playerId));
   const [progress, setProgress] = useState(stored ?? initial);
   const [failed, setFailed] = useState(!stored);
-  const [guess, setGuess] = useState(null);
+  const [guess, setGuess] = useState(() => {
+    if (!stored || stored.solved) return null;
+    try {
+      const draft = JSON.parse(localStorage.getItem('make10_pick:'+playerId));
+      return stored.round===draft?.round && rounds[stored.round]?.[1].includes(draft.guess) ? draft.guess : null;
+    } catch { return null; }
+  });
   const [wrong, setWrong] = useState(false);
   const [hint, setHint] = useState(false);
   const { round, solved, best } = progress;
   const finished = round === rounds.length;
+  useEffect(()=>{ onPhaseChange?.(finished && !failed ? 'finish':'play'); },[onPhaseChange,finished,failed]);
   const [known, options] = rounds[round] ?? rounds[0];
+  useEffect(() => {
+    if (!stored) return;
+    try {
+      if (guess===null || solved) localStorage.removeItem('make10_pick:'+playerId);
+      else localStorage.setItem('make10_pick:'+playerId,JSON.stringify({round,guess}));
+    } catch { /* Checked answers still use the separate progress record. */ }
+  },[stored,playerId,round,guess,solved]);
   const choice = solved ? 10 - known : guess;
   const total = known + (choice ?? 0);
   const model = useMemo(
