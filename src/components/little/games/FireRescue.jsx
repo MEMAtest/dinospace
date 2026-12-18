@@ -430,7 +430,7 @@ const Patrol = (props) => {
   return <div data-board-focus="" data-little-game="firerescue" data-little-phase="play" data-fire-street={street} className="fire-patrol">
     <header className="little-focus-header game-back-bar">
       <GameBackButton onClick={menu?close:onBack} label={menu?'Back to Fire Truck Rescue':bigKid?'Back to Maths Missions':'Back to home'}/>
-      <div className="min-w-0 flex-1"><h1>{streetNames[index]}</h1><p>{unsaved?'Not saved yet':`Street ${street} · Level ${level+1}`}</p></div>
+      <div className="min-w-0 flex-1"><h1>{streetNames[index]}</h1><p>{unsaved?'Not saved yet':<>Street {street}<span className="street-level"> · Level {level+1}</span></>}</p></div>
       {!menu&&!error&&!unsaved&&<Refresh/>}
       {!menu&&!error&&<button className="focus-game-button" onClick={()=>setMenu(true)}>Options</button>}
     </header>

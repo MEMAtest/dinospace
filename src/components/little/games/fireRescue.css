@@ -49,3 +49,12 @@
 }
 @keyframes cat-wave{from{transform:translateY(2%) rotate(-4deg)}to{transform:translateY(-9%) rotate(4deg)}}
 @keyframes street-arrival{from{opacity:.5}}
+.fire-patrol .little-focus-header .refresh-kids {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+}
+@media (max-width: 375px) {
+  .fire-patrol .little-focus-header .game-back-button { padding-inline: 6px; gap: 2px; }
+  .fire-patrol .little-focus-header .street-level { display: none; }
+}
