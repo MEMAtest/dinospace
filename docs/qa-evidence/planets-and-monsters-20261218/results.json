@@ -1,0 +1,341 @@
+{
+  "runtime": "24cd27e7bf975596c77ebe8c4d847b68590757ab",
+  "release": {
+    "luna": [
+      "390 Make 10 retry true refresh true audio 9 play recorded 0",
+      "390 Make 10 PASS no-preference",
+      "390 Monster Math retry true refresh true audio 14 play recorded 11",
+      "390 Monster Math PASS no-preference",
+      "820 Make 10 retry true refresh true audio 9 play recorded 0",
+      "820 Make 10 PASS reduce",
+      "820 Monster Math retry true refresh true audio 10 play recorded 12",
+      "820 Monster Math PASS reduce",
+      "1440 Make 10 retry true refresh true audio 9 play recorded 0",
+      "1440 Make 10 PASS no-preference",
+      "1440 Monster Math retry true refresh true audio 12 play recorded 12",
+      "1440 Monster Math PASS no-preference"
+    ],
+    "terra": [
+      "390 make10 round-0 {\"size\":[390,844],\"scroll\":[390,844],\"canvas\":[6,165,378,431,384,596],\"gl\":true,\"min\":44,\"blocked\":[],\"bottom\":825,\"maxScroll\":0}",
+      "390 make10 slots challenge passed",
+      "390 make10 review returned",
+      "390 make10 events 27 [ '4aa9b965-matilda.mp3', '49a9b7d2-matilda.mp3' ]",
+      "390 make10 PASS 6",
+      "390 math round-0 {\"size\":[390,844],\"scroll\":[390,844],\"canvas\":[9,150,372,570,381,720],\"gl\":true,\"min\":44,\"blocked\":[],\"bottom\":837,\"maxScroll\":0}",
+      "390 math food challenge passed",
+      "390 math review returned",
+      "390 math events 17 [ '89e04970-matilda.mp3', '611a40dd-matilda.mp3' ]",
+      "390 math PASS 6",
+      "820 make10 round-0 {\"size\":[820,1180],\"scroll\":[820,1180],\"canvas\":[12,220,795,626,808,845],\"gl\":true,\"min\":44,\"blocked\":[],\"bottom\":1148,\"maxScroll\":0}",
+      "820 make10 slots challenge passed",
+      "820 make10 review returned",
+      "820 make10 events 8 [ '49a9b7d2-matilda.mp3', '49a9b7d2-matilda.mp3' ]",
+      "820 make10 PASS 6",
+      "820 math round-0 {\"size\":[820,1180],\"scroll\":[820,1180],\"canvas\":[14,172,791,859,806,1031],\"gl\":true,\"min\":44,\"blocked\":[],\"bottom\":1168,\"maxScroll\":0}",
+      "820 math food challenge passed",
+      "820 math review returned",
+      "820 math events 17 [ '637cbf0e-matilda.mp3', '611a40dd-matilda.mp3' ]",
+      "820 math PASS 6",
+      "1440 make10 round-0 {\"size\":[1440,900],\"scroll\":[1440,900],\"canvas\":[14,150,794,736,807,887],\"gl\":true,\"min\":44,\"blocked\":[],\"bottom\":887,\"maxScroll\":0}",
+      "1440 make10 slots challenge passed",
+      "1440 make10 review returned",
+      "1440 make10 events 6 [ '49a9b7d2-matilda.mp3', '4aa9b965-matilda.mp3' ]",
+      "1440 make10 PASS 6",
+      "1440 math round-0 {\"size\":[1440,900],\"scroll\":[1440,900],\"canvas\":[112,175,1217,574,1329,749],\"gl\":true,\"min\":44,\"blocked\":[],\"bottom\":887,\"maxScroll\":0}",
+      "1440 math food challenge passed",
+      "1440 math review returned",
+      "1440 math events 17 [ 'fc514814-matilda.mp3', '611a40dd-matilda.mp3' ]",
+      "1440 math PASS 6",
+      "issues 0"
+    ],
+    "tour": [
+      "390 math chapter 3 { 'count-garden': 3, 'number-workshop': 3, 'story-bridge': 3 }",
+      "390 math PASS",
+      "820 math chapter 3 { 'count-garden': 3, 'number-workshop': 3, 'story-bridge': 3 }",
+      "820 math PASS",
+      "1440 math chapter 3 { 'count-garden': 3, 'number-workshop': 3, 'story-bridge': 3 }",
+      "1440 math PASS",
+      "390 make10 replay best 6",
+      "390 make10 PASS",
+      "820 make10 replay best 6",
+      "820 make10 PASS",
+      "1440 make10 replay best 6",
+      "1440 make10 PASS"
+    ],
+    "retry": [
+      "390 math retry restored",
+      "390 math PASS",
+      "820 math retry restored",
+      "820 math PASS",
+      "1440 math retry restored",
+      "1440 math PASS",
+      "390 make10 retry restored",
+      "390 make10 replay best 6",
+      "390 make10 PASS",
+      "820 make10 retry restored",
+      "820 make10 replay best 6",
+      "820 make10 PASS",
+      "1440 make10 retry restored",
+      "1440 make10 replay best 6",
+      "1440 make10 PASS"
+    ],
+    "switch": [
+      "390 make10 PASS saved after write failure and player switch",
+      "820 make10 PASS saved after write failure and player switch",
+      "1440 make10 PASS saved after write failure and player switch",
+      "390 math PASS saved after write failure and player switch",
+      "820 math PASS saved after write failure and player switch",
+      "1440 math PASS saved after write failure and player switch"
+    ],
+    "mini": [
+      "320 make10 PASS saved after write failure and player switch",
+      "844 make10 PASS saved after write failure and player switch",
+      "320 math PASS saved after write failure and player switch",
+      "844 math PASS saved after write failure and player switch"
+    ],
+    "offline": [
+      "390 v181 controlled, uncached []",
+      "390 decoded 5 1536 failed []",
+      "390 6+4 count:crystals:1 offline moved",
+      "390 PASS"
+    ],
+    "timing": [
+      {
+        "width": 390,
+        "game": "Make 10",
+        "totalMs": 3279,
+        "lastClipEndMs": 1269
+      },
+      {
+        "width": 390,
+        "game": "Monster Math",
+        "totalMs": 3664,
+        "lastClipEndMs": 1640
+      },
+      {
+        "width": 820,
+        "game": "Make 10",
+        "totalMs": 3358,
+        "lastClipEndMs": 1346
+      },
+      {
+        "width": 820,
+        "game": "Monster Math",
+        "totalMs": 3593,
+        "lastClipEndMs": 1569
+      },
+      {
+        "width": 1440,
+        "game": "Make 10",
+        "totalMs": 3627,
+        "lastClipEndMs": 1616
+      },
+      {
+        "width": 1440,
+        "game": "Monster Math",
+        "totalMs": 3618,
+        "lastClipEndMs": 1594
+      }
+    ],
+    "phoneWebGLFullRun": [
+      "390 math chapter 1 { 'count-garden': 3 }",
+      "390 math chapter 2 { 'count-garden': 3, 'number-workshop': 3 }",
+      "390 math chapter 3 { 'count-garden': 3, 'number-workshop': 3, 'story-bridge': 3 }",
+      "390 math PASS",
+      "390 make10 replay best 6",
+      "390 make10 PASS"
+    ],
+    "drops": [
+      "390 Make 10 drop x,y versus centre [ 289.5, 466.4, 289.5, 466.4 ]",
+      "390 Monster Math drop x,y versus centre [ 195, 262.1, 195, 262.1 ]",
+      "820 Make 10 drop x,y versus centre [ 410, 688.9, 410, 688.9 ]",
+      "820 Monster Math drop x,y versus centre [ 410, 343.2, 410, 343.2 ]",
+      "1440 Make 10 drop x,y versus centre [ 410.3, 702.4, 410.3, 702.4 ]",
+      "1440 Monster Math drop x,y versus centre [ 720, 286.9, 720, 286.9 ]"
+    ]
+  },
+  "public": "https://dinospace.netlify.app",
+  "backend": "https://dinospace-fmluzmwtd-memas-projects-23a0001d.vercel.app",
+  "deployment": "dpl_8Exye4RNbPSCbE8kFr2d58XYsWX8",
+  "draft": "6b25080f49c2bf744e8745ef",
+  "gateway": "6b2509507e0d06b71cb823f8",
+  "draftAndProduction": {
+    "/assets/arcade-CaQla9fz.js": "3dd889ccab2210367c2122e1d15bc607d3810351758192376e398341519031bb",
+    "/assets/arcade-OPY_fmE3.css": "eb57560f1abe9c59876f7f7edbdcbb5e7cfaaf4ac310ab6c9cca14f56a5f36cf",
+    "/assets/RoundedBoxGeometry-BDePcb2W.js": "ede7c5de8777b8c9bd73400b85d0fe04ee32c7d122c2330a15ffbf1a5995d9a1",
+    "/assets/SceneBook-BpTUZ2d7.js": "7cd7af86d160af9987040a60f2a09487f2753eee58d9823318da71f764306420",
+    "/assets/CodeCadets-Ds3cZQf9.js": "9d254711a7fd87fa5d9e1986c486b28ff5137512929253caf421e079bbf2649a",
+    "/assets/SolarSystem-Buv0drjF.js": "07cd0f5765dee8d86be0b49b187d2338ab594eabeb821572f717e07d01218df9",
+    "/assets/AmariLetterTrace-Da9BUn8v.js": "c7e0f01aa5fbd116bf34b2897c0ff69a197962a2f06761557f6852bc5c23e6bf",
+    "/assets/AmariLetterTrace-CI0TAZdy.css": "ac794ce2f5ed877f4bfcb7b53cb8d49bcdf92a92b141c3e6d3742fb4a3cc3f1a",
+    "/assets/odd-toys-Dek6SqMH.webp": "87ed97dba0a19b49130dc82c056586b6d3c90eac77db11f71154441a1c090fcb",
+    "/assets/AmariCountTheStars-DHpnEv8I.js": "851e20e478a8aeabef07658b6b83414bbfafe8e8b7f115fba6f962ff855a80ed",
+    "/art/adventures/make-ten.webp": "1a7768304454f68746abedb93f280a45124a350178930d70ff8c45313d46dd54",
+    "/art/rescue-animals-v2/animal-kitten.webp": "4548dbbdab897769bcc13dc76480a9eb410ae2e583d076bafd6c6284566087f1"
+  },
+  "testsPassed": 883,
+  "devices": "Synthetic sessions in muted headless Chromium. Emulated touch phone 390\u00d7844 and tablet 820\u00d71180, desktop 1440\u00d7900. No physical devices or listening assessment.",
+  "coverage": {
+    "luna": "WebGL. All six opening rounds per game and size. Automatic turn measured against media playback. Wrong answers, sweep, drag, keyboard, Undo, pause, previous example, refresh, Back and saved results.",
+    "terra": "WebGL. Six rounds per game and size. Hit tests, gesture cancellation, hints, refresh, review, replay, next episode and media playback events.",
+    "tour": "WebGL disabled. All 6 Make 10 rounds and all 18 Monster Math rounds per size, including replay, bringing counters in or taking them away and monster jumps.",
+    "retry": "One rejected result write per game and layout. Confirm unchanged previous progress and save the result on retry.",
+    "switch": "One interrupted draft write in each game at each size. Recover the selection, change from Amari to Askia and return to the saved turn. No added games on the younger profile.",
+    "mini": "Same write and profile checks at 320\u00d7568 and 844\u00d7390 in fallback mode.",
+    "offline": "Service worker controlling the phone page. Disconnect, reload, decode five images and solve both first rounds. First-use voice clips can require a connection."
+  },
+  "live": {
+    "luna": [
+      "390 Make 10 retry true refresh true audio 9 play recorded 0",
+      "390 Make 10 PASS no-preference",
+      "390 Monster Math retry true refresh true audio 11 play recorded 12",
+      "390 Monster Math PASS no-preference",
+      "820 Make 10 retry true refresh true audio 9 play recorded 0",
+      "820 Make 10 PASS reduce",
+      "820 Monster Math retry true refresh true audio 12 play recorded 12",
+      "820 Monster Math PASS reduce",
+      "1440 Make 10 retry true refresh true audio 9 play recorded 0",
+      "1440 Make 10 PASS no-preference",
+      "1440 Monster Math retry true refresh true audio 13 play recorded 11",
+      "1440 Monster Math PASS no-preference"
+    ],
+    "terra": [
+      "390 make10 round-0 {\"size\":[390,844],\"scroll\":[390,844],\"canvas\":[6,165,378,431,384,596],\"gl\":true,\"min\":44,\"blocked\":[],\"bottom\":825,\"maxScroll\":0}",
+      "390 make10 slots challenge passed",
+      "390 make10 review returned",
+      "390 make10 events 26 [ '4aa9b965-matilda.mp3', '49a9b7d2-matilda.mp3' ]",
+      "390 make10 PASS 6",
+      "390 math round-0 {\"size\":[390,844],\"scroll\":[390,844],\"canvas\":[9,150,372,570,381,720],\"gl\":true,\"min\":44,\"blocked\":[],\"bottom\":837,\"maxScroll\":0}",
+      "390 math food challenge passed",
+      "390 math review returned",
+      "390 math events 17 [ 'b36037d6-matilda.mp3', '611a40dd-matilda.mp3' ]",
+      "390 math PASS 6",
+      "820 make10 round-0 {\"size\":[820,1180],\"scroll\":[820,1180],\"canvas\":[12,220,795,626,808,845],\"gl\":true,\"min\":44,\"blocked\":[],\"bottom\":1148,\"maxScroll\":0}",
+      "820 make10 slots challenge passed",
+      "820 make10 review returned",
+      "820 make10 events 8 [ '49a9b7d2-matilda.mp3', '4aa9b965-matilda.mp3' ]",
+      "820 make10 PASS 6",
+      "820 math round-0 {\"size\":[820,1180],\"scroll\":[820,1180],\"canvas\":[14,172,791,859,806,1031],\"gl\":true,\"min\":44,\"blocked\":[],\"bottom\":1168,\"maxScroll\":0}",
+      "820 math food challenge passed",
+      "820 math review returned",
+      "820 math events 17 [ 'eda369f1-matilda.mp3', '611a40dd-matilda.mp3' ]",
+      "820 math PASS 6",
+      "1440 make10 round-0 {\"size\":[1440,900],\"scroll\":[1440,900],\"canvas\":[14,150,794,736,807,887],\"gl\":true,\"min\":44,\"blocked\":[],\"bottom\":887,\"maxScroll\":0}",
+      "1440 make10 slots challenge passed",
+      "1440 make10 review returned",
+      "1440 make10 events 5 [ '49a9b7d2-matilda.mp3', '4aa9b965-matilda.mp3' ]",
+      "1440 make10 PASS 6",
+      "1440 math round-0 {\"size\":[1440,900],\"scroll\":[1440,900],\"canvas\":[112,175,1217,574,1329,749],\"gl\":true,\"min\":44,\"blocked\":[],\"bottom\":887,\"maxScroll\":0}",
+      "1440 math food challenge passed",
+      "1440 math review returned",
+      "1440 math events 17 [ '5f1114b3-matilda.mp3', '611a40dd-matilda.mp3' ]",
+      "1440 math PASS 6",
+      "issues 0"
+    ],
+    "tour": [
+      "390 math chapter 3 { 'count-garden': 3, 'number-workshop': 3, 'story-bridge': 3 }",
+      "390 math PASS",
+      "820 math chapter 3 { 'count-garden': 3, 'number-workshop': 3, 'story-bridge': 3 }",
+      "820 math PASS",
+      "1440 math chapter 3 { 'count-garden': 3, 'number-workshop': 3, 'story-bridge': 3 }",
+      "1440 math PASS",
+      "390 make10 replay best 6",
+      "390 make10 PASS",
+      "820 make10 replay best 6",
+      "820 make10 PASS",
+      "1440 make10 replay best 6",
+      "1440 make10 PASS"
+    ],
+    "retry": [
+      "390 math retry restored",
+      "390 math PASS",
+      "820 math retry restored",
+      "820 math PASS",
+      "1440 math retry restored",
+      "1440 math PASS",
+      "390 make10 retry restored",
+      "390 make10 replay best 6",
+      "390 make10 PASS",
+      "820 make10 retry restored",
+      "820 make10 replay best 6",
+      "820 make10 PASS",
+      "1440 make10 retry restored",
+      "1440 make10 replay best 6",
+      "1440 make10 PASS"
+    ],
+    "switch": [
+      "390 make10 PASS saved after write failure and player switch",
+      "820 make10 PASS saved after write failure and player switch",
+      "1440 make10 PASS saved after write failure and player switch",
+      "390 math PASS saved after write failure and player switch",
+      "820 math PASS saved after write failure and player switch",
+      "1440 math PASS saved after write failure and player switch"
+    ],
+    "mini": [
+      "320 make10 PASS saved after write failure and player switch",
+      "844 make10 PASS saved after write failure and player switch",
+      "320 math PASS saved after write failure and player switch",
+      "844 math PASS saved after write failure and player switch"
+    ],
+    "offline": [
+      "390 v181 controlled, uncached []",
+      "390 decoded 5 1536 failed []",
+      "390 6+4 count:flowers:5 offline moved",
+      "390 PASS"
+    ],
+    "timing": [
+      {
+        "width": 390,
+        "game": "Make 10",
+        "totalMs": 3211,
+        "lastClipEndMs": 1198
+      },
+      {
+        "width": 390,
+        "game": "Monster Math",
+        "totalMs": 3554,
+        "lastClipEndMs": 1530
+      },
+      {
+        "width": 820,
+        "game": "Make 10",
+        "totalMs": 3278,
+        "lastClipEndMs": 1264
+      },
+      {
+        "width": 820,
+        "game": "Monster Math",
+        "totalMs": 3638,
+        "lastClipEndMs": 1611
+      },
+      {
+        "width": 1440,
+        "game": "Make 10",
+        "totalMs": 3324,
+        "lastClipEndMs": 1313
+      },
+      {
+        "width": 1440,
+        "game": "Monster Math",
+        "totalMs": 3707,
+        "lastClipEndMs": 1683
+      }
+    ],
+    "phoneWebGLFullRun": [
+      "390 math chapter 1 { 'count-garden': 3 }",
+      "390 math chapter 2 { 'count-garden': 3, 'number-workshop': 3 }",
+      "390 math chapter 3 { 'count-garden': 3, 'number-workshop': 3, 'story-bridge': 3 }",
+      "390 math PASS",
+      "390 make10 replay best 6",
+      "390 make10 PASS"
+    ],
+    "drops": [
+      "390 Make 10 drop x,y versus centre [ 289.5, 466.4, 289.5, 466.4 ]",
+      "390 Monster Math drop x,y versus centre [ 195, 262.1, 195, 262.1 ]",
+      "820 Make 10 drop x,y versus centre [ 410, 688.9, 410, 688.9 ]",
+      "820 Monster Math drop x,y versus centre [ 410, 343.2, 410, 343.2 ]",
+      "1440 Make 10 drop x,y versus centre [ 410.3, 702.4, 410.3, 702.4 ]",
+      "1440 Monster Math drop x,y versus centre [ 720, 286.9, 720, 286.9 ]"
+    ]
+  }
+}

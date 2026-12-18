@@ -11,8 +11,10 @@ Work from the first open pair. Only check a game off after both testers have pla
 
 ## 10 · Making groups
 
-- [ ] **Make 10** · Move planets into empty spaces, see how many are missing and complete ten.
-- [ ] **Monster Math** · Feed the monster, see the count change and correct a portion.
+- [x] **Make 10** · Move planets into empty spaces, see how many are missing and complete ten.
+- [x] **Monster Math** · Feed the monster, see the count change and correct a portion.
+
+[Live v181 comparison](qa-evidence/planets-and-monsters-20261218/index.html) · [Test results](qa-evidence/planets-and-monsters-20261218/README.md) · [Play Make 10](https://dinospace.netlify.app/#/play/make10) · [Play Monster Math](https://dinospace.netlify.app/#/play/math)
 
 ## 11 · Time and exploration
 

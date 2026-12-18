@@ -16,6 +16,7 @@ Keep play continuous. After a discovery, leave the useful feedback on screen whi
 - [Count the Stars and Addition Adventure](qa-evidence/gather-add-20261217/index.html) · v178
 - [Fire Truck Rescue and Number Line Jump](qa-evidence/patrol-arithmetic-20261218/index.html) · v179 · Includes the shared six-stage Arithmetic path, Refresh and Rocket Builder parity.
 - [Subtraction Station and Number Line Jump](qa-evidence/sweep-and-hop-20261218/index.html) · v180 · Sweep, Undo, saved explorations, automatic next turns and review.
+- [Make 10 and Monster Math](qa-evidence/planets-and-monsters-20261218/index.html) · v181 · Fill the rings and feed the monster. Undo, revisit a turn or resume a saved game.
 
 ## Next builds
 
@@ -25,7 +26,6 @@ Work down the list in pairs. Move each row to the release record with the actual
 
 | Pair | Games | What to try in play |
 | --- | --- | --- |
-| 10 | Make 10 and Monster Math | Fill the missing spaces. Feed a monster the right quantity and see the count change. |
 | 11 | Time Teller and Curriculum Quest | Turn clock hands to set up a day. Visit places on a map to discover what happens there. |
 | 12 | Letter Launch and Sound Safari | Launch the first sound. Locate an animal by listening, with accessible replay. |
 | 13 | Spelling Studio and Dino Hangman | Build and hear a word. Use its sounds to rescue a dinosaur. |

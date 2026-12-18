@@ -3175,5 +3175,14 @@
     "gatewayDeployment": "6b24e291fa5e3de152f232fe",
     "testsPassed": 878,
     "liveChecks": "Luna and Terra each played both opening chapters in 3D on draft and live at 390, 820 and 1440. All three chapters of both games also passed in fallback on each size, including saved exploration and reload. Separate Askia checks and offline first rounds. Muted headless Chromium. See docs/qa-evidence/sweep-and-hop-20261218."
+  },
+  "planetsAndMonsters20261218": {
+    "runtime": "24cd27e7bf975596c77ebe8c4d847b68590757ab",
+    "worker": "amari-discovery-v181",
+    "backendUrl": "https://dinospace-fmluzmwtd-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_8Exye4RNbPSCbE8kFr2d58XYsWX8",
+    "gatewayDeployment": "6b2509507e0d06b71cb823f8",
+    "testsPassed": 883,
+    "liveChecks": "Luna and Terra each played the opening six rounds of both games in WebGL on draft and live at 390, 820 and 1440. Full 6 + 18 rounds in fallback at each size. Checked interrupted writes, switching profiles, reload and offline first rounds. Muted synthetic Chromium emulation. See docs/qa-evidence/planets-and-monsters-20261218."
   }
 }
