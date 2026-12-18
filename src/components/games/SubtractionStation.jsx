@@ -1,7 +1,10 @@
+import './subtractionPlay.css';
+import { crossedToys,sweepToys } from './subtractionSweep.js';
+import MissionFlow from './MissionFlow.jsx';
 import useMathsBookmark from './useMathsBookmark.js';
 import { TakeStage } from './TrailStage.jsx';
 import { Welcome } from './NumberStage.jsx';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SUBTRACTION_CHAPTERS, arithmeticNarrationSegments, createSubtractionRun, createArithmeticSeed, arithmeticRewardUnits, scoreArithmeticResults } from '../../data/arithmeticAdventure.js';
 import {
   readArithmeticProgressStrict, rememberStartedArithmeticRunStrict, recordArithmeticRunCompletionStrict,
@@ -12,7 +15,6 @@ import { FocusMenu } from '../shared/FocusMenu.jsx';
 
 const tell = (speak, text, segments = arithmeticNarrationSegments(text)) => speak?.(text, { premium: false, segments });
 const noopCancel = () => {};
-const colorClass = { red: 'bg-rose-500', blue: 'bg-sky-500', gold: 'bg-amber-400', pink: 'bg-pink-400', violet: 'bg-violet-500', brown: 'bg-amber-800', teal: 'bg-teal-500' };
 const colorHex = { red: '#f43f5e', blue: '#0ea5e9', gold: '#fbbf24', pink: '#f472b6', violet: '#8b5cf6', brown: '#92400e', teal: '#14b8a6', rose: '#e11d48' };
 const ObjectToken = ({ object, color }) => {
   const fill = colorHex[color] || colorHex.teal;
@@ -25,6 +27,76 @@ const ObjectToken = ({ object, color }) => {
   return <circle cx="16" cy="16" r="11" fill={fill} stroke="#fff" strokeWidth="2"/>;
 };
 const ObjectIcon = ({ object, color }) => <svg viewBox="0 0 32 32" className="maths-object-token" aria-hidden="true" focusable="false"><ObjectToken object={object} color={color}/></svg>;
+
+function MoveToys({question:q,removed,setRemoved,locked,playSfx}) {
+  const gesture=useRef(null);
+  const [pairedHit,setPairedHit]=useState(null);
+  const compare=q.type==='compare';
+  const paired=compare?Math.min(q.a,q.b):0;
+  const n=compare?Math.max(q.a,q.b):q.a;
+  const target=compare?n-paired:q.b;
+  // Use the identical cell centres as the orthographic 3D stage.
+  const cols=Math.max(1,Math.min(n,compare?(n>12?4:3):Math.ceil(Math.sqrt(n*1.22))));
+  const rows=Math.max(1,Math.ceil(n/cols));
+  const left=target-removed.length;
+
+  function visit(indices,returning){
+    if(locked||!indices.length)return;
+    if(compare)setPairedHit(indices.at(-1)<paired?indices.at(-1):null);
+    setRemoved(previous=>sweepToys(previous,indices,returning,target,paired));
+  }
+  function start(e){
+    const toy=e.target.closest('[data-toy]');
+    if(!toy||locked||!e.isPrimary||e.button!==0||gesture.current)return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const index=Number(toy.dataset.toy);
+    const returning=removed.includes(index);
+    gesture.current={id:e.pointerId,point:{x:e.clientX,y:e.clientY},returning};
+    visit([index],returning);
+    playSfx('tap');
+  }
+  function drag(e){
+    const g=gesture.current;
+    if(!g||g.id!==e.pointerId)return;
+    const point={x:e.clientX,y:e.clientY};
+    visit(crossedToys(g.point,point,e.currentTarget.getBoundingClientRect(),cols,rows,n),g.returning);
+    g.point=point;
+  }
+  function stop(e){
+    if(gesture.current?.id===e.pointerId)gesture.current=null;
+  }
+  const cue=compare
+    ? pairedHit!==null&&left>0?'These two match. Find a counter on its own.':!left?'Choose how many have no partner.':'Tap or sweep the counters without a partner.'
+    : left?`Tap or sweep ${left} ${removed.length?'more ':''}away.`:target?'Count what’s left.':'Nothing moves. How many are left?';
+  return <section className="maths-subtraction-board take-play" aria-label={compare?'Compare groups':'Take-away model'}>
+    {!compare&&<p className="subtraction-equation" aria-label={`Equation: ${q.a} minus ${q.b} equals ${locked?q.answer:'unknown'}`}>{q.a} − {q.b} = {locked?q.answer:'?'}</p>}
+    <p className="take-tip" role="status">{locked?'Well done!':cue}</p>
+    <article className={`take-field ${compare?'compare-grid':'take-grid'}`} style={{'--cols':cols,'--rows':rows}}
+      onPointerDown={start} onPointerMove={drag} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}
+      onContextMenu={e=>e.preventDefault()} aria-label={compare?`Aligned pairs: Group A has ${q.a}; Group B has ${q.b}`:`Starting group: ${n}`}>
+      <TakeStage question={q} removed={removed}/>
+      {!n&&<b className="take-empty">{compare?'Both groups are empty':'Empty group'}</b>}
+      {Array.from({length:n},(_,i)=>{
+        const order=removed.indexOf(i);
+        const marked=order>=0;
+        const name=compare?`Position ${i+1}, ${i<paired?'pair':i<q.a?'blue alone':'gold alone'}`:
+          `${q.object} ${i+1}${marked?', marked to take away':', remains'}`;
+        return <button key={i} type="button" data-toy={i} data-pair-hit={i===pairedHit}
+          aria-label={name} aria-pressed={marked} disabled={locked||(!compare&&!left&&!marked)}
+          onClick={e=>{if(!e.detail)visit([i],marked)}}>
+          {compare?<span className="take-counters" aria-hidden="true"><i className={i>=q.a?'empty':''}/><i className={i>=q.b?'empty':''}/></span>
+            :<ObjectIcon object={q.object} color={q.color}/>}
+          {marked&&<b aria-hidden="true">{compare?order+1:'×'}</b>}
+        </button>
+      })}
+    </article>
+    <div className="take-rail">
+      <span>{compare?'Singles':'Moved'} <strong data-subtraction-marked>{removed.length}{!compare&&'/'+target}</strong></span>
+      <div className="toy-pack" aria-hidden="true">{removed.map(i=><ObjectIcon key={i} object={q.object} color={compare?(q.a>q.b?'blue':'gold'):q.color}/>)}</div>
+      <button type="button" disabled={locked||!removed.length} onClick={()=>{setPairedHit(null);setRemoved(items=>items.slice(0,-1))}}>↶ Undo</button>
+    </div>
+  </section>;
+}
 
 export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak = () => {}, cancelNarration = noopCancel, onCelebrate = () => {}, onGameEvent, onPhaseChange, playerId = 'amari', littleMode = false }) {
   const [progressState, setProgressState] = useState(() => readArithmeticProgressStrict('subtraction', playerId));
@@ -40,6 +112,7 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
   const [roundIndex, setRoundIndex] = useState(0);
   const [mistake, setMistake] = useState(false);
   const [hintUsed, setHintUsed] = useState(false);
+  const [speechDone, setSpeechDone] = useState(true);
   const [locked, setLocked] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [completedResults, setCompletedResults] = useState([]);
@@ -225,7 +298,11 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
       playSfx('wrong');
       return;
     }
-    if (question.type !== 'compare') {
+    if (question.type === 'compare') {
+      const paired = Math.min(question.a, question.b);
+      setRemovedTokens(previous => sweepToys(previous,
+        Array.from({ length: question.answer }, (_, i) => paired + i), false, question.answer, paired));
+    } else {
       setRemovedTokens(previous => {
         const unmarked = Array.from({ length: question.a }, (_, index) => index).filter(index => !previous.includes(index));
         return [...previous, ...unmarked.slice(0, question.b - previous.length)];
@@ -246,7 +323,11 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
       skill: chapter.skill, item: question.id, response: value, expected: question.answer,
       correct: true, firstAttempt, independent: firstAttempt && !hintUsed, priorWrong: mistake, hints: hintUsed ? 1 : 0,
     });
-    tell(speak, question.explanation, arithmeticNarrationSegments(question, 'explanation'));
+    setSpeechDone(!soundOn);
+    speak?.(question.explanation, {
+      premium: false, segments: arithmeticNarrationSegments(question, 'explanation'),
+      onPlaybackEnd: () => setSpeechDone(true),
+    });
   };
 
   const hint = () => {
@@ -333,7 +414,7 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
     if (!locked || completionPending) return;
     cancelNarration();
     if (roundIndex < 5) {
-      setRoundIndex((index) => index + 1);
+      setRoundIndex(roundIndex + 1);
       setMistake(false);
       setHintUsed(false);
       setLocked(false);
@@ -349,42 +430,8 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
     if (phase === 'play') onGameEvent?.('subtraction', 'leave', { level: chapterIndex, round: roundIndex, seed, difficulty: chapter.id });
     onBack?.();
   };
-  const model = useMemo(() => {
-    if (!question) return null;
-    if (question.type === 'compare') {
-      const paired = Math.min(question.a, question.b);
-      const pairCount = Math.max(question.a, question.b);
-      return <div className="maths-subtraction-board rounded-2xl border-2 border-violet-200 bg-white p-2 sm:p-4">
-        <p className="subtraction-compare-cue"><span>Blue · A</span><span>Gold · B</span><strong>Count the unpaired counters.</strong></p>
-        <div className="compare-grid">
-          <TakeStage question={question} removed={removedTokens} />
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-1 sm:gap-2" role="group" aria-label={`Aligned pairs: Group A has ${question.a}; Group B has ${question.b}`}>
-          {pairCount === 0 ? <p className="col-span-full rounded-xl bg-slate-50 p-2 text-center text-sm font-bold">Both groups are empty. There are 0 unpaired.</p> : Array.from({ length: pairCount }, (_, index) => <div key={index} aria-label={`Pair position ${index + 1}`} className="flex min-h-10 items-center justify-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 p-1 sm:min-h-12 sm:gap-1 sm:rounded-xl sm:p-2">
-            <span aria-label={index < question.a ? `Group A counter ${index + 1}${index < paired ? ', paired' : ', unpaired'}` : 'No Group A counter'} className={`flex h-7 w-7 items-center justify-center rounded-md ${index < question.a ? 'bg-sky-100' : 'bg-white'} ${index >= paired && index < question.a ? 'ring-2 ring-amber-500' : ''}`}>{index < question.a ? <span className={`h-5 w-5 rounded-full ${colorClass.blue}`} /> : <span aria-hidden="true" className="text-slate-300">·</span>}</span>
-            <span aria-hidden="true" className={`text-sm font-black ${index < paired ? 'text-violet-700' : 'text-slate-300'}`}>{index < paired ? '↔' : ' '}</span>
-            <span aria-label={index < question.b ? `Group B counter ${index + 1}${index < paired ? ', paired' : ', unpaired'}` : 'No Group B counter'} className={`flex h-7 w-7 items-center justify-center rounded-md ${index < question.b ? 'bg-amber-100' : 'bg-white'} ${index >= paired && index < question.b ? 'ring-2 ring-amber-500' : ''}`}>{index < question.b ? <span className={`h-5 w-5 rounded-full ${colorClass.gold}`} /> : <span aria-hidden="true" className="text-slate-300">·</span>}</span>
-          </div>)}
-        </div></div>
-      </div>;
-    }
-    const selected = new Set(removedTokens);
-    return <section className="maths-subtraction-board rounded-2xl border-2 border-violet-200 bg-white p-2 sm:p-4" aria-label="Take-away model">
-      <p className="subtraction-equation" aria-label={`Equation: ${question.a} minus ${question.b} equals ${locked ? question.answer : 'unknown'}`}>{question.a} − {question.b} = {locked ? question.answer : '?'}</p>
-      {!locked && <p className="subtraction-step">{removedTokens.length < question.b ? `Tap ${question.b - removedTokens.length} more to take away.` : `${question.b === 0 ? 'Nothing is taken away. ' : ''}Choose how many are left.`}</p>}
-      <div role="group" aria-label={`Starting group: ${question.a} ${question.a === 1 ? question.one : question.many}. ${removedTokens.length} marked to take away.`} className="maths-subtraction-group rounded-xl border-2 border-slate-200 bg-slate-50 p-2 sm:p-3">
-        <div className="mb-1 flex flex-wrap items-center justify-between gap-1 text-sm"><b>Starting group · {question.a}</b><span className="font-bold text-rose-700">Take away · {question.b}</span></div>
-        <div className="take-grid flex flex-wrap justify-center gap-1 sm:gap-2" style={{'--cols': Math.max(1,Math.min(question.a,Math.ceil(Math.sqrt(question.a*1.22))))}} aria-label="Tap objects to mark them for taking away">
-          <TakeStage question={question} removed={removedTokens} />
-          {Array.from({ length: question.a }, (_, index) => <button key={index} type="button" disabled={locked || (!selected.has(index) && removedTokens.length >= question.b)} onClick={() => setRemovedTokens(previous => {
-            if (previous.includes(index)) return previous.filter(item => item !== index);
-            return previous.length < question.b ? [...previous, index] : previous;
-          })} aria-pressed={selected.has(index)} aria-label={`${question.object} ${index + 1}${selected.has(index) ? ', marked to take away' : ', remains'}`} className={`relative flex min-h-11 min-w-11 items-center justify-center rounded-lg border-2 ${selected.has(index) ? 'border-rose-500 bg-rose-100 opacity-70' : 'border-transparent bg-white'} disabled:cursor-default`}><ObjectIcon object={question.object} color={selected.has(index) ? 'rose' : question.color}/>{selected.has(index) && <span aria-hidden="true" className="absolute inset-x-1/4 top-1/2 h-0.5 -rotate-45 bg-slate-950"/>}</button>)}
-          {question.a === 0 && <span className="py-2 text-sm font-bold text-slate-500">Empty starting group</span>}
-        </div>
-        <div className="subtraction-model-counts"><span>Marked <strong data-subtraction-marked>{removedTokens.length}/{question.b}</strong></span><span>Left <strong>{question.a - removedTokens.length}</strong></span></div>
-      </div>
-    </section>;
-  }, [question, locked, removedTokens]);
+  const model = question && <MoveToys key={question.id} question={question} removed={removedTokens}
+    setRemoved={setRemovedTokens} locked={locked} playSfx={playSfx}/>;
 
   const closeOptions = () => setOptionsOpen(false);
   const backLabel = littleMode ? 'Back to home' : 'Back to Maths Missions';
@@ -461,7 +508,10 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
           {completionError ? <button ref={nextRef} type="button" data-subtraction-result-retry onClick={() => void finishChapter(pendingCompletionRef.current)} disabled={completionPending} className="focus-game-button is-primary">{completionPending ? 'Saving…' : 'Retry saving this result'}</button>
             : locked && <button ref={nextRef} type="button" onClick={next} disabled={completionPending} className="focus-game-button is-primary">{completionPending ? 'Saving…' : roundIndex === 5 ? 'Finish chapter' : 'Next question'}</button>}
           {!completionError && !completionPending && <>
-            {soundOn && <button type="button" className="focus-game-button" onClick={() => tell(speak, locked ? question.explanation : question.prompt, arithmeticNarrationSegments(question, locked ? 'explanation' : undefined))}>{locked ? 'Hear explanation' : 'Hear question'}</button>}
+            <MissionFlow key={roundIndex} locked={locked} last={roundIndex === 5} next={next}
+              speechDone={speechDone || !soundOn} previous={rounds[roundIndex - 1]} cancel={cancelNarration}
+              hear={soundOn ? item => tell(speak, item.explanation, arithmeticNarrationSegments(item, 'explanation')) : null} />
+            {soundOn && (!locked || roundIndex === 5) && <button type="button" className="focus-game-button" onClick={() => tell(speak, locked ? question.explanation : question.prompt, arithmeticNarrationSegments(question, locked ? 'explanation' : undefined))}>{locked ? 'Hear explanation' : 'Hear question'}</button>}
 
             <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
           </>}

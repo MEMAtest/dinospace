@@ -28,6 +28,7 @@ export function readBookmark(player, game, unlocked, storage) {
       hint,
       first,
       hops,
+      explored = 0,
       removed,
       results,
       steps,
@@ -69,14 +70,17 @@ export function readBookmark(player, game, unlocked, storage) {
         ) ||
         !Array.isArray(removed) ||
         new Set(removed).size !== removed.length ||
-        removed.length > (q.type === 'compare' ? 0 : q.b) ||
-        !removed.every((n) => int(n, q.a - 1))
+        removed.length > (q.type === 'compare' ? Math.abs(q.a - q.b) : q.b) ||
+        !removed.every((n) => q.type === 'compare'
+          ? int(n, Math.max(q.a, q.b) - 1) && n >= Math.min(q.a, q.b)
+          : int(n, q.a - 1))
       )
         return null;
     } else if (!int(first, answered)) return null;
     if (
       game === 'numberline' &&
-      (!int(hops, q.type === 'hop' ? q.b : 0) || (q.type === 'hop' && locked !== (hops === q.b)))
+      (!int(explored, q.type === 'missing' ? (q.missing === 0 ? q.end : 20 - q.start) : 0) ||
+        !int(hops, q.type === 'hop' ? q.b : 0) || (q.type === 'hop' && locked !== (hops === q.b)))
     )
       return null;
     if (
@@ -100,6 +104,7 @@ export function readBookmark(player, game, unlocked, storage) {
       hint,
       first,
       hops,
+      explored,
       removed,
       results,
       steps,

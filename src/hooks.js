@@ -225,7 +225,7 @@ export const useVoice = (enabled) => {
     stopPremiumPlayback();
   }, [clearPendingPremiumGesture, stopPremiumPlayback]);
 
-  const playPackagedSequence = useCallback((clips, startIndex, generation) => {
+  const playPackagedSequence = useCallback((clips, startIndex, generation, onPlaybackEnd) => {
     const playSequence = (segmentIndex) => {
       if (generation !== playbackGenerationRef.current || !enabledRef.current) return;
       const audio = new Audio(clips[segmentIndex]);
@@ -261,12 +261,14 @@ export const useVoice = (enabled) => {
           playSequence(segmentIndex + 1);
         } else {
           setPremiumStatus('ready');
+          onPlaybackEnd?.();
         }
       };
       audio.onerror = () => {
         if (!isCurrent()) return;
         premiumAudioRef.current = null;
         setPremiumStatus('unavailable');
+        onPlaybackEnd?.();
       };
 
       try {
@@ -280,6 +282,7 @@ export const useVoice = (enabled) => {
             else {
               premiumAudioRef.current = null;
               setPremiumStatus('unavailable');
+              onPlaybackEnd?.();
             }
           });
         }
@@ -289,6 +292,7 @@ export const useVoice = (enabled) => {
         else {
           premiumAudioRef.current = null;
           setPremiumStatus('unavailable');
+          onPlaybackEnd?.();
         }
       }
     };
@@ -362,7 +366,7 @@ export const useVoice = (enabled) => {
         return;
       }
       setPremiumStatus('loading');
-      playPackagedSequence(segmentClips, 0, playbackGenerationRef.current);
+      playPackagedSequence(segmentClips, 0, playbackGenerationRef.current, options.onPlaybackEnd);
       return;
     }
 
@@ -448,9 +452,15 @@ export const useVoice = (enabled) => {
         && enabledRef.current
         && premiumAudioRef.current === audio;
       audio.onended = () => {
-        if (premiumAudioRef.current === audio) premiumAudioRef.current = null;
+        if (!isCurrent()) return;
+        premiumAudioRef.current = null;
+        options.onPlaybackEnd?.();
       };
-      audio.onerror = () => { if (isCurrent()) handlePremiumFailure(); };
+      audio.onerror = () => {
+        if (!isCurrent()) return;
+        handlePremiumFailure();
+        options.onPlaybackEnd?.();
+      };
       const playback = audio.play();
       playback?.then(() => { if (isCurrent()) setPremiumStatus('ready'); }).catch((error) => {
         if (!isCurrent()) return;

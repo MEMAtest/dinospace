@@ -65,3 +65,59 @@ for (const [game, build] of Object.entries({
     );
   });
 }
+
+test('Compare Groups resumes the single counters and rejects pairs and invalid positions', () => {
+  for (const seed of [1, 4, 21, 72, 95, 104]) {
+    const run = createSubtractionRun({ seed, chapter: 1 });
+    const { a, b } = run[0];
+    const low = Math.min(a, b),
+      high = Math.max(a, b);
+    const read = (removed) =>
+      readBookmark('amari', 'subtraction', 1, {
+        getItem: () =>
+          JSON.stringify({
+            level: 1,
+            round: 0,
+            seed,
+            recent: [],
+            ids: run.map((q) => q.id),
+            locked: false,
+            hint: false,
+            mistake: false,
+            results: [],
+            removed,
+          }),
+      });
+    const singles = Array.from({ length: high - low }, (_, i) => low + i);
+    assert.deepEqual(read(singles).removed, singles);
+    for (const bad of [[low - 1], [high], [low, low], [low + 0.5]]) assert.equal(read(bad), null);
+  }
+});
+
+test('Missing-number explorations save valid hops, including older sessions, and stop at the line ends', () => {
+  for (let seed = 1; seed < 45; seed++) {
+    const run = createNumberLineRun({ seed, chapter: 1 });
+    const q = run[0],
+      max = q.missing === 0 ? q.end : 20 - q.start;
+    const read = (explored) =>
+      readBookmark('amari', 'numberline', 1, {
+        getItem: () =>
+          JSON.stringify({
+            level: 1,
+            round: 0,
+            seed,
+            recent: [],
+            ids: run.map((q) => q.id),
+            locked: false,
+            hint: false,
+            mistake: false,
+            first: 0,
+            hops: 0,
+            explored,
+          }),
+      });
+    assert.equal(read().explored, 0);
+    assert.equal(read(max).explored, max);
+    for (const bad of [max + 1, -1, 0.5, '1']) assert.equal(read(bad), null);
+  }
+});

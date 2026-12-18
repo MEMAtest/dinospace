@@ -159,7 +159,7 @@
 .trail-school .number-line-track {
   container-type: size;
 }
-.trail-school .number-line-track > div:not(.number-line-frog) {
+.trail-school .number-line-track > [data-tick] {
   z-index: 2;
   pointer-events: none;
 }
@@ -195,7 +195,7 @@
   color: white;
 }
 @container (max-width:540px) {
-  .trail-school .number-line-track:has(> div:nth-of-type(21)) > div:nth-of-type(even) .text-slate-800 {
-    transform: translateY(85%);
+  .trail-school .number-line-track:has(> [data-tick]:nth-last-of-type(21)) > [data-tick="1"] .text-slate-800 {
+    transform: translateY(105%);
   }
 }
