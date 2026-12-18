@@ -20,8 +20,10 @@ Work from the first open pair. Only check a game off after both testers have pla
 
 ## 11 · Time and exploration
 
-- [ ] **Time Teller** · Turn the clock hands to guide a day and see what changes.
-- [ ] **Curriculum Quest** · Travel between places and solve a challenge at each stop.
+- [x] **Time Teller** · Turn the clock hands to guide a day and see what changes.
+- [x] **Curriculum Quest** · Travel between places and solve a challenge at each stop.
+
+[v183 · Before, after and test results](qa-evidence/clock-and-quest-20261218/README.md) · [Play Time Teller](https://dinospace.netlify.app/#/play/timeteller) · [Play Curriculum Quest](https://dinospace.netlify.app/#/play/worldmap)
 
 ## 12 · First sounds
 

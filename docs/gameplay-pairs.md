@@ -18,6 +18,7 @@ Keep play continuous. After a discovery, leave the useful feedback on screen whi
 - [Subtraction Station and Number Line Jump](qa-evidence/sweep-and-hop-20261218/index.html) · v180 · Sweep, Undo, saved explorations, automatic next turns and review.
 - [Make 10 and Monster Math](qa-evidence/planets-and-monsters-20261218/index.html) · v181 · Fill the rings and feed the monster. Undo, revisit a turn or resume a saved game.
 - [Quick turns](qa-evidence/quick-turns-20261218/README.md) · v182 · Monster Math and Make 10 advance automatically. The shared Last turn dialog is retired.
+- [Time Teller and Curriculum Quest](qa-evidence/clock-and-quest-20261218/README.md) · v183 · Set the hands, fly between map stops and resume at the same question.
 
 ## Next builds
 
@@ -27,7 +28,6 @@ Work down the list in pairs. Move each row to the release record with the actual
 
 | Pair | Games | What to try in play |
 | --- | --- | --- |
-| 11 | Time Teller and Curriculum Quest | Turn clock hands to set up a day. Visit places on a map to discover what happens there. |
 | 12 | Letter Launch and Sound Safari | Launch the first sound. Locate an animal by listening, with accessible replay. |
 | 13 | Spelling Studio and Dino Hangman | Build and hear a word. Use its sounds to rescue a dinosaur. |
 | 14 | German Garage and Fact Finder | Use familiar objects to practise words. Explore a picture to investigate a question. |

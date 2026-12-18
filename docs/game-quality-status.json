@@ -3193,5 +3193,14 @@
     "gatewayDeployment": "6b25445a197cc924412e6939",
     "testsPassed": 883,
     "liveChecks": "Automatic rounds and inline Monster Math unlocks. Luna and Terra each played 36 rounds on preview and 36 live across three emulated sizes. Full 18 + 6 per size, extra WebGL phone pass, offline first turns and save retries. Silent. See docs/qa-evidence/quick-turns-20261218/README.md."
+  },
+  "clockAndQuest20261218": {
+    "runtime": "d6c6222091803f0735a2587446a00b9d20e01f12",
+    "worker": "amari-discovery-v183",
+    "backendUrl": "https://dinospace-769gr1mbu-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_8DMZ2KwsLQDu1Uc8uhYna4cH9GRb",
+    "gatewayDeployment": "6b255bdc08a8a9be7460cbf9",
+    "testsPassed": 885,
+    "liveChecks": "Time Teller and Curriculum Quest. Both agents played the hosted preview and public gateway on three emulated sizes. Five-layout extended runs covered 90 clock turns and 225 Quest stops per stage. Muted audio, saved progress, offline first turns, return navigation and retries. See docs/qa-evidence/clock-and-quest-20261218/README.md for limits and the repeated desktop check."
   }
 }
