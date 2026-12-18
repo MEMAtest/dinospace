@@ -17,6 +17,7 @@ Keep play continuous. After a discovery, leave the useful feedback on screen whi
 - [Fire Truck Rescue and Number Line Jump](qa-evidence/patrol-arithmetic-20261218/index.html) · v179 · Includes the shared six-stage Arithmetic path, Refresh and Rocket Builder parity.
 - [Subtraction Station and Number Line Jump](qa-evidence/sweep-and-hop-20261218/index.html) · v180 · Sweep, Undo, saved explorations, automatic next turns and review.
 - [Make 10 and Monster Math](qa-evidence/planets-and-monsters-20261218/index.html) · v181 · Fill the rings and feed the monster. Undo, revisit a turn or resume a saved game.
+- [Quick turns](qa-evidence/quick-turns-20261218/README.md) · v182 · Monster Math and Make 10 advance automatically. The shared Last turn dialog is retired.
 
 ## Next builds
 

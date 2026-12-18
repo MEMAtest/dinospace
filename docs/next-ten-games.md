@@ -16,6 +16,8 @@ Work from the first open pair. Only check a game off after both testers have pla
 
 [Live v181 comparison](qa-evidence/planets-and-monsters-20261218/index.html) · [Test results](qa-evidence/planets-and-monsters-20261218/README.md) · [Play Make 10](https://dinospace.netlify.app/#/play/make10) · [Play Monster Math](https://dinospace.netlify.app/#/play/math)
 
+[v182 · Quick turns and automatic level changes](qa-evidence/quick-turns-20261218/README.md) · Monster Math and Make 10 now advance without a review dialog.
+
 ## 11 · Time and exploration
 
 - [ ] **Time Teller** · Turn the clock hands to guide a day and see what changes.

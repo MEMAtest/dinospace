@@ -3184,5 +3184,14 @@
     "gatewayDeployment": "6b2509507e0d06b71cb823f8",
     "testsPassed": 883,
     "liveChecks": "Luna and Terra each played the opening six rounds of both games in WebGL on draft and live at 390, 820 and 1440. Full 6 + 18 rounds in fallback at each size. Checked interrupted writes, switching profiles, reload and offline first rounds. Muted synthetic Chromium emulation. See docs/qa-evidence/planets-and-monsters-20261218."
+  },
+  "quickTurns20261218": {
+    "runtime": "5bdcb543771ecfdcc49dcd158cc4df62f2a9f93a",
+    "worker": "amari-discovery-v182",
+    "backendUrl": "https://dinospace-glnwoklcu-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_6GLTodVsicFXuUCMaLies3LhPN1s",
+    "gatewayDeployment": "6b25445a197cc924412e6939",
+    "testsPassed": 883,
+    "liveChecks": "Automatic rounds and inline Monster Math unlocks. Luna and Terra each played 36 rounds on preview and 36 live across three emulated sizes. Full 18 + 6 per size, extra WebGL phone pass, offline first turns and save retries. Silent. See docs/qa-evidence/quick-turns-20261218/README.md."
   }
 }
