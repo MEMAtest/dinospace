@@ -41,10 +41,6 @@ function PlanetGame({ onPhaseChange, playerId, playSfx, soundOn, onToggleSound, 
     () => () => mathsModel(known, count, hint, solved, finished, shown),
     [known, count, hint, solved, finished, shown],
   );
-  const previous = round && rounds[round - 1][0];
-  const previousExample = previous
-    ? { prompt: 'You filled every ring!', explanation: previous + ' + ' + (10 - previous) + ' = 10' }
-    : null;
   useEffect(() => {
     onPhaseChange?.(finished && !failed ? 'finish' : 'play');
   }, [onPhaseChange, finished, failed]);
@@ -141,9 +137,6 @@ function PlanetGame({ onPhaseChange, playerId, playSfx, soundOn, onToggleSound, 
     <section className="mt-game" data-board-focus="" data-round={round + 1}>
       <header>
         <h1>Make 10</h1>
-        {previousExample && !finished && !solved && (
-          <MissionFlow key={round} locked={false} previous={previousExample} cancel={cancelNarration} />
-        )}
         <button type="button" aria-label={soundOn ? 'Mute sounds' : 'Turn on sounds'} onClick={onToggleSound}>
           {soundOn ? '🔊' : '🔇'}
         </button>
@@ -269,18 +262,16 @@ function PlanetGame({ onPhaseChange, playerId, playSfx, soundOn, onToggleSound, 
           )}
           {(solved || finished) && (
             <button type="button" className="mt-go" disabled={failed} onClick={nextRound}>
-              {finished ? 'Play again' : round === 5 ? 'See rewards' : 'Next →'}
+              {finished ? 'Play again' : 'Next →'}
             </button>
           )}
           {!finished && !failed && solved && (
             <MissionFlow
               key={round}
               locked={solved}
-              last={round === 5}
-              previous={previousExample}
+              delay={950}
               next={nextRound}
               speechDone={speechDone || !soundOn}
-              cancel={cancelNarration}
             />
           )}
         </div>

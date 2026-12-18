@@ -1,3 +1,4 @@
+import { Lightbulb, Volume2, Settings, ArrowRight } from 'lucide-react';
 import MonsterTray from './MonsterTray.jsx';
 import MissionFlow from './MissionFlow.jsx';
 import useMathsBookmark from './useMathsBookmark.js';
@@ -116,6 +117,7 @@ const MonsterMath = ({ cancelNarration = () => {}, onBack, playSfx = () => {}, s
   const [animationDone, setAnimationDone] = useState(false);
   const [feedback, setFeedback] = useState('Choose an episode, then start your six-question run.');
   const [showHint, setShowHint] = useState(false);
+  const [levelUp, setLevelUp] = useState(false);
   const [newEpisodeBadge, setNewEpisodeBadge] = useState(false);
   const [runStars, setRunStars] = useState(1);
   const [startStorageError, setStartStorageError] = useState('');
@@ -244,11 +246,11 @@ const MonsterMath = ({ cancelNarration = () => {}, onBack, playSfx = () => {}, s
   useEffect(() => { if (!optionsOpen) headingRef.current?.focus({ preventScroll: true }); }, [phase, roundIndex, optionsOpen]);
   useEffect(() => { if (locked && animationDone) nextRef.current?.focus({ preventScroll: true }); }, [locked, animationDone, completionError]);
 
-  const startEpisode = (selectedIndex = episodeIndex) => {
+  const startEpisode = (selectedIndex = episodeIndex, afterSave = false) => {
     setOptionsOpen(false);
     const chosen = MONSTER_MATH_EPISODES[selectedIndex];
     const loaded = getMonsterMathProgressStrict(playerId);
-    if (!loaded.ok || rewardDrainBusy || pendingRewardReceipt || rewardClaimError || selectedIndex > loaded.progress.unlockedEpisode || !chosen) {
+    if (!loaded.ok || (!afterSave && (rewardDrainBusy || pendingRewardReceipt || rewardClaimError)) || selectedIndex > loaded.progress.unlockedEpisode || !chosen) {
       if (!loaded.ok) setProgressState(loaded);
       return;
     }
@@ -286,6 +288,7 @@ const MonsterMath = ({ cancelNarration = () => {}, onBack, playSfx = () => {}, s
     setAnimationDone(false);
     setShowHint(false);
     setNewEpisodeBadge(false);
+    setLevelUp(false);
     setCompletionPending(false);
     setCompletionError('');
     pendingCompletionRef.current = null;
@@ -341,6 +344,13 @@ const MonsterMath = ({ cancelNarration = () => {}, onBack, playSfx = () => {}, s
     playSfx('complete');
     setPhase('done');
     completionBusyRef.current = false;
+    // Start only after both progress and the reward receipt are safely stored.
+    // If the next history write fails, keep the saved screen with its retry.
+    const following = draft.episodeIndex + 1;
+    if (following < MONSTER_MATH_EPISODES.length) {
+      startEpisode(following, true);
+      setLevelUp(draft.newlyCompleted);
+    }
   };
 
   const animateAnswer = (target) => {
@@ -348,6 +358,12 @@ const MonsterMath = ({ cancelNarration = () => {}, onBack, playSfx = () => {}, s
     setAnimationCount(0);
     setAnimationDone(false);
     let count = 0;
+    // The tray already displays the final count. Only the ten frames need a count-up.
+    if (question.model.type !== 'ten-frame') {
+      setAnimationCount(target);
+      setAnimationDone(true);
+      return;
+    }
     const interval = window.setInterval(() => {
       count += 1;
       setAnimationCount(count);
@@ -357,7 +373,7 @@ const MonsterMath = ({ cancelNarration = () => {}, onBack, playSfx = () => {}, s
         animationTimerRef.current = null;
         setAnimationDone(true);
       }
-    }, 130);
+    }, Math.min(110, 1000 / target));
     animationTimerRef.current = interval;
   };
 
@@ -462,7 +478,6 @@ const MonsterMath = ({ cancelNarration = () => {}, onBack, playSfx = () => {}, s
     };
   });
   const playChoices = [
-    ...(!locked && soundOn && roundIndex > 0 ? [{ label: 'Hear the question', action: () => { closeOptions(); replayPrompt(); } }] : []),
     soundChoice,
     { label: 'Back to Maths Missions', action: leaveGame },
   ];
@@ -472,8 +487,12 @@ const MonsterMath = ({ cancelNarration = () => {}, onBack, playSfx = () => {}, s
     data-monster-model-kind={question?.model.type} data-monster-question={menu ? undefined : question?.id}>
     <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : 'monster-play'}`}>
       <header className="focus-game-heading">
-        {!menu && <p>Monster Math · {episode.title} · {roundIndex + 1} of {rounds.length}</p>}
-        <h1 ref={headingRef} tabIndex={-1}>{phase === 'done' ? 'Episode saved!' : menu ? 'Monster Math' : question?.prompt}</h1>
+        {!menu && <p>
+          {levelUp && !roundIndex && !locked
+            ? <strong data-level-up role="status">★ New level! {episode.title}</strong>
+            : <>Level {episodeIndex + 1} · {episode.title} · {roundIndex + 1} of {rounds.length}</>}
+        </p>}
+        <h1 ref={headingRef} tabIndex={-1}>{phase === 'done' ? 'Level complete!' : menu ? 'Monster Math' : question?.prompt}</h1>
       </header>
       {bookmark.failed && phase==='play' && <p role="alert">This turn could not be saved. Keep playing here.</p>}
       {optionsOpen ? <FocusMenu choices={menu ? [...episodeChoices, soundChoice] : playChoices} onBack={closeOptions} /> : menu ? <>
@@ -500,15 +519,20 @@ const MonsterMath = ({ cancelNarration = () => {}, onBack, playSfx = () => {}, s
         {completionPending && <p className="focus-game-message" role={completionError ? 'alert' : 'status'}>{completionError || 'Saving your result…'}</p>}
         <div className="focus-game-actions">
           {completionError ? <button ref={nextRef} type="button" className="focus-game-button is-primary" onClick={() => void finishEpisode(pendingCompletionRef.current)} disabled={completionBusyRef.current || rewardDrainBusy}>Retry saving this result</button>
-            : locked && !completionPending && <button ref={nextRef} type="button" className="focus-game-button is-primary" disabled={!animationDone} onClick={nextQuestion}>{!animationDone ? 'Watch the counters…' : roundIndex + 1 < rounds.length ? 'Next question' : 'Finish episode'}</button>}
+            : locked && !completionPending && <button ref={nextRef} type="button" className="focus-game-button is-primary"
+                disabled={!animationDone} onClick={nextQuestion}>Next <ArrowRight aria-hidden="true" /></button>}
           {!completionPending && <>
-            <MissionFlow key={roundIndex} locked={locked} last={roundIndex === rounds.length - 1}
-              next={nextQuestion} speechDone={animationDone && (speechDone || !soundOn)}
-              previous={rounds[roundIndex - 1]} cancel={cancelNarration}
-              hear={soundOn ? item => speak(item.explanation, { premium: false, segments: monsterMathNarration.explanationSegments(item) }) : null} />
-            {!locked && !hadHint && <button type="button" className="focus-game-button monster-hint" onClick={requestHint}>Hint</button>}
-            {!locked && soundOn && roundIndex === 0 && <button type="button" className="focus-game-button" onClick={replayPrompt}>Listen</button>}
-            <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+            <MissionFlow key={roundIndex} locked={locked} delay={950}
+              next={nextQuestion} speechDone={animationDone && (speechDone || !soundOn)} />
+            {!locked && !hadHint && <button type="button" className="focus-game-button monster-hint" onClick={requestHint}>
+              <Lightbulb aria-hidden="true" /> Hint
+            </button>}
+            {!locked && soundOn && <button type="button" className="focus-game-button" onClick={replayPrompt}>
+              <Volume2 aria-hidden="true" /> Listen
+            </button>}
+            {!locked && <button type="button" className="focus-game-button monster-settings" aria-label="Options" onClick={() => setOptionsOpen(true)}>
+              <Settings aria-hidden="true" />
+            </button>}
           </>}
         </div>
       </>}

@@ -472,8 +472,7 @@ export default function NumberLineJump({
             : locked && <button ref={nextRef} type="button" onClick={next} disabled={completionBusy} className="focus-game-button is-primary">{completionBusy ? 'Saving…' : ri === 5 ? 'Finish world' : 'Next mission'}</button>}
           {!completionError && !completionBusy && <>
             <MissionFlow key={ri} locked={locked} last={ri === 5} next={next}
-              speechDone={speechDone || !soundOn} previous={run[ri - 1]} cancel={cancelNarration}
-              hear={soundOn ? item => tell(speak, item.explanation, numberLineNarrationSegments(item, 'explanation')) : null} />
+              speechDone={speechDone || !soundOn} />
 
             {soundOn && !activeHop && (!locked || ri === 5) && <button type="button" className="focus-game-button" onClick={hearMission}>{locked ? 'Hear explanation' : 'Hear mission'}</button>}
             <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>

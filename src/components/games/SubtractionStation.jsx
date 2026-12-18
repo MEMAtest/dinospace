@@ -509,8 +509,7 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
             : locked && <button ref={nextRef} type="button" onClick={next} disabled={completionPending} className="focus-game-button is-primary">{completionPending ? 'Saving…' : roundIndex === 5 ? 'Finish chapter' : 'Next question'}</button>}
           {!completionError && !completionPending && <>
             <MissionFlow key={roundIndex} locked={locked} last={roundIndex === 5} next={next}
-              speechDone={speechDone || !soundOn} previous={rounds[roundIndex - 1]} cancel={cancelNarration}
-              hear={soundOn ? item => tell(speak, item.explanation, arithmeticNarrationSegments(item, 'explanation')) : null} />
+              speechDone={speechDone || !soundOn} />
             {soundOn && (!locked || roundIndex === 5) && <button type="button" className="focus-game-button" onClick={() => tell(speak, locked ? question.explanation : question.prompt, arithmeticNarrationSegments(question, locked ? 'explanation' : undefined))}>{locked ? 'Hear explanation' : 'Hear question'}</button>}
 
             <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>

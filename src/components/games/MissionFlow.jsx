@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import './missionFlow.css';
 
-export default function MissionFlow({ locked, last, previous, next, hear, cancel, speechDone }) {
+export default function MissionFlow({ locked, last = false, next, speechDone, delay = 2000 }) {
   const [held, setHeld] = useState(false);
-  const dialog = useRef(null);
   const advance = useRef(next);
   useEffect(() => {
     advance.current = next;
@@ -13,7 +12,7 @@ export default function MissionFlow({ locked, last, previous, next, hear, cancel
     let timer;
     function schedule() {
       clearTimeout(timer);
-      if (!document.hidden) timer = setTimeout(() => advance.current(), speechDone ? 2000 : 12000);
+      if (!document.hidden) timer = setTimeout(() => advance.current(), speechDone ? delay : 12000);
     }
     schedule();
     document.addEventListener('visibilitychange', schedule);
@@ -21,54 +20,13 @@ export default function MissionFlow({ locked, last, previous, next, hear, cancel
       clearTimeout(timer);
       document.removeEventListener('visibilitychange', schedule);
     };
-  }, [locked, last, held, speechDone]);
+  }, [locked, last, held, speechDone, delay]);
 
-  if (locked)
-    return last ? null : (
-      <button
-        type="button"
-        data-flow-hold
-        aria-pressed={held}
-        className="focus-game-button"
-        onClick={() => setHeld(!held)}
-      >
-        {held ? 'Paused · Resume' : 'Pause'}
-      </button>
-    );
-  if (!previous) return null;
+  if (!locked || last) return null;
   return (
-    <>
-      <button
-        type="button"
-        data-last-example
-        className="focus-game-button"
-        onClick={() => {
-          cancel();
-          dialog.current.showModal();
-        }}
-      >
-        Last turn
-      </button>
-      <dialog ref={dialog} className="last-turn" aria-label="Last turn" onClose={cancel}>
-        <h2>Last turn</h2>
-        <p>{previous.prompt}</p>
-        <strong>{previous.explanation}</strong>
-        <div className="focus-game-actions">
-          {hear && (
-            <button type="button" className="focus-game-button" onClick={() => hear(previous)}>
-              Hear explanation
-            </button>
-          )}
-          <button
-            type="button"
-            className="focus-game-button is-primary"
-            data-review-close
-            onClick={() => dialog.current.close()}
-          >
-            Keep playing
-          </button>
-        </div>
-      </dialog>
-    </>
+    <button type="button" data-flow-hold aria-pressed={held} className="focus-game-button"
+      onClick={() => setHeld(!held)}>
+      {held ? 'Resume' : 'Pause'}
+    </button>
   );
 }
