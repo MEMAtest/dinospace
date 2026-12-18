@@ -444,7 +444,7 @@ const PlayerSession = ({
       {inTrail && finishedStage && following ?
         <button className="trail-onward" type="button" onClick={()=>launchGame(following,'launch',{replace:true})}>Next · {getGame(following).title} →</button>
         : <span className="exit-title">{inTrail && currentGame.id !== 'math' ? 'Arithmetic · '+(trail.indexOf(currentGame.id)+1)+' / 6' : currentGame.title}</span>}
-      {(['addition','numberline','subtraction','math','make10','rocketbuilder'].includes(currentGame.id) || (!little && currentGame.id==='counting')) && <Refresh/>}
+      {(['addition','numberline','subtraction','math','make10','rocketbuilder','timeteller','worldmap'].includes(currentGame.id) || (!little && currentGame.id==='counting')) && <Refresh/>}
     </nav>
   ) : null;
 

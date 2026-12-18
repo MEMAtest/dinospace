@@ -1,4 +1,4 @@
-import { createNumberLineRun } from './timeLineAdventure.js';
+import { createClockDay, createNumberLineRun } from './timeLineAdventure.js';
 import { createMonsterMathRun } from './monsterMathEpisodes.js';
 import { createSubtractionRun } from './arithmeticAdventure.js';
 
@@ -34,6 +34,7 @@ export function readBookmark(player, game, unlocked, storage) {
       steps,
       marked,
       taken,
+      clock,
     } = JSON.parse((storage ?? localStorage).getItem(key(player, game)));
     const int = (v, max) => Number.isSafeInteger(v) && v >= 0 && v <= max;
     if (
@@ -49,7 +50,7 @@ export function readBookmark(player, game, unlocked, storage) {
     const run =
       game === 'math'
         ? createMonsterMathRun({ episodeIndex: level, seed, recentQuestionIds: recent })
-        : (game === 'numberline' ? createNumberLineRun : createSubtractionRun)({
+        : (game === 'numberline' ? createNumberLineRun : game === 'timeteller' ? createClockDay : createSubtractionRun)({
             chapter: level,
             seed,
             recentIds: recent,
@@ -57,6 +58,10 @@ export function readBookmark(player, game, unlocked, storage) {
     if (!Array.isArray(ids) || ids.length !== run.length || !run.every((q, i) => ids[i] === q.id)) return null;
     const q = run[round],
       answered = round + Number(locked);
+    if (game === 'timeteller' && (
+      !clock || !int(clock.hour, 12) || clock.hour < 1 || ![0,15,30,45].includes(clock.minute) ||
+      (locked && q.type === 'set' && (clock.hour !== q.target.hour || clock.minute !== q.target.minute))
+    )) return null;
     if (game === 'subtraction') {
       if (
         !Array.isArray(results) ||
@@ -110,6 +115,7 @@ export function readBookmark(player, game, unlocked, storage) {
       steps,
       marked,
       taken,
+      clock,
     };
   } catch {
     return null;

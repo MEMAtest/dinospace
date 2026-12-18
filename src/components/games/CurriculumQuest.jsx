@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Headphones } from 'lucide-react';
+import { Headphones, Settings } from 'lucide-react';
 import { CONTINENTS, CURRICULUM_MODULES, getCurriculumModule, OCEANS } from '../../data/curriculumModules.js';
 import { CURRICULUM_LESSON_COPY, getCurriculumVoiceClip } from '../../data/curriculumVoice.js';
 import { getPraise } from '../../utils.js';
@@ -18,17 +18,7 @@ import { CurriculumBadgeCollection } from '../shared/CurriculumBadges.jsx';
 import './CurriculumQuest.css';
 
 const DIFFICULTY_LABELS = { starter: 'Starter', growing: 'Growing', challenge: 'Challenge' };
-const ROUND_HELP = Object.freeze({
-  continent: 'Tap the map pin where this continent is.',
-  country: 'Tap the map pin for the continent where this country belongs.',
-  ocean: 'Tap the labelled ocean that matches the clue.',
-  sequence: 'Tap the clues in order, starting with the oldest.',
-  route: 'Use the N, E, S and W buttons to move the boat one square at a time.',
-  investigation: 'Make a prediction, then compare it with the observation.',
-  default: 'Look at each choice, then tap the answer that best fits the clue.',
-});
-
-const roundHelpFor = (round) => ROUND_HELP[round.type] || ROUND_HELP.default;
+const NEXT_BAND = { starter: 'growing', growing: 'challenge' };
 
 const CurriculumHintContext = createContext(() => {});
 
@@ -137,49 +127,48 @@ const PackagedAudioButton = ({ text, label = 'Hear', soundOn, compact = false })
   return <button type="button" onClick={play} disabled={!soundOn} className={`inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-indigo-200 bg-white px-3 py-2 text-xs font-black text-indigo-700 shadow-sm disabled:cursor-not-allowed disabled:opacity-50 ${compact ? 'quest-audio-compact' : ''}`} aria-label={`${label}: ${text}`} title={`${label}: ${text}`}><Headphones size={16} className={isPlaying ? 'animate-pulse' : ''} aria-hidden="true" /><span className={compact ? 'sr-only' : undefined}>{isPlaying ? 'Playing' : label}</span></button>;
 };
 
-const CurriculumMap = ({ round, selected, onPick = () => {}, disabled, showLabels = false }) => {
-  const answerItems = answerItemsForRound(round);
-  const isOceanRound = round.type === 'ocean';
+const CurriculumMap = ({ round, selected, onPick, disabled, showLabels = false }) => {
+  const places = answerItemsForRound(round);
+  const [drag, setDrag] = useState(null);
+  const destination = places.find(place => place.id === selected);
+  const pilot = drag || { left: '14%', top: '79%' };
+  const visit = place => {
+    if (disabled) return;
+    onPick(place.id);
+  };
+  const move = e => {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    const box = e.currentTarget.parentElement.getBoundingClientRect();
+    setDrag({ left: e.clientX - box.left, top: e.clientY - box.top });
+  };
+  const drop = e => {
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    setDrag(null);
+    const target = document.elementsFromPoint(e.clientX, e.clientY).find(item => item.dataset.destination);
+    const place = places.find(item => item.id === target?.dataset.destination);
+    if (place) visit(place);
+  };
   return (
-    <>
-      <div className="relative mx-auto h-[22rem] w-full max-w-3xl overflow-hidden rounded-[2rem] border-4 border-sky-200 bg-[#38bde4] shadow-inner" data-quest-map="" aria-label="A simplified world map, not to scale">
-        <img src={continentMap} alt="" className="absolute inset-0 h-full w-full object-fill" aria-hidden="true" />
-        <div className="absolute inset-0">
-          {!isOceanRound && CONTINENTS.map(continent => {
-            const style = { left: continent.position.left, top: continent.position.top };
-            if (showLabels) return <span key={continent.id} className="quest-focus-map-label" style={style}>{continent.name}</span>;
-            return <button key={continent.id} type="button" disabled={disabled} onClick={() => onPick(continent.id)}
-              aria-label={`Choose ${continent.name}`} style={style}
-              className={`quest-focus-marker ${selected === continent.id ? 'is-picked' : ''}`}>
-              <span aria-hidden="true">📍</span>
-            </button>;
-          })}
-          {isOceanRound && OCEANS.map((ocean) => (
-            <button
-              key={ocean.id}
-              type="button"
-              onClick={() => onPick(ocean.id)}
-              disabled={disabled}
-              aria-label={`Choose ${ocean.name}`}
-              className={`quest-focus-marker quest-ocean-marker ${selected === ocean.id ? 'is-picked' : ''}`}
-              style={{ left: ocean.position.left, top: ocean.position.top }}
-            >
-              {showLabels ? <><span className="text-base leading-none" aria-hidden="true">{ocean.emoji}</span><span className="max-w-[6.2rem] leading-tight">{ocean.name}</span></> : <span className="text-lg leading-none" aria-hidden="true">🌊</span>}
-            </button>
-          ))}
-        </div>
-        <span className="absolute left-3 top-3 rounded-xl bg-white/85 px-2 py-1 text-xs font-black text-sky-900" aria-label="North arrow">↑ N</span>
-        <span className="absolute bottom-2 right-3 rounded-full bg-white/90 px-2 py-1 text-[10px] font-black uppercase tracking-wide text-sky-900">Land shapes · not to scale</span>
-      </div>
-      {!isOceanRound && round.type === 'country' && (
-        <p className="mx-auto mt-3 max-w-2xl rounded-2xl bg-sky-50 px-4 py-3 text-center text-sm font-bold text-sky-900">Tap the continent where this country belongs.</p>
-      )}
-      {isOceanRound && <p className="mx-auto mt-3 max-w-2xl rounded-2xl bg-sky-50 px-4 py-3 text-center text-sm font-bold text-sky-900">Tap an ocean marker on the map.</p>}
-      {!showLabels && round.type === 'continent' && <p className="mx-auto mt-3 max-w-2xl rounded-2xl bg-sky-50 px-4 py-3 text-center text-sm font-bold text-sky-900">Use the labelled learning map you explored, then choose the matching place.</p>}
-      {disabled && selected === round.answer && <div className="mx-auto mt-3 flex max-w-3xl flex-wrap justify-center gap-2" aria-label="Country examples">
-        {answerItems.filter((item) => item.id === round.answer && item.examples).flatMap((item) => item.examples.slice(0, 2).map((example) => <span key={`${item.id}-${example}`} className="rounded-full bg-white/80 px-3 py-1 text-xs font-black text-slate-600">{example} · {item.name}</span>))}
-      </div>}
-    </>
+    <div data-quest-map="" aria-label="A simplified world map, not to scale">
+      <img src={continentMap} alt="" draggable="false" />
+      <span className="quest-north">↑ N</span>
+      {places.map(place => {
+        const chosen = selected === place.id;
+        return <button key={place.id} type="button" disabled={disabled} onClick={() => visit(place)}
+          aria-label={`Choose ${place.name}`} style={place.position} data-destination={place.id}
+          className={`quest-focus-marker ${chosen ? (disabled ? 'is-correct' : 'is-picked') : ''}`}>
+          <span aria-hidden="true">{chosen ? (disabled ? '★' : '↺') : place.emoji}</span>
+          {(showLabels || chosen) && <strong>{place.name}</strong>}
+        </button>;
+      })}
+      {destination && <span className="quest-arrival" key={selected} style={destination.position} aria-hidden="true">✈️</span>}
+      {onPick && <span aria-hidden="true" className={`quest-pilot ${drag ? 'is-flying' : ''}`}
+        style={pilot} onPointerDown={e => {
+          if (disabled || !e.isPrimary || e.button !== 0) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          move(e);
+        }} onPointerMove={move} onPointerUp={drop} onLostPointerCapture={() => setDrag(null)}>✈️</span>}
+    </div>
   );
 };
 
@@ -292,6 +281,7 @@ const LessonVisual = ({ module, round }) => {
 const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', onLaunchGame, playSfx, soundOn, onToggleSound, onCelebrate, onGameEvent, onPhaseChange, playerId, initialModule }) => {
   const [moduleId, setModuleId] = useState(() => initialCurriculumModule(initialModule, playerId));
   const [panel, setPanel] = useState(null);
+  const reportedRun = useRef('');
   const [lessonWord, setLessonWord] = useState('');
   const badgeCache = useRef(new Map());
   const [badgeView, setBadgeView] = useState(() => {
@@ -317,10 +307,11 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
   const [feedback, setFeedback] = useState('');
   const [feedbackVoice, setFeedbackVoice] = useState('');
   const [locked, setLocked] = useState(false);
-  const [lessonOpen, setLessonOpen] = useState(true);
+  const [newBand, setNewBand] = useState(null);
+  const [paused, setPaused] = useState(false);
   const [routeStep, setRouteStep] = useState(0);
   const [prediction, setPrediction] = useState('');
-  const [sessionResumed, setSessionResumed] = useState(false);
+
   const [readySessionKey, setReadySessionKey] = useState('');
   const sessionOwner = useRef('');
   const skipFirstSessionWrite = useRef('');
@@ -334,7 +325,7 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
   // Keep answer positions stable on a retry, but shuffle them for each new question.
   const shuffledOptions = useMemo(() => round.options ? shuffleCurriculumAnswers(round.options, queueSeed, roundCursor) : [], [round, roundCursor, queueSeed]);
 
-  const resetRound = useCallback((nextIndex = 0, showLesson = false) => {
+  const resetRound = useCallback((nextIndex = 0) => {
     setRoundIndex(nextIndex);
     setMistakes(0);
     setSequence([]);
@@ -342,7 +333,7 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
     setFeedback('');
     setFeedbackVoice('');
     setLocked(false);
-    setLessonOpen(showLesson);
+    setPaused(false);
     setRouteStep(0);
     setPrediction('');
   }, []);
@@ -377,10 +368,10 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
 
   const sessionSnapshot = useCallback((patch = {}) => ({
     difficulty, seed: queueSeed, order: roundOrder, cursor: roundCursor,
-    complete: queueComplete, lessonOpen, locked, selected, feedback, feedbackVoice,
+    complete: queueComplete, lessonOpen: false, locked, selected, feedback, feedbackVoice,
     mistakes, sequence: sequence.map((item) => item.id), routeStep, prediction,
     ...patch,
-  }), [difficulty, queueSeed, roundOrder, roundCursor, queueComplete, lessonOpen, locked, selected, feedback, feedbackVoice, mistakes, sequence, routeStep, prediction]);
+  }), [difficulty, queueSeed, roundOrder, roundCursor, queueComplete, locked, selected, feedback, feedbackVoice, mistakes, sequence, routeStep, prediction]);
   const persistSession = useCallback((snapshot) => saveCurriculumSession(curriculumStorage(), playerId, moduleId, rounds, snapshot), [playerId, moduleId, rounds]);
   const holdSaveFailure = useCallback((type, snapshot, result) => {
     pendingSessionRef.current = snapshot || null;
@@ -406,7 +397,6 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
     const savedSession = sessionState.status === 'record' ? loadCurriculumSession(curriculumStorage(), playerId, moduleId, rounds, difficulty) : null;
     if (savedSession) {
       setPersistenceIssue(historyState.status === 'record' || historyState.status === 'empty' ? null : { type: 'history-read', status: historyState.status });
-      setSessionResumed(!savedSession.complete);
       const nextRoundIndex = savedSession.order[savedSession.cursor] ?? 0;
       const currentRound = rounds[nextRoundIndex];
       setQueueSeed(savedSession.seed);
@@ -420,21 +410,20 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
       setFeedback(savedSession.feedback);
       setFeedbackVoice(savedSession.feedbackVoice);
       setLocked(savedSession.locked);
-      setLessonOpen(savedSession.lessonOpen);
+      setPaused(false);
       setRouteStep(savedSession.routeStep);
       setPrediction(savedSession.prediction);
       setReadySessionKey(sessionKey);
       return;
     }
-    setSessionResumed(false);
     const nextOrder = createCurriculumQueue(rounds, moduleId, seed, recentRoundIds.current);
     setQueueSeed(seed);
     setRoundOrder(nextOrder);
     setRoundCursor(0);
     setQueueComplete(false);
-    resetRound(nextOrder[0] ?? 0, true);
+    resetRound(nextOrder[0] ?? 0);
     const initialSnapshot = {
-      difficulty, seed, order: nextOrder, cursor: 0, complete: false, lessonOpen: true,
+      difficulty, seed, order: nextOrder, cursor: 0, complete: false, lessonOpen: false,
       locked: false, selected: '', feedback: '', feedbackVoice: '', mistakes: 0,
       sequence: [], routeStep: 0, prediction: '',
     };
@@ -451,8 +440,8 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
   useEffect(() => {
     const sessionKey = `${playerId || 'amari'}:${moduleId}:${difficulty}`;
     if (readySessionKey !== sessionKey) return;
-    onPhaseChange?.(queueComplete ? 'finish' : lessonOpen ? 'start' : 'play');
-  }, [difficulty, lessonOpen, moduleId, onPhaseChange, playerId, queueComplete, readySessionKey]);
+    onPhaseChange?.(queueComplete ? 'finish' : 'play');
+  }, [difficulty, moduleId, onPhaseChange, playerId, queueComplete, readySessionKey]);
 
   useEffect(() => {
     const preferenceState = inspectCurriculumPreferences(curriculumStorage(), playerId);
@@ -475,7 +464,17 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
       setPersistenceIssue((current) => current?.type === 'session' ? null : current);
       pendingSessionRef.current = null;
     } else holdSaveFailure('session', snapshot, saved);
-  }, [difficulty, moduleId, playerId, queueSeed, roundOrder, roundCursor, queueComplete, lessonOpen, locked, selected, feedback, feedbackVoice, mistakes, sequence, routeStep, prediction, sessionSnapshot, persistSession, holdSaveFailure]);
+  }, [difficulty, moduleId, playerId, queueSeed, roundOrder, roundCursor, queueComplete, locked, selected, feedback, feedbackVoice, mistakes, sequence, routeStep, prediction, sessionSnapshot, persistSession, holdSaveFailure]);
+
+  useEffect(() => {
+    if (!queueSeed || queueComplete || persistenceIssue || readySessionKey !== `${playerId || 'amari'}:${moduleId}:${difficulty}`) return;
+    const run = `${readySessionKey}:${queueSeed}`;
+    if (reportedRun.current === run) return;
+    reportedRun.current = run;
+    const detail = { module: moduleId, difficulty, seed: queueSeed, round: roundCursor };
+    onGameEvent?.(difficultyGameId, 'start', detail);
+    onGameEvent?.(difficultyGameId, 'question', detail);
+  }, [queueSeed, queueComplete, persistenceIssue, readySessionKey, playerId, moduleId, difficulty, roundCursor, onGameEvent, difficultyGameId]);
 
   const finishQueue = () => {
     const result = finishCurriculumPath(curriculumStorage(), playerId, moduleId, difficulty, getPraise(), onCelebrate);
@@ -483,8 +482,14 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
     badgeCache.current.set(playerId, result.badges);
     setBadgeView({ playerId, badges: result.badges, status: 'ready' });
     setPersistenceIssue(null);
-    setSessionResumed(false);
-    setQueueComplete(true);
+    // Commit the finished level before changing session owner. A failed
+    // write retains the last question and the existing reward receipt.
+    if (!persistOrHold('completion-session', sessionSnapshot({ complete: true }))) return false;
+    const nextBand = NEXT_BAND[difficulty];
+    if (nextBand) {
+      setNewBand(result.parentResult ? nextBand : null);
+      setDifficulty(nextBand);
+    } else setQueueComplete(true);
     onGameEvent?.(difficultyGameId, 'level_complete', {
       module: moduleId,
       difficulty,
@@ -508,8 +513,8 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
       return;
     }
     setPersistenceIssue(null);
-    setSessionResumed(false);
     const nextIndex = roundOrder[nextCursor] ?? 0;
+    setNewBand(null);
     setRoundCursor(nextCursor);
     resetRound(nextIndex);
     onGameEvent?.(difficultyGameId, 'question', {
@@ -522,28 +527,39 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
 
   const replayQueue = () => {
     if (persistenceIssue) return;
+    setNewBand(null);
     const seed = makeCurriculumSeed();
     const nextOrder = createCurriculumReplayQueue(rounds, moduleId, seed, recentRoundIds.current, roundOrder);
-    setSessionResumed(false);
     setQueueSeed(seed);
     setRoundOrder(nextOrder);
     setRoundCursor(0);
     setQueueComplete(false);
-    resetRound(nextOrder[0] ?? 0, true);
+    resetRound(nextOrder[0] ?? 0);
     onGameEvent?.(difficultyGameId, 'replay', { module: moduleId, difficulty, seed, round: 0 });
   };
 
-  const startQuestion = () => {
-    if (persistenceIssue) return;
-    requestAnimationFrame(() => document.getElementById('quest-prompt')?.focus({ preventScroll: true }));
-    setSessionResumed(false);
-    setLessonOpen(false);
-    onGameEvent?.(difficultyGameId, 'start', { module: moduleId, difficulty, seed: queueSeed, round: roundCursor });
-    onGameEvent?.(difficultyGameId, 'question', { module: moduleId, difficulty, seed: queueSeed, round: roundCursor });
-  };
-
+  // Pause the journey when the explanation is being heard, the tab is
+  // hidden or the child opens a menu. Revisiting the page starts a full hold.
+  const advanceRef = useRef(advance);
+  useEffect(() => { advanceRef.current = advance; });
+  useEffect(() => {
+    if (!locked || paused || queueComplete || persistenceIssue || panel ||
+      readySessionKey !== `${playerId || 'amari'}:${moduleId}:${difficulty}`) return;
+    let timer;
+    const schedule = () => {
+      clearTimeout(timer);
+      if (!document.hidden) timer = setTimeout(() => advanceRef.current(), 4200);
+    };
+    schedule();
+    document.addEventListener('visibilitychange', schedule);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', schedule);
+    };
+  }, [locked, paused, queueComplete, persistenceIssue, panel, readySessionKey, playerId, moduleId, difficulty, roundCursor]);
 
   const logAudioHint = useCallback((hintType) => {
+    if (locked) setPaused(true);
     onGameEvent?.(difficultyGameId, 'hint', {
       module: moduleId,
       difficulty,
@@ -551,7 +567,7 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
       round: roundCursor,
       hintType,
     });
-  }, [difficulty, difficultyGameId, moduleId, onGameEvent, queueSeed, roundCursor]);
+  }, [difficulty, difficultyGameId, moduleId, onGameEvent, queueSeed, roundCursor, locked]);
 
   const completeRound = (answerId, response) => {
     if (locked || persistenceIssue) return;
@@ -606,6 +622,8 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
         return;
       }
       const next = [...sequence, round.items.find((item) => item.id === answerId)];
+      setFeedback('');
+      setFeedbackVoice('');
       setSequence(next);
       playSfx('tap');
       if (next.length === round.items.length) completeRound(answerId, next.map((item) => item.id).join(' → '));
@@ -615,7 +633,9 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
       recordIncorrect(answerId, round.answer);
       setMistakes((current) => current + 1);
       setSelected(answerId);
-      setFeedback(wrongFeedbackFor(round));
+      const missed = [...CONTINENTS, ...OCEANS].find(item => item.id === answerId);
+      setFeedback(missed && ['continent', 'ocean', 'country'].includes(round.type)
+        ? `You landed in ${missed.name}. Try another stop!` : wrongFeedbackFor(round));
       setFeedbackVoice(wrongFeedbackFor(round));
       playSfx('wrong');
       return;
@@ -712,7 +732,7 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
     return <main className="grid min-h-[60vh] place-items-center p-6"><p role="status" className="rounded-2xl bg-white p-5 font-bold text-slate-700">Getting your discovery run ready…</p></main>;
   }
 
-  const positiveRouteFeedback = !locked && round.type === 'route' && feedback.startsWith('Good move:');
+  const disabled = Boolean(persistenceIssue) || locked;
   const mapRound = activeModule.id === 'continents' && ['continent', 'country', 'ocean'].includes(round.type);
   const choiceRound = ['evidence', 'classify', 'map-key', 'direction', 'feature', 'uk-place'].includes(round.type) ? round : null;
   const closePanel = () => setPanel(null);
@@ -723,6 +743,7 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
   const selectModule = module => {
     const savedDifficulty = loadCurriculumPreferences(curriculumStorage(), playerId).difficulties[module.id];
     playSfx('click');
+    setNewBand(null);
     setDifficulty(savedDifficulty || getRecommendedDifficulty(`worldmap-${module.id}`));
     setModuleId(module.id);
     closePanel();
@@ -732,7 +753,7 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
       label: module.title, description: module.subtitle, action: () => selectModule(module),
     })),
     ...Object.entries(DIFFICULTY_LABELS).filter(([band]) => band !== difficulty).map(([band, label]) => ({
-      label: `${label} level`, action: () => { setDifficulty(band); closePanel(); },
+      label: `${label} level`, action: () => { setNewBand(null); setDifficulty(band); closePanel(); },
     })),
     { label: 'Lesson notes', action: () => { setLessonWord(activeModule.vocabulary[0] || ''); setPanel('notes'); } },
     { label: 'Saved badges', action: () => setPanel('badges') },
@@ -743,13 +764,15 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
   ];
 
   return <CurriculumHintContext.Provider value={logAudioHint}>
-    <div className={`focus-game curriculum-quest quest-focus quest-${moduleId}`} data-board-focus="" data-quest-round={round.id} data-quest-module={moduleId}>
+    <div className={`focus-game curriculum-quest quest-focus quest-${moduleId}`} data-board-focus="" data-quest-round={round.id} data-quest-module={moduleId}
+      data-quest-difficulty={difficulty} data-quest-stop={roundCursor + 1} data-quest-locked={locked}>
       <main className={`focus-game-body${panel || queueComplete ? ' is-menu' : ''}`}>
-        <header className="focus-game-heading">
+        {(panel || queueComplete) && <header className="focus-game-heading">
           <p>Curriculum Quest · {DIFFICULTY_LABELS[difficulty]}</p>
           <h1>{panel === 'notes' ? 'Lesson notes' : panel === 'badges' ? 'Saved badges' : activeModule.title}</h1>
-        </header>
+        </header>}
         {panel === 'options' ? <FocusMenu choices={options} onBack={closePanel} /> : panel === 'notes' ? <>
+          <LessonVisual module={activeModule} round={round} />
           <p className="focus-game-message">{CURRICULUM_LESSON_COPY[moduleId]}</p>
           <div className="focus-game-menu">
             <label htmlFor="quest-vocabulary">Explore a word</label>
@@ -784,36 +807,41 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
               <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
               <button type="button" className="focus-game-button" onClick={leaveQuest}>Finish</button>
             </div>
-          </> : lessonOpen ? <>
-            <div className="quest-lesson-grid">
-              <LessonVisual module={activeModule} round={round} />
-            </div>
-            <div className="focus-game-actions mt-3">
-              {!persistenceIssue && <button type="button" onClick={startQuestion} className="focus-game-button is-primary">{sessionResumed ? 'Continue round' : 'Start round'}</button>}
-              <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
-              <button type="button" className="focus-game-button" onClick={leaveQuest}>Back</button>
-            </div>
           </> : <section className="quest-play-stage" aria-labelledby="quest-prompt">
-            <p className="quest-focus-progress">Question <strong>{roundCursor + 1} of {roundOrder.length || Math.min(5, rounds.length)}</strong></p>
-            <h2 id="quest-prompt" className="quest-focus-prompt" tabIndex={-1}>{round.prompt}</h2>
-            {!locked && !(round.type === 'investigation' && prediction) && <p className="focus-game-message quest-focus-help">{roundHelpFor(round)}</p>}
-            {!locked && <div className="quest-focus-board" aria-label="Play area">
-              {mapRound && <CurriculumMap round={round} selected={selected} onPick={handlePick} disabled={Boolean(persistenceIssue)} showLabels={round.type === 'ocean'} />}
-              {choiceRound && <ChoiceRound round={{ ...choiceRound, options: shuffledOptions }} onPick={handlePick} disabled={Boolean(persistenceIssue)} selected={selected} />}
-              {round.type === 'sequence' && <SequenceRound round={round} sequence={sequence} onPick={handlePick} disabled={Boolean(persistenceIssue)} />}
-              {round.type === 'route' && <RouteRound round={round} step={routeStep} onMove={handleRouteMove} disabled={Boolean(persistenceIssue)} />}
-              {round.type === 'investigation' && <InvestigationRound round={round} prediction={prediction} onPredict={handlePrediction} onConclude={handleInvestigationConclusion} disabled={Boolean(persistenceIssue)} selected={selected} soundOn={soundOn && !persistenceIssue} />}
-            </div>}
-            <div aria-live="polite">
-              {feedback && <p className={locked || positiveRouteFeedback ? 'pattern-focus-explanation' : 'focus-game-message'}>{feedback}</p>}
+            <div className="quest-track">
+              <span>{newBand === difficulty && !roundCursor && !locked ? '★ New level! ' : ''}{DIFFICULTY_LABELS[difficulty]}</span>
+              <ol aria-label={`Stop ${roundCursor + 1} of ${roundOrder.length}`}>
+                {roundOrder.map((index, i) => <li key={index} aria-current={i === roundCursor ? 'step' : undefined}
+                  className={i < roundCursor || (i === roundCursor && locked) ? 'is-visited' : ''}>
+                  {i < roundCursor || (i === roundCursor && locked) ? '★' : i + 1}
+                </li>)}
+              </ol>
+              <button type="button" disabled={Boolean(persistenceIssue)} aria-label="Options" onClick={() => setPanel('options')}><Settings aria-hidden="true" /></button>
             </div>
-            <div className="focus-game-actions mt-3">
-              {!persistenceIssue && locked && <button type="button" onClick={advance} className="focus-game-button is-primary">{roundCursor + 1 >= roundOrder.length ? 'Finish run' : 'Next question'}</button>}
-              {soundOn && !persistenceIssue && <PackagedAudioButton
+            <h2 id="quest-prompt" className="quest-focus-prompt" tabIndex={-1} aria-live="polite">{round.prompt}</h2>
+            <div className="quest-focus-board" aria-label="Play area">
+              {mapRound && <CurriculumMap round={round} selected={selected} onPick={handlePick} disabled={disabled}
+                showLabels={round.type === 'ocean' || difficulty === 'starter' || mistakes > 0} />}
+              {choiceRound && <ChoiceRound round={{ ...choiceRound, options: shuffledOptions }} onPick={handlePick} disabled={disabled} selected={selected} />}
+              {round.type === 'sequence' && <SequenceRound round={round} sequence={sequence} onPick={handlePick} disabled={disabled} />}
+              {round.type === 'route' && <RouteRound round={round} step={routeStep} onMove={handleRouteMove} disabled={disabled} />}
+              {round.type === 'investigation' && <InvestigationRound round={round} prediction={prediction} onPredict={handlePrediction} onConclude={handleInvestigationConclusion} disabled={disabled} selected={selected} soundOn={soundOn && !persistenceIssue} />}
+            </div>
+            <p role="status" className="quest-hint">
+              {feedback || (mapRound ? 'Tap a place or drag the plane there.' :
+                round.type === 'route' ? 'Use the arrows to sail.' :
+                round.type === 'sequence' ? 'Start with the oldest clue.' :
+                round.type === 'investigation' && !prediction ? 'Choose your prediction.' : 'Tap your answer.')}
+            </p>
+            {!persistenceIssue && <div className="quest-tools">
+              {soundOn && <PackagedAudioButton key={round.id + locked + feedbackVoice}
                 text={locked ? round.explanation : feedbackVoice || round.prompt}
                 label={locked ? 'Hear fact' : feedbackVoice ? 'Hear clue' : 'Hear prompt'} soundOn />}
-              <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
-            </div>
+              {locked && <>
+                <button type="button" data-flow-hold aria-pressed={paused} onClick={() => setPaused(!paused)}>{paused ? 'Resume' : 'Pause'}</button>
+                <button type="button" data-quest-next onClick={advance}>Next →</button>
+              </>}
+            </div>}
           </section>}
         </>}
       </main>

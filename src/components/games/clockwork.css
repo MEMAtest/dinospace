@@ -209,3 +209,150 @@
 .clockwork-school .monster-play [data-monster-model] .machine-jump + div {
   padding-inline: 0;
 }
+
+/* A clock tower with a sky that follows the hands, from breakfast to dusk. */
+.day-clock[data-board-focus] .focus-game-body .clock-stage {
+  border: 2px solid #ccedff;
+  border-radius: 26px;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 6px;
+  min-height: 0;
+  flex-direction: column;
+  align-items: stretch;
+  box-shadow: 0 5px 0 #0d146999;
+}
+.clock-sky {
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(#2773e5,#7adeff 56%,#fff9bc);
+}
+.clock-sky[data-sky="Dawn"] { background:linear-gradient(#565cd4,#fb99a5 62%,#ffe99e); }
+.clock-sky[data-sky="Midday"] { background:linear-gradient(#006fcb,#36cefa 65%,#cdfaff); }
+.clock-sky[data-sky="Afternoon"] { background:linear-gradient(#427bea,#f9b6bf 75%,#ffe58f); }
+.clock-sky[data-sky="Evening"] { background:linear-gradient(#230f67,#7142a6 65%,#ff9678); }
+.clock-sky svg {position:absolute;bottom:0;left:0;width:100%;height:26%}
+.clock-light {fill:#5c609d}
+[data-sky="Evening"] .clock-light {fill:#fff578}
+.clock-sun {
+  position:absolute;
+  width:clamp(36px,9vmin,98px);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(#fffef4,#fff885 50%,#ffab00);
+  box-shadow:0 0 42px 19px #fff59e94;
+  transform:translate(-50%,-50%);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .clock-sun {transition:top .32s,left .32s}
+}
+.day-clock .clock-story {
+  align-self:center;
+  padding:4px 12px;
+  line-height:1.15;
+  font-size:clamp(14px,2.2vmin,24px);
+  color:white;
+  background:#132967d6;
+  border-radius:18px;
+}
+.day-clock .clock-story::first-letter {text-transform:uppercase}
+.day-clock .focus-game-heading [data-level-up] {color:#ffeb78}
+.day-clock .clock-tools {display:flex;align-items:center;flex-direction:column;gap:4px;}
+.day-clock .clock-tools > div {display:flex;align-items:center;gap:5px;justify-content:center;width:min(100%,540px)}
+.day-clock .clock-tools button,.day-clock .clock-tools output {
+  flex:1;
+  border-radius:16px;
+  font-weight:900;
+  min-height:44px;
+  font-size:clamp(16px,2.4vmin,24px);
+  line-height:1.1;
+  color:#12285e;
+  background:linear-gradient(white,#d3eeff);
+  border:2px solid white;
+  box-shadow:inset 0 -4px 3px #111a602e, 0 2px 3px #12196380;
+  padding:3px 4px;
+}
+.day-clock .clock-tools output {color:white;background:#0f2058;font-size:clamp(22px,3.3vmin,34px);display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.day-clock .clock-tools [data-clock-hand="hour"] {background:linear-gradient(#f54668,#b40939);color:white}
+.day-clock .clock-tools [data-clock-hand="minute"] {background:linear-gradient(#0089dc,#0649bf);color:white}
+.day-clock .clock-tools [aria-pressed=true] {border:3px solid #ffeb39;box-shadow:0 0 12px #ffdd26;}
+.day-clock .maths-clock-face:focus-visible {outline:4px dashed #fff657;outline-offset:-6px;border-radius:50%}
+.day-clock .focus-game-body .focus-game-actions .clock-options {flex:0 0 48px}
+.day-clock .focus-game-body .focus-game-actions button {display:flex;justify-content:center;align-items:center;gap:4px}
+.day-clock .focus-game-body .focus-game-actions button svg {width:20px;height:20px}
+.day-clock[data-board-focus] .focus-game-body .maths-answer-grid .focus-game-button {min-height:clamp(46px,7vmin,82px);font-size:clamp(16px,3vmin,32px);font-weight:900}
+.day-clock .clock-stage .maths-learning-clock .clock-window {min-height:0}
+.day-clock .focus-game-body .focus-game-actions button[data-flow-hold][aria-pressed=true] {background:#fff68a}
+@media (min-aspect-ratio:6/5) and (min-height:541px) {
+  .day-clock.orbit-school[data-board-focus].focus-game .focus-game-body.clock-day-play:not(:has(.focus-game-menu)) {
+    display:grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(340px,1fr);
+    grid-auto-rows:min-content;
+    align-content:center;
+    gap:clamp(10px,2vw,32px);
+  }
+  .day-clock[data-board-focus] .clock-day-play .clock-stage {grid-column:1;grid-row:1/8;align-self:center;height:calc(100dvh - var(--game-exit-height,56px) - 40px)}
+  .day-clock[data-board-focus] .clock-day-play .maths-answer-grid .focus-game-button {min-height:clamp(65px,12vh,120px)}
+}
+@media (max-height:600px) {
+  .day-clock .clock-tools {flex-direction:row;gap:3px}
+  .day-clock .clock-tools > div {gap:2px}
+  .day-clock .clock-tools .clock-switch {flex:1.7}
+  .day-clock .clock-tools .clock-steps {flex:1}
+  .day-clock .clock-tools button,.day-clock .clock-tools output {font-size:13px;padding:2px;min-width:44px;border-radius:10px}
+  .day-clock .clock-story {font-size:12px;padding:3px 8px}
+  .day-clock[data-board-focus] .focus-game-body .maths-answer-grid .focus-game-button {font-size:14px;}
+}
+.day-clock .clock-stage:has(.clock-tools) .clock-sky svg {
+  bottom:96px;height:21%;
+}
+.day-clock .clock-stage:has(.clock-tools) .clock-sky::after {
+  content:"";
+  position:absolute;
+  inset:auto 0 0;
+  height:97px;
+  background:#13576a;
+}
+@media (max-height:600px) {
+  .day-clock .clock-stage:has(.clock-tools) .clock-sky svg {bottom:52px}
+  .day-clock .clock-stage:has(.clock-tools) .clock-sky::after {height:53px}
+}
+.day-clock .clock-target {
+  display:flex;
+  color:white;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  font-size:clamp(24px,4vmin,48px);
+  font-variant-numeric:tabular-nums;
+  line-height:1.1;
+}
+.day-clock .clock-target span {
+  border-radius:14px;
+  padding:3px .42em;
+  background:#b81149;
+  border:2px solid white;
+  min-width:2.4em;
+}
+.day-clock .clock-target span:last-child {background:#045fc6}
+.day-clock .clock-target span[data-match=true] {box-shadow:0 0 0 3px #6aff88}
+@media (min-aspect-ratio:6/5) and (min-height:541px) {
+  .day-clock .clock-day-play .focus-game-heading {margin-top:clamp(22px,17vh,210px)}
+  .day-clock .clock-day-play .clock-target {font-size:clamp(48px,8vmin,88px)}
+  .day-clock .clock-day-play .focus-game-actions .focus-game-button {min-height:68px}
+}
+@media(max-height:600px) {
+  .day-clock .clock-target {font-size:18px}
+}
+.day-clock button.clock-story {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-height:44px;
+  border:2px solid #fff9;
+}
+.day-clock[data-board-focus] .focus-game-body .clock-options.focus-game-button {flex:0 0 48px}
+@media (max-height:540px) and (orientation:landscape) {
+  .day-clock.orbit-school[data-board-focus] .focus-game-heading p {display:block;font-size:13px}
+}

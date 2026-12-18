@@ -79,9 +79,27 @@ export const isKnownTimeQuestionId = (id, chapter) => {
   const [, c, h, m, kind] = match.map((value) => value);
   const hour = Number(h); const minute = Number(m); const chapterNumber = Number(c);
   if (chapterNumber !== chapter || hour < 1 || hour > 12 || !timePool(chapter).includes(minute)) return false;
-  const shouldSet = chapter === 2 && ((hour + minute / 15) % 3 === 0);
-  return kind === (shouldSet ? 'set' : 'read');
+  const canSet = (hour + minute / 15) % 3 === 0;
+  return kind === 'set' ? canSet : chapter < 2 || !canSet;
 };
+
+// Retain the historical reading bank and progress IDs. Teach hand movement
+// from day one using the matching, already narrated daily routine tasks.
+export function createClockDay({ chapter, seed, recentIds = [] }) {
+  if (chapter === 2) return createTimeRun({ chapter, seed, recentIds });
+  if (chapter !== 0 && chapter !== 1) return [];
+  const pool = timePool(chapter);
+  const sets = canonicalTimeRows(2)
+    .filter(q => q.type === 'set' && pool.includes(q.target.minute))
+    .map(q => ({ ...q, id: chapter + q.id.slice(1), chapter, seed, options: [] }));
+  const readings = createTimeRun({ chapter, seed, recentIds });
+  const required = chapter ? [15,45] : [0,30];
+  const read = required.map(m => readings.find(q => q.target.minute === m));
+  read.push(readings.find(q => !read.includes(q)));
+  const candidates = seededShuffle(sets.filter(q => !read.some(r => r.label === q.label)), seed ^ 2367)
+    .sort((a,b) => Number(recentIds.includes(a.id)) - Number(recentIds.includes(b.id)));
+  return read.flatMap((q,i) => [q, candidates[i]]);
+}
 
 const makeNumberRow = (chapter, seed, i) => {
   const max = chapter === 0 ? 10 : 20; const rand = (n) => Math.floor((Math.imul((seed + i * 997 + n) | 0, 2654435761) >>> 0) / 4294967296 * (max + 1));
