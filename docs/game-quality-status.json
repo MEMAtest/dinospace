@@ -3166,5 +3166,14 @@
     "gatewayDeployment": "6b24dbebacc83ec55db833c1",
     "testsPassed": 873,
     "liveChecks": "Luna and Terra rehearsed Fire Truck Rescue and Number Line Jump on hosted preview and public gateway at 390, 820 and 1440. Public runs passed five streets into six, 36 arithmetic questions in sequence at each size, Refresh, profile-specific rocket builds, reload, Back and a phone offline check. Muted Chromium simulation. See docs/qa-evidence/patrol-arithmetic-20261218."
+  },
+  "sweepAndHop20261218": {
+    "runtime": "fbf5b7f80fd010c91add12a4f10b7fe476efd587",
+    "worker": "amari-discovery-v180",
+    "backendUrl": "https://dinospace-1yse61m6o-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_5jF3fA1wrT4XTgXj6NDTyidP8J6e",
+    "gatewayDeployment": "6b24e291fa5e3de152f232fe",
+    "testsPassed": 878,
+    "liveChecks": "Luna and Terra each played both opening chapters in 3D on draft and live at 390, 820 and 1440. All three chapters of both games also passed in fallback on each size, including saved exploration and reload. Separate Askia checks and offline first rounds. Muted headless Chromium. See docs/qa-evidence/sweep-and-hop-20261218."
   }
 }

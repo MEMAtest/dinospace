@@ -15,14 +15,16 @@ Keep play continuous. After a discovery, leave the useful feedback on screen whi
 - [Pattern Parade and Odd One Out](qa-evidence/parade-sorting-20261217/index.html) · v177
 - [Count the Stars and Addition Adventure](qa-evidence/gather-add-20261217/index.html) · v178
 - [Fire Truck Rescue and Number Line Jump](qa-evidence/patrol-arithmetic-20261218/index.html) · v179 · Includes the shared six-stage Arithmetic path, Refresh and Rocket Builder parity.
+- [Subtraction Station and Number Line Jump](qa-evidence/sweep-and-hop-20261218/index.html) · v180 · Sweep, Undo, saved explorations, automatic next turns and review.
 
 ## Next builds
+
+[Track the ten games in pairs 09–13](next-ten-games.md)
 
 Work down the list in pairs. Move each row to the release record with the actual build and links to the verified results. Puzzle Studio covers the two existing puzzle routes.
 
 | Pair | Games | What to try in play |
 | --- | --- | --- |
-| 09 | Subtraction Station and Number Line Jump | Build on the v179 bookmarks and hop cues. Let children move objects away directly and explore missing numbers and frog comparisons beyond the first set. |
 | 10 | Make 10 and Monster Math | Fill the missing spaces. Feed a monster the right quantity and see the count change. |
 | 11 | Time Teller and Curriculum Quest | Turn clock hands to set up a day. Visit places on a map to discover what happens there. |
 | 12 | Letter Launch and Sound Safari | Launch the first sound. Locate an animal by listening, with accessible replay. |
