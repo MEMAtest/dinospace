@@ -568,7 +568,7 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
             <span hidden aria-hidden="true" ref={ghost}>{showVisualPrompt ? round.target?.sound : <Volume2 />}</span>
           </div>}
           {blend && <div className="safari-blend" aria-label="Blend tiles" data-ready={showPictures}>
-            {round.word.phonemes.map((sound, index) => <button type="button" key={`${sound}-${index}`} disabled={index > blendStep} onClick={() => chooseBlendTile(index, sound)} aria-label={showVisualPrompt ? `Sound ${index + 1}: ${sound}` : `Hear sound ${index + 1}`} aria-pressed={index < blendStep} data-current={index === blendStep || undefined} className="focus-game-button safari-sound">{showVisualPrompt ? sound : index + 1}</button>)}
+            {round.word.phonemes.map((sound, index) => <button type="button" key={`${sound}-${index}`} disabled={index > blendStep} onClick={() => chooseBlendTile(index, sound)} aria-label={showVisualPrompt ? `Sound ${index + 1}: ${sound}` : `Hear sound ${index + 1}`} aria-pressed={index < blendStep} data-current={index === blendStep || undefined} className="focus-game-button safari-sound">{showVisualPrompt || index < blendStep ? sound : index + 1}</button>)}
           </div>}
           {segment && <>
             <figure className="mx-auto my-3 w-28 text-center sm:w-36" aria-label={showVisualPrompt ? 'Picture and word for this challenge' : 'Picture for this challenge'}>
@@ -580,8 +580,8 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
             </div>
             <div className="my-3 grid grid-cols-3 gap-2" aria-label="Sound tiles">{segmentChoices.map(choice => <button type="button" key={choice.id} onClick={() => chooseSound(choice)} aria-pressed={selectedSounds.includes(choice.id)} aria-label={soundOn ? `Hear /${choice.sound}/ and add it` : `Add /${choice.sound}/`} className="focus-game-button safari-sound">/{choice.sound}/</button>)}</div>
           </>}
-          {showPictures && <div className="safari-pictures" aria-label="Picture choices">
-            {options.map((option, index) => <button type="button" key={option.id} onClick={() => answer(option)} data-word={option.id} aria-label={`Picture choice ${index + 1}: ${option.word.toLowerCase()}`} className="focus-game-button safari-picture"><SvgWordPicture item={option} />{(wrong || usedClue || showVisualPrompt) && <strong>{option.id}</strong>}</button>)}
+          {(listen || blend) && <div className="safari-pictures" aria-label="Picture choices">
+            {options.map((option, index) => <button type="button" key={option.id} disabled={!showPictures} onClick={() => answer(option)} data-word={option.id} aria-label={`Picture choice ${index + 1}: ${option.word.toLowerCase()}`} className="focus-game-button safari-picture"><SvgWordPicture item={option} />{(wrong || usedClue || showVisualPrompt) && <strong>{option.id}</strong>}</button>)}
           </div>}
           {clueText && <p className="focus-game-message" data-answer={wrong ? 'retry' : undefined} role="status">{clueText}</p>}
         </>}

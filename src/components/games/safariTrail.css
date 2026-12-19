@@ -1,5 +1,5 @@
 .focus-game.safari-focus[data-board-focus] {
-  --safari-area: calc(100dvh - var(--game-exit-height, 56px) - 1px);
+  --safari-area: calc(100dvh - var(--game-exit-height, 56px) - 2px);
   --safari-gap: clamp(5px, 1.25vmin, 16px);
   min-height: var(--safari-area);
   background: linear-gradient(#adf6ffe0,#dcffff8c 50%,#8fe0b769), url(/art/discovery-v2/environment.webp) center/cover;
@@ -108,7 +108,7 @@
 .safari-feedback .focus-game-message { font-size: clamp(20px,3.8vmin,36px); }
 .safari-focus button[data-flow-hold][aria-pressed="true"] { background:#ffda60; }
 .safari-blend { grid-template-columns: none; grid-auto-columns: 1fr; grid-auto-flow: column; grid-template-rows: 1fr; align-content:center; align-items:center; }
-.safari-blend[data-ready=true] { min-height: 0; flex: none; }
+.safari-blend[data-ready] { min-height: 0; flex: none; }
 .safari-focus .safari-blend .safari-sound { min-height: clamp(52px,12vmin,140px); font-size: clamp(24px,6vmin,60px); }
 .safari-focus[data-safari-stage="segment"] figure {
   flex: 1;
@@ -129,7 +129,7 @@
 @media (min-aspect-ratio: 3/2), (orientation:landscape) and (max-height:600px) {
   .safari-focus[data-board-focus] .focus-game-body:not(.is-menu) { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,2fr); align-content:center; align-items:center; }
   .safari-focus .focus-game-body > * { grid-column: 1; }
-  .safari-focus[data-board-focus] .focus-game-body > :is(.safari-pictures,.safari-feedback,figure,.safari-blend[data-ready=false]) {
+  .safari-focus[data-board-focus] .focus-game-body > :is(.safari-pictures,.safari-feedback,figure) {
     grid-column: 2; grid-row: 1 / span 8; height: calc(var(--safari-area) - 2 * var(--safari-gap));
   }
   .safari-focus[data-safari-stage="segment"] .focus-game-body:not(.is-menu) { grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); }
@@ -140,3 +140,11 @@
   .safari-focus[data-safari-stage] .focus-game-actions { gap:4px; }
   .safari-voice small { font-size:12px; }
 }
+.safari-focus .safari-blend .safari-sound[data-current] {
+  background: linear-gradient(#fff79e,#ffca38);
+  border-color: white;
+  color: #432176;
+  box-shadow: 0 4px #cd8219,0 0 14px #fff;
+}
+.safari-focus .safari-blend .safari-sound[aria-pressed=true] { background: #80f3cf; color: #194465; }
+.safari-focus[data-board-focus] .safari-picture:disabled { opacity: .78; filter: saturate(.75); }
