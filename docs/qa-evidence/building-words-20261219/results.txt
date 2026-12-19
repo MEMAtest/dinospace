@@ -1,0 +1,41 @@
+tmp/luna185-release.log
+820 Spelling Studio PASS reduce audio 10
+1440 Spelling Studio PASS no-preference audio 10
+390 Spelling Studio PASS no-preference audio 10
+820 Dino Hangman PASS reduce audio 4
+390 Dino Hangman PASS no-preference audio 4
+1440 Dino Hangman PASS no-preference audio 4
+tmp/luna185-live.log
+1440 Spelling Studio PASS no-preference audio 10
+390 Spelling Studio PASS no-preference audio 10
+820 Spelling Studio PASS reduce audio 10
+1440 Dino Hangman PASS no-preference audio 5
+390 Dino Hangman PASS no-preference audio 4
+820 Dino Hangman PASS reduce audio 4
+tmp/terra185-release.log
+1440 words PASS 5
+820 words PASS 5
+390 words PASS 5
+1440 hangman PASS 3
+820 hangman PASS 3
+390 hangman PASS 3
+tmp/terra185-live.log
+1440 words PASS 5
+820 words PASS 5
+390 words PASS 5
+1440 hangman PASS 3
+820 hangman PASS 3
+390 hangman PASS 3
+tmp/allWords185-release.log
+words PASS 31
+tmp/allWords185-live.log
+words PASS 31
+tmp/allHang185-release.log
+390 hangman PASS 16 words 14 playback events
+tmp/allHang185-live.log
+390 hangman PASS 16 words 17 playback events
+tmp/allLetters185-release.log
+letters PASS 27
+tmp/allLetters185-live.log
+letters PASS 27
+390 phonics PASS 18 turns 55 playback events 11 distinct

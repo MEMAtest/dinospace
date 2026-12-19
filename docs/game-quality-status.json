@@ -3211,5 +3211,14 @@
     "gatewayDeployment": "6b25e27d2bca127217e8204a",
     "testsPassed": 888,
     "liveChecks": "Continuous Letter Launch and Sound Safari. Both reviewers passed 6 runs each per environment. All 27 and 18 questions on phone. See first-sounds-20261219."
+  },
+  "buildingWords20261219": {
+    "runtime": "04945547a86ea09884415b1b4be288f7aa1cb6f1",
+    "worker": "amari-discovery-v185",
+    "backendUrl": "https://dinospace-r8xxn3r06-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_7A983artjERkbhrcLBk4T1kCwxvQ",
+    "gatewayDeployment": "6b25e53c4afcd077db1893b2",
+    "testsPassed": 888,
+    "liveChecks": "Continuous Spelling Studio and Dino Hangman. Each reviewer ran six checks per environment. 31 spelling, 16 rescue and 27 Letter Launch turns on phone. See building-words-20261219."
   }
 }

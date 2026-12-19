@@ -2,6 +2,43 @@
 
 Work from the first open pair. Only check a game off after both testers have played the pair on the public build and the evidence is linked. Resume interrupted work before moving on.
 
+## 14 · German Garage and Fact Finder
+
+Use familiar objects to practise words. Explore a picture to investigate a question.
+
+- [ ] **German Garage**
+- [ ] **Fact Finder**
+
+## 15 · My Writing Desk and Storybook Studio
+
+Write directly on a postcard. Keep the library and offer speech or typing, editable recognition and illustrated style previews. Protect original books.
+
+- [ ] **My Writing Desk**
+- [ ] **Storybook Studio**
+
+## 16 · Memory Match and Shadow Match
+
+Use the full area for stable, readable cards and silhouettes. Match by touch or keyboard.
+
+- [ ] **Memory Match**
+- [ ] **Shadow Match**
+
+## 17 · Spot the Difference and Puzzle Studio
+
+Keep both pictures legible. Fit pieces to a visible guide in both puzzle collections.
+
+- [ ] **Spot the Difference**
+- [ ] **Puzzle Studio**
+
+## 18 · Chess Explorers and Cosmic Tic-Tac-Toe
+
+Keep the whole board visible. Animate the move, show the consequence and make the next turn clear.
+
+- [ ] **Chess Explorers**
+- [ ] **Cosmic Tic-Tac-Toe**
+
+# Completed pairs
+
 ## 09 · Taking away and jumping
 
 - [x] **Subtraction Station** · Swipe toys away, undo a mistake and find the extras in two groups.
@@ -34,8 +71,12 @@ Work from the first open pair. Only check a game off after both testers have pla
 
 ## 13 · Building words
 
-- [ ] **Spelling Studio** · Move letters into place and hear the word come together.
-- [ ] **Dino Hangman** · Discover missing letters with sound clues to help the dinosaur escape.
+- [x] **Spelling Studio** · Move letters into place and hear the word come together.
+- [x] **Dino Hangman** · Discover missing letters with sound clues to help the dinosaur escape.
+
+[v185 · Before, after and test results](qa-evidence/building-words-20261219/README.md) · [Play Spelling Studio](https://dinospace.netlify.app/#/play/words) · [Play Dino Hangman](https://dinospace.netlify.app/#/play/hangman)
+
+Next up are [pairs 14–18](gameplay-pairs.md#next-builds), starting with German Garage and Fact Finder.
 
 ## How a pair passes
 

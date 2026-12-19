@@ -20,16 +20,16 @@ Keep play continuous. After a discovery, leave the useful feedback on screen whi
 - [Quick turns](qa-evidence/quick-turns-20261218/README.md) · v182 · Monster Math and Make 10 advance automatically. The shared Last turn dialog is retired.
 - [Time Teller and Curriculum Quest](qa-evidence/clock-and-quest-20261218/README.md) · v183 · Set the hands, fly between map stops and resume at the same question.
 - [Letter Launch and Sound Safari](qa-evidence/first-sounds-20261219/README.md) · v184 · Tap or drag a sound, pause or continue, refresh and resume.
+- [Spelling Studio and Dino Hangman](qa-evidence/building-words-20261219/README.md) · v185 · Build words and rescue the dinosaur with same-word retries.
 
 ## Next builds
 
-[Track the ten games in pairs 09–13](next-ten-games.md)
+[Track the next ten games in pairs 14–18](next-ten-games.md)
 
 Work down the list in pairs. Move each row to the release record with the actual build and links to the verified results. Puzzle Studio covers the two existing puzzle routes.
 
 | Pair | Games | What to try in play |
 | --- | --- | --- |
-| 13 | Spelling Studio and Dino Hangman | Build and hear a word. Use its sounds to rescue a dinosaur. |
 | 14 | German Garage and Fact Finder | Use familiar objects to practise words. Explore a picture to investigate a question. |
 | 15 | My Writing Desk and Storybook Studio | Write directly on a postcard. Keep the library and offer speech or typing, editable recognition and illustrated style previews. Protect original books. |
 | 16 | Memory Match and Shadow Match | Use the full area for stable, readable cards and silhouettes. Match by touch or keyboard. |
