@@ -31,3 +31,9 @@
 @media(max-height:760px),(orientation:landscape){
  .spelling-focus [data-word-builder-stage] .spelling-focus-art{height:24dvh;font-size:19dvh}
 }
+.spelling-focus [data-word-builder-stage] :is(.focus-game-heading,.focus-game-message){
+ background:#f8fcff; color:#243669; text-align:center; border-radius:20px;
+ padding:5px 14px; margin:0; box-shadow:0 3px 0 #32569a36;
+}
+.spelling-focus [data-word-builder-stage] .focus-game-heading h1{font-size:clamp(21px,4vmin,36px)}
+.spelling-focus-art .word-cell{height:100%;max-width:100%;aspect-ratio:1;border-radius:20%}

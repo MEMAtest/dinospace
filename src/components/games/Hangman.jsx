@@ -4,8 +4,7 @@ import { readHangmanBookmark, rescueKeys, SHIELDS as MAX_MISTAKES } from '../../
 import { storeBookmark } from '../../data/mathsBookmark.js';
 import { learningPictureFor } from '../learning/pictureClues.js';
 import { SPELLING_WORD_ART } from '../../data/spellingStudio.js';
-import { SOUND_SAFARI_WORDS } from '../../data/soundSafariAdventure.js';
-import safariArt from '../../assets/sound-safari/word-pictures-v1.webp';
+import { WordCell } from './WordCell.jsx';
 import './rescueTrail.css';
 import { Shield, Volume2, ZoomIn, ZoomOut } from 'lucide-react';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
@@ -17,11 +16,8 @@ import { commitHangmanLevel, hangmanPointsForRun, isHangmanLevelUnlocked, positi
 
 function Picture({ word }) {
   const art = SPELLING_WORD_ART[word.word] || learningPictureFor(word.word);
-  const cell = SOUND_SAFARI_WORDS.findIndex(item => item.id === word.id);
   if (art) return <img alt="" src={art.src} />;
-  if (cell >= 0) return <span style={{ backgroundImage: 'url(' + safariArt + ')', backgroundSize: '300% 600%',
-    backgroundPosition: (cell % 3) * 50 + '% ' + Math.floor(cell / 3) * 20 + '%' }} />;
-  return <span>{word.emoji}</span>;
+  return <WordCell word={word.word} fallback={<span>{word.emoji}</span>} />;
 }
 
 const freshRound = () => ({ guessedLetters: [], roundState: 'playing', hintsUsed: 0, hadMistake: false, repeated: false });

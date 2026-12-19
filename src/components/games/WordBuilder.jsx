@@ -1,3 +1,4 @@
+import { WordCell } from './WordCell.jsx';
 import { useTileDrop } from './useTileDrop.js';
 import MissionFlow from './MissionFlow.jsx';
 import Refresh from '../shared/Refresh.jsx';
@@ -445,7 +446,7 @@ const WordBuilder = ({ playerId, replayCopy, onBack, playSfx, soundOn, onToggleS
               <div className="spelling-focus-art">
                 {picture ? <img src={picture.src} alt={artworkDescription} /> : word.word === 'TAN'
                   ? <span role="img" aria-label={artworkDescription} className="block h-20 w-20 rounded-2xl" style={{ backgroundColor: '#d2b48c' }} />
-                  : <span role="img" aria-label={artworkDescription}>{word.emoji}</span>}
+                  : <WordCell word={word.word} label={artworkDescription} fallback={<span role="img" aria-label={artworkDescription}>{word.emoji}</span>}/>}
               </div>
               {mode === 'copy'
                 ? <p aria-label={`Word to copy: ${word.word}`} className="spelling-focus-model">{word.word}</p>
