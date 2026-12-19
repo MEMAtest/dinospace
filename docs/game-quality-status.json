@@ -3229,5 +3229,14 @@
     "gatewayDeployment": "6b2658cec518553cca3ce385",
     "testsPassed": 889,
     "liveChecks": "Continuous German Garage and Fact Finder. Both reviewers completed six runs each on draft and live. Additional phone run covered 11 vocabulary matches, 14 driving commands and 16 offline discoveries. See garage-facts-20261219."
+  },
+  "postcardsStories20261219": {
+    "runtime": "edfae3bb871709218116c159fc42cec97602f305",
+    "worker": "amari-discovery-v187",
+    "backendUrl": "https://dinospace-gnxdfzsbf-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_B8jLtCEht5d41JF3E8eqHnostjaC",
+    "gatewayDeployment": "6b26db57961dfd1528c21ea1",
+    "testsPassed": 892,
+    "liveChecks": "Postcards and editable story ideas. Each reviewer passed six checks on draft and live. Offline reload and simulated recognition checked. No paid generation or physical mic. See postcards-stories-20261219."
   }
 }

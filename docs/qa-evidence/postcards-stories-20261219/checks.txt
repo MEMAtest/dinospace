@@ -1,0 +1,57 @@
+edfae3bb871709218116c159fc42cec97602f305
+/* https://dinospace-gnxdfzsbf-memas-projects-23a0001d.vercel.app/:splat 200!
+6b26db57961dfd1528c21ea1
+ℹ tests 892
+ℹ suites 0
+ℹ pass 892
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20802.872084
+release
+1440 My Writing Desk PASS release audio 1
+390 My Writing Desk PASS release audio 1
+820 My Writing Desk PASS release audio 1
+1440 Storybook Studio PASS release audio 15
+390 Storybook Studio PASS release audio 16
+820 Storybook Studio PASS release audio 16
+1440 writingdesk PASS
+390 writingdesk PASS
+820 writingdesk PASS
+1440 storybooks PASS
+390 storybooks PASS
+820 storybooks PASS
+issues 0
+deep PASS worker offline writing, stamp and next, restored creator and illustrations, picture studio round trip
+live
+390 My Writing Desk PASS live audio 1
+1440 My Writing Desk PASS live audio 1
+820 My Writing Desk PASS live audio 1
+1440 Storybook Studio PASS live audio 16
+390 Storybook Studio PASS live audio 16
+820 Storybook Studio PASS live audio 16
+1440 writingdesk PASS
+820 writingdesk PASS
+390 writingdesk PASS
+1440 storybooks PASS
+820 storybooks PASS
+390 storybooks PASS
+issues 0
+deep PASS worker offline writing, stamp and next, restored creator and illustrations, picture studio round trip
+{
+  "/assets/arcade-AKH_Hq4H.js": "d3b7bfe05cc41008597c42737d296e71a48ef5e14361b0e49a7c916a096646dd",
+  "/assets/arcade-DWKTcIIG.css": "4c6a1a407ca71aa4d8d092afa48c9f143102a12d2d4c66dd54b32c5f3d404270",
+  "/assets/RoundedBoxGeometry-BDePcb2W.js": "ede7c5de8777b8c9bd73400b85d0fe04ee32c7d122c2330a15ffbf1a5995d9a1",
+  "/assets/WritingDesk-BNdruFfs.js": "36fe0ee86fdbe335e42a0fa575070f96d8c7652ea83d9368011303edb49cd31e",
+  "/assets/CodeCadets-Ds3cZQf9.js": "9d254711a7fd87fa5d9e1986c486b28ff5137512929253caf421e079bbf2649a",
+  "/assets/SolarSystem-h1eGrh85.js": "ec940c9882e1e772138c776c4ec739970fbe93a5d1154409a87ee0eefdbf6d42",
+  "/assets/AmariLetterTrace-Ch9W1t0D.js": "517ded213d1ca27ec7a9213071d80fa69e4827af686eb152f112a642db249586",
+  "/assets/AmariLetterTrace-CI0TAZdy.css": "ac794ce2f5ed877f4bfcb7b53cb8d49bcdf92a92b141c3e6d3742fb4a3cc3f1a",
+  "/assets/odd-toys-Dek6SqMH.webp": "87ed97dba0a19b49130dc82c056586b6d3c90eac77db11f71154441a1c090fcb",
+  "/assets/AmariCountTheStars-ktge3e7k.js": "b013c1c523bbabf0f988560eace7a8b2b733035af3b8ba25c44f5d1ae1fa6111",
+  "/assets/continent-map-Byxkyp1W.svg": "f2cf031eea577a99c379e5d0a9afcd29757c23d1b13c0812ed29ac5621428a5f",
+  "/assets/history-clues-CvoRkM6w.webp": "33269e8531443ad8d1f65611fa35135816aa99b374c01307715f5e50fe4e763e",
+  "/assets/FactFinder-B6mv50BM.js": "017ef4754b440567e667844498a35d34e2eb86f922934ffc181a0fc777c60c07",
+  "/assets/FactFinder-CUCbjKHq.css": "bc3d62a865a1f6c974ee77a360c9b4925ffa2b5d6ab555dd405d86de264e0448"
+}
