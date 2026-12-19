@@ -21,6 +21,7 @@ Keep play continuous. After a discovery, leave the useful feedback on screen whi
 - [Time Teller and Curriculum Quest](qa-evidence/clock-and-quest-20261218/README.md) · v183 · Set the hands, fly between map stops and resume at the same question.
 - [Letter Launch and Sound Safari](qa-evidence/first-sounds-20261219/README.md) · v184 · Tap or drag a sound, pause or continue, refresh and resume.
 - [Spelling Studio and Dino Hangman](qa-evidence/building-words-20261219/README.md) · v185 · Build words and rescue the dinosaur with same-word retries.
+- [German Garage and Fact Finder](qa-evidence/garage-facts-20261219/README.md) · v186 · Paint, park, drive and explore picture trails with saved turns.
 
 ## Next builds
 
@@ -30,7 +31,6 @@ Work down the list in pairs. Move each row to the release record with the actual
 
 | Pair | Games | What to try in play |
 | --- | --- | --- |
-| 14 | German Garage and Fact Finder | Use familiar objects to practise words. Explore a picture to investigate a question. |
 | 15 | My Writing Desk and Storybook Studio | Write directly on a postcard. Keep the library and offer speech or typing, editable recognition and illustrated style previews. Protect original books. |
 | 16 | Memory Match and Shadow Match | Use the full area for stable, readable cards and silhouettes. Match by touch or keyboard. |
 | 17 | Spot the Difference and Puzzle Studio | Keep both pictures legible. Fit pieces to a visible guide in both puzzle collections. |

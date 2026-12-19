@@ -1,0 +1,64 @@
+6db94e2364d4a0cc3b936416480b112d15e10055
+/* https://dinospace-cne4t9td8-memas-projects-23a0001d.vercel.app/:splat 200!
+6b2658cec518553cca3ce385
+ℹ tests 889
+ℹ suites 0
+ℹ pass 889
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22173.172417
+release
+1440 German Garage PASS release no-preference audio 7
+390 German Garage PASS release no-preference audio 7
+820 German Garage PASS release reduce audio 7
+1440 Fact Finder PASS release no-preference audio 8
+390 Fact Finder PASS release no-preference audio 8
+820 Fact Finder PASS release reduce audio 8
+1440 german PASS
+820 german PASS
+390 german PASS
+1440 factfinder PASS
+390 factfinder PASS
+820 factfinder PASS
+issues 0
+deep PASS 11 words 14 commands 16 offline fact stops offline German reopen
+live
+1440 German Garage PASS live no-preference audio 7
+820 German Garage PASS live reduce audio 7
+390 German Garage PASS live no-preference audio 7
+1440 Fact Finder PASS live no-preference audio 8
+820 Fact Finder PASS live reduce audio 8
+390 Fact Finder PASS live no-preference audio 8
+1440 german PASS
+390 german PASS
+820 german PASS
+1440 factfinder PASS
+390 factfinder PASS
+820 factfinder PASS
+issues 0
+deep PASS 11 words 14 commands 16 offline fact stops offline German reopen
+{
+  "/assets/arcade-CyMscsUh.js": "1701ae35285a9db6c2820b15aaca27291ec11cd66b2097936e5b97b0d1074226",
+  "/assets/arcade-CD8X9Rp0.css": "411aa2c3aea604f6c49bc1e123417a59b17314b7bdf13139ffa3199b33c20350",
+  "/assets/RoundedBoxGeometry-BDePcb2W.js": "ede7c5de8777b8c9bd73400b85d0fe04ee32c7d122c2330a15ffbf1a5995d9a1",
+  "/assets/SceneBook-BpTUZ2d7.js": "7cd7af86d160af9987040a60f2a09487f2753eee58d9823318da71f764306420",
+  "/assets/CodeCadets-Ds3cZQf9.js": "9d254711a7fd87fa5d9e1986c486b28ff5137512929253caf421e079bbf2649a",
+  "/assets/SolarSystem-BXJBiQb7.js": "e9fc86c7b15dcb3bff348cf07671a6d6e4c4d8bf884a3e618fc043bf1185b8cf",
+  "/assets/AmariLetterTrace-B7WUBOJJ.js": "63db4070645cf24c356fd68a2168f7d50c459f05bc1e453f0e008013e2616ffa",
+  "/assets/AmariLetterTrace-CI0TAZdy.css": "ac794ce2f5ed877f4bfcb7b53cb8d49bcdf92a92b141c3e6d3742fb4a3cc3f1a",
+  "/assets/odd-toys-Dek6SqMH.webp": "87ed97dba0a19b49130dc82c056586b6d3c90eac77db11f71154441a1c090fcb",
+  "/assets/AmariCountTheStars-CeED_wrJ.js": "8c351ba60e362b43846e1122f3811f5c64c7ff95b2596dbf92da47fafb613902",
+  "/assets/continent-map-Byxkyp1W.svg": "f2cf031eea577a99c379e5d0a9afcd29757c23d1b13c0812ed29ac5621428a5f",
+  "/assets/history-clues-CvoRkM6w.webp": "33269e8531443ad8d1f65611fa35135816aa99b374c01307715f5e50fe4e763e",
+  "/assets/FactFinder-C3VCQ-uC.js": "d3a26ab4658d2f6599e2931987fb8d540fd498a87cc6c73ef64da27494d9e041",
+  "/assets/FactFinder-CUCbjKHq.css": "bc3d62a865a1f6c974ee77a360c9b4925ffa2b5d6ab555dd405d86de264e0448"
+}
+Repeat after shell wrapper error, exit 0
+1440 German Garage PASS recheck no-preference audio 7
+390 German Garage PASS recheck no-preference audio 7
+820 German Garage PASS recheck reduce audio 7
+1440 Fact Finder PASS recheck no-preference audio 8
+390 Fact Finder PASS recheck no-preference audio 8
+820 Fact Finder PASS recheck reduce audio 8

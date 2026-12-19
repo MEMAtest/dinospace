@@ -3220,5 +3220,14 @@
     "gatewayDeployment": "6b25e53c4afcd077db1893b2",
     "testsPassed": 888,
     "liveChecks": "Continuous Spelling Studio and Dino Hangman. Each reviewer ran six checks per environment. 31 spelling, 16 rescue and 27 Letter Launch turns on phone. See building-words-20261219."
+  },
+  "garageFacts20261219": {
+    "runtime": "6db94e2364d4a0cc3b936416480b112d15e10055",
+    "worker": "amari-discovery-v186",
+    "backendUrl": "https://dinospace-cne4t9td8-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_9Qns4SwcfJczjzAy2ZugB6YvEgnk",
+    "gatewayDeployment": "6b2658cec518553cca3ce385",
+    "testsPassed": 889,
+    "liveChecks": "Continuous German Garage and Fact Finder. Both reviewers completed six runs each on draft and live. Additional phone run covered 11 vocabulary matches, 14 driving commands and 16 offline discoveries. See garage-facts-20261219."
   }
 }

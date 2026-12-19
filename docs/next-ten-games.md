@@ -2,13 +2,6 @@
 
 Work from the first open pair. Only check a game off after both testers have played the pair on the public build and the evidence is linked. Resume interrupted work before moving on.
 
-## 14 · German Garage and Fact Finder
-
-Use familiar objects to practise words. Explore a picture to investigate a question.
-
-- [ ] **German Garage**
-- [ ] **Fact Finder**
-
 ## 15 · My Writing Desk and Storybook Studio
 
 Write directly on a postcard. Keep the library and offer speech or typing, editable recognition and illustrated style previews. Protect original books.
@@ -76,7 +69,16 @@ Keep the whole board visible. Animate the move, show the consequence and make th
 
 [v185 · Before, after and test results](qa-evidence/building-words-20261219/README.md) · [Play Spelling Studio](https://dinospace.netlify.app/#/play/words) · [Play Dino Hangman](https://dinospace.netlify.app/#/play/hangman)
 
-Next up are [pairs 14–18](gameplay-pairs.md#next-builds), starting with German Garage and Fact Finder.
+## 14 · German Garage and Fact Finder
+
+Use familiar objects to practise words. Explore a picture to investigate a question.
+
+- [x] **German Garage**
+- [x] **Fact Finder**
+
+[v186 · Before, after and test results](qa-evidence/garage-facts-20261219/README.md) · [Play German Garage](https://dinospace.netlify.app/#/play/german) · [Play Fact Finder](https://dinospace.netlify.app/#/play/factfinder)
+
+Next up are [pairs 15–18](gameplay-pairs.md#next-builds), starting with My Writing Desk and Storybook Studio.
 
 ## How a pair passes
 
