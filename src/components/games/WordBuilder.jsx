@@ -431,7 +431,7 @@ const WordBuilder = ({ playerId, replayCopy, onBack, playSfx, soundOn, onToggleS
         {sessionTarget > 0 && <Refresh/>}
       </div>
       <header className="focus-game-heading">
-        {!optionsOpen && <p>Spelling Studio · {stageName}{sessionTarget > 0 ? ` · ${stageCount} of ${sessionTarget} words` : ` · ${score} completed`}</p>}
+        {!optionsOpen && <p>Spelling Studio{sessionTarget ? '' : ' · ' + stageName}{sessionTarget > 0 ? ` · ${stageCount} of ${sessionTarget} words` : ` · ${score} completed`}</p>}
         <h1>{optionsOpen ? 'Spelling Studio' : mode === 'caption' ? 'Copy the caption' : mode === 'missing' ? 'Find the missing sound' : mode === 'copy' ? 'Tap or drag the letters' : 'Listen and spell'}</h1>
       </header>
       {optionsOpen ? <FocusMenu choices={menuOptions} /> : <>

@@ -1,3 +1,5 @@
+import tan from './tan.svg';
+import gap from './gap.svg';
 // Reuse the existing reviewed, offline-ready illustrations for matching words.
 // Keep this UI-only map separate from Node-consumed teaching data.
 import apple from '../../assets/memory-match/apple-v1-card.webp';
@@ -12,6 +14,8 @@ import rock from '../../assets/memory-match/moon-rock-v1-card.webp';
 import sun from '../../assets/memory-match/sun-v1-card.webp';
 
 const PICTURES = Object.freeze({
+  TAN: { src: tan, alt: 'A light tan colour swatch.' },
+  GAP: { src: gap, alt: 'An empty space between two blue blocks.' },
   APPLE: { src: apple, alt: 'A red apple.' },
   CAT: { src: '/art/rescue-animals-v2/animal-kitten.webp', alt: 'An orange cat.' },
   CHIP: { src: chips, alt: 'Golden potato chips.' },
