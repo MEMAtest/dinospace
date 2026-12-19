@@ -1,6 +1,6 @@
 // Bump the app shell cache when compiled application assets change. Media has
 // its own stable cache so an app upgrade does not discard clips already used.
-const CACHE_NAME = 'amari-discovery-v186';
+const CACHE_NAME = 'amari-discovery-v187';
 const MEDIA_CACHE_NAME = 'amari-discovery-media-v1';
 const PRECACHE_ASSETS = []; // __PRECACHE_ASSETS__
 // The illustrated selectors use public URLs outside the compiled assets.
@@ -18,7 +18,7 @@ const FLIGHT_ART = [
   ...['creative', 'explore', 'maths', 'read-write', 'thinking'].map(id => `/art/catalog-v3/world-${id}.webp`),
   ...['codecadets', 'counting', 'dinojigsaw', 'phonics'].map(id => `/art/catalog-v3/game-${id}.webp`),
   ...['body', 'fins', 'flame', 'nose', 'window'].map(id => `/art/rocket-parts-v2/rocket-${id}.webp`),
-  '/models/solar-v2/earth.glb',
+  '/models/solar-v2/earth.glb', '/models/solar-v2/earth.png',
 ];
 const RESCUE_SOLAR_ART = [
   '/art/catalog-v3/game-ladder.webp', '/art/rescue-animals-v2/ladder-truck.webp',

@@ -1,10 +1,16 @@
+import StoryIdea from './StoryIdea.jsx';
+import {loadCreative,saveCreative} from '../../data/creativeDraft.js';
+import moon from '../../assets/memory-match/full-moon-v1-card.webp';
+import drawn from '../../assets/puzzle-pop/dino-moon.svg';
+import model from '../../assets/puzzle-pop/dino-moon-3d.webp';
+import './storyIdea.css';
 import { useEffect, useState } from 'react';
 import { BookOpen, Check, Circle, LoaderCircle, Sparkles, WandSparkles } from 'lucide-react';
 import { GameBackButton } from '../shared/Navigation.jsx';
 import { STORYBOOK_AGE_BANDS, STORYBOOK_STYLES, MAX_STORY_TOPIC_LENGTH } from '../../data/storybookValidation.js';
 import { isStoryGenerationStepComplete } from '../../data/storybookProgress.js';
 
-const styleLabels = { '3d': 'Colourful 3D animation', 'painted-2d': 'Hand-painted 2D', realistic: 'Warm realistic' };
+const samples = {'3d':[model,'3D'],'painted-2d':[drawn,'Painted'],realistic:[moon,'Realistic']};
 const ideas = [
   { label: 'Dinosaur', image: '/storybooks/rex-missing-moon-map/cover.webp', match: /\bdino|\b\w+saurus\b|\bt.?rex\b/i, topic: 'A little dinosaur learns to spell and write a note for a friend.' },
   { label: 'Fox', image: '/storybooks/luna-whispering-forest/cover.webp', match: /\bfox/i, topic: 'A fox follows a trail of fireflies to help a friend in the forest.' },
@@ -21,9 +27,16 @@ const stageCopy = {
 };
 
 const StorybookCreator = ({ onClose, onCreate, onPause, onShelf, seriesOptions = [], selectedChild, initialSeriesId = '', busy = false, progress = null, error = '', dailyLimitReached = false }) => {
-  const [topic, setTopic] = useState('');
+  const draftKey = 'story_idea_v1:'+JSON.stringify([selectedChild?.id,initialSeriesId]);
+  const [draft,setDraft] = useState(()=>loadCreative(draftKey,{topic:'',style:'3d'},d=>
+    typeof d?.topic==='string' && d.topic.length<=MAX_STORY_TOPIC_LENGTH && STORYBOOK_STYLES.includes(d.style)));
+  const {topic,style}=draft.value;
+  const [recording,setRecording]=useState(false);
+  const update=change=>setDraft(saveCreative(draftKey,draft,{...draft.value,...change}));
+  const setTopic=topic=>update({topic});
+  const setStyle=style=>update({style});
   const [ageBand, setAgeBand] = useState(selectedChild?.ageBand || '5-6');
-  const [style, setStyle] = useState('3d');
+
   const [seriesId, setSeriesId] = useState(initialSeriesId);
   const [now, setNow] = useState(() => Date.now());
 
@@ -39,7 +52,7 @@ const StorybookCreator = ({ onClose, onCreate, onPause, onShelf, seriesOptions =
 
   const submit = (event) => {
     event.preventDefault();
-    if (!topic.trim() || dailyLimitReached || busy || savedDraft) return;
+    if (recording || !topic.trim() || dailyLimitReached || busy || savedDraft) return;
     onCreate({ topic: topic.trim(), ageBand, style, seriesId, childId: selectedChild?.id || 'amari' });
   };
 
@@ -69,9 +82,9 @@ const StorybookCreator = ({ onClose, onCreate, onPause, onShelf, seriesOptions =
             <ol className="mt-4 space-y-1 text-sm font-black"><Step stage="planning">Plan the adventure</Step><Step stage="cover">Create the cover picture</Step><Step stage="image">Illustrate {page ? `page ${page} of ${pageCount}` : `all ${pageCount} pages`}</Step>{!progress?.picturesOnly && <Step stage="narration">Record each page</Step>}<Step stage="complete">Save the book for offline reading</Step></ol>
             <div className="mt-5 flex flex-wrap gap-3"><button type="button" onClick={onPause} className="min-h-12 flex-1 rounded-2xl border-2 border-indigo-200 px-4 py-3 font-black text-indigo-800">{progress?.title ? 'Pause and save progress' : 'Cancel request'}</button><button type="button" onClick={onShelf} disabled={!progress?.title} className="min-h-12 flex-1 rounded-2xl bg-indigo-700 px-4 py-3 font-black text-white disabled:cursor-not-allowed disabled:opacity-50">Back to story shelf</button></div>
           </div>;
-        })() : <form onSubmit={submit} className="pt-5">
+        })() : <form onSubmit={submit} className="story-maker-form">
             <div className="flex items-center gap-3"><div className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-indigo-500 to-fuchsia-500 text-white"><WandSparkles size={28} /></div><div><p className="text-xs font-black uppercase tracking-[0.18em] text-indigo-600">Story maker</p><h2 id="storybook-creator-title" className="text-2xl font-black">Create a new story</h2></div></div>
-            {!savedDraft && <fieldset className="mt-4">
+            {!savedDraft && <fieldset disabled={recording} className="mt-4">
               <legend className="mb-2 text-sm font-black text-slate-700">Pick a starter or write your own idea</legend>
               <div className="grid grid-cols-3 gap-2">
                 {ideas.map(item => <button key={item.label} type="button" aria-pressed={item === idea} onClick={() => setTopic(item.topic)} className="overflow-hidden rounded-xl border-2 border-indigo-200 bg-white font-black aria-pressed:border-indigo-700 aria-pressed:bg-indigo-100">
@@ -80,18 +93,25 @@ const StorybookCreator = ({ onClose, onCreate, onPause, onShelf, seriesOptions =
                 </button>)}
               </div>
             </fieldset>}
-            {!savedDraft && <label htmlFor="storybook-topic" className="mt-4 block text-sm font-black text-slate-700">What should the story be about?</label>}
-            {!savedDraft && <textarea id="storybook-topic" value={topic} onChange={(event) => setTopic(event.target.value.slice(0, MAX_STORY_TOPIC_LENGTH))} maxLength={MAX_STORY_TOPIC_LENGTH} rows={2} placeholder="A little dinosaur learns to write…" className="mt-2 w-full resize-none rounded-2xl border-2 border-indigo-200 bg-white px-4 py-3 font-semibold outline-none focus:border-indigo-500" required />}
             {!savedDraft && <>
-            <div className="mt-1 text-right text-xs font-bold text-slate-500">{topic.length}/{MAX_STORY_TOPIC_LENGTH}</div>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2"><label className="text-sm font-black text-slate-700">Reading age<select value={ageBand} onChange={(event) => setAgeBand(event.target.value)} className="mt-2 w-full rounded-xl border-2 border-indigo-100 bg-white px-3 py-3 font-black">{STORYBOOK_AGE_BANDS.map((band) => <option key={band} value={band}>Ages {band.replace('-', '–')}</option>)}</select><span className="mt-1 block text-xs font-bold text-slate-500">Suggested for {selectedChild?.displayName || 'this reader'}: {selectedChild?.ageBand || '5-6'}</span></label><label className="text-sm font-black text-slate-700">Picture style<select value={style} onChange={(event) => setStyle(event.target.value)} className="mt-2 w-full rounded-xl border-2 border-indigo-100 bg-white px-3 py-3 font-black">{STORYBOOK_STYLES.map((value) => <option key={value} value={value}>{styleLabels[value]}</option>)}</select></label></div>
+            <StoryIdea topic={topic} update={setTopic} recording={recording} setRecording={setRecording}/>
+            {(draft.failed || draft.blocked) && <p role="alert">Idea not saved. Copy your words before leaving.</p>}
+            <fieldset><legend>Choose a picture style</legend>
+              <div className="story-looks">{STORYBOOK_STYLES.map(value=>
+                <button type="button" key={value} aria-pressed={style===value} onClick={()=>setStyle(value)}>
+                  <img src={samples[value][0]} alt=""/>{samples[value][1]}
+                </button>)}</div>
+            </fieldset>
+            <details><summary>More choices · Ages {ageBand}</summary>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2"><label className="text-sm font-black text-slate-700">Reading age<select value={ageBand} onChange={(event) => setAgeBand(event.target.value)} className="mt-2 w-full rounded-xl border-2 border-indigo-100 bg-white px-3 py-3 font-black">{STORYBOOK_AGE_BANDS.map((band) => <option key={band} value={band}>Ages {band.replace('-', '–')}</option>)}</select><span className="mt-1 block text-xs font-bold text-slate-500">Suggested for {selectedChild?.displayName || 'this reader'}: {selectedChild?.ageBand || '5-6'}</span></label></div>
             {seriesOptions.length > 0 && <label className="mt-4 block text-sm font-black text-slate-700">Story friends<select value={seriesId} onChange={(event) => { const next = event.target.value; setSeriesId(next); const selected = seriesOptions.find((item) => item.id === next); if (selected?.visualStyle) setStyle(selected.visualStyle); }} className="mt-2 w-full rounded-xl border-2 border-indigo-100 bg-white px-3 py-3 font-black"><option value="">A brand-new story</option>{seriesOptions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select><span className="mt-1 block text-xs font-bold text-slate-500">{selectedSeries ? `Continue with ${selectedSeries.name} and familiar places.` : 'Choose saved characters to see them in a new adventure.'}</span></label>}
+            </details>
             <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800"><BookOpen className="mr-1 inline" size={15} /> {ageBand === '3-4' ? 'Six short pages' : 'Ten pages'}, with a picture and read-aloud voice on each page. Connect to the internet to make a new story.</p>
             </>}
             {(error || dailyLimitReached) && <p className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-sm font-bold text-rose-700" role="alert">{dailyLimitReached ? 'Today’s story-making limit has been reached. Please try again tomorrow.' : error}</p>}
             <div className="mt-5 flex gap-3"><button type="button" onClick={onClose} className="flex-1 rounded-2xl border-2 border-slate-200 px-4 py-3 font-black text-slate-600">{savedDraft ? 'Close' : 'Cancel'}</button>{savedDraft
               ? <button type="button" onClick={onShelf} className="flex-[1.5] rounded-2xl bg-indigo-700 px-4 py-3 font-black text-white">Go to saved story</button>
-              : <button type="submit" disabled={!topic.trim() || dailyLimitReached} className="flex-[1.5] inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-4 py-3 font-black text-white shadow-lg disabled:cursor-not-allowed disabled:opacity-50"><Sparkles size={18} /> {error ? 'Try making the story again' : 'Create story'}</button>}</div>
+              : <button type="submit" disabled={recording || !topic.trim() || dailyLimitReached} className="flex-[1.5] inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-4 py-3 font-black text-white shadow-lg disabled:cursor-not-allowed disabled:opacity-50"><Sparkles size={18} /> {error ? 'Try making the story again' : 'Create story'}</button>}</div>
         </form>}
       </section>
     </div>

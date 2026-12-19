@@ -39,6 +39,7 @@ function Scene({ page }) {
 export default function SceneBook({
   player,
   openProjects,
+  openCards,
   projectsLabel = 'Writing projects',
   soundOn = true,
   onToggleSound,
@@ -150,7 +151,7 @@ export default function SceneBook({
           {reader ? 'Edit story' : projectsLabel}
         </button>
         <h1>
-          Story <em>Studio</em>
+          {openCards ? <button disabled={book.failed} onClick={openCards}>Postcards</button> : <>Story <em>Studio</em></>}
         </h1>
         <button
           aria-label={muted ? 'Sound on' : 'Mute story'}

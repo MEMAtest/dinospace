@@ -1,0 +1,17 @@
+.story-maker-form{font-size:15px;font-weight:800;color:#292350}
+.story-maker-form :is(fieldset,details,.idea-prompt){margin-top:10px}
+.story-maker-form :is(button,summary){min-height:44px;cursor:pointer}
+.story-maker-form button img{height:clamp(55px,10dvh,110px);width:100%;object-fit:cover}
+.story-maker-form button[aria-pressed=true]{box-shadow:0 0 0 3px #7052cc;background:#fff2ba}
+.story-maker-form textarea{width:100%;border:2px solid #aea1e5;padding:8px 12px;border-radius:14px;background:white;font-size:17px;margin-top:4px;resize:vertical}
+.story-maker-form small{display:block;font-size:12px;color:#514a77}
+.idea-prompt,.idea-prompt button{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.idea-prompt button{padding:6px 12px;background:#4e3793;border-radius:24px;color:white}
+.story-maker-form summary{display:list-item;line-height:44px}
+.story-maker-form details:not([open]) + p{display:none}
+.story-maker-form>div:last-child{margin-top:6px}
+.story-maker-form .story-looks{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.story-looks button{border:2px solid #d0c5ff;border-radius:14px;overflow:hidden;background:white;padding-bottom:5px}
+.story-looks button:last-child img{background:#182857;object-fit:contain}
+@media(max-height:780px){.story-maker-form button img{height:50px}.story-maker-form h2{font-size:19px}}
+.stories-focus main[inert]{height:calc(100dvh - 62px);overflow:hidden}

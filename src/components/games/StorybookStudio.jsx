@@ -1277,7 +1277,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
       soundChoice,
     ];
     return <div className="focus-game stories-focus" data-board-focus="">
-      <main className={`focus-game-body${focusPanel ? ' is-menu' : ' stories-focus-shelf'}`}>
+      <main inert={showCreator} className={`focus-game-body${focusPanel ? ' is-menu' : ' stories-focus-shelf'}`}>
         <div className="game-back-bar">
           <GameBackButton onClick={focusPanel ? closeOptions : inMyStories ? () => showShelf('all') : leaveToWorld}
             label={focusPanel ? (inMyStories ? 'Back to My stories' : 'Back to story library') : inMyStories ? 'Back to all stories' : libraryExitLabel} />
@@ -1353,7 +1353,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
         {(progressSaveError || completionSaveError || !readerAccess.verified || backupMessage || (!showCreator && creatorError)) && <p role="status" className="focus-game-message">{progressSaveError || completionSaveError || (!readerAccess.verified && (readerCheckError || readerAccessMessage)) || backupMessage || creatorError}</p>}
         <input ref={backupInputRef} type="file" accept="application/json,.json" onChange={importStories} className="hidden" aria-label="Choose a story backup file" />
       </main>
-      {showCreator && <StorybookCreator onClose={() => { if (!creatorBusy) { setShowCreator(false); setInitialSeriesId(''); setCreatorProgress(null); } }} onCreate={createCustomStory} onPause={pauseGeneration} onShelf={openSavedStories} seriesOptions={availableSeries} selectedChild={activeChild} initialSeriesId={initialSeriesId} busy={creatorBusy} progress={creatorProgress} error={creatorError} dailyLimitReached={dailyLimitReached || customRecords.length >= LIBRARY_LIMIT} />}
+      {showCreator && <StorybookCreator key={JSON.stringify([activeChild.id,initialSeriesId])} onClose={() => { if (!creatorBusy) { setShowCreator(false); setInitialSeriesId(''); setCreatorProgress(null); } }} onCreate={createCustomStory} onPause={pauseGeneration} onShelf={openSavedStories} seriesOptions={availableSeries} selectedChild={activeChild} initialSeriesId={initialSeriesId} busy={creatorBusy} progress={creatorProgress} error={creatorError} dailyLimitReached={dailyLimitReached || customRecords.length >= LIBRARY_LIMIT} />}
         {!askia && showProfiles && <StorybookProfiles profiles={profiles} storageState={profileStorageState} activeId={activeChild.id} onSelect={selectChild} onSave={saveProfile} onDelete={removeProfile} onClose={() => setShowProfiles(false)} />}
         {showSeries && <StorybookSeriesLibrary series={series} storageState={seriesStorageState} onSave={saveSeries} onGenerateReference={generateSeriesReference} onUse={(item) => { setInitialSeriesId(item.id); setShowSeries(false); setShowCreator(true); }} onClose={() => setShowSeries(false)} />}
     </div>;

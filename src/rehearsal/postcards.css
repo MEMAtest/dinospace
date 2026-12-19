@@ -1,0 +1,32 @@
+.postcard-play {
+  display:grid;grid-template-rows:auto 1fr auto;gap:clamp(10px,2vh,22px);
+  min-height:calc(100dvh - 60px);padding:clamp(12px,2vw,32px);
+  background:linear-gradient(145deg,#29236d,var(--sky)); color:white;
+  font:800 clamp(16px,2vw,25px)/1.3 ui-rounded,system-ui,sans-serif;
+}
+.postcard-play :is(header,footer,.mail-sky div,button){display:flex;align-items:center;justify-content:center;gap:8px}
+.postcard-play header{justify-content:space-between}
+.postcard-play button{padding:6px 12px;border-radius:18px;min-height:48px;font-size:clamp(15px,2vw,21px)}
+.postcard-play button:is(.mail-go,[aria-pressed=true]){background:#ffdc62;color:#39224f;border-color:#fff7cd;box-shadow:0 4px #d99329}
+.postcard-play .mail-go{flex:1;max-width:540px;min-height:54px}
+.mail-paper{display:grid;grid-template-columns:1fr 1fr;border:7px solid white;border-radius:26px;overflow:hidden;background:#fffcf2;box-shadow:0 10px 24px #14115155}
+.mail-sky{background:radial-gradient(ellipse at center,var(--sky),#14215b);display:grid;justify-items:center;text-align:center;grid-template-rows:auto 1fr auto;align-items:center;padding:14px 6px;gap:8px}
+.mail-sky h1{font-size:clamp(23px,3vw,44px);font-weight:900}
+.mail-sky>img{width:100%;height:clamp(115px,46vh,540px);object-fit:contain;filter:drop-shadow(0 10px 22px #abf4ff52)}
+.mail-sky button img{width:32px;height:32px}
+.mail-note{display:flex;flex-direction:column;gap:12px;padding:clamp(12px,3vw,48px);color:#233266}
+.mail-note :is(textarea,p){white-space:pre-wrap;overflow-wrap:anywhere;flex:1;width:100%;min-height:110px;background:repeating-linear-gradient(transparent 0 calc(1.7em - 1px),#bcd6eb calc(1.7em - 1px) 1.7em);font:600 clamp(18px,2.3vw,32px)/1.7 system-ui;resize:none}
+.mail-note small{font-size:16px}
+.mail-seal{align-self:end;display:flex;gap:5px;transform:rotate(5deg);padding:8px;border:3px dashed #ad4026;color:#ad4026}
+@media(max-width:760px),(orientation:portrait){
+ .mail-paper{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+ .mail-sky>img{height:clamp(90px,24dvh,320px)}
+ .mail-sky button{padding:4px 7px;gap:4px}
+ .mail-sky button img{width:22px;height:22px}
+ .mail-note{gap:8px}
+}
+@media(max-height:760px){.mail-sky>img{height:18dvh}.mail-note{padding:10px}.mail-note textarea{min-height:75px}}
+.studio-shell .postcard-play footer{padding:0;background:none;box-shadow:none;margin:0 auto;width:100%;flex-wrap:wrap}
+.mail-note p{max-height:40dvh;overflow:auto}
+@media(max-width:760px){.mail-note p{max-height:22dvh}}
+@media(max-width:360px){.mail-sky button img{display:none}.postcard-play button{padding:5px 7px;font-size:14px}}
