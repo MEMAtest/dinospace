@@ -1,3 +1,6 @@
+import Refresh from '../shared/Refresh.jsx';
+import { storeBookmark } from '../../data/mathsBookmark.js';
+import MissionFlow from './MissionFlow.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Play, RotateCcw, Settings, Star, Volume2, VolumeX } from 'lucide-react';
 import { getPraise } from '../../utils.js';
@@ -8,7 +11,7 @@ import { useGameDifficulty } from '../../hooks/useGameDifficulty.js';
 import {
   letterLaunchChoices, buildLetterLaunchRound, letterLaunchClueCaption, letterLaunchExplanation,
   letterLaunchNextSoundPrompt, letterLaunchPromptFor, letterLaunchRandomFor,
-  letterLaunchTargetForPlayer,
+  letterLaunchTargetForPlayer, restoreLetterTrail,
 } from '../../data/letterLaunch.js';
 import {
   commitLetterLaunchChapter, markLetterLaunchRewardClaimed,
@@ -281,6 +284,7 @@ const LetterLaunch = ({
   const exitToMenu = () => {
     setOptionsOpen(false);
     cancelNarration?.();
+    setBookmark(latestDraft.current);
     setSessionPhase('menu');
     setRound(null);
     setHeld(false);
@@ -297,28 +301,50 @@ const LetterLaunch = ({
     onBack?.();
   };
 
-  const beginChapter = (index) => {
+  const draftKey = playerStorageKey(playerId, 'letters_bookmark_v1');
+  const opened = useRef(false);
+  const [bookmark, setBookmark] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(draftKey)); } catch { return null; }
+  });
+  const latestDraft = useRef(bookmark);
+  const restore = () => restoreLetterTrail(bookmark, selectedSoundSet, littleMode, unlockedIndex,
+    CHAPTERS.map(item => completedIds.has(item.id)));
+
+  useEffect(() => {
+    if (phase !== 'play' || !round || round.kind === 'unavailable' || saveError) return;
+    const draft = chapterSaved ? null : {
+      index: chapterIndex, rank, seed: runSeed, count: roundCount, initial: roundState.current.initial,
+      tiles: held ? [] : selectedTiles, mistake: !held && mistake, hint: !held && hintUsed,
+      sounds: JSON.stringify([...selectedSoundSet]), littleMode, practice,
+    };
+    latestDraft.current = draft;
+    storeBookmark(playerId, 'letters', draft);
+  }, [playerId, phase, round, saveError, chapterSaved, chapterIndex, rank, runSeed, roundCount, held,
+    selectedTiles, mistake, hintUsed, selectedSoundSet, littleMode, practice]);
+
+  const beginChapter = (index, draft = null) => {
     if (!progressState?.ok || index < 0 || !CHAPTERS[index] || pendingLetterLaunchRewards(progressState.storedProgress).length > 0 || claimError) return;
     setOptionsOpen(false);
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     setPractice(index > progressState.progress.unlockedChapterIndex || completedIds.has(CHAPTERS[index].id));
     setSelection(index);
-    const recent = loadRecentKeys(playerId, index);
-    const seed = newRunSeed();
-    const target = buildLetterLaunchRound(index, recent, letterLaunchRandomFor(seed, 0), 0, selectedSoundSet);
+    const recent = draft?.initial ?? loadRecentKeys(playerId, index);
+    const seed = draft?.seed ?? newRunSeed();
+    const target = draft?.round ?? buildLetterLaunchRound(index, recent, letterLaunchRandomFor(seed, 0), 0, selectedSoundSet);
     setChapterIndex(index);
     setRunSeed(seed);
-    setRoundCount(0);
-    setSelectedTiles([]);
+    if (draft) setRank(draft.rank);
+    setRoundCount(draft?.count ?? 0);
+    setSelectedTiles(draft?.tiles ?? []);
     setFeedback('');
-    setMistake(false);
+    setMistake(draft?.mistake ?? false);
     setHeld(false);
     setChapterSaved(false);
     setSaveError('');
-    setHintUsed(false);
+    setHintUsed(draft?.hint ?? false);
     setSaving(false);
     attemptRef.current = newAttemptId();
-    roundState.current = { taught: new Set(selectedSoundSet), history: recent, seed };
+    roundState.current = { taught: new Set(selectedSoundSet), initial: recent, history: draft?.history ?? recent, seed };
     answeredRef.current = false;
     lastEventRoundRef.current = null;
     setRound(target);
@@ -414,6 +440,37 @@ const LetterLaunch = ({
     }
   };
 
+  const drag = useRef(null);
+  const pictureRef = useRef(null);
+  const startDrag = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  };
+  const moveDrag = e => {
+    const d = drag.current;
+    if (d?.id !== e.pointerId) return;
+    const x = e.clientX - d.x, y = e.clientY - d.y;
+    if (Math.hypot(x, y) < 8 && !d.moving) return;
+    d.moving = true;
+    e.currentTarget.dataset.moving = '';
+    e.currentTarget.style.transform = 'translate('+x+'px,'+y+'px) scale(.75)';
+  };
+  const endDrag = (e, option) => {
+    const d = drag.current;
+    if (d?.id !== e.pointerId) return;
+    drag.current = null;
+    const tile = e.currentTarget;
+    delete tile.dataset.moving;
+    tile.style.transform = '';
+    if (!d.moving || !option) return;
+    const suppress = event => { if (event.detail) event.stopPropagation(); };
+    tile.addEventListener('click', suppress, {once:true});
+    setTimeout(() => tile.removeEventListener('click', suppress), 250);
+    const box = pictureRef.current.getBoundingClientRect();
+    if (e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom) handlePick(option);
+  };
+
   const handlePick = (option) => {
     if (!round || held || answeredRef.current) return;
     cancelNarration?.();
@@ -471,6 +528,10 @@ const LetterLaunch = ({
   const nextMission = () => {
     if (!held || !round) return;
     if (chapterSaved) {
+      if (!practice && chapterIndex + 1 < CHAPTERS.length) {
+        beginChapter(chapterIndex + 1);
+        return;
+      }
       setSelection(practice ? chapterIndex : null);
       setSessionPhase('review');
       setRound(null);
@@ -517,9 +578,19 @@ const LetterLaunch = ({
   const retryText = !available ? 'Retry progress check' : claimError ? 'Retry saved reward' : 'Confirm saved reward';
   const replay = completedIds.has(next.id);
   const preview = nextIndex > unlockedIndex;
-  const nextLabel = replay ? 'Play again' : preview ? 'Practise' : review ? 'Play next' : 'Start game';
+  useEffect(() => {
+    if (opened.current || !canStart || phase !== 'menu') return;
+    const timer = setTimeout(() => {
+      opened.current = true;
+      const draft = restore();
+      beginChapter(draft?.index ?? unlockedIndex, draft);
+    }, 0);
+    return () => clearTimeout(timer);
+  });
+  const resume = menu && bookmark?.index === nextIndex && bookmark.rank === rank ? restore() : null;
+  const nextLabel = resume ? 'Resume' : replay ? 'Play again' : preview ? 'Practise' : review ? 'Play next' : 'Start game';
   const instruction = round?.kind === 'build-word' ? 'Choose the sound tiles in order.'
-    : round?.kind === 'case-match' ? 'Choose the matching capital letter.' : 'Choose the letter that spells the first sound.';
+    : round?.kind === 'case-match' ? 'Choose the matching capital letter.' : 'Tap or drag the first sound.';
   const word = round?.target?.word;
   const picture = word ? learningPictureFor(word) || (['sat','pat','mat','rag'].includes(word.toLowerCase()) ? {src:'/art/spelling-v1/'+word.toLowerCase()+'.webp'} : null) : null;
   const progress = Math.min(roundCount + (held ? 0 : 1), targetCount);
@@ -536,6 +607,7 @@ const LetterLaunch = ({
         <GameBackButton onClick={optionsOpen ? closeOptions : menu ? leaveGame : exitToMenu}
           label={optionsOpen ? (menu ? 'Back to chapters' : 'Back to lesson') : menu ? backLabel : 'Back to chapters'} />
         <span aria-label={`${earnedBadgeIds.length} badges`} className="ll-score"><Star fill="#ffca25" color="#e69708" size={22}/>{earnedBadgeIds.length}</span>
+        <Refresh/>
         <button type="button" className="ll-gear" aria-label="Options" aria-expanded={optionsOpen} onClick={optionsOpen ? closeOptions : openOptions}><Settings/></button>
       </div>
       {optionsOpen ? <FocusMenu choices={menu ? [switchSound,{label:backLabel,action:leaveGame}] : playChoices} onBack={closeOptions}/> : menu ? <>
@@ -561,7 +633,7 @@ const LetterLaunch = ({
         <div className="ll-actions">
           {canStart ? <>
             <p>{replay ? 'Badge earned · Try fresh questions' : preview ? 'Free practice · Play '+activities[unlockedIndex][0]+' next for a badge' : 'Finish this activity to earn a badge'}</p>
-            <button type="button" className="ll-primary" data-letter-start onClick={() => beginChapter(nextIndex)}>{replay?<RotateCcw/>:<Play fill="currentColor"/>}{nextLabel}</button>
+            <button type="button" className="ll-primary" data-letter-start onClick={() => beginChapter(nextIndex, resume)}>{replay?<RotateCcw/>:<Play fill="currentColor"/>}{nextLabel}</button>
           </> : <><p role="alert">{progressState?.error || claimError || 'Confirm the saved chapter reward before starting.'}</p>
             <button type="button" className="ll-primary" disabled={claimRetryBusy} onClick={available ? retryPendingClaims : refreshProgress}>{claimRetryBusy ? 'Retrying…' : retryText}</button></>}
         </div>
@@ -573,9 +645,9 @@ const LetterLaunch = ({
           <progress value={roundCount} max={targetCount} aria-label="Completed missions"/>
           <h1 ref={headingRef} tabIndex={-1}>{instruction}</h1>
         </header>
-        <div className="ll-picture">
+        <div ref={pictureRef} className="ll-picture">
         <div className="letter-launch-clue"  aria-label={round.kind === 'case-match' ? `Little letter ${round.target.letter.toLowerCase()}` : `Picture clue for ${word}`}>
-          {round.kind === 'case-match' ? <span>{round.target.letter.toLowerCase()}</span> : ['Top','Yak','Queen','Jam','Zip'].includes(word) ? <PictureToy word={word}/> : picture ? <img className="letter-launch-picture" src={picture.src} alt="" /> : round.target.emoji}
+          {round.kind === 'case-match' ? <span>{round.target.letter.toLowerCase()}</span> : ['Top','Yak','Queen','Jam','Zip'].includes(word) ? <PictureToy word={word}/> : picture ? <img className="letter-launch-picture" src={picture.src} alt="" /> : <span className="ll-symbol">{round.target.emoji}</span>}
         </div>
         {targetLabel && (held || !soundOn || !canReplayPrompt || mistake || round.kind==='build-word') && <p className="letter-launch-caption">{targetLabel}</p>}
         {letterLaunchClueCaption(round) && <p className="letter-launch-caption">{letterLaunchClueCaption(round)}</p>}
@@ -589,15 +661,18 @@ const LetterLaunch = ({
           {options.map(option => {
             const buildWord = round.kind === 'build-word';
             const key = buildWord ? option.grapheme : option.letter;
-            return <button key={buildWord ? option.id : key} type="button" onClick={() => handlePick(option)} disabled={buildWord && selectedTiles.includes(option.grapheme)} className="letter-launch-choice">{buildWord ? key.toUpperCase() : key}</button>;
+            return <button key={buildWord ? option.id : key} type="button" onPointerDown={startDrag} onPointerMove={moveDrag}
+              onPointerCancel={e => endDrag(e)} onPointerUp={e => endDrag(e, option)}
+              onClick={() => handlePick(option)} disabled={buildWord && selectedTiles.includes(option.grapheme)} className="letter-launch-choice">{buildWord ? key.toUpperCase() : key}</button>;
           })}
         </div>}
         {feedback && <p className="focus-game-message letter-launch-feedback" data-cue={held ? 'success' : 'retry'} role="status">{feedback}</p>}
         {saveError && <p className="focus-game-message" role="alert">{saveError}</p>}
         {chapterSaved && <h2 ref={finishHeadingRef} tabIndex={-1} className="ll-earned">{practice?'Practice complete!':chapter.badge+' saved!'}</h2>}
         <div className="focus-game-actions">
+          {held && !saving && !saveError && <MissionFlow locked next={nextMission} speechDone delay={2200}/>}
           {saveError ? <button ref={retryButtonRef} type="button" disabled={saving} onClick={retrySave} className="focus-game-button is-primary">{saving ? 'Saving…' : 'Retry save'}</button>
-            : held ? <button ref={nextButtonRef} type="button" disabled={saving} onClick={nextMission} className="ll-primary">{saving ? 'Saving…' : chapterSaved ? 'Finish chapter' : 'Next mission'}</button>
+            : held ? <button ref={nextButtonRef} type="button" disabled={saving} onClick={nextMission} className="ll-primary">{saving ? 'Saving…' : chapterSaved ? (!practice && chapterIndex < 3 ? 'Next level' : 'Finish') : 'Next'}</button>
             : (canReplayPrompt || canHearTargetWord) && <button type="button" onClick={hear} className="ll-hear">{soundOn?<Volume2/>:<VolumeX/>}{soundOn ? 'Hear the clue again' : 'Turn sound on'}</button>}
           {!held && !saveError && canHearNextSound && soundOn && <button type="button" className="ll-hear" onClick={hearNextSound}>Next sound</button>}
         </div></div>

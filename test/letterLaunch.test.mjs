@@ -228,3 +228,17 @@ test('each activity at every difficulty keeps a playable answer, stable through 
     }
   }
 });
+
+test('resume rebuilds the correct word, prefix and help state without unlocking practice', async () => {
+  const { restoreLetterTrail } = await import('../src/data/letterLaunch.js');
+  const taught = new Set('satpin');
+  const draft = { index: 3, rank: 2, seed: 42, count: 1, initial: [], tiles: [],
+    mistake: true, hint: false, practice: true, littleMode: false, sounds: JSON.stringify([...taught]) };
+  const read = patch => restoreLetterTrail({...draft, ...patch}, taught, false, 0, [false,false,false,false]);
+  const r = read({});
+  const tiles = r.round.target.graphemes.slice(0, 2);
+  assert.deepEqual(read({tiles}).round, r.round);
+  assert.equal(read({tiles}).mistake, true);
+  for (const patch of [{tiles:['?']}, {tiles:r.round.target.graphemes}, {count:99}, {practice:false}, {sounds:''}, {seed:0}])
+    assert.equal(read(patch), null);
+});

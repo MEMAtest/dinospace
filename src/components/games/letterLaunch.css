@@ -101,3 +101,14 @@
 .ll-prompt progress::-webkit-progress-bar{background:#d4d7fb}
 .ll-prompt progress::-webkit-progress-value{background:linear-gradient(90deg,#7841db,#4c98ff);border-radius:10px}
 @media(min-aspect-ratio:6/5) and (min-width:950px){.ll-activities img{height:13vmin}.ll-ranks svg{width:clamp(24px,2.4vw,50px);height:auto}.ll-ranks button,.ll-activities button{font-size:clamp(16px,1.5vw,24px)}}
+
+.ll-main .letter-launch-choice {
+ touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
+ background:linear-gradient(#fff,#bdeaff);border:3px solid white;
+}
+.ll-main .letter-launch-choice:nth-child(3n+2){background:linear-gradient(#fff6cf,#ffcf63)}
+.ll-main .letter-launch-choice:nth-child(3n){background:linear-gradient(#f1fff5,#79e3c8)}
+.ll-main .letter-launch-choice[data-moving]{position:relative;z-index:10;transition:none;cursor:grabbing;opacity:.85}
+.ll-play:has([data-moving]) .ll-picture{outline:4px dashed #7062db;outline-offset:-5px;border-radius:28px}
+.letter-launch-clue .ll-symbol{font-size:min(68cqw,68cqh);text-shadow:0 10px 14px #6551ae29}
+.ll-picture{background:radial-gradient(closest-side,#fff 65%,#d2ebff80 85%,transparent)}

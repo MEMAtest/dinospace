@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
+import MissionFlow from './MissionFlow.jsx';
+import './safariTrail.css';
+import { readSafariBookmark } from '../../data/safariBookmark.js';
+import { storeBookmark } from '../../data/mathsBookmark.js';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import { getTaughtGraphemes, makeLearningEvent } from '../../data/literacy.js';
 import { rewardClaimToken } from '../../data/playerRewards.js';
@@ -45,6 +49,11 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
   const [rewardDrainPending, setRewardDrainPending] = useState(false);
   const [startPending, setStartPending] = useState(false);
   const [startError, setStartError] = useState('');
+  const [explaining, setExplaining] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const opened = useRef(false);
+  const pointer = useRef(null);
+  const ghost = useRef(null);
   const headingRef = useRef(null);
   const nextRef = useRef(null);
   const startBusyRef = useRef(false);
@@ -140,10 +149,12 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
     if (soundOn) return;
     cancelNarrationRef.current();
     stopPhonemeAudio();
+    setExplaining(false);
     // Keep the visual disclosure for the rest of the unanswered round.
     if (round && feedback?.kind !== 'correct') setVisualPractice(true);
   }, [soundOn, round, feedback?.kind, stopPhonemeAudio]);
   useEffect(() => {
+    opened.current = false;
     lifecycleRef.current += 1;
     const generation = lifecycleRef.current;
     cancelNarrationRef.current();
@@ -215,14 +226,15 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
     const phonemeClips = sounds.map((sound) => phonemeAudio[sound]);
     const sequence = chapter.id === 'segment' ? [wordClip, ...phonemeClips] : [...phonemeClips, wordClip];
     const playNext = (index) => {
-      if (index >= sequence.length) return;
+      if (index >= sequence.length) { setExplaining(false); return; }
       playClip(sequence[index], {
         onEnded: () => playNext(index + 1),
-        onFailure: () => setAudioNote('The recording could not play. Read the explanation above.'),
+        onFailure: () => { setExplaining(false); setAudioNote('Read the sounds above.'); },
       });
     };
     cancelNarration();
     stopPhonemeAudio();
+    setExplaining(true);
     playNext(0);
   };
   const hasHeardTarget = () => chapter.id === 'segment'
@@ -231,7 +243,7 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
 
   const playWordPrompt = () => startClip(promptClip, { heardKey: chapter.id === 'segment' ? `${round.id}:word` : undefined });
 
-  const startChapter = async (index) => {
+  const startChapter = async (index, resume = false) => {
     if (startBusyRef.current || rewardDrainError || rewardDrainPending) return;
     startBusyRef.current = true;
     setStartPending(true);
@@ -258,11 +270,13 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
         setStartError('A chapter reward must be confirmed before starting the next mission. Retry reward confirmation.');
         return;
       }
+      const bookmark = resume && !sessionTarget ? readSafariBookmark(playerId, fresh.progress, taughtGraphemes, supportedKeys) : null;
+      if (resume) index = bookmark?.level ?? fresh.progress.unlockedChapter;
       if (index > fresh.progress.unlockedChapter) {
         setStartError('Finish the previous chapter first.');
         return;
       }
-      const nextRunNumber = runNumber + 1;
+      const nextRunNumber = bookmark?.seed ?? runNumber + 1;
       const snapshot = buildSoundSafariRun({ taughtGraphemes, supportedKeys, recentIds: fresh.progress.recentRoundIds, seed: nextRunNumber });
       if (!snapshot.ready) {
         setStartError('The required taught sounds and packaged clips are not ready yet.');
@@ -271,22 +285,24 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
       setRunNumber(nextRunNumber);
       setOptionsOpen(false);
       setAudioNote('');
-      setActiveRun(snapshot);
+      stopPhonemeAudio();
+      setExplaining(false);
+      setActiveRun({ ...snapshot, playerId });
       setChapterIndex(index);
-      setRoundIndex(0);
-      setBlendStep(0);
+      setRoundIndex(bookmark?.round ?? 0);
+      setBlendStep(bookmark?.blendStep ?? 0);
       setFeedback(null);
       setChapterResult(null);
       setCompletionError('');
       pendingCompletionRef.current = null;
-      setSelectedSounds([]);
-      setUsedClue(false);
+      setSelectedSounds(bookmark?.selectedSounds ?? []);
+      setUsedClue(bookmark?.usedClue ?? false);
       setClueText('');
-      setWrong(false);
-      setVisualPractice(false);
+      setWrong(bookmark?.wrong ?? false);
+      setVisualPractice(bookmark?.visualPractice ?? false);
       answeredRoundRef.current.clear();
       heardRoundRef.current.clear();
-      playSfx('click');
+      if (!resume) playSfx('click');
       onGameEvent?.('phonics', 'start', { level: index, seed: nextRunNumber, difficulty: SOUND_SAFARI_CHAPTERS[index].id });
     } finally {
       startBusyRef.current = false;
@@ -296,6 +312,8 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
   const moveNext = () => {
     cancelNarration();
     stopPhonemeAudio();
+    setExplaining(false);
+    pointer.current = null;
     if (roundIndex < 5) {
       setRoundIndex((index) => index + 1);
       setSelectedSounds([]);
@@ -346,6 +364,11 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
         setCompletionError('The chapter reward is waiting for confirmation. Retry.');
         return;
       }
+      if (!sessionTarget) storeBookmark(playerId, 'phonics', null);
+      if (!sessionTarget && chapterIndex + 1 < SOUND_SAFARI_CHAPTERS.length) {
+        await startChapter(chapterIndex + 1);
+        return;
+      }
       setChapterResult({ chapter: draft.chapter, roundIds: draft.roundIds, newlyEarned: Boolean(draft.newlyCompleted), persisted: true });
       setChapterIndex(null);
       setActiveRun(null);
@@ -358,9 +381,10 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
   const correctChoice = (option) => chapter?.id === 'listen' ? option.id === round.pictureWord.id : option.id === round.word.id;
   const answer = (option) => {
     if (feedback || answeredRoundRef.current.has(round.id)) return;
+    if (pointer.current) pointer.current.id = null;
     if (!correctChoice(option)) {
       setWrong(true);
-      setFeedback({ kind: 'wrong', text: 'Nearly! Have another look and try this same challenge again.' });
+      setClueText('Try another picture!');
       playSfx('oops');
       onGameEvent?.('phonics', 'answer_incorrect', { skill: chapter.skill, item: round.id, response: option.id, expected: chapter.id === 'listen' ? round.target.sound : round.word.id, correct: false });
       return;
@@ -372,7 +396,8 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
         ? `${round.word.phonemes.join(' · ')} slide together to make ${round.word.word.toLowerCase()}.`
         : `${round.word.word.toLowerCase()} has ${round.word.phonemes.length} sounds: ${round.word.phonemes.join(', ')}.`;
     setFeedback({ kind: 'correct', text: explanation });
-    playSfx('success');
+    if (explanationAudioReady) playExplanation();
+    else playSfx('success');
     if (roundIndex === 5) pendingCompletionRef.current = {
       chapter, roundIds: chapter.rounds.map((item) => item.id), newlyCompleted: false,
     };
@@ -385,7 +410,8 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
     const sounds = selectedSounds.map((id) => segmentChoices.find((choice) => choice.id === id)?.sound).filter(Boolean);
     if (sounds.length !== expected.length || sounds.some((sound, index) => sound !== expected[index])) {
       setWrong(true);
-      setFeedback({ kind: 'wrong', text: 'Nearly! Say the word slowly and listen for each sound.' });
+      setSelectedSounds([]);
+      setClueText('Try again. Say it slowly.');
       playSfx('oops');
       onGameEvent?.('phonics', 'answer_incorrect', { skill: chapter.skill, item: round.id, response: sounds.join(' '), expected: expected.join(' '), correct: false });
       const quality = getSoundSafariAttemptQuality({ firstAttempt: !wrong, usedClue, soundOn, visualPractice, audioReady: explanationAudioReady && hasHeardTarget() });
@@ -413,7 +439,7 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
     if (soundOn) playPhoneme(first);
   };
 
-  const openOptions = () => setOptionsOpen(true);
+  const openOptions = () => { stopPhonemeAudio(); setExplaining(false); setOptionsOpen(true); };
   const closeOptions = () => setOptionsOpen(false);
   const leave = () => { cancelNarration(); stopPhonemeAudio(); onBack?.(); };
   const backToChapters = () => {
@@ -427,10 +453,25 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
     setAudioNote('');
     if (chapterResult && sessionTarget > 0) onReviewComplete?.();
   };
-  const retryRound = () => { setFeedback(null); setSelectedSounds([]); setBlendStep(0); setWrong(true); };
   const pendingRewards = progressState.ok && pendingSoundSafariRewardReceipts(progress).length > 0;
   const progressError = !progressState.ok ? 'Saved chapter progress could not be checked.' : rewardDrainError || (pendingRewards ? 'Confirm your saved reward before continuing.' : '');
   const canStart = !progressError && !rewardDrainPending && !startPending && run.ready;
+  useEffect(() => {
+    if (opened.current || !canStart || activeRun || chapterResult) return;
+    opened.current = true;
+    void startChapter(0, true);
+  });
+  useEffect(() => {
+    if (sessionTarget || !chapter || activeRun?.playerId !== playerId || completionPending || completionError) return;
+    const next = feedback && roundIndex < 5;
+    const saved = storeBookmark(playerId, 'phonics', {
+      level: chapterIndex, seed: runNumber, ids: chapter.rounds.map(item => item.id),
+      round: next ? roundIndex + 1 : roundIndex, blendStep: next ? 0 : blendStep,
+      selectedSounds: next ? [] : selectedSounds, wrong: next ? false : wrong,
+      usedClue: next ? false : usedClue, visualPractice: next ? false : visualPractice,
+    });
+    setSaveFailed(!saved);
+  }, [playerId, activeRun, chapter, chapterIndex, runNumber, roundIndex, blendStep, selectedSounds, wrong, usedClue, visualPractice, feedback, sessionTarget, completionPending, completionError]);
   const nextChapterIndex = progress.unlockedChapter;
   const nextChapter = SOUND_SAFARI_CHAPTERS[nextChapterIndex];
   const replay = progress.completedChapterIds.includes(nextChapter.id);
@@ -450,7 +491,7 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
     ...(!feedback && !usedClue && (chapter?.id === 'segment' || !showVisualPrompt) ? [{ label: 'Use one clue', action: () => { closeOptions(); revealClue(); } }] : []),
     ...(chapter?.id === 'blend' && promptClip && soundOn && !feedback ? [{ label: 'Hear instructions', action: () => { closeOptions(); playWordPrompt(); } }] : []),
     soundChoice,
-    { label: 'Back to chapters', action: backToChapters },
+    ...chapterChoices,
     { label: 'Back to Read & Write', action: leave },
   ];
   const listen = chapter?.id === 'listen';
@@ -466,6 +507,35 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
   const audioPrompt = listen ? 'Hear the sound' : 'Hear the word';
   const canHear = soundOn && (listen ? phonemeAudio?.[round?.target.sound] : segment && promptClip);
 
+  const prompt = () => listen ? playPhoneme(round.target.sound) : playWordPrompt();
+  const lastPrompt = useRef(null);
+  useEffect(() => {
+    if (!round || !soundOn || feedback || optionsOpen || activeRun.playerId !== playerId || lastPrompt.current === round) return;
+    lastPrompt.current = round;
+    prompt();
+  });
+  const beginDrag = (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    pointer.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const moveDrag = (event) => {
+    const start = pointer.current;
+    if (start?.id !== event.pointerId || Math.hypot(start.x - event.clientX, start.y - event.clientY) < 8) return;
+    start.dragged = true;
+    ghost.current.hidden = false;
+    ghost.current.style.left = event.clientX + 'px';
+    ghost.current.style.top = event.clientY + 'px';
+  };
+  const endDrag = (event) => {
+    if (pointer.current?.id !== event.pointerId) return;
+    ghost.current.hidden = true;
+    pointer.current.id = null;
+    if (!pointer.current.dragged || event.type === 'pointercancel') return;
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-word]');
+    const picked = options.find(item => item.id === target?.dataset.word);
+    if (picked) answer(picked);
+  };
   return <div className="focus-game safari-focus" data-board-focus="" data-safari-round={menu ? undefined : round.id} data-safari-stage={chapter?.id}>
     <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : ''}`}>
       <header className="focus-game-heading">
@@ -486,10 +556,18 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
           <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
         </div>
       </> : <>
-        {showVisualPrompt && !feedback && <p className="text-sm font-semibold text-slate-700">Visual practice · assisted</p>}
+        {saveFailed && <p role="status">This turn could not be saved.</p>}
         {!feedback && <>
-          {canHear && <div className="focus-game-actions my-3"><button type="button" className="focus-game-button safari-listen" onClick={listen ? () => playPhoneme(round.target.sound) : playWordPrompt}><Volume2 size={23} aria-hidden="true" />{audioPrompt}</button></div>}
-          {blend && !showPictures && <div className="my-3 grid grid-cols-3 gap-2" aria-label="Blend tiles">
+          {showVisualPrompt && <small>Visual practice · assisted</small>}
+          {(canHear || listen) && <div className="safari-voice">
+            <button type="button" className="focus-game-button safari-listen" onClick={event => { if (event.detail && pointer.current?.dragged) return; if (canHear) prompt(); else setClueText(`Find the word starting with ${round.target.sound}.`); }}
+              onPointerDown={listen ? beginDrag : undefined} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
+              {canHear ? <><Volume2 size={23} aria-hidden="true" />{audioPrompt}</> : <>/{round.target.sound}/</>}
+            </button>
+            {listen && <small>Tap a picture or drag the sound</small>}
+            <span hidden aria-hidden="true" ref={ghost}>{showVisualPrompt ? round.target?.sound : <Volume2 />}</span>
+          </div>}
+          {blend && <div className="safari-blend" aria-label="Blend tiles" data-ready={showPictures}>
             {round.word.phonemes.map((sound, index) => <button type="button" key={`${sound}-${index}`} disabled={index > blendStep} onClick={() => chooseBlendTile(index, sound)} aria-label={showVisualPrompt ? `Sound ${index + 1}: ${sound}` : `Hear sound ${index + 1}`} aria-pressed={index < blendStep} data-current={index === blendStep || undefined} className="focus-game-button safari-sound">{showVisualPrompt ? sound : index + 1}</button>)}
           </div>}
           {segment && <>
@@ -502,10 +580,10 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
             </div>
             <div className="my-3 grid grid-cols-3 gap-2" aria-label="Sound tiles">{segmentChoices.map(choice => <button type="button" key={choice.id} onClick={() => chooseSound(choice)} aria-pressed={selectedSounds.includes(choice.id)} aria-label={soundOn ? `Hear /${choice.sound}/ and add it` : `Add /${choice.sound}/`} className="focus-game-button safari-sound">/{choice.sound}/</button>)}</div>
           </>}
-          {showPictures && <div className="my-3 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Picture choices">
-            {options.map((option, index) => <button type="button" key={option.id} onClick={() => answer(option)} data-word={option.id} aria-label={`Picture choice ${index + 1}: ${option.word.toLowerCase()}`} className="focus-game-button safari-picture"><SvgWordPicture item={option} /></button>)}
+          {showPictures && <div className="safari-pictures" aria-label="Picture choices">
+            {options.map((option, index) => <button type="button" key={option.id} onClick={() => answer(option)} data-word={option.id} aria-label={`Picture choice ${index + 1}: ${option.word.toLowerCase()}`} className="focus-game-button safari-picture"><SvgWordPicture item={option} />{(wrong || usedClue || showVisualPrompt) && <strong>{option.id}</strong>}</button>)}
           </div>}
-          {clueText && <p className="focus-game-message" role="status">{clueText}</p>}
+          {clueText && <p className="focus-game-message" data-answer={wrong ? 'retry' : undefined} role="status">{clueText}</p>}
         </>}
         {feedback && <div className="safari-feedback" data-answer={correct ? 'correct' : 'retry'}>
           {correct && <div className="w-24 shrink-0 sm:w-28"><SvgWordPicture item={listen ? round.pictureWord : round.word} /></div>}
@@ -516,10 +594,10 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
         <div className="focus-game-actions">
           {completionError ? <button ref={nextRef} type="button" disabled={completionPending} onClick={retryChapterSave} className="focus-game-button is-primary">Retry saving this chapter</button>
             : correct ? <button ref={nextRef} type="button" disabled={completionPending} onClick={moveNext} className="focus-game-button is-primary">{completionPending ? 'Saving…' : roundIndex === 5 ? 'Finish chapter' : 'Next challenge'}</button>
-              : feedback ? <button ref={nextRef} type="button" onClick={retryRound} className="focus-game-button is-primary">Try again</button>
-                : segment && <button type="button" disabled={selectedSounds.length !== round.word.phonemes.length} onClick={submitSegments} className="focus-game-button is-primary">Check sounds</button>}
+              : segment && <button type="button" disabled={selectedSounds.length !== round.word.phonemes.length} onClick={submitSegments} className="focus-game-button is-primary">Check sounds</button>}
+          {correct && !completionPending && !completionError && <MissionFlow key={round.id} locked next={moveNext} speechDone={!explaining} />}
           {correct && explanationAudioReady && !completionError && !completionPending && <button type="button" onClick={playExplanation} className="focus-game-button">Hear sounds and word</button>}
-          {!completionError && !completionPending && <button type="button" onClick={openOptions} className="focus-game-button">Options</button>}
+          {!correct && !completionError && !completionPending && <button type="button" onClick={openOptions} className="focus-game-button">Options</button>}
         </div>
       </>}
     </main>

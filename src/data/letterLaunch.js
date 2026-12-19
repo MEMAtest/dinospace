@@ -187,3 +187,27 @@ export function letterLaunchChoices(round, rank, taught, seed, cursor) {
   // Shuffle again so trimming distractors cannot make the last tile more likely.
   return shuffleWith(pool.filter(item => required.includes(key(item)) || extras-- > 0), random);
 }
+
+// Only restore a position that can be reconstructed with today's taught sounds.
+export function restoreLetterTrail(draft, taught, littleMode, unlocked, completed) {
+  if (!draft) return null;
+  const { index, rank, seed, count, initial, tiles, mistake, hint, practice } = draft;
+  const valid = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
+  if (!valid(index, 3) || !valid(rank, 2) || !valid(seed, 0xffffffff) || !seed
+    || !valid(count, letterLaunchTargetForPlayer(index, littleMode) - 1)
+    || !Array.isArray(initial) || initial.length > 8 || initial.some(k => typeof k !== 'string')
+    || !Array.isArray(tiles) || typeof mistake !== 'boolean' || typeof hint !== 'boolean'
+    || practice !== (index > unlocked || completed[index])
+    || draft.sounds !== JSON.stringify([...taught]) || draft.littleMode !== littleMode) return null;
+  let history = initial;
+  for (let i = 0; i <= count; i++) {
+    const round = buildLetterLaunchRound(index, history, letterLaunchRandomFor(seed, i), i, taught);
+    if (round.kind === 'unavailable') return null;
+    if (i === count) {
+      if (tiles.length && (round.kind !== 'build-word' || tiles.length >= round.target.graphemes.length
+        || tiles.some((tile, j) => tile !== round.target.graphemes[j]))) return null;
+      return { ...draft, history, round };
+    }
+    history = [...history, round.key].slice(-8);
+  }
+}
