@@ -5,6 +5,10 @@ import { FocusMenu } from '../shared/FocusMenu.jsx';
 import {
   FACT_FINDER_CATEGORIES, filterFactFinderEntries, getFactFinderAudio, getFactFinderEntry,
 } from '../../data/factFinder.js';
+import { factStop, readTrail } from '../../data/factTrail.js';
+import { storeBookmark } from '../../data/mathsBookmark.js';
+import MissionFlow from './MissionFlow.jsx';
+import { useTileDrop } from './useTileDrop.js';
 import './factFinder.css';
 
 function stopAudio(audioRef, generationRef, setPlayingKey) {
@@ -25,7 +29,8 @@ function EntryArtwork({ record }) {
   return <img className="fact-finder-art-image" src={record.image.src} alt={record.image.alt} />;
 }
 
-export default function FactFinder({ onBack, onLaunchGame, soundOn = true, onToggleSound, onPhaseChange }) {
+export default function FactFinder({ playerId = 'amari', onBack, onLaunchGame, soundOn = true, onToggleSound, onPhaseChange }) {
+  const [explore,setExplore] = useState(false);
   const [query, setQuery] = useState('');
   const [factIndex, setFactIndex] = useState(0);
   const [page, setPage] = useState(0);
@@ -47,7 +52,7 @@ export default function FactFinder({ onBack, onLaunchGame, soundOn = true, onTog
   const factAudio = fact && getFactFinderAudio(visibleSelection, fact.text);
   const nameClip = visibleSelection ? getFactFinderAudio(visibleSelection, visibleSelection.name) : null;
 
-  useEffect(() => { onPhaseChange?.('intro'); }, [onPhaseChange]);
+  useEffect(() => { onPhaseChange?.(explore ? 'intro' : 'play'); }, [onPhaseChange,explore]);
   useEffect(() => {
     if (visibleSelectionId) articleTitleRef.current?.focus({ preventScroll: true });
   }, [visibleSelectionId]);
@@ -136,9 +141,12 @@ export default function FactFinder({ onBack, onLaunchGame, soundOn = true, onTog
   const pageSize = 8;
   const pages = Math.ceil(entries.length / pageSize);
 
+  if (!explore) return <FactTrail key={playerId} player={playerId} sound={soundOn} toggle={onToggleSound}
+    busy={!!playingKey} play={playClip} silence={silence} browse={() => { silence(); setExplore(true); }} />;
   return <div className="focus-game fact-finder fact-finder-focus" data-board-focus="" data-topic-category={visibleSelection?.category || category}>
     <main className={`focus-game-body${panel ? ' is-menu' : ''}`}>
       <header className="focus-game-heading">
+        {!visibleSelection && !panel && <button className="focus-game-button" onClick={() => {silence(); setExplore(false);}}>Play picture trail</button>}
         {visibleSelection && <p>Fact Finder{visibleSelection.facts.length > 1 && <> · <strong className="fact-focus-progress">Fact {factIndex + 1} of {visibleSelection.facts.length}</strong></>}</p>}
         <h1 ref={articleTitleRef} tabIndex={-1}>{panel === 'source' ? 'Fact source' : visibleSelection?.name || 'Fact Finder'}</h1>
       </header>
@@ -156,8 +164,8 @@ export default function FactFinder({ onBack, onLaunchGame, soundOn = true, onTog
             <button type="button" className="focus-game-button is-primary" onClick={!lastFact ? () => chooseFact(factIndex + 1) : onLaunchGame ? launch : backToTopics}>
               {!lastFact ? 'Next fact' : onLaunchGame ? `Explore in ${visibleSelection.exploreLabel}` : 'Choose another topic'}
             </button>
-            {soundOn && factAudio && <button type="button" className="focus-game-button" onClick={() => playClip(factAudio, 'fact')} aria-label="Hear fact">
-              <Headphones className="mr-1 inline" aria-hidden="true" size={18} /> {playingKey === 'fact' ? 'Playing' : 'Hear fact'}
+            {soundOn && factAudio && <button type="button" className="focus-game-button" onClick={() => playClip(factAudio, 'fact')} aria-label={factAudio.text===fact.text?'Hear fact':'Hear name'}>
+              <Headphones className="mr-1 inline" aria-hidden="true" size={18} /> {playingKey === 'fact' ? 'Playing' : factAudio.text===fact.text?'Hear fact':'Hear name'}
             </button>}
             <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
           </div>
@@ -197,4 +205,57 @@ export default function FactFinder({ onBack, onLaunchGame, soundOn = true, onTog
         </>}
     </main>
   </div>;
+}
+
+function FactTrail({player,sound,toggle,busy,play,silence,browse}) {
+  const [{cursor,solved},setTurn] = useState(()=>readTrail(player));
+  const [wrong,setWrong] = useState('');
+  const [failed,setFailed] = useState(false);
+  const {handlers,endDrag,targetRef} = useTileDrop();
+  const {target,pictures,fact} = factStop(cursor);
+  const last = cursor%6===5;
+  const name = getFactFinderAudio(target,target.name);
+  const recording = getFactFinderAudio(target,fact);
+  const update = turn => {
+    setFailed(!storeBookmark(player,'factfinder',turn));
+    setWrong('');
+    setTurn(turn);
+  };
+  const next = () => {
+    silence();
+    update({cursor:cursor+1,solved:false});
+  };
+  const choose = record => {
+    if (solved) return;
+    if (record.id!==target.id) {
+      setWrong(record.name+' · Try another picture!');
+      play(name || recording,'hint');
+      return;
+    }
+    update({cursor,solved:true});
+    play(recording,'discovery');
+  };
+  return <main className="fact-trail" data-board-focus="">
+    <header>Fact Finder · Trail {1+Math.floor(cursor/6)} · {cursor%6+1} of 6
+      <button onClick={browse}>Explore topics</button>
+    </header>
+    <section className="fact-clue" ref={targetRef} aria-live="polite">
+      <h1>{solved ? target.name+'!' : (target.id.startsWith('space-')?'Find ':'Find the ')+target.name}</h1>
+      {solved ? fact : wrong || 'Tap the picture or bring it here.'}
+    </section>
+    <div className="fact-pictures">
+      {pictures.map(record=><button key={record.id} data-topic={record.id} disabled={solved}
+        {...handlers} onPointerUp={e=>endDrag(e,()=>choose(record))} onClick={()=>choose(record)}
+        data-found={solved && target.id===record.id} aria-label={record.name}>
+        <EntryArtwork record={record}/>{record.name}
+      </button>)}
+    </div>
+    <div role="status">{failed ? 'Keep playing. This device could not save.' : !solved && cursor>0 ? 'Last discovery · '+factStop(cursor-1).fact : solved && last ? 'Six discoveries! Ready for another trail?' : ''}</div>
+    <footer>
+      {sound && <button onClick={()=>play(solved || !name ? recording : name,'repeat')}><Headphones size={18}/>{(solved || !name) && recording.text===fact ? 'Hear fact' : 'Hear name'}</button>}
+      {!solved && toggle && <button onClick={toggle}>{sound?'Sound off':'Sound on'}</button>}
+      {solved && <><MissionFlow locked last={last} next={next} speechDone={!busy} delay={5000}/>
+        <button className="trail-next" onClick={next}>{last?'Next trail':'Next clue'}</button></>}
+    </footer>
+  </main>;
 }

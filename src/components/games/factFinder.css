@@ -111,3 +111,38 @@
 }
 .fact-focus-article .focus-game-button.is-primary { background: var(--fact-tone); }
 @media(min-width: 640px) { .fact-focus-search { grid-template-columns: minmax(0, 1fr) minmax(12rem, 17rem); } }
+
+.fact-trail {
+  width:min(100%, 82rem); margin:auto; min-height:calc(100dvh - 68px);
+  display:grid; grid-template-rows:auto auto 1fr auto auto; gap:clamp(8px,2vh,24px);
+  padding:clamp(10px,2vw,26px); text-align:center; color:#173863; font-weight:800;
+  background:linear-gradient(#cdf0ffec,#f4fffbea); border-radius:25px;
+}
+.fact-trail :is(header,footer,button) {display:flex;align-items:center;justify-content:center;gap:6px}
+.fact-trail header {justify-content:space-between}
+.fact-trail button {border-radius:22px;background:white;padding:8px 12px;min-height:46px;box-shadow:0 4px #aac4dd;font-weight:900}
+.fact-trail button.trail-next {background:#ffdc61;box-shadow:0 4px #eba324}
+.fact-clue {background:#fff7d5;padding:12px;border-radius:24px;font-size:clamp(16px,2vw,23px);align-content:center}
+.fact-clue h1 {font-size:clamp(23px,5vw,48px);font-weight:900;line-height:1.2}
+.fact-pictures {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1vw}
+.fact-pictures button {display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:100%;touch-action:none;user-select:none;font-size:clamp(16px,2.5vw,32px);background:linear-gradient(white,#e9e4ff);border:4px solid white}
+.fact-pictures button:nth-child(2){background:linear-gradient(white,#ffdfbe)}
+.fact-pictures button:nth-child(3){background:linear-gradient(white,#a8f6eb)}
+.fact-pictures button[data-found=true]{border-color:#07875e;background:#b0ffca}
+.fact-pictures :is(img,.fact-finder-dino-art,.fact-finder-dino-svg){width:100%;height:100%;min-height:0;max-height:45dvh;pointer-events:none;object-fit:contain}
+.fact-trail [data-moving]{position:relative;z-index:5}
+@media(max-width:680px) and (orientation:portrait) {
+ .fact-pictures{grid-template-columns:100%;gap:10px;grid-template-rows:repeat(3,1fr)}
+ .fact-pictures button{grid-template-columns:44% 1fr;grid-template-rows:100%;font-size:20px;padding:4px}
+ .fact-pictures :is(img,.fact-finder-dino-art,.fact-finder-dino-svg){height:clamp(72px,14dvh,150px)}
+ .fact-trail{font-size:14px}
+}
+@media(min-width:681px){
+ .fact-pictures :is(img,.fact-finder-dino-art,.fact-finder-dino-svg){max-height:38dvh}
+ .fact-pictures button{align-content:center;grid-template-rows:auto auto}
+}
+@media(min-width:681px) and (orientation:portrait) {
+ .fact-pictures{grid-template-columns:100%;grid-template-rows:repeat(3,1fr);gap:12px}
+ .fact-pictures button{grid-template-columns:48% 1fr;grid-template-rows:minmax(0,1fr);font-size:clamp(23px,4vw,38px)}
+ .fact-pictures :is(img,.fact-finder-dino-art,.fact-finder-dino-svg){height:17dvh}
+}

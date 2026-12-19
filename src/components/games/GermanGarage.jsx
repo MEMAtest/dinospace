@@ -1,4 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import MissionFlow from './MissionFlow.jsx';
+import { useTileDrop } from './useTileDrop.js';
+import { storeBookmark } from '../../data/mathsBookmark.js';
+import './garagePlay.css';
 import { Volume2 } from 'lucide-react';
 import { GERMAN_MATCH_MODES } from '../../data/index.js';
 import { getGermanAudioPath } from '../../data/germanAudio.js';
@@ -38,6 +42,10 @@ function makeSeed() {
 }
 
 export default function GermanGarage({ onBack, playSfx, soundOn, onToggleSound, onCelebrate, onGameEvent, onPhaseChange, playerId = 'amari', cancelNarration }) {
+  const entered = useRef(null);
+  const prior = useRef([]);
+  const [lastWord,setLastWord] = useState('');
+  const {handlers,targetRef,endDrag} = useTileDrop();
   const [seed, setSeed] = useState(makeSeed);
   const [progress, setProgress] = useState(() => readGermanChapterProgress(playerId));
   const [progressPlayerId, setProgressPlayerId] = useState(playerId);
@@ -158,19 +166,21 @@ export default function GermanGarage({ onBack, playSfx, soundOn, onToggleSound, 
     return () => { live = false; clearTimeout(timer); };
   }, [playerId, claimReceipt]);
 
-  const startVocabulary = (index, practice = null) => {
+  const startVocabulary = (index, practice = null, draft = null) => {
     if (index !== null && (progressPlayerId !== playerId || !progress.ok || index > progress.progress.unlockedChapterIndex)) return;
     stopAudio();
-    const nextSeed = makeSeed();
+    const nextSeed = draft?.seed ?? makeSeed();
+    const turn = draft?.turn ?? 0;
+    setLastWord(draft?.last || '');
     setSeed(nextSeed);
     setChapterIndex(index);
     setPracticeMode(practice);
     const chapter = index === null ? null : CHAPTERS[index];
-    const initialMode = practice || chapter?.modes[0] || 'numbers';
+    const initialMode = practice || chapter?.modes[turn % chapter.modes.length] || 'numbers';
     setMode(initialMode);
     setDirectionReady(false);
     setRouteWordsShown(false);
-    setRoundIndex(0);
+    setRoundIndex(turn);
     setFeedback(''); setHeld(null); setPainted(null); setSaveError(''); setSaving(false);
     attemptRef.current = index === null ? null : attemptId(playerId, index, nextSeed);
     mistakeRef.current = false; answeredRef.current = false;
@@ -178,11 +188,26 @@ export default function GermanGarage({ onBack, playSfx, soundOn, onToggleSound, 
       const routes = buildGermanDriveRouteOrder(nextSeed);
       setDriveRoutes(routes);
       setDriveState(null);
+      if (draft?.driving) {
+        const route = routes[turn];
+        let state = createGermanDriveState(route);
+        for (const id of route.commands.slice(0,draft.step)) state = applyGermanDriveCommand(route,state,id).state;
+        setDriveState(state);
+        setDirectionReady(true);
+        if(state.solved) setHeld({kind:'route',route:route.id,final:turn===routes.length-1,saved:true});
+        else playTerms(route.commands.slice(state.step));
+      }
       onGameEvent?.('german', 'chapter_start', { chapter: 'direction-driver', seed: nextSeed, difficulty: 'challenge' });
       return;
     }
-    const history = recentRef.current[germanHistoryMode(initialMode)] || [];
-    const firstRound = buildSeededGermanRound(initialMode, history, 4, nextSeed, 0);
+    const history = draft?.history || recentRef.current[germanHistoryMode(initialMode)] || [];
+    const firstRound = buildSeededGermanRound(initialMode, history, 4, nextSeed, turn);
+    prior.current = history;
+    if (draft?.solved) {
+      answeredRef.current = true;
+      setHeld({kind:'word',target:firstRound.target.name,mode:initialMode,final:turn+1===chapter.goal,saved:true});
+      if(initialMode==='paint') setPainted(firstRound.target);
+    }
     setRound(firstRound);
     recentRef.current = rememberGermanTarget(recentRef.current, initialMode, firstRound.target.name);
     onGameEvent?.('german', practice ? 'practice_start' : 'chapter_start', { chapter: chapter?.id || 'practice', seed: nextSeed, difficulty: practice ? 'practice' : index === 0 ? 'starter' : 'growing' });
@@ -220,6 +245,7 @@ export default function GermanGarage({ onBack, playSfx, soundOn, onToggleSound, 
     const selectedMode = nextMode || practiceMode || chapter.modes[nextIndex % chapter.modes.length];
     const cursor = nextIndex + (practiceMode ? 50 : 0);
     const history = recentRef.current[germanHistoryMode(selectedMode)] || [];
+    prior.current = history;
     const nextRound = buildSeededGermanRound(selectedMode, history, 4, seed, cursor);
     recentRef.current = rememberGermanTarget(recentRef.current, selectedMode, nextRound.target.name);
     saveGermanTargetHistory(playerId, recentRef.current);
@@ -262,7 +288,7 @@ export default function GermanGarage({ onBack, playSfx, soundOn, onToggleSound, 
     if (answeredRef.current || held || !activeRound) return;
     if (option.name !== activeRound.target.name) {
       mistakeRef.current = true;
-      setFeedback('Noch einmal · Try again. Hear the German word and choose its matching picture.');
+      setFeedback('Try again · Pick another picture.');
       playSfx?.('oops'); playTerms([activeRound.target.name]);
       onGameEvent?.('german', 'answer_attempt', { chapter: activeChapter?.id || 'practice', round: roundIndex, seed: activeRound.seed, firstAttempt: false, assisted: false });
       return;
@@ -316,7 +342,13 @@ export default function GermanGarage({ onBack, playSfx, soundOn, onToggleSound, 
     if (!isPractice && progressPlayerId !== playerId) return;
     if (!held || saving) return;
     stopAudio(); playSfx?.('click');
-    if (held.final) { goMenu(); refreshProgress(); return; }
+    if (held.final) {
+      storeBookmark(playerId,'german',null);
+      if(chapterIndex < CHAPTERS.length-1) startVocabulary(chapterIndex+1);
+      else { goMenu(); refreshProgress(); }
+      return;
+    }
+    if (held.kind==='word') setLastWord(held.target+' · '+germanTranslation(held.mode,held.target));
     if (held.kind === 'route-step') {
       const route = driveRoutes[roundIndex];
       mistakeRef.current = false;
@@ -356,6 +388,31 @@ export default function GermanGarage({ onBack, playSfx, soundOn, onToggleSound, 
   const currentRoute = chapterIndex === 2 && !isPractice && directionReady ? driveRoutes[roundIndex] : null;
   const heldRoute = held?.kind === 'route' ? driveRoutes.find(({ id }) => id === held.route) : null;
   const target = activeRound?.target;
+  useEffect(() => {
+    if (!atGarage || !available || pendingReward || entered.current === playerId) return;
+    const timer = setTimeout(() => {
+      entered.current = playerId;
+      let draft;
+      try {
+        const d = JSON.parse(localStorage.getItem(playerId+'_german_bookmark_v1'));
+        const valid = (n,max) => Number.isInteger(n) && n>=0 && n<=max;
+        if (d && valid(d.chapter,latestChapter) && valid(d.seed,4294967295) &&
+          valid(d.turn,CHAPTERS[d.chapter].goal-1) && valid(d.step,2) &&
+          typeof d.last==='string' && d.last.length<90 &&
+          Array.isArray(d.history) && d.history.length<=20 && d.history.every(x=>typeof x==='string' && x.length<60) &&
+          (!(d.turn+1===CHAPTERS[d.chapter].goal && (d.solved || d.step===2)) || chapterIds.has(CHAPTERS[d.chapter].id))) draft=d;
+      } catch { /* Start from unlocked progress. */ }
+      startVocabulary(draft?.chapter ?? latestChapter,null,draft);
+    },0);
+    return () => clearTimeout(timer);
+  });
+
+  useEffect(() => {
+    if (!available || !activeChapter || saving || saveError || (held?.final && !held.saved)) return;
+    storeBookmark(playerId,'german',{chapter:chapterIndex,turn:roundIndex,seed,history:prior.current,
+      solved:held?.kind==='word',last:lastWord,driving:directionReady,step:directionReady ? driveState?.step ?? 0 : 0});
+  },[available,activeChapter,saving,saveError,held,playerId,chapterIndex,roundIndex,seed,lastWord,directionReady,driveState]);
+
   const options = [
     ...(atGarage ? [
       ...CHAPTERS.map((chapter, index) => ({
@@ -396,7 +453,7 @@ export default function GermanGarage({ onBack, playSfx, soundOn, onToggleSound, 
     <main className="focus-game-body">
       <header className="focus-game-heading">
         <p>German Garage · {isPractice ? 'Practice' : <>{activeChapter.title} · <strong className="german-focus-progress">{roundIndex + 1} of {activeChapter.goal}</strong></>}</p>
-        <h1>{directionLesson ? 'Learn the driving words' : currentRoute ? 'Drive to the star' : activeMode === 'paint' ? 'Paint the car' : activeMode === 'park' ? 'Choose the garage' : PRACTICE_MODES.find(({ id }) => id === activeMode)?.label.split(' · ')[0] || 'Choose the picture'}</h1>
+        <h1>{directionLesson ? 'Learn the driving words' : currentRoute ? 'Drive to the star' : activeMode === 'paint' ? 'Paint the car' : activeMode === 'park' ? 'Tap the matching garage' : PRACTICE_MODES.find(({ id }) => id === activeMode)?.label.split(' · ')[0] || 'Choose the picture'}</h1>
       </header>
       <div className="german-focus-play">
       {directionLesson ? <section className="rounded-3xl border-2 border-white bg-white/95 p-3 text-center shadow-lg"><p className="text-sm font-bold">Forward is up · Zurück is down · Langsam slows a move · Halt stops the car.</p><div aria-label="German driving words" className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">{GERMAN_DRIVE_COMMANDS.map((command) => <button key={command.id} onClick={() => playTerms([command.id])} className="min-h-12 rounded-xl border-2 border-amber-200 bg-amber-50 px-2 font-black"><span className="block">{command.id} · {command.english}</span><span className="text-xs font-semibold">Tap to hear</span></button>)}</div>{soundError && <p className="mt-1 text-sm font-bold text-amber-800">Sound is unavailable. Read each German word and meaning above.</p>}<button onClick={beginDirectionDrive} className="mt-3 min-h-12 w-full rounded-xl bg-blue-700 px-5 font-black text-white">Start the driving routes</button></section> : currentRoute ? <>
@@ -421,20 +478,24 @@ export default function GermanGarage({ onBack, playSfx, soundOn, onToggleSound, 
         <p className="german-focus-word" aria-label="German word clue">{target?.name}</p>
         {soundError && <p className="focus-game-message">Sound could not play. Read the word and use the pictures.</p>}
         {!historyStatus.ok && <p className="focus-game-message">Recent words could not be saved. Some may repeat.</p>}
-        <section className="german-focus-scene">{activeMode === 'paint' ? <><img src={emptyGarage} alt="An empty garage ready for the car" className="h-full w-full object-cover" /><div className="absolute inset-0 flex items-center justify-center pt-2"><div className="relative h-[92%] w-[62%] max-w-[620px]"><img src={friendlyCar} alt={painted ? `Car painted ${painted.name}` : 'Car ready to paint'} className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_18px_18px_rgba(15,23,42,.32)]" />{painted && <div className="absolute inset-0 transition-all duration-300" style={{ backgroundColor: painted.hex, WebkitMaskImage: `url(${friendlyCar})`, maskImage: `url(${friendlyCar})`, WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center', WebkitMaskSize: 'contain', maskSize: 'contain', mixBlendMode: 'multiply', opacity: 0.72 }} />}</div>{painted && <span className="absolute right-2 top-2 rounded-full border-2 border-white bg-slate-900/75 px-3 py-1 text-sm font-black text-white">Painted {painted.name}</span>}</div></> : <img src={MODE_SCENES[activeMode] || garageScene} alt={`${activeMode} German learning scene`} className="h-full w-full object-cover" />}</section>
-        <div aria-label="Choose the matching picture" className="grid grid-cols-2 gap-2 sm:grid-cols-4">{activeRound?.options.map((option) => <button key={option.name} disabled={Boolean(held)} onClick={() => chooseVocabulary(option)} className="flex min-h-16 items-center justify-center gap-2 rounded-2xl border-4 border-white bg-white px-2 py-2 text-center font-black shadow"><span className="text-3xl" aria-hidden="true">{option.emoji || '🎨'}</span><span>{germanTranslation(activeMode, option.name)}</span>{activeMode === 'paint' && <i className="h-7 w-7 rounded-full border" style={{ backgroundColor: option.hex }} />}</button>)}</div>
+        <section ref={targetRef} className="german-focus-scene">
+          {lastWord && !held && <span className="garage-last">Last · {lastWord}</span>}
+          {held && activeMode==='park' && <div className="garage-park" style={{backgroundColor:target.hex}}><img src={friendlyCar} alt="Parked car"/></div>}{activeMode === 'paint' ? <><img src={emptyGarage} alt="An empty garage ready for the car" className="h-full w-full object-cover" /><div className="absolute inset-0 flex items-center justify-center pt-2"><div className="relative h-[92%] w-[62%] max-w-[620px]"><img src={friendlyCar} alt={painted ? `Car painted ${painted.name}` : 'Car ready to paint'} className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_18px_18px_rgba(15,23,42,.32)]" />{painted && <div className="absolute inset-0 transition-all duration-300" style={{ backgroundColor: painted.hex, WebkitMaskImage: `url(${friendlyCar})`, maskImage: `url(${friendlyCar})`, WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center', WebkitMaskSize: 'contain', maskSize: 'contain', mixBlendMode: 'multiply', opacity: 0.72 }} />}</div>{painted && <span className="absolute right-2 top-2 rounded-full border-2 border-white bg-slate-900/75 px-3 py-1 text-sm font-black text-white">Painted {painted.name}</span>}</div></> : <img src={MODE_SCENES[activeMode] || garageScene} alt={`${activeMode} German learning scene`} className="h-full w-full object-cover" />}</section>
+        <div aria-label="Choose the matching picture" className="grid grid-cols-2 gap-2 sm:grid-cols-4">{activeRound?.options.map((option) => <button key={option.name} data-word={option.name} {...handlers}
+          onPointerUp={e=>endDrag(e,()=>chooseVocabulary(option))} disabled={Boolean(held)} onClick={() => chooseVocabulary(option)} className="flex min-h-16 items-center justify-center gap-2 rounded-2xl border-4 border-white bg-white px-2 py-2 text-center font-black shadow">{option.hex ? <i className="garage-pot" style={{backgroundColor:option.hex}}/> : <span className="text-3xl" aria-hidden="true">{option.emoji}</span>}<span>{germanTranslation(activeMode, option.name)}</span></button>)}</div>
       </>}
       {!held && feedback && <div className="german-focus-feedback text-center text-sm font-black" aria-live="polite">{feedback}</div>}
       {saveError && <div className="rounded-xl border-2 border-rose-300 bg-white p-3 text-center" role="alert"><p className="font-bold">{saveError}</p>{held?.kind === 'word' && <p className="mt-1">Your answer: {held.target} · {germanTranslation(held.mode, held.target)}.</p>}{held?.kind === 'route' && heldRoute && <p className="mt-1">Route reached: {heldRoute.commands.map((id) => `${id} · ${commandFor(id).english}`).join(' → ')}.</p>}<button disabled={saving} className="mt-2 min-h-12 rounded-xl bg-rose-700 px-5 font-black text-white" onClick={submitCompletion}>Retry save</button></div>}
-      {held && !saveError && !saving && <section className="rounded-2xl border-2 border-emerald-200 bg-white p-3 text-center shadow" role="status" tabIndex={-1} ref={(node) => { if (node) node.focus({ preventScroll: true }); }}><p className="font-bold">{held.kind === 'word' ? `${held.target} means ${germanTranslation(held.mode, held.target)}.` : held.kind === 'route-step' ? `${held.command} means ${held.english}.` : heldRoute ? `You reached the destination and stopped the car. ${heldRoute.commands.map((id) => `${id} means ${commandFor(id).english}`).join(' · ')}.` : 'You reached the destination and stopped the car.'}</p>{held.final && !isPractice && <p className="mt-1 text-sm">Your chapter is saved.</p>}<button disabled={saving} onClick={advanceHeld} className="mt-2 min-h-12 rounded-xl bg-emerald-700 px-6 font-black text-white">{held.final ? 'Finish chapter' : held.kind === 'route-step' ? 'Next command' : held.kind === 'route' ? 'Next route' : 'Next word'}</button></section>}
-      <div className="focus-game-actions">
-        {soundOn && !held && !directionLesson && (currentRoute || target) && (
+      {held && !saveError && !saving && <section className="rounded-2xl border-2 border-emerald-200 bg-white p-3 text-center shadow" role="status" tabIndex={-1} ref={(node) => { if (node) node.focus({ preventScroll: true }); }}><p className="font-bold">{held.kind === 'word' ? `${held.target} means ${germanTranslation(held.mode, held.target)}.` : held.kind === 'route-step' ? `${held.command} means ${held.english}.` : heldRoute ? `You reached the destination and stopped the car. ${heldRoute.commands.map((id) => `${id} means ${commandFor(id).english}`).join(' · ')}.` : 'You reached the destination and stopped the car.'}</p>{held.final && !isPractice && <p className="mt-1 text-sm">Your chapter is saved.</p>}<MissionFlow locked last={held.final} next={advanceHeld} speechDone delay={2300}/>
+        <button disabled={saving} onClick={advanceHeld} className="mt-2 min-h-12 rounded-xl bg-emerald-700 px-6 font-black text-white">{held.final ? (chapterIndex<2 ? 'Next chapter' : 'Finish chapter') : held.kind === 'route-step' ? 'Next command' : held.kind === 'route' ? 'Next route' : 'Next word'}</button></section>}
+      {!held && <div className="focus-game-actions">
+        {soundOn && !directionLesson && (currentRoute || target) && (
           <button type="button" className="focus-game-button" onClick={() => playTerms(currentRoute?.commands || [target.name])}>
             <Volume2 className="mr-1 inline" size={18} aria-hidden="true" /> {currentRoute ? 'Hear the commands' : 'Hear the word'}
           </button>
         )}
         <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
-      </div>
+      </div>}
       </div>
     </main>
   </div>;
