@@ -1,3 +1,4 @@
+import { storeBookmark } from '../../data/mathsBookmark.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Home, Play, RotateCcw, SkipForward } from 'lucide-react';
 import { STICKERS } from '../../data/index.js';
@@ -229,6 +230,7 @@ const GameSession = ({
       ...(Number.isSafeInteger(runMetadata?.round) ? { round: runMetadata.round } : {}),
       ...(Number.isSafeInteger(runMetadata?.seed) ? { seed: runMetadata.seed } : {}),
     });
+    storeBookmark(playerId, 'words', null);
     setStars(sessionStars(next.firstTries, next.done));
     playSfx?.('complete');
     setSessionSaving(false);
@@ -312,6 +314,13 @@ const GameSession = ({
         });
       }
     }
+    if (wordsSession && event === 'resume_words') {
+      if (progressRef.current.done === 0 && payload.done > 0 && payload.done < target) {
+        progressRef.current = payload;
+        setProgress(payload);
+      }
+      return;
+    }
     onGameEvent?.(gameId, event, payload);
     if (event !== rule.event || progressRef.current.done >= target) return;
     const firstTry = !(payload && typeof payload === 'object' && payload.firstAttempt === false);
@@ -335,6 +344,16 @@ const GameSession = ({
       finishTimer.current = setTimeout(() => finishLevel(completion), rule.event === 'level_completed' ? 2600 : 1500);
     }
   }, [finishLevel, levelIndex, levelState.unlocked, onGameEvent, rule.event, target, wordsSession]);
+
+  // Keep the saved level menu available after the last stage and on save failure.
+  useEffect(() => {
+    if (!wordsSession || sessionSaveError || sessionSaving || pendingRewardReceipts.length || !wordsProgressState?.ok) return;
+    const first = phase === 'start' && run === 0;
+    const onward = phase === 'done' && levelIndex + 1 < levels.length;
+    if (!first && !onward) return;
+    const timer = setTimeout(() => start(first ? levelIndex : levelIndex + 1), first ? 0 : 1500);
+    return () => clearTimeout(timer);
+  });
 
   const handleSessionBack = () => {
     const metadata = seedMetadataRef.current;
@@ -360,6 +379,7 @@ const GameSession = ({
             run={run}
             onGameEvent={handleEvent}
             onReviewComplete={acknowledgeFinalAnswer}
+            replayCopy={wordsSession && levelIndex > 0 ? () => start(0) : undefined}
             sessionLevel={levelIndex}
             sessionTarget={target}
             sessionSaveError={wordsSession || focusedCounting ? sessionSaveError : ''}

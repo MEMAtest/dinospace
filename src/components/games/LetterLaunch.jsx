@@ -1,3 +1,4 @@
+import { useTileDrop } from './useTileDrop.js';
 import Refresh from '../shared/Refresh.jsx';
 import { storeBookmark } from '../../data/mathsBookmark.js';
 import MissionFlow from './MissionFlow.jsx';
@@ -440,37 +441,7 @@ const LetterLaunch = ({
     }
   };
 
-  const drag = useRef(null);
-  const pictureRef = useRef(null);
-  const startDrag = e => {
-    if (!e.isPrimary || e.button !== 0) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  };
-  const moveDrag = e => {
-    const d = drag.current;
-    if (d?.id !== e.pointerId) return;
-    const x = e.clientX - d.x, y = e.clientY - d.y;
-    if (Math.hypot(x, y) < 8 && !d.moving) return;
-    d.moving = true;
-    e.currentTarget.dataset.moving = '';
-    e.currentTarget.style.transform = 'translate('+x+'px,'+y+'px) scale(.75)';
-  };
-  const endDrag = (e, option) => {
-    const d = drag.current;
-    if (d?.id !== e.pointerId) return;
-    drag.current = null;
-    const tile = e.currentTarget;
-    delete tile.dataset.moving;
-    tile.style.transform = '';
-    if (!d.moving || !option) return;
-    const suppress = event => { if (event.detail) event.stopPropagation(); };
-    tile.addEventListener('click', suppress, {once:true});
-    setTimeout(() => tile.removeEventListener('click', suppress), 250);
-    const box = pictureRef.current.getBoundingClientRect();
-    if (e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom) handlePick(option);
-  };
-
+  const { targetRef: pictureRef, endDrag, handlers } = useTileDrop();
   const handlePick = (option) => {
     if (!round || held || answeredRef.current) return;
     cancelNarration?.();
@@ -661,9 +632,7 @@ const LetterLaunch = ({
           {options.map(option => {
             const buildWord = round.kind === 'build-word';
             const key = buildWord ? option.grapheme : option.letter;
-            return <button key={buildWord ? option.id : key} type="button" onPointerDown={startDrag} onPointerMove={moveDrag}
-              onPointerCancel={e => endDrag(e)} onPointerUp={e => endDrag(e, option)}
-              onClick={() => handlePick(option)} disabled={buildWord && selectedTiles.includes(option.grapheme)} className="letter-launch-choice">{buildWord ? key.toUpperCase() : key}</button>;
+            return <button key={buildWord ? option.id : key} type="button" {...handlers} onPointerUp={e => endDrag(e, () => handlePick(option))} onClick={() => handlePick(option)} disabled={buildWord && selectedTiles.includes(option.grapheme)} className="letter-launch-choice">{buildWord ? key.toUpperCase() : key}</button>;
           })}
         </div>}
         {feedback && <p className="focus-game-message letter-launch-feedback" data-cue={held ? 'success' : 'retry'} role="status">{feedback}</p>}

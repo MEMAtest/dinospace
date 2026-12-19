@@ -1,3 +1,8 @@
+import { useTileDrop } from './useTileDrop.js';
+import MissionFlow from './MissionFlow.jsx';
+import Refresh from '../shared/Refresh.jsx';
+import { storeBookmark } from '../../data/mathsBookmark.js';
+import './wordTrail.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getPraise, saveSafe, shuffle } from '../../utils.js';
 import { getOfflineVoiceClip } from '../../data/offlineVoice.js';
@@ -44,7 +49,7 @@ const makeMissingOptions = (graphemes, missingIndex, taught = getTaughtGraphemes
 };
 
 const STAGE_NAMES = ['Copy the word', 'Find the missing sound', 'Build the whole word', 'Four-letter explorer', 'Five-letter builder', 'Long-word challenge'];
-const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebrate, onGameEvent, sessionTarget = 0, sessionLevel = 0, onReviewComplete, sessionSaveError = '', sessionSaving = false, initialPracticeMode, hideOptionalPractice = false, suppressPracticeRewards = false }) => {
+const WordBuilder = ({ playerId, replayCopy, onBack, playSfx, soundOn, onToggleSound, speak, onCelebrate, onGameEvent, sessionTarget = 0, sessionLevel = 0, onReviewComplete, sessionSaveError = '', sessionSaving = false, initialPracticeMode, hideOptionalPractice = false, suppressPracticeRewards = false }) => {
   const difficulty = useGameDifficulty('words');
   const [runDifficulty] = useState(difficulty);
   const [selectedMode, setSelectedMode] = useState(() => initialPracticeMode || (runDifficulty === 'challenge' ? 'spell' : runDifficulty === 'growing' ? 'missing' : 'copy'));
@@ -58,7 +63,24 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
       const savedRecent = JSON.parse(globalThis.localStorage?.getItem(SPELLING_RECENT_KEY) || '[]');
       recent = Array.isArray(savedRecent) ? savedRecent : [];
     } catch { /* start with no recent words */ }
-    return { taught, seed, queue: makeSpellingQueue(eligible, { seed, recent }) };
+    if (sessionTarget > 0) {
+      try {
+        const draft = JSON.parse(localStorage.getItem(playerId + '_words_bookmark_v1'));
+        if (draft && draft.level === sessionLevel && draft.target === sessionTarget &&
+          Number.isSafeInteger(draft.seed) && Array.isArray(draft.recent) && draft.recent.length <= 8 &&
+          draft.sounds === JSON.stringify([...taught]) && Number.isInteger(draft.count) &&
+          draft.count >= 0 && draft.count < sessionTarget && Number.isInteger(draft.first) &&
+          draft.first >= 0 && draft.first <= draft.count && Array.isArray(draft.prefix) &&
+          typeof draft.hint === 'boolean' && typeof draft.mistake === 'boolean') {
+          const queue = makeSpellingQueue(eligible, draft);
+          const item = queue[draft.count % queue.length];
+          if (item && draft.prefix.length < item.graphemes.length &&
+            draft.prefix.every((part, i) => part === item.graphemes[i]) && (mode !== 'missing' || !draft.prefix.length))
+            return { taught, seed: draft.seed, queue, recent: draft.recent, draft };
+        }
+      } catch { /* A damaged draft cannot change earned levels. */ }
+    }
+    return { taught, seed, recent: recent.slice(-8), queue: makeSpellingQueue(eligible, { seed, recent }) };
   });
   const { taught, seed: runSeed, queue } = run;
   const [runActivePhase] = useState(() => {
@@ -67,14 +89,15 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
   });
   const [optionalMode, setOptionalMode] = useState(null);
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const [wordIndex, setWordIndex] = useState(0);
-  const [typed, setTyped] = useState([]);
+  const { handlers, endDrag, targetRef } = useTileDrop();
+  const [wordIndex, setWordIndex] = useState(run.draft ? run.draft.count % queue.length : 0);
+  const [typed, setTyped] = useState(() => run.draft?.prefix.map((letter,i) => ({letter,id:letter+'-'+i})) ?? []);
   const [feedback, setFeedback] = useState('');
   const [score, setScore] = useState(0);
-  const [stageProgress, setStageProgress] = useState({ level: sessionLevel, count: 0 });
+  const [stageProgress, setStageProgress] = useState({ level: sessionLevel, count: run.draft?.count ?? 0, first: run.draft?.first ?? 0 });
   const [locked, setLocked] = useState(false);
-  const [hadMistake, setHadMistake] = useState(false);
-  const [usedTeachingHint, setUsedTeachingHint] = useState(false);
+  const [hadMistake, setHadMistake] = useState(run.draft?.mistake ?? false);
+  const [usedTeachingHint, setUsedTeachingHint] = useState(run.draft?.hint ?? false);
   const [savedProgress, setSavedProgress] = useState(() => readSpellingProgress());
   const [pendingSave, setPendingSave] = useState(null);
   const pendingSaveRef = useRef(null);
@@ -95,7 +118,7 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
     ? (word.word === 'TAN' ? 'A light tan colour swatch' : picture?.alt || word.hint)
     : preAnswerCue;
   const missingIndex = word.graphemes.length ? wordIndex % word.graphemes.length : 0;
-  const [tiles, setTiles] = useState(() => makeTiles(word.graphemes, ['spell', 'tricky'].includes(mode) ? 3 : 0, taught));
+  const [tiles, setTiles] = useState(() => makeTiles(word.graphemes, ['spell', 'tricky'].includes(mode) ? 3 : 0, taught).filter(tile => !typed.some(t => t.id === tile.id)));
   const [captionText, setCaptionText] = useState('');
   const [captionSaved, setCaptionSaved] = useState(false);
   const captions = useMemo(() => {
@@ -121,6 +144,7 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
     const round = stageCount + 1;
     const difficultyName = mode === 'copy' ? 'starter' : mode === 'missing' ? 'growing' : 'challenge';
     if (!startedRef.current) {
+      if (run.draft) onGameEvent('words', 'resume_words', { done: run.draft.count, firstTries: run.draft.first });
       onGameEvent('words', 'start', { level, round, seed: runSeed, difficulty: difficultyName });
       startedRef.current = true;
     }
@@ -130,13 +154,24 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
       onGameEvent('words', 'question', { level, round, seed: runSeed, difficulty: difficultyName });
       sceneRef.current = sceneKey;
     }
-  }, [mode, onGameEvent, runSeed, sessionLevel, sessionTarget, stageCount, wordIndex]);
+  }, [run, mode, onGameEvent, runSeed, sessionLevel, sessionTarget, stageCount, wordIndex]);
 
   useEffect(() => {
     if (!words.length) return;
     if (mode === 'caption' && caption && captionSegments) speakPackaged(speak, captionSegments.join(' '), captionSegments);
     else if (mode !== 'caption') speakPackaged(speak, word.word);
   }, [caption, captionSegments, mode, word.word, speak, words.length]);
+
+  useEffect(() => {
+    if (!sessionTarget || !word.word || pendingSave || stageCount >= sessionTarget) return;
+    storeBookmark(playerId, 'words', {
+      level: sessionLevel, target: sessionTarget, seed: runSeed, recent: run.recent,
+      sounds: JSON.stringify([...taught]), count: stageCount, first: stageProgress.first,
+      prefix: locked ? [] : typed.map(tile => tile.letter),
+      mistake: !locked && hadMistake, hint: !locked && usedTeachingHint,
+    });
+  }, [word, run, sessionLevel, sessionTarget, stageCount, stageProgress.first, playerId, typed,
+    hadMistake, usedTeachingHint, locked, pendingSave, taught, runSeed]);
 
   const resetRound = (nextIndex = wordIndex, nextMode = mode) => {
     const selectedWords = nextMode === 'tricky' ? trickyWords : regularWords;
@@ -181,7 +216,7 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
       : `You built ${attempt.word.word.toLowerCase()} from ${attempt.word.graphemes.join(' · ')}. ${attempt.word.hint}`;
     setFeedback(attempt.independent ? `${praise} First try! ${teaching}` : `${praise} ${teaching}`);
     setScore((current) => current + 1);
-    setStageProgress((current) => ({ level: sessionLevel, count: (current.level === sessionLevel ? current.count : 0) + 1 }));
+    setStageProgress((current) => ({ level: sessionLevel, count: current.count + 1, first: current.first + Number(attempt.firstAttempt) }));
     setLocked(true);
     playSfx('success');
     speakPackaged(speak, 'Super!');
@@ -374,6 +409,7 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
   const backLabel = hideOptionalPractice ? 'Back to spelling stage' : 'Back to Read & Write';
   const canShowClue = mode !== 'caption' && mode !== 'copy' && !locked && !usedTeachingHint && words.length > 0;
   const menuOptions = [
+    ...(replayCopy ? [{ label: 'Replay copy words', action: replayCopy }] : []),
     ...(sessionTarget === 0 && !hideOptionalPractice ? MODES.map(item => ({
       label: item.label, description: item.short, button: 'Start practice', disabled: locked,
       action: () => { chooseMode(item.id); closeOptions(); },
@@ -391,10 +427,11 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
     <main className={`focus-game-body${optionsOpen ? ' is-menu' : ''}`} data-word-builder-stage={mode}>
       <div className="game-back-bar">
         <GameBackButton onClick={optionsOpen ? closeOptions : leave} label={optionsOpen ? 'Back to spelling' : backLabel} />
+        {sessionTarget > 0 && <Refresh/>}
       </div>
       <header className="focus-game-heading">
         {!optionsOpen && <p>Spelling Studio · {stageName}{sessionTarget > 0 ? ` · ${stageCount} of ${sessionTarget} words` : ` · ${score} completed`}</p>}
-        <h1>{optionsOpen ? 'Spelling Studio' : mode === 'caption' ? 'Copy the caption' : mode === 'missing' ? 'Find the missing sound' : mode === 'copy' ? 'Build this word' : 'Listen and spell'}</h1>
+        <h1>{optionsOpen ? 'Spelling Studio' : mode === 'caption' ? 'Copy the caption' : mode === 'missing' ? 'Find the missing sound' : mode === 'copy' ? 'Tap or drag the letters' : 'Listen and spell'}</h1>
       </header>
       {optionsOpen ? <FocusMenu choices={menuOptions} /> : <>
         {mode === 'caption' && !caption ? <p className="focus-game-message" role="status">Choose more taught sounds in Grown-ups to unlock a caption.</p>
@@ -414,7 +451,7 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
                 ? <p aria-label={`Word to copy: ${word.word}`} className="spelling-focus-model">{word.word}</p>
                 : <p className="focus-game-message">{usedTeachingHint ? preAnswerCue : soundOn ? 'Listen to the word, then choose a tile.' : canShowClue && typed.length > 0 ? 'Use the picture or find a clue in Options.' : 'Use the picture or tap Show a clue.'}</p>}
             </div>
-            <div className="spelling-focus-spaces" aria-label="Word spaces">
+            <div ref={targetRef} className="spelling-focus-spaces" aria-label="Word spaces">
               {word.graphemes.map((letter, index) => {
                 const shown = mode === 'missing' ? index === missingIndex ? locked ? letter : '' : letter : typed[index]?.letter;
                 const nextSpace = !locked && index === (mode === 'missing' ? missingIndex : typed.length);
@@ -423,8 +460,8 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
             </div>
             {!locked && <div className="spelling-focus-tiles" aria-label={mode === 'missing' ? 'Choose the missing sound' : 'Letter tiles'}>
               {mode === 'missing'
-                ? missingOptions.map(letter => <button type="button" key={letter} onClick={() => handleMissingSound(letter)}>{letter}</button>)
-                : tiles.map(item => <button type="button" key={item.id} onClick={() => handleLetterTap(item)}>{item.letter}</button>)}
+                ? missingOptions.map(letter => <button type="button" key={letter} {...handlers} onPointerUp={e => endDrag(e, () => handleMissingSound(letter))} onClick={() => handleMissingSound(letter)}>{letter}</button>)
+                : tiles.map(item => <button type="button" key={item.id} {...handlers} onPointerUp={e => endDrag(e, () => handleLetterTap(item))} onClick={() => handleLetterTap(item)}>{item.letter}</button>)}
             </div>}
             {feedback && <p className="focus-game-message spelling-result" data-complete={locked && !pendingSave || undefined} role="status">{feedback}</p>}
           </>}
@@ -442,7 +479,9 @@ const WordBuilder = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebra
               {mode !== 'missing' && typed.length > 0 && <button type="button" className="focus-game-button" onClick={handleUndo}>Undo</button>}
               {canShowClue && typed.length === 0 && <button type="button" className="focus-game-button literacy-clue-button" onClick={showTeachingHint}>Show a clue</button>}
             </>)}
-          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+          {locked && !pendingSave && !sessionSaving && !sessionSaveError
+            ? <MissionFlow locked next={nextWord} speechDone delay={2300}/>
+            : <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>}
         </div>
       </>}
     </main>

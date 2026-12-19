@@ -1,0 +1,33 @@
+.spelling-focus:has([data-word-builder-stage]) {
+ background:linear-gradient(#deefffc9,#fff8e0a8),url('/art/discovery-v2/environment.webp') center/cover;
+}
+.spelling-focus .focus-game-body[data-word-builder-stage]:not(.is-menu):not([data-word-builder-stage=caption]){
+ display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+ gap:clamp(6px,1.25vmin,16px);padding:clamp(8px,1.8vmin,24px);
+ width:min(100%,1260px);min-height:100dvh;background:transparent;border:0;
+}
+.spelling-focus [data-word-builder-stage] .game-back-bar{display:flex;width:100%;justify-content:space-between}
+.spelling-focus [data-word-builder-stage] .spelling-focus-cue{
+ flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;
+ width:100%;background:radial-gradient(closest-side,#fff 55%,transparent);margin:0;
+}
+.spelling-focus [data-word-builder-stage] .spelling-focus-art{
+ height:clamp(120px,32dvh,420px);width:min(90vw,52dvh);font-size:min(24dvh,40vw);
+}
+.spelling-focus [data-word-builder-stage] .spelling-focus-model{
+ color:#3c287b;font-size:clamp(32px,6vmin,64px);letter-spacing:.13em;
+}
+.spelling-focus [data-word-builder-stage] :is(.spelling-focus-spaces,.spelling-focus-tiles){margin:0;gap:clamp(4px,1.3vmin,12px)}
+.spelling-focus [data-word-builder-stage] :is(.spelling-focus-spaces span,.spelling-focus-tiles button){
+ width:clamp(44px,12vw,104px);height:clamp(46px,8dvh,86px);font-size:clamp(21px,4.5vmin,42px);
+ border-radius:18px;
+}
+.spelling-focus [data-word-builder-stage] .spelling-focus-tiles button{
+ background:linear-gradient(#fff,#97d5ff);box-shadow:0 4px #5280c2;touch-action:none;user-select:none;cursor:grab;
+}
+.spelling-focus [data-word-builder-stage] .spelling-focus-tiles button:nth-child(even){background:linear-gradient(#fff1bc,#ffca4a);box-shadow:0 4px #c88309}
+.spelling-focus [data-moving]{position:relative;z-index:5;transition:none;opacity:.86}
+.spelling-focus [data-word-builder-stage] .focus-game-actions{margin:4px 0;gap:6px}
+@media(max-height:760px),(orientation:landscape){
+ .spelling-focus [data-word-builder-stage] .spelling-focus-art{height:24dvh;font-size:19dvh}
+}

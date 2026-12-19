@@ -1,44 +1,67 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Shield } from 'lucide-react';
+import MissionFlow from './MissionFlow.jsx';
+import { readHangmanBookmark, rescueKeys, SHIELDS as MAX_MISTAKES } from '../../data/hangmanBookmark.js';
+import { storeBookmark } from '../../data/mathsBookmark.js';
+import { learningPictureFor } from '../learning/pictureClues.js';
+import { SPELLING_WORD_ART } from '../../data/spellingStudio.js';
+import { SOUND_SAFARI_WORDS } from '../../data/soundSafariAdventure.js';
+import safariArt from '../../assets/sound-safari/word-pictures-v1.webp';
+import './rescueTrail.css';
+import { Shield, Volume2, ZoomIn, ZoomOut } from 'lucide-react';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import rescueDinoArt from '../../assets/little/detective-trex.webp';
 import { getTaughtGraphemes, makeLearningEvent } from '../../data/literacy.js';
 import { getOfflineVoiceClip } from '../../data/offlineVoice.js';
-import { hangmanLettersForLevel, HANGMAN_LEVELS, hangmanWordsForLevel, makeHangmanQueue, makeHangmanSeed, markHangmanWordRescued, nextHangmanWordIndex } from '../../data/hangmanLevels.js';
+import { HANGMAN_LEVELS, hangmanWordsForLevel, makeHangmanQueue, makeHangmanSeed, markHangmanWordRescued, nextHangmanWordIndex } from '../../data/hangmanLevels.js';
 import { commitHangmanLevel, hangmanPointsForRun, isHangmanLevelUnlocked, positiveHangmanRewardTransactions, readHangmanProgress, rememberHangmanWord } from '../../data/hangmanProgress.js';
 
-const MAX_MISTAKES = 6;
+function Picture({ word }) {
+  const art = SPELLING_WORD_ART[word.word] || learningPictureFor(word.word);
+  const cell = SOUND_SAFARI_WORDS.findIndex(item => item.id === word.id);
+  if (art) return <img alt="" src={art.src} />;
+  if (cell >= 0) return <span style={{ backgroundImage: 'url(' + safariArt + ')', backgroundSize: '300% 600%',
+    backgroundPosition: (cell % 3) * 50 + '% ' + Math.floor(cell / 3) * 20 + '%' }} />;
+  return <span>{word.emoji}</span>;
+}
+
 const freshRound = () => ({ guessedLetters: [], roundState: 'playing', hintsUsed: 0, hadMistake: false, repeated: false });
 
 const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => {}, soundOn = true, onToggleSound = () => {}, cancelNarration = () => {}, onCelebrate = () => {}, onGameEvent = () => {}, playerId = 'amari' }) => {
   const [progress, setProgress] = useState(() => readHangmanProgress(playerId));
-  const [recentWords, setRecentWords] = useState(() => progress.recentWordsByLevel[progress.currentLevel] || []);
-  const [phase, setPhase] = useState('intro');
+  const taughtSounds = useMemo(() => getTaughtGraphemes(), []);
+  const [draft] = useState(() => readHangmanBookmark(playerId, progress, taughtSounds));
+  const [recentWords, setRecentWords] = useState(() => draft?.recent ?? progress.recentWordsByLevel[progress.currentLevel] ?? []);
+  const [speaking, setSpeaking] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [draftFailed, setDraftFailed] = useState(false);
+  const [audioFailed, setAudioFailed] = useState(false);
+  const [phase, setPhase] = useState('play');
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const [selectedLevel, setSelectedLevel] = useState(() => progress.currentLevel);
-  const [clueOnly, setClueOnly] = useState(false);
+  const [selectedLevel, setSelectedLevel] = useState(() => draft?.level ?? progress.currentLevel);
+  const [clueOnly, setClueOnly] = useState(draft?.clueOnly ?? false);
   useLayoutEffect(() => { window.scrollTo(0, 0); }, [phase, selectedLevel]);
-  const [runSeed, setRunSeed] = useState(() => makeHangmanSeed());
-  const [wordIndex, setWordIndex] = useState(0);
-  const [round, setRound] = useState(freshRound);
-  const [runStats, setRunStats] = useState({ rescued: 0, firstTry: 0 });
-  const [awaitingLevelFinish, setAwaitingLevelFinish] = useState(false);
+  const [runSeed, setRunSeed] = useState(() => draft?.seed ?? makeHangmanSeed());
+  const [wordIndex, setWordIndex] = useState(draft?.index ?? 0);
+  const [round, setRound] = useState(() => draft?.round ?? freshRound());
+  const [runStats, setRunStats] = useState({ rescued: draft?.saved.length ?? 0, firstTry: draft?.firstTry ?? 0 });
+  const [awaitingLevelFinish, setAwaitingLevelFinish] = useState(draft?.saved.length === HANGMAN_LEVELS[selectedLevel].target);
   const [saveFailed, setSaveFailed] = useState(false);
   const [saveStatus, setSaveStatus] = useState('');
   const [hintFeedback, setHintFeedback] = useState('');
   const [lastRewardDelta, setLastRewardDelta] = useState(null);
   const [pendingReward, setPendingReward] = useState(null);
-  const taughtSounds = useMemo(() => getTaughtGraphemes(), []);
+
   const completedWordRef = useRef('');
-  const rescuedWordIdsRef = useRef(new Set());
+  const rescuedWordIdsRef = useRef(new Set(draft?.saved));
   const audioRef = useRef(null);
   const cancelNarrationRef = useRef(cancelNarration);
   const successRef = useRef(null);
-  const runAttemptIdRef = useRef('');
+  const runAttemptIdRef = useRef(HANGMAN_LEVELS[selectedLevel].id + '-' + runSeed);
   const finishingRef = useRef(false);
   const completionEventsRef = useRef(new Set());
   useEffect(() => { cancelNarrationRef.current = cancelNarration; }, [cancelNarration]);
   const stopWordAudio = useCallback(() => {
+    setSpeaking(false);
     const audio = audioRef.current;
     if (audio) { audio.onended = null; audio.pause?.(); audioRef.current = null; }
     cancelNarrationRef.current();
@@ -53,14 +76,28 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
   const shieldsLeft = MAX_MISTAKES - wrongLetters.length;
   const isRoundOver = round.roundState !== 'playing';
   const wordAudio = useMemo(() => word.word ? getOfflineVoiceClip(word.word, 'en-US') : null, [word.word]);
-  const keyboardLetters = useMemo(() => hangmanLettersForLevel(word.word, selectedLevel), [word.word, selectedLevel]);
+  const keyboardLetters = useMemo(() => rescueKeys(word.word, selectedLevel, runSeed, wordIndex), [word.word, selectedLevel, runSeed, wordIndex]);
+  useEffect(() => {
+    if (phase !== 'play' || !word.id || !progress.persistenceSafe || saveFailed) return;
+    setDraftFailed(!storeBookmark(playerId, 'hangman', {
+      level: selectedLevel, seed: runSeed, recent: recentWords, index: wordIndex, id: word.id,
+      saved: [...rescuedWordIdsRef.current], firstTry: runStats.firstTry, guesses: round.guessedLetters,
+      helped: Boolean(round.hintsUsed), retried: round.hadMistake, clueOnly,
+    }));
+  }, [phase, word.id, playerId, selectedLevel, runSeed, recentWords, wordIndex, runStats, round, clueOnly, progress.persistenceSafe, saveFailed]);
   const poolForLevel = (index) => hangmanWordsForLevel(index, getTaughtGraphemes());
   const unlocked = (index) => isHangmanLevelUnlocked(progress, index);
   const completed = (index) => progress.completedLevels.includes(index);
 
   useEffect(() => { onPhaseChange?.(phase); }, [onPhaseChange, phase]);
   useEffect(() => { if (phase === 'finish') successRef.current?.focus({ preventScroll: true }); }, [phase]);
-  useEffect(() => { if (!soundOn) stopWordAudio(); }, [soundOn, stopWordAudio]);
+  useEffect(() => {
+    if (!soundOn) {
+      audioRef.current?.pause?.();
+      audioRef.current = null;
+      cancelNarrationRef.current();
+    }
+  }, [soundOn]);
   useEffect(() => () => { audioRef.current?.pause?.(); audioRef.current && (audioRef.current.onended = null); audioRef.current = null; cancelNarrationRef.current(); }, []);
 
   const claimReward = useCallback((transactionId, rewardDelta) => onCelebrate('Dino level saved!', rewardDelta * 4, 0, 'hangman', { quiet: true, rewardToken: `hangman:${transactionId}` }), [onCelebrate]);
@@ -86,22 +123,34 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
     if (!soundOn || !wordAudio) return;
     const audio = new Audio(wordAudio);
     audioRef.current = audio;
-    audio.onended = () => { if (audioRef.current === audio) audioRef.current = null; };
-    audio.play().catch(() => { if (audioRef.current === audio) audioRef.current = null; });
+    setSpeaking(true);
+    setAudioFailed(false);
+    audio.onended = () => { if (audioRef.current === audio) { setSpeaking(false); audioRef.current = null; } };
+    const fail = () => { if (audioRef.current === audio) { setSpeaking(false); setAudioFailed(true); audioRef.current = null; } };
+    audio.onerror = fail;
+    audio.play().catch(fail);
   }, [soundOn, stopWordAudio, wordAudio]);
 
-  const startLevel = (index) => {
+  useEffect(() => {
+    if (phase !== 'play' || clueOnly || !wordAudio || !soundOn) return;
+    const timer = setTimeout(() => { if (!audioRef.current) playWordAudio(); }, 150);
+    return () => clearTimeout(timer);
+  }, [word.id, runSeed, phase, clueOnly, playWordAudio, wordAudio, soundOn]);
+
+  const startLevel = (index, nextProgress = readHangmanProgress(playerId)) => {
     const nextLevel = HANGMAN_LEVELS[index];
     const nextWords = poolForLevel(index);
-    if (!nextLevel || !unlocked(index) || nextWords.length < nextLevel.target) return;
+    if (!nextLevel || !isHangmanLevelUnlocked(nextProgress, index) || nextWords.length < nextLevel.target) return;
     stopWordAudio();
     window.scrollTo(0, 0);
-    const nextProgress = readHangmanProgress(playerId);
+    const seed = makeHangmanSeed();
+    setExpanded(false); setAudioFailed(false); setHintFeedback('');
+    completedWordRef.current = '';
     setRecentWords(nextProgress.recentWordsByLevel[index] || []);
-    setProgress(nextProgress); setSelectedLevel(index); setRunSeed(makeHangmanSeed()); setWordIndex(0);
+    setProgress(nextProgress); setSelectedLevel(index); setRunSeed(seed); setWordIndex(0);
     rescuedWordIdsRef.current = new Set();
     setRound(freshRound()); setRunStats({ rescued: 0, firstTry: 0 }); setAwaitingLevelFinish(false); setSaveFailed(false); setSaveStatus(''); setLastRewardDelta(null); finishingRef.current = false;
-    runAttemptIdRef.current = `${nextLevel.id}-${makeHangmanSeed()}`;
+    runAttemptIdRef.current = `${nextLevel.id}-${seed}`;
     setPhase('play');
   };
 
@@ -121,7 +170,7 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
       if (recent.persisted) setProgress(recent);
     }
     completedWordRef.current = '';
-    setHintFeedback('');
+    setHintFeedback(''); setExpanded(false); setAudioFailed(false);
     setRound(freshRound());
     setWordIndex((index) => nextHangmanWordIndex(practiceWords, index, rescuedWordIdsRef.current));
     if (soundOn) playSfx('swish');
@@ -130,7 +179,9 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
   const retryWord = () => {
     if (round.roundState !== 'lost') return;
     stopWordAudio(); completedWordRef.current = '';
-    setRound({ ...freshRound(), hadMistake: true, hintsUsed: round.hintsUsed });
+    setRound({ ...freshRound(), hadMistake: true, guessedLetters: [word.word[0]], hintsUsed: 1 });
+    setHintFeedback('Here is the first letter. Find the others!');
+    if (!clueOnly) playWordAudio();
     if (soundOn) playSfx('launch');
   };
 
@@ -155,11 +206,13 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
     }
     setPendingReward(null);
     setProgress(result); setSaveFailed(false); setSaveStatus(result.rewardDelta > 0 ? 'Level and reward saved. Your best score is recorded.' : 'Level saved. Your previous best stays in place.');
+    storeBookmark(playerId, 'hangman', null);
     setLastRewardDelta(result.rewardDelta); setAwaitingLevelFinish(false); setPhase('finish');
     if (!completionEventsRef.current.has(runAttemptIdRef.current)) {
       completionEventsRef.current.add(runAttemptIdRef.current);
       onGameEvent?.('hangman', 'level_completed', { levelId: level.id, levelIndex: selectedLevel, attemptId: runAttemptIdRef.current, rescued: runStats.rescued, firstTryRescues: runStats.firstTry, points, replay: !result.newlyCompleted, rewardDelta: result.rewardDelta });
     }
+    if (nextLevel && poolForLevel(selectedLevel + 1).length >= nextLevel.target) startLevel(selectedLevel + 1, result);
   };
 
   const retryPendingReward = () => {
@@ -175,8 +228,9 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
     }
   };
 
-  const chooseLetter = useCallback((letter, { fromHint = false } = {}) => {
+  const chooseLetter = (letter, { fromHint = false } = {}) => {
     if (round.roundState !== 'playing' || guessedLetters.includes(letter) || !word.word) return;
+    if (!fromHint) setHintFeedback(word.word.includes(letter) ? '' : 'Try another letter!');
     const nextGuessed = [...guessedLetters, letter];
     setRound((current) => ({ ...current, guessedLetters: nextGuessed }));
     if (word.word.includes(letter)) {
@@ -221,25 +275,26 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
     if (nextMistakes >= MAX_MISTAKES) {
       setRound((current) => ({ ...current, guessedLetters: nextGuessed, roundState: 'lost', hadMistake: true }));
       if (soundOn) playSfx('oops');
+      playWordAudio();
       onGameEvent('hangman', 'word_missed', { levelId: level.id, levelIndex: selectedLevel, attemptId: runAttemptIdRef.current, wordId: word.id, mistakes: nextMistakes, hints: round.hintsUsed, masteryEligible: false });
     } else {
       setRound((current) => ({ ...current, hadMistake: true }));
       if (soundOn) playSfx('oops');
     }
-  }, [completedWordRef, guessedLetters, level, onGameEvent, playSfx, playWordAudio, progress.completedLevels, round, runStats, selectedLevel, soundOn, word.id, word.word, word.category, word.family, wordLetters, wrongLetters]);
+  };
 
   const revealHint = () => {
     if (round.roundState !== 'playing' || round.hintsUsed >= 1) return;
     const letterToReveal = wordLetters.find((letter) => !guessedLetters.includes(letter));
     if (!letterToReveal) return;
     setRound((current) => ({ ...current, hintsUsed: 1 }));
-    setHintFeedback('Star hint: one hidden letter is now revealed. This round counts as helped.');
+    setHintFeedback('One letter found!');
     if (soundOn) playSfx('sparkle');
     chooseLetter(letterToReveal, { fromHint: true });
   };
 
   useEffect(() => {
-    if (phase !== 'play') return undefined;
+    if (phase !== 'play' || optionsOpen) return undefined;
     const onKeyDown = (event) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       const letter = event.key.toUpperCase();
@@ -249,7 +304,7 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [chooseLetter, keyboardLetters, phase]);
+  });
 
   const closeOptions = () => setOptionsOpen(false);
   const nextLevel = HANGMAN_LEVELS[selectedLevel + 1];
@@ -261,7 +316,7 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
       label: item.name, description: completed(index) ? 'Level saved. Replay these words.' : item.description,
       disabled: !canStart(index), button: 'Start rescue', action: () => openLevel(index),
     })) : []),
-    ...(phase === 'intro' ? [
+    ...(phase !== 'finish' ? [
       { label: clueOnly ? 'Turn clue-only mode off' : 'Turn clue-only mode on', description: 'In clue-only mode, listen to the recording after answering.', action: () => { setClueOnly(value => !value); closeOptions(); } },
     ] : []),
     ...(phase === 'play' && !isRoundOver ? [
@@ -274,6 +329,7 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
     { label: 'Back to Read & Write', action: onBack },
   ];
 
+  const advance = round.roundState === 'lost' ? retryWord : awaitingLevelFinish ? finishLevel : startNextWord;
   if (phase !== 'play' || optionsOpen || !practiceWords.length || practiceWords.length < level.target) return <div className="focus-game hangman-focus" data-board-focus="" data-hangman-level={level.id} data-hangman-phase={phase}>
     <main className="focus-game-body is-menu" tabIndex={phase === 'finish' ? -1 : undefined} ref={phase === 'finish' ? successRef : undefined}>
       <header className="focus-game-heading"><h1>{phase === 'finish' && !optionsOpen ? `${level.name} complete!` : 'Dino Hangman'}</h1></header>
@@ -302,11 +358,11 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
     </main>
   </div>;
 
-  return <div className="focus-game hangman-focus" data-board-focus="" data-hangman-level={level.id} data-hangman-phase="play" data-hangman-seed={runSeed}>
+  return <div className="focus-game hangman-focus" data-board-focus="" data-hangman-level={level.id} data-hangman-phase="play" data-rescue-state={round.roundState} data-hangman-seed={runSeed}>
     <main className="focus-game-body">
       <header className="focus-game-heading">
-        <p>Dino Hangman · {level.name}</p>
-        <h1>{round.roundState === 'won' ? 'Word rescued!' : round.roundState === 'lost' ? 'Try the word again' : 'Rescue the word'}</h1>
+        <p>{level.name}</p>
+        <h1>{round.roundState === 'won' ? 'Word rescued!' : round.roundState === 'lost' ? 'Let’s try together!' : 'Tap the missing letters'}</h1>
       </header>
       <div className="hangman-rescue-counters">
         <p>Rescued <strong>{runStats.rescued}/{level.target}</strong></p>
@@ -317,20 +373,27 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
           </div>
         </div>
       </div>
-      <div className="hangman-focus-clue">
-        <span aria-hidden="true">{word.emoji}</span>
+      <div className="hangman-focus-clue" data-expanded={expanded}>
+        <button type="button" className="rescue-picture" aria-label={audioAvailable ? 'Hear the word' : expanded ? 'Shrink picture' : 'Zoom picture'}
+          onClick={() => { if (audioAvailable) playWordAudio(); else setExpanded(value => !value); }}>
+          <Picture word={word} />
+          <b aria-hidden="true">{audioAvailable ? <Volume2/> : expanded ? <ZoomOut/> : <ZoomIn/>}</b>
+        </button>
+        <img className="rescue-rex" src={rescueDinoArt} alt="" />
         <p>{word.clue}</p>
-        <img src={rescueDinoArt} alt="" aria-hidden="true" />
       </div>
-      <p role={isRoundOver ? 'status' : undefined} className="focus-game-message">{isRoundOver ? `The word was ${word.word}.` : 'Read the clue, then choose a letter.'}</p>
-      {hintFeedback && <p className="focus-game-message" role="status">{hintFeedback}</p>}
+      {isRoundOver ? <p role="status" className="rescue-note">{round.roundState === 'lost' ? 'Look at the letters in ' : 'You found '}{word.word}!</p>
+        : hintFeedback && <p className="rescue-note" role="status">{hintFeedback}</p>}
+      {audioFailed && <p role="status" className="rescue-note">Use the picture clue.</p>}
+      {(!progress.persistenceSafe || draftFailed) && <p role="status" className="rescue-note">Practice only · saving unavailable</p>}
+      {pendingReward && !saveFailed && <button className="focus-game-button" onClick={retryPendingReward}>Retry saved reward</button>}
       <div className="spelling-focus-spaces" aria-label={`Word has ${word.word.length} letters`}>
         {word.word.split('').map((letter, index) => {
           const visible = guessedLetters.includes(letter) || isRoundOver;
           return <span key={index} data-filled={visible} aria-label={visible ? `Letter ${letter}` : `Letter ${index + 1}, hidden`}>{visible ? letter : '•'}</span>;
         })}
       </div>
-      {!isRoundOver && <div className="hangman-focus-keyboard" aria-label="Letter keyboard">
+      {!isRoundOver && <div className="hangman-focus-keyboard" data-count={keyboardLetters.length} aria-label="Letter keyboard">
         {keyboardLetters.map(letter => {
           const guessed = guessedLetters.includes(letter);
           const correct = guessed && word.word.includes(letter);
@@ -340,14 +403,14 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
         })}
       </div>}
       {saveFailed && <p className="focus-game-message" role="alert">{saveStatus}</p>}
-      <div className="focus-game-actions mt-3">
+      <div className="focus-game-actions">
         {round.roundState === 'lost' && <button type="button" className="focus-game-button is-primary" onClick={retryWord}>Try this word again</button>}
         {round.roundState === 'won' && (awaitingLevelFinish
           ? <button type="button" className="focus-game-button is-primary" onClick={finishLevel}>{saveFailed ? 'Retry save level' : 'Finish level'}</button>
           : <button type="button" className="focus-game-button is-primary" onClick={startNextWord}>Next word</button>)}
-        {audioAvailable && <button type="button" className="focus-game-button" onClick={playWordAudio}>Hear the word</button>}
-        {!isRoundOver && round.hintsUsed < 1 && <button type="button" className="focus-game-button literacy-clue-button" onClick={revealHint}>Reveal one letter</button>}
-        <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+        {isRoundOver && !saveFailed && <MissionFlow key={word.id} locked speechDone={!soundOn || !speaking} next={advance} delay={round.roundState === 'lost' ? 3200 : 2000} />}
+        {!isRoundOver && round.hintsUsed < 1 && <button type="button" className="focus-game-button literacy-clue-button" onClick={revealHint}>Hint</button>}
+        <button type="button" className="focus-game-button" onClick={() => { stopWordAudio(); setOptionsOpen(true); }}>Options</button>
       </div>
     </main>
   </div>;
