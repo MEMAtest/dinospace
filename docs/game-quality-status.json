@@ -3202,5 +3202,14 @@
     "gatewayDeployment": "6b255bdc08a8a9be7460cbf9",
     "testsPassed": 885,
     "liveChecks": "Time Teller and Curriculum Quest. Both agents played the hosted preview and public gateway on three emulated sizes. Five-layout extended runs covered 90 clock turns and 225 Quest stops per stage. Muted audio, saved progress, offline first turns, return navigation and retries. See docs/qa-evidence/clock-and-quest-20261218/README.md for limits and the repeated desktop check."
+  },
+  "firstSounds20261219": {
+    "runtime": "8fc856e503c8de6965b2af363296deba322ca8f8",
+    "worker": "amari-discovery-v184",
+    "backendUrl": "https://dinospace-a9j6xqzbr-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_AozLMwQixzVYvF5E9o82Lgg595pc",
+    "gatewayDeployment": "6b25e27d2bca127217e8204a",
+    "testsPassed": 888,
+    "liveChecks": "Continuous Letter Launch and Sound Safari. Both reviewers passed 6 runs each per environment. All 27 and 18 questions on phone. See first-sounds-20261219."
   }
 }

@@ -27,8 +27,10 @@ Work from the first open pair. Only check a game off after both testers have pla
 
 ## 12 · First sounds
 
-- [ ] **Letter Launch** · Hear a word and launch its first letter into space.
-- [ ] **Sound Safari** · Follow a sound to the animal and replay the clue when needed.
+- [x] **Letter Launch** · Hear a word and launch its first letter into space.
+- [x] **Sound Safari** · Follow a sound to its picture and replay the clue when needed.
+
+[v184 · Before, after and test results](qa-evidence/first-sounds-20261219/README.md) · [Play Letter Launch](https://dinospace.netlify.app/#/play/letters) · [Play Sound Safari](https://dinospace.netlify.app/#/play/phonics)
 
 ## 13 · Building words
 

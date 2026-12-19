@@ -1,0 +1,36 @@
+tmp/luna184-release.log
+1440 Letter Launch PASS no-preference audio 9
+820 Letter Launch PASS reduce audio 9
+390 Letter Launch PASS no-preference audio 9
+1440 Sound Safari PASS no-preference audio 11
+820 Sound Safari PASS reduce audio 11
+390 Sound Safari PASS no-preference audio 11
+tmp/luna184-live.log
+1440 Letter Launch PASS no-preference audio 9
+820 Letter Launch PASS reduce audio 9
+390 Letter Launch PASS no-preference audio 9
+1440 Sound Safari PASS no-preference audio 11
+390 Sound Safari PASS no-preference audio 11
+820 Sound Safari PASS reduce audio 11
+tmp/terra184-release.log
+1440 letters PASS 6
+390 letters PASS 6
+820 letters PASS 6
+1440 phonics PASS 6
+820 phonics PASS 6
+390 phonics PASS 6
+tmp/terra184-live.log
+1440 letters PASS 6
+390 letters PASS 6
+820 letters PASS 6
+1440 phonics PASS 6
+390 phonics PASS 6
+820 phonics PASS 6
+tmp/allLetters184-release.log
+letters PASS 27
+tmp/allLetters184-live.log
+letters PASS 27
+tmp/allSafari184-release.log
+390 phonics PASS 18 turns 57 playback events 11 distinct
+tmp/allSafari184-live.log
+390 phonics PASS 18 turns 58 playback events 12 distinct
