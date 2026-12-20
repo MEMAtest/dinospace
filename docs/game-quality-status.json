@@ -3247,5 +3247,14 @@
     "gatewayDeployment": "6b278c2b688d4a3703fa6ec8",
     "testsPassed": 894,
     "liveChecks": "Memory Match and Shadow Match. Each reviewer passed six emulated checks on draft and live. Offline reload checked. Muted playback. See matching-20261220."
+  },
+  "pictures20261220": {
+    "runtime": "bf1369e3ca40edb348f82fe09ab79062563c1bff",
+    "worker": "amari-discovery-v189",
+    "backendUrl": "https://dinospace-jnjvmjibc-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_8g2B9oYPVyFXy6pagwmZnobck6fd",
+    "gatewayDeployment": "6b2853b30c9aa4ccd01fe8cf",
+    "testsPassed": 897,
+    "liveChecks": "Spot the Difference and both Puzzle Studio routes. Each reviewer passed six emulated checks on draft and live. All 12 Spot scenes tested using known positions, plus three offline reloads. Muted playback. See pictures-20261220."
   }
 }

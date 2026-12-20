@@ -1,0 +1,59 @@
+bf1369e3ca40edb348f82fe09ab79062563c1bff
+/* https://dinospace-jnjvmjibc-memas-projects-23a0001d.vercel.app/:splat 200!
+6b2853b30c9aa4ccd01fe8cf
+ℹ tests 897
+ℹ suites 0
+ℹ pass 897
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26730.537416
+release
+1440 Spot the Difference PASS release
+390 Spot the Difference PASS release
+820 Spot the Difference PASS release
+1440 Puzzle Studio PASS release
+390 Puzzle Studio PASS release
+820 Puzzle Studio PASS release
+1440 spot PASS
+820 spot PASS
+390 spot PASS
+1440 puzzle PASS
+820 puzzle PASS
+390 puzzle PASS
+issues 0
+deep PASS offline Spot and both puzzle routes, three mid-game reloads
+all PASS 12 Spot scenes via known coordinates, alternating touch
+live
+1440 Spot the Difference PASS live
+390 Spot the Difference PASS live
+820 Spot the Difference PASS live
+1440 Puzzle Studio PASS live
+390 Puzzle Studio PASS live
+820 Puzzle Studio PASS live
+1440 spot PASS
+390 spot PASS
+820 spot PASS
+1440 puzzle PASS
+820 puzzle PASS
+390 puzzle PASS
+issues 0
+deep PASS offline Spot and both puzzle routes, three mid-game reloads
+all PASS 12 Spot scenes via known coordinates, alternating touch
+{
+  "/assets/arcade-CWwzDt74.js": "d6f4ff9ef1cb13407b553df20fa8421b83176aadecc3be8d6172cfd966ff079f",
+  "/assets/arcade-dW9Z3MH3.css": "15a2e4ca1a6e5806296a23a9ddaad6e8c2b100992055caf95a5bb112d8a5bd94",
+  "/assets/RoundedBoxGeometry-BDePcb2W.js": "ede7c5de8777b8c9bd73400b85d0fe04ee32c7d122c2330a15ffbf1a5995d9a1",
+  "/assets/WritingDesk-BNdruFfs.js": "36fe0ee86fdbe335e42a0fa575070f96d8c7652ea83d9368011303edb49cd31e",
+  "/assets/CodeCadets-Ds3cZQf9.js": "9d254711a7fd87fa5d9e1986c486b28ff5137512929253caf421e079bbf2649a",
+  "/assets/SolarSystem-Y6Zxkg7B.js": "fb25f1a10e8a4522dc3c1284ae88f5d16c8665cac2280843422b5499e55d2df7",
+  "/assets/AmariLetterTrace-DHv84jbL.js": "b91f4e5a613154d01313879304591294cf22efb18fc08bb14dc8dd09dca3ea51",
+  "/assets/AmariLetterTrace-CI0TAZdy.css": "ac794ce2f5ed877f4bfcb7b53cb8d49bcdf92a92b141c3e6d3742fb4a3cc3f1a",
+  "/assets/odd-toys-Dek6SqMH.webp": "87ed97dba0a19b49130dc82c056586b6d3c90eac77db11f71154441a1c090fcb",
+  "/assets/AmariCountTheStars-D4Sv4py6.js": "43ee6b9cf653efbb24e00c3ecb8526ae5e31877d4b1bb11a774d72a71debccb0",
+  "/assets/continent-map-Byxkyp1W.svg": "f2cf031eea577a99c379e5d0a9afcd29757c23d1b13c0812ed29ac5621428a5f",
+  "/assets/history-clues-CvoRkM6w.webp": "33269e8531443ad8d1f65611fa35135816aa99b374c01307715f5e50fe4e763e",
+  "/assets/FactFinder-CUCbjKHq.css": "bc3d62a865a1f6c974ee77a360c9b4925ffa2b5d6ab555dd405d86de264e0448",
+  "/assets/FactFinder-DY2totMo.js": "98382c0ee465bea0637f8546f5502770b0d932f76100077a75cb640fb156c54d"
+}

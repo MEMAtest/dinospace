@@ -2,13 +2,6 @@
 
 Work from the first open pair. Only check a game off after both testers have played the pair on the public build and the evidence is linked. Resume interrupted work before moving on.
 
-## 17 · Spot the Difference and Puzzle Studio
-
-Keep both pictures legible. Fit pieces to a visible guide in both puzzle collections.
-
-- [ ] **Spot the Difference**
-- [ ] **Puzzle Studio**
-
 ## 18 · Chess Explorers and Cosmic Tic-Tac-Toe
 
 Keep the whole board visible. Animate the move, show the consequence and make the next turn clear.
@@ -82,7 +75,16 @@ Use the full area for stable, readable cards and silhouettes. Match by touch or 
 
 [v188 · Before, after and test results](qa-evidence/matching-20261220/README.md) · [Play Memory Match](https://dinospace.netlify.app/#/play/memory) · [Play Shadow Match](https://dinospace.netlify.app/#/play/shadowmatch)
 
-Next up are [pairs 17–18](gameplay-pairs.md#next-builds), starting with Spot the Difference and Puzzle Studio. [Follow-up requests](gameplay-pairs.md#follow-up-requests) cover movement, flight, patterns and rescue.
+## 17 · Spot the Difference and Puzzle Studio
+
+Keep both pictures legible. Fit pieces to a visible guide in both puzzle collections.
+
+- [x] **Spot the Difference**
+- [x] **Puzzle Studio**
+
+[v189 · Before, after and test results](qa-evidence/pictures-20261220/README.md) · [Play Spot the Difference](https://dinospace.netlify.app/#/play/spot) · [Play Puzzle Studio](https://dinospace.netlify.app/#/play/dinojigsaw) · [Play Puzzle Pop](https://dinospace.netlify.app/#/play/puzzle)
+
+Next up is [pair 18](gameplay-pairs.md#next-builds), Chess Explorers and Cosmic Tic-Tac-Toe. [Follow-up requests](gameplay-pairs.md#follow-up-requests) cover movement, flight, patterns and rescue.
 
 ## How a pair passes
 

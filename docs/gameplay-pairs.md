@@ -24,6 +24,7 @@ Keep play continuous. After a discovery, leave the useful feedback on screen whi
 - [German Garage and Fact Finder](qa-evidence/garage-facts-20261219/README.md) · v186 · Paint, park, drive and explore picture trails with saved turns.
 - [My Writing Desk and Storybook Studio](qa-evidence/postcards-stories-20261219/README.md) · v187 · Stamp and edit postcards, dictate or type story ideas and preview styles.
 - [Memory Match and Shadow Match](qa-evidence/matching-20261220/README.md) · v188 · Stable illustrated boards, direct shadow matching and local resume.
+- [Spot the Difference and Puzzle Studio](qa-evidence/pictures-20261220/README.md) · v189 · Match either picture, resume partial boards and pause between pictures.
 
 ## Next builds
 
@@ -33,7 +34,6 @@ Work down the list in pairs. Move each row to the release record with the actual
 
 | Pair | Games | What to try in play |
 | --- | --- | --- |
-| 17 | Spot the Difference and Puzzle Studio | Keep both pictures legible. Fit pieces to a visible guide in both puzzle collections. |
 | 18 | Chess Explorers and Cosmic Tic-Tac-Toe | Keep the whole board visible. Animate the move, show the consequence and make the next turn clear. |
 
 ## Follow-up requests
