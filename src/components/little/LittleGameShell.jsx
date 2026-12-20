@@ -345,6 +345,7 @@ const LittleGameShell = ({
     rewardedTransactionsRef.current.add(pending.transactionId);
     pendingResultRef.current = null;
     setPendingResult(null);
+    if(gameId==='dinojigsaw') storeBookmark(playerId,'jigsaw'+level,null);
     if(gameId==='shadowmatch') storeBookmark(playerId,'shadows',null);
     setPairSaveWarning('');
     setResult({ stars: pending.stars, ...saved });
@@ -358,7 +359,7 @@ const LittleGameShell = ({
     speak?.(finishLine);
     if (saved.levelUp) speechTimers.current.push(setTimeout(() => speak?.(LITTLE_LINES.levelUp), 2200));
     setPhase('done');
-  }, [claimShadowReceipt, finishLine, playerId, gameId, onCelebrate, onGameEvent, pairSafeProgress, playSfx, setLevel, speak]);
+  }, [level, claimShadowReceipt, finishLine, playerId, gameId, onCelebrate, onGameEvent, pairSafeProgress, playSfx, setLevel, speak]);
 
   const commitPendingResult = useCallback((pending) => {
     const saved = commitPairLittleResult({
@@ -587,6 +588,7 @@ const LittleGameShell = ({
               firstRound={round === 0}
               paused={optionsOpen}
               shadowDraft={playId===1 ? shadowDraft : null}
+              rememberPuzzle={data=>storeBookmark(playerId,'jigsaw'+level,{...data,mistakes:mistakesRef.current})}
               rememberShadow={data=>storeBookmark(playerId,'shadows',{...data,mistakes:mistakesRef.current})}
               focusFirstTarget={focusRoundTarget}
             />

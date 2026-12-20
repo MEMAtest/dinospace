@@ -1,3 +1,7 @@
+import MissionFlow from './MissionFlow.jsx';
+import {restoreRun} from '../../data/pictureRun.js';
+import {readSession} from '../../data/matchingSession.js';
+import {storeBookmark} from '../../data/mathsBookmark.js';
 import PuzzleStudio from './PuzzleStudio.jsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, Lightbulb } from 'lucide-react';
@@ -76,6 +80,14 @@ const PuzzlePlay = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggl
   const chapter = PUZZLE_POP_CHAPTERS[chapterIndex] || PUZZLE_POP_CHAPTERS[0];
   const scene = queue[sceneIndex] || null;
   const solved = Boolean(scene && placed.length && placed.every(Boolean));
+  const puzzleDraft = index => readSession(playerId+'_pop'+index+'_bookmark_v1',
+    data=>restoreRun(data,PUZZLE_POP_CHAPTERS[index].scenes,PUZZLE_POP_CHAPTERS[index].grid));
+  useEffect(()=>{
+    if (phase==='play' && scene && !solved) storeBookmark(playerId,'pop'+chapterIndex,{
+      index:sceneIndex, order:queue.map(s=>s.id), seed, moves, hints:hintsUsed, missed:hadMistake,
+      done:placed.filter(Boolean).map(p=>p.correctSlot), layout:previousTrayOrder,
+    });
+  },[phase,scene,solved,playerId,chapterIndex,sceneIndex,queue,seed,moves,hintsUsed,hadMistake,placed,previousTrayOrder]);
   const showMappingDemo = chapterIndex === 2 && moves === 0 && hintsUsed === 0;
   const completedInChapter = useMemo(() => chapter.scenes.filter(({ id }) => savedProgress.completedSceneIds.includes(id)).length, [chapter, savedProgress.completedSceneIds]);
 
@@ -174,10 +186,10 @@ const PuzzlePlay = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggl
     setWrongSlot(null);
     setHadMistake(false);
     setHintsUsed(0);
-    setMessage('Drag a piece into place, or tap a piece and then a space.');
+    setMessage('Drag a piece or tap it, then tap its spot.');
   };
 
-  const beginChapterRun = (nextChapterIndex, nextSeed, nextQueue, queueProgress) => {
+  const beginChapterRun = (nextChapterIndex, nextSeed, nextQueue, queueProgress, draft) => {
     setOptionsOpen(false);
     const nextChapter = PUZZLE_POP_CHAPTERS[nextChapterIndex];
     setProgressState({ ready: true, progress: queueProgress, error: null });
@@ -185,12 +197,23 @@ const PuzzlePlay = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggl
     setChapterIndex(nextChapterIndex);
     setSeed(nextSeed);
     setQueue(nextQueue);
-    setSceneIndex(0);
+    const index = draft?.index ?? 0;
+    setSceneIndex(index);
     setPhase('play');
     prepareScene(nextSeed, nextChapter.grid, []);
+    if(draft) {
+      const pieces=createPuzzlePopPieceTray(nextChapter.grid,nextSeed).sort((a,b)=>a.correctSlot-b.correctSlot);
+      setPreviousTrayOrder(draft.layout);
+      setTray(draft.layout.filter(id=>!draft.done.includes(id)).map(id=>pieces[id]));
+      setPlaced(pieces.map(piece=>draft.done.includes(piece.correctSlot)?piece:null));
+      setMoves(draft.moves);
+      setHadMistake(draft.missed);
+      setHintsUsed(draft.hints);
+      setFocusedSlot(pieces.findIndex(p=>!draft.done.includes(p.correctSlot)));
+    }
     onGameEvent?.('puzzle', 'start', { level: nextChapterIndex, round: 0, seed: nextSeed });
-    onGameEvent?.('puzzle', 'scene', { level: nextChapterIndex, round: 1, seed: nextSeed });
-    speakPackagedBatch2Line(speak, puzzlePopNarration.start(nextChapter, nextQueue[0]));
+    onGameEvent?.('puzzle', 'scene', { level: nextChapterIndex, round: index+1, seed: nextSeed });
+    speakPackagedBatch2Line(speak, puzzlePopNarration.start(nextChapter, nextQueue[index]));
     playSfx('launch');
   };
 
@@ -203,12 +226,14 @@ const PuzzlePlay = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggl
       return;
     }
     setPendingStart(null);
-    beginChapterRun(attempt.chapterIndex, attempt.seed, attempt.queue, result.progress);
+    beginChapterRun(attempt.chapterIndex, attempt.seed, attempt.queue, result.progress, attempt.draft);
   };
 
   const startChapter = (nextChapterIndex = chapterIndex) => {
     const nextChapter = PUZZLE_POP_CHAPTERS[nextChapterIndex];
     if (!progressState.ready || pendingSceneSave || pendingRewardReceipt || rewardClaimError || rewardDrainBusy || claimingReceiptsRef.current.size > 0 || !nextChapter || nextChapterIndex > savedProgress.unlockedChapter) return;
+    const draft = phase==='intro' ? puzzleDraft(nextChapterIndex) : null;
+    if (draft) return saveQueueAndStart({chapterIndex:nextChapterIndex,seed:draft.seed,queue:draft.queue,draft});
     const nextSeed = phase === 'intro' ? previewSeed : createSeed();
     const nextQueue = createPuzzlePopSceneQueue(nextChapterIndex, nextSeed, savedProgress.lastSceneQueue, savedProgress.lastCompletedSceneId);
     saveQueueAndStart({ chapterIndex: nextChapterIndex, seed: nextSeed, queue: nextQueue });
@@ -240,6 +265,7 @@ const PuzzlePlay = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggl
       return;
     }
 
+    storeBookmark(playerId,'pop'+chapterIndex,null);
     setPendingSceneSave(false);
     setProgressState({ ready: true, progress: result.progress, error: null });
     setMessage('Picture complete! Read the picture fact below.');
@@ -401,7 +427,7 @@ const PuzzlePlay = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggl
       setSceneIndex(nextIndex);
       setPhase('play');
       prepareScene(seed + nextIndex + 1, chapter.grid);
-      setMessage('Drag a piece into place, or tap a piece and then a space.');
+      setMessage('Drag a piece or tap it, then tap its spot.');
       onGameEvent?.('puzzle', 'scene', { level: chapterIndex, round: nextIndex + 1, seed });
       speakPackagedBatch2Line(speak, puzzlePopNarration.next(nextScene));
       playSfx('click');
@@ -469,7 +495,8 @@ const PuzzlePlay = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggl
   }, [intro, playing, optionsOpen, sceneIndex]);
 
   if (intro && !optionsOpen && !saveNeedsRetry && onLaunchGame) {
-    const [preview] = createPuzzlePopSceneQueue(chapterIndex, previewSeed, savedProgress.lastSceneQueue, savedProgress.lastCompletedSceneId);
+    const draft = puzzleDraft(chapterIndex);
+    const [preview] = draft ? [draft.queue[draft.index]] : createPuzzlePopSceneQueue(chapterIndex, previewSeed, savedProgress.lastSceneQueue, savedProgress.lastCompletedSceneId);
     return <PuzzleStudio selected="puzzle" onLaunchGame={onLaunchGame}
       picture={<img src={preview.image} alt={preview.alt} />}
       prompt={`Match ${chapter.grid ** 2} pieces to the picture.`}
@@ -479,7 +506,7 @@ const PuzzlePlay = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggl
   }
 
   return <div ref={rootRef} data-board-focus="" className="puzzle-pop-root focus-game" data-puzzle-phase={phase}>
-    <main style={{ '--side': chapter.grid }} className={`focus-game-body ${intro || optionsOpen || !playing ? 'is-menu' : ''} ${playing && !optionsOpen ? 'puzzle-focus-main' : ''}`}>
+    <main data-grid={chapter.grid} style={{ '--side': chapter.grid }} className={`focus-game-body ${intro || optionsOpen || !playing ? 'is-menu' : ''} ${playing && !optionsOpen ? 'puzzle-focus-main' : ''}`}>
       <header className="focus-game-heading puzzle-focus-title">
         {!intro && scene && <p>Puzzle Pop · {chapter.name} · Picture {sceneIndex + 1} of {queue.length}</p>}
         <h1 ref={intro || playing ? headingRef : completionHeadingRef} tabIndex={-1}>{intro ? 'Puzzle Pop' : playing ? scene?.title : pendingSceneSave ? 'Picture ready to save' : phase === 'chapter-complete' ? `${chapter.name} saved!` : 'Picture complete!'}</h1>
@@ -547,6 +574,7 @@ const PuzzlePlay = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggl
         <img src={scene.image} alt={`Completed puzzle: ${scene.alt}`} className="mx-auto mb-3 aspect-square w-[min(68vw,19rem)] rounded-xl object-cover" />
         <p role="status" className="focus-game-message">{scene.fact}</p>
         {saveNeedsRetry && <p role="alert" className="focus-game-message">{retryMessage}</p>}
+        <MissionFlow locked={canAdvanceSavedScene && phase==='scene-complete'} last={!nextPicture} next={advanceScene} speechDone delay={7000}/>
         {!canAdvanceSavedScene && !saveNeedsRetry && <p role="status">Saving your stars…</p>}
         <div className="focus-game-actions">
           {saveNeedsRetry ? <button type="button" className="focus-game-button is-primary" disabled={rewardDrainBusy} onClick={retry}>{retryLabel}</button>

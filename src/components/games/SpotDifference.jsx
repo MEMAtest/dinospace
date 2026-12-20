@@ -1,3 +1,7 @@
+import MissionFlow from './MissionFlow.jsx';
+import {restoreRun} from '../../data/pictureRun.js';
+import {readSession} from '../../data/matchingSession.js';
+import {storeBookmark} from '../../data/mathsBookmark.js';
 import StudioStart from '../shared/StudioStart.jsx';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
@@ -128,7 +132,6 @@ const SpotDifference = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onT
   const [seed, setSeed] = useState(0);
   const [queue, setQueue] = useState([]);
   const [sceneIndex, setSceneIndex] = useState(0);
-  const [mobilePicture, setMobilePicture] = useState('B');
   const [found, setFound] = useState([]);
   const [feedback, setFeedback] = useState('Choose a chapter, then compare the two pictures.');
   const [hintCount, setHintCount] = useState(0);
@@ -152,6 +155,13 @@ const SpotDifference = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onT
   const resultHeadingRef = useRef(null);
   const chapter = SPOT_DIFFERENCE_CHAPTERS[chapterIndex] || SPOT_DIFFERENCE_CHAPTERS[0];
   const scene = queue[sceneIndex];
+  useEffect(() => {
+    if (phase === 'play' && scene) storeBookmark(playerId,'spot'+chapterIndex,{
+      index:sceneIndex, seed, order:queue.map(s=>s.id), done:found, missed:hadMistake,
+      hints:hintCount, hinted:hintedTargets, wrong:wrongTapCount,
+    });
+    if (completionSaveState === 'saved') storeBookmark(playerId,'spot'+chapterIndex,null);
+  },[phase,scene,playerId,chapterIndex,sceneIndex,seed,queue,found,hadMistake,hintCount,hintedTargets,wrongTapCount,completionSaveState]);
   const complete = Boolean(scene && found.length === scene.differences.length);
   const answer = showingAnswer ? scene?.differences.find(({ id }) => id === hintTarget) : null;
   const atLastPair = sceneIndex === queue.length - 1;
@@ -269,15 +279,23 @@ const SpotDifference = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onT
     const available = latest.ok ? latest.progress : progress;
     if (targetIndex > available.unlockedChapter) return;
     setOptionsOpen(false);
-    const nextSeed = seedNow();
-    const { queue: nextQueue, startIndex } = planSpotDifferenceChapter(targetIndex, nextSeed, available);
+    const draft = readSession(playerId+'_spot'+targetIndex+'_bookmark_v1',
+      data=>restoreRun(data,SPOT_DIFFERENCE_SCENES.filter(item=>item.chapterIndex===targetIndex)));
+    const nextSeed = draft?.seed ?? seedNow();
+    const { queue: nextQueue, startIndex } = draft ? {queue:draft.queue,startIndex:draft.index} : planSpotDifferenceChapter(targetIndex, nextSeed, available);
     setChapterIndex(targetIndex);
     setSeed(nextSeed);
     setQueue(nextQueue);
     setSceneIndex(startIndex);
-    setMobilePicture('B');
     clearScene();
-    setFeedback('Find a change in Picture B.');
+    if (draft) {
+      setFound(draft.done);
+      setHintCount(draft.hints);
+      setHintedTargets(draft.hinted);
+      setHadMistake(draft.missed);
+      setWrongTapCount(draft.wrong);
+    }
+    setFeedback('Tap a change in either picture.');
     const queueSaved = saveSpotDifferenceQueueStrict(playerId, nextQueue);
     if (queueSaved.ok) {
       setProgressState({ ok: true, progress: queueSaved.progress });
@@ -331,7 +349,7 @@ const SpotDifference = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onT
 
   const inspectPicture = (event) => {
     if (!scene || complete || phase !== 'play') return;
-    const bounds = pictureBRef.current?.getBoundingClientRect();
+    const bounds = event.currentTarget.getBoundingClientRect();
     if (!bounds) return;
     const x = ((event.clientX - bounds.left) / bounds.width) * 100;
     const y = ((event.clientY - bounds.top) / bounds.height) * 100;
@@ -341,7 +359,7 @@ const SpotDifference = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onT
     setHadMistake(true);
     setWrongTapCount((value) => value + 1);
     setWrongTap(true);
-    setFeedback('Not that spot yet. Compare the same area in Picture A.');
+    setFeedback('Not that spot yet. Look at the same spot in both.');
     onGameEvent?.('spot', 'answer_attempt', spotAnswerAttemptDetail({ level: chapterIndex, round: sceneIndex + 1, seed, correct: false, hadMistake }));
     playSfx('oops');
     if (wrongTimer.current) clearTimeout(wrongTimer.current);
@@ -364,7 +382,6 @@ const SpotDifference = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onT
     const target = getNextSpotDifferenceHint(scene.differences, found, hintedTargets)
       || getNextSpotDifferenceHint(scene.differences, found);
     if (!target) return;
-    setMobilePicture('B');
     setHintCount((value) => value + 1);
     setHintTarget(target.id);
     setShowingAnswer(reveal);
@@ -380,7 +397,6 @@ const SpotDifference = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onT
     if (!atLastPair) {
       const nextIndex = sceneIndex + 1;
       setSceneIndex(nextIndex);
-      setMobilePicture('B');
       clearScene();
       setFeedback(`Picture ${nextIndex + 1} of ${queue.length}. Find ${queue[nextIndex].differences.length} changes.`);
       setPhase('play');
@@ -420,7 +436,7 @@ const SpotDifference = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onT
   ];
 
   if (phase === 'intro' && !optionsOpen) {
-    return <StudioStart id="spot" description="Compare both pictures. Tap a change in B."
+    return <StudioStart id="spot" description="Compare both pictures. Tap a change in either one."
       levels={SPOT_DIFFERENCE_CHAPTERS.map((item, index) => ({
         title: item.name, locked: index > progress.unlockedChapter,
         done: SPOT_DIFFERENCE_SCENES.filter(entry => entry.chapterIndex === index).every(entry => progress.completedSceneIds.includes(entry.id)),
@@ -446,26 +462,29 @@ const SpotDifference = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onT
             <progress aria-label="Changes found" value={found.length} max={scene.differences.length} />
           </div>
           <div className="focus-game-actions spot-focus-controls">
-            <button type="button" className="focus-game-button spot-compare-button sm:hidden" onClick={() => setMobilePicture(picture => picture === 'B' ? 'A' : 'B')}>{mobilePicture === 'B' ? 'Compare Picture A' : 'Find changes in Picture B'}</button>
             {answer ? <button type="button" className="focus-game-button spot-mark-button" onClick={() => handleFind(answer)}>Mark this change</button>
               : <button type="button" className="focus-game-button spot-hint-button" onClick={showHint}>{hintLabel}</button>}
             <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
           </div>
           <div style={{ '--ratio': scene.aspectRatio || 4 / 3 }} className="spot-focus-pictures grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
-            {[false, true].map((changed) => <section key={String(changed)} role="tabpanel" aria-label={`Picture ${changed ? 'B' : 'A'}${changed ? ' · Find changes here' : ' · Compare'}`} className={`${(changed ? 'B' : 'A') === mobilePicture ? '' : 'hidden'} min-w-0 rounded-xl border border-indigo-200 bg-white p-1.5 sm:block`}><h2 className="mb-1 text-center text-sm font-black leading-tight text-indigo-800">Picture {changed ? 'B · Find changes here' : 'A · Compare'}</h2><div ref={changed ? pictureBRef : undefined} className="relative w-full overflow-hidden rounded-xl bg-sky-100 sm:rounded-2xl" style={{ aspectRatio: scene.aspectRatio || 4 / 3 }}><img src={changed && scene.imageB && !scene.editRegions ? scene.imageB : scene.image} alt={`${scene.alt}, picture ${changed ? 'B' : 'A'}`} className="absolute inset-0 h-full w-full object-cover" />
+            {[false, true].map((changed) => <section key={String(changed)} role="tabpanel" aria-label={`Picture ${changed ? 'B' : 'A'}${changed ? ' · Find changes here' : ' · Compare'}`} className={`min-w-0 rounded-xl border border-indigo-200 bg-white p-1.5 sm:block`}><h2 className="mb-1 text-center text-sm font-black leading-tight text-indigo-800">Picture {changed ? 'B' : 'A'}</h2><div ref={changed ? pictureBRef : undefined} className="relative w-full overflow-hidden rounded-xl bg-sky-100 sm:rounded-2xl" style={{ aspectRatio: scene.aspectRatio || 4 / 3 }}><img src={changed && scene.imageB && !scene.editRegions ? scene.imageB : scene.image} alt={`${scene.alt}, picture ${changed ? 'B' : 'A'}`} className="absolute inset-0 h-full w-full object-cover" />
               {changed && scene.editRegions && <SceneEditLayer scene={scene} />}
               {changed && scene.colorEdits && <SceneColorEditLayer scene={scene} />}
-              {scene.differences.map((difference) => { const visible = changed ? difference.visual : difference.normalVisual; const done = found.includes(difference.id); const bespoke = visible.startsWith('prop:'); if (changed && done) return <span key={difference.id} aria-label="Found difference" className="pointer-events-none absolute z-10 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-emerald-100/95 ring-4 ring-emerald-500" style={{ left: `${difference.x}%`, top: `${difference.y}%` }}><Check className="text-emerald-800" /></span>; if (scene.pairedArt) return null; return <span key={difference.id} aria-hidden="true" className={`pointer-events-none absolute z-[1] grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full ${bespoke ? '' : 'bg-white/90 shadow'}`} style={{ left: `${difference.x}%`, top: `${difference.y}%` }}><DifferenceVisual type={visible} /></span>; })}
+              {scene.differences.map((difference) => { const visible = changed ? difference.visual : difference.normalVisual; const bespoke = visible.startsWith('prop:'); if (scene.pairedArt) return null; return <span key={difference.id} aria-hidden="true" className={`pointer-events-none absolute z-[1] grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full ${bespoke ? '' : 'bg-white/90 shadow'}`} style={{ left: `${difference.x}%`, top: `${difference.y}%` }}><DifferenceVisual type={visible} /></span>; })}
+              {scene.differences.filter(d=>found.includes(d.id)).map(d=>
+                <span key={d.id} aria-label={changed ? 'Found difference' : undefined} className="pointer-events-none absolute z-10 spot-ring" style={{left:d.x+'%',top:d.y+'%'}}><Check size={17}/></span>)}
+              {!changed && <button type="button" tabIndex={-1} aria-hidden="true" onClick={inspectPicture} className="absolute inset-0 z-10 h-full w-full cursor-crosshair bg-transparent" />}
               {changed && <button type="button" tabIndex={-1} aria-hidden="true" onClick={inspectPicture} aria-label="Search Picture B for a change" className={`absolute inset-0 z-10 h-full w-full cursor-crosshair bg-transparent ${wrongTap ? 'ring-4 ring-inset ring-rose-400' : ''}`} />}
               {changed && scene.differences.map((difference) => !found.includes(difference.id) && <button key={`hot-${difference.id}`} type="button" onClick={(event) => inspectHotspot(event, difference)} aria-label={`Check ${difference.x < 35 ? 'left' : difference.x > 65 ? 'right' : 'middle'} ${difference.y < 35 ? 'top' : difference.y > 65 ? 'bottom' : 'middle'} detail`} className={`absolute z-20 h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 focus-visible:border-indigo-600 focus-visible:bg-indigo-200/40 focus-visible:outline-none ${hintTarget === difference.id ? 'rounded-full border-amber-700 bg-amber-200/40 ring-4 ring-inset ring-yellow-300' : 'border-transparent bg-transparent'}`} style={{ left: `${difference.x}%`, top: `${difference.y}%` }} />)}
             </div></section>)}
           </div>
-          <p className="focus-game-message" aria-live="polite">{feedback}</p>
+          <p className="focus-game-message" aria-live="polite">{answer ? 'Look in the yellow circle. ' + answer.label : feedback}</p>
           {saveError && completionSaveState === 'idle' && <p role="status" className="focus-game-message">{saveError}</p>}
-          {answer && <p aria-live="polite" className="focus-game-message">Look for the yellow circle. You can see that {answer.label}.</p>}
       </> : <>
         <h2 ref={resultHeadingRef} tabIndex={-1} className="text-xl font-black text-emerald-900">{phase === 'chapter-complete' ? `${chapter.name} complete!` : `${scene.title} pair complete!`}</h2>
+        <img src={scene.image} className="picture-prize" alt={scene.alt} />
         <p className="pattern-focus-explanation">{scene.fact}</p>
+        <MissionFlow locked={phase==='scene-complete' && completionSaveState==='saved' && !claimError && !claimBusy} last={atLastPair} next={nextScene} speechDone delay={7000}/>
         {completionSaveState === 'saving' && <p role="status" className="focus-game-message">Saving this picture pair…</p>}
         {saveError && <p role="alert" className="focus-game-message">{saveError}</p>}
         {claimError && <p role="alert" className="focus-game-message">{claimError}</p>}

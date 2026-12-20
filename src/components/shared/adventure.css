@@ -56,7 +56,7 @@
   .adventure-start figure { height:clamp(140px,calc(100dvh - 552px),min(47dvh,82vw)) }
   .adventure-panel { gap:clamp(10px,1.45dvh,18px) }
 }
-.discovery-game-surface:is([data-discovery-game="puzzle"],[data-discovery-game="dinojigsaw"]) .shared-game-exit {background:#daeaff}
+.discovery-game-surface:is([data-discovery-game="puzzle"],[data-discovery-game="dinojigsaw"]) .shared-game-exit {background:linear-gradient(120deg,#134c97,#5244ad)}
 [data-discovery-game="dinojigsaw"] .little-focus-header button { min-width:6rem }
 [data-discovery-game="dinojigsaw"] [data-little-game] .dino-jigsaw-board,
 [data-discovery-game="puzzle"] .puzzle-board {
@@ -102,3 +102,4 @@
 .memory-match-app[data-focus-mode] .memory-match-counters { background:#413594;border-radius:24px; }
 .memory-match-app[data-focus-mode] .memory-focused-body { padding-bottom:12px }
 .memory-match-app[data-focus-mode] .memory-next-move { background:white;color:#372c72;border-radius:24px;padding-inline:18px }
+[data-discovery-game="dinojigsaw"] .little-focus-header h1 {display:none}

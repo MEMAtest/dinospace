@@ -1,3 +1,5 @@
+import {restoreDino} from '../../../data/pictureRun.js';
+import {readSession} from '../../../data/matchingSession.js';
 import PuzzleStudio from '../../games/PuzzleStudio.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import LittleGameShell from '../LittleGameShell.jsx';
@@ -34,16 +36,16 @@ const PuzzlePicture = ({ scene, cols = 1, rows = 1, index = 0, className = '' })
   </div>;
 };
 
-const JigsawRound = ({ scene, grid: [cols, rows], complete, mistake, speak, playSfx, firstRound, bigKid, level }) => {
+const JigsawRound = ({ draft, remember, scene, grid: [cols, rows], complete, mistake, speak, playSfx, firstRound, bigKid, level }) => {
   const pieces = useMemo(() => Array.from({ length: cols * rows }, (_, id) => ({ id })), [cols, rows]);
-  const [tray, setTray] = useState(() => shuffledOutOfOrder(pieces.map((piece) => piece.id)));
-  const [placed, setPlaced] = useState([]);
+  const [tray, setTray] = useState(() => draft?.tray ?? shuffledOutOfOrder(pieces.map((piece) => piece.id)));
+  const [placed, setPlaced] = useState(draft?.placed ?? []);
   const [selected, setSelected] = useState(null);
   const [wrongSlot, setWrongSlot] = useState(null);
   const [showPictureClue, setShowPictureClue] = useState(true);
   const [feedback, setFeedback] = useState('');
-  const wrongAttempts = useRef(0);
-  const usedAutoHint = useRef(false);
+  const wrongAttempts = useRef(draft?.mistakes ?? 0);
+  const usedAutoHint = useRef(Boolean(draft?.assisted));
   const slotRefs = useRef([]);
   const trayRef = useRef(null);
   const hint = useRoundHint({ demo: firstRound });
@@ -60,6 +62,10 @@ const JigsawRound = ({ scene, grid: [cols, rows], complete, mistake, speak, play
   useEffect(() => {
     if (autoHintVisible) usedAutoHint.current = true;
   }, [autoHintVisible]);
+
+  useEffect(() => {
+    if (!solved) remember({tray,placed,assisted:usedAutoHint.current});
+  },[tray,placed,solved,remember,autoHintVisible,wrongSlot]);
 
   const latest = useRef({ complete, speak, playSfx });
   useEffect(() => { latest.current = { complete, speak, playSfx }; });
@@ -192,7 +198,11 @@ const DinoJigsaw = (props) => {
   const { speak, playSfx } = props;
   const [order] = useState(() => shuffled(JIGSAW_SCENES));
 
+  const draftFor = (level,config) => readSession(props.playerId+'_jigsaw'+level+'_bookmark_v1',
+    data=>restoreDino(data,config,JIGSAW_SCENES));
+  const [run,setRun] = useState(null);
   const sceneFor = (level, config, round, playId) => {
+    if (run?.playId===playId && run.level===level) return run.scenes[round];
     // Show newly unlocked pictures first; rotate otherwise to keep replays fresh.
     const newlyUnlocked = level === 0 || config.scenes > (JIGSAW_LEVELS[level - 1]?.scenes ?? 0);
     return jigsawSceneForRound(JIGSAW_SCENES, order, config.scenes, round, playId, newlyUnlocked);
@@ -212,21 +222,31 @@ const DinoJigsaw = (props) => {
       manualNextPrompt="Picture complete! Ready to build the next one?"
       manualNextReviewLabel="Dinosaur picture explanation"
       background="from-amber-300 via-orange-200 to-lime-200"
-      renderStart={props.bigKid && (({ level, config, start, openOptions, playId }) =>
-        <PuzzleStudio selected="dinojigsaw" onLaunchGame={props.onLaunchGame}
-          picture={<PuzzlePicture scene={sceneFor(level, config, 0, playId)} />}
-          prompt={`Join ${config.grids[0][0] * config.grids[0][1]} pieces to make the picture.`}
-          onOptions={openOptions} onStart={start} label={`Play level ${level + 1}`} />)}
+      renderStart={props.bigKid && (({ level, config, start, openOptions, playId }) => {
+        const draft=draftFor(level,config);
+        const scenes=config.grids.map((_,i)=>draft?.order[i] ?? sceneFor(level,config,i,playId));
+        const begin=event=>{
+          setRun({playId,level,scenes,draft});
+          start(event,draft);
+        };
+        return <PuzzleStudio selected="dinojigsaw" onLaunchGame={props.onLaunchGame}
+          picture={<PuzzlePicture scene={scenes[draft?.round ?? 0]} />}
+          prompt={`Join ${config.grids[draft?.round ?? 0][0] * config.grids[draft?.round ?? 0][1]} pieces to make the picture.`}
+          onOptions={openOptions} onStart={begin} label={`Play level ${level + 1}`} />; })}
       startArt={<div className="dino-jigsaw-preview"><PuzzlePicture scene={order[0]} /></div>}
       renderUnlock={(config) => (config.unlock === 'picture'
         ? <div className="dino-jigsaw-preview"><PuzzlePicture scene={JIGSAW_SCENES[config.scenes - 1]} /></div>
         : null)}
     >
-      {({ round, complete, mistake, playId, config, level }) => {
+      {({ round, complete, mistake, playId, config, level, rememberPuzzle }) => {
         const scene = sceneFor(level, config, round, playId);
+        const all=config.grids.map((_,i)=>sceneFor(level,config,i,playId));
+        const ids=[...all,...JIGSAW_SCENES.filter(s=>!all.includes(s))].map(s=>s.id);
         return (
           <JigsawRound
             key={`${playId}-${round}`}
+            draft={run?.playId===playId && run.draft?.round===round ? run.draft : null}
+            remember={data=>{if(props.bigKid)rememberPuzzle({...data,round,order:ids})}}
             scene={scene}
             grid={config.grids[round]}
             complete={complete}

@@ -185,3 +185,15 @@ body:has(.sky-focused,.colour-lessons-focus) .sticker-reward-placement,
 body:has(.sky-focused,.colour-lessons-focus) .sticker-reward-placement>* {max-width:36px;max-height:36px;width:36px;height:36px}
 body:has(.sky-focused,.colour-lessons-focus) .sticker-reward p {display:none}
 body:has(.sky-focused,.colour-lessons-focus) .sticker-reward strong {font-size:14px}
+
+.spot-ring {
+ width:clamp(36px,11%,64px);aspect-ratio:1;transform:translate(-50%,-50%);
+ border:3px solid white;border-radius:50%;box-shadow:0 0 0 3px #087457,inset 0 0 0 2px #087457;
+}
+.spot-ring svg {position:absolute;right:-6px;bottom:-6px;border-radius:50%;color:white;background:#087457;stroke-width:4}
+.spot-focused .picture-prize {width:min(100%,52dvh);max-height:37dvh;object-fit:contain;margin:10px auto;border-radius:20px}
+:is(.spot-focused,.puzzle-pop-root) [data-flow-hold]{min-height:46px;padding:5px 24px;background:#fff2ae;color:#302662;border-radius:24px;margin:6px auto;display:block;font-weight:900}
+@media (orientation: portrait) {
+ .spot-focused .spot-focus-pictures {width:min(100%,max(230px,calc((100dvh - 322px) * var(--ratio) / 2)))}
+ .spot-focused.focus-game .focus-game-body:not(.is-menu) {padding:5px;gap:5px}
+}

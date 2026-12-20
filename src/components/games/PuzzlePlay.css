@@ -93,3 +93,11 @@
   .puzzle-focus-preview { grid-template-columns: min(11dvh, 28%) 1fr; }
   .puzzle-focus-main .puzzle-board { max-width: none; }
 }
+
+@media (orientation:portrait) {
+ .puzzle-focus-main[data-grid="3"] .puzzle-piece-tray {grid-template-columns:repeat(5,minmax(0,1fr))}
+ .puzzle-focus-main[data-grid="3"] .puzzle-board {max-width:min(100%,max(220px,calc(100dvh - 330px - 39vw)))}
+ .puzzle-focus-main .puzzle-play-feedback {line-height:1.15}
+}
+.puzzle-focus-main .puzzle-piece-tray button {border-radius:14px;box-shadow:0 3px 0 #655b9966}
+.puzzle-focus-main .puzzle-board [data-empty] img {opacity:.55}
