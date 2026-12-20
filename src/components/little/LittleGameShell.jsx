@@ -1,3 +1,5 @@
+import {readSession,shadowSession} from '../../data/matchingSession.js';
+import {storeBookmark} from '../../data/mathsBookmark.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Home, Play, RotateCcw, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { getPraise } from '../../utils.js';
@@ -236,9 +238,14 @@ const LittleGameShell = ({
     }
   }, [bigKid, claimShadowReceipt, gameId, minimumPairLevel, pairSafeProgress, playerId]);
 
-  useEffect(() => {
-    if (pairSafeProgress && gameId === 'shadowmatch') void drainShadowReceipts();
-  }, [drainShadowReceipts, gameId, pairSafeProgress]);
+  const [shadowDraft] = useState(()=>gameId==='shadowmatch'
+    ? readSession(playerId+'_shadows_bookmark_v1',value=>shadowSession(config,value)) : null);
+  const entered = useRef(false);
+  useEffect(()=>{
+    if(gameId!=='shadowmatch'||entered.current) return;
+    const timer=setTimeout(()=>{entered.current=true;void start(null,shadowDraft)},0);
+    return ()=>clearTimeout(timer);
+  });
 
   useEffect(() => {
     if (!restoredDinoReward || attemptedDinoRecoveryRef.current) return;
@@ -270,7 +277,7 @@ const LittleGameShell = ({
     return undefined;
   }, [intro, phase, speak]);
 
-  const start = async (event) => {
+  const start = async (event, draft=null) => {
     if (pairSafeProgress && gameId === 'shadowmatch') {
       if (shadowStartBusyRef.current || shadowDrainBusyRef.current) return;
       shadowStartBusyRef.current = true;
@@ -287,7 +294,7 @@ const LittleGameShell = ({
     clearTimeout(advanceTimer.current);
     speechTimers.current.forEach(clearTimeout);
     completedRoundRef.current = -1;
-    mistakesRef.current = 0;
+    mistakesRef.current = draft?.mistakes ?? 0;
     setStartPoints(points);
     setResult(null);
     setFinishArt(null);
@@ -301,7 +308,7 @@ const LittleGameShell = ({
       rewardedTransactionsRef.current.delete(transactionRef.current);
     }
     setFocusRoundTarget(gameId === 'firerescue' && event?.detail === 0);
-    setRound(0);
+    setRound(draft?.round ?? 0);
     setPlayId((id) => id + 1);
     setPhase('play');
   };
@@ -338,6 +345,7 @@ const LittleGameShell = ({
     rewardedTransactionsRef.current.add(pending.transactionId);
     pendingResultRef.current = null;
     setPendingResult(null);
+    if(gameId==='shadowmatch') storeBookmark(playerId,'shadows',null);
     setPairSaveWarning('');
     setResult({ stars: pending.stars, ...saved });
     setHighestLevel(saved.level);
@@ -350,7 +358,7 @@ const LittleGameShell = ({
     speak?.(finishLine);
     if (saved.levelUp) speechTimers.current.push(setTimeout(() => speak?.(LITTLE_LINES.levelUp), 2200));
     setPhase('done');
-  }, [claimShadowReceipt, finishLine, gameId, onCelebrate, onGameEvent, pairSafeProgress, playSfx, setLevel, speak]);
+  }, [claimShadowReceipt, finishLine, playerId, gameId, onCelebrate, onGameEvent, pairSafeProgress, playSfx, setLevel, speak]);
 
   const commitPendingResult = useCallback((pending) => {
     const saved = commitPairLittleResult({
@@ -458,6 +466,8 @@ const LittleGameShell = ({
   const parentWorld = bigKid ? LEARNING_WORLDS.find(world => world.gameIds.includes(gameId)) : null;
   const backLabel = parentWorld ? `Back to ${parentWorld.title}` : 'Go home';
   const options = focusedControls ? [
+    ...(gameId === 'shadowmatch' && phase === 'play' && highestLevel > minimumPairLevel ?
+      [{ label: 'Choose level', action: () => { closeOptions(); setPhase('start'); } }] : []),
     ...(pairSafeProgress && phase !== 'play' ? Array.from({ length: highestLevel - minimumPairLevel + 1 }, (_, offset) => {
       const index = minimumPairLevel + offset;
       return { label: `Level ${index + 1}`, description: LITTLE_LEVEL_GOALS[gameId]?.[index], button: 'Select level', action: () => { setLevel(index); closeOptions(); } };
@@ -576,6 +586,8 @@ const LittleGameShell = ({
               config={config}
               firstRound={round === 0}
               paused={optionsOpen}
+              shadowDraft={playId===1 ? shadowDraft : null}
+              rememberShadow={data=>storeBookmark(playerId,'shadows',{...data,mistakes:mistakesRef.current})}
               focusFirstTarget={focusRoundTarget}
             />
           )}

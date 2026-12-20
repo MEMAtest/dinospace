@@ -576,3 +576,37 @@
 @media (max-height:550px) {
   .memory-match-app[data-focus-mode] .memory-main.memory-focused-body { height:auto; min-height:calc(100dvh - 56px) }
 }
+
+/* A continuous scene behind a regular grid. Card backs never reveal the pair. */
+.memory-match-app[data-focus-mode=true]:has(.memory-focused-body){
+ background:linear-gradient(#16385c66,#14375777),var(--forest-view) center / cover;
+}
+.memory-match-app[data-focus-mode=true] .memory-focused-body .adventure-heading {
+ color:#fff;background:#112f50e8;border-radius:22px;padding:6px;
+}
+.memory-match-app[data-focus-mode=true] .adventure-heading :is(h1,p){color:#fff}
+.memory-match-app[data-focus-mode=true] .memory-focused-body .memory-match-counters{
+ background:#0c4455;border:0;border-radius:17px;color:white
+}
+.memory-match-counters progress{accent-color:#ffdb57}
+.memory-match-app[data-focus-mode=true] .memory-focused-body .memory-card-back{
+ background:radial-gradient(circle at 15% 18%,#fffa 0 1%,transparent 1.5%),
+ radial-gradient(circle at 78% 73%,#fffa 0 1%,transparent 1.5%),
+ radial-gradient(ellipse at 50% 10%,#53ccec,#1962ac 60%,#2a347b);
+ box-shadow:inset 0 -5px #122e6f66,0 4px #122b59;
+ border:2px solid #eaffff;
+}
+.memory-card-back .forest-seal{width:56%;height:60%;display:grid;place-items:center;filter:drop-shadow(0 4px #db851c) drop-shadow(0 5px 6px #17324f55)}
+.memory-card-back .forest-seal svg{width:100%;height:100%;max-height:117px;transform:rotate(-9deg)}
+.memory-match-app[data-focus-mode=true] .memory-focused-body .memory-card-front{
+ background:linear-gradient(#fffefa,#fff1cd);grid-template-rows:minmax(0,1fr) auto;border-radius:14px;
+}
+.memory-match-app[data-focus-mode=true] .memory-focused-body .memory-card.is-matched .memory-card-front{background:#c1ffe3;border:3px solid #32b284}
+.memory-match-app[data-focus-mode=true] .memory-focused-body .memory-card-label{font-size:clamp(12px,1.7vw,21px);line-height:1.1;padding-bottom:3px}
+.memory-match-app[data-focus-mode=true] .memory-card-art {grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.memory-match-app[data-focus-mode=true] .memory-card-art img {width:100%;height:100%;object-fit:contain;transform:none}
+.memory-match-app[data-focus-mode=true] .memory-play-area .memory-board[data-pairs]{gap:clamp(6px,1.1vmin,14px);padding:4px 3px 7px}
+@media(orientation:portrait){
+ .memory-match-app[data-focus-mode=true] .memory-play-area .memory-board[data-pairs="4"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+ .memory-match-app[data-focus-mode=true] .memory-board[data-pairs="4"]>.memory-card-frame:nth-child(n){grid-column:auto}
+}

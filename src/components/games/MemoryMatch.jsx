@@ -1,3 +1,5 @@
+import {memorySession,readSession} from '../../data/matchingSession.js';
+import {storeBookmark} from '../../data/mathsBookmark.js';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { ArrowLeft, Sparkles, Star, Volume2 } from 'lucide-react';
 import { MEMORY_LEVELS } from '../../data/index.js';
@@ -244,23 +246,25 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
   });
   const difficulty = littleMode ? 'starter' : ['starter', 'growing', 'challenge'][Math.min(levelIndex, 2)];
   const level = levels[levelIndex];
-  const [runSeed, setRunSeed] = useState(createMemorySeed);
-  const [deck, setDeck] = useState(() => buildSeededMemoryDeck(level, runSeed));
-  const [flipped, setFlipped] = useState([]);
-  const [moves, setMoves] = useState(0);
+  const slot = littleMode ? 'little_pairs' : 'pairs';
+  const [saved] = useState(()=>readSession(playerId+'_'+slot+'_bookmark_v1',v=>memorySession(level,v)));
+  const [runSeed, setRunSeed] = useState(()=>saved?.seed ?? createMemorySeed());
+  const [deck, setDeck] = useState(() => saved?.deck ?? buildSeededMemoryDeck(level, runSeed));
+  const [flipped, setFlipped] = useState(()=>saved?.open!=null?[saved.open]:[]);
+  const [moves, setMoves] = useState(saved?.moves ?? 0);
   const [locked, setLocked] = useState(false);
   const [showLevelComplete, setShowLevelComplete] = useState(false);
   const [completionSaved, setCompletionSaved] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [completionMessage, setCompletionMessage] = useState('');
-  const [peek, setPeek] = useState('ready');
+  const [peek, setPeek] = useState(saved?.peek?'used':'ready');
   useEffect(() => {
     if (peek !== 'showing') return;
     const timer = setTimeout(() => setPeek('used'), 2500);
     return () => clearTimeout(timer);
   }, [peek]);
   const [feedback, setFeedback] = useState('');
-  const [timer, setTimer] = useState(0);
+  const [timer, setTimer] = useState(saved?.seconds ?? 0);
   const [bestTimes, setBestTimes] = useState(() => loadSaved(`${playerId}_memory_best`, {}));
   const [runId, setRunId] = useState(0);
   const [strategy, setStrategy] = useState(() => memoryStrategy(level.emojis.length, readMemoryPassport(playerId, levels)[level.id]));
@@ -273,7 +277,7 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
   const playAreaRef = useRef(null);
   const completedRef = useRef(false);
   const committedCompletionRef = useRef(false);
-  const hintCountRef = useRef(0);
+  const hintCountRef = useRef(saved?.peek?1:0);
   const diagnosticsRef = useRef({ level: levelIndex, seed: runSeed, difficulty });
 
   useEffect(() => () => { clearTimeout(mismatchRef.current); cancelNarration?.(); }, [cancelNarration]);
@@ -303,6 +307,17 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
   }, [showLevelComplete]);
 
   const matches = deck.filter((card) => card.matched).length / 2;
+  const elapsed = useRef(timer);
+  useEffect(()=>{elapsed.current=timer},[timer]);
+  useEffect(()=>{
+    if(showLevelComplete){
+      if(littleMode || completionSaved) storeBookmark(playerId,slot,null);
+      return;
+    }
+    const pairs=[...new Set(deck.filter(c=>c.matched).map(c=>c.emoji))];
+    storeBookmark(playerId,slot,{id:level.id,seed:runSeed,pairs,moves,seconds:elapsed.current,
+      open:locked?null:flipped[0]??null,peek:peek!=='ready'});
+  },[deck,level.id,playerId,slot,runSeed,moves,flipped,locked,peek,showLevelComplete,littleMode,completionSaved]);
   const handleBack = () => onBack?.();
 
   useEffect(() => {
@@ -487,7 +502,7 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
               className={littleMode ? 'memory-little-card-back' : 'memory-card-side memory-card-back'}
               style={{ backfaceVisibility: 'hidden' }}
             >
-              {littleMode ? <span aria-hidden="true" className="memory-little-paw">✦</span> : <img className="memory-mystery" src="/art/catalog-v3/game-memory.webp" alt="" draggable="false" />}
+              {littleMode ? <span aria-hidden="true" className="memory-little-paw">✦</span> : <span className="forest-seal" aria-hidden="true"><Star fill="#ffdb57" stroke="#fff6c7" strokeWidth={1.5}/></span>}
             </div>
             <div
               aria-hidden={!isFaceUp}
@@ -568,7 +583,7 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
     } }] : []),
     { label: soundOn ? 'Turn sound off' : 'Turn sound on', action: () => { closeOptions(); onToggleSound?.(); } },
   ];
-  return <div className="memory-match-app" data-board-focus="" data-theme={level.scene || level.id} data-focus-mode="true">
+  return <div className="memory-match-app" data-board-focus="" style={{'--forest-view':'url('+askiaScene+')'}} data-theme={level.scene || level.id} data-focus-mode="true">
     {optionsOpen ? <main className="focus-game focus-game-body is-menu">
       <header className="focus-game-heading"><h1>Memory Match</h1></header>
       <FocusMenu choices={[...boardChoices, ...soundChoices, { label: 'Back to Thinking & Play', action: handleBack }]} onBack={closeOptions} />
@@ -586,7 +601,7 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
         </header>
         <section ref={playAreaRef} id="memory-play-area" tabIndex={-1} className="memory-play-area" aria-label={`${level.name} memory board`}>
           {!showLevelComplete && <p className="memory-next-move" role="status">
-            {peek === 'showing' ? 'Look for pairs!' : locked ? 'Remember these two.' : flipped.length ? 'Find its twin.' : feedback ? (feedback.startsWith('You matched') ? 'A pair! Pick another card.' : 'Try two different cards.') : 'Tap a card to start.'}
+            {peek === 'showing' ? 'Look for pairs!' : locked ? 'Remember these two.' : flipped.length ? 'Find the other '+cardName(deck[flipped[0]].emoji,level.id)+'.' : feedback ? (feedback.startsWith('You matched') ? 'A pair! Pick another card.' : 'Try two different cards.') : 'Tap a card to start.'}
           </p>}
           <div className="memory-board" data-pairs={level.emojis.length} style={{
             '--memory-columns': level.columns,

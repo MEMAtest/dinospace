@@ -1,6 +1,6 @@
 // Bump the app shell cache when compiled application assets change. Media has
 // its own stable cache so an app upgrade does not discard clips already used.
-const CACHE_NAME = 'amari-discovery-v187';
+const CACHE_NAME = 'amari-discovery-v188';
 const MEDIA_CACHE_NAME = 'amari-discovery-media-v1';
 const PRECACHE_ASSETS = []; // __PRECACHE_ASSETS__
 // The illustrated selectors use public URLs outside the compiled assets.
@@ -24,8 +24,8 @@ const RESCUE_SOLAR_ART = [
   '/art/catalog-v3/game-ladder.webp', '/art/rescue-animals-v2/ladder-truck.webp',
   ...['kitten','bunny','puppy','chick','panda'].map(id => `/art/rescue-animals-v2/animal-${id}.webp`),
   '/art/catalog-v3/game-solar.webp', '/art/catalog-v3/game-firerescue.webp',
-  ...['bronto','ankylo','trike','stego'].map(id => `/art/shadow-match-v1/${id}.webp`),
-  '/art/adventures/make-ten.webp', '/art/shadow-match-v2/spino.webp',
+  ...['bronto','ankylo','trike','stego','ptero','trex'].map(id => `/art/shadow-match-v1/${id}.webp`),
+  ...['para','allo','dillo','carno','cory'].map(id => `/art/shadow-match-v2/${id}.webp`),  '/art/adventures/make-ten.webp', '/art/shadow-match-v2/spino.webp',
   ...['addition','subtraction','timeteller','numberline','fuelup','math','german','worldmap','dino','factfinder','astronaut'].map(id => `/art/catalog-v3/game-${id}.webp`),
   ...['mercury','venus','mars','jupiter','saturn','uranus','neptune','pluto'].map(id => `/models/solar-v1/${id}.glb`),
   ...['mercury','venus','earth','mars','jupiter','uranus','neptune','pluto'].map(id => `/models/solar-v1/${id}.png`),
