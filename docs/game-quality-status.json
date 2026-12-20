@@ -3238,5 +3238,14 @@
     "gatewayDeployment": "6b26db57961dfd1528c21ea1",
     "testsPassed": 892,
     "liveChecks": "Postcards and editable story ideas. Each reviewer passed six checks on draft and live. Offline reload and simulated recognition checked. No paid generation or physical mic. See postcards-stories-20261219."
+  },
+  "matching20261220": {
+    "runtime": "01f0a6f091a6edb1c04f3e6b1a60ceb7b6e2ecf9",
+    "worker": "amari-discovery-v188",
+    "backendUrl": "https://dinospace-f13zky3sf-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_FZWVoCk4rf4kk4fPZn4Dvz7nFwB6",
+    "gatewayDeployment": "6b278c2b688d4a3703fa6ec8",
+    "testsPassed": 894,
+    "liveChecks": "Memory Match and Shadow Match. Each reviewer passed six emulated checks on draft and live. Offline reload checked. Muted playback. See matching-20261220."
   }
 }

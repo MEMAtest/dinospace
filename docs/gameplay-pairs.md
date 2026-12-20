@@ -23,6 +23,7 @@ Keep play continuous. After a discovery, leave the useful feedback on screen whi
 - [Spelling Studio and Dino Hangman](qa-evidence/building-words-20261219/README.md) · v185 · Build words and rescue the dinosaur with same-word retries.
 - [German Garage and Fact Finder](qa-evidence/garage-facts-20261219/README.md) · v186 · Paint, park, drive and explore picture trails with saved turns.
 - [My Writing Desk and Storybook Studio](qa-evidence/postcards-stories-20261219/README.md) · v187 · Stamp and edit postcards, dictate or type story ideas and preview styles.
+- [Memory Match and Shadow Match](qa-evidence/matching-20261220/README.md) · v188 · Stable illustrated boards, direct shadow matching and local resume.
 
 ## Next builds
 
@@ -32,9 +33,14 @@ Work down the list in pairs. Move each row to the release record with the actual
 
 | Pair | Games | What to try in play |
 | --- | --- | --- |
-| 16 | Memory Match and Shadow Match | Use the full area for stable, readable cards and silhouettes. Match by touch or keyboard. |
 | 17 | Spot the Difference and Puzzle Studio | Keep both pictures legible. Fit pieces to a visible guide in both puzzle collections. |
 | 18 | Chess Explorers and Cosmic Tic-Tac-Toe | Keep the whole board visible. Animate the move, show the consequence and make the next turn clear. |
+
+## Follow-up requests
+
+- Dinosaur Discovery and Rocket Builder. Check foot contact, turning, acceleration and stopping in each habitat. Let the dinosaur approach food and show what it eats. Avoid overlapping choices such as meat and fish. Fly straight into a new workshop after launch with new hulls and paint, preserving earlier builds. Stars should never block landing.
+- Pattern Parade and rescue. Use illustrated sequences with a clear missing piece and immediate visual feedback. Prototype a shared street where driving to a fire leads into a ladder rescue. Keep both existing entrances, progress and standalone play while checking that the combined route improves the experience.
+- Revisit game discovery after the play changes.
 
 ## Release checks
 

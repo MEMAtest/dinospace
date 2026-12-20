@@ -1,0 +1,57 @@
+01f0a6f091a6edb1c04f3e6b1a60ceb7b6e2ecf9
+/* https://dinospace-f13zky3sf-memas-projects-23a0001d.vercel.app/:splat 200!
+6b278c2b688d4a3703fa6ec8
+ℹ tests 894
+ℹ suites 0
+ℹ pass 894
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38552.974333
+release
+1440 Memory Match PASS release
+820 Memory Match PASS release
+390 Memory Match PASS release
+1440 Shadow Match PASS release
+820 Shadow Match PASS release
+390 Shadow Match PASS release
+1440 memory PASS
+820 memory PASS
+390 memory PASS
+1440 shadowmatch PASS
+820 shadowmatch PASS
+390 shadowmatch PASS
+issues 0
+deep PASS offline card, shadows and restored next round dog card para spino
+live
+820 Memory Match PASS live
+390 Memory Match PASS live
+1440 Memory Match PASS live
+1440 Shadow Match PASS live
+390 Shadow Match PASS live
+820 Shadow Match PASS live
+1440 memory PASS
+390 memory PASS
+820 memory PASS
+1440 shadowmatch PASS
+390 shadowmatch PASS
+820 shadowmatch PASS
+issues 0
+deep PASS offline card, shadows and restored next round monkey card spino para
+{
+  "/assets/arcade-ByfYT3tX.js": "0978f3c5a70b97b97353bb192afb9b7511f1c9f81036e586aeb5ac416dda38ac",
+  "/assets/arcade-BIDrGR_9.css": "a7e16bd8c441a938978345be1c1e03ed514da453011e1336effae95835619498",
+  "/assets/RoundedBoxGeometry-BDePcb2W.js": "ede7c5de8777b8c9bd73400b85d0fe04ee32c7d122c2330a15ffbf1a5995d9a1",
+  "/assets/WritingDesk-BNdruFfs.js": "36fe0ee86fdbe335e42a0fa575070f96d8c7652ea83d9368011303edb49cd31e",
+  "/assets/CodeCadets-Ds3cZQf9.js": "9d254711a7fd87fa5d9e1986c486b28ff5137512929253caf421e079bbf2649a",
+  "/assets/SolarSystem-BEohxY2A.js": "e9b98fa968f79c8f656f5dc6101d3e45937456da957ad8c6ed585fda590d448c",
+  "/assets/AmariLetterTrace-Blw3XnRd.js": "d889e4ef1447634787ff5512495133a3a297e4cb4cab6ef8789bcfc1c62a128b",
+  "/assets/AmariLetterTrace-CI0TAZdy.css": "ac794ce2f5ed877f4bfcb7b53cb8d49bcdf92a92b141c3e6d3742fb4a3cc3f1a",
+  "/assets/odd-toys-Dek6SqMH.webp": "87ed97dba0a19b49130dc82c056586b6d3c90eac77db11f71154441a1c090fcb",
+  "/assets/AmariCountTheStars-Dh2bKzpF.js": "4466ef5a3b3cd4defc4ef951058bd762d8a1b4192012df994b0fbd525632516d",
+  "/assets/continent-map-Byxkyp1W.svg": "f2cf031eea577a99c379e5d0a9afcd29757c23d1b13c0812ed29ac5621428a5f",
+  "/assets/history-clues-CvoRkM6w.webp": "33269e8531443ad8d1f65611fa35135816aa99b374c01307715f5e50fe4e763e",
+  "/assets/FactFinder-C64utle5.js": "6689a0449e73077b17c0e9c2c16c7177d839ffeaae52a4d7c578c974967ba8ff",
+  "/assets/FactFinder-CUCbjKHq.css": "bc3d62a865a1f6c974ee77a360c9b4925ffa2b5d6ab555dd405d86de264e0448"
+}
