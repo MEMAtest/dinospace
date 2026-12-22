@@ -25,16 +25,11 @@ Keep play continuous. After a discovery, leave the useful feedback on screen whi
 - [My Writing Desk and Storybook Studio](qa-evidence/postcards-stories-20261219/README.md) · v187 · Stamp and edit postcards, dictate or type story ideas and preview styles.
 - [Memory Match and Shadow Match](qa-evidence/matching-20261220/README.md) · v188 · Stable illustrated boards, direct shadow matching and local resume.
 - [Spot the Difference and Puzzle Studio](qa-evidence/pictures-20261220/README.md) · v189 · Match either picture, resume partial boards and pause between pictures.
+- [Chess Explorers and Cosmic Tic-Tac-Toe](qa-evidence/boards-20261222/README.md) · v190 · Animated moves, clearer turns and saved free boards.
 
 ## Next builds
 
-[Track the next ten games in pairs 14–18](next-ten-games.md)
-
-Work down the list in pairs. Move each row to the release record with the actual build and links to the verified results. Puzzle Studio covers the two existing puzzle routes.
-
-| Pair | Games | What to try in play |
-| --- | --- | --- |
-| 18 | Chess Explorers and Cosmic Tic-Tac-Toe | Keep the whole board visible. Animate the move, show the consequence and make the next turn clear. |
+[Completed pairs and follow-up checklist](next-ten-games.md). The nine scheduled pairs after v180 are complete.
 
 ## Follow-up requests
 

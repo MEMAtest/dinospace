@@ -3256,5 +3256,14 @@
     "gatewayDeployment": "6b2853b30c9aa4ccd01fe8cf",
     "testsPassed": 897,
     "liveChecks": "Spot the Difference and both Puzzle Studio routes. Each reviewer passed six emulated checks on draft and live. All 12 Spot scenes tested using known positions, plus three offline reloads. Muted playback. See pictures-20261220."
+  },
+  "boards20261222": {
+    "runtime": "749750d46739d6a413d5675044589d9cd7d5b9ed",
+    "worker": "amari-discovery-v190",
+    "backendUrl": "https://dinospace-fpfud5c9j-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_62tdpjPKWTHYezMNz69VfgkS7MoC",
+    "gatewayDeployment": "6b2a4cd1efdfb02f18887183",
+    "testsPassed": 900,
+    "liveChecks": "Chess Explorers and Cosmic Tic-Tac-Toe. Luna and Terra each passed six checks per stage on hosted draft and live. Offline computer replies and restored boards verified. Muted emulation. See boards-20261222."
   }
 }

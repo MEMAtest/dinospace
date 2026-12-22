@@ -2,12 +2,19 @@
 
 Work from the first open pair. Only check a game off after both testers have played the pair on the public build and the evidence is linked. Resume interrupted work before moving on.
 
-## 18 · Chess Explorers and Cosmic Tic-Tac-Toe
+## Follow-up checklist
 
-Keep the whole board visible. Animate the move, show the consequence and make the next turn clear.
+The nine scheduled pairs after v180 are complete. These follow-ups are separate from that release series.
 
-- [ ] **Chess Explorers**
-- [ ] **Cosmic Tic-Tac-Toe**
+### Movement and flight
+
+- [ ] Dinosaur Discovery · smoother movement and feeding in the habitat
+- [ ] Rocket Builder · optional stars and a new workshop after flight
+
+### Patterns and rescue
+
+- [ ] Pattern Parade · illustrate each sequence and make the missing piece clear
+- [ ] Rescue · try a connected street while keeping both standalone games and saves
 
 # Completed pairs
 
@@ -84,7 +91,16 @@ Keep both pictures legible. Fit pieces to a visible guide in both puzzle collect
 
 [v189 · Before, after and test results](qa-evidence/pictures-20261220/README.md) · [Play Spot the Difference](https://dinospace.netlify.app/#/play/spot) · [Play Puzzle Studio](https://dinospace.netlify.app/#/play/dinojigsaw) · [Play Puzzle Pop](https://dinospace.netlify.app/#/play/puzzle)
 
-Next up is [pair 18](gameplay-pairs.md#next-builds), Chess Explorers and Cosmic Tic-Tac-Toe. [Follow-up requests](gameplay-pairs.md#follow-up-requests) cover movement, flight, patterns and rescue.
+## 18 · Chess Explorers and Cosmic Tic-Tac-Toe
+
+Keep the whole board visible. Animate the move, show the consequence and make the next turn clear.
+
+- [x] **Chess Explorers**
+- [x] **Cosmic Tic-Tac-Toe**
+
+[v190 · Before, after and test results](qa-evidence/boards-20261222/README.md) · [Play Chess Explorers](https://dinospace.netlify.app/#/play/chess) · [Play Cosmic Tic-Tac-Toe](https://dinospace.netlify.app/#/play/tictactoe)
+
+[Follow-up requests](gameplay-pairs.md#follow-up-requests) cover movement, flight, patterns and rescue.
 
 ## How a pair passes
 
