@@ -1,3 +1,5 @@
+import {chessTravel} from '../../data/boardPlay.js';
+import './boardPlay.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CHESS_DIFFICULTIES, CHESS_PIECE_NAMES, colorCode, colorName, createChessGame,
@@ -367,7 +369,8 @@ export default function ChessGame({
       expectedRef.current = result.progress.match;
       matchRef.current = result.progress.match;
       progressRef.current = result.progress; setProgress(result.progress); setRenderedMatch(result.progress.match);
-      setComputerError(false); setMode('playing'); setMessage(getChessStatus(latest.game).message);
+      setComputerError(false); setMode('playing'); setMessage(latest.game.isCheck() ? 'Check! Protect your king.' :
+        `Computer moved its ${CHESS_PIECE_NAMES[latest.game.get(data.move.to).type]} from ${data.move.from} to ${data.move.to}. Your turn!`);
     };
     worker.onerror = () => {
       if (requestGeneration !== generationRef.current) return;
@@ -393,7 +396,7 @@ export default function ChessGame({
     setConfirmNew(false); setFinished(false); setMode('playing');
     const saved = await persistBoard(nextGame, 'start', expected, humanColor === 'black' ? 'computer' : null, nextMatch);
     if (!saved) return;
-    if (humanColor !== 'black') setMessage('Your turn. Choose a piece, then a highlighted legal square.');
+    if (humanColor !== 'black') setMessage('Tap one of your pieces to see where it can go.');
   };
 
   const resume = () => {
@@ -406,7 +409,7 @@ export default function ChessGame({
     publishGame(restored.game, savedMatch);
     setMode('playing'); setFinished(false);
     if (restored.game.turn() !== colorCode(savedMatch.humanColor)) requestComputer(restored.game, savedMatch);
-    else setMessage('Your turn. Choose a piece, then a highlighted legal square.');
+    else setMessage('Tap one of your pieces to see where it can go.');
   };
 
   const humanTurn = mode === 'playing' && !finished && !thinking && !saving && !pendingRef.current && !loadError && currentSnapshot.turn === colorCode(humanColor) && !status.gameOver;
@@ -430,7 +433,7 @@ export default function ChessGame({
   const selectForMove = (square) => {
     setSelected(square);
     setMessage(legalMovesFrom(currentGame, square).length
-      ? 'Choose a highlighted square to move this piece.'
+      ? 'Tap a green spot to move.'
       : 'This piece has no legal move. Choose another piece.');
   };
   const chooseSquare = (square) => {
@@ -506,6 +509,7 @@ export default function ChessGame({
   const leaveGame = () => { stopComputer(); setSelected(null); setPromotionFrom(null); onBack(); };
   const squareOrder = humanColor === 'white' ? squares : [...squares].reverse();
   const lastMove = currentSnapshot.history.at(-1);
+  const travel = lastMove && chessTravel(lastMove,humanColor);
   const checkSquare = status.inCheck ? currentGame.board().flatMap((rank, row) => rank.map((piece, col) => piece?.type === 'k' && piece.color === currentGame.turn() ? `${String.fromCharCode(97 + col)}${8 - row}` : null)).find(Boolean) : null;
   const pendingError = Boolean(pendingRef.current);
 
@@ -584,11 +588,11 @@ export default function ChessGame({
         <h1 ref={headingRef} tabIndex={-1}>Chess vs computer</h1>
       </header>
       <section className="chess-match-layout" aria-label="Chess match">
-        <div className="chess-match-status" data-turn-state={status.gameOver ? 'finished' : status.inCheck ? 'check' : humanTurn ? 'your-turn' : 'computer'}>
+        <div className="chess-match-status" aria-live="polite" data-turn-state={status.gameOver ? 'finished' : status.inCheck ? 'check' : humanTurn ? 'your-turn' : 'computer'}>
           <strong>{status.gameOver ? status.message : thinking ? 'Computer thinking…' : `${colorName(currentSnapshot.turn)} to move${status.inCheck ? ' · Check!' : ''}`}</strong>
           <span>You are {colorName(colorCode(humanColor))}</span>
         </div>
-        <p className="chess-live-message chess-move-instruction" role="status">{pendingError ? message : thinking ? 'The computer is choosing a move.' : message}</p>
+        {(!status.gameOver || pendingError) && <p className="chess-live-message chess-move-instruction" role="status">{pendingError ? message : thinking ? 'The computer is choosing a move.' : message}</p>}
         <div className="chess-board-frame">
           <div className="chess-play-board" role="grid" aria-label={`Chess board. ${colorName(colorCode(humanColor))} at bottom`}>
             {squareOrder.map(({ square, piece }, index) => {
@@ -608,12 +612,16 @@ export default function ChessGame({
               }} className={`chess-play-square ${isLight ? 'chess-play-square--light' : 'chess-play-square--dark'} ${isLast ? 'chess-play-square--last' : ''} ${isSelected ? 'chess-play-square--selected' : ''} ${dragging?.from === square ? 'chess-play-square--dragging' : ''} ${isCheck ? 'chess-play-square--check' : ''} ${legalMove ? legalMove.captured ? 'chess-play-square--capture' : 'chess-play-square--legal' : ''}`}>
                 {(square[0] === (humanColor === 'white' ? 'a' : 'h') || square[1] === (humanColor === 'white' ? '1' : '8')) && <span className="chess-play-coordinate">{square}</span>}
                 {legalMove && <span className={`chess-play-target ${legalMove.captured ? 'chess-play-target--capture' : ''}`} aria-hidden="true" />}
-                <PieceMark piece={piece} />
+                {lastMove?.to===square ? <span key={currentSnapshot.history.length} className="chess-arrival"
+                  style={{'--file':travel.x+'00%','--rank':travel.y+'00%'}}><PieceMark piece={piece}/></span> : <PieceMark piece={piece} />}
               </button>;
             })}
           </div>
         </div>
         <div className="chess-control-card">
+          {lastMove && <div className="chess-trail" aria-label="Last move">
+            <PieceMark piece={currentGame.get(lastMove.to)}/><span>{lastMove.from}</span> → <span>{lastMove.to}</span>
+          </div>}
           {conflictError && <p className="focus-game-message" role="alert">This board no longer matches the saved game.</p>}
           <div className="focus-game-actions">
             {conflictError ? <button type="button" className="focus-game-button is-primary" onClick={load}>Load saved game</button>

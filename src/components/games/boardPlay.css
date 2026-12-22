@@ -1,0 +1,53 @@
+.focus-game .focus-game-body.is-menu.board-welcome {
+  width:min(96%,44rem);margin:clamp(8px,4dvh,48px) auto;padding:clamp(12px,3vw,32px);
+  border-radius:32px;border:3px solid white;
+  background:linear-gradient(155deg,#c2eeff,#f7f5ff 58%,#e9e2ff);
+  text-align:center;box-shadow:0 8px 0 #233c8470,0 16px 40px #153f7955;
+}
+.board-welcome img.board-cover {height:min(34dvh,310px);width:100%;object-fit:contain;margin:auto;filter:drop-shadow(0 8px 10px #27449c33)}
+.board-welcome .focus-game-heading h1 {color:#242c68;font-size:clamp(26px,5vw,42px)}
+.board-welcome .focus-game-actions button {border-radius:22px;font-weight:900}
+.board-welcome .focus-game-actions button.is-primary {background:linear-gradient(#ffec9b,#ffc241);color:#372456;border:2px solid #fff3c0;box-shadow:0 4px #ba7024;font-size:1.2rem}
+.focus-game .chess-focused-main.chess-full-game {
+  min-height:calc(100dvh - var(--game-exit-height,57px));padding:6px 8px 10px;
+  background:linear-gradient(165deg,#11265cc9,#2358ad33 60%,#09437740);
+}
+.chess-focused-main.chess-full-game .chess-full-header h1 {color:white;text-shadow:0 2px 4px #151d56;text-align:center}
+.chess-full-game .chess-board-frame {background:linear-gradient(140deg,#ffc763,#ae6325);border-radius:16px}
+.chess-full-game .chess-play-square {min-width:0;min-height:0}
+.chess-full-game .chess-play-square--light {background:linear-gradient(#fff8df,#ffe8ba)}
+.chess-full-game .chess-play-square--dark {background:linear-gradient(#bd8059,#995730)}
+.chess-full-game .chess-play-piece {width:92%;height:92%}
+.chess-full-game .chess-move-instruction {font-size:clamp(15px,2dvh,20px);font-weight:850}
+.chess-arrival {position:absolute;inset:-1px;display:grid;place-items:center;pointer-events:none;z-index:3}
+.chess-play-square--dragging .chess-arrival {opacity:.2}
+.chess-trail {display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:900;color:#28285b}
+.chess-trail .chess-play-piece {width:36px;height:36px}
+.chess-trail span {padding:0 9px;border-radius:10px;background:#fff1ac}
+[data-cosmic-phase] .cosmic-board {background:linear-gradient(140deg,#3d3a99,#12244b);box-shadow:0 6px 0 #183463,0 12px 25px #11194d4d}
+[data-cosmic-phase] .cosmic-board button:enabled:not(:has(svg)) {background:linear-gradient(160deg,#5674bd,#344d93);box-shadow:inset 0 3px 0 #ffffff33}
+[data-cosmic-phase] .cosmic-board button:enabled:hover {border-color:white;filter:brightness(1.14)}
+.cosmic-board [data-mark] img {width:89%;height:89%;min-height:0}
+.cosmic-board [data-mark=X] {background:radial-gradient(#ffffcf,#b7e691);border-color:#efffcf}
+.cosmic-board [data-mark=O] {background:radial-gradient(#fff,#83dfff);border-color:#e1f9ff}
+.cosmic-scoreboard dt img {width:28px;height:24px;display:inline-block;object-fit:contain;margin-right:4px}
+[data-cosmic-phase] .cosmic-scoreboard [data-turn] {background:#344777;box-shadow:inset 0 -5px var(--score-accent)}
+@media (prefers-reduced-motion:no-preference){
+  .chess-arrival {animation:travel-board .33s cubic-bezier(.26,.68,.32,1)}
+  .cosmic-board [data-mark] img {animation:land-mark .35s ease-out}
+  .cosmic-board [data-tactic-path]:not([stroke-dasharray]) {stroke-dasharray:450;animation:draw-line .55s ease-out}
+}
+@keyframes travel-board {from{transform:translate(var(--file),var(--rank))}to{transform:none}}
+@keyframes land-mark {from{transform:translateY(-30%) scale(.55)}70%{transform:scale(1.09)}to{transform:none}}
+@keyframes draw-line {from{stroke-dashoffset:450}to{stroke-dashoffset:0}}
+@media (max-width:1099px) {
+ .chess-full-game .chess-board-frame {width:min(100%,max(290px,calc(100dvh - 330px)));justify-self:center}
+ .chess-full-game .chess-match-layout {justify-items:center}
+}
+@media (max-width:899px) {
+ [data-cosmic-phase] .cosmic-focused-play {width:min(100%,max(300px,calc(100dvh - 440px)));align-content:center;min-height:calc(100dvh - var(--game-exit-height,57px))}
+}
+@media (min-width:900px) {
+ [data-cosmic-phase] .cosmic-focused-play--free .cosmic-board,
+ [data-cosmic-phase] .cosmic-focused-play--free .cosmic-scoreboard {max-width:min(38rem,max(18rem,calc(100dvh - 215px)))}
+}

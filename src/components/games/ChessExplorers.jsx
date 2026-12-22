@@ -140,7 +140,8 @@ export default function ChessExplorers({ onBack = () => {}, playSfx = () => {}, 
       { label: 'Back to Thinking & Play', action: onBack },
     ];
     return <div className="focus-game" data-board-focus="">
-      <main className="focus-game-body is-menu">
+      <main className={optionsOpen ? 'focus-game-body is-menu' : 'focus-game-body is-menu board-welcome'}>
+        {!optionsOpen && <img className="board-cover" alt="" src="/art/catalog-v3/game-chess.webp"/>}
         <header className="focus-game-heading"><h1>Chess Explorers</h1></header>
         {optionsOpen ? <FocusMenu choices={choices} onBack={() => setOptionsOpen(false)} /> : <>
           <p className="focus-game-message">Ready for a match? Choose your side and play the computer.</p>

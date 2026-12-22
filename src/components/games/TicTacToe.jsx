@@ -1,3 +1,7 @@
+import './boardPlay.css';
+import {cosmicDraft} from '../../data/boardPlay.js';
+import {storeBookmark} from '../../data/mathsBookmark.js';
+import {readSession} from '../../data/matchingSession.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Lightbulb } from 'lucide-react';
 import rocketMark from '../../assets/little/fuel-rocket.webp';
@@ -148,19 +152,28 @@ const TicTacToe = ({
     playSfx('launch');
   };
 
+  const gameKey = (against,skill)=>against==='buddy'?'cosmic-buddy':'cosmic-'+skill;
+  useEffect(()=>{
+    if (activity==='free' && phase==='play') {
+      storeBookmark(playerId,gameKey(opponent,difficulty),terminal || !board.some(Boolean)
+        ? null : {seed,round:freeRound,board});
+    }
+  },[activity,phase,playerId,opponent,difficulty,terminal,seed,freeRound,board]);
+
   const startFreePlay = (nextOpponent = opponent, nextDifficulty = difficulty) => {
     setOptionsOpen(false);
     cancelNarration();
-    const nextSeed = getSeed();
+    const draft=readSession(playerId+'_'+gameKey(nextOpponent,nextDifficulty)+'_bookmark_v1',cosmicDraft);
+    const nextSeed = draft?.seed ?? getSeed();
     clearTimeout(botTimerRef.current);
     completedResultRef.current = '';
     setActivity('free');
     setOpponent(nextOpponent);
     setDifficulty(nextDifficulty);
     setSeed(nextSeed);
-    setFreeRound((value) => value + 1);
-    setBoard(Array(9).fill(null));
-    setTurn('X');
+    setFreeRound(draft?.round ?? freeRound+1);
+    setBoard(draft?.board ?? Array(9).fill(null));
+    setTurn(draft?.turn ?? 'X');
     setHintCell(null);
     setMissionTarget(null);
     setHintUsed(false);
@@ -170,7 +183,7 @@ const TicTacToe = ({
     setFeedback(COSMIC_TACTIC_NARRATION[5]);
     window.scrollTo({top:0,left:0,behavior:'instant'});
     setPhase('play');
-    onGameEvent?.('tictactoe', 'start', { level: chapterIndex, round: freeRound + 1, seed: nextSeed, difficulty: nextOpponent === 'bot' ? nextDifficulty : 'two-player' });
+    onGameEvent?.('tictactoe', 'start', { level: chapterIndex, round: draft?.round ?? freeRound + 1, seed: nextSeed, difficulty: nextOpponent === 'bot' ? nextDifficulty : 'two-player' });
     say(COSMIC_TACTIC_NARRATION[5]);
     playSfx('launch');
   };
@@ -240,7 +253,7 @@ const TicTacToe = ({
     setBoard(next);
     setTurn(otherMark(turn));
     setHintCell(null);
-    setFeedback(`${MARK[turn].name} placed a mark.`);
+    setFeedback(opponent==='bot' ? 'Watch where Rocket lands.' : `${MARK[otherMark(turn)].name}, tap an empty space.`);
     playSfx(turn === 'X' ? 'pop' : 'launch');
   };
 
@@ -386,7 +399,7 @@ const TicTacToe = ({
           const clue = hintCell === index && !mark;
           const pathIndex = paths.findIndex(line => line.includes(index));
           const pathColour = rocketWin ? 'border-orange-300 bg-orange-300/20' : 'border-lime-300 bg-lime-300/10';
-          return <button key={index} type="button" ref={node => { cellRefs.current[index] = node; }} onClick={() => onCellClick(index)} onKeyDown={event => moveFocus(event, index)} disabled={Boolean(mark) || activity === 'free' && (terminal || botThinking || opponent === 'bot' && turn === 'O') || activity === 'mission' && missionSolved} role="gridcell" aria-label={`Row ${Math.floor(index / 3) + 1}, column ${index % 3 + 1}, square ${index + 1}${mark ? `, ${MARK[mark].name}` : ', empty'}${clue ? ', hint' : ''}${pathIndex >= 0 ? ', explained path' : ''}`} className={`relative z-10 grid min-h-0 min-w-0 aspect-square place-items-center rounded-2xl border-2 font-black transition focus-visible:z-20 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${winning ? pathColour : clue ? 'border-amber-300 bg-amber-300/20' : 'border-white/40 bg-white/15'} disabled:cursor-default`}>
+          return <button data-mark={mark || undefined} key={index} type="button" ref={node => { cellRefs.current[index] = node; }} onClick={() => onCellClick(index)} onKeyDown={event => moveFocus(event, index)} disabled={Boolean(mark) || activity === 'free' && (terminal || botThinking || opponent === 'bot' && turn === 'O') || activity === 'mission' && missionSolved} role="gridcell" aria-label={`Row ${Math.floor(index / 3) + 1}, column ${index % 3 + 1}, square ${index + 1}${mark ? `, ${MARK[mark].name}` : ', empty'}${clue ? ', hint' : ''}${pathIndex >= 0 ? ', explained path' : ''}`} className={`relative z-10 grid min-h-0 min-w-0 aspect-square place-items-center rounded-2xl border-2 font-black transition focus-visible:z-20 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${winning ? pathColour : clue ? 'border-amber-300 bg-amber-300/20' : 'border-white/40 bg-white/15'} disabled:cursor-default`}>
             {mark ? <img src={MARK[mark].src} alt="" aria-hidden="true" className="h-[72%] w-[72%] object-contain drop-shadow-md" /> : clue ? <Lightbulb className="text-amber-200" size={30} /> : ''}
           </button>;
         })}</div>)}
@@ -451,7 +464,8 @@ const TicTacToe = ({
       <FocusMenu choices={playing
         ? [...playChoices, soundChoice, { label: 'Back to chapters', action: requestLeaveBoard }]
         : [...lessons, ...matches, soundChoice, { label: 'Back to Thinking & Play', action: onBack }]} onBack={closeOptions} />
-    </main> : !playing ? <main className="focus-game-body is-menu">
+    </main> : !playing ? <main className="focus-game-body is-menu board-welcome">
+      <img className="board-cover" src="/art/catalog-v3/game-tictactoe.webp" alt=""/>
       <header className="focus-game-heading"><h1 ref={headingRef} tabIndex={-1}>{finished ? 'Lesson saved!' : 'Cosmic Tic-Tac-Toe'}</h1></header>
       <p className="focus-game-message">{finished ? `${chapter.title} badge saved.` : nextLesson.instruction}</p>
       <div className="focus-game-actions">
@@ -466,8 +480,8 @@ const TicTacToe = ({
         {!free && !missionSolved && <p>{chapter.instruction}</p>}
       </header>
       {free && <dl className="cosmic-scoreboard" aria-label="Saved totals" aria-live="polite" aria-atomic="true">
-        <div data-team="dino" data-turn={!terminal && turn === 'X' ? '' : undefined}><dt>Dino</dt><dd>{scores.X}</dd></div>
-        <div data-team="rocket" data-turn={!terminal && turn === 'O' ? '' : undefined}><dt>Rocket</dt><dd>{scores.O}</dd></div>
+        <div data-team="dino" data-turn={!terminal && turn === 'X' ? '' : undefined}><dt><img alt="" src={MARK.X.src}/>Dino</dt><dd>{scores.X}</dd></div>
+        <div data-team="rocket" data-turn={!terminal && turn === 'O' ? '' : undefined}><dt><img alt="" src={MARK.O.src}/>Rocket</dt><dd>{scores.O}</dd></div>
         <div><dt>Draws</dt><dd>{scores.draws}</dd></div>
       </dl>}
       {renderBoard()}
