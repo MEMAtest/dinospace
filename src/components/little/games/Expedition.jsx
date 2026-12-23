@@ -3,7 +3,7 @@ import {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import { Volume2, VolumeX, Palette } from 'lucide-react';
 import {expeditionFor, discover, readTrail, recordFind} from '../../../data/expedition.js';
 import {createScene} from './expeditionScene.js';
-import {MEALS, MEAL_MS, stride} from './expeditionPace.js';
+import {MEALS, MEAL_MS, stride, steer} from './expeditionPace.js';
 import {useGuide} from '../../shared/useGuide.js';
 import './expedition.css';
 
@@ -57,7 +57,7 @@ function Habitat({creature,biome,targets,arrive,art,eating}){
     try {scene=createScene(el,creature.id,biome,reduced);el.dataset.ready='true';}catch{fallback();}
     el.addEventListener('webglcontextlost',lost);
     const pos={u:.5,v:.665},dir={u:0,v:0},keys=new Set();
-    let dest=null, last=0, frame, lastDraw=-100, stoppedAt=-2000, near=null, current, pace=0, steps=0, meal=null;
+    let heading=.45, dest=null, last=0, frame, lastDraw=-100, stoppedAt=-2000, near=null, current, pace=0, steps=0, meal=null;
     function resize(){
       scene?.resize(el.clientWidth||1,el.clientHeight||1,options.current.targets);
       lastDraw=-100;
@@ -79,11 +79,13 @@ function Habitat({creature,biome,targets,arrive,art,eating}){
       const distance=Math.hypot(du,dv);
       // Ease away from a standstill and slow down before the target.
       pace=meal||!distance?0:stride(pace,keys.size?1:distance,dt,reduced);
-      const f=distance&&!meal?Math.min(1,dt*pace/distance):0;
-      steps+=dt*11*pace;
-      dir.u=f*du; dir.v=f*dv;
-      pos.u=clamp(pos.u+dir.u,.19,.81);
-      pos.v=clamp(pos.v+dir.v,.4,.82);
+      const turn=steer(heading,meal?0:du,meal?0:dv,dt,reduced);
+      heading=turn.heading;
+      const f=distance&&!meal?Math.min(1,dt*pace*turn.drive/distance):0;
+      const u=clamp(pos.u+f*du,.19,.81), v=clamp(pos.v+f*dv,.4,.82);
+      dir.u=u-pos.u; dir.v=v-pos.v;
+      steps+=scene?.stepLength(dir)??0;
+      pos.u=u;pos.v=v;
       el.dataset.x=pos.u.toFixed(4);el.dataset.z=pos.v.toFixed(4);
       if(!scene){
         el.parentNode.style.setProperty('--u',pos.u*100+'%');
@@ -100,9 +102,9 @@ function Habitat({creature,biome,targets,arrive,art,eating}){
         scene?.eat(options.current.targets,meal.id,eaten);
         if(eaten===1)meal=null;
       }
-      if(f===1)dest=null;
+      if(f===1||!distance)dest=null;
       if(scene && (distance || ms-lastDraw>(reduced?1000:75) || lastDraw<0 || ms-stoppedAt<1100||meal)){
-        scene.draw(pos,dir,ms,meal?eaten*4%1:ms-stoppedAt<1100?(ms-stoppedAt)/1100:0,steps);
+        scene.draw(pos,dir,ms,meal?eaten*4%1:ms-stoppedAt<1100?(ms-stoppedAt)/1100:0,steps,heading,dest);
         lastDraw=ms;
       }
     }
@@ -122,8 +124,8 @@ function Habitat({creature,biome,targets,arrive,art,eating}){
   return <div className="expedition-world" data-biome={biome}>
     <canvas ref={canvas} tabIndex={0} aria-label={'Move '+creature.name+' by tapping the ground or using arrow keys'}
       onPointerDown={ground} onPointerMove={ground} onPointerCancel={()=>api.current?.stop()}
-      onKeyDown={e=>{if(e.key.startsWith('Arrow')){e.preventDefault();api.current?.keys.add(e.key);}}}
-      onKeyUp={e=>{if(e.key.startsWith('Arrow'))api.current?.stop();}} onBlur={()=>api.current?.stop()}/>
+      onKeyDown={e=>{if(e.key.startsWith('Arrow')){e.preventDefault();if(api.current){if(!api.current.keys.size)api.current.stop();api.current.keys.add(e.key);}}}}
+      onKeyUp={e=>{api.current?.keys.delete(e.key);}} onBlur={()=>api.current?.stop()}/>
     {flat&&<div className="trail-fallback">{art}</div>}
     {targets.map(({id,u,v})=><button type="button" data-find={id} key={id} style={{left:u*100+'%',top:v*100+'%'}}
       onClick={()=>api.current?.go({id,u,v})} aria-label={'Go to '+labels[id][1]}>
@@ -133,7 +135,7 @@ function Habitat({creature,biome,targets,arrive,art,eating}){
   </div>;
 }
 
-export default function Expedition({playerId,creature,onChoose,onPaint,onAlbum,collected,collect,say,soundOn,toggle,art,titleRef,little}){
+export default function Expedition({playerId,creature,onChoose,onPaint,onAlbum,collected,collect,say,soundOn,toggle,art,titleRef,little,next,visit}){
   const trail=useMemo(()=>expeditionFor(creature),[creature]);
   const [scarf]=useState(()=>{const hex=readPreference(playerId+'_expedition_scarf_v1','');return /^#[a-f0-9]{6}$/i.test(hex)?hex:clothes[0];});
   const [keys,setKeys]=useState(()=>{try{return readTrail(localStorage,playerId,creature.id);}catch{return [];}});
@@ -152,7 +154,7 @@ export default function Expedition({playerId,creature,onChoose,onPaint,onAlbum,c
     return list.map(([id,u,v])=>({id,u,v}));
   },[food,keys,trail,replay]);
   const meal=trail.food==='fish'?'fish':'meat';
-  const prompt=done?'All five found!':food?'Find the glowing treasures!':little&&trail.food!=='both'?'Find the '+trail.food+'!':'Plants or '+meal+'?';
+  const prompt=done?'All five found!':food?'Follow the golden rings!':little&&trail.food!=='both'?'Find the '+trail.food+'!':'Plants or '+meal+'?';
   const message=line||(!food?'Tap the ground to move. Find my food!':'Move to a treasure to learn about me.');
   function arrive(id){
     const key=discover(trail,id);
@@ -183,10 +185,11 @@ export default function Expedition({playerId,creature,onChoose,onPaint,onAlbum,c
     </div>
     <div className="trail-stage">
       <Habitat creature={creature} biome={trail.biome} targets={targets} arrive={arrive} art={art} eating={eating}/>
+      {done&&<button className="trail-next" onClick={()=>visit(next)}><span aria-hidden="true">🦕</span> Meet {next.name} →</button>}
       <div className="trail-prompt"><strong>{eating?'Munch, munch, munch!':prompt}</strong><span data-fact-count="">★ {count}/5</span></div>
     </div>
     <div className="trail-footer">
-      <button className="trail-fact" aria-live="polite" onClick={()=>say(message)}>{soundOn&&<Volume2 size={20}/>} <span className={line&&!little?undefined:'said'}>{message}</span></button>
+      <button className="trail-fact" aria-live="polite" onClick={()=>say(message)}>{soundOn&&<Volume2 size={20}/>} <span className={little&&soundOn&&!line?'said':undefined}>{message}</span></button>
       {failed&&<p role="alert">Couldn’t save. Move away and try again.</p>}
       <div className="trail-actions">
         <button onClick={onChoose}><span aria-hidden="true">🦕 </span>{little?<span className="said">Choose a creature</span>:'Choose a creature'}</button>

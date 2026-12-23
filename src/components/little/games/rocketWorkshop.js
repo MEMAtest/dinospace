@@ -12,7 +12,7 @@ const key = (player) => 'rocket_workshop_v1:' + encodeURIComponent(player);
 export const validDesign = (values) =>
   Array.isArray(values) &&
   values.length === steps.length &&
-  values.every((v, i) => v === null || (Number.isInteger(v) && !!variants[i][v]));
+  values.every((v, i) => v === null || (Number.isInteger(v) && !!parts[i][v]));
 export const nextSlot = (values) => values.indexOf(null);
 export function readDesign(player, storage) {
   try {
@@ -69,4 +69,29 @@ export function parkRocket(player, values, storage) {
   } catch {
     return shelf;
   }
+}
+
+export const ports = [
+  {name:'Earth', colour:'#277beb', shade:'#68ce72'},
+  {name:'Moon', colour:'#c6cbef', shade:'#858cba', hull:'Lunar pod', paint:'Moon gold', hex:'#ffca27'},
+  {name:'Mars', colour:'#f47e50', shade:'#ad3825', hull:'Mars explorer', paint:'Coral', hex:'#ff5576'},
+  {name:'Europa', colour:'#94edff', shade:'#5395ce', hull:'Ice glider', paint:'Ice mint', hex:'#25ebd5'},
+];
+export const parts = variants.map((names,i) => i===0 || i===4
+  ? names.concat(ports.slice(1).map(p=>i===0?p.hull:p.paint)) : names);
+export const paints = ports.slice(1).map(p=>({hex:p.hex,name:p.paint}));
+export function choices(slot, trips) {
+  const extra = slot===0 || slot===4 ? Math.min(trips,ports.length-1) : 0;
+  return parts[slot].slice(0,5+extra).map((_,i)=>i).reverse().slice(0,extra).concat([0,1,2,3,4]);
+}
+const flightKey = id => 'rocket_trips_v1:'+encodeURIComponent(id);
+export function readTrips(id,store){
+  try {
+    const n=Number((store??globalThis.localStorage).getItem(flightKey(id)));
+    return Number.isSafeInteger(n)&&n>=0?n:0;
+  } catch {return 0;}
+}
+export function saveTrips(id,n,store){
+  try {(store??globalThis.localStorage).setItem(flightKey(id),String(n));return true;}
+  catch {return false;}
 }

@@ -321,3 +321,18 @@
   .rw-stage { grid-row: 2/7; }
   .rw-launch, .rw-hangar { grid-column: 2; align-self: start; justify-self: center; }
 }
+.rw-bay .rw-palette {display:flex;overflow-x:auto;justify-content:flex-start;scroll-snap-type:x proximity;max-width:100%;min-width:0;}
+.rw-palette button {flex:1 0 44px;scroll-snap-align:start;}
+.rw-bay[data-port="Moon"] {--sky:#49457b;--ground:#918ab7}
+.rw-bay[data-port="Mars"] {--sky:#9c3d54;--ground:#e77344}
+.rw-bay[data-port="Europa"] {--sky:#064078;--ground:#60d1e7}
+.rw-bay:not([data-port="Earth"]){background:linear-gradient(#101445,var(--sky) 60%,var(--ground))}
+.rw-bay:not([data-port="Earth"]) .rw-stage {background:
+ radial-gradient(circle at 17% 21%,#fffad4 0 4%,transparent 4.3%),
+ radial-gradient(ellipse 85% 34% at 50% 100%,var(--ground) 98%,transparent),
+ radial-gradient(#fff 1px,transparent 2px) 0 0/67px 79px,
+ linear-gradient(#101445,var(--sky));border-radius:2rem}
+.rw-bay:not([data-port="Earth"]) .rw-stage::before{display:none}
+.rw-palette button[data-new]{position:relative;background:linear-gradient(#fff4bc,#ffcb58);box-shadow:inset 0 0 0 3px #ffad15}
+.rw-palette button[data-new]::after{content:"NEW";position:absolute;bottom:0;left:50%;transform:translateX(-50%);background:#7027a9;color:white;font:bold 11px/1.35 system-ui;border-radius:1rem;padding:0 5px}
+@media (orientation:portrait),(max-width:649px){.rw-bay{grid-template-columns:minmax(0,1fr)}}

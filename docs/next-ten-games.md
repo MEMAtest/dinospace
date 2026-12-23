@@ -11,6 +11,8 @@ The nine scheduled pairs after v180 are complete. These follow-ups are separate 
 - [x] Dinosaur Discovery · smoother movement and feeding in the habitat
 - [x] Rocket Builder · optional stars and a new workshop after flight
 
+[v193 · Before and after, gameplay and offline results](qa-evidence/habitats-workshops-20261223/README.md)
+
 ### Patterns and rescue
 
 - [x] Pattern Parade · illustrate each sequence and make the missing piece clear
@@ -101,6 +103,9 @@ Keep the whole board visible. Animate the move, show the consequence and make th
 [v190 · Before, after and test results](qa-evidence/boards-20261222/README.md) · [Play Chess Explorers](https://dinospace.netlify.app/#/play/chess) · [Play Cosmic Tic-Tac-Toe](https://dinospace.netlify.app/#/play/tictactoe)
 
 [Follow-up requests](gameplay-pairs.md#follow-up-requests) cover movement, flight, patterns and rescue.
+
+- [Drawing Studio and 3D colouring](qa-evidence/drawing-20261223/README.md) · v194 · Direct tools, fitted pictures and painting on rotating reliefs.
+- [Train Builder](https://dinospace.netlify.app/#/play/trainbuilder) · v195 · New game: lay the track, build the engine, add carriages, then drive animals home through four 3D lands.
 
 ## How a pair passes
 

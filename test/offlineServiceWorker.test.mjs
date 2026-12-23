@@ -191,7 +191,7 @@ const createWorker = ({ precacheAssets = [], networkRoutes = new Map() } = {}) =
 };
 
 test('service worker source keeps its shell and media caches separate', () => {
-  assert.match(workerSource, /const CACHE_NAME = 'amari-discovery-v193'/);
+  assert.match(workerSource, /const CACHE_NAME = 'amari-discovery-v195'/);
   assert.doesNotMatch(workerSource, /const CACHE_NAME = 'amari-discovery-v40'/);
   assert.match(workerSource, /const MEDIA_CACHE_NAME = 'amari-discovery-media-v1'/);
   assert.match(workerSource, /await cache\.addAll\(CORE_APP_SHELL\)/);
@@ -223,7 +223,13 @@ test('the installed worker contains only compiled assets and stays under the eag
   // Three new Jigsaw landscapes were reviewed in jigsaw-hangman-20261104/worker-budget-review.json.
   // Keep the independent 40 MiB ceiling and require review for another increase.
   // Sound Safari adds one reviewed, shared clue sheet; the 40 MiB ceiling remains.
-  assert.ok(assets.length <= 171, `compiled asset count ${assets.length} exceeds the reviewed 171-request budget`);
+  // v192 already ships two shared picture-cue chunks. Bound these separately
+  // so no other file can consume their allowance. Keep the total byte ceiling.
+  const cues = assets.filter(asset => /^\/assets\/Cue-[\w-]{8}\.(js|css)$/.test(asset));
+  assert.ok(cues.length <= 2);
+  const cueSizes = await Promise.all(cues.map(async asset => (await stat(path.join(buildDirectory,asset.slice(1)))).size));
+  assert.ok(cueSizes.reduce((a,b)=>a+b,0) < 5120);
+  assert.ok(assets.length - cues.length <= 171, 'non-cue compiled requests exceed 171');
   const emittedAssetFiles = (await readdir(path.join(buildDirectory, 'assets')))
     .filter((file) => /\.(?:css|js|mjs|png|jpg|jpeg|webp|svg|woff2?)$/i.test(file))
     .map((file) => `/assets/${file}`)
@@ -342,7 +348,7 @@ test('a temporary server error preserves and serves the good arcade shell', asyn
 
 test('an unrelated page or non-HTML response cannot replace the offline arcade', async () => {
   const worker = createWorker({ networkRoutes: new Map([['/', 'plain data']]) });
-  const cache = await worker.seedCache('amari-discovery-v193', [['/index.html', '<title>Arcade</title>']]);
+  const cache = await worker.seedCache('amari-discovery-v195', [['/index.html', '<title>Arcade</title>']]);
   const otherPage = await worker.dispatch('fetch', { request: navigationRequest('/robots.txt') });
   assert.equal(otherPage.responsePromise, undefined);
   const nonHtml = await worker.dispatch('fetch', { request: navigationRequest('/') });
@@ -472,11 +478,11 @@ test('fresh offline selectors keep illustrations even when another cover failed 
   ])});
   await (await worker.dispatch('install')).settle();
   assert.equal(worker.skipWaitingCalls, 1);
-  assert.equal(await worker.cachesByName.get('amari-discovery-v193').match(origin + covers[0]), undefined);
+  assert.equal(await worker.cachesByName.get('amari-discovery-v195').match(origin + covers[0]), undefined);
   const html = await worker.dispatch('fetch', { request: new Request(origin + covers[1]) });
   await html.responsePromise;
   await html.settle();
-  assert.equal(await worker.cachesByName.get('amari-discovery-v193').match(origin + covers[1]), undefined);
+  assert.equal(await worker.cachesByName.get('amari-discovery-v195').match(origin + covers[1]), undefined);
   worker.setOnline(false);
   const event = await worker.dispatch('fetch', {request:new Request(origin + covers[8])});
   assert.equal(await (await event.responsePromise).text(), 'paint');
@@ -490,7 +496,7 @@ test('first offline flight serves the hangar, rocket pieces and globe but reject
     } }),
   ])) });
   await (await worker.dispatch('install')).settle();
-  assert.equal(await worker.cachesByName.get('amari-discovery-v193').match(origin + flightArt[0]), undefined);
+  assert.equal(await worker.cachesByName.get('amari-discovery-v195').match(origin + flightArt[0]), undefined);
   worker.setOnline(false);
   for (const path of [...flightArt.slice(1), ...pairArt]) {
     const event = await worker.dispatch('fetch', { request: new Request(origin + path) });

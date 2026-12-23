@@ -1,5 +1,7 @@
-import Cue from '../shared/Cue.jsx';
-import { useRef, useState } from 'react';
+import { Brush, Eraser, Undo2, Images, Box, PaintBucket, SlidersHorizontal, Ellipsis, Stamp, Fingerprint } from 'lucide-react';
+import ColouringPicture from './ColouringPicture.jsx';
+import './drawingStudio.css';
+import { useState } from 'react';
 import { STAMPS, TEXTURES } from '../../data/colouringEffects.js';
 import { COLOURING_GROUPS, COLOURING_PICTURES } from '../../data/colouringPictures.js';
 import { BLANK_SHEET, newSheet, packCanvas, readCanvas } from '../../data/creativeCanvasState.js';
@@ -11,6 +13,7 @@ import PaintMixer from './PaintMixer.jsx';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 
 const swatches = ['#293343', '#e45152', '#ed833c', '#f2c94c', '#3b9e64', '#4386cf', '#8658b8', '#fffdf7'];
+const names = ['Black','Red','Orange','Yellow','Green','Blue','Purple','White'];
 const sizes = [
   { label: 'Small', brush: 3, eraser: 12 },
   { label: 'Medium', brush: 7, eraser: 24 },
@@ -25,13 +28,11 @@ export default function CreativeCanvas({ playerId, mixing = false, onLessons, on
   const [size, setSize] = useState(sizes[1]);
   const [texture, setTexture] = useState('fur');
   const [stamp, setStamp] = useState('star');
-  const [relief, setRelief] = useState(null);
   const [undo, setUndo] = useState({});
   const [saveError, setSaveError] = useState(false);
   const [scoops, setScoops] = useState([]);
   const [useMix, setUseMix] = useState(false);
   const [manualColour, setManualColour] = useState(swatches[0]);
-  const canvasSection = useRef(null);
   const mixture = scoops.reduce((counts, paint) => ({ ...counts, [paint]: (counts[paint] || 0) + 1 }), {});
   const mixed = mixPaintScoops(mixture);
   const colour = (useMix && mixed) || manualColour;
@@ -45,7 +46,6 @@ export default function CreativeCanvas({ playerId, mixing = false, onLessons, on
     catch { setSaveError(true); }
   };
   const updateSheet = (next) => {
-    setRelief(null);
     setUndo((history) => ({ ...history, [art.template]: [...(history[art.template] || []), sheet].slice(-12) }));
     persist({ ...art, sheets: { ...art.sheets, [art.template]: next } });
   };
@@ -54,11 +54,9 @@ export default function CreativeCanvas({ playerId, mixing = false, onLessons, on
     if (!history.length) return;
     setUndo({ ...undo, [art.template]: history.slice(0, -1) });
     persist({ ...art, sheets: { ...art.sheets, [art.template]: history.at(-1) } });
-    setRelief(null);
     setNotice('Last change undone.');
   };
   const selectSheet = (template) => {
-    setRelief(null);
     if (template !== art.template) persist({ ...art, template });
     setTool(template === BLANK_SHEET ? 'brush' : 'fill');
     setNotice('');
@@ -82,9 +80,13 @@ export default function CreativeCanvas({ playerId, mixing = false, onLessons, on
     }
     const colours = { ...sheet.colours };
     if (action === 'eraser') {
-      if (!colours[id]) return;
+      if (!colours[id] && !sheet.textures[id]) return;
+      const textures={...sheet.textures};
+      delete textures[id];
       delete colours[id];
+      updateSheet({...sheet,colours,textures});
       setNotice(`${region.name} reset.`);
+      return;
     } else {
       if (colours[id] === colour) return;
       colours[id] = colour;
@@ -101,31 +103,20 @@ export default function CreativeCanvas({ playerId, mixing = false, onLessons, on
     setScoops((current) => current.length < 24 ? [...current, name] : current);
     activateMix();
   };
-  const goToCanvas = () => setView('canvas');
+  const goToCanvas = () => { setPanel(false); setView('canvas'); };
   const fillBackground = () => {
     updateSheet({ ...sheet, fill: mixed });
     setNotice('Background filled with your mix.');
     goToCanvas();
   };
 
-  const showRelief = () => {
-    const svg = canvasSection.current.querySelector('[data-colouring-source]');
-    if (!svg) return;
-    const clone = svg.cloneNode(true);
-    const [,, width, height] = clone.getAttribute('viewBox').split(' ');
-    clone.setAttribute('width', width);
-    clone.setAttribute('height', height);
-    clone.removeAttribute('class');
-    setRelief(new XMLSerializer().serializeToString(clone));
-  };
-
   const activeSize = tool === 'eraser' ? size.eraser : size.brush;
   const hasArt = sheet.strokes.length || sheet.stamps.length || sheet.fill !== '#ffffff' || Object.keys(sheet.colours).length || Object.keys(sheet.textures).length;
   const currentTexture = TEXTURES.find(({ id }) => id === texture);
   const currentStamp = STAMPS.find(({ id }) => id === stamp);
-  const title = mixing ? 'Colour Mixing Lab' : 'Sky Shapes';
+  const title = picture?.label || 'Drawing Studio';
   const instructions = tool === 'eraser'
-    ? 'Drag the ring to erase marks. Tap a filled area to reset it.'
+    ? picture ? 'Rub out marks or tap a colour to clear it.' : 'Rub with the ring to erase.'
     : tool === 'texture' ? `Tap a section to add ${currentTexture.label.toLowerCase()}.`
       : tool === 'stamp' ? `Tap to place a ${currentStamp.label.toLowerCase()}.`
         : tool === 'fill' ? `Tap an area of the ${picture.label.toLowerCase()} to colour it.`
@@ -139,17 +130,43 @@ export default function CreativeCanvas({ playerId, mixing = false, onLessons, on
     ] : []),
     ...(hasArt ? [{ label: 'Clear sheet', description: 'Undo can bring this sheet back while you are here.', action: () => { updateSheet(newSheet()); setNotice('Sheet cleared. You can undo that.'); goToCanvas(); } }] : []),
     ...(mixing ? [{ label: 'Drawing tools', action: () => setView('tools') }] : []),
+    { label: mixing?'Paint lessons':'Shape lessons', action:onLessons },
     { label: 'Back to Creative Lab', action: onBack },
   ];
-  const openMore = () => {
-    if (picture) showRelief();
-    setView('options');
+  const openMore = () => setView('options');
+  const backFromOptions = goToCanvas;
+  const paper = view === 'canvas';
+  const tools = [
+    ...(picture ? [['fill','Colour areas',PaintBucket],['texture','Textures',Fingerprint]] : []),
+    ['brush','Brush',Brush],['eraser','Eraser',Eraser],['stamp','Stamps',Stamp],
+  ];
+  const [panel,setPanel]=useState(false);
+  const chooseTool = id => {
+    setPanel(id === 'texture' || id === 'stamp' || (tool===id && ['brush','eraser'].includes(id)));
+    setTool(id);
   };
-  const backFromOptions = () => { setRelief(null); goToCanvas(); };
-
-  return <div className={`focus-game creative-canvas-focus${mixing ? ' mixing-canvas-focus' : ''}`} data-board-focus="">
+  return <div className={`focus-game creative-canvas-focus${mixing ? ' mixing-canvas-focus' : ''}`} data-board-focus="" data-studio={view}>
     <main className={`focus-game-body${view === 'canvas' || view === 'relief' ? '' : ' is-menu'}`}>
-      <header className="focus-game-heading"><h1>{view === 'tools' ? 'Drawing tools' : view === 'mix' ? 'Mix paint' : title}</h1></header>
+      {paper ? <header className="ds-bar">
+        <button onClick={()=>setView('pictures')}><Images/>Pictures</button>
+        <strong>{title}</strong>
+        {picture && <button className="ds-3d" aria-label="View in 3D" onClick={()=>setView('relief')}><Box/>3D</button>}
+        <button aria-label="Undo" disabled={!undo[art.template]?.length} onClick={undoEdit}><Undo2/></button>
+        <button aria-label="Options" onClick={openMore}><Ellipsis/></button>
+      </header> : view !== 'relief' && <header className="focus-game-heading"><h1>{view === 'pictures'?'Pick a picture':view === 'tools' ? 'Drawing tools' : view === 'mix' ? 'Mix paint' : title}</h1></header>}
+      {view==='pictures' && <div className="ds-book">
+        <div className="ds-bar"><button onClick={goToCanvas}>← Back</button><button onClick={()=>{selectSheet(BLANK_SHEET);goToCanvas()}}>Blank paper</button></div>
+        {COLOURING_GROUPS.map(group=><section key={group.label}><h2>{group.label}</h2><div>
+          {group.pictures.map(id=>{
+            const item=COLOURING_PICTURES[id], saved=art.sheets[id];
+            const sample=Object.fromEntries(item.regions.map(({id},i)=>[id,swatches[1+i%6]]));
+            return <button key={id} onClick={()=>{selectSheet(id);goToCanvas()}}>
+              <span><ColouringPicture picture={item} colours={saved?.colours||sample} textures={saved?.textures}/></span>
+              {item.label}
+            </button>
+          })}
+        </div></section>)}
+      </div>}
       {view === 'options' && <FocusMenu choices={options} onBack={backFromOptions} />}
       {view === 'mix' && <PaintMixer scoops={scoops} mixed={mixed} onAdd={addPaint}
         onUse={() => { activateMix(); goToCanvas(); }} onFill={fillBackground} onBack={goToCanvas} />}
@@ -182,8 +199,9 @@ export default function CreativeCanvas({ playerId, mixing = false, onLessons, on
         <p>{instructions}</p>
         <button type="button" className="focus-game-button is-primary" onClick={goToCanvas}>Back to paper</button>
       </div>}
-      {view === 'relief' && relief && <>
-        <ColouringRelief key={relief} picture={picture} sheet={sheet} source={relief}/>
+      {view === 'relief' && picture && <>
+        <ColouringRelief picture={picture} sheet={sheet} colour={colour} swatches={swatches} names={names}
+          onColour={selectColour} onPaint={id=>changeRegion(id,'fill')}/>
         <button type="button" className="focus-game-button mt-2 w-full" onClick={backFromOptions}>Back to colouring</button>
       </>}
       {view === 'canvas' && <>
@@ -191,15 +209,21 @@ export default function CreativeCanvas({ playerId, mixing = false, onLessons, on
           {tool !== 'texture' && tool !== 'eraser' && <span className="creative-current-paint" style={{ backgroundColor: colour }} aria-hidden="true" />}
           {instructions}
         </p>
-        <div ref={canvasSection} role="group" aria-label="Painting area">
+        <div className="ds-paper" role="group" aria-label="Painting area">
           <DrawingPaper key={art.template} sheet={sheet} picture={picture} tool={tool} colour={colour} size={activeSize} stamp={stamp} onChange={updateSheet} onRegion={changeRegion}/>
         </div>
-        <div className="focus-game-actions mt-3">
-          {mixing ? <button type="button" className="focus-game-button is-primary" onClick={() => setView('mix')}>Mix paint</button>
-            : <button type="button" className="focus-game-button" onClick={onLessons}>Shape lessons</button>}
-          {mixing ? <button type="button" className="focus-game-button" onClick={onLessons}>Paint lessons</button>
-            : <button type="button" className="focus-game-button" onClick={() => setView('tools')}>Tools</button>}
-          <button type="button" className="focus-game-button" onClick={openMore}><Cue kind="options">Options</Cue></button>
+        {panel && <div className="ds-bar ds-extra">
+          {tool==='stamp' ? STAMPS.map(s=><button key={s.id} aria-label={s.label} aria-pressed={s.id===stamp} onClick={()=>{setStamp(s.id);setPanel(false)}}><svg viewBox="-34 -34 68 68"><path d={s.path} fill={colour} stroke="#302459" strokeWidth="3"/></svg></button>)
+            : tool==='texture' ? TEXTURES.map(t=><button key={t.id} aria-pressed={t.id===texture} onClick={()=>{setTexture(t.id);setPanel(false)}}>{t.label}</button>)
+            : sizes.map(s=><button key={s.label} aria-pressed={size===s} onClick={()=>{setSize(s);setPanel(false)}}>{s.label}</button>)}
+        </div>}
+        <div className="ds-bar ds-paints" aria-label="Paint colours">
+          {swatches.map((c,i)=><button key={c} aria-label={names[i]+' paint'} aria-pressed={colour===c && tool!=='eraser'} style={{'--ink':c}} onClick={()=>{selectColour(c);setPanel(false)}}/>)}
+        </div>
+        <div className="ds-bar ds-tools">
+          {tools.map(([id,name,Icon])=><button key={id} aria-label={name} aria-pressed={tool===id} onClick={()=>chooseTool(id)}><Icon/><span>{name.split(' ')[0]}</span></button>)}
+          <button aria-label="Tools" onClick={()=>setView('tools')}><SlidersHorizontal/><span>Tools</span></button>
+          {mixing && <button aria-label="Mix paint" onClick={()=>setView('mix')}>🎨<span>Mix</span></button>}
         </div>
       </>}
       {notice && <p className="sr-only" role="status">{notice}</p>}

@@ -1,9 +1,9 @@
 import { Group } from 'three';
 import { toolkit, podium } from '../../shared/toyParts.js';
 import { ROCKET_COLOURS } from '../../../data/littleGames.js';
-import { stickers, timings } from './rocketWorkshop.js';
+import { stickers, timings, paints } from './rocketWorkshop.js';
 
-export function rocketModel(design, phase) {
+export function rocketModel(design, phase, port) {
   const [body, nose, wing, engine, paint, badge] = design.map((v) => v ?? 0);
   const kit = toolkit(),
     { root, group, ball, band, ring, shell, bevel, label } = kit;
@@ -11,9 +11,32 @@ export function rocketModel(design, phase) {
     white = 0xfaf7ff,
     gold = 0xffb217,
     metal = 0x354368;
-  const accent = [blue, 0xf13795, 0x7625da, 0xf05d19, 0x00958f][body];
-  const colour = ROCKET_COLOURS[paint].hex;
+  const accent = [blue, 0xf13795, 0x7625da, 0xf05d19, 0x00958f,0xffb621,0xf14f52,0x12cac4][body];
+  const colour = [...ROCKET_COLOURS,...paints][paint].hex;
   const deck = podium(kit, -2.21, 1.79);
+  // Scenery stays behind the rotating ship.
+  if (port && port.name !== 'Earth') {
+    for (const side of [-1,1]) {
+      const ridge=new Group();
+      ridge.position.set(side*2.65,-2.28,-2);
+      root.add(ridge);
+      for(let i=0;i<4;i++){
+        const x=side*(i-.8)*.48;
+        if(port.name==='Europa') {
+          const ice=new Group();
+          ridge.add(ice);
+          ice.position.x=x;
+          ice.rotation.z=-side*(.12+i*.06);
+          band(ice,i%2?0x60caf9:0xaaf9ff,.55,.01,1.5+(i%3)*.62,.34);
+        } else if(port.name==='Mars'){
+          for(let j=0;j<=i;j++) band(ridge,j%2?0xba4938:0xef8257,j*.39,.42-j*.04,.4,.51-j*.04).position.x=x;
+        } else {
+          ball(ridge,port.shade,x,0,0,.56,.21+i*.17,.65);
+          ball(ridge,port.colour,x,.13+i*.12,.25,.42,.16+i*.08,.39);
+        }
+      }
+    }
+  }
   // Raised docking rails and luminous running lights frame the launch pad.
   for (const side of [-1, 1]) {
     const rail = new Group();
@@ -45,6 +68,15 @@ export function rocketModel(design, phase) {
     [-1.15, 0.81],
   ])
     ring(ship, gold, y, r, 0.026);
+  if(body===5) shell(ship,accent,[[.75,-1.39],[1.24,-1.28],[1.19,-1.08],[.86,-.85]]);
+  if(body===6) for(const side of [-1,1]){
+    ball(ship,accent,side*.91,-.37,0,.32,1.04,.42);
+    ball(ship,metal,side*.91,-1.23,0,.27,.25,.33);
+  }
+  if(body===7) for(const side of [-1,1]){
+    const foil=ball(ship,accent,side*1.08,-.68,-.14,.92,.26,.43);
+    foil.rotation.z=-side*.5;
+  }
   if (body === 3)
     for (let j = 0; j < 24; j++) {
       const a = (j * Math.PI) / 12;

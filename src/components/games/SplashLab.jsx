@@ -151,6 +151,7 @@ export default function SplashLab({prior, playerId, onLessons, onLaunchGame, pla
   return <main className="splash-lab" data-board-focus="">
     <header>
       <h1>Colour Mixing Lab</h1>
+      <button className="splash-draw" onClick={()=>onLessons({...board.current,playerId,paint,result,notice,painted},true)}>🎨 Draw &amp; colour</button>
       <button onClick={()=>onLessons({...board.current,playerId,paint,result,notice,painted})}><Cue kind="lessons">Lessons</Cue></button>
     </header>
     <div className="splash-goal">

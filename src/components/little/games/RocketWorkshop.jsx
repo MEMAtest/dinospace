@@ -3,21 +3,23 @@ import OrbitTrip from './OrbitTrip.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RocketPart } from '../VehicleArt.jsx';
 import { LITTLE_LINES, ROCKET_COLOURS } from '../../../data/littleGames.js';
-import { steps, stickers, variants, timings, nextSlot, parkRocket, readDesign, readHangar, readyToFly, saveDesign } from './rocketWorkshop.js';
+import { steps, stickers, parts, choices, ports, paints, readTrips, saveTrips, timings, nextSlot, parkRocket, readDesign, readHangar, readyToFly, saveDesign } from './rocketWorkshop.js';
 import { GUIDE_LINES, speakGuide } from '../../../data/guideVoice.js';
 import { useGuide } from '../../shared/useGuide.js';
 import ToyStage from '../../shared/ToyStage.jsx';
 import { rocketModel } from './rocketModel.js';
 import './rocketWorkshop.css';
 
+const colours = [...ROCKET_COLOURS,...paints];
 const boxes = ['49 78 102 146', '42 5 116 105', '5 150 190 110', '40 184 120 92'];
-const trims = ['#2267ed', '#ff458b', '#9534df', '#ef7204', '#018895'];
+const trims = ['#2267ed', '#ff458b', '#9534df', '#ef7204', '#018895','#f6af1e','#ec4a56','#00bdb7'];
 function Module({ slot, choice, colour, lit }) {
   const art = (part) => <RocketPart part={part} colour={colour} illustrated />;
   if (slot === 0)
     return (
       <>
         {art('body')}
+        {choice>=5 && <path d={['M53 170H147L160 205H40Z','M51 110L30 146L50 190H150L170 146L149 110Z','M60 155L12 208H188L140 155Z'][choice-5]} fill={trims[choice]} stroke="white" strokeWidth="4"/>}
         <path
           d="M57 106 Q100 111 143 106 M58 205 Q100 210 142 205"
           stroke={trims[choice]}
@@ -74,7 +76,7 @@ function Module({ slot, choice, colour, lit }) {
 }
 
 function Icon({ slot, choice, colour }) {
-  if (slot === 4) return <span className="rw-paint" style={{ backgroundColor: ROCKET_COLOURS[choice].hex }} />;
+  if (slot === 4) return <span className="rw-paint" style={{ backgroundColor: colours[choice].hex }} />;
   if (slot === 5) return <span>{stickers[choice]}</span>;
   return (
     <svg aria-hidden="true" viewBox={boxes[slot]}>
@@ -85,7 +87,7 @@ function Icon({ slot, choice, colour }) {
 
 const Sketch = ({ design }) => (
   <svg viewBox="0 0 200 305" aria-hidden="true">
-    {[3, 2, 0, 1].map((k) => <Module key={k} slot={k} choice={design[k] ?? 0} colour={ROCKET_COLOURS[design[4] ?? 0].hex} />)}
+    {[3, 2, 0, 1].map((k) => <Module key={k} slot={k} choice={design[k] ?? 0} colour={colours[design[4] ?? 0].hex} />)}
     {design[5] != null && <text textAnchor="middle" x="100" y="191" fontSize="29">{stickers[design[5]]}</text>}
   </svg>
 );
@@ -97,7 +99,7 @@ const phases = {
   two: '2',
   one: '1',
   flight: 'Blast off!',
-  landing: 'Coming home…',
+
   landed: 'Perfect landing!',
 };
 export default function RocketWorkshop({
@@ -106,9 +108,10 @@ export default function RocketWorkshop({
   speak,
   soundOn = true,
   onPhaseChange,
-  bigKid = true,
   lessons,
 }) {
+  const [trips,setTrips]=useState(()=>readTrips(playerId));
+  const port=ports[trips%ports.length], target=ports[(trips+1)%ports.length];
   const [design, setDesign] = useState(() => readDesign(playerId) ?? Array(6).fill(null));
   const [slot, setSlot] = useState(() => Math.max(0, nextSlot(design)));
   const [phase, setPhase] = useState('build');
@@ -120,7 +123,7 @@ export default function RocketWorkshop({
     audio.current = { soundOn, speak, playSfx };
   });
   useEffect(() => {
-    onPhaseChange?.(phase === 'landed' ? 'finish' : 'play');
+    onPhaseChange?.('play');
   }, [phase, onPhaseChange]);
   useEffect(() => {
     if (!timings[phase]) return;
@@ -131,21 +134,28 @@ export default function RocketWorkshop({
       audio.current.playSfx?.(idx === 3 ? 'launch' : 'countdown');
     }
     if(phase==='flight')return;
-    // One press is enough for Askia: engines, countdown, lift-off.
-    const timer = setTimeout(() => setPhase(!bigKid && phase === 'testing' ? 'three' : next), delay);
+    const timer = setTimeout(() => setPhase(next), delay);
     return () => clearTimeout(timer);
-  }, [phase, bigKid]);
-  const model = useMemo(() => () => rocketModel(design, phase), [design, phase]);
-  if(phase==='flight')return <OrbitTrip design={design} land={()=>{setHangar(parkRocket(playerId, design));setPhase('landing');}} soundOn={soundOn} playSfx={playSfx}/>;
+  }, [phase]);
+  const model = useMemo(() => () => rocketModel(design, phase, port), [design, phase, port]);
+  const arrive=()=>{
+    setHangar(parkRocket(playerId,design));
+    const landed=saveTrips(playerId,trips+1);
+    setUnsaved(!saveDesign(playerId,design) || !landed);
+    setTrips(trips+1);
+    setSlot(0);
+    setPhase('landing');
+  };
+  if(phase==='flight')return <OrbitTrip design={design} port={port} target={target} land={arrive} soundOn={soundOn} playSfx={playSfx}/>;
   const busy = !!timings[phase];
   const missing = nextSlot(design);
   const ready = readyToFly(design);
   const landed = phase === 'landed';
-  const colour = ROCKET_COLOURS[design[4] ?? 0].hex;
+  const colour = colours[design[4] ?? 0].hex;
   const choose = (i) => {
     const next = design.map((v, k) => (k === slot ? i : v));
     setDesign(next);
-    setUnsaved(!saveDesign(playerId, next));
+    setUnsaved(!saveDesign(playerId, next) || !saveTrips(playerId,trips));
     if (soundOn) playSfx?.('click');
     if (nextSlot(next) !== -1) setSlot(nextSlot(next));
     setPhase('build');
@@ -153,17 +163,17 @@ export default function RocketWorkshop({
   };
   const load = (saved) => {
     setDesign(saved);
-    setUnsaved(!saveDesign(playerId, saved));
+    setUnsaved(!saveDesign(playerId, saved) || !saveTrips(playerId,trips));
     setSlot(Math.max(0, nextSlot(saved)));
     setPhase('build');
     if (soundOn) playSfx?.('click');
   };
   const fresh = () => load(Array(steps.length).fill(null));
-  const hero = landed ? 'Fly again' : phase === 'ready' || !bigKid ? 'Launch!' : 'Test engines';
+  const hero = 'Fly to '+target.name;
   return (
-    <section className="rw-bay" data-board-focus="" data-flight={phase}>
+    <section className="rw-bay" data-port={port.name} data-board-focus="" data-flight={phase}>
       <header>
-        <h1>🚀 Rocket Builder</h1>
+        <h1>🚀 {trips ? port.name+" workshop" : "Rocket Builder"}</h1>
         <button type="button" disabled={busy} onClick={lessons}><Cue kind="lessons">Lessons</Cue></button>
       </header>
       <nav aria-label="Rocket parts">
@@ -197,15 +207,16 @@ export default function RocketWorkshop({
         </svg>
       </div>
       <p role="status">
-        {phases[phase] ?? (ready ? (missing < 0 ? 'Ready to fly!' : `Ready to fly! Or add ${steps[slot].toLowerCase()}`) : 'Pick your ' + steps[slot].toLowerCase())}
+        {phase==='landing' ? 'Landing on '+port.name+'…' : landed ? (trips<ports.length ? 'Try your new '+port.hull+'!' : 'Landed! Try another design.') : phases[phase] ?? (ready ? (missing < 0 ? 'Ready to fly!' : `Ready to fly! Or add ${steps[slot].toLowerCase()}`) : 'Pick your ' + steps[slot].toLowerCase())}
       </p>
-      <div className="rw-palette">
-        {variants[slot].map((name, i) => (
+      <div className="rw-palette" key={slot+"-"+trips}>
+        {choices(slot,trips).map((i) => (
           <button
-            key={name}
+            key={i}
             type="button"
             disabled={busy}
-            aria-label={name + ' ' + steps[slot]}
+            aria-label={parts[slot][i] + ' ' + steps[slot]}
+            data-new={trips>0 && trips<ports.length && i===4+trips && design[slot]!==i || undefined}
             aria-pressed={design[slot] === i}
             onClick={() => choose(i)}
           >
@@ -214,16 +225,16 @@ export default function RocketWorkshop({
         ))}
       </div>
       {unsaved && (
-        <button type="button" onClick={() => setUnsaved(!saveDesign(playerId, design))}>
+        <button type="button" onClick={() => setUnsaved(!saveDesign(playerId, design) || !saveTrips(playerId,trips))}>
           Couldn’t save. Try again
         </button>
       )}
       {!busy && ready && (
         <div className="rw-launch">
-          <button type="button" className="rw-go" onClick={() => setPhase(phase === 'ready' ? 'three' : 'testing')}>
+          <button type="button" className="rw-go" onClick={() => setPhase('three')}>
             <span aria-hidden="true">🚀</span> {hero}
           </button>
-          {landed && (
+          {hangar.length>0 && (
             <button type="button" className="rw-go rw-new" onClick={fresh}>
               <span aria-hidden="true">🔧</span> New rocket
             </button>

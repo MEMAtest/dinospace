@@ -3265,5 +3265,25 @@
     "gatewayDeployment": "6b2a4cd1efdfb02f18887183",
     "testsPassed": 900,
     "liveChecks": "Chess Explorers and Cosmic Tic-Tac-Toe. Luna and Terra each passed six checks per stage on hosted draft and live. Offline computer replies and restored boards verified. Muted emulation. See boards-20261222."
+  },
+  "habitatsWorkshops20261223": {
+    "runtime": "369b1dda8327fa4e999d1f1d98374aa6e102f75a",
+    "worker": "amari-discovery-v193",
+    "backendUrl": "https://dinospace-2mrippizc-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_FiNsrWWNf9KBQdbLHhbzvpVXYjZ6",
+    "gatewayDeployment": "6b2bbb9d89b7c89e3dea65e3",
+    "testsPassed": 921,
+    "liveChecks": "Dinosaur Discovery and Rocket Builder. Luna and Terra scripts each passed six emulated checks on draft and live. Offline four-stop circuit and T-Rex reload. Silent tests only.",
+    "evidence": "qa-evidence/habitats-workshops-20261223/README.md"
+  },
+  "drawing20261223": {
+    "runtime": "4dec5c07bd2db76de32a77896c56cbb172014dd4",
+    "worker": "amari-discovery-v194",
+    "backendUrl": "https://dinospace-kopkxhv8o-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_EyCoWunwdPbThfaW9hn8pgoNQ8Ke",
+    "gatewayDeployment": "6b2bbebf5055d823d8978e2d",
+    "testsPassed": 924,
+    "liveChecks": "Drawing and 3D colouring through Sky Shapes and Colour Mixing Lab. Both reviewer scripts passed at three emulated sizes on draft and live, plus offline and profile switch.",
+    "evidence": "qa-evidence/drawing-20261223/README.md"
   }
 }

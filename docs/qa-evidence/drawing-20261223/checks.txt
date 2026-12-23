@@ -1,0 +1,169 @@
+draft luna 390
+390 draw+3D drawing [ 390, 845, [ 366, 563, 366, 563, 12 ], [ 366, 563, 366, 563, 12 ] ]
+390 draw+3D brush 1678 [ 41, 51, 67, 255 ]
+390 draw+3D saved
+390 draw+3D eraser [ 390, 845, [ 366, 563, 366, 563, 12 ], [ 366, 563, 366, 563, 12 ] ]
+390 draw+3D erased 1510 [ 0, 0, 0, 0 ]
+390 draw+3D erase/undo 1510 1678
+390 draw+3D brush stamps reload 1719 606
+390 draw+3D colours { face: '#e45152' }
+390 draw+3D colour [ 390, 845, [ 366, 563, 366, 563, 12 ], [ 366, 563, 366, 563, 12 ] ]
+390 draw+3D 3D [ 390, 845, [ 368, 576, 367, 576, 11 ] ]
+390 draw+3D 3D pixels { red: 7433, blue: 0 } { red: 7433, blue: 3709 }
+390 draw+3D 3D applied { face: '#e45152', muzzle: '#4386cf' }
+390 draw+3D audio [ 2, 0, 0, [] ]
+390 draw+3D PASS https://6b2bbe9a560c8ff9c28f4f00--dinospace.netlify.app/#/world/creative
+draft terra 390
+390 canvas splash [ 390, 844, 9, [] ]
+390 canvas paper [ 390, 845, 16, [] ]
+390 canvas PASS drawing + erase through stroke + undo + reload [ 41, 51, 67, 255 ] { x: 12.125, y: 155, width: 365.75, height: 563.375 }
+390 canvas tiger [ 390, 845, 20, [] ]
+390 canvas 3d [ 390, 845, 13, [] ]
+390 canvas 3D viewport { x: 11.125, y: 96.125, width: 367.75, height: 576.3125 }
+390 canvas turn/reset pixel changes 0.1373050358152779 0
+390 canvas blue pixel changes 0.020641817662301835
+390 canvas PASS 3D colour + fur + drag + turn + reload + Back, re-enter
+390 canvas { api: [], errors: [], plays: [ '9e4aa4e8-matilda.mp3' ] }
+draft luna 820
+820 draw+3D drawing [ 820, 1181, [ 784, 862, 784, 862, 18 ], [ 784, 862, 784, 862, 18 ] ]
+820 draw+3D brush 3550 [ 41, 51, 67, 255 ]
+820 draw+3D saved
+820 draw+3D eraser [ 820, 1181, [ 784, 862, 784, 862, 18 ], [ 784, 862, 784, 862, 18 ] ]
+820 draw+3D erased 3382 [ 0, 0, 0, 0 ]
+820 draw+3D erase/undo 3382 3550
+820 draw+3D brush stamps reload 3590 611
+820 draw+3D colours { face: '#e45152' }
+820 draw+3D colour [ 820, 1181, [ 784, 862, 784, 862, 18 ], [ 784, 862, 784, 862, 18 ] ]
+820 draw+3D 3D [ 820, 1181, [ 786, 899, 786, 899, 17 ] ]
+820 draw+3D 3D pixels { red: 31896, blue: 0 } { red: 31896, blue: 16117 }
+820 draw+3D 3D applied { face: '#e45152', muzzle: '#4386cf' }
+820 draw+3D audio [ 2, 0, 0, [] ]
+820 draw+3D PASS https://6b2bbe9a560c8ff9c28f4f00--dinospace.netlify.app/#/world/creative
+draft terra 820
+820 canvas splash [ 820, 1180, 9, [] ]
+820 canvas paper [ 820, 1181, 16, [] ]
+820 canvas PASS drawing + erase through stroke + undo + reload [ 41, 51, 67, 255 ] { x: 18, y: 164, width: 784, height: 862.25 }
+820 canvas tiger [ 820, 1181, 20, [] ]
+820 canvas 3d [ 820, 1181, 13, [] ]
+820 canvas 3D viewport { x: 17, y: 102, width: 786, height: 899 }
+820 canvas turn/reset pixel changes 0.17842212378091915 0
+820 canvas blue pixel changes 0.024691823315899947
+820 canvas PASS 3D colour + fur + drag + turn + reload + Back, re-enter
+820 canvas { api: [], errors: [], plays: [ '9e4aa4e8-matilda.mp3' ] }
+draft luna 1440
+1440 draw+3D drawing [
+1440 draw+3D brush 6361 [ 41, 51, 67, 255 ]
+1440 draw+3D saved
+1440 draw+3D eraser [
+1440 draw+3D erased 6193 [ 0, 0, 0, 0 ]
+1440 draw+3D erase/undo 6193 6361
+1440 draw+3D brush stamps reload 6567 607
+1440 draw+3D colours { face: '#e45152' }
+1440 draw+3D colour [
+1440 draw+3D 3D [ 1440, 901, [ 1412, 626, 1412, 626, 14 ] ]
+1440 draw+3D 3D pixels { red: 34934, blue: 2 } { red: 34934, blue: 17998 }
+1440 draw+3D 3D applied { face: '#e45152', muzzle: '#4386cf' }
+1440 draw+3D audio [ 2, 0, 0, [] ]
+1440 draw+3D PASS https://6b2bbe9a560c8ff9c28f4f00--dinospace.netlify.app/#/world/creative
+draft terra 1440
+1440 canvas splash [ 1440, 900, 9, [] ]
+1440 canvas paper [ 1440, 901, 16, [] ]
+1440 canvas PASS drawing + erase through stroke + undo + reload [ 41, 51, 67, 255 ] { x: 14.796875, y: 158.796875, width: 1410.40625, height: 601.21875 }
+1440 canvas tiger [ 1440, 901, 20, [] ]
+1440 canvas 3d [ 1440, 901, 13, [] ]
+1440 canvas 3D viewport { x: 13.796875, y: 98.796875, width: 1412.40625, height: 626.40625 }
+1440 canvas turn/reset pixel changes 0.20902253386072156 0
+1440 canvas blue pixel changes 0.021760527019426695
+1440 canvas PASS 3D colour + fur + drag + turn + reload + Back, re-enter
+1440 canvas { api: [], errors: [], plays: [ '9e4aa4e8-matilda.mp3' ] }
+live luna 390
+390 draw+3D drawing [ 390, 845, [ 366, 563, 366, 563, 12 ], [ 366, 563, 366, 563, 12 ] ]
+390 draw+3D brush 1678 [ 41, 51, 67, 255 ]
+390 draw+3D saved
+390 draw+3D eraser [ 390, 845, [ 366, 563, 366, 563, 12 ], [ 366, 563, 366, 563, 12 ] ]
+390 draw+3D erased 1510 [ 0, 0, 0, 0 ]
+390 draw+3D erase/undo 1510 1678
+390 draw+3D brush stamps reload 1719 606
+390 draw+3D colours { face: '#e45152' }
+390 draw+3D colour [ 390, 845, [ 366, 563, 366, 563, 12 ], [ 366, 563, 366, 563, 12 ] ]
+390 draw+3D 3D [ 390, 845, [ 368, 576, 367, 576, 11 ] ]
+390 draw+3D 3D pixels { red: 7433, blue: 0 } { red: 7433, blue: 3709 }
+390 draw+3D 3D applied { face: '#e45152', muzzle: '#4386cf' }
+390 draw+3D audio [ 2, 0, 0, [] ]
+390 draw+3D PASS https://dinospace.netlify.app/#/world/creative
+live terra 390
+390 canvas splash [ 390, 844, 9, [] ]
+390 canvas paper [ 390, 845, 16, [] ]
+390 canvas PASS drawing + erase through stroke + undo + reload [ 41, 51, 67, 255 ] { x: 12.125, y: 155, width: 365.75, height: 563.375 }
+390 canvas tiger [ 390, 845, 20, [] ]
+390 canvas 3d [ 390, 845, 13, [] ]
+390 canvas 3D viewport { x: 11.125, y: 96.125, width: 367.75, height: 576.3125 }
+390 canvas turn/reset pixel changes 0.1373050358152779 0
+390 canvas blue pixel changes 0.020641817662301835
+390 canvas PASS 3D colour + fur + drag + turn + reload + Back, re-enter
+390 canvas { api: [], errors: [], plays: [ '9e4aa4e8-matilda.mp3' ] }
+live luna 820
+820 draw+3D drawing [ 820, 1181, [ 784, 862, 784, 862, 18 ], [ 784, 862, 784, 862, 18 ] ]
+820 draw+3D brush 3550 [ 41, 51, 67, 255 ]
+820 draw+3D saved
+820 draw+3D eraser [ 820, 1181, [ 784, 862, 784, 862, 18 ], [ 784, 862, 784, 862, 18 ] ]
+820 draw+3D erased 3382 [ 0, 0, 0, 0 ]
+820 draw+3D erase/undo 3382 3550
+820 draw+3D brush stamps reload 3590 611
+820 draw+3D colours { face: '#e45152' }
+820 draw+3D colour [ 820, 1181, [ 784, 862, 784, 862, 18 ], [ 784, 862, 784, 862, 18 ] ]
+820 draw+3D 3D [ 820, 1181, [ 786, 899, 786, 899, 17 ] ]
+820 draw+3D 3D pixels { red: 31896, blue: 0 } { red: 31896, blue: 16117 }
+820 draw+3D 3D applied { face: '#e45152', muzzle: '#4386cf' }
+820 draw+3D audio [ 2, 0, 0, [] ]
+820 draw+3D PASS https://dinospace.netlify.app/#/world/creative
+live terra 820
+820 canvas splash [ 820, 1180, 9, [] ]
+820 canvas paper [ 820, 1181, 16, [] ]
+820 canvas PASS drawing + erase through stroke + undo + reload [ 41, 51, 67, 255 ] { x: 18, y: 164, width: 784, height: 862.25 }
+820 canvas tiger [ 820, 1181, 20, [] ]
+820 canvas 3d [ 820, 1181, 13, [] ]
+820 canvas 3D viewport { x: 17, y: 102, width: 786, height: 899 }
+820 canvas turn/reset pixel changes 0.17842212378091915 0
+820 canvas blue pixel changes 0.024691823315899947
+820 canvas PASS 3D colour + fur + drag + turn + reload + Back, re-enter
+820 canvas { api: [], errors: [], plays: [ '9e4aa4e8-matilda.mp3' ] }
+live luna 1440
+1440 draw+3D drawing [
+1440 draw+3D brush 6361 [ 41, 51, 67, 255 ]
+1440 draw+3D saved
+1440 draw+3D eraser [
+1440 draw+3D erased 6193 [ 0, 0, 0, 0 ]
+1440 draw+3D erase/undo 6193 6361
+1440 draw+3D brush stamps reload 6567 607
+1440 draw+3D colours { face: '#e45152' }
+1440 draw+3D colour [
+1440 draw+3D 3D [ 1440, 901, [ 1412, 626, 1412, 626, 14 ] ]
+1440 draw+3D 3D pixels { red: 34934, blue: 2 } { red: 34934, blue: 17998 }
+1440 draw+3D 3D applied { face: '#e45152', muzzle: '#4386cf' }
+1440 draw+3D audio [ 2, 0, 0, [] ]
+1440 draw+3D PASS https://dinospace.netlify.app/#/world/creative
+live terra 1440
+1440 canvas splash [ 1440, 900, 9, [] ]
+1440 canvas paper [ 1440, 901, 16, [] ]
+1440 canvas PASS drawing + erase through stroke + undo + reload [ 41, 51, 67, 255 ] { x: 14.796875, y: 158.796875, width: 1410.40625, height: 601.21875 }
+1440 canvas tiger [ 1440, 901, 20, [] ]
+1440 canvas 3d [ 1440, 901, 13, [] ]
+1440 canvas 3D viewport { x: 13.796875, y: 98.796875, width: 1412.40625, height: 626.40625 }
+1440 canvas turn/reset pixel changes 0.20902253386072156 0
+1440 canvas blue pixel changes 0.021760527019426695
+1440 canvas PASS 3D colour + fur + drag + turn + reload + Back, re-enter
+1440 canvas { api: [], errors: [], plays: [ '9e4aa4e8-matilda.mp3' ] }
+offline PASS red ink, rocket 3D paint, reload and sheet switching
+
+profiles PASS
+SHA-256 immutable, draft and live
+{"/assets/arcade-BJhCUIay.css":"4fded2376849860846f4da2caa2b3211a49ccba1f38d65469c5181d2050229d5","/assets/arcade-CS9DCQcq.js":"831c24087d381b2aec8d965cad28918e53cd31cd1cefbeac4225a96249a27d2c"}
+Tests 924
+ℹ suites 0
+ℹ pass 924
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8092.230458

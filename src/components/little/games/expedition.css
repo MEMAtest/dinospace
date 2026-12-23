@@ -43,3 +43,5 @@
 .expedition-world [data-find] .trail-yum{position:absolute;top:-34%;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:clamp(20px,4vmin,34px);color:#7a3b06;background:#fffbe6;border:3px solid #ffca30;border-radius:28px;padding:4px 14px;animation:trail-yum .45s ease-out}
 @keyframes trail-yum{from{transform:translateX(-50%) scale(.3)}}
 @media(prefers-reduced-motion:reduce){.expedition-world [data-find] .trail-yum{animation:none}}
+.trail-game .trail-next{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:.4em;white-space:nowrap;min-height:44px;padding:5px 15px;color:#382605;font-size:clamp(15px,2.6vmin,24px);background:linear-gradient(#fff8be,#ffd140);border:2px solid white;box-shadow:0 4px 0 #cc8023,0 8px 18px #10424a45;border-radius:32px}
+@media(max-height:600px){.trail-game .trail-next{top:25%}}

@@ -20,7 +20,7 @@ function release(root){
   assets.forEach(r=>r.dispose());
 }
 
-function buildSky(canvas,design,refresh){
+function buildSky(canvas,design,port,destination,refresh){
   const renderer=new WebGLRenderer({canvas,antialias:true,alpha:true});
   const scene=new Scene(),camera=new OrthographicCamera(-5,5,5,-5,.1,90);
   camera.position.z=35;
@@ -34,18 +34,18 @@ function buildSky(canvas,design,refresh){
   // Look out over the curved horizon at lift-off, then see the whole Earth.
   const globe=new Group();
   planet.add(globe);
-  ball(globe,0x1b83dd,0,0,0,1);
+  ball(globe,port.colour,0,0,0,1);
   for(const [a,b,r] of [[-.45,.54,.32],[-.26,.36,.21],[-.45,.2,.17],[-.24,-.16,.24],[-.24,-.41,.17],[-.31,-.57,.09],[.52,.45,.36],[.25,.21,.14],[.43,.02,.24],[.37,-.2,.15],[.71,-.32,.1]]){
     const patch=new Group();
     patch.position.set(a,b,Math.sqrt(1-a*a-b*b));
     patch.lookAt(patch.position.clone().multiplyScalar(2));
     globe.add(patch);
-    ball(patch,0x6ccc64,0,0,-.035,r*1.13,.82*r,.073);
+    ball(patch,port.shade,0,0,-.035,r*1.13,.82*r,.073);
   }
   let disposed=false;
   // Share the correctly mapped Earth model with Solar System Explorer.
   // Keep the lightweight globe for flights that start offline.
-  if(navigator.onLine)new GLTFLoader().load('/models/solar-v3/earth.glb',({scene:model})=>{
+  if(port.name==="Earth" && navigator.onLine)new GLTFLoader().load('/models/solar-v3/earth.glb',({scene:model})=>{
     if(disposed){release(model);return;}
     globe.visible=false;
     model.rotation.y=-.28;
@@ -59,7 +59,12 @@ function buildSky(canvas,design,refresh){
     clouds.add(puff);
     for(let j=-1;j<=1;j++)ball(puff,0xf7faff,.65*j,j?0:.19,0,.68,j?.32:.5,.54);
   }
-  const moon=ball(stars,0xffedcf,0,0,-6,.61);
+  const moon=new Group();
+  stars.add(moon);
+  ball(moon,destination.colour,0,0,0,1);
+  for(const [x,y,r] of [[-.4,.3,.28],[.35,-.24,.33],[.24,.57,.16],[-.29,-.55,.1]])
+    ball(moon,destination.shade,x,y,Math.sqrt(1-x*x-y*y)-.045,r,r,.085);
+
   for(let i=0;i<45;i++)ball(stars,0xfff3b2,0,0,-8,i%5?.034:.062,undefined,undefined,true);
   let w,h,s;
   return {
@@ -82,11 +87,11 @@ function buildSky(canvas,design,refresh){
       planet.rotation.z=.45*a;
       clouds.children.forEach((p,i)=>{
         p.position.set(((i*.37)%1-.5)*w,(.66-(i%5)*.2-a*1.25)*h,-1.9);
-        p.visible=a<.85;
+        p.visible=port.name==="Earth"&&a<.85;
       });
       stars.visible=a>.38;
       stars.children.forEach((p,i)=>{
-        if(p===moon)p.position.set(w*.32,h*.29,-6);
+        if(p===moon){p.position.set(w*.28,h*.23,-6);p.scale.setScalar(s*(.04+.12*a*a));}
         else p.position.set(((i*.61803)%1-.5)*w,(.5-((i*i*.27317+a*.57)%1))*h,-8);
       });
       rocket.fly(ms,reduce,bank,engineTime[design[3]]);
@@ -102,7 +107,7 @@ function buildSky(canvas,design,refresh){
   };
 }
 
-export default function OrbitTrip({design,land,soundOn,playSfx}){
+export default function OrbitTrip({design,port,target,land,soundOn,playSfx}){
   const ref=useRef(),aim=useRef(.5),sound=useRef();
   const [score,setScore]=useState(0),[space,setSpace]=useState(0);
   const [flat,setFlat]=useState(false);
@@ -112,7 +117,7 @@ export default function OrbitTrip({design,land,soundOn,playSfx}){
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     let sky,frame,previous=performance.now(),state={x:.5,altitude:0,count:0},redraw=true;
     const fallback=()=>{setFlat(true);canvas.dataset.ready='fallback';};
-    try{sky=buildSky(canvas,design,()=>{redraw=true;});sky.resize();}catch{fallback();}
+    try{sky=buildSky(canvas,design,port,target,()=>{redraw=true;});sky.resize();}catch{fallback();}
     function lost(e){e.preventDefault();sky?.dispose();sky=null;fallback();}
     canvas.addEventListener('webglcontextlost',lost);
     const resize=new ResizeObserver(()=>{sky?.resize();redraw=true;});
@@ -137,7 +142,14 @@ export default function OrbitTrip({design,land,soundOn,playSfx}){
     }
     frame=requestAnimationFrame(tick);
     return ()=>{cancelAnimationFrame(frame);resize.disconnect();canvas.removeEventListener('webglcontextlost',lost);sky?.dispose();};
-  },[design]);
+  },[design,port,target]);
+  const landing=useRef(land);
+  useEffect(()=>{landing.current=land;});
+  useEffect(()=>{
+    if(space!==3)return;
+    const timer=setTimeout(()=>landing.current(),score===3?900:4800);
+    return ()=>clearTimeout(timer);
+  },[space,score===3]);
   function steer(e){
     const el=e.currentTarget;
     if(e.type==='pointerdown'&&e.isPrimary)el.setPointerCapture(e.pointerId);
@@ -153,18 +165,18 @@ export default function OrbitTrip({design,land,soundOn,playSfx}){
         aim.current=Math.max(.12,Math.min(.88,aim.current+(e.key==='ArrowLeft'?-.06:.06)));
       }
     }}>
-    <canvas ref={ref} onPointerDown={steer} onPointerMove={steer} aria-label="Fly from Earth to space"/>
+    <canvas ref={ref} onPointerDown={steer} onPointerMove={steer} aria-label={port.name+" to "+target.name}/>
     {flat&&<span className="orbit-flat" aria-hidden="true">🚀</span>}
-    <header><h1>{['Earth','Clouds','High sky','Outer space'][space]}</h1>
+    <header><h1>{port.name+' → '+target.name}</h1>
       <b data-orbit-count="" role="status">★ {score}/3</b>
     </header>
     {score>0&&<span className="orbit-spark" aria-hidden="true" key={score} style={{left:100*starLanes[score-1]+'%'}}>✦ ★ ✦</span>}
     {score<3&&<button className="orbit-star" data-star-lane={starLanes[score]} aria-label={'Fly to star '+(score+1)}
       style={{left:100*starLanes[score]+'%'}} onClick={()=>{aim.current=starLanes[score];}}>★</button>}
     <footer>
-      <p>{score===3?'You caught every star!':space===3?'You flew to space!':score===0?'Tap the star to fly there!':'Steer to the next star!'}</p>
-      {space<3&&score<3?<small>{space<3 ? variants[3][design[3]]+' engine · '+['Steady climb','Quick climb','Fast climb','Fastest climb','Gentle climb'][design[3]] : variants[2][design[2]]+' wings · '+['Steady turns','Quick turns','Sharp turns','Gentle turns','Sharpest turns'][design[2]]}</small>
-        :<button onClick={land}><span aria-hidden="true">🌍 </span>Land on Earth ↓</button>}
+      <p>{score===3?'You caught every star!':space===3?'Landing soon!':score===0?'Tap the star to fly there!':'Steer to the next star!'}</p>
+      {space<3?<small>{space<2 ? variants[3][design[3]]+' engine · '+['Steady climb','Quick climb','Fast climb','Fastest climb','Gentle climb'][design[3]] : variants[2][design[2]]+' wings · '+['Steady turns','Quick turns','Sharp turns','Gentle turns','Sharpest turns'][design[2]]}</small>
+        :<button onClick={land}>Land on {target.name} ↓</button>}
     </footer>
   </section>;
 }

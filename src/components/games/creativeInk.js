@@ -6,8 +6,8 @@ export const artworkFrame = (width, height) => {
   return { scale, left: (width - PAPER_WIDTH * scale) / 2, top: (height - PAPER_HEIGHT * scale) / 2 };
 };
 
-export const makeInkSurface = (width, height, density, picture) => {
-  const { scale, left, top } = artworkFrame(width, height);
+export const makeInkSurface = (width, height, density, picture, frame) => {
+  const { scale, left, top } = frame || artworkFrame(width, height);
   const matrix = new DOMMatrix([scale, 0, 0, scale, left, top]);
   const regions = (picture?.regions || []).map(({ id, d }) => {
     const outline = new Path2D();
@@ -90,3 +90,19 @@ export const drawMarks = (context, surface, strokes) => {
     context.restore();
   }
 };
+
+// Match the drawing and hit-test coordinates to the visible SVG artwork.
+export function pictureFrame(width,height,bounds) {
+  const scale = .94 * Math.min(width / bounds.width, height / bounds.height);
+  return {scale, left: width/2 - (bounds.x+bounds.width/2)*scale,
+    top: height/2 - (bounds.y+bounds.height/2)*scale};
+}
+
+export function stampAt(surface,stamps,position,region) {
+  return stamps.findLastIndex(stamp=>{
+    if (stamp.region && stamp.region!==region) return false;
+    const [x,y]=pixelPoint(surface,stamp.point,Boolean(stamp.region));
+    return Math.hypot(x-position.x*surface.width,y-position.y*surface.height)
+      <= Math.max(15,stamp.region?surface.scale*42:16);
+  });
+}
