@@ -1,3 +1,5 @@
+import Steps from '../shared/Steps.jsx';
+import Cue from '../shared/Cue.jsx';
 import {memorySession,readSession} from '../../data/matchingSession.js';
 import {storeBookmark} from '../../data/mathsBookmark.js';
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
@@ -527,7 +529,7 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
     <div className="memory-little" style={{ '--memory-scene': `url("${askiaScene}")` }}>
       <header className="memory-little-header">
         <button onClick={handleBack} className="game-icon-button" aria-label="Back to home"><ArrowLeft /></button>
-        <div className="memory-little-heading"><h2>Memory Match</h2><span>{level.name}</span></div>
+        <div className="memory-little-heading"><h2>Memory Match</h2></div>
         <SoundToggle soundOn={soundOn} onToggle={onToggleSound} />
       </header>
 
@@ -550,7 +552,7 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
           <div className="memory-little-grid" style={{ '--memory-columns': level.columns }}>
             {deck.map(renderCard)}
           </div>
-            <p className="memory-little-tip" role="status">{feedback || 'Tap two cards to find a match.'}</p>
+            <p className="memory-little-tip" role="status">{feedback || <span className="said">Tap two cards to find a match.</span>}</p>
         </div>
 
         {showLevelComplete && (
@@ -558,7 +560,7 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
             <Star fill="currentColor" aria-hidden="true" />
             <h3>{completionMessage}</h3>
             <p>You found every pair!</p>
-            <button onClick={handleNextLevel}>{levelIndex < levels.length - 1 ? 'Next board' : 'Replay this board'} →</button>
+            <button data-keep-going="" onClick={handleNextLevel}>{levelIndex < levels.length - 1 ? 'Next board' : 'Replay this board'} →</button>
           </div>
         )}
       </main>
@@ -591,7 +593,7 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
       <div className="memory-atmosphere" aria-hidden="true" />
       <main className="memory-main memory-focused-body">
         <header className="text-center adventure-heading">
-          <p className="text-sm font-bold">Memory Match · {level.name} · {levelIndex + 1} of {levels.length}</p>
+          <p><Steps at={levelIndex + 1} of={levels.length} label="Board" /></p>
           <h1 className="text-xl font-black sm:text-2xl">{showLevelComplete ? 'Board complete!' : 'Find the matching pairs'}</h1>
           <div className="memory-match-counters" aria-label="Round statistics">
             <div><strong data-memory-pair-count>{matches}/{level.emojis.length}</strong> pairs</div>
@@ -600,9 +602,9 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
           </div>
         </header>
         <section ref={playAreaRef} id="memory-play-area" tabIndex={-1} className="memory-play-area" aria-label={`${level.name} memory board`}>
-          {!showLevelComplete && <p className="memory-next-move" role="status">
+          {!showLevelComplete && <p className="memory-next-move" role="status"><span className={feedback || peek === 'showing' ? undefined : 'said'}>
             {peek === 'showing' ? 'Look for pairs!' : locked ? 'Remember these two.' : flipped.length ? 'Find the other '+cardName(deck[flipped[0]].emoji,level.id)+'.' : feedback ? (feedback.startsWith('You matched') ? 'A pair! Pick another card.' : 'Try two different cards.') : 'Tap a card to start.'}
-          </p>}
+          </span></p>}
           <div className="memory-board" data-pairs={level.emojis.length} style={{
             '--memory-columns': level.columns,
             '--memory-rows': Math.ceil(deck.length / level.columns),
@@ -624,10 +626,10 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
               setPeek('showing');
             }}><Sparkles aria-hidden="true" size={20} /> Peek</button>}
           {showLevelComplete ? completionSaved
-            ? <button type="button" className="focus-game-button is-primary" onClick={handleNextLevel}>{levelIndex < levels.length - 1 ? `Next: ${levels[levelIndex + 1].name}` : 'Replay this level'}</button>
+            ? <button data-keep-going="" type="button" className="focus-game-button is-primary" onClick={handleNextLevel}>{levelIndex < levels.length - 1 ? `Next: ${levels[levelIndex + 1].name}` : 'Replay this level'}</button>
             : <button type="button" className="focus-game-button is-primary" onClick={() => pendingCompletion && commitCompletion(pendingCompletion)}>Retry saving this board</button>
             : null}
-          {(!showLevelComplete || completionSaved) && <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>}
+          {(!showLevelComplete || completionSaved) && <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>}
         </div>
       </main>
     </>}

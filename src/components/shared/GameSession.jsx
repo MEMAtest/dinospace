@@ -1,3 +1,4 @@
+import Cue from './Cue.jsx';
 import { storeBookmark } from '../../data/mathsBookmark.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Home, Play, RotateCcw, SkipForward } from 'lucide-react';
@@ -58,8 +59,8 @@ function FocusedLevelSession({ title, how, starting, level, levelIndex, levels, 
             {starting && hasPendingReward
               ? <button type="button" className="focus-game-button is-primary" disabled={sessionSaving} onClick={retryReward}>Retry saved reward</button>
               : starting ? <button type="button" className="focus-game-button is-primary" onClick={() => start()} disabled={blocked}>Start: {level.name}</button>
-                : next && <button type="button" className="focus-game-button is-primary" onClick={() => start(levelIndex + 1)}>Next: {next.name}</button>}
-            <button type="button" className="focus-game-button" onClick={() => setFocusOptions(true)}>Options</button>
+                : next && <button data-keep-going="" type="button" className="focus-game-button is-primary" onClick={() => start(levelIndex + 1)}>Next: {next.name}</button>}
+            <button type="button" className="focus-game-button" onClick={() => setFocusOptions(true)}><Cue kind="options">Options</Cue></button>
             {(counting || !starting) && <button type="button" className="focus-game-button" onClick={onBack}>{starting ? 'Back' : 'Finish'}</button>}
           </div>
         </>}

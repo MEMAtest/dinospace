@@ -1,3 +1,5 @@
+import Steps from '../shared/Steps.jsx';
+import Cue from '../shared/Cue.jsx';
 import './subtractionPlay.css';
 import { crossedToys,sweepToys } from './subtractionSweep.js';
 import MissionFlow from './MissionFlow.jsx';
@@ -70,7 +72,7 @@ function MoveToys({question:q,removed,setRemoved,locked,playSfx}) {
     : left?`Tap or sweep ${left} ${removed.length?'more ':''}away.`:target?'Count what’s left.':'Nothing moves. How many are left?';
   return <section className="maths-subtraction-board take-play" aria-label={compare?'Compare groups':'Take-away model'}>
     {!compare&&<p className="subtraction-equation" aria-label={`Equation: ${q.a} minus ${q.b} equals ${locked?q.answer:'unknown'}`}>{q.a} − {q.b} = {locked?q.answer:'?'}</p>}
-    <p className="take-tip" role="status">{locked?'Well done!':cue}</p>
+    <p className="take-tip" role="status"><span className={locked||compare?undefined:'said'}>{locked?'Well done!':cue}</span></p>
     <article className={`take-field ${compare?'compare-grid':'take-grid'}`} style={{'--cols':cols,'--rows':rows}}
       onPointerDown={start} onPointerMove={drag} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}
       onContextMenu={e=>e.preventDefault()} aria-label={compare?`Aligned pairs: Group A has ${q.a}; Group B has ${q.b}`:`Starting group: ${n}`}>
@@ -91,9 +93,9 @@ function MoveToys({question:q,removed,setRemoved,locked,playSfx}) {
       })}
     </article>
     <div className="take-rail">
-      <span>{compare?'Singles':'Moved'} <strong data-subtraction-marked>{removed.length}{!compare&&'/'+target}</strong></span>
+      <span><span className="said">{compare?'Singles':'Moved'} </span><strong data-subtraction-marked>{removed.length}{!compare&&'/'+target}</strong></span>
       <div className="toy-pack" aria-hidden="true">{removed.map(i=><ObjectIcon key={i} object={q.object} color={compare?(q.a>q.b?'blue':'gold'):q.color}/>)}</div>
-      <button type="button" disabled={locked||!removed.length} onClick={()=>{setPairedHit(null);setRemoved(items=>items.slice(0,-1))}}>↶ Undo</button>
+      <button type="button" disabled={locked||!removed.length} onClick={()=>{setPairedHit(null);setRemoved(items=>items.slice(0,-1))}}><Cue kind="undo">Undo</Cue></button>
     </div>
   </section>;
 }
@@ -483,8 +485,8 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
   return <div data-board-focus="" className="focus-game orbit-school trail-school maths-focus" data-subtraction-phase={phase} data-subtraction-question={menu ? undefined : question?.id} data-subtraction-run-seed={menu ? undefined : seed}>
     <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : ''}`}>
       <header className="focus-game-heading">
-        {!menu && <p>Subtraction Station · {chapter.title} · {roundIndex + 1} of 6</p>}
-        <h1 ref={headingRef} tabIndex={-1}>{phase === 'done' ? 'Chapter saved!' : menu ? 'Subtraction Station' : question?.prompt}</h1>
+        {!menu && <p><Steps at={roundIndex + 1} of={6} /></p>}
+        <h1 ref={headingRef} tabIndex={-1}>{phase === 'done' ? 'Chapter saved!' : menu ? 'Subtraction Station' : <span className={soundOn && !locked ? 'said' : undefined}>{question?.prompt}</span>}</h1>
       </header>
       {bookmark.failed && phase==='play' && <p role="alert">This turn could not be saved. Keep playing here.</p>}
       {optionsOpen ? <FocusMenu choices={menu ? [...chapterChoices, soundChoice] : playChoices} onBack={closeOptions} /> : menu ? <>
@@ -495,8 +497,8 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
           : !littleMode && <p className="focus-game-message">{recommended.skill} · six questions</p>}
         <div className="focus-game-actions">
           {startBlocked ? <button type="button" className="focus-game-button is-primary" disabled={progressRetryBusy || rewardDrainBusy} onClick={!progressState.ok ? retryProgressRead : () => void drainPendingRewards()}>{!progressState.ok ? 'Retry saved progress' : 'Retry reward confirmation'}</button>
-            : <button type="button" data-subtraction-start className="focus-game-button is-primary" disabled={!canStart} onClick={() => start(nextIndex)}>{rewardDrainBusy ? 'Checking saved progress…' : recommendedLabel}</button>}
-          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+            : <button data-keep-going="" type="button" data-subtraction-start className="focus-game-button is-primary" disabled={!canStart} onClick={() => start(nextIndex)}>{rewardDrainBusy ? 'Checking saved progress…' : recommendedLabel}</button>}
+          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
         </div>
       </> : <>
         {equation && <p className="addition-equation" aria-label={`Equation: ${equation}`}>{equation}</p>}
@@ -508,13 +510,13 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
         {completionError && <p role="alert" className="focus-game-message">{completionError}</p>}
         <div className="focus-game-actions">
           {completionError ? <button ref={nextRef} type="button" data-subtraction-result-retry onClick={() => void finishChapter(pendingCompletionRef.current)} disabled={completionPending} className="focus-game-button is-primary">{completionPending ? 'Saving…' : 'Retry saving this result'}</button>
-            : locked && <button ref={nextRef} type="button" onClick={next} disabled={completionPending} className="focus-game-button is-primary">{completionPending ? 'Saving…' : roundIndex === 5 ? 'Finish chapter' : 'Next question'}</button>}
+            : locked && <button data-keep-going="round" ref={nextRef} type="button" onClick={next} disabled={completionPending} className="focus-game-button is-primary">{completionPending ? 'Saving…' : roundIndex === 5 ? 'Finish chapter' : 'Next question'}</button>}
           {!completionError && !completionPending && <>
             <MissionFlow key={roundIndex} locked={locked} last={roundIndex === 5} next={next}
               speechDone={speechDone || !soundOn} />
-            {soundOn && (!locked || roundIndex === 5) && <button type="button" className="focus-game-button" onClick={() => tell(speak, locked ? question.explanation : question.prompt, arithmeticNarrationSegments(question, locked ? 'explanation' : undefined))}>{locked ? 'Hear explanation' : 'Hear question'}</button>}
+            {soundOn && (!locked || roundIndex === 5) && <button type="button" className="focus-game-button" onClick={() => tell(speak, locked ? question.explanation : question.prompt, arithmeticNarrationSegments(question, locked ? 'explanation' : undefined))}>{locked ? <Cue kind="hear">Hear explanation</Cue> : <Cue kind="hear">Hear question</Cue>}</button>}
 
-            <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+            <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
           </>}
         </div>
       </>}

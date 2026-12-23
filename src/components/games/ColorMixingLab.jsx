@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import SplashLab from './SplashLab.jsx';
 import StudioStart from '../shared/StudioStart.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -296,8 +297,8 @@ export default function ColorMixingLab({ littleMode, onLaunchGame, onBack, playS
         {phase === 'chapter-results' && <>
           <p className="focus-game-message">{labInfo.title} finished. All six recipes are saved in your palette.</p>
           <div className="focus-game-actions">
-            {nextLab && <button type="button" className="focus-game-button is-primary" onClick={() => startLab(nextLab.id)}>Next: {nextLab.title}</button>}
-            <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
+            {nextLab && <button data-keep-going="" type="button" className="focus-game-button is-primary" onClick={() => startLab(nextLab.id)}>Next: {nextLab.title}</button>}
+            <button type="button" className="focus-game-button" onClick={() => setPanel('options')}><Cue kind="options">Options</Cue></button>
             <button type="button" className="focus-game-button" onClick={finish}>Finish</button>
           </div>
         </>}
@@ -341,9 +342,9 @@ export default function ColorMixingLab({ littleMode, onLaunchGame, onBack, playS
             {saveError
               ? <button type="button" className="focus-game-button is-primary" data-colour-save-retry disabled={saveBusy || rewardDrainBusy} onClick={retrySave}>Retry saving this mix</button>
               : answer
-                ? <button type="button" className="focus-game-button is-primary" disabled={saveBusy || rewardDrainBusy || Boolean(pendingReceipt) || rewardClaimError} onClick={nextMission}>{missionIndex < labMissions.length - 1 ? 'Next mix' : 'Finish chapter'}</button>
+                ? <button data-keep-going="round" type="button" className="focus-game-button is-primary" disabled={saveBusy || rewardDrainBusy || Boolean(pendingReceipt) || rewardClaimError} onClick={nextMission}>{missionIndex < labMissions.length - 1 ? 'Next mix' : 'Finish chapter'}</button>
                 : !mixed && totalNeeded > 0 && <button type="button" className="focus-game-button is-primary" disabled={totalAdded !== totalNeeded} onClick={mixPaint}>Mix paint</button>}
-            {!saveError && <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>}
+            {!saveError && <button type="button" className="focus-game-button" onClick={() => setPanel('options')}><Cue kind="options">Options</Cue></button>}
           </div>
         </>}
       </>}

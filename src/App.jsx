@@ -9,6 +9,8 @@ import SpaceStrategyCollections from './components/shared/SpaceStrategyCollectio
 import CreativeProjectCollections from './components/shared/CreativeProjectCollections.jsx';
 import MemoryBadgeCollection from './components/shared/MemoryBadgeCollection.jsx';
 import Refresh from './components/shared/Refresh.jsx';
+import KeepGoing from './components/shared/KeepGoing.jsx';
+import { useGuide } from './components/shared/useGuide.js';
 import ErrorBoundary from './components/shared/ErrorBoundary.jsx';
 import {trail,markStop,nextStage,trailState} from './data/mathsTrail.js';
 import { CurriculumBadgeCollection } from './components/shared/CurriculumBadges.jsx';
@@ -46,9 +48,10 @@ import { gameReturnRoute } from './navigation.js';
 const BONUS_GAMES = new Set(BONUS_GAME_IDS);
 const MAX_RECENT_GAMES = 4;
 // These games already provide Back at each step, including internal screens.
-const GAME_OWNED_BACK = new Set(['firerescue', 'fuelup', 'ladder', 'letters', 'words', 'storybooks']);
+const GAME_OWNED_BACK = new Set(['rescuestreet', 'firerescue', 'fuelup', 'ladder', 'letters', 'words', 'storybooks']);
 // Askia's versions of these carry their own bar with Back, round and Options.
 const LITTLE_OWNED_BACK = new Set(['dino', 'dinojigsaw', 'shadowmatch', 'memory']);
+const SPOKEN_ARRIVALS = new Set(['make10', 'astronaut', 'codecadets', 'chess', 'spot', 'writingdesk']);
 const SOUND_PREFERENCE_KEY = 'amari-sound-on';
 // Leaving a game straight after opening it (a mis-tap) needs no confirmation;
 // after this long, a "leave the game?" check protects the child's progress.
@@ -110,6 +113,8 @@ const PlayerSession = ({
   const todaysChallenge = useMemo(() => getTodaysChallenge(), []);
   const today = new Date().toISOString().slice(0, 10);
   const currentGame = route.name === 'game' ? getGame(route.id) : null;
+  // Games that say nothing by themselves get one spoken line on arrival.
+  useGuide(currentGame?.id, { soundOn, enabled: SPOKEN_ARRIVALS.has(currentGame?.id) });
   const gameWorld = currentGame && LEARNING_WORLDS.find(world => world.gameIds.includes(currentGame.id));
   const gameParent = currentGame && !little ? gameReturnRoute(route, window.history.state) : null;
   const inTrail = !little && trail.includes(currentGame?.id);
@@ -242,7 +247,7 @@ const PlayerSession = ({
       rewardsRef.current = next;
       setRewards(next);
       // These lessons hold their own receipt and Retry action beside the result.
-      const lessonOwnsRetry = Boolean(rewardToken && ['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch'].includes(gameIdAtCall));
+      const lessonOwnsRetry = Boolean(rewardToken && ['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch', 'rescuestreet'].includes(gameIdAtCall));
       setRewardSaveFailed(!next.persisted && !lessonOwnsRetry);
       const total = next.points;
       const earnedNow = next.persisted && STICKERS.findLast(sticker => next.earnedStickerIds.includes(sticker.id) && !savedStickerIds.includes(sticker.id));
@@ -459,6 +464,7 @@ const PlayerSession = ({
   // their light headings unreadable, so both children get the same stage.
   return (
     <>
+      {currentGame && <KeepGoing key={currentGame.id} />}
       {rewardSaveFailed && <aside role="alert" className="relative z-40 border-b-2 border-amber-400 bg-amber-50 p-4 text-center font-bold text-amber-950">Your reward is here, but this browser could not save it. Keep this page open and free some browser storage, then <button type="button" className="min-h-12 rounded-xl border-2 border-amber-700 px-4 underline" onClick={() => { const next = commitPlayerReward(player.id, rewardsRef.current, 0); rewardsRef.current = next; setRewards(next); setRewardSaveFailed(!next.persisted); }}>Try saving again</button></aside>}
       {route.name === 'game' && currentGame && (!little || LITTLE_MATHS_GAME_IDS.includes(currentGame.id)) ? <div className="discovery-game-surface" data-discovery-game={currentGame.id}
         data-discovery-world={gameWorld?.id}

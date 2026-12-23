@@ -1,3 +1,5 @@
+import Steps from '../shared/Steps.jsx';
+import Cue from '../shared/Cue.jsx';
 import {readParade,saveParade} from '../../data/paradeBookmark.js';
 import './paradeTrain.css';
 import StudioStart from '../shared/StudioStart.jsx';
@@ -99,7 +101,7 @@ function TrainChoices({round,attempt,onAnswer,dropRef}){
   const growing=round.kind==='growing';
   const show=value=><PatternShape token={growing?round.token:value} count={growing?value:1}/>;
   return <>
-    <p className="parade-call" role="status">{outside?'Drop on the ? or tap a picture.':'Tap a picture or drag it to the ?'}</p>
+    <p className="parade-call" role="status"><span className={outside?undefined:'said'}>{outside?'Drop on the ? or tap a picture.':'Tap a picture or drag it to the ?'}</span></p>
     <div className="pattern-focus-answers" role="group" aria-label="Choose what comes next">
       {round.options.map(value=>{
         const label=growing?value+' '+PATTERN_SHAPES[round.token].name+'s':PATTERN_SHAPES[value].name;
@@ -343,8 +345,8 @@ const PatternSession = ({ onLaunchGame, onBack = noop, playSfx = noop, speak = n
     const previous=run.rounds[roundIndex-1];
     return <main className="parade-game" data-board-focus="" data-pattern-round={round.id} data-stop={roundIndex+1}>
       <header>
-        <div><p>Pattern Parade · {roundIndex+1} of {run.rounds.length}</p><h1>What comes next?</h1></div>
-        <button onClick={openOptions}>Options</button>
+        <div><p><Steps at={roundIndex+1} of={run.rounds.length} /></p><h1>What comes next?</h1></div>
+        <button onClick={openOptions}><Cue kind="options">Options</Cue></button>
       </header>
       <div className="parade-scene">
         <Engine stop={roundIndex}/>
@@ -366,10 +368,10 @@ const PatternSession = ({ onLaunchGame, onBack = noop, playSfx = noop, speak = n
         <div role="status">
           {answerState==='wrong'&&<strong className="thinking-focus-retry">Try another picture.</strong>}
           {hintShown?<span className="thinking-focus-clue">{round.clue}</span>:
-            answerState!=='wrong'&&previous?<span className="pattern-focus-explanation"><strong>✓ Last train </strong>{previous.rule}</span>:
-            answerState!=='wrong'&&<span>{growing?'Count the shapes in each wagon.':'Follow the wagons from left to right.'}</span>}
+            answerState!=='wrong'&&previous?<span className="said">✓ Last train {previous.rule}</span>:
+            answerState!=='wrong'&&<span className="said">{growing?'Count the shapes in each wagon.':'Follow the wagons from left to right.'}</span>}
         </div>
-        {!hintShown&&<button className="thinking-clue-button" onClick={revealHint}>Show a clue</button>}
+        {!hintShown&&<button className="thinking-clue-button" onClick={revealHint}><Cue kind="hint">Show a clue</Cue></button>}
       </div>
       <TrainChoices key={round.id} round={round} attempt={attempt} dropRef={dropRef} onAnswer={handleAnswer}/>
     </main>;
@@ -387,8 +389,8 @@ const PatternSession = ({ onLaunchGame, onBack = noop, playSfx = noop, speak = n
             {result && !result.persisted
               ? <button type="button" className="focus-game-button is-primary" onClick={retryChapterSave}>Retry saving chapter</button>
               : <>
-                {nextChapter && isPatternChapterUnlocked(progress, liveChapterIndex + 1) && <button type="button" className="focus-game-button is-primary" onClick={() => startChapter(liveChapterIndex + 1)}>Next: {nextChapter.title}</button>}
-                <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
+                {nextChapter && isPatternChapterUnlocked(progress, liveChapterIndex + 1) && <button data-keep-going="" type="button" className="focus-game-button is-primary" onClick={() => startChapter(liveChapterIndex + 1)}>Next: {nextChapter.title}</button>}
+                <button type="button" className="focus-game-button" onClick={openOptions}><Cue kind="options">Options</Cue></button>
                 <button type="button" className="focus-game-button" onClick={leave}>Finish</button>
               </>}
           </div>

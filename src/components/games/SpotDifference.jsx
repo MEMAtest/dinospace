@@ -1,3 +1,5 @@
+import Steps from '../shared/Steps.jsx';
+import Cue from '../shared/Cue.jsx';
 import MissionFlow from './MissionFlow.jsx';
 import {restoreRun} from '../../data/pictureRun.js';
 import {readSession} from '../../data/matchingSession.js';
@@ -452,19 +454,19 @@ const SpotDifference = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onT
   return <div className="focus-game spot-focused" data-board-focus="">
     <main className={`focus-game-body${inPlay && !optionsOpen ? '' : ' is-menu'}`}>
       <header className="focus-game-heading">
-        {inPlay && !optionsOpen && <p>{chapter.name} · Pair {sceneIndex + 1} of {queue.length}</p>}
+        {inPlay && !optionsOpen && <p><Steps at={sceneIndex + 1} of={queue.length} label="Pair" /></p>}
         <h1>{inPlay && !optionsOpen ? scene.title : 'Spot the Difference'}</h1>
       </header>
       {optionsOpen ? <FocusMenu key={phase} choices={options} onBack={closeOptions} /> : <>
       {scene && (inPlay ? <>
           <div className="spot-focus-progress">
-            <div data-spot-progress><strong>{found.length}/{scene.differences.length}</strong> changes</div>
+            <div data-spot-progress><strong>{found.length}/{scene.differences.length}</strong><span className="said"> changes</span></div>
             <progress aria-label="Changes found" value={found.length} max={scene.differences.length} />
           </div>
           <div className="focus-game-actions spot-focus-controls">
             {answer ? <button type="button" className="focus-game-button spot-mark-button" onClick={() => handleFind(answer)}>Mark this change</button>
               : <button type="button" className="focus-game-button spot-hint-button" onClick={showHint}>{hintLabel}</button>}
-            <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+            <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
           </div>
           <div style={{ '--ratio': scene.aspectRatio || 4 / 3 }} className="spot-focus-pictures grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
             {[false, true].map((changed) => <section key={String(changed)} role="tabpanel" aria-label={`Picture ${changed ? 'B' : 'A'}${changed ? ' · Find changes here' : ' · Compare'}`} className={`min-w-0 rounded-xl border border-indigo-200 bg-white p-1.5 sm:block`}><h2 className="mb-1 text-center text-sm font-black leading-tight text-indigo-800">Picture {changed ? 'B' : 'A'}</h2><div ref={changed ? pictureBRef : undefined} className="relative w-full overflow-hidden rounded-xl bg-sky-100 sm:rounded-2xl" style={{ aspectRatio: scene.aspectRatio || 4 / 3 }}><img src={changed && scene.imageB && !scene.editRegions ? scene.imageB : scene.image} alt={`${scene.alt}, picture ${changed ? 'B' : 'A'}`} className="absolute inset-0 h-full w-full object-cover" />
@@ -493,12 +495,12 @@ const SpotDifference = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onT
             <button type="button" className="focus-game-button is-primary" onClick={() => saveCompletedScene(pendingSceneRef.current)}>Retry save</button>
             <button type="button" className="focus-game-button" onClick={nextScene}>{atLastPair ? 'Back to chapter' : 'Keep playing without saving'}</button>
           </> : <>
-            {phase === 'scene-complete' && completionSaveState === 'saved' && <button type="button" className="focus-game-button is-primary" onClick={nextScene}>{atLastPair ? 'Finish remaining pairs' : 'Next picture'}</button>}
+            {phase === 'scene-complete' && completionSaveState === 'saved' && <button data-keep-going="round" type="button" className="focus-game-button is-primary" onClick={nextScene}>{atLastPair ? 'Finish remaining pairs' : 'Next picture'}</button>}
             {phase === 'chapter-complete' && (chapterIndex < SPOT_DIFFERENCE_CHAPTERS.length - 1
-              ? <button type="button" className="focus-game-button is-primary" onClick={() => startChapter(nextIndex)}>Next: {SPOT_DIFFERENCE_CHAPTERS[nextIndex].name}</button>
+              ? <button data-keep-going="" type="button" className="focus-game-button is-primary" onClick={() => startChapter(nextIndex)}>Next: {SPOT_DIFFERENCE_CHAPTERS[nextIndex].name}</button>
               : <button type="button" className="focus-game-button is-primary" onClick={leave}>Finish</button>)}
           </>}
-          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
         </div>
       </>)}
       </>}

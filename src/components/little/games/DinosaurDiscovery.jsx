@@ -1,3 +1,5 @@
+import { speakOut, stopSpeaking } from '../../../data/speakOut.js';
+import Cue from '../../shared/Cue.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { FocusMenu } from '../../shared/FocusMenu.jsx';
 import { collectDiscoverySticker, DISCOVERY_CREATURES, DISCOVERY_HABITATS, readDiscoveryStickers } from '../../../data/dinosaurDiscovery.js';
@@ -44,12 +46,11 @@ export default function DinosaurDiscovery({ playerId, bigKid, onLaunchGame, onBa
   const habitat = DISCOVERY_HABITATS.find(item => item.id === habitatId);
   const maxPage = Math.ceil(habitat.creatures.length / PAGE_SIZE) - 1;
   const collected = DISCOVERY_CREATURES.filter(item => album.stickers.includes(item.id));
-  const speech = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
 
-  useEffect(() => () => speech?.cancel(), [speech]);
+  useEffect(() => stopSpeaking, []);
   useEffect(() => {
-    if (!soundOn) speech?.cancel();
-  }, [soundOn, speech]);
+    if (!soundOn) stopSpeaking();
+  }, [soundOn]);
   useEffect(() => {
     if (moveFocus.current) {
       moveFocus.current = false;
@@ -59,13 +60,9 @@ export default function DinosaurDiscovery({ playerId, bigKid, onLaunchGame, onBa
   }, [creature, showAlbum]);
 
   const say = line => {
-    if (!soundOn || !speech || typeof SpeechSynthesisUtterance === 'undefined') return;
+    if (!soundOn) return;
     cancelNarration?.();
-    speech.cancel();
-    const utterance = new SpeechSynthesisUtterance(line);
-    utterance.lang = 'en-GB';
-    utterance.rate = 0.88;
-    speech.speak(utterance);
+    speakOut(line);
   };
 
   const selectHabitat = item => {
@@ -103,12 +100,12 @@ export default function DinosaurDiscovery({ playerId, bigKid, onLaunchGame, onBa
 
   const returnToHabitats = () => {
     moveFocus.current = true;
-    speech?.cancel();
+    stopSpeaking();
     setShowAlbum(false);
     setCreature(null);
   };
 
-  const leave = () => { speech?.cancel(); onBack?.(); };
+  const leave = () => { stopSpeaking(); onBack?.(); };
   const backLabel = bigKid ? 'Back to Explore & Languages' : 'Go home';
   const shelfOptions = [
     ...(showAlbum ? [{ label: 'Back to habitats', action: () => { setPanel(null); returnToHabitats(); } }]
@@ -160,7 +157,7 @@ export default function DinosaurDiscovery({ playerId, bigKid, onLaunchGame, onBa
         </>}
         <div className="focus-game-actions mt-3">
           {!showAlbum && <button type="button" className="focus-game-button discovery-sticker-book" onClick={showStickers}>My sticker book</button>}
-          <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
+          <button type="button" className="focus-game-button" onClick={() => setPanel('options')}><Cue kind="options">Options</Cue></button>
           <button type="button" className={showAlbum ? 'focus-game-button' : 'focus-game-button discovery-local-back'} onClick={showAlbum ? returnToHabitats : leave}>{showAlbum ? 'Back to habitats' : 'Back'}</button>
         </div>
       </>}

@@ -60,7 +60,7 @@ function Tower({layout, tip}) {
   </>;
 }
 
-const LadderRound = ({ paused, animals, targetFloor, byFloorNumber, complete, mistake, speak, cancelNarration, playSfx, firstRound }) => {
+export const LadderRound = ({ paused, animals, targetFloor, byFloorNumber, complete, mistake, speak, cancelNarration, playSfx, firstRound }) => {
   const [wrongFloor, setWrongFloor] = useState(null);
   const [ladder, setLadder] = useState(0);
   const [rescued, setRescued] = useState(false);
@@ -274,7 +274,7 @@ const LadderRound = ({ paused, animals, targetFloor, byFloorNumber, complete, mi
           {!drag && !rescueStarted && <span style={{left:resting.x-layout.truckX+layout.truck/2}}>↗</span>}
         </div>
         {rescued && <div className="tower-passenger" aria-hidden="true" style={{left:tip.x,top:tip.y,width:Math.min(layout.truck*.38,layout.size)}}><Animal animal={target} fixed/></div>}
-        <div className="tower-message" role={feedback && !rescueStarted?'alert':'status'}>
+        <div className={feedback || drag ? 'tower-message' : 'said'} role={feedback && !rescueStarted?'alert':'status'}>
           {feedback || (drag ? 'Let go at the window' : 'Drag the ladder or tap a window')}
         </div>
       </>}

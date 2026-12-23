@@ -1,3 +1,5 @@
+import Steps from '../shared/Steps.jsx';
+import Cue from '../shared/Cue.jsx';
 import MissionFlow from './MissionFlow.jsx';
 import useMathsBookmark from './useMathsBookmark.js';
 import { Welcome } from './NumberStage.jsx';
@@ -430,8 +432,8 @@ export default function NumberLineJump({
   return <div data-board-focus="" className="focus-game orbit-school trail-school maths-focus" data-numberline-phase={phase} data-numberline-question={menu ? undefined : q.id} data-run-seed={menu ? undefined : seed} data-chapter={menu ? undefined : chapter.id} data-mission-index={menu ? undefined : ri + 1}>
     <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : ''}`} data-mission-type={menu ? undefined : q.type}>
       <header className="focus-game-heading">
-        {!menu && <p>Number Line Jump · {chapter.title} · {ri + 1} of 6</p>}
-        <h1 ref={headingRef} tabIndex={-1}>{ phase === 'done' ? 'Progress saved!' : menu ? 'Number Line Jump' : activeHop ? `${q.direction>0?'Right →':'← Left'} · ${q.b-trail.length} more ${q.b-trail.length===1?'hop':'hops'}` : q.prompt}</h1>
+        {!menu && <p><Steps at={ri + 1} of={6} /></p>}
+        <h1 ref={headingRef} tabIndex={-1}>{ phase === 'done' ? 'Progress saved!' : menu ? 'Number Line Jump' : activeHop ? <><span aria-hidden="true" className="hop-order">{q.direction>0 ? `${q.b-trail.length} →` : `← ${q.b-trail.length}`}</span><span className="said">{`${q.direction>0?'Right':'Left'}, ${q.b-trail.length} more ${q.b-trail.length===1?'hop':'hops'}`}</span></> : q.prompt}</h1>
       </header>
       {bookmark.failed && phase==='play' && <p role="alert">This turn could not be saved. Keep playing here.</p>}
       {optionsOpen ? <FocusMenu choices={menu ? [...chapterChoices, soundChoice] : playChoices} onBack={closeOptions} /> : menu ? <>
@@ -440,12 +442,12 @@ export default function NumberLineJump({
         {startBlocked || startError ? <p role="alert" className="focus-game-message">{startError || (!progressState.ok ? 'Saved progress could not be checked.' : 'Confirm the saved reward before starting.')}</p> : !littleMode && <p className="focus-game-message">{nextChapter.skill} · six missions</p>}
         <div className="focus-game-actions">
           {startBlocked ? <button type="button" className="focus-game-button is-primary" disabled={progressRetryBusy || rewardDrainBusy} onClick={!progressState.ok ? retryProgressRead : () => void drainPendingRewards()}>{!progressState.ok ? 'Retry saved progress' : 'Retry reward confirmation'}</button>
-            : <button type="button" data-numberline-start className="focus-game-button is-primary" disabled={!canStart} onClick={() => start(nextIndex, Boolean(pendingStart))}>{rewardDrainBusy ? 'Checking saved progress…' : nextLabel}</button>}
-          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+            : <button data-keep-going="" type="button" data-numberline-start className="focus-game-button is-primary" disabled={!canStart} onClick={() => start(nextIndex, Boolean(pendingStart))}>{rewardDrainBusy ? 'Checking saved progress…' : nextLabel}</button>}
+          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
         </div>
       </> : <>
         {activeHop && <div className="number-line-hop-count">
-          <p>Hops made <strong data-hops-made>{trail.length}/{q.b}</strong></p>
+          <p><span className="said">Hops made </span><strong data-hops-made>{trail.length}/{q.b}</strong></p>
           <progress aria-label="Hops made" value={trail.length} max={q.b} />
         </div>}
         {q.type === 'compare' ? <div className="maths-play-model trail-play grid gap-2">
@@ -472,13 +474,13 @@ export default function NumberLineJump({
         {completionError && <p className="focus-game-message" role="alert">{completionError}</p>}
         <div className="focus-game-actions">
           {completionError ? <button ref={nextRef} type="button" data-numberline-result-retry onClick={() => void finishChapter(completionRef.current)} disabled={completionBusy} className="focus-game-button is-primary">{completionBusy ? 'Saving…' : 'Retry saving this result'}</button>
-            : locked && <button ref={nextRef} type="button" onClick={next} disabled={completionBusy} className="focus-game-button is-primary">{completionBusy ? 'Saving…' : ri === 5 ? 'Finish world' : 'Next mission'}</button>}
+            : locked && <button data-keep-going="round" ref={nextRef} type="button" onClick={next} disabled={completionBusy} className="focus-game-button is-primary">{completionBusy ? 'Saving…' : ri === 5 ? 'Finish world' : 'Next mission'}</button>}
           {!completionError && !completionBusy && <>
             <MissionFlow key={ri} locked={locked} last={ri === 5} next={next}
               speechDone={speechDone || !soundOn} />
 
-            {soundOn && !activeHop && (!locked || ri === 5) && <button type="button" className="focus-game-button" onClick={hearMission}>{locked ? 'Hear explanation' : 'Hear mission'}</button>}
-            <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+            {soundOn && !activeHop && (!locked || ri === 5) && <button type="button" className="focus-game-button" onClick={hearMission}>{locked ? <Cue kind="hear">Hear explanation</Cue> : 'Hear mission'}</button>}
+            <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
           </>}
         </div>
       </>}

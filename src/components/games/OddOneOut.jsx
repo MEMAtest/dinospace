@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import {Carrot,TreeDeciduous,Cherry,Flower2,Bus,Disc3,Footprints,Utensils,Shirt,CloudSun,CloudRain,ToyBrick,Axe,Wrench,Mountain,Waves,Fish,Sun,Cloud,Circle,Triangle,Square,Hexagon,CircleOff,Check,Lightbulb,Star,RotateCcw} from 'lucide-react';
 import {sortingLabels,reasonIndex,resumeOddTrail,oddTrailKey} from '../../data/oddTrail.js';
 import { useEffect, useCallback, useRef, useState } from 'react';
@@ -435,9 +436,7 @@ function SortingGame({
             cancelNarration?.();
             setOptionsOpen(true);
           }}
-        >
-          Options
-        </button>
+        ><Cue kind="options">Options</Cue></button>
       </header>
       {reviewOpen || !round ? (
         <section className="odd-prize">
@@ -464,7 +463,7 @@ function SortingGame({
             </button>
           ) : (
             <>
-              <button ref={focusRef} onClick={() => startChapter(next?.id || chapterId, !next)}>
+              <button data-keep-going="" ref={focusRef} onClick={() => startChapter(next?.id || chapterId, !next)}>
                 {next ? 'Next: ' + next.title : 'Play again'}
               </button>
               <button
@@ -481,7 +480,7 @@ function SortingGame({
       ) : (
         <>
           <section key={round.id} className="odd-prompt">
-            <h1>{picked ? 'Why is it different?' : round.prompt}</h1>
+            <h1>{picked ? 'Why?' : <><span aria-hidden="true">Which one doesn’t fit?</span><span className="said">{round.prompt}</span></>}</h1>
             {!picked && round.id === 'rule-pattern' && (
               <div aria-label="Circle, square, circle, square">
                 {['circle', 'square', 'circle', 'square'].map((art, i) => (
@@ -534,7 +533,7 @@ function SortingGame({
                     strokeWidth="5"
                   />
                 </svg>
-                {drag ? 'Drop it here!' : 'Tap one or drag it here'}
+                {drag ? 'Drop it here!' : <span className="said">Tap one or drag it here</span>}
               </div>
               {drag && (
                 <div className="odd-drag" style={{ left: drag.x, top: drag.y }} aria-hidden="true">
@@ -588,8 +587,7 @@ function SortingGame({
               </span>
             )}
             <button className="odd-hint" onClick={showClue}>
-              <Lightbulb />
-              {clue ? 'Clue again' : 'Show clue'}
+              <Cue kind="hint">{clue ? 'Clue again' : 'Show clue'}</Cue>
             </button>
           </footer>
         </>

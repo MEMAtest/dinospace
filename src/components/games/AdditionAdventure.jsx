@@ -1,3 +1,5 @@
+import Steps from '../shared/Steps.jsx';
+import Cue from '../shared/Cue.jsx';
 import { Sum, Welcome } from './NumberStage.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -749,11 +751,11 @@ function Journey({
       >
         <header>
           <b>
-            {review ? 'Last sum' : 'Addition Adventure'} {!review && <span>{roundIndex + 1} / 6</span>}
+            {review ? 'Last sum' : <Steps at={roundIndex + 1} of={6} />}
           </b>
           {soundOn && (
             <button onClick={() => hear(shown, example ? 'explanation' : 'prompt')}>
-              {example ? 'Hear explanation' : 'Hear question'}
+              <Cue kind="hear">{example ? 'Hear explanation' : 'Hear question'}</Cue>
             </button>
           )}
           {!example && (
@@ -762,13 +764,11 @@ function Journey({
                 cancelNarration();
                 setOptionsOpen(true);
               }}
-            >
-              Options
-            </button>
+            ><Cue kind="options">Options</Cue></button>
           )}
         </header>
-        <h1 ref={headingRef} tabIndex={-1} aria-live="polite">
-          {example ? shown.explanation : shown.prompt}
+        <h1 ref={headingRef} tabIndex={-1} aria-live="polite" data-spoken={(soundOn && !example) || undefined}>
+          <span className={soundOn && !example ? 'said' : undefined}>{example ? shown.explanation : shown.prompt}</span>
         </h1>
         <p className="addition-equation">{equation(shown, example)}</p>
         <Trays
@@ -827,7 +827,7 @@ function Journey({
                   ✓ {equation(previous, true)} · Review
                 </button>
               ) : (
-                <span>{shown.type === 'bond' ? 'How many gold counters?' : 'Choose the total.'}</span>
+                <span className={shown.type === 'bond' ? undefined : 'said'}>{shown.type === 'bond' ? 'How many gold counters?' : 'Choose the total.'}</span>
               )}
               <button
                 className="sum-hint"
@@ -839,7 +839,7 @@ function Journey({
                   }
                 }}
               >
-                {hintUsed ? 'Clue again' : 'Show a clue'}
+                <Cue kind="hint">{hintUsed ? 'Clue again' : 'Show a clue'}</Cue>
               </button>
             </footer>
           </>
@@ -905,6 +905,7 @@ function Journey({
                 <button
                   type="button"
                   data-addition-start
+                  data-keep-going=""
                   className="focus-game-button is-primary"
                   disabled={!canStart}
                   onClick={() => start(nextIndex)}
@@ -912,9 +913,7 @@ function Journey({
                   {rewardDrainBusy ? 'Checking saved progress…' : recommendedLabel}
                 </button>
               )}
-              <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>
-                Options
-              </button>
+              <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
             </div>
           </>
         ) : null}

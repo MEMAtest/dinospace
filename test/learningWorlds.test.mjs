@@ -6,7 +6,7 @@ const EXPECTED_GAME_IDS = [
   'make10', 'tictactoe', 'hangman', 'dino', 'jet', 'solar', 'german', 'math', 'letters',
   'memory', 'pattern', 'spot', 'puzzle', 'trace', 'phonics', 'addition', 'subtraction',
   'astronaut', 'worldmap', 'counting', 'words', 'storybooks', 'colormix', 'oddoneout', 'timeteller', 'numberline', 'chess',
-  'dinojigsaw', 'shadowmatch', 'rocketbuilder', 'fuelup', 'firerescue', 'ladder',
+  'dinojigsaw', 'shadowmatch', 'rocketbuilder', 'fuelup', 'rescuestreet', 'firerescue', 'ladder',
   'codecadets', 'writingdesk', 'factfinder', 'dinodiscovery',
 ];
 

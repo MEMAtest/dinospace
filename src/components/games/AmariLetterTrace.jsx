@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import { makeLearningEvent } from '../../data/literacy.js';
@@ -811,7 +812,7 @@ const AmariLetterTrace = ({
       <header className="letter-tools">
         <span>{wordStep ? 'Word hunt' : phase === 'play' ? 'Trace ' + traceLetter : 'Letter Trace'}</span>
         {phase === 'play' && <b>{roundIndex + 1}/8</b>}
-        <button onClick={openOptions}>Options</button>
+        <button onClick={openOptions}><Cue kind="options">Options</Cue></button>
       </header>
       {phase === 'map' ? (
         <section className="paper-award">
@@ -823,18 +824,18 @@ const AmariLetterTrace = ({
         <section className="paper-award">
           <img src="/art/catalog-v3/game-trace.webp" alt="" />
           <h1>{chapter.title} complete!</h1>
-          <p>Eight letters practised. Your badge is saved.</p>
+          
           <div className="paper-alphabet">
             {run.rounds.map((r) => (
               <b key={r.lower}>{r.requested}</b>
             ))}
           </div>
           {level < 2 ? (
-            <button onClick={() => beginChapter(false, level + 1)}>
+            <button data-keep-going="" onClick={() => beginChapter(false, level + 1)}>
               Next: {LETTER_TRACE_LEVELS[level + 1].title}
             </button>
           ) : (
-            <button onClick={() => beginChapter(true)}>Trace more words</button>
+            <button data-keep-going="" onClick={() => beginChapter(true)}>Trace more words</button>
           )}
           <button onClick={leave}>Finish</button>
         </section>

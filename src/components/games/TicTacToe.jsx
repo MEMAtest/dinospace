@@ -1,3 +1,5 @@
+import Steps from '../shared/Steps.jsx';
+import Cue from '../shared/Cue.jsx';
 import './boardPlay.css';
 import {cosmicDraft} from '../../data/boardPlay.js';
 import {storeBookmark} from '../../data/mathsBookmark.js';
@@ -467,15 +469,15 @@ const TicTacToe = ({
     </main> : !playing ? <main className="focus-game-body is-menu board-welcome">
       <img className="board-cover" src="/art/catalog-v3/game-tictactoe.webp" alt=""/>
       <header className="focus-game-heading"><h1 ref={headingRef} tabIndex={-1}>{finished ? 'Lesson saved!' : 'Cosmic Tic-Tac-Toe'}</h1></header>
-      <p className="focus-game-message">{finished ? `${chapter.title} badge saved.` : nextLesson.instruction}</p>
+      <p className={finished ? 'focus-game-message' : 'said'}>{finished ? `${chapter.title} badge saved.` : nextLesson.instruction}</p>
       <div className="focus-game-actions">
-        <button type="button" className="focus-game-button is-primary" onClick={() => startMission(nextLessonIndex, nextLessonComplete)}>{nextLessonLabel}</button>
+        <button data-keep-going="cover" type="button" className="focus-game-button is-primary" onClick={() => startMission(nextLessonIndex, nextLessonComplete)}>{nextLessonLabel}</button>
         <button type="button" className="focus-game-button" onClick={() => startFreePlay('bot', difficulty)}>Play Nova Bot</button>
-        <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
+        <button type="button" className="focus-game-button" onClick={openOptions}><Cue kind="options">Options</Cue></button>
       </div>
     </main> : <main className={free ? 'cosmic-focused-play cosmic-focused-play--free' : 'cosmic-focused-play'}>
       <header className="focus-game-heading">
-        <p>Cosmic Tic-Tac-Toe · {free ? <>{opponent === 'bot' ? 'vs Nova Bot' : 'Two players'} · <strong>Round {freeRound}</strong></> : <strong>Board {missionRunStep + 1} of {missionRunIds.length}</strong>}</p>
+        <p>{free ? <>{opponent === 'bot' ? 'vs Nova Bot' : 'Two players'} · <strong>Round {freeRound}</strong></> : <Steps at={missionRunStep + 1} of={missionRunIds.length} label="Board" />}</p>
         <h1 ref={headingRef} tabIndex={-1} aria-live="polite">{free ? turnLabel : chapter.title}</h1>
         {!free && !missionSolved && <p>{chapter.instruction}</p>}
       </header>
@@ -489,10 +491,10 @@ const TicTacToe = ({
         {(free || missionWrong || missionSolved || hintUsed) && <p className="focus-game-message" role="status">{feedback}</p>}
         {!free && missionSolved && <p className="mb-3">{tacticTip}</p>}
         <div className="focus-game-actions">
-          {free && terminal && <button ref={nextRef} type="button" className="focus-game-button is-primary" onClick={resetFreeBoard}>Play again</button>}
-          {!free && missionSolved && <button ref={nextRef} type="button" className="focus-game-button is-primary" onClick={nextMission}>{missionRunStep >= missionRunIds.length - 1 ? 'Finish chapter' : 'Next tactic board'}</button>}
-          {!free && soundOn && <button type="button" className="focus-game-button" onClick={() => say(missionSolved ? feedback : chapter.instruction)}>{missionSolved ? 'Hear explanation' : 'Hear mission'}</button>}
-          <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
+          {free && terminal && <button data-keep-going="" ref={nextRef} type="button" className="focus-game-button is-primary" onClick={resetFreeBoard}>Play again</button>}
+          {!free && missionSolved && <button data-keep-going="round" ref={nextRef} type="button" className="focus-game-button is-primary" onClick={nextMission}>{missionRunStep >= missionRunIds.length - 1 ? 'Finish chapter' : 'Next tactic board'}</button>}
+          {!free && soundOn && <button type="button" className="focus-game-button" onClick={() => say(missionSolved ? feedback : chapter.instruction)}>{missionSolved ? <Cue kind="hear">Hear explanation</Cue> : 'Hear mission'}</button>}
+          <button type="button" className="focus-game-button" onClick={openOptions}><Cue kind="options">Options</Cue></button>
         </div>
       </section>
     </main>}

@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import MissionFlow from './MissionFlow.jsx';
 import { readHangmanBookmark, rescueKeys, SHIELDS as MAX_MISTAKES } from '../../data/hangmanBookmark.js';
@@ -335,16 +336,16 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
         {pendingReward && <p role="alert" className="focus-game-message">A saved level reward needs confirmation.</p>}
         <div className="focus-game-actions">
           {pendingReward ? <button type="button" className="focus-game-button is-primary" onClick={retryPendingReward}>Retry saved reward</button>
-            : <button type="button" className="focus-game-button is-primary" disabled={!canStart(selectedLevel)} onClick={() => openLevel(selectedLevel)}>Start: {level.name}</button>}
-          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+            : <button data-keep-going="cover" type="button" className="focus-game-button is-primary" disabled={!canStart(selectedLevel)} onClick={() => openLevel(selectedLevel)}>Start: {level.name}</button>}
+          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
         </div>
       </> : phase === 'finish' ? <>
         <p className="focus-game-message">{saveStatus || 'Your rescue level is saved.'} You rescued {runStats.rescued} words.</p>
         {lastRewardDelta > 0 && <p className="focus-game-message">{lastRewardDelta} reward points added.</p>}
         <div className="focus-game-actions">
-          {nextLevel && canStart(selectedLevel + 1) ? <button type="button" className="focus-game-button is-primary" onClick={() => openLevel(selectedLevel + 1)}>Next: {nextLevel.name}</button>
-            : !nextLevel && onNextGame && <button type="button" className="focus-game-button is-primary" onClick={onNextGame}>Next game</button>}
-          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+          {nextLevel && canStart(selectedLevel + 1) ? <button data-keep-going="" type="button" className="focus-game-button is-primary" onClick={() => openLevel(selectedLevel + 1)}>Next: {nextLevel.name}</button>
+            : !nextLevel && onNextGame && <button data-keep-going="" type="button" className="focus-game-button is-primary" onClick={onNextGame}>Next game</button>}
+          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
           <button type="button" className="focus-game-button" onClick={onBack}>Finish</button>
         </div>
       </> : <>
@@ -361,9 +362,9 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
         <h1>{round.roundState === 'won' ? 'Word rescued!' : round.roundState === 'lost' ? 'Let’s try together!' : 'Tap the missing letters'}</h1>
       </header>
       <div className="hangman-rescue-counters">
-        <p>Rescued <strong>{runStats.rescued}/{level.target}</strong></p>
+        <p><span className="said">Rescued </span><span aria-hidden="true">🦕 </span><strong>{runStats.rescued}/{level.target}</strong></p>
         <div className="hangman-shields">
-          <p aria-live="polite">Shields <strong data-shields-left>{shieldsLeft}</strong></p>
+          <p aria-live="polite"><span className="said">Shields </span><span aria-hidden="true">🛡️ </span><strong data-shields-left>{shieldsLeft}</strong></p>
           <div aria-hidden="true">
             {Array.from({ length: MAX_MISTAKES }, (_, index) => <Shield key={index} data-ready={index < shieldsLeft || undefined} />)}
           </div>
@@ -402,11 +403,11 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
       <div className="focus-game-actions">
         {round.roundState === 'lost' && <button type="button" className="focus-game-button is-primary" onClick={retryWord}>Try this word again</button>}
         {round.roundState === 'won' && (awaitingLevelFinish
-          ? <button type="button" className="focus-game-button is-primary" onClick={finishLevel}>{saveFailed ? 'Retry save level' : 'Finish level'}</button>
-          : <button type="button" className="focus-game-button is-primary" onClick={startNextWord}>Next word</button>)}
+          ? <button data-keep-going="round" type="button" className="focus-game-button is-primary" onClick={finishLevel}>{saveFailed ? 'Retry save level' : 'Finish level'}</button>
+          : <button data-keep-going="round" type="button" className="focus-game-button is-primary" onClick={startNextWord}>Next word</button>)}
         {isRoundOver && !saveFailed && <MissionFlow key={word.id} locked speechDone={!soundOn || !speaking} next={advance} delay={round.roundState === 'lost' ? 3200 : 2000} />}
-        {!isRoundOver && round.hintsUsed < 1 && <button type="button" className="focus-game-button literacy-clue-button" onClick={revealHint}>Hint</button>}
-        <button type="button" className="focus-game-button" onClick={() => { stopWordAudio(); setOptionsOpen(true); }}>Options</button>
+        {!isRoundOver && round.hintsUsed < 1 && <button type="button" className="focus-game-button literacy-clue-button" onClick={revealHint}><Cue kind="hint">Hint</Cue></button>}
+        <button type="button" className="focus-game-button" onClick={() => { stopWordAudio(); setOptionsOpen(true); }}><Cue kind="options">Options</Cue></button>
       </div>
     </main>
   </div>;

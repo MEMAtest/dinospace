@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { analyzeChessMove, analyzeKingMove, attackedBySide, CHESS_ADVENTURES, CHESS_AUDIO_LINES, CHESS_CHAPTERS, CHESS_PIECES, chessMoveIsLegal, chessSquare, getChessPuzzleMoveAnalysis, seededChessRun } from '../../data/chessAdventure.js';
@@ -148,11 +149,11 @@ export default function ChessExplorers({ onBack = () => {}, playSfx = () => {}, 
         {!optionsOpen && <img className="board-cover" alt="" src="/art/catalog-v3/game-chess.webp"/>}
         <header className="focus-game-heading"><h1>Chess Explorers</h1></header>
         {optionsOpen ? <FocusMenu choices={choices} onBack={() => setOptionsOpen(false)} /> : <>
-          <p className="focus-game-message">{matchWaiting ? 'Your match is saved. Carry on from the same move.' : 'Ready for a match? Choose your side and play the computer.'}</p>
+          <p className={matchWaiting ? 'focus-game-message' : 'said'}>{matchWaiting ? 'Your match is saved.' : 'Ready for a match? Choose your side and play the computer.'}</p>
           <div className="focus-game-actions">
             <button type="button" className="focus-game-button is-primary" onClick={() => { stopVoice(); setCarryOn(matchWaiting); setMode('full-game'); }}>{matchWaiting ? 'Continue my match' : 'Play vs computer'}</button>
             <button type="button" className="focus-game-button" onClick={() => begin(nextIndex)}>{CHESS_CHAPTERS[nextIndex].title}</button>
-            <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+            <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
           </div>
         </>}
       </main>
@@ -203,7 +204,7 @@ export default function ChessExplorers({ onBack = () => {}, playSfx = () => {}, 
   if (currentAttackers.length) dangerModels.push({ target: puzzle.from, attackers: currentAttackers });
   return <main className={`${shell} items-center`} data-board-focus="">
     {header(chapter.title)}
-    <section data-chess-puzzle={puzzle.id} data-run-seed={runSeed} className="w-full max-w-xl text-center"><p className="text-sm font-bold text-amber-900">Puzzle {index+1} of {run.length} · Simplified 6×6 board</p><h2 className="mt-2 text-xl font-black text-slate-900">{puzzle.objective}</h2><p className="mt-2 text-sm font-semibold text-slate-800">{CHESS_PIECES.find((p)=>p.id===puzzle.piece).rule}</p><p className="mt-1 text-sm text-slate-700">Light pieces are yours. Dark pieces are opponents. {puzzle.kind === 'move' ? 'Find the named square.' : puzzle.kind === 'king-safety' ? 'Keep your king away from the rook’s line.' : 'Look for a capture the other enemies cannot attack.'}</p><div className="mt-3 flex justify-center gap-2">{!solved && soundOn && audioButton(prompt)}{!solved && !helpUsed && <button type="button" onClick={() => { setHelpUsed(true); setMessage(puzzle.explanation); replay([CHESS_AUDIO_LINES[puzzle.piece].rule]); }} className="min-h-12 rounded-full border-2 border-purple-400 bg-white px-4 py-2 font-bold text-purple-900">Show clue</button>}</div>
+    <section data-chess-puzzle={puzzle.id} data-run-seed={runSeed} className="w-full max-w-xl text-center"><p className="text-sm font-bold text-amber-900">Puzzle {index+1} of {run.length} · Simplified 6×6 board</p><h2 className="mt-2 text-xl font-black text-slate-900">{puzzle.objective}</h2><p className="mt-2 text-sm font-semibold text-slate-800">{CHESS_PIECES.find((p)=>p.id===puzzle.piece).rule}</p><p className="mt-1 text-sm text-slate-700">Light pieces are yours. Dark pieces are opponents. {puzzle.kind === 'move' ? 'Find the named square.' : puzzle.kind === 'king-safety' ? 'Keep your king away from the rook’s line.' : 'Look for a capture the other enemies cannot attack.'}</p><div className="mt-3 flex justify-center gap-2">{!solved && soundOn && audioButton(prompt)}{!solved && !helpUsed && <button type="button" onClick={() => { setHelpUsed(true); setMessage(puzzle.explanation); replay([CHESS_AUDIO_LINES[puzzle.piece].rule]); }} className="min-h-12 rounded-full border-2 border-purple-400 bg-white px-4 py-2 font-bold text-purple-900"><Cue kind="hint">Show clue</Cue></button>}</div>
       <div className="relative mx-auto mt-4 grid w-[min(calc(100vw-2rem),68vh,560px)] grid-cols-6 gap-1" role="group" aria-label={`${CHESS_PIECES.find((p)=>p.id===puzzle.piece).name} board, six by six squares`}>
         {outcomes.map((analysis, n) => {
           const [r,c] = analysis.square;

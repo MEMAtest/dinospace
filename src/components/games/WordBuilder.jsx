@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import { WordCell } from './WordCell.jsx';
 import { useTileDrop } from './useTileDrop.js';
 import MissionFlow from './MissionFlow.jsx';
@@ -474,15 +475,15 @@ const WordBuilder = ({ playerId, replayCopy, onBack, playSfx, soundOn, onToggleS
           {mode !== 'caption' && words.length > 0 && (locked
             ? pendingSave
               ? <button type="button" className="focus-game-button is-primary" onClick={retrySpellingSave}>Retry saving word</button>
-              : <button type="button" className="focus-game-button is-primary" onClick={nextWord} disabled={sessionTarget > 0 && stageCount >= sessionTarget && sessionSaving}>{nextLabel}</button>
+              : <button data-keep-going="round" type="button" className="focus-game-button is-primary" onClick={nextWord} disabled={sessionTarget > 0 && stageCount >= sessionTarget && sessionSaving}>{nextLabel}</button>
             : <>
-              {soundOn && <button type="button" className="focus-game-button" onClick={replayWord}>Hear the word</button>}
-              {mode !== 'missing' && typed.length > 0 && <button type="button" className="focus-game-button" onClick={handleUndo}>Undo</button>}
-              {canShowClue && typed.length === 0 && <button type="button" className="focus-game-button literacy-clue-button" onClick={showTeachingHint}>Show a clue</button>}
+              {soundOn && <button type="button" className="focus-game-button" onClick={replayWord}><Cue kind="hear">Hear the word</Cue></button>}
+              {mode !== 'missing' && typed.length > 0 && <button type="button" className="focus-game-button" onClick={handleUndo}><Cue kind="undo">Undo</Cue></button>}
+              {canShowClue && typed.length === 0 && <button type="button" className="focus-game-button literacy-clue-button" onClick={showTeachingHint}><Cue kind="hint">Show a clue</Cue></button>}
             </>)}
           {locked && !pendingSave && !sessionSaving && !sessionSaveError
             ? <MissionFlow locked next={nextWord} speechDone delay={2300}/>
-            : <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>}
+            : <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>}
         </div>
       </>}
     </main>

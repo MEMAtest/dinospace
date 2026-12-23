@@ -1,3 +1,4 @@
+import Cue from '../../shared/Cue.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Rocket as RocketIcon } from 'lucide-react';
 import LittleGameShell from '../LittleGameShell.jsx';
@@ -234,7 +235,7 @@ const FuelRound = ({ playerId, target, exact, tankSize, complete, mistake, speak
           ))}
         </div>
         <div className="fuel-actions">
-          <button ref={undoRef} type="button" onClick={undoLastCan} disabled={!filled || launched} aria-label="Undo last fuel can">Undo</button>
+          <button ref={undoRef} type="button" onClick={undoLastCan} disabled={!filled || launched} aria-label="Undo last fuel can"><Cue kind="undo">Undo</Cue></button>
           {!exact && <button ref={launchRef} type="button" onClick={tryLaunch} aria-label="Launch the rocket" disabled={!filled || launched} data-ready={hintOnLaunch}>
             <RocketIcon size={23} /> Launch!
           </button>}

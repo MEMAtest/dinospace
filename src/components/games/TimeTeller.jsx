@@ -1,3 +1,5 @@
+import Steps from '../shared/Steps.jsx';
+import Cue from '../shared/Cue.jsx';
 import MissionFlow from './MissionFlow.jsx';
 import useMathsBookmark from './useMathsBookmark.js';
 import { Settings, Volume2, Lightbulb } from 'lucide-react';
@@ -436,7 +438,7 @@ export default function TimeTeller({
   return <div data-board-focus="" className="focus-game orbit-school clockwork-school maths-focus day-clock" data-timeteller-phase={phase} data-timeteller-question={menu ? undefined : q.id} data-run-seed={menu ? undefined : seed} data-chapter={menu ? undefined : chapter.id} data-mission-index={menu ? undefined : ri + 1}>
     <main className={`focus-game-body ${practice ? 'maths-clock-practice' : menu || optionsOpen ? 'is-menu' : 'clock-day-play'}`} data-mission-type={menu ? undefined : q.type}>
       <header className="focus-game-heading">
-        {!menu && !practice && !optionsOpen && <p>{levelUp && !ri && !locked ? <strong data-level-up role="status">★ New level! {chapter.title}</strong> : <>Level {chapterIndex+1} · {chapter.title} · {ri + 1} of 6</>}</p>}
+        {!menu && !practice && !optionsOpen && <p>{levelUp && !ri && !locked ? <strong data-level-up role="status">★ New level! {chapter.title}</strong> : <Steps at={ri + 1} of={6} />}</p>}
         <h1 ref={headingRef} tabIndex={-1}>{practice ? 'Practise the clock' : phase === 'done' ? 'Progress saved!' : menu || optionsOpen ? 'Time Teller' : setting ? `Set the clock to ${timeLabel(q.target)}` : 'What time is it?'}</h1>
       </header>
       {practice ? <>
@@ -448,9 +450,9 @@ export default function TimeTeller({
         {startBlocked || startError ? <p role="alert" className="focus-game-message">{startError || (!progressState.ok ? 'Saved progress could not be checked.' : 'Confirm the saved reward before starting.')}</p> : <p className="focus-game-message">{nextChapter.skill} · six missions</p>}
         <div className="focus-game-actions">
           {startBlocked ? <button type="button" className="focus-game-button is-primary" disabled={progressRetryBusy || rewardDrainBusy} onClick={!progressState.ok ? retryProgressRead : () => void drainPendingRewards()}>{!progressState.ok ? 'Retry saved progress' : 'Retry reward confirmation'}</button>
-            : <button type="button" data-timeteller-start className="focus-game-button is-primary" disabled={!canStart} onClick={() => start(nextIndex, Boolean(pendingStart))}>{rewardDrainBusy ? 'Checking saved progress…' : nextLabel}</button>}
+            : <button data-keep-going="" type="button" data-timeteller-start className="focus-game-button is-primary" disabled={!canStart} onClick={() => start(nextIndex, Boolean(pendingStart))}>{rewardDrainBusy ? 'Checking saved progress…' : nextLabel}</button>}
           <button type="button" className="focus-game-button maths-model-action" onClick={() => setPractice(true)}>Practice clock</button>
-          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
         </div>
       </> : <>
         {setting && !locked && <div className="clock-target" aria-label={`Target ${formatClock(q.target)}`}>
@@ -461,7 +463,7 @@ export default function TimeTeller({
           <Daylight time={time}/>
           {setting && !locked && soundOn
             ? <button type="button" className="clock-story" aria-label="Listen" onClick={() => tell(speak,q.prompt,timeNarrationSegments(q))}><Volume2 aria-hidden="true" size={18}/>{q.routine[0]} · Drag the hands</button>
-            : <div className="clock-story">{locked ? '★ Well done!' : setting ? `${q.routine[0]} · Drag the hands` : q.routine ? q.routine[0] : 'Red shows hours · Blue shows minutes'}</div>}
+            : <div className={!locked && !setting && !q.routine ? 'said' : 'clock-story'}>{locked ? '★ Well done!' : setting ? `${q.routine[0]} · Drag the hands` : q.routine ? q.routine[0] : 'Red shows hours · Blue shows minutes'}</div>}
           <LearningClock compact key={q.id} time={time} onChange={setting && !locked ? setSetTime : undefined} label={setting ? 'Clock setting controls' : locked ? `Clock showing ${timeLabel(q.target)}` : 'Clock face with short red hour hand and long blue minute hand'} />
         </div>
         {!locked && q.type !== 'set' && <div className="maths-answer-grid my-3 grid grid-cols-2 gap-2 sm:grid-cols-4" data-answers={q.options.length} role="group" aria-label="Choose the time">
@@ -471,12 +473,12 @@ export default function TimeTeller({
         {completionError && <p className="focus-game-message" role="alert">{completionError}</p>}
         <div className="focus-game-actions">
           {completionError ? <button ref={nextRef} type="button" data-timeteller-result-retry onClick={() => void finishChapter(completionRef.current)} disabled={completionBusy} className="focus-game-button is-primary">{completionBusy ? 'Saving…' : 'Retry saving this result'}</button>
-            : locked && <button ref={nextRef} type="button" onClick={next} disabled={completionBusy} className="focus-game-button is-primary">{completionBusy ? 'Saving…' : 'Next'}</button>}
+            : locked && <button data-keep-going="round" ref={nextRef} type="button" onClick={next} disabled={completionBusy} className="focus-game-button is-primary">{completionBusy ? 'Saving…' : 'Next'}</button>}
           {!completionError && !completionBusy && <>
             {locked && <MissionFlow key={q.id} locked next={next} speechDone={speechDone || !soundOn} delay={2000}/>}
             {!locked && setting && !littleMode && <button type="button" onClick={() => attempt(setTime)} className="focus-game-button is-primary">Check clock</button>}
-            {!locked && <button type="button" aria-label="Hint" className={setting?'focus-game-button':'focus-game-button is-primary'} disabled={hintUsed} onClick={hint}><Lightbulb aria-hidden="true" />Hint</button>}
-            {soundOn && (!setting || locked) && <button type="button" className="focus-game-button" aria-label={locked?'Hear explanation':'Listen'} onClick={() => locked ? explain() : tell(speak,q.prompt,timeNarrationSegments(q))}><Volume2 aria-hidden="true"/>Listen</button>}
+            {!locked && <button type="button" aria-label="Hint" className={setting?'focus-game-button':'focus-game-button is-primary'} disabled={hintUsed} onClick={hint}><Cue kind="hint">Hint</Cue></button>}
+            {soundOn && (!setting || locked) && <button type="button" className="focus-game-button" aria-label={locked?'Hear explanation':'Listen'} onClick={() => locked ? explain() : tell(speak,q.prompt,timeNarrationSegments(q))}><Cue kind="hear">Listen</Cue></button>}
             {!locked && <button type="button" className="focus-game-button clock-options" aria-label="Options" onClick={() => setOptionsOpen(true)}><Settings aria-hidden="true"/></button>}
           </>}
         </div>

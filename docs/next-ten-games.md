@@ -8,13 +8,13 @@ The nine scheduled pairs after v180 are complete. These follow-ups are separate 
 
 ### Movement and flight
 
-- [ ] Dinosaur Discovery · smoother movement and feeding in the habitat
-- [ ] Rocket Builder · optional stars and a new workshop after flight
+- [x] Dinosaur Discovery · smoother movement and feeding in the habitat
+- [x] Rocket Builder · optional stars and a new workshop after flight
 
 ### Patterns and rescue
 
-- [ ] Pattern Parade · illustrate each sequence and make the missing piece clear
-- [ ] Rescue · try a connected street while keeping both standalone games and saves
+- [x] Pattern Parade · illustrate each sequence and make the missing piece clear
+- [x] Rescue · try a connected street while keeping both standalone games and saves (built as **Rescue Street**, `#/play/rescuestreet`)
 
 # Completed pairs
 

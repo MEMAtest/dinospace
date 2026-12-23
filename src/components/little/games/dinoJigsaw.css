@@ -55,7 +55,7 @@
  .dino-jigsaw-picture-clue .dino-jigsaw-preview{border-width:2px}
  .dino-jigsaw-feedback{min-height:48px;padding:8px 10px;border-radius:12px;font-size:.86rem;line-height:1.2;box-shadow:0 3px 0 #96552a}
  [data-little-game="dinojigsaw"]>header{gap:6px;padding:4px 8px!important}
- [data-little-game="dinojigsaw"]>header>button{width:48px;height:48px}
+ [data-little-game="dinojigsaw"]>header>button:not(.game-back-button){width:48px;height:48px}
 }
 
 @media(max-width:560px){

@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { BatteryCharging, Wind, Wrench, Orbit, RadioTower, Sun, Fan, Check, BookOpen } from 'lucide-react';
 import { advance, jobs, nearest, sequence, targets } from './astronautWalk.js';
@@ -186,7 +187,7 @@ export default function Spacewalk({ playerId, lessons, soundOn, playSfx }) {
         <b>Astronaut Academy</b>
         <span>⭐ {saved}/3</span>
         <button onClick={lessons}>
-          <BookOpen size={19} /> Lessons
+          <Cue kind="lessons">Lessons</Cue>
         </button>
       </header>
       <h1>{task}</h1>
@@ -238,7 +239,7 @@ export default function Spacewalk({ playerId, lessons, soundOn, playSfx }) {
               : miss
                 ? hint + ' Follow the gold ring.'
                 : step === 0
-                  ? 'Tap or drag to fly!'
+                  ? <span className="said">Tap or drag to fly!</span>
                   : step === 1
                     ? 'Follow the gold ring.'
                     : hint}

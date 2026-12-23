@@ -184,7 +184,7 @@ const JigsawRound = ({ draft, remember, scene, grid: [cols, rows], complete, mis
           })}
         </div>
       )}
-      <p className="dino-jigsaw-feedback" data-piece-selected={selected != null && !solved || undefined} role="status" aria-live="polite">{feedback || 'Pick a piece and match it to the picture.'}</p>
+      <p className="dino-jigsaw-feedback" data-piece-selected={selected != null && !solved || undefined} role="status" aria-live="polite">{feedback || <span className="said">Pick a piece and match it to the picture.</span>}</p>
       <HandHint
         show={autoHintVisible}
         from={() => trayRef.current?.querySelector(`[data-piece="${hintPiece}"]`)}

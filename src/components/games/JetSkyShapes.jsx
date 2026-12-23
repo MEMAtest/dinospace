@@ -1,3 +1,5 @@
+import Steps from '../shared/Steps.jsx';
+import Cue from '../shared/Cue.jsx';
 import {readFlight,writeFlight} from './skyFlightResume.js';
 import './skyFlight.css';
 import StudioStart from '../shared/StudioStart.jsx';
@@ -670,8 +672,8 @@ const JetSkyShapes = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onTog
       {optionsOpen ? <FocusMenu key={phase} choices={options} onBack={closeOptions} /> : <>
         <p className="focus-game-message">{episodeBadge ? 'Your Aviator badge and flight stars are saved.' : 'Your best flight results are saved.'}</p>
         <div className="focus-game-actions">
-          {nextEpisode && progress.unlockedEpisode > episodeIndex && <button type="button" className="focus-game-button is-primary" onClick={() => startSky(episodeIndex + 1)}>Next: {nextEpisode.title}</button>}
-          <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
+          {nextEpisode && progress.unlockedEpisode > episodeIndex && <button data-keep-going="" type="button" className="focus-game-button is-primary" onClick={() => startSky(episodeIndex + 1)}>Next: {nextEpisode.title}</button>}
+          <button type="button" className="focus-game-button" onClick={openOptions}><Cue kind="options">Options</Cue></button>
           <button type="button" className="focus-game-button" onClick={leaveGame}>Finish</button>
         </div>
       </>}
@@ -689,9 +691,9 @@ const JetSkyShapes = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onTog
   return <div className="flight-sky" data-board-focus="">
     <main data-sky-mission={mission?.id} data-sky-part={pathIndex + 1}>
       <header className="flight-title">
-        <p>Sky Shapes · Flight {roundIndex + 1} of {queue.length}{totalPathCount > 1 && !traceReady ? ` · Part ${pathIndex + 1} of ${totalPathCount}` : ''}</p>
+        <p><Steps at={roundIndex + 1} of={queue.length} />{totalPathCount > 1 && !traceReady ? ` · Part ${pathIndex + 1} of ${totalPathCount}` : ''}</p>
         <h1>{traceReady ? `${mission?.name} finished!` : `Trace the ${mission?.name.toLowerCase()}`}</h1>
-        <button onClick={openOptions}>Flights</button>
+        <button onClick={openOptions}><Cue kind="map">Flights</Cue></button>
       </header>
       {!traceReady && <div className="flight-count">
         <p>{routeStarted ? 'Trace to the flag' : `Start at green ${pathIndex + 1}`}</p>
@@ -757,7 +759,7 @@ const JetSkyShapes = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onTog
         </div>
 
       <footer>
-      {!traceReady && <p className="sky-focus-feedback" role="status">{feedback || 'Slide your finger along the dots.'}</p>}
+      {!traceReady && <p className="sky-focus-feedback" role="status">{feedback || <span className="said">Slide your finger along the dots.</span>}</p>}
       {traceReady && <>
         <p className="flight-score" role="status">{keyboardCompletion ? 'Keyboard-guided completion · 1 participation star.' : `${missionAccuracy}% accuracy · ${missionStars} of 3 stars.`}</p>
         {!keyboardCompletion && (hadMiss || hadHint) && <p className="text-sm">Completed with a hint or retry.</p>}
@@ -769,8 +771,8 @@ const JetSkyShapes = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onTog
       <div className="flight-buttons">
         {traceReady && (flightSaveState === 'failed'
           ? <button type="button" className="focus-game-button is-primary" disabled={rewardBusy} onClick={retrySavedProgress}>{flightSaveError.startsWith('Your flight is saved') ? 'Retry saved stars' : 'Retry saving flight'}</button>
-          : canContinue && <button type="button" className="focus-game-button is-primary" onClick={continueMission}>{roundIndex + 1 < queue.length ? 'Next mission' : 'Complete this sky'}</button>)}
-        {!traceReady && <button type="button" className="sky-focus-hint" onClick={showHint}>Tracing hint</button>}
+          : canContinue && <button data-keep-going="round" type="button" className="focus-game-button is-primary" onClick={continueMission}>{roundIndex + 1 < queue.length ? 'Next mission' : 'Complete this sky'}</button>)}
+        {!traceReady && <button type="button" className="sky-focus-hint" onClick={showHint}><Cue kind="hint">Tracing hint</Cue></button>}
       </div>
       </footer>
     </main>

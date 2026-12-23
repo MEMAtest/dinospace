@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import { useRef, useState } from 'react';
 import { Nursery } from './Clockwork.jsx';
 import { spot, trayTop, trayShape, toggleSnack } from './monsterFeast.js';
@@ -58,7 +59,7 @@ export default function MonsterTray({ model, marked, setMarked, locked, playSfx 
       <p className="feast-cue" aria-live="polite">
         {locked
           ? 'All collected!'
-          : feedback || (all ? 'All gone! Pick how many.' : 'Tap or drag each picture to the monster.')}
+          : feedback || (all ? 'All gone! Pick how many.' : <span className="said">Tap or drag each picture to the monster.</span>)}
       </p>
       <div className="feast-stage" ref={box} style={{ '--tray-top': trayTop * 100 + '%' }} data-dragging={!!drag}>
         <Nursery model={model} cols={cols} state={{ marked: shown, drag, flight: locked ? null : flight }} />
@@ -74,9 +75,7 @@ export default function MonsterTray({ model, marked, setMarked, locked, playSfx 
             className="feast-undo"
             disabled={!marked.length}
             onClick={() => toggle(marked.at(-1))}
-          >
-            ↶ Undo
-          </button>
+          ><Cue kind="undo">Undo</Cue></button>
         )}
         <div className="feast-slots" role="group" aria-label={labels.group}>
           {Array.from({ length: count }, (_, i) => {

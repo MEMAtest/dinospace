@@ -45,6 +45,8 @@ const FEATURE_CLUES = [
   { feature: 'wings', answer: 'ptero', other: 'ankylo' },
 ];
 
+export const DINO_CLUE_PROMPTS = FEATURE_CLUES.map(({ feature }) => `Which creature has ${feature}?`);
+
 export function detectiveFieldActivities(speciesIndex, round, spotCount) {
   const tracks = 1 + (round % (spotCount === 2 ? 3 : 4));
   const otherCount = tracks === 4 ? 3 : tracks + 1;

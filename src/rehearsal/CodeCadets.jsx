@@ -1,3 +1,4 @@
+import Cue from '../components/shared/Cue.jsx';
 import { useEffect, useRef, useState } from 'react';
 import PipAdventure from './PipAdventure.jsx';
 import RoverArt from './RoverArt.jsx';
@@ -298,7 +299,7 @@ function ClassicCodeCadets({ player: playerProp, playerId = 'amari', registerDir
   const nextActions = () => {
     if (!started) return <>
       <button type="button" className="cc-primary" onClick={() => setStarted(true)}>Start: {titleText}</button>
-      <button type="button" onClick={showOptions}>Options</button>
+      <button type="button" onClick={showOptions}><Cue kind="options">Options</Cue></button>
       {onBack && <button type="button" onClick={onBack}>Back to Creative Lab</button>}
     </>;
     if (pendingCompletion || draftFailed) return <button type="button" className="cc-primary" ref={retryRef} onClick={pendingCompletion ? retryCompletion : retryDraft}>{pendingCompletion ? 'Retry saving mission' : 'Retry saving code'}</button>;
@@ -307,7 +308,7 @@ function ClassicCodeCadets({ player: playerProp, playerId = 'amari', registerDir
       {nextMission && available(nextMission)
         ? <button type="button" className="cc-primary" onClick={() => chooseMission(nextMission)}>Next: {nextTitle}</button>
         : <button type="button" className="cc-primary" onClick={showMissions}>Choose a mission</button>}
-      <button type="button" onClick={showOptions}>Options</button>
+      <button type="button" onClick={showOptions}><Cue kind="options">Options</Cue></button>
     </>;
     return <>
       {nextGuidedBlock
@@ -316,7 +317,7 @@ function ClassicCodeCadets({ player: playerProp, playerId = 'amari', registerDir
           ? <button type="button" className="cc-primary" onClick={runProgram}>Run Pip</button>
           : <button type="button" className="cc-primary" onClick={showEditor}>Add a command</button>}
       {!nextGuidedBlock && program.length > 0 && <button type="button" onClick={showEditor}>Edit code</button>}
-      <button type="button" onClick={showOptions}>Options</button>
+      <button type="button" onClick={showOptions}><Cue kind="options">Options</Cue></button>
     </>;
   };
 

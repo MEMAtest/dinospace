@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -878,8 +879,8 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
   return <div className="focus-game solar-focus solar-trip" data-board-focus="">
     <main className={`focus-game-body${!showScene ? ' is-menu' : ' solar-play'}`}>
       <header className="focus-game-heading">
-        <h1>{panel === 'details' ? `About ${name}` : inMission && showScene ? `${name} mission` : 'Solar System Explorer'}</h1>
-        {showScene && <button className="solar-tools" type="button" disabled={flying} onClick={() => setPanel('options')}>Options</button>}
+        <h1>{panel === 'details' ? `About ${name}` : inMission && showScene ? `${name} mission` : <span className="said">Solar System Explorer</span>}</h1>
+        {showScene && <button className="solar-tools" type="button" disabled={flying} onClick={() => setPanel('options')}><Cue kind="options">Options</Cue></button>}
       </header>
       <div className={showScene ? 'solar-focus-model' : 'hidden'} data-solar-view={overview ? 'overview' : name} data-flight={flying ? 'flying' : 'landed'}>
         <SolarOrrery ref={orreryRef} onSelect={selectPlanet} onDiscover={spin} onArrive={setFlying} playerId={playerId} paused={paused} selectedPlanet={selectedPlanet} />
@@ -941,7 +942,7 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
             {stage === 'compare' && <button type="button" className="focus-game-button is-primary" onClick={() => continueMission('challenge')}>Next: Challenge</button>}
             {stage === 'complete' && <button type="button" className="focus-game-button is-primary" onClick={() => setMission(null)}>Explore another world</button>}
           </>}
-          <p className="solar-passport" aria-label="Discovery passport">Passport · {counted(Object.keys(discoveredFacts).length, 'fact')} · {counted(Object.keys(completedQuizzes).length, 'mission')} · {counted(badges.length, 'badge')}</p>
+          <p className="solar-passport" ><span aria-hidden="true">💡 {Object.keys(discoveredFacts).length} · 🚀 {Object.keys(completedQuizzes).length} · 🏅 {badges.length}</span><span className="said">Passport: {counted(Object.keys(discoveredFacts).length, 'fact')}, {counted(Object.keys(completedQuizzes).length, 'mission')}, {counted(badges.length, 'badge')}</span></p>
           {rehearsalJourney && <nav aria-label="Continue your discovery" className="mt-3 flex flex-wrap gap-3">
             <a href="#/play/codecadets" onClick={event => { event.preventDefault(); onLaunchGame?.('codecadets'); }}>Next: Code Cadets</a>
             <a href="#/play/writingdesk" onClick={event => { event.preventDefault(); onLaunchGame?.('writingdesk'); }}>Write a discovery report</a>

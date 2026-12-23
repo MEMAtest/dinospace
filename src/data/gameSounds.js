@@ -34,6 +34,7 @@ export const GAME_SOUND_CUES = Object.freeze({
   chime: cue(0.4, arpeggio([783.99, 987.77], { gap: 0.1, duration: 0.16, gain: 0.085 })),
   sparkle: cue(0.5, arpeggio([880, 1046.5, 1318.51], { gap: 0.075, duration: 0.12, gain: 0.065 })),
   swish: cue(0.3, [sweep(760, 420, 0, 0.18, 0.055)]),
+  siren: cue(1.1, [sweep(587.33, 880, 0, 0.24, 0.05, 'sine'), sweep(880, 587.33, 0.26, 0.24, 0.05, 'sine'), sweep(587.33, 880, 0.52, 0.24, 0.05, 'sine'), sweep(880, 587.33, 0.78, 0.24, 0.05, 'sine')]),
   whoosh: cue(0.35, [sweep(1046.5, 392, 0, 0.23, 0.065, 'sine')]),
   launch: cue(0.6, [sweep(392, 783.99, 0, 0.26, 0.075), tone(987.77, 0.2, 0.09, 0.055, 'triangle')]),
   welcome: cue(0.65, arpeggio([392, 493.88, 587.33], { gap: 0.11, duration: 0.2, lastDuration: 0.25, gain: 0.07 })),

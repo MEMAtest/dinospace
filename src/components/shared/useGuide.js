@@ -7,7 +7,7 @@ export const useGuide = (id, { speak, soundOn, enabled = true }) => {
   const latest = useRef({ speak, soundOn });
   useEffect(() => { latest.current = { speak, soundOn }; });
   useEffect(() => {
-    if (!enabled) return undefined;
+    if (!enabled || !GUIDE_LINES[id]) return undefined;
     const timer = setTimeout(() => speakGuide(GUIDE_LINES[id], latest.current), 500);
     return () => { clearTimeout(timer); stopGuide(); };
   }, [id, enabled]);

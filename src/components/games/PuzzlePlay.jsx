@@ -1,3 +1,5 @@
+import Steps from '../shared/Steps.jsx';
+import Cue from '../shared/Cue.jsx';
 import MissionFlow from './MissionFlow.jsx';
 import {restoreRun} from '../../data/pictureRun.js';
 import {readSession} from '../../data/matchingSession.js';
@@ -508,7 +510,7 @@ const PuzzlePlay = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggl
   return <div ref={rootRef} data-board-focus="" className="puzzle-pop-root focus-game" data-puzzle-phase={phase}>
     <main data-grid={chapter.grid} style={{ '--side': chapter.grid }} className={`focus-game-body ${intro || optionsOpen || !playing ? 'is-menu' : ''} ${playing && !optionsOpen ? 'puzzle-focus-main' : ''}`}>
       <header className="focus-game-heading puzzle-focus-title">
-        {!intro && scene && <p>Puzzle Pop · {chapter.name} · Picture {sceneIndex + 1} of {queue.length}</p>}
+        {!intro && scene && <p><Steps at={sceneIndex + 1} of={queue.length} label="Picture" /></p>}
         <h1 ref={intro || playing ? headingRef : completionHeadingRef} tabIndex={-1}>{intro ? 'Puzzle Pop' : playing ? scene?.title : pendingSceneSave ? 'Picture ready to save' : phase === 'chapter-complete' ? `${chapter.name} saved!` : 'Picture complete!'}</h1>
       </header>
       {optionsOpen ? <FocusMenu choices={intro ? [...chapters, sound] : playOptions} onBack={closeOptions} /> : intro ? <>
@@ -516,8 +518,8 @@ const PuzzlePlay = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggl
         {saveNeedsRetry ? <p role="alert" className="focus-game-message">{retryMessage}</p> : <p className="focus-game-message">{chapter.grid}×{chapter.grid} puzzles · {chapter.skill}</p>}
         <div className="focus-game-actions">
           {saveNeedsRetry ? <button type="button" className="focus-game-button is-primary" disabled={rewardDrainBusy} onClick={retry}>{retryLabel}</button>
-            : <button type="button" className="focus-game-button is-primary" disabled={!progressState.ready || !canAdvanceSavedScene} onClick={() => startChapter()}>{rewardDrainBusy ? 'Checking saved stars…' : `${completedInChapter === chapter.scenes.length ? 'Replay' : 'Start'}: ${chapter.name}`}</button>}
-          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+            : <button data-keep-going="cover" type="button" className="focus-game-button is-primary" disabled={!progressState.ready || !canAdvanceSavedScene} onClick={() => startChapter()}>{rewardDrainBusy ? 'Checking saved stars…' : `${completedInChapter === chapter.scenes.length ? 'Replay' : 'Start'}: ${chapter.name}`}</button>}
+          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
         </div>
       </> : playing && scene ? <>
         <aside className="puzzle-focus-preview">
@@ -529,12 +531,12 @@ const PuzzlePlay = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggl
           </div>
           <div className="focus-game-actions">
             <button type="button" className="focus-game-button" onClick={showHint} disabled={!tray.length}>{showMappingDemo ? 'Show a piece mapping' : 'Hint'}</button>
-            <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+            <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
           </div>
         </aside>
         <section className="puzzle-focus-play">
           <div className="puzzle-placed-meter">
-            <div><strong data-puzzle-placed>{placed.length - tray.length}/{placed.length}</strong> pieces placed</div>
+            <div><strong data-puzzle-placed>{placed.length - tray.length}/{placed.length}</strong><span className="said"> pieces placed</span></div>
             <progress aria-label="Pieces placed" value={placed.length - tray.length} max={placed.length || 1} />
           </div>
           <div ref={feedbackRef} className="puzzle-play-feedback">
@@ -565,7 +567,7 @@ const PuzzlePlay = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggl
           </div>
         </section>
         <div className="puzzle-focus-tray">
-            <p className="font-bold">Pieces · {tray.length} left</p>
+            <p className="said">Pieces · {tray.length} left</p>
             <div className="puzzle-piece-tray grid gap-1.5 sm:gap-2" role="group" aria-label="Picture piece tray">
               {tray.map((piece, trayIndex) => <button type="button" key={piece.id} ref={(element) => { trayPieceRefs.current[piece.id] = element; }} onPointerDown={(event) => beginPiecePointer(event, piece)} onPointerMove={movePiecePointer} onPointerUp={finishPiecePointer} onPointerCancel={(event) => finishPiecePointer(event, true)} onLostPointerCapture={(event) => finishPiecePointer(event, true)} onClick={(event) => choosePiece(piece, event)} aria-pressed={selected?.id === piece.id} aria-label={`Choose loose piece ${trayIndex + 1}`} className={`puzzle-tray-piece relative aspect-square min-h-[48px] min-w-[48px] overflow-hidden rounded-xl border-2 bg-white shadow-sm focus-visible:outline focus-visible:outline-4 focus-visible:outline-orange-400 ${selected?.id === piece.id ? 'border-orange-600 ring-4 ring-orange-200' : 'border-white'}`}><span aria-hidden="true" className="absolute inset-0 overflow-hidden"><img src={scene.image} alt="" draggable="false" className="absolute max-w-none object-cover" style={puzzlePopTileImageStyle(piece.correctSlot, chapter.grid)} /></span></button>)}
             </div>
@@ -578,9 +580,9 @@ const PuzzlePlay = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggl
         {!canAdvanceSavedScene && !saveNeedsRetry && <p role="status">Saving your stars…</p>}
         <div className="focus-game-actions">
           {saveNeedsRetry ? <button type="button" className="focus-game-button is-primary" disabled={rewardDrainBusy} onClick={retry}>{retryLabel}</button>
-            : <button type="button" className="focus-game-button is-primary" disabled={!canAdvanceSavedScene} onClick={nextResult.handler}>{nextResult.label}</button>}
-          {canAdvanceSavedScene && soundOn && <button type="button" className="focus-game-button" onClick={() => speakPackagedBatch2Line(speak, puzzlePopNarration.completed(scene))}>Hear fact again</button>}
-          {canAdvanceSavedScene && <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>}
+            : <button data-keep-going="" type="button" className="focus-game-button is-primary" disabled={!canAdvanceSavedScene} onClick={nextResult.handler}>{nextResult.label}</button>}
+          {canAdvanceSavedScene && soundOn && <button type="button" className="focus-game-button" onClick={() => speakPackagedBatch2Line(speak, puzzlePopNarration.completed(scene))}><Cue kind="hear">Hear fact again</Cue></button>}
+          {canAdvanceSavedScene && <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>}
         </div>
       </>}
     </main>

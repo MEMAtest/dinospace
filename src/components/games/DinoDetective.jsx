@@ -1,3 +1,5 @@
+import { speakOut, stopSpeaking } from '../../data/speakOut.js';
+import Cue from '../shared/Cue.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { dinoFoundNarration } from '../../data/batch3Narration.js';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
@@ -94,7 +96,7 @@ const DinoDetective = ({
   }, [onPhaseChange, phase]);
   const stopVoice = useCallback(() => {
     cancelNarration();
-    window.speechSynthesis?.cancel();
+    stopSpeaking();
   }, [cancelNarration]);
   useEffect(() => {
     if (!soundOn || optionsOpen) stopVoice();
@@ -208,18 +210,11 @@ const DinoDetective = ({
     finishLockRef.current = false;
     completionTransactionRef.current = null;
   };
-  // Expedition notes use the same device narration as Dinosaur Discovery.
-  // Only the original game prompts and final facts have packaged recordings.
-  const canReadNote = typeof window !== 'undefined' &&
-    typeof window.speechSynthesis?.speak === 'function' &&
-    typeof window.SpeechSynthesisUtterance === 'function';
+  const canReadNote = typeof window !== 'undefined';
   const sayNote = (text) => {
     if (!soundOn || !canReadNote) return;
     stopVoice();
-    const line = new window.SpeechSynthesisUtterance(text);
-    line.lang = 'en-GB';
-    line.rate = 0.88;
-    window.speechSynthesis.speak(line);
+    speakOut(text);
   };
 
   const chooseSpot = (spotId, species) => {
@@ -528,15 +523,15 @@ const DinoDetective = ({
               Retry reward
             </button>
           ) : resume ? (
-            <button className="case-go" onClick={continueHunt}>
+            <button data-keep-going="cover" className="case-go" onClick={continueHunt}>
               Continue: {display.name}
             </button>
           ) : (
-            <button className="case-go" onClick={() => startSelected(firstAction.index)}>
+            <button data-keep-going={complete ? '' : 'cover'} className="case-go" onClick={() => startSelected(firstAction.index)}>
               {isCompleted(progress, firstAction) ? 'Replay' : complete ? 'Next' : 'Explore'}: {firstAction.name}
             </button>
           )}
-          <button onClick={() => setOptionsOpen(true)}>Options</button>
+          <button onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
           {complete && <button onClick={showMap}>Back to worlds</button>}
         </footer>
       </div>
@@ -598,7 +593,7 @@ const DinoDetective = ({
     >
       <header>
         <div>
-          <p>Dino Detective · {world.name}</p>
+          <p>{world.name}</p>
           <h1>
             {identify
               ? 'Who left the tracks?'
@@ -708,7 +703,7 @@ const DinoDetective = ({
       <footer>
         {found ? (
           <>
-            <button className="case-go" type="button" onClick={next} disabled={savingProgress}>
+            <button data-keep-going="round" className="case-go" type="button" onClick={next} disabled={savingProgress}>
               {savingProgress
                 ? 'Saving world…'
                 : pendingRewardReceipt
@@ -718,9 +713,7 @@ const DinoDetective = ({
                     : 'Finish world'}
             </button>
             {soundOn && (
-              <button type="button" onClick={readFoundFacts}>
-                Hear the facts
-              </button>
+              <button type="button" onClick={readFoundFacts}><Cue kind="hear">Hear the facts</Cue></button>
             )}
           </>
         ) : (
@@ -732,11 +725,9 @@ const DinoDetective = ({
           )
         )}
         {roundIndex > 0 && !found && !identify && soundOn && canReadNote && (
-          <button onClick={() => sayNote(notes[roundIndex - 1])}>Hear fact</button>
+          <button onClick={() => sayNote(notes[roundIndex - 1])}><Cue kind="hear">Hear fact</Cue></button>
         )}
-        <button type="button" onClick={() => setOptionsOpen(true)}>
-          Options
-        </button>
+        <button type="button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
       </footer>
     </div>
   );

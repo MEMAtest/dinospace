@@ -1,3 +1,5 @@
+import Steps from '../shared/Steps.jsx';
+import Cue from '../shared/Cue.jsx';
 import { useTileDrop } from './useTileDrop.js';
 import Refresh from '../shared/Refresh.jsx';
 import { storeBookmark } from '../../data/mathsBookmark.js';
@@ -612,7 +614,7 @@ const LetterLaunch = ({
         <p className="focus-game-message">Ask a grown-up to select letter sounds in the Phonics learning profile.</p>
       </> : <>
         <header className="ll-prompt">
-          <p>{activities[chapterIndex][0]} · <strong className="letter-launch-progress">Mission {progress} of {targetCount}</strong></p>
+          <p><Steps at={progress} of={targetCount} /></p>
           <progress value={roundCount} max={targetCount} aria-label="Completed missions"/>
           <h1 ref={headingRef} tabIndex={-1}>{instruction}</h1>
         </header>
@@ -642,7 +644,7 @@ const LetterLaunch = ({
           {held && !saving && !saveError && <MissionFlow locked next={nextMission} speechDone delay={2200}/>}
           {saveError ? <button ref={retryButtonRef} type="button" disabled={saving} onClick={retrySave} className="focus-game-button is-primary">{saving ? 'Saving…' : 'Retry save'}</button>
             : held ? <button ref={nextButtonRef} type="button" disabled={saving} onClick={nextMission} className="ll-primary">{saving ? 'Saving…' : chapterSaved ? (!practice && chapterIndex < 3 ? 'Next level' : 'Finish') : 'Next'}</button>
-            : (canReplayPrompt || canHearTargetWord) && <button type="button" onClick={hear} className="ll-hear">{soundOn?<Volume2/>:<VolumeX/>}{soundOn ? 'Hear the clue again' : 'Turn sound on'}</button>}
+            : (canReplayPrompt || canHearTargetWord) && <button type="button" onClick={hear} className="ll-hear">{soundOn?null:<VolumeX/>}{soundOn ? <Cue kind="hear">Hear the clue again</Cue> : 'Turn sound on'}</button>}
           {!held && !saveError && canHearNextSound && soundOn && <button type="button" className="ll-hear" onClick={hearNextSound}>Next sound</button>}
         </div></div>
       </>}

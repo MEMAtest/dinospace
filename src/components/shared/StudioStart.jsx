@@ -96,7 +96,7 @@ export default function StudioStart({ id, onFree, disabled, playLabel,  descript
         </div> : id === 'jet' ? <FirstFlight/> : id === 'colormix' ? <FirstMix/> : <Sample key={mode} spot={id === 'spot'} guided={mode === 'Learn'}/>}
         {children}
         <div className="studio-actions">
-          <button type="button" className="studio-go" disabled={disabled} onClick={onPlay}><Play fill="currentColor" aria-hidden="true"/> {playLabel || 'Start game'}</button>
+          <button data-keep-going="cover" type="button" className="studio-go" disabled={disabled} onClick={onPlay}><Play fill="currentColor" aria-hidden="true"/> {playLabel || 'Start game'}</button>
           <button type="button" aria-label="Options" onClick={onOptions}><Settings aria-hidden="true"/></button>
         </div>
       </div>

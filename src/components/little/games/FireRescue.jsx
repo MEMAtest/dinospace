@@ -1,3 +1,4 @@
+import Cue from '../../shared/Cue.jsx';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { startLevelFor } from '../../../data/littleProgress.js';
 import Refresh from '../../shared/Refresh.jsx';
@@ -17,7 +18,6 @@ import { getOfflineVoiceClip } from '../../../data/offlineVoice.js';
 import { pairRoundAttribution } from './pairAttemptAttribution.js';
 import { bindRescuePauseCancellation, exactRescueSegments } from './rescueMissionLogic.js';
 
-const KITTEN = '/art/rescue-animals-v2/animal-kitten.webp';
 const HOUSE_COLOURS = ['#fca5a5', '#fde68a', '#bfdbfe', '#c4b5fd', '#bbf7d0'];
 const SPRAY_MS = 1200;
 const EMPTY_AIM_GUIDANCE_MS = 650;
@@ -78,7 +78,7 @@ function Water({layout, aim}) {
   </svg>;
 }
 
-const FireRound = ({ record, remember, cats, count, targetSpots, houseColour, complete, speak, playSfx, firstRound, paused, focusFirstTarget }) => {
+export const FireRound = ({ record, remember, cats, count, targetSpots, houseColour, complete, speak, playSfx, firstRound, paused, focusFirstTarget, pet = 'kitten' }) => {
   const hint = useRoundHint({ demo: firstRound });
   const [initialFires] = useState(() => targetSpots.map((spot, id) => ({ ...spot, id, health: record.out.includes(spot.slot)?0:1 })));
   const [fires, setFires] = useState(initialFires);
@@ -134,8 +134,8 @@ const FireRound = ({ record, remember, cats, count, targetSpots, houseColour, co
   }, []);
 
   useEffect(() => {
-    speak?.(allOut?'Rescue the kitten!':firstRound ? LITTLE_LINES.fireIntro : LITTLE_LINES.fireStart);
-  }, [firstRound, speak, allOut]);
+    speak?.(allOut?`Rescue the ${pet}!`:firstRound ? LITTLE_LINES.fireIntro : LITTLE_LINES.fireStart);
+  }, [firstRound, speak, allOut, pet]);
 
   useEffect(() => {
     const unbind = bindRescuePauseCancellation(document, window, stopSpray);
@@ -326,9 +326,9 @@ const FireRound = ({ record, remember, cats, count, targetSpots, houseColour, co
             return record.safe.includes(slot)
               ? <div className="rescue-spot" key={slot} style={style}><Check className="rescue-check" aria-hidden="true"/></div>
               : <button key={slot} data-rescue-cat={slot} className="rescue-target rescue-cat" style={style}
-                aria-label={'Rescue cat '+(index+1)} onPointerDown={e=>{if(e.isPrimary)pressedCat.current=slot}}
+                aria-label={pet==='kitten'?'Rescue cat '+(index+1):'Rescue the '+pet} onPointerDown={e=>{if(e.isPrimary)pressedCat.current=slot}}
                 onPointerCancel={()=>{pressedCat.current=null}} onClick={e=>saveCat(e,slot)}>
-                <img alt="" draggable={false} src={KITTEN}/>
+                <img alt="" draggable={false} src={`/art/rescue-animals-v2/animal-${pet}.webp`}/>
               </button>;
           })}
           {!allOut && fires.map(fire=>{
@@ -432,7 +432,7 @@ const Patrol = (props) => {
       <GameBackButton onClick={menu?close:onBack} label={menu?'Back to Fire Truck Rescue':bigKid?'Back to Maths Missions':'Back to home'}/>
       <div className="min-w-0 flex-1"><h1>{streetNames[index]}</h1><p>{unsaved?'Not saved yet':<>Street {street}<span className="street-level"> · Level {level+1}</span></>}</p></div>
       {!menu&&!error&&!unsaved&&<Refresh/>}
-      {!menu&&!error&&<button className="focus-game-button" onClick={()=>setMenu(true)}>Options</button>}
+      {!menu&&!error&&<button className="focus-game-button" onClick={()=>setMenu(true)}><Cue kind="options">Options</Cue></button>}
     </header>
     {menu&&<main className="focus-game focus-game-body is-menu"><FocusMenu choices={choices}/></main>}
     {error&&<main role="alert">We couldn’t save this rescue.<button className="focus-game-button" onClick={()=>finish({independent:false})}>Retry save</button></main>}

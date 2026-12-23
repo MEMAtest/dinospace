@@ -1,3 +1,4 @@
+import {stopSpeaking} from '../../../data/speakOut.js';
 import {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import { Volume2, VolumeX, Palette } from 'lucide-react';
 import {expeditionFor, discover, readTrail, recordFind} from '../../../data/expedition.js';
@@ -176,7 +177,7 @@ export default function Expedition({playerId,creature,onChoose,onPaint,onAlbum,c
   }
   return <main className="trail-game" data-board-focus="" data-scarf={scarf}>
     <div className="trail-top">
-      <Ranger player={playerId} scarf={scarf} onPaint={onPaint} onClose={()=>window.speechSynthesis?.cancel()}/>
+      <Ranger player={playerId} scarf={scarf} onPaint={onPaint} onClose={stopSpeaking}/>
       <h1 tabIndex={-1} ref={titleRef}>{creature.name}</h1>
       <button aria-label={soundOn?'Turn sound off':'Turn sound on'} onClick={toggle}>{soundOn?<Volume2/>:<VolumeX/>}</button>
     </div>
@@ -185,12 +186,12 @@ export default function Expedition({playerId,creature,onChoose,onPaint,onAlbum,c
       <div className="trail-prompt"><strong>{eating?'Munch, munch, munch!':prompt}</strong><span data-fact-count="">★ {count}/5</span></div>
     </div>
     <div className="trail-footer">
-      <button className="trail-fact" aria-live="polite" onClick={()=>say(message)}>{soundOn&&<Volume2 size={20}/>} {message}</button>
+      <button className="trail-fact" aria-live="polite" onClick={()=>say(message)}>{soundOn&&<Volume2 size={20}/>} <span className={line&&!little?undefined:'said'}>{message}</span></button>
       {failed&&<p role="alert">Couldn’t save. Move away and try again.</p>}
       <div className="trail-actions">
-        <button onClick={onChoose}>Choose a creature</button>
+        <button onClick={onChoose}><span aria-hidden="true">🦕 </span>{little?<span className="said">Choose a creature</span>:'Choose a creature'}</button>
         {done&&!replay&&<button onClick={()=>{setReplay(true);setLine('Move to any treasure to hear its story.');}}>Explore again</button>}
-        <button onClick={onAlbum}>{done&&collected?'★ My sticker':'Stickers'}</button>
+        <button onClick={onAlbum}>{done&&collected?'★ My sticker':little?<>⭐<span className="said">Stickers</span></>:'⭐ Stickers'}</button>
       </div>
     </div>
   </main>;

@@ -1,3 +1,4 @@
+import Cue from '../components/shared/Cue.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -529,7 +530,7 @@ function WritingProjects({ openStudio, player = 'amari', playerId = player, regi
             {complete
               ? <button type="button" className="focus-game-button is-primary" onClick={goToMap}>Next project</button>
               : !primaryBlocked && <button type="button" className="focus-game-button is-primary" onClick={() => projectAction(primaryProject)}>{primarySaved.ok ? 'Resume' : 'Start'}: {primaryProject.title}</button>}
-            <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
+            <button type="button" className="focus-game-button" onClick={() => setPanel('options')}><Cue kind="options">Options</Cue></button>
             {onBack && <button type="button" className="focus-game-button" onClick={leaveDesk}>Back</button>}
           </div>
         </>}
@@ -604,7 +605,7 @@ function WritingProjects({ openStudio, player = 'amari', playerId = player, regi
         </p>
         <div className="focus-game-actions">
           <button type="button" className="focus-game-button is-primary" disabled={busy || (!missingCheck && !readOnlyRecovery && (dirty || saveState !== 'saved') && saveState !== 'failed')} onClick={mainAction.action}>{busy ? imageLoading ? 'Adding picture…' : 'Preparing Word file…' : mainAction.label}</button>
-          <button type="button" className="focus-game-button" disabled={busy} onClick={() => setPanel('options')}>Options</button>
+          <button type="button" className="focus-game-button" disabled={busy} onClick={() => setPanel('options')}><Cue kind="options">Options</Cue></button>
           <button type="button" className="focus-game-button" disabled={busy} onClick={goToMap}>All projects</button>
         </div>
       </div>

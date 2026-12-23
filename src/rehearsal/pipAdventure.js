@@ -4,6 +4,8 @@ export const MODES = [
   ['Code Cadet', 'Move with four arrows'],
   ['Master Coder', 'Turn, move and repeat'],
 ];
+// Read on arrival, one per mode.
+export const LESSONS = ['Tap where you want Pip to go.', 'Use the arrows to move.', 'Turn Pip, then move ahead.'];
 export const ARROWS = ['↑', '→', '↓', '←'];
 export const NAMES = ['Up', 'Right', 'Down', 'Left'];
 export const WORLDS = [

@@ -1,3 +1,4 @@
+import { speakOut, stopSpeaking } from '../../../data/speakOut.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 import { SHADOW_DINO_ART } from '../../../data/shadowMatchArt.js';
@@ -206,25 +207,21 @@ const LittleDinoDetective = (props) => {
   const { speak, cancelNarration, soundOn } = props;
   const soundEnabled = useRef(soundOn);
   const speakOffline = useCallback(text => {
-    window.speechSynthesis?.cancel();
+    stopSpeaking();
     speak?.(text, { premium: false });
   }, [speak]);
   useEffect(() => {
     soundEnabled.current = soundOn;
-    if (!soundOn) window.speechSynthesis?.cancel();
+    if (!soundOn) stopSpeaking();
   }, [soundOn]);
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  useEffect(() => () => stopSpeaking(), []);
 
-  // New field prompts use the browser voice without requesting a paid clip.
+  // Field prompts have their own recordings.
   // Read the current preference even when the shell holds an already-rendered review.
   const sayDevice = text => {
-    if (!soundEnabled.current || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
+    if (!soundEnabled.current) return;
     cancelNarration?.();
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-GB';
-    utterance.rate = 0.88;
-    window.speechSynthesis.speak(utterance);
+    speakOut(text);
   };
   return (
     <LittleGameShell {...props} gameId="dino" title="Dino Detective" intro={LITTLE_LINES.dinoIntro} finishLine={LITTLE_LINES.dinoFound} background="from-sky-400 via-emerald-300 to-lime-300" backgroundArtPortrait={PORTRAIT_SCENE} playFullBleed pairSafeProgress manualNext compactStart compactDone focusedControls visibleBack={!props.bigKid} manualNextPrompt="Find another dinosaur" manualNextReviewLabel="Dinosaur find" startArt={<img src={ASKIA} alt="Askia ready to look for dinosaurs" className="pointer-events-none mx-auto h-full max-h-full w-full object-contain drop-shadow-2xl" />} renderUnlock={() => <DetectiveDino kind="trike" className="h-full w-full" />}>

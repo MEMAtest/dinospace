@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import { BookOpen, ChevronLeft, ChevronRight, Lock, Settings, WandSparkles, Palette } from 'lucide-react';
 import { loadScenes } from '../../rehearsal/sceneBook.js';
 import SceneBook from '../../rehearsal/SceneBook.jsx';
@@ -1252,8 +1253,8 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
             {soundOn && <button type="button" className="focus-game-button" onClick={() => answerIsCorrect
               ? hearComprehensionAudio(question.why, 'feedback')
               : hearComprehensionAudio([question.prompt, ...question.choices], 'question')
-            }>{answerIsCorrect ? 'Hear explanation' : 'Hear question and choices'}</button>}
-            <button type="button" className="focus-game-button" onClick={() => setFocusPanel('quiz')}>Options</button>
+            }>{answerIsCorrect ? <Cue kind="hear">Hear explanation</Cue> : 'Hear question and choices'}</button>}
+            <button type="button" className="focus-game-button" onClick={() => setFocusPanel('quiz')}><Cue kind="options">Options</Cue></button>
           </div>
         </>}
       </main>
@@ -1325,7 +1326,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
                 </div>
                 <div className="book-invite" aria-live="polite">
                   <h2>{featured.title}</h2>
-                  <p>{featured.subtitle || featured.seriesName}</p>
+                  {!askia && <p>{featured.subtitle || featured.seriesName}</p>}
                   {featured.custom && featured.status !== 'ready'
                     ? <button type="button" disabled={creatorBusy || !readerAccess.verified} onClick={() => (grownUp ? resumeCustomStory(featured) : beginCreation())}>Finish my story</button>
                     : <button type="button" onClick={() => openBook(featured)}><BookOpen/>{readingActionLabel(featured) === 'Continue story' ? 'Keep reading' : 'Read this book'}</button>}
@@ -1351,7 +1352,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
               })}
             </section>
             {!visibleBooks.length && !showPictureBook && <p className="focus-game-message">{inMyStories ? 'Your shelf is waiting! Tap Create a story to start your first book.' : 'No stories match these filters.'}</p>}
-            <p role="status" aria-label="Story library inventory" className="focus-game-message stories-focus-inventory">
+            <p role="status" aria-label="Story library inventory" className={askia ? 'said' : 'focus-game-message stories-focus-inventory'}>
               <strong>{bundledBooks.length}</strong> included · {libraryStorageState === 'available' ? <><strong>{customRecords.length + Number(picturePages > 0)}</strong> saved on this browser</> : libraryStorageState === 'loading' ? 'checking saved stories' : 'saved stories could not be read'}
             </p>
             {libraryStorageState === 'unavailable' && <p role="status">Keep this browser’s site data intact. You can still read included stories.</p>}
@@ -1434,7 +1435,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
             ? <button type="button" className="focus-game-button is-primary" onClick={started ? nextPage : startReading}>{started ? 'Go to page 1' : 'Start reading'}</button>
             : <button type="button" className="focus-game-button is-primary" onClick={nextPage}>{pendingCompletion ? 'Retry saving story' : pageIndex >= pages.length - 1 ? comprehension.length ? 'Start story questions' : 'Finish story' : 'Next page'}</button>}
           {currentAudio && soundOn && (started || !isCover) && <button type="button" className="focus-game-button" onClick={togglePlayback}>{playing ? 'Pause' : 'Hear page'}</button>}
-          <button ref={readerOptionsButtonRef} type="button" className="focus-game-button" onClick={openReaderOptions}>Options</button>
+          <button ref={readerOptionsButtonRef} type="button" className="focus-game-button" onClick={openReaderOptions}><Cue kind="options">Options</Cue></button>
         </div>
       </>}
       <audio ref={audioRef} src={currentAudio || undefined} preload="auto" onEnded={onEnded} onError={() => { setAudioError(true); setPlaying(false); }} aria-label="Story narration" />

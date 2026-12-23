@@ -17,7 +17,7 @@ export default function NumberLineJourney({ limit, start, end, position: initial
   const x = n => 60 + n / limit * 480;
   const path = trail.length ? [explore ? initial : start, ...trail] : showRoute && Number.isInteger(start) && Number.isInteger(end) ? Array.from({ length: Math.abs(end - start) + 1 }, (_, i) => start + i * Math.sign(end - start)) : [];
   return <figure aria-label={label} className={`min-w-0 rounded-2xl border-2 border-teal-200 bg-gradient-to-b from-sky-50 to-lime-50 ${compact ? 'p-1 sm:p-3' : 'p-2 sm:p-4'}`}>
-    <figcaption className={`flex flex-wrap justify-center gap-x-3 gap-y-0.5 font-black text-teal-950 ${compact ? 'text-[11px] leading-tight sm:text-sm' : 'text-sm'}`}><span>{label}</span>{Number.isInteger(start) && <span>Start: {start}</span>}{Number.isInteger(end) && <span>Land: {end}</span>}</figcaption>
+    <figcaption className={`flex flex-wrap justify-center gap-x-3 gap-y-0.5 font-black text-teal-950 ${step ? 'said' : ''} ${compact ? 'text-[11px] leading-tight sm:text-sm' : 'text-sm'}`}><span>{label}</span>{Number.isInteger(start) && <span>Start: {start}</span>}{Number.isInteger(end) && <span>Land: {end}</span>}</figcaption>
     <div className={`relative select-none ${compact ? 'number-line-track mt-1' : 'mt-2 h-40'}`} role="group" aria-label={`Number line from 0 to ${limit}`}>
       {step && <div className="pond-path" aria-hidden="true" dir={step < 0 ? 'rtl' : 'ltr'}>
         {Array.from({length:total}, (_,i) => <span key={i} data-jumped={i < trail.length}>{i < trail.length ? trail[i] : step > 0 ? '→' : '←'}</span>)}

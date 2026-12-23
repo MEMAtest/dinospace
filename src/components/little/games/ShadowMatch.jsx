@@ -1,3 +1,4 @@
+import Cue from '../../shared/Cue.jsx';
 import {newShadows} from '../../../data/matchingSession.js';
 import MissionFlow from '../../games/MissionFlow.jsx';
 import './shadowPlay.css';
@@ -53,7 +54,7 @@ const ShadowRound = ({ target, shadows, last, paused, mirror, similar, complete,
   };
   const [replays,setReplays] = useState(0);
   const assisted = manualHint || usedTurn || hint.strongHint;
-  const next = () => complete({ praise: false, delay: 0, firstAttempt: hint.mistakes === 0 && !assisted, independent: hint.mistakes === 0 && !assisted, hints: assisted || hint.strongHint ? 1 : 0, art: <Dino kind={target} className="mx-auto w-4/5" />, review: <div className="rounded-2xl bg-sky-50 p-3 text-left"><h3 className="font-black text-indigo-950">{SHADOW_DINO_NAMES[target]}</h3><p className="mt-1 text-sm font-bold text-indigo-950">{SHADOW_FACTS[target]}</p><button type="button" onClick={sayCreature} className="mt-2 min-h-12 rounded-full bg-white px-4 font-black text-sky-950">Hear the fact again</button></div> });
+  const next = () => complete({ praise: false, delay: 0, firstAttempt: hint.mistakes === 0 && !assisted, independent: hint.mistakes === 0 && !assisted, hints: assisted || hint.strongHint ? 1 : 0, art: <Dino kind={target} className="mx-auto w-4/5" />, review: <div className="rounded-2xl bg-sky-50 p-3 text-left"><h3 className="font-black text-indigo-950">{SHADOW_DINO_NAMES[target]}</h3><p className="mt-1 text-sm font-bold text-indigo-950">{SHADOW_FACTS[target]}</p><button type="button" onClick={sayCreature} className="mt-2 min-h-12 rounded-full bg-white px-4 font-black text-sky-950"><Cue kind="hear">Hear the fact again</Cue></button></div> });
   const shadowAt = point => shadows.find(kind => pointInRect(point, shadowRefs.current[kind]?.getBoundingClientRect(), 0));
 
   return (
@@ -67,8 +68,8 @@ const ShadowRound = ({ target, shadows, last, paused, mirror, similar, complete,
         <strong>{SHADOW_DINO_NAMES[target]}</strong>
       </div>
       <p className="shadow-instruction" role="status" data-shadow-cue={missed?'retry':manualHint?'clue':'look'}>
-        {matched ? SHADOW_FACTS[target] : manualHint ? 'Try the golden outline.' :
-          (missed?'Try again. ':mirror?'Look the other way! ':'Tap or drag. ')+SHADOW_FEATURES[target]}
+        <span className={matched||manualHint||missed||mirror?undefined:'said'}>{matched ? SHADOW_FACTS[target] : manualHint ? 'Try the golden outline.' :
+          (missed?'Try again. ':mirror?'Look the other way! ':'Tap or drag. ')+SHADOW_FEATURES[target]}</span>
       </p>
       <div data-shadow-pieces className="shadow-choices" data-count={count}>
         {shadows.map((kind,index)=><button key={kind} type="button" ref={el=>{shadowRefs.current[kind]=el}}
@@ -83,10 +84,10 @@ const ShadowRound = ({ target, shadows, last, paused, mirror, similar, complete,
             <RotateCcw size={20} aria-hidden="true" /> Turn picture
           </button>}
           <button type="button" aria-pressed={manualHint} onClick={() => { setManualHint(true); hint.touch(); }} className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-white bg-white/80 px-4 font-black text-indigo-950">
-            <Search size={20} aria-hidden="true" /> Show me a clue
+            <Cue kind="hint">Show me a clue</Cue>
           </button>
         </> : <>
-          <button type="button" onClick={()=>{setReplays(n=>n+1);sayCreature()}}>Hear again</button>
+          <button type="button" onClick={()=>{setReplays(n=>n+1);sayCreature()}}><Cue kind="hear">Hear again</Cue></button>
           <MissionFlow key={replays} locked={!paused} last={last} next={next} speechDone delay={replays ? 7000 : 3200}/>
           <button type="button" className="shadow-next" onClick={next}>Next match →</button>
         </>}

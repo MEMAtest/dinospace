@@ -68,6 +68,9 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 
 ## Rules the next agent should keep
 
+- Children should not have to read to play. Say an instruction (add it to `GUIDE_LINES` or `src/data/spokenLines.js`, then run `VOICE_PROXY_URL=https://dinospace.netlify.app/api/voice npm run voice:offline`) and wrap its on-screen copy in `className="said"`. Tool buttons use `Cue`, progress uses `Steps`.
+- Play should not stop. Mark the forward button on a cover, round or chapter end with `data-keep-going`.
+
 - Adding a line to a game requires adding it to `LITTLE_VOICE_LINES` (little games) or the corpus. Otherwise it's silent offline.
 - Don't put randomness in render. Use `useState` initialisers or `seededShuffle` (`src/components/little/littleKit.js`); the React hooks lint (v7) is strict about this.
 - New little games go through `LittleGameShell` and `LITTLE_LEVELS`, and get an entry in `LITTLE_EXPLORER_GAME_IDS` and `gameCatalog.jsx`.

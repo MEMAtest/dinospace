@@ -1,3 +1,5 @@
+import Steps from '../shared/Steps.jsx';
+import Cue from '../shared/Cue.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { BookOpen, ExternalLink, Headphones, Search } from 'lucide-react';
 import { Dino } from '../little/DinoArt.jsx';
@@ -165,9 +167,9 @@ export default function FactFinder({ playerId = 'amari', onBack, onLaunchGame, s
               {!lastFact ? 'Next fact' : onLaunchGame ? `Explore in ${visibleSelection.exploreLabel}` : 'Choose another topic'}
             </button>
             {soundOn && factAudio && <button type="button" className="focus-game-button" onClick={() => playClip(factAudio, 'fact')} aria-label={factAudio.text===fact.text?'Hear fact':'Hear name'}>
-              <Headphones className="mr-1 inline" aria-hidden="true" size={18} /> {playingKey === 'fact' ? 'Playing' : factAudio.text===fact.text?'Hear fact':'Hear name'}
+              <Cue kind="hear">{playingKey === 'fact' ? 'Playing' : factAudio.text===fact.text?'Hear fact':'Hear name'}</Cue>
             </button>}
-            <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
+            <button type="button" className="focus-game-button" onClick={() => setPanel('options')}><Cue kind="options">Options</Cue></button>
           </div>
         </article> : <>
           <div className="fact-focus-search">
@@ -199,7 +201,7 @@ export default function FactFinder({ playerId = 'amari', onBack, onLaunchGame, s
           </label>}
           <div className="focus-game-actions mt-3">
             {!entries.length && <button type="button" className="focus-game-button is-primary" onClick={showAllTopics}>Show all topics</button>}
-            <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
+            <button type="button" className="focus-game-button" onClick={() => setPanel('options')}><Cue kind="options">Options</Cue></button>
             {onBack && <button type="button" className="focus-game-button" onClick={leave}>Back</button>}
           </div>
         </>}
@@ -221,6 +223,14 @@ function FactTrail({player,sound,toggle,busy,play,silence,browse}) {
     setWrong('');
     setTurn(turn);
   };
+  // Say which picture to look for as each new one arrives.
+  const ask = useRef(null);
+  useEffect(() => { ask.current = () => { if (!solved) play(name || recording, 'hint'); }; });
+  useEffect(() => {
+    if (!sound) return undefined;
+    const timer = setTimeout(() => ask.current?.(), 600);
+    return () => clearTimeout(timer);
+  }, [cursor, sound]);
   const next = () => {
     silence();
     update({cursor:cursor+1,solved:false});
@@ -236,12 +246,12 @@ function FactTrail({player,sound,toggle,busy,play,silence,browse}) {
     play(recording,'discovery');
   };
   return <main className="fact-trail" data-board-focus="">
-    <header>Fact Finder · Trail {1+Math.floor(cursor/6)} · {cursor%6+1} of 6
-      <button onClick={browse}>Explore topics</button>
+    <header><Steps at={cursor%6+1} of={6} label="Discovery" />
+      <button onClick={browse}><Cue kind="map">Explore topics</Cue></button>
     </header>
     <section className="fact-clue" ref={targetRef} aria-live="polite">
       <h1>{solved ? target.name+'!' : (target.id.startsWith('space-')?'Find ':'Find the ')+target.name}</h1>
-      {solved ? fact : wrong || 'Tap the picture or bring it here.'}
+      {solved ? fact : wrong || <span className="said">Tap the picture or bring it here.</span>}
     </section>
     <div className="fact-pictures">
       {pictures.map(record=><button key={record.id} data-topic={record.id} disabled={solved}
@@ -252,10 +262,10 @@ function FactTrail({player,sound,toggle,busy,play,silence,browse}) {
     </div>
     <div role="status">{failed ? 'Keep playing. This device could not save.' : !solved && cursor>0 ? 'Last discovery · '+factStop(cursor-1).fact : solved && last ? 'Six discoveries! Ready for another trail?' : ''}</div>
     <footer>
-      {sound && <button onClick={()=>play(solved || !name ? recording : name,'repeat')}><Headphones size={18}/>{(solved || !name) && recording.text===fact ? 'Hear fact' : 'Hear name'}</button>}
-      {!solved && toggle && <button onClick={toggle}>{sound?'Sound off':'Sound on'}</button>}
+      {sound && <button onClick={()=>play(solved || !name ? recording : name,'repeat')}><Cue kind="hear">{(solved || !name) && recording.text===fact ? 'Hear fact' : 'Hear name'}</Cue></button>}
+      {!solved && toggle && <button onClick={toggle}><Cue kind={sound?'mute':'hear'}>{sound?'Sound off':'Sound on'}</Cue></button>}
       {solved && <><MissionFlow locked last={last} next={next} speechDone={!busy} delay={5000}/>
-        <button className="trail-next" onClick={next}>{last?'Next trail':'Next clue'}</button></>}
+        <button data-keep-going="round" className="trail-next" onClick={next}>{last?'Next trail':'Next clue'}</button></>}
     </footer>
   </main>;
 }

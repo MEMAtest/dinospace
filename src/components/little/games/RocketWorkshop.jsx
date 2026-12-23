@@ -1,3 +1,4 @@
+import Cue from '../../shared/Cue.jsx';
 import OrbitTrip from './OrbitTrip.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RocketPart } from '../VehicleArt.jsx';
@@ -163,9 +164,7 @@ export default function RocketWorkshop({
     <section className="rw-bay" data-board-focus="" data-flight={phase}>
       <header>
         <h1>🚀 Rocket Builder</h1>
-        <button type="button" disabled={busy} onClick={lessons}>
-          Lessons
-        </button>
+        <button type="button" disabled={busy} onClick={lessons}><Cue kind="lessons">Lessons</Cue></button>
       </header>
       <nav aria-label="Rocket parts">
         {steps.map((name, k) => (
@@ -178,7 +177,7 @@ export default function RocketWorkshop({
       </nav>
       <div className="rw-stage">
         <ToyStage name="rocket" model={model} label="My rocket. Drag or press left and right to turn. Home faces forward." turnable />
-        {!busy && <small className="rw-turn">↔ Drag to turn</small>}
+        {!busy && <small className="rw-turn" aria-label="Drag to turn">↔</small>}
         <svg className="rw-ship" viewBox="0 0 200 305" role="img" aria-label="My rocket">
           {[3, 2, 0, 1].map((k) => (
             <g key={k} opacity={design[k] === null ? 0.56 : 1}>

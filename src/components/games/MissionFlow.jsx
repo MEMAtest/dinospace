@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import { useEffect, useRef, useState } from 'react';
 import './missionFlow.css';
 
@@ -26,7 +27,7 @@ export default function MissionFlow({ locked, last = false, next, speechDone, de
   return (
     <button type="button" data-flow-hold aria-pressed={held} className="focus-game-button"
       onClick={() => setHeld(!held)}>
-      {held ? 'Resume' : 'Pause'}
+      <Cue kind={held ? 'go' : 'pause'}>{held ? 'Resume' : 'Pause'}</Cue>
     </button>
   );
 }

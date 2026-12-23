@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import { readCountTrail, saveCountTrail } from '../../data/countTrail.js';
 import { surveySize } from './numberToys.js';
 import { Survey, Welcome } from './NumberStage.jsx';
@@ -880,9 +881,7 @@ const AmariCountTheStars = ({
                 cancelNarration();
                 setOptionsOpen(true);
               }}
-            >
-              Options
-            </button>
+            ><Cue kind="options">Options</Cue></button>
           )}
         </header>
         <section className="pick-sky">
@@ -946,7 +945,7 @@ const AmariCountTheStars = ({
             <>
               <p role="status">{display.explanation}</p>
               <div>
-                {soundOn && <button onClick={replayPrevious}>Hear explanation</button>}
+                {soundOn && <button onClick={replayPrevious}><Cue kind="hear">Hear explanation</Cue></button>}
                 <button
                   className="pick-main"
                   autoFocus
@@ -971,12 +970,10 @@ const AmariCountTheStars = ({
                   ))}
                 </div>
               </div>
-              <p role="status">{hintText || 'Tap each one or slide across them.'}</p>
+              <p role="status">{hintText || <span className="said">Tap each one or slide across them.</span>}</p>
               <div>
                 {!roundHadHint && (
-                  <button className="count-survey-hint" onClick={showCountingClue}>
-                    Show a clue
-                  </button>
+                  <button className="count-survey-hint" onClick={showCountingClue}><Cue kind="hint">Show a clue</Cue></button>
                 )}
                 {previous && (
                   <button
@@ -1014,7 +1011,7 @@ const AmariCountTheStars = ({
               </p>
               {needsCompletion ? <p role="alert">{saveMessage || receiptError || 'Saving your survey…'}</p> : null}
               <div>
-                {soundOn && !needsCompletion && <button onClick={replayFact}>Hear explanation</button>}
+                {soundOn && !needsCompletion && <button onClick={replayFact}><Cue kind="hear">Hear explanation</Cue></button>}
                 {needsCompletion ? (
                   <button ref={nextRef} disabled={receiptBusy} onClick={retryCompletion}>
                     {completionSaved ? 'Retry saved stars' : 'Retry saving survey'}
@@ -1125,6 +1122,7 @@ const AmariCountTheStars = ({
               ) : (
                 <button
                   type="button"
+                  data-keep-going={phase === 'complete' ? '' : 'cover'}
                   className="focus-game-button is-primary"
                   onClick={pendingStart ? retryStart : () => startEpisode(nextIndex)}
                   disabled={!canStart}
@@ -1132,9 +1130,7 @@ const AmariCountTheStars = ({
                   {pendingStart ? 'Retry saving survey' : nextLabel}
                 </button>
               )}
-              <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>
-                Options
-              </button>
+              <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
             </div>
           </>
         ) : null}

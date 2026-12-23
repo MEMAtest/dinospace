@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import { useRef, useState } from 'react';
 import { STAMPS, TEXTURES } from '../../data/colouringEffects.js';
 import { COLOURING_GROUPS, COLOURING_PICTURES } from '../../data/colouringPictures.js';
@@ -198,7 +199,7 @@ export default function CreativeCanvas({ playerId, mixing = false, onLessons, on
             : <button type="button" className="focus-game-button" onClick={onLessons}>Shape lessons</button>}
           {mixing ? <button type="button" className="focus-game-button" onClick={onLessons}>Paint lessons</button>
             : <button type="button" className="focus-game-button" onClick={() => setView('tools')}>Tools</button>}
-          <button type="button" className="focus-game-button" onClick={openMore}>Options</button>
+          <button type="button" className="focus-game-button" onClick={openMore}><Cue kind="options">Options</Cue></button>
         </div>
       </>}
       {notice && <p className="sr-only" role="status">{notice}</p>}

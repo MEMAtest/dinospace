@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import { useState, useEffect, useRef } from 'react';
 import { COUNT_LEVELS } from '../../data/index.js';
 import { pickRandom, shuffle, getPraise } from '../../utils.js';
@@ -164,7 +165,7 @@ const CountTheStars = ({ onBack, playSfx, soundOn, onToggleSound, speak, onCeleb
         <div className="focus-game-actions mt-3">
           {locked ? <button type="button" className="focus-game-button is-primary" onClick={showNext}>{sessionSaveError ? 'Retry save' : finalReview ? 'Finish level' : 'Next round'}</button>
             : phase === 'answer' && <button type="button" className="focus-game-button" onClick={resetCount}>Count again</button>}
-          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
         </div>
       </>}
     </main>

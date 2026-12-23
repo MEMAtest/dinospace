@@ -1,0 +1,20 @@
+.cue{margin:0!important;display:grid;place-items:center;line-height:0}
+.cue>svg{width:clamp(23px,3.4vmin,32px);height:clamp(23px,3.4vmin,32px)}
+.cue[data-cue=hint]>svg{fill:#ffe45c}
+.cue-word{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Tool buttons shrink to round pictures so the answers keep the room. */
+button:has(>.cue){position:relative;display:inline-grid!important;place-items:center;flex:0 0 auto!important;width:clamp(50px,7.4vmin,70px)!important;min-width:0!important;height:clamp(50px,7.4vmin,70px)!important;min-height:0!important;padding:0!important;border-radius:50%!important}
+header button:has(>.cue),.adventure-panel button:has(>.cue){width:48px!important;height:48px!important}
+.focus-game-actions:has(>button>.cue){justify-content:center;align-items:center}
+.step-dots{display:inline-flex!important;margin:0!important;align-items:center;justify-content:center;gap:clamp(4px,.8vmin,8px);vertical-align:middle}
+.step-dots i{width:clamp(9px,1.5vmin,14px);height:clamp(9px,1.5vmin,14px);border-radius:50%;background:#fff;border:2px solid #8aa0c8;box-sizing:border-box}
+.step-dots i[data-state=done]{background:#34d399;border-color:#0f9f72}
+.step-dots i[data-state=now]{background:#ffd23c;border-color:#d98a00;transform:scale(1.32)}
+/* Spoken instructions: read aloud on arrival and by screen readers, but not
+   shown as another line to read. Feedback after a try is always shown. */
+.said{position:absolute!important;width:1px!important;height:1px!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+
+/* An instruction line whose words are only spoken takes no room of its own. */
+:is(p,h1):has(>.said:only-child){position:relative;min-height:0!important;margin-block:0!important;padding-block:0!important;border-width:0!important;background:none!important;box-shadow:none!important;line-height:0}
+.letter-tools button .cue{color:#42318d!important}
+.safari-voice .safari-listen .cue{position:static!important;width:auto!important;height:auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;transform:none!important;translate:none!important}

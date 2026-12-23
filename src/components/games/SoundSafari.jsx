@@ -1,3 +1,5 @@
+import Steps from '../shared/Steps.jsx';
+import Cue from '../shared/Cue.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 import MissionFlow from './MissionFlow.jsx';
@@ -539,7 +541,7 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
   return <div className="focus-game safari-focus" data-board-focus="" data-safari-round={menu ? undefined : round.id} data-safari-stage={chapter?.id}>
     <main className={`focus-game-body ${menu || optionsOpen ? 'is-menu' : ''}`}>
       <header className="focus-game-heading">
-        {!menu && <p>Sound Safari · {chapter.title} · {roundIndex + 1} of 6</p>}
+        {!menu && <p><Steps at={roundIndex + 1} of={6} /></p>}
         <h1 ref={headingRef} tabIndex={-1}>{chapterResult ? 'Chapter complete!' : menu ? 'Sound Safari' : instruction}</h1>
         {!menu && <div className="safari-trail" aria-hidden="true">
           {Array.from({ length: 6 }, (_, index) => <span key={index}
@@ -552,8 +554,8 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
         {!run.ready && <p className="focus-game-message">Ask a grown-up to check the taught sounds and recordings.</p>}
         <div className="focus-game-actions">
           {progressError ? <button type="button" className="focus-game-button is-primary" disabled={rewardDrainPending} onClick={retryProgressRead}>{!progressState.ok ? 'Retry saved progress' : 'Retry reward confirmation'}</button>
-            : <button type="button" className="focus-game-button is-primary" disabled={!canStart} onClick={() => { if (chapterResult && sessionTarget > 0) backToChapters(); else void startChapter(nextChapterIndex); }}>{startPending ? 'Opening chapter…' : nextLabel}</button>}
-          <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>
+            : <button data-keep-going={chapterResult ? '' : 'cover'} type="button" className="focus-game-button is-primary" disabled={!canStart} onClick={() => { if (chapterResult && sessionTarget > 0) backToChapters(); else void startChapter(nextChapterIndex); }}>{startPending ? 'Opening chapter…' : nextLabel}</button>}
+          <button type="button" className="focus-game-button" onClick={openOptions}><Cue kind="options">Options</Cue></button>
         </div>
       </> : <>
         {saveFailed && <p role="status">This turn could not be saved.</p>}
@@ -562,9 +564,9 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
           {(canHear || listen) && <div className="safari-voice">
             <button type="button" className="focus-game-button safari-listen" onClick={event => { if (event.detail && pointer.current?.dragged) return; if (canHear) prompt(); else setClueText(`Find the word starting with ${round.target.sound}.`); }}
               onPointerDown={listen ? beginDrag : undefined} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}>
-              {canHear ? <><Volume2 size={23} aria-hidden="true" />{audioPrompt}</> : <>/{round.target.sound}/</>}
+              {canHear ? <Cue kind="hear">{audioPrompt}</Cue> : <>/{round.target.sound}/</>}
             </button>
-            {listen && <small>Tap a picture or drag the sound</small>}
+            {listen && <small className="said">Tap a picture or drag the sound</small>}
             <span hidden aria-hidden="true" ref={ghost}>{showVisualPrompt ? round.target?.sound : <Volume2 />}</span>
           </div>}
           {blend && <div className="safari-blend" aria-label="Blend tiles" data-ready={showPictures}>
@@ -593,11 +595,11 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
         {audioNote && <p role="status">{audioNote}</p>}
         <div className="focus-game-actions">
           {completionError ? <button ref={nextRef} type="button" disabled={completionPending} onClick={retryChapterSave} className="focus-game-button is-primary">Retry saving this chapter</button>
-            : correct ? <button ref={nextRef} type="button" disabled={completionPending} onClick={moveNext} className="focus-game-button is-primary">{completionPending ? 'Saving…' : roundIndex === 5 ? 'Finish chapter' : 'Next challenge'}</button>
+            : correct ? <button data-keep-going="round" ref={nextRef} type="button" disabled={completionPending} onClick={moveNext} className="focus-game-button is-primary">{completionPending ? 'Saving…' : roundIndex === 5 ? 'Finish chapter' : 'Next challenge'}</button>
               : segment && <button type="button" disabled={selectedSounds.length !== round.word.phonemes.length} onClick={submitSegments} className="focus-game-button is-primary">Check sounds</button>}
           {correct && !completionPending && !completionError && <MissionFlow key={round.id} locked next={moveNext} speechDone={!explaining} />}
-          {correct && explanationAudioReady && !completionError && !completionPending && <button type="button" onClick={playExplanation} className="focus-game-button">Hear sounds and word</button>}
-          {!correct && !completionError && !completionPending && <button type="button" onClick={openOptions} className="focus-game-button">Options</button>}
+          {correct && explanationAudioReady && !completionError && !completionPending && <button type="button" onClick={playExplanation} className="focus-game-button"><Cue kind="hear">Hear sounds and word</Cue></button>}
+          {!correct && !completionError && !completionPending && <button type="button" onClick={openOptions} className="focus-game-button"><Cue kind="options">Options</Cue></button>}
         </div>
       </>}
     </main>

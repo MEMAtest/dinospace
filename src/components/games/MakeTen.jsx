@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import { useEffect, useRef, useState, useMemo } from 'react';
 import {
   rounds,
@@ -132,7 +133,7 @@ function PlanetGame({ onPhaseChange, playerId, playSfx, soundOn, onToggleSound, 
           ? 'Too many. Undo or pick a smaller number.'
           : total === 10
             ? 'Check your answer.'
-            : 'Tap or slide across the empty rings.';
+            : <span className="said">Tap or slide across the empty rings.</span>;
   return (
     <section className="mt-game" data-board-focus="" data-round={round + 1}>
       <header>
@@ -243,25 +244,21 @@ function PlanetGame({ onPhaseChange, playerId, playSfx, soundOn, onToggleSound, 
         <div className="mt-actions">
           {!finished && !solved && (
             <>
-              <button disabled={!count} type="button" onClick={() => update(slots.slice(0, -1))}>
-                Undo
-              </button>
+              <button disabled={!count} type="button" onClick={() => update(slots.slice(0, -1))}><Cue kind="undo">Undo</Cue></button>
               <button
                 type="button"
                 onClick={() => {
                   setHint(true);
                   setWrong(false);
                 }}
-              >
-                Hint
-              </button>
+              ><Cue kind="hint">Hint</Cue></button>
               <button type="button" className="mt-go" disabled={!count} onClick={() => check(count)}>
                 Check answer
               </button>
             </>
           )}
           {(solved || finished) && (
-            <button type="button" className="mt-go" disabled={failed} onClick={nextRound}>
+            <button data-keep-going="round" type="button" className="mt-go" disabled={failed} onClick={nextRound}>
               {finished ? 'Play again' : 'Next →'}
             </button>
           )}

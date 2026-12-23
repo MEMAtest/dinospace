@@ -1,3 +1,5 @@
+import Steps from '../shared/Steps.jsx';
+import Cue from '../shared/Cue.jsx';
 import { Lightbulb, Volume2, Settings, ArrowRight } from 'lucide-react';
 import MonsterTray from './MonsterTray.jsx';
 import MissionFlow from './MissionFlow.jsx';
@@ -490,7 +492,7 @@ const MonsterMath = ({ cancelNarration = () => {}, onBack, playSfx = () => {}, s
         {!menu && <p>
           {levelUp && !roundIndex && !locked
             ? <strong data-level-up role="status">★ New level! {episode.title}</strong>
-            : <>Level {episodeIndex + 1} · {episode.title} · {roundIndex + 1} of {rounds.length}</>}
+            : <Steps at={roundIndex + 1} of={rounds.length} />}
         </p>}
         <h1 ref={headingRef} tabIndex={-1}>{phase === 'done' ? 'Level complete!' : menu ? 'Monster Math' : question?.prompt}</h1>
       </header>
@@ -502,8 +504,8 @@ const MonsterMath = ({ cancelNarration = () => {}, onBack, playSfx = () => {}, s
         <div className="focus-game-actions">
           {!progressState.ok || rewardClaimError
             ? <button type="button" className="focus-game-button is-primary" onClick={!progressState.ok ? retryProgressRead : () => void drainPendingRewards()} disabled={progressRetryBusy || rewardDrainBusy}>{!progressState.ok ? 'Retry saved progress' : 'Retry reward confirmation'}</button>
-            : <button type="button" className="focus-game-button is-primary" disabled={!canStartEpisode} onClick={() => startEpisode(nextIndex)}>{rewardDrainBusy ? 'Checking saved progress…' : nextLabel}</button>}
-          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+            : <button data-keep-going="" type="button" className="focus-game-button is-primary" disabled={!canStartEpisode} onClick={() => startEpisode(nextIndex)}>{rewardDrainBusy ? 'Checking saved progress…' : nextLabel}</button>}
+          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
         </div>
       </> : question && <>
         <div data-monster-model>
@@ -525,10 +527,10 @@ const MonsterMath = ({ cancelNarration = () => {}, onBack, playSfx = () => {}, s
             <MissionFlow key={roundIndex} locked={locked} delay={950}
               next={nextQuestion} speechDone={animationDone && (speechDone || !soundOn)} />
             {!locked && !hadHint && <button type="button" className="focus-game-button monster-hint" onClick={requestHint}>
-              <Lightbulb aria-hidden="true" /> Hint
+              <Cue kind="hint">Hint</Cue>
             </button>}
             {!locked && soundOn && <button type="button" className="focus-game-button" onClick={replayPrompt}>
-              <Volume2 aria-hidden="true" /> Listen
+              <Cue kind="hear">Listen</Cue>
             </button>}
             {!locked && <button type="button" className="focus-game-button monster-settings" aria-label="Options" onClick={() => setOptionsOpen(true)}>
               <Settings aria-hidden="true" />

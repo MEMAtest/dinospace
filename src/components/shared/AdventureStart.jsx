@@ -1,3 +1,4 @@
+import Cue from './Cue.jsx';
 import { Check, Play, Settings } from 'lucide-react';
 import './adventure.css';
 
@@ -18,10 +19,10 @@ export default function AdventureStart({ title, prompt, picture, choices = [], s
             </button>)}
         </div>}
         {children}
-        <button type="button" className="adventure-play" onClick={onStart} disabled={disabled}>
+        <button data-keep-going="cover" type="button" className="adventure-play" onClick={onStart} disabled={disabled}>
           <Play aria-hidden="true" fill="currentColor" />{label}
         </button>
-        <button type="button" className="adventure-options" onClick={onOptions}><Settings size={18} aria-hidden="true" />Options</button>
+        <button type="button" className="adventure-options" onClick={onOptions}><Cue kind="options">Options</Cue></button>
       </div>
     </section>
   </main>;

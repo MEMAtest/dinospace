@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Headphones, Settings } from 'lucide-react';
 import { CONTINENTS, CURRICULUM_MODULES, getCurriculumModule, OCEANS } from '../../data/curriculumModules.js';
@@ -74,7 +75,7 @@ const ChoiceArt = ({ item }) => {
 
 // Deliberately resolves only reviewed, packaged ElevenLabs clips. Missing
 // entries render no control; there is no browser/device speech fallback.
-const PackagedAudioButton = ({ text, label = 'Hear', soundOn, compact = false }) => {
+const PackagedAudioButton = ({ text, label = 'Hear', soundOn, compact = false, auto = false }) => {
   const logHint = useContext(CurriculumHintContext);
   const clip = getCurriculumVoiceClip(text);
   const audioRef = useRef(null);
@@ -98,9 +99,8 @@ const PackagedAudioButton = ({ text, label = 'Hear', soundOn, compact = false })
     audioRef.current?.pause();
     audioRef.current = null;
   }, []);
-  if (!clip) return null;
-  const play = () => {
-    if (!soundOn) return;
+  const play = (asked = true) => {
+    if (!soundOn || !clip) return;
     const hintType = label === 'Hear why' ? 'explanation'
       : label === 'Hear prompt' ? 'prompt'
         : label === 'Hear lesson' ? 'lesson'
@@ -109,7 +109,7 @@ const PackagedAudioButton = ({ text, label = 'Hear', soundOn, compact = false })
               : label === 'Hear observation' ? 'observation'
                 : label === 'Hear word' ? 'vocabulary'
                   : 'audio_help';
-    logHint(hintType);
+    if (asked) logHint(hintType);
     const generation = playbackGeneration.current + 1;
     playbackGeneration.current = generation;
     audioRef.current?.pause();
@@ -124,7 +124,16 @@ const PackagedAudioButton = ({ text, label = 'Hear', soundOn, compact = false })
     }).catch(() => { if (playbackGeneration.current === generation) setPlaying(false); });
   };
   const isPlaying = playing && soundOn;
-  return <button type="button" onClick={play} disabled={!soundOn} className={`inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-indigo-200 bg-white px-3 py-2 text-xs font-black text-indigo-700 shadow-sm disabled:cursor-not-allowed disabled:opacity-50 ${compact ? 'quest-audio-compact' : ''}`} aria-label={`${label}: ${text}`} title={`${label}: ${text}`}><Headphones size={16} className={isPlaying ? 'animate-pulse' : ''} aria-hidden="true" /><span className={compact ? 'sr-only' : undefined}>{isPlaying ? 'Playing' : label}</span></button>;
+  // The question is read out on arrival, so nobody has to read it first.
+  const playRef = useRef(play);
+  useEffect(() => { playRef.current = play; });
+  useEffect(() => {
+    if (!auto) return undefined;
+    const timer = setTimeout(() => playRef.current(false), 450);
+    return () => clearTimeout(timer);
+  }, [auto, clip]);
+  if (!clip) return null;
+  return <button type="button" onClick={() => play()} disabled={!soundOn} className={`inline-flex min-h-12 items-center gap-2 rounded-xl border-2 border-indigo-200 bg-white px-3 py-2 text-xs font-black text-indigo-700 shadow-sm disabled:cursor-not-allowed disabled:opacity-50 ${compact ? 'quest-audio-compact' : ''}`} aria-label={`${label}: ${text}`} title={`${label}: ${text}`}><Cue kind="hear">{isPlaying ? 'Playing' : label}</Cue></button>;
 };
 
 const CurriculumMap = ({ round, selected, onPick, disabled, showLabels = false }) => {
@@ -803,8 +812,8 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
             <h2 className="text-xl font-extrabold">Discovery run complete!</h2>
             <p className="focus-game-message pattern-focus-explanation">You explored <strong>{roundOrder.length}</strong> questions. Your badge is in Stickers.</p>
             <div className="focus-game-actions">
-              {!persistenceIssue && <button type="button" onClick={replayQueue} className="focus-game-button is-primary">Play this level again</button>}
-              <button type="button" className="focus-game-button" onClick={() => setPanel('options')}>Options</button>
+              {!persistenceIssue && <button data-keep-going="" type="button" onClick={replayQueue} className="focus-game-button is-primary">Play this level again</button>}
+              <button type="button" className="focus-game-button" onClick={() => setPanel('options')}><Cue kind="options">Options</Cue></button>
               <button type="button" className="focus-game-button" onClick={leaveQuest}>Finish</button>
             </div>
           </> : <section className="quest-play-stage" aria-labelledby="quest-prompt">
@@ -828,15 +837,15 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
               {round.type === 'investigation' && <InvestigationRound round={round} prediction={prediction} onPredict={handlePrediction} onConclude={handleInvestigationConclusion} disabled={disabled} selected={selected} soundOn={soundOn && !persistenceIssue} />}
             </div>
             <p role="status" className="quest-hint">
-              {feedback || (mapRound ? 'Tap a place or drag the plane there.' :
+              {feedback || (mapRound ? <span className="said">Tap a place or drag the plane there.</span> :
                 round.type === 'route' ? 'Use the arrows to sail.' :
                 round.type === 'sequence' ? 'Start with the oldest clue.' :
-                round.type === 'investigation' && !prediction ? 'Choose your prediction.' : 'Tap your answer.')}
+                round.type === 'investigation' && !prediction ? 'Choose your prediction.' : <span className="said">Tap your answer.</span>)}
             </p>
             {!persistenceIssue && <div className="quest-tools">
               {soundOn && <PackagedAudioButton key={round.id + locked + feedbackVoice}
                 text={locked ? round.explanation : feedbackVoice || round.prompt}
-                label={locked ? 'Hear fact' : feedbackVoice ? 'Hear clue' : 'Hear prompt'} soundOn />}
+                label={locked ? 'Hear fact' : feedbackVoice ? 'Hear clue' : 'Hear prompt'} soundOn auto />}
               {locked && <>
                 <button type="button" data-flow-hold aria-pressed={paused} onClick={() => setPaused(!paused)}>{paused ? 'Resume' : 'Pause'}</button>
                 <button type="button" data-quest-next onClick={advance}>Next →</button>

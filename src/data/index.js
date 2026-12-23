@@ -999,6 +999,7 @@ export const GAME_LABELS = {
   shadowmatch: 'Shadow Match',
   rocketbuilder: 'Rocket Builder',
   fuelup: 'Fuel Up',
+  rescuestreet: 'Rescue Street',
   firerescue: 'Fire Truck Rescue',
   ladder: 'Ladder Rescue',
 };

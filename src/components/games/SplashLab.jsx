@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BookOpen, Check, Hand, Undo2, FilePlus2, ArrowRight, Star } from 'lucide-react';
 import { colourName, paintBoard, pigments, quests, shades } from './splashPaint.js';
@@ -150,7 +151,7 @@ export default function SplashLab({prior, playerId, onLessons, onLaunchGame, pla
   return <main className="splash-lab" data-board-focus="">
     <header>
       <h1>Colour Mixing Lab</h1>
-      <button onClick={()=>onLessons({...board.current,playerId,paint,result,notice,painted})}><BookOpen/>Lessons</button>
+      <button onClick={()=>onLessons({...board.current,playerId,paint,result,notice,painted})}><Cue kind="lessons">Lessons</Cue></button>
     </header>
     <div className="splash-goal">
       {goal?<><span>Make {goal.name.toLowerCase()}</span>
@@ -167,7 +168,7 @@ export default function SplashLab({prior, playerId, onLessons, onLaunchGame, pla
         onPointerCancel={e=>finish(e.pointerId)} onLostPointerCapture={e=>finish(e.pointerId)}/>
       {!painted&&<div className="splash-ghost" aria-hidden="true">
         <div style={{'--colour':shades[paint]}}><Hand/></div>
-        <b>Tap or drag to paint!</b>
+        <b className="said">Tap or drag to paint!</b>
       </div>}
       {painted&&<div className="splash-toast" role="status">
         {celebrate&&<Star fill="#ffce31"/>}{notice} {storageError||(!blendedText(notice)&&'· Paint on top to mix.')}
@@ -182,7 +183,7 @@ export default function SplashLab({prior, playerId, onLessons, onLaunchGame, pla
       </button>)}
     </div>
     <footer>
-      <button disabled={!canUndo} onClick={()=>changeSheet(false)}><Undo2/>Undo</button>
+      <button disabled={!canUndo} onClick={()=>changeSheet(false)}><Cue kind="undo">Undo</Cue></button>
       {onLaunchGame&&<button aria-label="Send scarf to Dinosaur Discovery" data-scarf-colour={shades[result]} onClick={send}>
         <svg viewBox="0 0 52 48" aria-hidden="true" fill={shades[result]} stroke="white" strokeWidth="2"><path d="M12 15L8 43L22 45L27 15M22 17L34 42L46 36L33 12"/><rect x="4" y="4" width="44" height="17" rx="8"/></svg>
         Send scarf <ArrowRight/>

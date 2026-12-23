@@ -1,3 +1,5 @@
+import Steps from '../shared/Steps.jsx';
+import Cue from '../shared/Cue.jsx';
 import {readSession,shadowSession} from '../../data/matchingSession.js';
 import {storeBookmark} from '../../data/mathsBookmark.js';
 import { readRound, saveRound } from '../../data/roundBookmark.js';
@@ -25,11 +27,12 @@ import './littleFlow.css';
 //     sticker, then Again / Next game / Home.
 // The child's level is saved per game, so the games grow with them.
 
-export const BigRoundButton = ({ onClick, label, children, tone = 'bg-white text-slate-800', size = 'h-16 w-16', className = '' }) => (
+export const BigRoundButton = ({ keepGoing, onClick, label, children, tone = 'bg-white text-slate-800', size = 'h-16 w-16', className = '' }) => (
   <button
     type="button"
     onClick={onClick}
     aria-label={label}
+    data-keep-going={keepGoing}
     className={`grid ${size} shrink-0 place-items-center rounded-full border-4 border-white/80 shadow-[0_6px_0_rgba(15,23,42,.18)] transition hover:-translate-y-0.5 active:translate-y-1 active:shadow-none ${tone} ${className}`}
   >
     {children}
@@ -541,12 +544,12 @@ const LittleGameShell = ({
           label={optionsOpen ? `Back to ${title}` : parentWorld ? backLabel : 'Back to home'} />}
         {visibleBack ? <div className="min-w-0 flex-1">
           <h1>{title}</h1>
-          {phase === 'play' && <p>Round {round + 1} of {rounds}</p>}
+          {phase === 'play' && <p><Steps at={round + 1} of={rounds} label="Round" /></p>}
         </div> : <>
           <h1>{title}</h1>
-          {phase === 'play' && <p>{gameId === 'shadowmatch' ? 'Match' : 'Round'} {round + 1} of {rounds}</p>}
+          {phase === 'play' && <p><Steps at={round + 1} of={rounds} label="Round" /></p>}
         </>}
-        {!optionsOpen && phase !== 'save-error' && <button type="button" className="focus-game-button" onClick={openOptions}>Options</button>}
+        {!optionsOpen && phase !== 'save-error' && <button type="button" className="focus-game-button" onClick={openOptions}><Cue kind="options">Options</Cue></button>}
       </header>}
       {focusedControls && optionsOpen && <main className="focus-game focus-game-body is-menu z-40">
         {!visibleBack && <header className="focus-game-heading"><h1>{title}</h1></header>}
@@ -576,7 +579,7 @@ const LittleGameShell = ({
           {!focusedControls && <LevelDots level={level} total={levels.length} />}
           <p className="max-w-md rounded-2xl bg-white/90 px-5 py-2 text-lg font-black text-slate-800 shadow-lg">{level < highestLevel ? 'Practice ' : ''}Level {level + 1} of {levels.length}: {LITTLE_LEVEL_GOALS[gameId]?.[level]}{pairSafeProgress && !compactStart ? `. Available through Level ${highestLevel + 1}.` : ''}</p>
           {focusedControls
-            ? <button type="button" onClick={(event) => start(event, savedRound)} disabled={Boolean(restoredDinoReward) || (gameId === 'shadowmatch' && (shadowRewardPending || Boolean(pairSaveWarning)))} className="focus-game-button is-primary little-focus-start"><Play size={20} fill="currentColor" aria-hidden="true" />{savedRound ? `Continue · round ${savedRound.round + 1}` : `Play level ${level + 1}`}</button>
+            ? <button data-keep-going="cover" type="button" onClick={(event) => start(event, savedRound)} disabled={Boolean(restoredDinoReward) || (gameId === 'shadowmatch' && (shadowRewardPending || Boolean(pairSaveWarning)))} className="focus-game-button is-primary little-focus-start"><Play size={20} fill="currentColor" aria-hidden="true" />{savedRound ? `Continue · round ${savedRound.round + 1}` : `Play level ${level + 1}`}</button>
             : <>          <button
             type="button"
             onClick={(event) => start(event, savedRound)}
@@ -690,6 +693,7 @@ const LittleGameShell = ({
           <div className={`flex items-end ${compactDone ? 'gap-3' : 'mt-2 gap-5'}`}>
             <div className="flex flex-col items-center gap-1">
               <BigRoundButton
+                keepGoing=""
                 onClick={start}
                 label={pairSafeProgress ? pairRunActionLabel(level, result) : result.levelUp ? 'Next level' : 'Try level again'}
                 size={compactDone ? 'h-20 w-20' : 'h-28 w-28'}

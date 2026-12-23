@@ -1,3 +1,5 @@
+import Steps from '../shared/Steps.jsx';
+import Cue from '../shared/Cue.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import MissionFlow from './MissionFlow.jsx';
 import { useTileDrop } from './useTileDrop.js';
@@ -441,8 +443,8 @@ export default function GermanGarage({ onBack, playSfx, soundOn, onToggleSound, 
             ? <button className="focus-game-button is-primary" onClick={refreshProgress}>Retry progress</button>
             : pendingReward
               ? <button className="focus-game-button is-primary" onClick={retryPendingClaims}>Retry reward confirmation</button>
-              : <button className="focus-game-button is-primary" onClick={() => chooseChapter(latestChapter)}>{chapterIds.has(nextChapter.id) ? 'Replay' : 'Start'}: {nextChapter.title}</button>}
-          <button className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+              : <button data-keep-going="cover" className="focus-game-button is-primary" onClick={() => chooseChapter(latestChapter)}>{chapterIds.has(nextChapter.id) ? 'Replay' : 'Start'}: {nextChapter.title}</button>}
+          <button className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
           <button className="focus-game-button" onClick={leaveGarage}>Back</button>
         </div>
       </>}
@@ -452,7 +454,7 @@ export default function GermanGarage({ onBack, playSfx, soundOn, onToggleSound, 
   return <div className="focus-game german-focus" data-board-focus="" data-german-chapter={activeChapter?.id || 'practice'} data-german-mode={activeMode} data-german-route={currentRoute?.id || ''} data-german-step={driveState?.step ?? ''} data-run-seed={seed}>
     <main className="focus-game-body">
       <header className="focus-game-heading">
-        <p>German Garage · {isPractice ? 'Practice' : <>{activeChapter.title} · <strong className="german-focus-progress">{roundIndex + 1} of {activeChapter.goal}</strong></>}</p>
+        <p>{isPractice ? 'Practice' : <Steps at={roundIndex + 1} of={activeChapter.goal} />}</p>
         <h1>{directionLesson ? 'Learn the driving words' : currentRoute ? 'Drive to the star' : activeMode === 'paint' ? 'Paint the car' : activeMode === 'park' ? 'Tap the matching garage' : PRACTICE_MODES.find(({ id }) => id === activeMode)?.label.split(' · ')[0] || 'Choose the picture'}</h1>
       </header>
       <div className="german-focus-play">
@@ -491,10 +493,10 @@ export default function GermanGarage({ onBack, playSfx, soundOn, onToggleSound, 
       {!held && <div className="focus-game-actions">
         {soundOn && !directionLesson && (currentRoute || target) && (
           <button type="button" className="focus-game-button" onClick={() => playTerms(currentRoute?.commands || [target.name])}>
-            <Volume2 className="mr-1 inline" size={18} aria-hidden="true" /> {currentRoute ? 'Hear the commands' : 'Hear the word'}
+            <Cue kind="hear">{currentRoute ? 'Hear the commands' : 'Hear the word'}</Cue>
           </button>
         )}
-        <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+        <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
       </div>}
       </div>
     </main>

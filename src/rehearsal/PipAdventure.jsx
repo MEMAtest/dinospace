@@ -1,3 +1,6 @@
+import { speakOut, stopSpeaking } from '../data/speakOut.js';
+import { LESSONS } from './pipAdventure.js';
+import Cue from '../components/shared/Cue.jsx';
 import PipRover from './PipRover.jsx';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -21,15 +24,7 @@ function Sprite({kind}) {
   return <span aria-hidden="true" className={'pip-sprite pip-sprite-' + kind} />;
 }
 const SYMBOL = { left: '↶', right: '↷', go: '⬆', ...ARROWS };
-const lesson = ['Tap where you want Pip to go.', 'Use the arrows to move.', 'Turn Pip, then move ahead.'];
-function say(line) {
-  if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
-  window.speechSynthesis.cancel();
-  const voice = new SpeechSynthesisUtterance(line);
-  voice.lang = 'en-GB';
-  voice.rate = 0.88;
-  window.speechSynthesis.speak(voice);
-}
+const say = speakOut;
 
 function Mission({
   player,
@@ -71,14 +66,14 @@ function Mission({
         ? 'Turn left.'
         : 'Turn right.'
       : NAMES[guide] && 'Move ' + NAMES[guide].toLowerCase() + '.';
-  const instruction = (mode===0 ? (!pip.got ? 'Collect the treasure first.' : 'Help Pip reach the star!') : map.prompt) + ' ' + lesson[mode] + (plan ? ' Plan first, then press Run.' : '');
+  const instruction = (mode===0 ? (!pip.got ? 'Collect the treasure first.' : 'Help Pip reach the star!') : map.prompt) + ' ' + LESSONS[mode] + (plan ? ' Plan first, then press Run.' : '');
   const phase = won ? 'finish' : 'play';
   useEffect(() => {
     onPhaseChange?.(phase);
   }, [phase, onPhaseChange]);
   useEffect(() => {
     if (soundOn && !won) say(instruction);
-    return () => window.speechSynthesis?.cancel();
+    return () => stopSpeaking();
   }, [instruction, soundOn, won]);
   useEffect(() => {
     if (strip.current) strip.current.scrollLeft = strip.current.scrollWidth;
@@ -98,7 +93,7 @@ function Mission({
       setPrize((index + 1) % 3 === 0);
     }
     setFailed(false);
-    window.speechSynthesis?.cancel();
+    stopSpeaking();
     setWon(true);
     if (soundOn) playSfx?.('success');
   }
@@ -190,7 +185,7 @@ function Mission({
       ? 'Press Run to try your route.'
       : notice ||
         (mode===0 ? (!pip.got ? 'Tap '+world.item+' to collect it!' : 'Tap the star or choose a path!') : hint && hintText) ||
-        (repeat ? 'Choose a direction for three steps.' : plan ? 'Plan your path, then press Run.' : lesson[mode]);
+        (repeat ? 'Choose a direction for three steps.' : plan ? 'Plan your path, then press Run.' : LESSONS[mode]);
   const Cell = mode === 0 ? 'button' : 'span';
   const controls =
     mode === 2
@@ -285,7 +280,7 @@ function Mission({
           {won ? (
             <div className="pip-won" role="status">
               <strong>⭐ {prize ? world.prize + ' ' + world.name + ' unlocked!' : 'Mission complete!'}</strong>
-              <button className="pip-run" type="button" onClick={next}>
+              <button className="pip-run" type="button" data-keep-going={index === 11 ? undefined : 'round'} onClick={next}>
                 {index === 11 ? 'Choose an adventure' : 'Next mission →'}
               </button>
               {Array.from({ length: 18 }, (_, i) => (
@@ -357,9 +352,7 @@ function Mission({
                     change(code.slice(0, history.at(-1)));
                     setHistory(history.slice(0, -1));
                   }}
-                >
-                  ↶ Undo
-                </button>
+                ><Cue kind="undo">Undo</Cue></button>
                 <button
                   type="button"
                   disabled={running}
@@ -450,7 +443,7 @@ export default function PipAdventure(props) {
             <span>{['👆', '➜', '↻'][i]}</span>
             <b>
               {title}
-              <small>{description}</small>
+              <small className="said">{description}</small>
             </b>
             <strong>
               ⭐ {stars}/12

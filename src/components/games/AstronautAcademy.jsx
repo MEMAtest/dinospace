@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import Spacewalk from './Spacewalk.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -334,8 +335,8 @@ const AstronautAcademy = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, 
       {optionsOpen ? <FocusMenu choices={options} onBack={closeOptions} /> : <>
         <p className="focus-game-message">{complete ? `${score} of ${mission.questions.length} discoveries made. ${rewardGranted ? 'Your mission badge is saved.' : 'Your saved badge is ready to review.'}` : 'Look closely at each picture to find the answer.'}</p>
         <div className="focus-game-actions">
-          {nextMission && <button type="button" className="focus-game-button is-primary" onClick={() => startSelected(nextMission)}>{complete ? 'Next' : 'Start'}: {nextMission.title}</button>}
-          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
+          {nextMission && <button data-keep-going="" type="button" className="focus-game-button is-primary" onClick={() => startSelected(nextMission)}>{complete ? 'Next' : 'Start'}: {nextMission.title}</button>}
+          <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
           {!complete && <button type="button" className="focus-game-button" onClick={()=>setWalk(true)}>Spacewalk</button>}
           {complete && <button type="button" className="focus-game-button" onClick={leaveAcademy}>Finish</button>}
         </div>
@@ -403,7 +404,7 @@ const AstronautAcademy = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, 
             )}
           </div>
         {saveError && <div className="astro-feedback is-retry" role="alert"><div><strong>Badge not saved yet.</strong><p>Your solved answer and explanation are still here. Retry saving, then Finish.</p></div><button ref={retrySaveRef} className="astro-retry-button" onClick={saveFinalChapter}>Retry save</button></div>}
-        <button type="button" className="focus-game-button w-full mt-3" onClick={() => setOptionsOpen(true)}>Options</button>
+        <button type="button" className="focus-game-button w-full mt-3" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
       </section>
     </main>
   </div>;

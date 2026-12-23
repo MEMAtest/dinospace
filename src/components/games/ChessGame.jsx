@@ -1,3 +1,4 @@
+import Cue from '../shared/Cue.jsx';
 import {chessTravel} from '../../data/boardPlay.js';
 import './boardPlay.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -594,7 +595,7 @@ export default function ChessGame({
           {pendingError ? <button type="button" className="focus-game-button is-primary" disabled={saving} onClick={retryPending}>Retry save</button> : <>
             {hasMatch && <button type="button" className="focus-game-button is-primary" disabled={saving} onClick={matchDone ? () => setMode('playing') : resume}>{matchDone ? 'Review final board' : 'Resume saved game'}</button>}
             <button type="button" className={`focus-game-button${hasMatch ? '' : ' is-primary'}`} disabled={saving} onClick={() => startNew(false)}>{hasMatch ? 'New game' : 'Start game'}</button>
-            <button type="button" className="focus-game-button" onClick={() => setView('options')}>Options</button>
+            <button type="button" className="focus-game-button" onClick={() => setView('options')}><Cue kind="options">Options</Cue></button>
           </>}
         </div>
       </>}
@@ -647,7 +648,7 @@ export default function ChessGame({
               : pendingError || computerError ? <button type="button" className="focus-game-button is-primary" onClick={pendingError ? retryPending : () => requestComputer(currentGame, matchRef.current)} disabled={saving}>{pendingError ? 'Retry save' : 'Retry computer turn'}</button>
                 : status.gameOver ? <button type="button" className="focus-game-button is-primary" onClick={() => { setMode('complete'); setFinished(true); }}>Finish game</button>
                   : couldUndo && <button type="button" className="focus-game-button" onClick={undoTurn}>Undo turn</button>}
-            {!conflictError && !pendingError && !computerError && <button type="button" className="focus-game-button" onClick={() => setView('options')}>Options</button>}
+            {!conflictError && !pendingError && !computerError && <button type="button" className="focus-game-button" onClick={() => setView('options')}><Cue kind="options">Options</Cue></button>}
           </div>
         </div>
       </section>
