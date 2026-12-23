@@ -3,7 +3,7 @@ import letterRocketArt from './assets/little/fuel-rocket.webp';
 import { lazy } from 'react';
 import {
   AudioLines, BookOpen, Brain, CarFront, Clock3, Crown, Gamepad2, Globe2, Grid3X3, Hash, Minus,
-  Palette, PenLine, Plus, Puzzle, Rocket, ScanSearch, Search, Shapes, Sparkles, Truck, Type,
+  Palette, PenLine, Plus, Rocket, ScanSearch, Search, Shapes, Sparkles, Truck, Type,
 } from 'lucide-react';
 import DinoDetective from './components/games/DinoDetective.jsx';
 import JetSkyShapes from './components/games/JetSkyShapes.jsx';
@@ -15,7 +15,6 @@ import PatternParade from './components/games/PatternParade.jsx';
 import LetterTrace from './components/games/LetterTrace.jsx';
 import SoundSafari from './components/games/SoundSafari.jsx';
 import SpotDifference from './components/games/SpotDifference.jsx';
-import PuzzlePlay from './components/games/PuzzlePlay.jsx';
 import AdditionAdventure from './components/games/AdditionAdventure.jsx';
 import SubtractionStation from './components/games/SubtractionStation.jsx';
 import AstronautAcademy from './components/games/AstronautAcademy.jsx';
@@ -30,7 +29,7 @@ import TicTacToe from './components/games/TicTacToe.jsx';
 import CurriculumQuest from './components/games/CurriculumQuest.jsx';
 import DinoHangman from './components/games/Hangman.jsx';
 import StorybookStudio from './components/games/StorybookStudio.jsx';
-import DinoJigsaw from './components/little/games/DinoJigsaw.jsx';
+import Jigsaws from './components/little/games/jigsaw/Jigsaws.jsx';
 import ShadowMatch from './components/little/games/ShadowMatch.jsx';
 import DinosaurDiscovery from './components/little/games/DinosaurDiscovery.jsx';
 import MakeTen from './components/games/MakeTen.jsx';
@@ -46,7 +45,7 @@ import { Dino } from './components/little/DinoArt.jsx';
 import { FireTruck, Flame, FuelUpIcon, RocketBlueprint } from './components/little/VehicleArt.jsx';
 import titleTrex from './assets/dinos/title-trex.png';
 import titleTrike from './assets/dinos/title-trike.png';
-import { JOURNEYS } from './data/journeys.js';
+import { JOURNEYS, MERGED } from './data/journeys.js';
 import { mathsSearchAliases } from './data/learningWorlds.js';
 import { ArtIcon, GameIcon } from './components/shared/GameIcons.jsx';
 
@@ -73,7 +72,6 @@ const GAME_MENU_DEFINITIONS = [
   { id: 'memory', icon: icon(Brain, 'text-rose-600', 'Memory match brain', 'memory'), title: 'Memory Match', desc: 'Find the pairs', color: 'bg-gradient-to-br from-rose-400 to-pink-500', category: 'Quick Think' , component: MemoryMatch },
   { id: 'pattern', icon: icon(Shapes, 'text-amber-600', 'Pattern shapes', 'pattern'), title: 'Pattern Parade', desc: 'Finish the pattern', color: 'bg-gradient-to-br from-amber-400 to-orange-500', category: 'Quick Think' , component: PatternParade },
   { id: 'spot', icon: icon(ScanSearch, 'text-indigo-700', 'Find the difference', 'spot'), title: 'Spot the Difference', desc: 'Find what changed', color: 'bg-gradient-to-br from-indigo-400 to-blue-600', category: 'Quick Think' , component: SpotDifference },
-  { id: 'puzzle', icon: icon(Puzzle, 'text-amber-600', 'Picture puzzle', 'puzzle'), title: 'Puzzle Pop', desc: 'Build the picture!', color: 'bg-gradient-to-br from-yellow-400 to-amber-500', category: 'Quick Think' , component: PuzzlePlay },
   { id: 'trace', icon: icon(PenLine, 'text-blue-700', 'Letter tracing pencil', 'trace'), title: 'Letter Trace', desc: 'Trace big and small letters', color: 'bg-gradient-to-br from-blue-400 to-indigo-500', category: 'Words' , component: LetterTrace },
   { id: 'phonics', icon: icon(AudioLines, 'text-emerald-700', 'Hear the sounds', 'phonics'), title: 'Sound Safari', desc: 'Match the sounds', color: 'bg-gradient-to-br from-emerald-400 to-green-600', category: 'Words' , component: SoundSafari },
   { id: 'addition', icon: icon(Plus, 'text-teal-700', 'Addition plus', 'addition'), title: 'Addition Adventure', desc: 'Add it up!', color: 'bg-gradient-to-br from-teal-500 to-emerald-600', category: 'Maths' , component: AdditionAdventure },
@@ -96,7 +94,7 @@ const GAME_MENU_DEFINITIONS = [
 // players, who get more pieces, bigger numbers and more floors.
 const LITTLE_GAME_DEFINITIONS = [
   { id: 'dinodiscovery', title: 'Dinosaur Discovery World', desc: 'Meet creatures from Land, Sea and Sky', color: 'bg-gradient-to-br from-green-500 to-emerald-700', category: 'Discover', component: DinosaurDiscovery, little: true, catalogueArt: '/art/shadow-match-v2/spino.webp' },
-  { id: 'dinojigsaw', icon: <ArtIcon gameId="dinojigsaw" label="Dino jigsaw"><Dino kind="trex" /></ArtIcon>, title: 'Dino Jigsaw', desc: 'Drag the pieces!', color: 'bg-gradient-to-br from-lime-400 to-green-600', category: 'Dino puzzles', component: DinoJigsaw, little: true },
+  { id: 'jigsaws', title: 'Jigsaws', desc: 'Pick a picture, pick how many pieces', color: 'bg-gradient-to-br from-emerald-400 to-teal-700', category: 'Dino puzzles', component: Jigsaws, little: true, search: 'dino jigsaw puzzle pop picture pieces build' },
   { id: 'shadowmatch', icon: <ArtIcon gameId="shadowmatch" label="Dino shadow"><Dino kind="stego" silhouette /></ArtIcon>, title: 'Shadow Match', desc: 'Whose shadow is it?', color: 'bg-gradient-to-br from-violet-500 to-indigo-600', category: 'Dino puzzles', component: ShadowMatch, little: true },
   { id: 'rocketbuilder', icon: <ArtIcon gameId="rocketbuilder" label="Half-built rocket"><RocketBlueprint colour="#ef4444" /></ArtIcon>, title: 'Rocket Builder', desc: 'Build it, then blast off!', color: 'bg-gradient-to-br from-indigo-600 to-sky-500', category: 'Rockets', component: RocketBuilder, little: true },
   { id: 'fuelup', icon: <ArtIcon gameId="fuelup" label="Rocket and fuel"><FuelUpIcon /></ArtIcon>, title: 'Fuel Up', desc: 'Count the fuel cans', color: 'bg-gradient-to-br from-sky-500 to-violet-600', category: 'Rockets', component: FuelUp, little: true },
@@ -125,4 +123,4 @@ export const JOURNEY_ITEMS = JOURNEYS.map((journey) => withCatalogueArtwork({
 }));
 export const ALL_GAMES = [...PART_ITEMS, ...JOURNEY_ITEMS];
 
-export const getGame = (id) => ALL_GAMES.find((game) => game.id === id) || null;
+export const getGame = (id) => ALL_GAMES.find((game) => game.id === (MERGED[id] ?? id)) || null;

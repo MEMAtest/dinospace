@@ -29,7 +29,7 @@ export const sessionTarget = (rule, little) => (little && rule.little ? rule.lit
 // Askia keeps his existing tracing session and separate Dino shell.
 export const ownsGameProgression = (gameId, little = false) =>
   MATHS_LESSON_GAME_IDS.includes(gameId)
-  || ['memory', 'puzzle', 'jet', 'math', 'spot', 'dino', 'hangman', 'phonics', 'colormix', 'pattern', 'german', 'letters', 'counting'].includes(gameId)
+  || ['memory', 'jigsaws', 'jet', 'math', 'spot', 'dino', 'hangman', 'phonics', 'colormix', 'pattern', 'german', 'letters', 'counting'].includes(gameId)
   || (!little && ['trace', 'tictactoe', 'oddoneout'].includes(gameId));
 
 // First-try answers → 1–3 stars. Games that do not report retries count
