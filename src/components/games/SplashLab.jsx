@@ -1,7 +1,8 @@
+import RangerPortrait from '../shared/RangerPortrait.jsx';
 import Cue from '../shared/Cue.jsx';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { BookOpen, Check, Hand, Undo2, FilePlus2, ArrowRight, Star } from 'lucide-react';
-import { colourName, paintBoard, pigments, quests, shades } from './splashPaint.js';
+import { Check, Hand, FilePlus2, Star } from 'lucide-react';
+import { colourName, packSheet, unpackSheet, paintBoard, pigments, quests, shades } from './splashPaint.js';
 import './splashLab.css';
 import { speakGuide } from '../../data/guideVoice.js';
 import { useGuide } from '../shared/useGuide.js';
@@ -32,49 +33,74 @@ function draw(canvas, sheet, frame) {
   }
   canvas.getContext('2d').putImageData(frame,0,0);
 }
-export default function SplashLab({prior, playerId, onLessons, onLaunchGame, playSfx, soundOn, speak}) {
+export default function SplashLab({prior, playerId, onLessons, playSfx, soundOn, speak}) {
   const canvas = useRef(null);
   const active = useRef(null);
   const board = useRef(null);
   const key = playerId+'_splash_discoveries_v1';
+  const draftKey=playerId+'_splash_paper_v1';
+  const [draft]=useState(()=>{
+    try{return lastSheet.get(playerId) ?? unpackSheet(JSON.parse(localStorage.getItem(draftKey) || '{}'));}
+    catch{return undefined;}
+  });
+  function keep(sheet,shade){
+    const {width,height}=canvas.current;
+    try{
+      if(!sheet.pixels.some(Boolean)){
+        lastSheet.delete(playerId);
+        localStorage.removeItem(draftKey);
+        return;
+      }
+      lastSheet.set(playerId,{width,height,pixels:sheet.pixels.slice(),shade});
+      localStorage.setItem(draftKey,JSON.stringify({width,height,shade,runs:packSheet(sheet.pixels)}));
+    }catch{setStorageError('Painting kept in this tab only.');}
+  }
   const [wins,setWins] = useState(()=>loaded(key));
   const [paint,setPaint] = useState(prior?.paint??1);
-  const [result,setResult] = useState(prior?.result??lastSheet.get(playerId)?.shade??1);
-  const [notice,setNotice] = useState(prior?.notice??'');
-  const [painted,setPainted] = useState(prior?.painted??lastSheet.has(playerId));
+  const [result,setResult] = useState(prior?.result??draft?.shade??1);
+  const [notice,setNotice] = useState(prior?.notice??(draft?colourName(draft.shade)+'!':''));
+  const [painted,setPainted] = useState(prior?.painted??Boolean(draft));
   const [canUndo,setCanUndo] = useState(prior?.sheet.canUndo??false);
   const [celebrate,setCelebrate] = useState(false);
   const [storageError,setStorageError] = useState('');
-  const goal = quests.find(q=>!wins.includes(q.mask));
+  const [savedScarf,setSavedScarf] = useState(false);
+  const [look] = useState(()=>{
+    try{return Number(localStorage.getItem(playerId+'_ranger_v1'))%6||0;}
+    catch{return 0;}
+  });
+  const made = blendedText(notice) && quests.find(q=>q.mask===result);
+  const goal = made || quests.find(q=>!wins.includes(q.mask));
   useGuide('colormix',{speak,soundOn});
   const say = line=>speakGuide(line,{speak,soundOn});
   const sfx = name=>{if(soundOn!==false) playSfx?.(name);};
 
   useLayoutEffect(()=>{
     const el=canvas.current;
-    if(prior){
-      const {sheet,frame}=prior;
-      el.width=frame.width;
-      el.height=frame.height;
-      board.current={sheet,frame};
-      draw(el,sheet,frame);
-      return;
-    }
-    const saved=lastSheet.get(playerId);
-    if(saved){
-      el.width=saved.width;el.height=saved.height;
-      const sheet=paintBoard(el.width,el.height);
+    const saved=draft;
+    let sheet=prior?.sheet;
+    if(!sheet && saved){
+      sheet=paintBoard(saved.width,saved.height);
       sheet.pixels.set(saved.pixels);sheet.mark(saved.shade);
-      const frame=el.getContext('2d').createImageData(el.width,el.height);
+    }
+    function resize(){
+      const w=el.clientWidth,h=el.clientHeight;
+      if(!w||!h)return;
+      const scale=Math.min(2,2000/Math.max(w,h),Math.sqrt(1500000/(w*h)));
+      const width=Math.max(1,Math.round(w*scale));
+      const height=Math.max(1,Math.round(h*scale));
+      if(board.current?.sheet===sheet && sheet && el.width===width && el.height===height)return;
+      if(active.current)finish(active.current.id);
+      el.width=width;el.height=height;
+      if(sheet)sheet.resize(width,height);
+      else sheet=paintBoard(width,height);
+      const frame=el.getContext('2d').createImageData(width,height);
       board.current={sheet,frame};
       draw(el,sheet,frame);
-      return;
     }
-    const w=el.clientWidth,h=el.clientHeight;
-    const scale=Math.min(2,1000/Math.max(w,h));
-    el.width=Math.max(1,Math.round(w*scale));
-    el.height=Math.max(1,Math.round(h*scale));
-    board.current={sheet:paintBoard(el.width,el.height),frame:el.getContext('2d').createImageData(el.width,el.height)};
+    resize();
+    const observer=new ResizeObserver(resize);
+    observer.observe(el);
+    return ()=>observer.disconnect();
   },[prior,playerId]);
 
   function render(){
@@ -100,7 +126,7 @@ export default function SplashLab({prior, playerId, onLessons, onLaunchGame, pla
       const distance=r*(i%3===0?1.4:.84);
       sheet.daub(x+distance*Math.cos(t),y+distance*Math.sin(t),r*(i%3===0?.1:.27+.12*Math.sin(i*4)),paint,stroke.hits);
     }
-    setPainted(true);setCelebrate(false);setNotice('');setStorageError('');
+    setPainted(true);setCelebrate(false);setSavedScarf(false);setNotice('');setStorageError('');
     render();sfx('pop');
   }
   function move(e){
@@ -121,6 +147,7 @@ export default function SplashLab({prior, playerId, onLessons, onLaunchGame, pla
     const blends=Object.keys(stroke.hits).map(Number).filter(mask=>stroke.hits[mask]>=18).sort((a,b)=>stroke.hits[b]-stroke.hits[a]);
     const shade=blends[0]||board.current.sheet.sample(stroke.x,stroke.y)||stroke.paint;
     setResult(shade);board.current.sheet.mark(shade);
+    keep(board.current.sheet,shade);
     const discoveries=quests.filter(q=>blends.includes(q.mask)&&!wins.includes(q.mask));
     setNotice(colourName(shade)+(blends.length?'!':''));
     if(blends.length&&shade!==stroke.paint)say(`It makes ${colourName(shade)}.`);
@@ -135,18 +162,17 @@ export default function SplashLab({prior, playerId, onLessons, onLaunchGame, pla
     if(active.current)return;
     const {sheet}=board.current;
     if(clear){sheet.clear();lastSheet.delete(playerId);}else sheet.undo();
-    render();setPainted(sheet.pixels.some(Boolean));setCelebrate(false);
-    setResult(sheet.lastShade||paint);setNotice(clear?'':'Undone');
+    render();setPainted(sheet.pixels.some(Boolean));setCelebrate(false);setSavedScarf(false);
+    keep(sheet,sheet.lastShade||paint);setResult(sheet.lastShade||paint);setNotice(clear?'':'Undone');
   }
-  function send(){
+  function saveScarf(){
     if(active.current)return;
     try{localStorage.setItem(playerId+'_expedition_scarf_v1',shades[result]);}
     catch{setStorageError('Could not save this scarf. Try again.');return;}
-    if(painted){
-      const {width,height}=canvas.current;
-      lastSheet.set(playerId,{width,height,pixels:board.current.sheet.pixels.slice(),shade:result});
-    }else lastSheet.delete(playerId);
-    onLaunchGame('dinodiscovery',{replace:true});
+    setSavedScarf(true);sfx('success');
+  }
+  function swatch(mask){
+    return <span><i style={{backgroundColor:shades[mask]}}/>{colourName(mask)}</span>;
   }
   return <main className="splash-lab" data-board-focus="">
     <header>
@@ -155,9 +181,9 @@ export default function SplashLab({prior, playerId, onLessons, onLaunchGame, pla
       <button onClick={()=>onLessons({...board.current,playerId,paint,result,notice,painted})}><Cue kind="lessons">Lessons</Cue></button>
     </header>
     <div className="splash-goal">
-      {goal?<><span>Make {goal.name.toLowerCase()}</span>
+      {goal?<><span className="splash-make">{made?'You made':'Make'} {goal.name.toLowerCase()}</span>
         <span aria-label={colourName(goal.a)+' plus '+colourName(goal.b)} className="splash-equation">
-          <i style={{backgroundColor:shades[goal.a]}}/>+<i style={{backgroundColor:shades[goal.b]}}/>=<i style={{backgroundColor:shades[goal.mask]}}/>
+          {swatch(goal.a)}+{swatch(goal.b)}={swatch(goal.mask)}
         </span></>:<span>Rainbow artist!</span>}
       <strong><Star fill="#ffcd33"/>{wins.length}/{quests.length}</strong>
     </div>
@@ -179,16 +205,19 @@ export default function SplashLab({prior, playerId, onLessons, onLaunchGame, pla
     </div>
     <div className="splash-paints" role="group" aria-label="Choose a paint">
       {pigments.map((name,i)=><button key={name} aria-label={name+' paint'} aria-pressed={paint===1<<i}
-        onClick={()=>{if(active.current)return;setPaint(1<<i);setResult(1<<i);setNotice(name);setCelebrate(false);sfx('click');say(name);}}>
+        onClick={()=>{if(active.current)return;setPaint(1<<i);setResult(1<<i);setNotice(name);setCelebrate(false);setSavedScarf(false);sfx('click');say(name);}}>
         <span style={{'--colour':shades[1<<i]}}>{paint===1<<i&&<Check strokeWidth={4}/>}</span>{name}
       </button>)}
     </div>
     <footer>
       <button disabled={!canUndo} onClick={()=>changeSheet(false)}><Cue kind="undo">Undo</Cue></button>
-      {onLaunchGame&&<button aria-label="Send scarf to Dinosaur Discovery" data-scarf-colour={shades[result]} onClick={send}>
-        <svg viewBox="0 0 52 48" aria-hidden="true" fill={shades[result]} stroke="white" strokeWidth="2"><path d="M12 15L8 43L22 45L27 15M22 17L34 42L46 36L33 12"/><rect x="4" y="4" width="44" height="17" rx="8"/></svg>
-        Send scarf <ArrowRight/>
-      </button>}
+      <button aria-label="Save scarf" aria-describedby="scarf-feedback" data-scarf-colour={shades[result]} onClick={saveScarf}>
+        <RangerPortrait look={look} scarf={shades[result]}/>
+        <span aria-live="polite">
+          {savedScarf?'✓ Scarf saved!':'Save scarf'}
+          <small id="scarf-feedback">{colourName(result)} · Dino ranger</small>
+        </span>
+      </button>
     </footer>
   </main>;
 }

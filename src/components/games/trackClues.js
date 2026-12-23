@@ -70,7 +70,6 @@ export function restoreTrail(player, progress) {
     if (
       ![index, seed, step, mistakes, hints, hintStage].every((v) => Number.isSafeInteger(v) && v >= 0) ||
       index > progress.unlockedWorldIndex ||
-      step < 1 ||
       step > 4 ||
       hintStage > 2 ||
       hints < hintStage ||
@@ -79,9 +78,25 @@ export function restoreTrail(player, progress) {
     )
       return null;
     const run = createDinoDetectiveRun(index, seed, recent);
+    if (!step && !hintStage && !checkedPlaces(run?.rounds ?? [], step, record.checked).length) return null;
     if (run && run.signature === progress.recentRunSignatures[run.worldId]?.at(-1)) return { ...record, run };
   } catch {
     /* Ignore unreadable or stale bookmarks. */
   }
   return null;
+}
+
+// A checked place belongs to this find only. Never trust saved positions
+// to hide this round's answer or a discovery from an earlier round.
+export function checkedPlaces(rounds,step,ids) {
+  if(!Array.isArray(ids))return [];
+  const remaining = new Set(rounds.slice(step+1).map(round=>round.targetSpotId));
+  return [...new Set(ids.filter(id=>remaining.has(id)))];
+}
+
+export function glassPosition(x,y,width,height) {
+  const radius=Math.min(82,width*.19,height*.2);
+  const gap=radius+25;
+  const clamp=(n,max)=>Math.max(radius,Math.min(max-radius,n));
+  return {left:clamp(x,width), top:clamp(y<gap+radius?y+gap:y-gap,height),radius};
 }

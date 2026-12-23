@@ -30,7 +30,7 @@ const palettes = {
 };
 
 // Project terrain onto the same percentage grid as the accessible search controls.
-export function grove(canvas, theme) {
+export function grove(canvas, theme, snapshot) {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 10000);
@@ -143,6 +143,9 @@ export function grove(canvas, theme) {
       mesh.computeBoundingSphere();
     }
     renderer.render(scene, camera);
+    // Copy before the WebGL drawing buffer is released. Lens movement
+    // can then sample one small patch without re-rendering the forest.
+    snapshot?.(canvas);
     canvas.dataset.ready = 'true';
   }
   const observer = new ResizeObserver(draw);

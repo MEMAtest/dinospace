@@ -37,3 +37,34 @@ test('undo restores the scarf and paint together, including after clearing a she
  assert.equal(pad.lastShade,1);
  assert.equal(pad.sample(40,40),1);
 });
+test('turning the device keeps round paint, the original pixels and undo history',()=>{
+ const pad=paintBoard(100,200);
+ pad.checkpoint();pad.daub(50,100,20,1,{});pad.mark(1);
+ pad.checkpoint();pad.daub(50,100,20,2,{});pad.mark(3);
+ const before=pad.pixels.slice();
+ pad.resize(200,100);
+ assert.equal(pad.sample(100,50),3);
+ assert.equal(pad.sample(111,50),0);
+ assert.equal(pad.sample(100,61),0);
+ assert.equal(pad.sample(109,50),3);
+ assert.equal(pad.sample(100,59),3);
+ pad.resize(100,200);
+ assert.deepEqual(pad.pixels,before);
+ pad.resize(200,100);
+ pad.undo();
+ assert.equal(pad.sample(100,50),1);
+ assert.equal(pad.lastShade,1);
+ pad.resize(100,200);
+ assert.equal(pad.sample(50,100),1);
+ pad.undo();
+ assert.equal(pad.sample(50,100),0);
+});
+
+import { packSheet,unpackSheet } from '../src/components/games/splashPaint.js';
+test('reload retains exact pigments and rejects incomplete or oversized drafts',()=>{
+ const pixels=Uint8Array.from([0,0,3,3,31,4]);
+ const draft={width:3,height:2,shade:3,runs:packSheet(pixels)};
+ assert.deepEqual(unpackSheet(draft).pixels,pixels);
+ assert.equal(unpackSheet({...draft,width:2001}),undefined);
+ assert.equal(unpackSheet({...draft,runs:'z'}),undefined);
+});

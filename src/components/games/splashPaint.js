@@ -17,9 +17,36 @@ export function paintBoard(width, height) {
   let pixels = new Uint8Array(width * height);
   const history = [];
   let lastShade;
+  // Retain the unscaled sheet between edits. Repeated rotations then never
+  // shrink the art or introduce extra pigment combinations at the edges.
+  let original;
+  function fit(source) {
+    if (width === source.width && height === source.height) return source.pixels;
+    const scale = Math.min(width/source.width, height/source.height);
+    const left = (width - source.width*scale)/2;
+    const top = (height - source.height*scale)/2;
+    const fitted = new Uint8Array(width * height);
+    for (let y=0; y<height; y++) {
+      const row = Math.floor((y + .5 - top)/scale);
+      if (row<0 || row>=source.height) continue;
+      for (let x=0; x<width; x++) {
+        const col = Math.floor((x + .5 - left)/scale);
+        if (col>=0 && col<source.width) fitted[y*width+x] = source.pixels[row*source.width+col];
+      }
+    }
+    return fitted;
+  }
+  function resize(w,h) {
+    if (w===width && h===height) return;
+    original ??= {pixels,width,height};
+    width=w; height=h;
+    pixels=fit(original);
+  }
   const checkpoint = () => {
     if (history.length >= 12) history.shift();
-    history.push({pixels:pixels.slice(),lastShade});
+    history.push({source:original ?? {pixels,width,height},lastShade});
+    pixels=pixels.slice();
+    original=undefined;
   };
   const sample = (x,y) => pixels[Math.max(0,Math.min(height-1, Math.floor(y))) * width + Math.max(0, Math.min(width-1, Math.floor(x)))];
   function daub(x, y, radius, pigment, hits) {
@@ -40,10 +67,43 @@ export function paintBoard(width, height) {
   return {
     get pixels(){return pixels;},
     get canUndo(){return history.length>0;},
-    checkpoint, sample, daub,
+    checkpoint, sample, daub, resize,
     get lastShade(){return lastShade;},
     mark(shade){lastShade=shade;},
-    undo(){if(history.length) ({pixels,lastShade}=history.pop());},
+    undo(){
+      if (!history.length) return;
+      ({source:original,lastShade}=history.pop());
+      pixels=fit(original);
+    },
     clear(){checkpoint();pixels.fill(0);lastShade=undefined;},
   };
+}
+
+// One bounded draft per player. Store flat runs of pigment, not RGB, so
+// painting over a restored stroke still combines the same pigments.
+export function packSheet(pixels) {
+  const runs=[];
+  for(let i=0;i<pixels.length;){
+    const mask=pixels[i],start=i++;
+    while(i<pixels.length && pixels[i]===mask)i++;
+    runs.push(((i-start)*32+mask).toString(36));
+    if(runs.length>45000)throw new Error('Sheet too detailed');
+  }
+  return runs.join('.');
+}
+export function unpackSheet({width,height,shade,runs}) {
+  if(![width,height].every(n=>Number.isInteger(n)&&n>=1&&n<=2000) ||
+     width*height>1510000 || !Number.isInteger(shade)||!shades[shade] ||
+     typeof runs!=='string'||runs.length>320000)return;
+  const pixels=new Uint8Array(width*height);
+  let start=0;
+  for(const run of runs.split('.')){
+    const value=parseInt(run,36);
+    if(!Number.isSafeInteger(value)||value<32||value.toString(36)!==run)return;
+    const end=start+Math.floor(value/32);
+    if(end>pixels.length)return;
+    pixels.fill(value%32,start,end);
+    start=end;
+  }
+  if(start===pixels.length)return {width,height,shade,pixels};
 }

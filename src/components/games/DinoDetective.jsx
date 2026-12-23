@@ -24,7 +24,7 @@ import {
 } from '../../data/dinoDetectiveProgress.js';
 
 import FieldSearch, { Walker } from './FieldSearch.jsx';
-import { caseFile, trailPoint, discoveries, bookmark, restoreTrail } from './trackClues.js';
+import { caseFile, trailPoint, discoveries, bookmark, restoreTrail, checkedPlaces } from './trackClues.js';
 import './trackGrove.css';
 
 const isCompleted = (progress, world) => progress.completedWorldIds.includes(world.id);
@@ -52,7 +52,9 @@ const DinoDetective = ({
   const [identify, setIdentify] = useState(false);
   const [miss, setMiss] = useState('');
   const [hintStage, setHintStage] = useState(0);
-  const [wrongSpot, setWrongSpot] = useState(null);
+  const [checked,setChecked] = useState([]);
+  const wrongSpot=checked.at(-1);
+  const [recall,setRecall] = useState(null);
   const [result, setResult] = useState(null);
   const [saveError, setSaveError] = useState('');
   const [pendingRewardReceipt, setPendingRewardReceipt] = useState(null);
@@ -79,18 +81,19 @@ const DinoDetective = ({
   const resume = phase === 'map' && restoreTrail(playerId, progress);
 
   useEffect(() => {
-    if (phase === 'active' && roundIndex > 0 && run && !found)
+    if (phase === 'active' && (roundIndex > 0 || checked.length || hintStage) && run && !found)
       bookmark(playerId, {
         index: worldIndex,
         seed: run.seed,
         recent: previousRuns.current,
         step: roundIndex,
+        checked,
         mistakes,
         hints,
         hintStage,
         roundHadMistake,
       });
-  }, [phase, playerId, worldIndex, run, roundIndex, mistakes, hints, hintStage, roundHadMistake, found]);
+  }, [phase, playerId, worldIndex, run, roundIndex, mistakes, hints, hintStage, roundHadMistake, found, checked]);
   useEffect(() => {
     onPhaseChange?.(phaseName(phase));
   }, [onPhaseChange, phase]);
@@ -168,7 +171,8 @@ const DinoDetective = ({
     setRoundIndex(0);
     setFound(false);
     setHintStage(0);
-    setWrongSpot(null);
+    setChecked([]);
+    setRecall(null);
     setResult(null);
     setMistakes(0);
     setHints(0);
@@ -201,7 +205,8 @@ const DinoDetective = ({
     setMistakes(resume.mistakes);
     setRoundHadMistake(Boolean(resume.roundHadMistake));
     setFound(false);
-    setWrongSpot(null);
+    setChecked(checkedPlaces(resume.run.rounds,resume.step,resume.checked));
+    setRecall(null);
     setIdentify(false);
     setMiss('');
     setFeedback(DINO_DETECTIVE_NARRATION.instruction);
@@ -219,9 +224,17 @@ const DinoDetective = ({
 
   const chooseSpot = (spotId, species) => {
     if (phase !== 'active' || found || !round || (identify && !species)) return;
+    const previous=run.rounds.slice(0,roundIndex).findIndex(r=>r.targetSpotId===spotId);
+    if(previous>=0){
+      setRecall(previous);
+      sayNote(notes[previous]);
+      return;
+    }
+    setRecall(null);
     if (spotId !== round.targetSpotId) {
+      if(checked.includes(spotId))return;
       stopVoice();
-      setWrongSpot(spotId);
+      setChecked(old=>[...old,spotId]);
       setMistakes((value) => value + 1);
       setRoundHadMistake(true);
       setFeedback(DINO_DETECTIVE_NARRATION.wrong);
@@ -263,7 +276,8 @@ const DinoDetective = ({
       return;
     }
     setIdentify(false);
-    setWrongSpot(null);
+    setChecked([]);
+    setRecall(null);
     stopVoice();
     if (roundIndex < 4) {
       setRoundIndex(roundIndex + 1);
@@ -311,6 +325,7 @@ const DinoDetective = ({
     stopVoice();
     const nextStep = cluePlan.step + 1;
     const nextPlan = getDinoCluePlan(world.bandIndex, nextStep, round);
+    setRecall(null);
     setHintStage(nextStep);
     setHints((value) => value + 1);
     setFeedback(nextPlan.exactText || nextPlan.regionText);
@@ -582,8 +597,8 @@ const DinoDetective = ({
   const instruction =
     cluePlan.baselineText ||
     (cluePlan.trail === 'full'
-      ? 'Follow the tracks. Tap a hiding place!'
-      : 'Look for the trail. Tap a hiding place!');
+      ? 'Follow the tracks. Tap or drag the lens!'
+      : 'Follow the trail. Tap or drag the lens!');
   return (
     <div
       className="case-game"
@@ -643,10 +658,10 @@ const DinoDetective = ({
               <Walker world={world} />
               <div>
                 <b>
-                  Clue {roundIndex} · {world.targetName}
+                  Clue {(recall ?? (roundIndex - 1)) + 1} · {world.targetName}
                 </b>
                 <p data-track-fact="" aria-live="polite">
-                  {notes[roundIndex - 1]}
+                  {notes[recall ?? (roundIndex - 1)]}
                 </p>
               </div>
             </section>
@@ -662,7 +677,10 @@ const DinoDetective = ({
             world={world}
             round={round}
             cluePlan={cluePlan}
-            wrongSpot={wrongSpot}
+            checked={checked}
+            discoveries={run.rounds.slice(0,roundIndex).map(r=>r.targetSpotId)}
+            recall={recall}
+            paws={visiblePaws}
             chooseSpot={chooseSpot}
           >
             {targetSpot && cluePlan?.trail !== 'none' && (
@@ -675,11 +693,11 @@ const DinoDetective = ({
                 <path
                   d={'M ' + tracks.map((p) => p.x + ' ' + p.y).join(' L ')}
                   fill="none"
-                  stroke="#704220"
+                  stroke="#72522e"
                   strokeLinecap="round"
                   vectorEffect="non-scaling-stroke"
-                  strokeWidth={world.bandIndex === 0 ? 10 : 6}
-                  opacity={world.bandIndex === 0 ? 0.86 : 0.58}
+                  strokeWidth={world.bandIndex === 0 ? 6 : 4}
+                  strokeDasharray="2 10" opacity={0.55}
                 />
               </svg>
             )}
@@ -689,7 +707,7 @@ const DinoDetective = ({
                   className="case-track"
                   aria-hidden="true"
                   key={roundIndex + '-' + i}
-                  style={{ left: point.x + '%', top: point.y + '%', '--delay': i * 85 + 'ms' }}
+                  style={{ left: point.x + '%', top: point.y + '%', '--turn': (targetSpot.y > 50 ? targetSpot.x < 50 ? '-45deg' : '45deg' : '0deg'), '--delay': i * 85 + 'ms' }}
                 >
                   <svg viewBox="0 0 32 32">
                     <path d="M14 12Q15 -9 19 11L20 15Q35 0 26 18L22 25Q16 31 10 25L6 18Q-3 0 12 15Z" />
@@ -725,7 +743,7 @@ const DinoDetective = ({
           )
         )}
         {roundIndex > 0 && !found && !identify && soundOn && canReadNote && (
-          <button onClick={() => sayNote(notes[roundIndex - 1])}><Cue kind="hear">Hear fact</Cue></button>
+          <button onClick={() => sayNote(notes[recall ?? (roundIndex - 1)])}><Cue kind="hear">Hear fact</Cue></button>
         )}
         <button type="button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
       </footer>

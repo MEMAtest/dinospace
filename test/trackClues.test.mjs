@@ -80,3 +80,17 @@ test('bookmarks restore the same shuffled hunt per player and reject stale, corr
   bookmark('one', null);
   assert.equal(db.size, 0);
 });
+
+import { checkedPlaces, glassPosition } from '../src/components/games/trackClues.js';
+test('a restored miss cannot cover the answer or a find', () => {
+  const rounds = createDinoDetectiveRun(0, 53, []).rounds;
+  const ids = rounds.map(r => r.targetSpotId);
+  assert.deepEqual(checkedPlaces(rounds, 2, [...ids, 'invalid', ...ids]), ids.slice(3));
+  assert.deepEqual(checkedPlaces(rounds, 0, null), []);
+});
+test('keep the glass inside every corner of a small field', () => {
+  for (const x of [0, 320]) for (const y of [0, 190]) {
+    const {left, top, radius} = glassPosition(x, y, 320, 190);
+    assert.ok(left >= radius && left + radius <= 320 && top >= radius && top + radius <= 190);
+  }
+});
