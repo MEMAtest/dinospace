@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { GAME_SESSIONS, ownsGameProgression } from '../src/data/gameSessions.js';
 import { levelsForSession } from '../src/data/sessionLevels.js';
 
-test('Amari chapter games bypass the answer-count wrapper while Askia counting keeps his exact bounds', () => {
+test('Amari chapter games bypass the answer-count wrapper and Askia shares the counting survey', () => {
   for (const game of ['counting', 'trace', 'tictactoe', 'dino', 'addition', 'subtraction', 'timeteller', 'numberline']) {
     assert.equal(ownsGameProgression(game, false), true, game);
   }
-  assert.equal(ownsGameProgression('counting', true), false);
+  assert.equal(ownsGameProgression('counting', true), true);
   assert.equal(ownsGameProgression('trace', true), false);
   assert.ok(GAME_SESSIONS.counting);
   assert.deepEqual(levelsForSession('counting', true).map(({ target, countMax }) => ({ target, countMax })), [

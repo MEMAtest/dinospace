@@ -2,7 +2,9 @@ import OrbitTrip from './OrbitTrip.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RocketPart } from '../VehicleArt.jsx';
 import { LITTLE_LINES, ROCKET_COLOURS } from '../../../data/littleGames.js';
-import { steps, stickers, variants, timings, nextSlot, readDesign, saveDesign } from './rocketWorkshop.js';
+import { steps, stickers, variants, timings, nextSlot, parkRocket, readDesign, readHangar, readyToFly, saveDesign } from './rocketWorkshop.js';
+import { GUIDE_LINES, speakGuide } from '../../../data/guideVoice.js';
+import { useGuide } from '../../shared/useGuide.js';
 import ToyStage from '../../shared/ToyStage.jsx';
 import { rocketModel } from './rocketModel.js';
 import './rocketWorkshop.css';
@@ -80,6 +82,13 @@ function Icon({ slot, choice, colour }) {
   );
 }
 
+const Sketch = ({ design }) => (
+  <svg viewBox="0 0 200 305" aria-hidden="true">
+    {[3, 2, 0, 1].map((k) => <Module key={k} slot={k} choice={design[k] ?? 0} colour={ROCKET_COLOURS[design[4] ?? 0].hex} />)}
+    {design[5] != null && <text textAnchor="middle" x="100" y="191" fontSize="29">{stickers[design[5]]}</text>}
+  </svg>
+);
+
 const phases = {
   testing: 'Testing engines…',
   ready: 'Engines ready!',
@@ -96,12 +105,15 @@ export default function RocketWorkshop({
   speak,
   soundOn = true,
   onPhaseChange,
+  bigKid = true,
   lessons,
 }) {
   const [design, setDesign] = useState(() => readDesign(playerId) ?? Array(6).fill(null));
   const [slot, setSlot] = useState(() => Math.max(0, nextSlot(design)));
   const [phase, setPhase] = useState('build');
   const [unsaved, setUnsaved] = useState(false);
+  const [hangar, setHangar] = useState(() => readHangar(playerId));
+  useGuide('rocketbuilder', { speak, soundOn });
   const audio = useRef();
   useEffect(() => {
     audio.current = { soundOn, speak, playSfx };
@@ -118,13 +130,16 @@ export default function RocketWorkshop({
       audio.current.playSfx?.(idx === 3 ? 'launch' : 'countdown');
     }
     if(phase==='flight')return;
-    const timer = setTimeout(() => setPhase(next), delay);
+    // One press is enough for Askia: engines, countdown, lift-off.
+    const timer = setTimeout(() => setPhase(!bigKid && phase === 'testing' ? 'three' : next), delay);
     return () => clearTimeout(timer);
-  }, [phase]);
+  }, [phase, bigKid]);
   const model = useMemo(() => () => rocketModel(design, phase), [design, phase]);
-  if(phase==='flight')return <OrbitTrip design={design} land={()=>setPhase('landing')} soundOn={soundOn} playSfx={playSfx}/>;
+  if(phase==='flight')return <OrbitTrip design={design} land={()=>{setHangar(parkRocket(playerId, design));setPhase('landing');}} soundOn={soundOn} playSfx={playSfx}/>;
   const busy = !!timings[phase];
   const missing = nextSlot(design);
+  const ready = readyToFly(design);
+  const landed = phase === 'landed';
   const colour = ROCKET_COLOURS[design[4] ?? 0].hex;
   const choose = (i) => {
     const next = design.map((v, k) => (k === slot ? i : v));
@@ -133,8 +148,17 @@ export default function RocketWorkshop({
     if (soundOn) playSfx?.('click');
     if (nextSlot(next) !== -1) setSlot(nextSlot(next));
     setPhase('build');
+    if (!ready && readyToFly(next)) speakGuide(GUIDE_LINES.rocketready, { speak, soundOn });
   };
-  const hero = phase === 'ready' ? 'Launch!' : phase === 'landed' ? 'Build again' : 'Test engines';
+  const load = (saved) => {
+    setDesign(saved);
+    setUnsaved(!saveDesign(playerId, saved));
+    setSlot(Math.max(0, nextSlot(saved)));
+    setPhase('build');
+    if (soundOn) playSfx?.('click');
+  };
+  const fresh = () => load(Array(steps.length).fill(null));
+  const hero = landed ? 'Fly again' : phase === 'ready' || !bigKid ? 'Launch!' : 'Test engines';
   return (
     <section className="rw-bay" data-board-focus="" data-flight={phase}>
       <header>
@@ -174,7 +198,7 @@ export default function RocketWorkshop({
         </svg>
       </div>
       <p role="status">
-        {phases[phase] ?? (missing < 0 ? 'Ready to test your rocket?' : 'Pick your ' + steps[slot].toLowerCase())}
+        {phases[phase] ?? (ready ? (missing < 0 ? 'Ready to fly!' : `Ready to fly! Or add ${steps[slot].toLowerCase()}`) : 'Pick your ' + steps[slot].toLowerCase())}
       </p>
       <div className="rw-palette">
         {variants[slot].map((name, i) => (
@@ -195,14 +219,26 @@ export default function RocketWorkshop({
           Couldn’t save. Try again
         </button>
       )}
-      {!busy && missing < 0 && (
-        <button
-          type="button"
-          className="rw-go"
-          onClick={() => setPhase(phase === 'ready' ? 'three' : phase === 'landed' ? 'build' : 'testing')}
-        >
-          {hero}
-        </button>
+      {!busy && ready && (
+        <div className="rw-launch">
+          <button type="button" className="rw-go" onClick={() => setPhase(phase === 'ready' ? 'three' : 'testing')}>
+            <span aria-hidden="true">🚀</span> {hero}
+          </button>
+          {landed && (
+            <button type="button" className="rw-go rw-new" onClick={fresh}>
+              <span aria-hidden="true">🔧</span> New rocket
+            </button>
+          )}
+        </div>
+      )}
+      {!busy && hangar.length > 0 && (
+        <div className="rw-hangar" role="group" aria-label="Rockets I have flown">
+          {hangar.map((saved, i) => (
+            <button key={saved.join('-')} type="button" aria-label={`Fly rocket ${i + 1} again`} onClick={() => load(saved)}>
+              <Sketch design={saved} />
+            </button>
+          ))}
+        </div>
       )}
     </section>
   );

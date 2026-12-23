@@ -55,7 +55,7 @@ function formatMove(move, index) {
 }
 
 export default function ChessGame({
-  playerId = 'amari', onBack = () => {}, onPhaseChange, onCelebrate = () => {}, playSfx = () => {}, soundOn = true, onToggleSound = () => {},
+  playerId = 'amari', onBack = () => {}, onPhaseChange, onCelebrate = () => {}, playSfx = () => {}, soundOn = true, onToggleSound = () => {}, resumeOnOpen = false,
 }) {
   const [progress, setProgress] = useState(null);
   const [loadError, setLoadError] = useState('');
@@ -412,6 +412,16 @@ export default function ChessGame({
     else setMessage('Tap one of your pieces to see where it can go.');
   };
 
+  // "Continue my match" goes straight back to the board.
+  const resumeRef = useRef(resume);
+  useEffect(() => { resumeRef.current = resume; });
+  const openedRef = useRef(false);
+  useEffect(() => {
+    if (!resumeOnOpen || openedRef.current || !loadRevision) return;
+    openedRef.current = true;
+    resumeRef.current();
+  }, [loadRevision, resumeOnOpen]);
+
   const humanTurn = mode === 'playing' && !finished && !thinking && !saving && !pendingRef.current && !loadError && currentSnapshot.turn === colorCode(humanColor) && !status.gameOver;
   const legalFromSelected = selected ? legalMovesFrom(currentGame, selected) : [];
   const squares = getChessBoardSquares(currentGame);
@@ -546,10 +556,11 @@ export default function ChessGame({
       </header>
       {promotionFrom ? <>
         <div className="focus-game-menu">
-          <label htmlFor="chess-promotion">Promote your pawn to</label>
-          <select id="chess-promotion" value={promotionChoice} onChange={event => setPromotionChoice(event.target.value)}>
-            {['q','r','b','n'].map(piece => <option key={piece} value={piece}>{CHESS_PIECE_NAMES[piece]}</option>)}
-          </select>
+          <div className="chess-picks" role="group" aria-label="Promote your pawn to">
+            {['q','r','b','n'].map(piece => <button key={piece} type="button" aria-pressed={promotionChoice === piece} onClick={() => setPromotionChoice(piece)}>
+              <PieceMark piece={{ color: colorCode(matchRef.current.humanColor), type: piece }} /><span>{CHESS_PIECE_NAMES[piece]}</span>
+            </button>)}
+          </div>
           <div className="focus-game-actions"><button type="button" className="focus-game-button is-primary" onClick={() => promote(promotionChoice)}>Promote</button><button type="button" className="focus-game-button" onClick={() => setPromotionFrom(null)}>Cancel</button></div>
         </div>
       </> : confirmNew ? <>
@@ -565,11 +576,19 @@ export default function ChessGame({
         <button type="button" className="focus-game-button" onClick={boardView}>Back to board</button>
       </> : <>
         {hasMatch && <p className="focus-game-message" role="status">{matchDone ? matchRef.current.status.message : `${matchRef.current.history.length} moves saved. You play ${colorName(colorCode(matchRef.current.humanColor))}.`}</p>}
-        {pendingError ? <p className="focus-game-message" role="alert">{message}</p> : <div className="focus-game-menu mb-3">
-          <label htmlFor="chess-difficulty">Computer difficulty</label>
-          <select id="chess-difficulty" value={difficulty} onChange={event => setDifficulty(event.target.value)}>{CHESS_DIFFICULTIES.map(choice => <option key={choice} value={choice}>{DIFFICULTY_LABELS[choice]}</option>)}</select>
-          <label htmlFor="chess-colour">Your side</label>
-          <select id="chess-colour" value={humanColor} onChange={event => setHumanColor(event.target.value)}><option value="white">White</option><option value="black">Black</option></select>
+        {pendingError ? <p className="focus-game-message" role="alert">{message}</p> : <div className="chess-setup">
+          <h2 id="chess-side">Your side</h2>
+          <div className="chess-picks" role="group" aria-labelledby="chess-side">
+            {['white', 'black'].map(side => <button key={side} type="button" aria-pressed={humanColor === side} onClick={() => setHumanColor(side)}>
+              <PieceMark piece={{ color: colorCode(side), type: 'k' }} /><span>{side === 'white' ? 'White' : 'Black'}</span>
+            </button>)}
+          </div>
+          <h2 id="chess-level">Computer level</h2>
+          <div className="chess-picks" role="group" aria-labelledby="chess-level">
+            {CHESS_DIFFICULTIES.map((choice, index) => <button key={choice} type="button" aria-pressed={difficulty === choice} onClick={() => setDifficulty(choice)}>
+              <b aria-hidden="true">{'★'.repeat(index + 1)}</b><span>{DIFFICULTY_LABELS[choice]}</span>
+            </button>)}
+          </div>
         </div>}
         <div className="focus-game-actions">
           {pendingError ? <button type="button" className="focus-game-button is-primary" disabled={saving} onClick={retryPending}>Retry save</button> : <>

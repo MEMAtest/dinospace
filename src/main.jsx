@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import './discoveryPremium.css'
 import App from './App.jsx'
+import ErrorBoundary from './components/shared/ErrorBoundary.jsx'
 import AppUpdateNotice from './components/shared/AppUpdateNotice.jsx'
 import { startupNavigation } from './navigation.js'
 
@@ -23,6 +24,8 @@ window.history.replaceState(startup.state, '', `${window.location.pathname}${win
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AppUpdateNotice />
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 )

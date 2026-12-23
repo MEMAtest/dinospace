@@ -109,7 +109,7 @@ const ShadowRun = ({config,previous,round,shadowDraft,rememberShadow,...props})=
 
 const ShadowMatch = props => {
   const previousRef = useRef(null);
-  return <LittleGameShell {...props} gameId="shadowmatch" title="Shadow Match" intro={LITTLE_LINES.shadowIntro} background="from-violet-400 via-indigo-300 to-sky-200" pairSafeProgress compactStart compactDone focusedControls startArt={<div className="flex items-center justify-center gap-2"><Dino kind="trike" className="w-1/2" /><Dino kind="trike" silhouette className="w-1/2 opacity-80" /></div>} renderUnlock={config => config.unlock === 'dino' ? <Dino kind={SHADOW_DINO_KINDS[config.kinds - 1]} className="h-full w-full" /> : null}>
+  return <LittleGameShell {...props} gameId="shadowmatch" title="Shadow Match" intro={LITTLE_LINES.shadowIntro} background="from-violet-400 via-indigo-300 to-sky-200" pairSafeProgress compactStart compactDone focusedControls visibleBack={!props.bigKid} startArt={<div className="flex items-center justify-center gap-2"><Dino kind="trike" className="w-1/2" /><Dino kind="trike" silhouette className="w-1/2 opacity-80" /></div>} renderUnlock={config => config.unlock === 'dino' ? <Dino kind={SHADOW_DINO_KINDS[config.kinds - 1]} className="h-full w-full" /> : null}>
     {({ round, complete, mistake, playId, config, shadowDraft, rememberShadow, paused }) => <ShadowRun shadowDraft={shadowDraft} rememberShadow={rememberShadow} paused={paused} key={`${playId}-${config.kinds}`} config={config} previous={previousRef.current} round={round} complete={complete} mistake={mistake} speak={props.speak} playSfx={props.playSfx} onTarget={kind => { previousRef.current = kind; }} />}
   </LittleGameShell>;
 };

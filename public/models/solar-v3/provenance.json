@@ -1,0 +1,7 @@
+{
+  "source": "NASA Earth Observatory Blue Marble",
+  "sourceUrl": "https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57730/land_ocean_ice_2048.png",
+  "change": "Solar v2 sphere with sunlit ocean colour and lifted exposure. Coastlines unchanged. See scripts/solar/brighten_earth.py.",
+  "bytes": 333424,
+  "sha256": "24853086ab91d47b690268f4186cbb3bfd3febc8935e81e92287071a3a1611a7"
+}

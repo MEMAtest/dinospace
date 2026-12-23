@@ -45,7 +45,7 @@ function buildSky(canvas,design,refresh){
   let disposed=false;
   // Share the correctly mapped Earth model with Solar System Explorer.
   // Keep the lightweight globe for flights that start offline.
-  if(navigator.onLine)new GLTFLoader().load('/models/solar-v2/earth.glb',({scene:model})=>{
+  if(navigator.onLine)new GLTFLoader().load('/models/solar-v3/earth.glb',({scene:model})=>{
     if(disposed){release(model);return;}
     globe.visible=false;
     model.rotation.y=-.28;
@@ -162,9 +162,9 @@ export default function OrbitTrip({design,land,soundOn,playSfx}){
     {score<3&&<button className="orbit-star" data-star-lane={starLanes[score]} aria-label={'Fly to star '+(score+1)}
       style={{left:100*starLanes[score]+'%'}} onClick={()=>{aim.current=starLanes[score];}}>★</button>}
     <footer>
-      <p>{score===3?'You flew to space!':score===0?'Tap the star to fly there!':'Steer to the next star!'}</p>
-      {score<3?<small>{space<3 ? variants[3][design[3]]+' engine · '+['Steady climb','Quick climb','Fast climb','Fastest climb','Gentle climb'][design[3]] : variants[2][design[2]]+' wings · '+['Steady turns','Quick turns','Sharp turns','Gentle turns','Sharpest turns'][design[2]]}</small>
-        :<button onClick={land}>Land on Earth ↓</button>}
+      <p>{score===3?'You caught every star!':space===3?'You flew to space!':score===0?'Tap the star to fly there!':'Steer to the next star!'}</p>
+      {space<3&&score<3?<small>{space<3 ? variants[3][design[3]]+' engine · '+['Steady climb','Quick climb','Fast climb','Fastest climb','Gentle climb'][design[3]] : variants[2][design[2]]+' wings · '+['Steady turns','Quick turns','Sharp turns','Gentle turns','Sharpest turns'][design[2]]}</small>
+        :<button onClick={land}><span aria-hidden="true">🌍 </span>Land on Earth ↓</button>}
     </footer>
   </section>;
 }

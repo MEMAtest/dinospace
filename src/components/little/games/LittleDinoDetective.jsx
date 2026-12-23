@@ -227,7 +227,7 @@ const LittleDinoDetective = (props) => {
     window.speechSynthesis.speak(utterance);
   };
   return (
-    <LittleGameShell {...props} gameId="dino" title="Dino Detective" intro={LITTLE_LINES.dinoIntro} finishLine={LITTLE_LINES.dinoFound} background="from-sky-400 via-emerald-300 to-lime-300" backgroundArtPortrait={PORTRAIT_SCENE} playFullBleed pairSafeProgress manualNext compactStart compactDone focusedControls manualNextPrompt="Find another dinosaur" manualNextReviewLabel="Dinosaur find" startArt={<img src={ASKIA} alt="Askia ready to look for dinosaurs" className="pointer-events-none mx-auto h-full max-h-full w-full object-contain drop-shadow-2xl" />} renderUnlock={() => <DetectiveDino kind="trike" className="h-full w-full" />}>
+    <LittleGameShell {...props} gameId="dino" title="Dino Detective" intro={LITTLE_LINES.dinoIntro} finishLine={LITTLE_LINES.dinoFound} background="from-sky-400 via-emerald-300 to-lime-300" backgroundArtPortrait={PORTRAIT_SCENE} playFullBleed pairSafeProgress manualNext compactStart compactDone focusedControls visibleBack={!props.bigKid} manualNextPrompt="Find another dinosaur" manualNextReviewLabel="Dinosaur find" startArt={<img src={ASKIA} alt="Askia ready to look for dinosaurs" className="pointer-events-none mx-auto h-full max-h-full w-full object-contain drop-shadow-2xl" />} renderUnlock={() => <DetectiveDino kind="trike" className="h-full w-full" />}>
       {({ round, playId, config, complete, mistake }) => (
         <DetectiveRound key={`${playId}-${round}`} round={round} playId={playId} runSeed={visitSeed} config={config} complete={complete} mistake={mistake} speak={speakOffline} sayDevice={sayDevice} playSfx={props.playSfx} />
       )}

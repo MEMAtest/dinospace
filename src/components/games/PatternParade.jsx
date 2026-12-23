@@ -10,6 +10,9 @@ import { getOfflineVoiceClip } from '../../data/offlineVoice.js';
 const noop = () => {};
 const PROMPT = 'What comes next? Look for the rule.';
 
+// Smiling toy shapes. The names stay the ones the recorded clues use.
+const FACE_AT = { circle: 52, square: 52, star: 55, diamond: 51, sun: 51, drum: 60 };
+
 function PatternShape({ token, count = 1 }) {
   const item = PATTERN_SHAPES[token];
   if (!item) return null;
@@ -21,10 +24,17 @@ function PatternShape({ token, count = 1 }) {
     drum: <><ellipse cx="50" cy="27" rx="34" ry="13" /><path d="M16 27v44c0 8 15 15 34 15s34-7 34-15V27M16 45c0 8 15 14 34 14s34-6 34-14" fill="none" stroke="#633d53" strokeWidth="5" /><path d="M32 27v44m36-44v44" stroke="#fff" strokeWidth="4" opacity=".8" /></>,
   };
   return <span className="parade-art" data-count={count} role="img" aria-label={`${count} ${item.name}${count === 1 ? '' : 's'}`}>
-    {Array.from({ length: count }, (_, index) => <svg key={index} aria-hidden="true" width="84" height="84" viewBox="0 0 100 100" className="shrink-0" style={{ fill: item.color }}>
+    {Array.from({ length: count }, (_, index) => <svg key={index} aria-hidden="true" width="84" height="84" viewBox="0 0 100 100" className="shrink-0" style={{ fill: item.color, '--shape': item.color }}>
+      <g className="parade-toy">
       {item.shape === 'circle' && <circle cx="50" cy="50" r="41" />}
       {item.shape === 'square' && <rect x="10" y="10" width="80" height="80" rx="13" />}
       {paths[item.shape]}
+      </g>
+      {FACE_AT[item.shape] && <g className="parade-face" transform={`translate(50 ${FACE_AT[item.shape]})`}>
+        <ellipse cx="-11" cy="-3" rx="4.6" ry="6.4"/><ellipse cx="11" cy="-3" rx="4.6" ry="6.4"/>
+        <circle cx="-9.6" cy="-5.4" r="1.7" fill="#fff"/><circle cx="12.4" cy="-5.4" r="1.7" fill="#fff"/>
+        <path d="M-8 7Q0 15 8 7" fill="none" stroke="#2b1a4d" strokeWidth="3.4" strokeLinecap="round"/>
+      </g>}
     </svg>)}
   </span>;
 }

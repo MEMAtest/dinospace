@@ -239,11 +239,13 @@ function Journey({
   const progress = progressState.ok
     ? progressState.progress
     : { completedChapterIds: [], bestStars: {}, recentQuestionIds: {} };
-  const unlockedChapter = Math.min(progress.completedChapterIds.length, ARITHMETIC_CHAPTERS.length - 1);
+  // Askia stays with the first kind of question. The rest is for later.
+  const lastChapter = littleMode ? 0 : ARITHMETIC_CHAPTERS.length - 1;
+  const unlockedChapter = Math.min(progress.completedChapterIds.length, lastChapter);
   const [chapterIndex, setChapterIndex] = useState(() =>
     Math.min(
       readArithmeticProgressStrict('addition', playerId).progress?.completedChapterIds.length || 0,
-      ARITHMETIC_CHAPTERS.length - 1,
+      lastChapter,
     ),
   );
   const [phase, setPhase] = useState('start');
@@ -420,7 +422,7 @@ function Journey({
     if (!attempt) {
       const newSeed = createArithmeticSeed();
       const recent = loaded.progress.recentQuestionIds[index] || [];
-      const queue = createAdditionRun({ chapter: index, seed: newSeed, recentIds: recent });
+      const queue = createAdditionRun({ chapter: index, seed: newSeed, recentIds: recent, little: littleMode });
       attempt = { chapterIndex: index, seed: newSeed, queue, recent };
     }
     pendingStartRef.current = attempt;
@@ -563,7 +565,12 @@ function Journey({
       hints: hintUsed ? 1 : 0,
     });
     cancelNarration();
-    tell(speak, question.explanation, arithmeticNarrationSegments(question, 'explanation'));
+    // Askia cannot read the next sum, so he hears it straight after the answer.
+    const following = littleMode && rounds[roundIndex + 1];
+    tell(speak, following ? `${question.explanation} ${following.prompt}` : question.explanation, [
+      ...arithmeticNarrationSegments(question, 'explanation'),
+      ...(following ? arithmeticNarrationSegments(following) : []),
+    ]);
     if (roundIndex === rounds.length - 1) void finishChapter(pendingCompletionRef.current);
     else {
       setRoundIndex(roundIndex + 1);
@@ -674,7 +681,7 @@ function Journey({
     setProgressState(loaded);
     if (loaded.ok)
       setChapterIndex((current) =>
-        Math.min(current, loaded.progress.completedChapterIds.length, ARITHMETIC_CHAPTERS.length - 1),
+        Math.min(current, loaded.progress.completedChapterIds.length, lastChapter),
       );
     setProgressRetryBusy(false);
     if (loaded.ok) void drainPendingRewards();
@@ -693,6 +700,8 @@ function Journey({
   const retryStart = pendingStartRef.current?.chapterIndex === nextIndex;
   const recommendedLabel = retryStart
     ? 'Retry saving this chapter'
+    : littleMode && phase === 'done'
+      ? '▶ Play again'
     : progress.completedChapterIds.includes(recommended.id)
       ? `Replay: ${recommended.title}`
       : phase === 'done'
@@ -705,7 +714,7 @@ function Journey({
       onToggleSound?.();
     },
   };
-  const chapterChoices = ARITHMETIC_CHAPTERS.map((item, index) => {
+  const chapterChoices = ARITHMETIC_CHAPTERS.slice(0, lastChapter + 1).map((item, index) => {
     const completed = progress.completedChapterIds.includes(item.id);
     return {
       label: `${item.title}${index > unlockedChapter ? ' · Locked' : completed ? ' · Complete' : ''}`,
@@ -803,7 +812,7 @@ function Journey({
           </div>
         ) : (
           <>
-            <div className="maths-answer-grid" key={question.id} role="group" aria-label="Choose the answer">
+            <div className="maths-answer-grid" data-answers={question.options.length} key={question.id} role="group" aria-label="Choose the answer">
               {question.options.map((option) => (
                 <button type="button" key={option} aria-label={'Answer ' + option} onClick={() => attempt(option)}>
                   {option}
@@ -880,7 +889,7 @@ function Journey({
                     : 'Confirm the saved reward before starting.')}
               </p>
             ) : (
-              <p className="focus-game-message">{recommended.skill} · six questions</p>
+              !littleMode && <p className="focus-game-message">{recommended.skill} · six questions</p>
             )}
             <div className="focus-game-actions">
               {startBlocked ? (

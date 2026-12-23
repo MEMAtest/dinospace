@@ -1,10 +1,11 @@
 import { createAdditionRun, isCanonicalArithmeticId } from './arithmeticAdventure.js';
+import { isLittleExplorer } from './players.js';
 
 export const journeyKey = (player) => (player || 'amari') + '_addition_journey_v1';
 
 // Never load questions or rewards from a bookmark. The saved history must
 // match the exact queue we regenerate for the currently unlocked chapter.
-export function resumeJourney(saved, progress) {
+export function resumeJourney(saved, progress, little = false) {
   if (!saved || !progress) return null;
   const { chapter, seed, recent, results, joined, hint, mistake } = saved;
   if (
@@ -22,7 +23,7 @@ export function resumeJourney(saved, progress) {
     [joined, hint, mistake].some((b) => typeof b !== 'boolean')
   )
     return null;
-  const rounds = createAdditionRun({ chapter, seed, recentIds: recent });
+  const rounds = createAdditionRun({ chapter, seed, recentIds: recent, little });
   const ids = progress.recentQuestionIds[chapter]?.slice(-6);
   if (!ids || ids.length !== 6 || !rounds.every((q, i) => q.id === ids[i])) return null;
   const completed = [];
@@ -59,7 +60,7 @@ export function saveJourney(player, data) {
 
 export function readJourney(player, progress) {
   try {
-    return resumeJourney(JSON.parse(localStorage.getItem(journeyKey(player))), progress);
+    return resumeJourney(JSON.parse(localStorage.getItem(journeyKey(player))), progress, isLittleExplorer(player));
   } catch {
     return null;
   }

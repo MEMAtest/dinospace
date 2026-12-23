@@ -26,11 +26,11 @@ export const sessionTarget = (rule, little) => (little && rule.little ? rule.lit
 
 // These games own their finite chapter/results flow. Wrapping them again would
 // end a run at the old answer count and hide the game's held explanation.
-// Askia keeps his existing counting/tracing sessions and separate Dino shell.
+// Askia keeps his existing tracing session and separate Dino shell.
 export const ownsGameProgression = (gameId, little = false) =>
   MATHS_LESSON_GAME_IDS.includes(gameId)
-  || ['memory', 'puzzle', 'jet', 'math', 'spot', 'dino', 'hangman', 'phonics', 'colormix', 'pattern', 'german', 'letters'].includes(gameId)
-  || (!little && ['counting', 'trace', 'tictactoe', 'oddoneout'].includes(gameId));
+  || ['memory', 'puzzle', 'jet', 'math', 'spot', 'dino', 'hangman', 'phonics', 'colormix', 'pattern', 'german', 'letters', 'counting'].includes(gameId)
+  || (!little && ['trace', 'tictactoe', 'oddoneout'].includes(gameId));
 
 // First-try answers → 1–3 stars. Games that do not report retries count
 // every answer as first try.

@@ -156,14 +156,14 @@ const subtractionPool = (chapter) => {
   return rows;
 };
 
-const optionValues = (answer, max, seed) => {
+const optionValues = (answer, max, seed, count = 4) => {
   const values = [answer];
   for (const offset of seededShuffle([-1, 1, -2, 2, -3, 3, -4, 4], seed)) {
     const value = answer + offset;
     if (value >= 0 && value <= max && !values.includes(value)) values.push(value);
-    if (values.length === 4) break;
+    if (values.length === count) break;
   }
-  for (let value = 0; values.length < 4; value += 1) {
+  for (let value = 0; values.length < count; value += 1) {
     if (!values.includes(value)) values.push(value);
   }
   return seededShuffle(values, seed ^ 0x45d9f3b);
@@ -188,21 +188,46 @@ export const canonicalArithmeticIds = (game, chapter) => {
 };
 export const isCanonicalArithmeticId = (id, game, chapter) => canonicalArithmeticIds(game, chapter).has(id);
 
-export const createAdditionRun = ({ chapter = 0, seed = 1, recentIds = [] } = {}) => createRun('addition', chapter, seed, recentIds);
-export const createSubtractionRun = ({ chapter = 0, seed = 1, recentIds = [] } = {}) => createRun('subtraction', chapter, seed, recentIds);
+// Adding nothing, taking nothing away, or taking everything away. Worth
+// meeting now and then, but it should not fill a round or open one.
+export const isZeroStep = ({ game, type, a, b }) => {
+  if (type === 'compare') return !a || !b || a === b;
+  return !b || (game === 'subtraction' || type === 'take' ? a === b : !a);
+};
 
-function createRun(game, chapter, seed, recentIds) {
+// Askia's sums stay inside one hand: two real groups and a total up to five.
+export const LITTLE_MAX = 5;
+const isLittleQuestion = (game, question) => !isZeroStep({ ...question, game })
+  && Math.max(question.a, question.b, question.total ?? 0, game === 'addition' ? question.a + question.b : 0) <= LITTLE_MAX;
+
+export const createAdditionRun = ({ chapter = 0, seed = 1, recentIds = [], little = false } = {}) => createRun('addition', chapter, seed, recentIds, little);
+export const createSubtractionRun = ({ chapter = 0, seed = 1, recentIds = [], little = false } = {}) => createRun('subtraction', chapter, seed, recentIds, little);
+
+function createRun(game, chapter, seed, recentIds, little) {
   if (!Number.isInteger(chapter) || chapter < 0 || chapter > 2 || !Number.isInteger(seed)) return [];
-  const pool = getPool(game, chapter);
+  const pool = little ? getPool(game, chapter).filter((question) => isLittleQuestion(game, question)) : getPool(game, chapter);
   const recent = new Set(recentIds.filter((id) => isCanonicalArithmeticId(id, game, chapter)));
   let eligible = pool.filter((question) => !recent.has(question.id));
   if (eligible.length < 6) eligible = pool;
-  const max = chapter === 0 ? 10 : 20;
-  return seededShuffle(eligible, seed).slice(0, 6).map((question, index) => ({
+  const max = little ? LITTLE_MAX : chapter === 0 ? 10 : 20;
+  const picked = [];
+  let zeroSteps = 0;
+  for (const question of seededShuffle(eligible, seed)) {
+    const zero = isZeroStep({ ...question, game });
+    if (zero && (!picked.length || zeroSteps)) continue;
+    // The same sum with a different picture still feels like a repeat.
+    if (picked.some((other) => other.a === question.a && other.b === question.b)) continue;
+    zeroSteps += Number(zero);
+    picked.push(question);
+    if (picked.length === 6) break;
+  }
+  // Young children start with the smallest quantities and build up.
+  if (little) picked.sort((x, y) => (x.a + x.b) - (y.a + y.b));
+  return picked.map((question, index) => ({
     ...question,
     game,
     chapter,
-    options: optionValues(question.answer, max, seed + index * 7919),
+    options: optionValues(question.answer, max, seed + index * 7919, little ? 3 : 4),
   }));
 }
 
@@ -226,7 +251,7 @@ export const isValidArithmeticRun = (run, game, chapter) => {
     if (![question.a, question.b, question.answer].every(Number.isInteger)) return false;
     if (question.a < 0 || question.b < 0 || question.answer < 0 || question.answer > max) return false;
     if (question.type === 'bond' && (!Number.isInteger(question.total) || question.total < 0 || question.total > 20)) return false;
-    if (!Array.isArray(question.options) || question.options.length !== 4 || new Set(question.options).size !== 4) return false;
+    if (!Array.isArray(question.options) || ![3, 4].includes(question.options.length) || new Set(question.options).size !== question.options.length) return false;
     if (!question.options.every((value) => Number.isInteger(value) && value >= 0 && value <= max)) return false;
     return question.options.filter((value) => value === question.answer).length === 1;
   });

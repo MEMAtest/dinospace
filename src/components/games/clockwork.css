@@ -356,3 +356,6 @@
 @media (max-height:540px) and (orientation:landscape) {
   .day-clock.orbit-school[data-board-focus] .focus-game-heading p {display:block;font-size:13px}
 }
+
+.clockwork-school[data-timeteller-phase] .focus-game-body .maths-answer-grid[data-answers="3"] { grid-template-columns: 1fr; }
+@media (max-aspect-ratio:6/5) { .clockwork-school[data-timeteller-phase] .focus-game-body .maths-answer-grid[data-answers="3"] { grid-template-columns: repeat(3, 1fr); } }

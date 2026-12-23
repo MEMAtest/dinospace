@@ -1,10 +1,11 @@
-import { BookOpen, ChevronLeft, ChevronRight, Settings, WandSparkles, Palette } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Lock, Settings, WandSparkles, Palette } from 'lucide-react';
 import { loadScenes } from '../../rehearsal/sceneBook.js';
 import SceneBook from '../../rehearsal/SceneBook.jsx';
 import './storybookShelf.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
-import { GameBackButton } from '../shared/Navigation.jsx';
+import { GameBackButton, ParentGate } from '../shared/Navigation.jsx';
+import { useGuide } from '../shared/useGuide.js';
 import { loadStoryBookManifest, STORYBOOK_CATALOG } from '../../data/storybooks.js';
 import StorybookCreator from './StorybookCreator.jsx';
 import StorybookProfiles from './StorybookProfiles.jsx';
@@ -206,6 +207,11 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
   const [comprehensionActive, setComprehensionActive] = useState(false);
   const [initialSeriesId, setInitialSeriesId] = useState('');
   const [drawing, setDrawing] = useState(false);
+  // Making a story sends an idea to the story service, so Askia needs a
+  // grown-up beside him. Reading and picture stories stay open to him.
+  const [grownUp, setGrownUp] = useState(!askia);
+  const [gate, setGate] = useState(false);
+  useGuide('storybooks', { speak, soundOn, enabled: askia });
   const [featuredSlug, setFeaturedSlug] = useState('');
   const [shelf, setShelf] = useState('all');
   const [ageFilter, setAgeFilter] = useState('all');
@@ -1181,6 +1187,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
     setShelf(next); setAgeFilter('all'); setSeriesFilter('all'); setStorySearch(''); setLibraryPage(0);
   };
   const beginCreation = () => {
+    if (!grownUp) { cancelNarration?.(); setGate(true); return; }
     if (creatorBusy || !verifiedActiveReader(activeChildIdRef.current)) return;
     closeOptions();
     setDailyLimitReached(countDailyCreations() >= DAILY_LIMIT);
@@ -1254,6 +1261,8 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
   }
 
   if (!selectedBook) {
+    if (gate) return <div data-board-focus=""><ParentGate title="Make a story together" subtitle="Ask a grown-up to help" purpose="to make a new story together"
+      onBack={() => setGate(false)} onUnlock={() => { setGrownUp(true); setGate(false); setShowCreator(true); }} /></div>;
     if (drawing) return <div className="picture-workshop" data-board-focus=""><SceneBook key={activeChild.id} player={activeChild.id} soundOn={soundOn}
       onToggleSound={onToggleSound} projectsLabel="Back to books" openProjects={() => setDrawing(false)} /></div>;
     const featured = visibleBooks.find(book => book.slug === featuredSlug) || visibleBooks[0];
@@ -1300,7 +1309,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
             <nav className="book-choices" aria-label="Story activities">
               <button type="button" onClick={() => showShelf(inMyStories ? 'all' : 'my-stories')} disabled={!inMyStories && libraryStorageState !== 'available'}><BookOpen/>{inMyStories ? 'All stories' : 'My stories'}</button>
               <button type="button" onClick={() => { cancelNarration?.(); setDrawing(true); }} disabled={!readerAccess.verified}><Palette/>Make a picture story</button>
-              <button type="button" onClick={beginCreation} disabled={creatorBusy || customRecords.length >= LIBRARY_LIMIT || libraryStorageState !== 'available' || !readerAccess.verified}><WandSparkles/>Create a story</button>
+              <button type="button" onClick={beginCreation} disabled={creatorBusy || customRecords.length >= LIBRARY_LIMIT || libraryStorageState !== 'available' || !readerAccess.verified}>{grownUp ? <WandSparkles/> : <Lock/>}Create a story</button>
             </nav>
             {showPictureBook &&
               <button type="button" className="saved-picture-story" onClick={() => setDrawing(true)}>
@@ -1318,7 +1327,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
                   <h2>{featured.title}</h2>
                   <p>{featured.subtitle || featured.seriesName}</p>
                   {featured.custom && featured.status !== 'ready'
-                    ? <button type="button" disabled={creatorBusy || !readerAccess.verified} onClick={() => resumeCustomStory(featured)}>Finish my story</button>
+                    ? <button type="button" disabled={creatorBusy || !readerAccess.verified} onClick={() => (grownUp ? resumeCustomStory(featured) : beginCreation())}>Finish my story</button>
                     : <button type="button" onClick={() => openBook(featured)}><BookOpen/>{readingActionLabel(featured) === 'Continue story' ? 'Keep reading' : 'Read this book'}</button>}
                 </div>
               </div>
@@ -1337,7 +1346,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
                   </span>
                   <span><strong>{book.title}</strong><small>{book.custom && book.status !== 'ready' ? 'Saved draft' : hasPlace ? 'Continue reading' : activeReaderCompleted(book.slug) ? 'Read again' : book.seriesName}</small></span>
                   </button>
-                  {unfinished && <button type="button" className="focus-game-button stories-finish-draft" onClick={() => resumeCustomStory(book)} disabled={creatorBusy || !readerAccess.verified} aria-label={`Finish making ${book.title}`}>Finish making this story</button>}
+                  {unfinished && <button type="button" className="focus-game-button stories-finish-draft" onClick={() => (grownUp ? resumeCustomStory(book) : beginCreation())} disabled={creatorBusy || !readerAccess.verified} aria-label={`Finish making ${book.title}`}>Finish making this story</button>}
                 </div>;
               })}
             </section>

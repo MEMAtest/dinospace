@@ -290,7 +290,10 @@ const AmariCountTheStars = ({
   onGameEvent,
   onPhaseChange,
   playerId = 'amari',
+  littleMode = false,
 }) => {
+  // Askia counts to five, then to ten. The survey to twenty can wait.
+  const lastEpisode = littleMode ? 1 : COUNT_THE_STARS_EPISODES.length - 1;
   const [progressState, setProgressState] = useState(() => getCountTheStarsProgressStrict(playerId));
   const [phase, setPhase] = useState('map');
   const [episodeIndex, setEpisodeIndex] = useState(0);
@@ -308,7 +311,7 @@ const AmariCountTheStars = ({
   const [pendingStart, setPendingStart] = useState(null);
   const [selectedEpisode, setSelectedEpisode] = useState(() => {
     const initial = getCountTheStarsProgressStrict(playerId);
-    return initial.ok ? initial.progress.unlockedEpisode : 0;
+    return initial.ok ? Math.min(initial.progress.unlockedEpisode, lastEpisode) : 0;
   });
   const [optionsOpen, setOptionsOpen] = useState(false);
   const headingRef = useRef(null);
@@ -600,7 +603,7 @@ const AmariCountTheStars = ({
       setLastResult(completion);
       setProgressState({ ok: true, progress: result.progress });
       setCompletionSaved(true);
-      if (result.newlyCompleted && episodeIndex < COUNT_THE_STARS_EPISODES.length - 1)
+      if (result.newlyCompleted && episodeIndex < lastEpisode)
         setSelectedEpisode(episodeIndex + 1);
       onGameEvent?.('counting', 'level_complete', {
         level: episodeIndex,
@@ -768,7 +771,7 @@ const AmariCountTheStars = ({
   const menu = phase === 'map' || phase === 'complete' || phase === 'collection';
   const nextIndex =
     pendingStart?.index ??
-    Math.min(progress.unlockedEpisode, Math.max(selectedEpisode, progress.completedEpisodeIds.length));
+    Math.min(lastEpisode, progress.unlockedEpisode, Math.max(selectedEpisode, progress.completedEpisodeIds.length));
   const recommended = COUNT_THE_STARS_EPISODES[nextIndex];
   const replay = progress.completedEpisodeIds.includes(recommended.id);
   const nextLabel = replay
@@ -784,7 +787,7 @@ const AmariCountTheStars = ({
     },
   };
   const canStart = progressState.ok && !receiptBusy && !receiptError;
-  const surveys = COUNT_THE_STARS_EPISODES.map((item, index) => {
+  const surveys = COUNT_THE_STARS_EPISODES.slice(0, lastEpisode + 1).map((item, index) => {
     const complete = progress.completedEpisodeIds.includes(item.id);
     return {
       label: `${item.name}${index > progress.unlockedEpisode ? ' · Locked' : complete ? ' · Complete' : ''}`,
@@ -822,7 +825,7 @@ const AmariCountTheStars = ({
       },
     },
     soundChoice,
-    { label: 'Back to Maths Missions', action: leaveGame },
+    { label: littleMode ? 'Back to home' : 'Back to Maths Missions', action: leaveGame },
   ];
   const needsCompletion = phase === 'fact' && roundIndex === run.rounds.length - 1 && !completionReady;
   const heading =

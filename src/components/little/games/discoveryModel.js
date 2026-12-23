@@ -150,7 +150,8 @@ export function buildCreature(species) {
     pose(time, reduced, aspect, state) {
       const t = reduced ? .55 : time / 1000;
       const active = state.moving && !reduced;
-      const step = active ? t * 8 : 0;
+      // Feet follow the ground covered, so they do not skate while speeding up.
+      const step = active ? state.steps ?? t * 8 : 0;
       for(const {fin,side,x} of fins)fin.rotation.x=side*(sky?.65:.35)*Math.sin((active?6:2)*t+x);
       const call = reduced ? 0 : Math.sin((state.call || 0) * Math.PI);
       body.rotation.y = -.09 + .075 * Math.sin(t * 2);

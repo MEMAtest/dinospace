@@ -309,3 +309,15 @@
 .rw-bay .rw-go:not(:disabled) { background:linear-gradient(#fffba7,#ffbf34);box-shadow:inset 0 3px 5px white,0 5px #c17724; }
 .rw-bay .rw-palette { background:linear-gradient(#fdfaff,#c5d1fc);box-shadow:0 5px 14px #27175875; }
 .rw-bay p {background:#f6f5ff;color:#392360;box-shadow:0 3px 8px #1808544d;}
+
+.rw-launch { display:flex; flex-wrap:wrap; justify-content:center; gap:clamp(8px,1.6vw,20px); position:relative; z-index:1; }
+.rw-bay .rw-go.rw-new { background:linear-gradient(#e9fff3,#7be0a8); box-shadow:inset 0 3px 5px white,0 5px #2c8c5a; color:#0f4630; }
+.rw-bay .rw-go > span { font-size:1em; }
+.rw-hangar { display:flex; justify-content:center; gap:8px; padding:6px 12px; border-radius:1.2rem; background:#131b63b8; border:2px solid #b9d6ff; position:relative; z-index:1; }
+.rw-bay .rw-hangar button { width:clamp(48px,8vmin,76px); height:clamp(58px,10vmin,92px); padding:3px; border-radius:.9rem; background:linear-gradient(#e8f1ff,#a9c4ff); }
+.rw-hangar svg { width:100%; height:100%; }
+@media (orientation: landscape) and (min-width: 650px) {
+  .rw-bay { grid-template-rows: auto 1fr auto auto auto 1fr; }
+  .rw-stage { grid-row: 2/7; }
+  .rw-launch, .rw-hangar { grid-column: 2; align-self: start; justify-self: center; }
+}

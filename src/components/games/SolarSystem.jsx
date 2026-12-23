@@ -476,7 +476,7 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
 
       // Keep the current illustrated sphere usable until its local GLB is ready.
       // A failed asset never removes the planet, hit target or lesson controls.
-      loader.load(`/models/${planet.name==='Earth'?'solar-v2':'solar-v1'}/${planet.name.toLowerCase()}.glb`, (gltf) => {
+      loader.load(`/models/${planet.name==='Earth'?'solar-v3':'solar-v1'}/${planet.name.toLowerCase()}.glb`, (gltf) => {
         if (disposed) { disposePlanetObject(gltf.scene); return; }
         const model = gltf.scene;
         model.traverse((object) => {
@@ -676,7 +676,7 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
 
 const quizClues = { Mercury:3, Venus:0, Earth:1, Mars:3, Jupiter:2, Saturn:0, Uranus:0, Neptune:4, Pluto:1 };
 const counted = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
-const portrait = planet => `/models/solar-v1/${planet.name.toLowerCase()}.png`;
+const portrait = planet => `/models/${planet.name === 'Earth' ? 'solar-v3' : 'solar-v1'}/${planet.name.toLowerCase()}.png`;
 
 const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaunchGame, playSfx, soundOn, onToggleSound, speak, cancelNarration = () => {}, onCelebrate, playerId, onPhaseChange, registerDirty }) => {
   const difficulty = useGameDifficulty('solar');

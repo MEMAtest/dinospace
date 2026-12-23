@@ -2,6 +2,8 @@ import {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import { Volume2, VolumeX, Palette } from 'lucide-react';
 import {expeditionFor, discover, readTrail, recordFind} from '../../../data/expedition.js';
 import {createScene} from './expeditionScene.js';
+import {MEALS, MEAL_MS, stride} from './expeditionPace.js';
+import {useGuide} from '../../shared/useGuide.js';
 import './expedition.css';
 
 const labels={plants:['🌿','Plants'],fish:['🐟','Fish'],meat:['🍖','Meat'],tracks:['🐾','Tracks'],egg:['🥚','Nest'],fossil:['🐚','Fossil'],lookout:['💎','Crystal']};
@@ -38,7 +40,7 @@ function Ranger({player,scarf,onPaint,onClose}){
 }
 
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,hi));
-function Habitat({creature,biome,targets,arrive,art}){
+function Habitat({creature,biome,targets,arrive,art,eating}){
   const canvas=useRef(null),api=useRef(),options=useRef();
   const [flat,setFlat]=useState(false);
   useLayoutEffect(()=>{
@@ -54,7 +56,7 @@ function Habitat({creature,biome,targets,arrive,art}){
     try {scene=createScene(el,creature.id,biome,reduced);el.dataset.ready='true';}catch{fallback();}
     el.addEventListener('webglcontextlost',lost);
     const pos={u:.5,v:.665},dir={u:0,v:0},keys=new Set();
-    let dest=null, last=0, frame, lastDraw=-100, stoppedAt=-2000, near=null, current;
+    let dest=null, last=0, frame, lastDraw=-100, stoppedAt=-2000, near=null, current, pace=0, steps=0, meal=null;
     function resize(){
       scene?.resize(el.clientWidth||1,el.clientHeight||1,options.current.targets);
       lastDraw=-100;
@@ -74,8 +76,10 @@ function Habitat({creature,biome,targets,arrive,art}){
       const du=keys.size ? Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')) : dest?dest.u-pos.u:0;
       const dv=keys.size ? Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp')) : dest?dest.v-pos.v:0;
       const distance=Math.hypot(du,dv);
-      const speed=reduced?1.45:.72;
-      const f=distance?Math.min(1,dt*speed/distance):0;
+      // Ease away from a standstill and slow down before the target.
+      pace=meal||!distance?0:stride(pace,keys.size?1:distance,dt,reduced);
+      const f=distance&&!meal?Math.min(1,dt*pace/distance):0;
+      steps+=dt*11*pace;
       dir.u=f*du; dir.v=f*dv;
       pos.u=clamp(pos.u+dir.u,.19,.81);
       pos.v=clamp(pos.v+dir.v,.4,.82);
@@ -84,14 +88,20 @@ function Habitat({creature,biome,targets,arrive,art}){
         el.parentNode.style.setProperty('--u',pos.u*100+'%');
         el.parentNode.style.setProperty('--v',pos.v*100+'%');
       }
-      const reached=options.current.targets.find(t=>(!dest?.id||dest.id===t.id)&&Math.hypot(pos.u-t.u,pos.v-t.v)<.045);
+      // Stop with the mouth over the plate, not standing on top of the food.
+      const reached=meal?null:options.current.targets.find(t=>(!dest?.id||dest.id===t.id)&&Math.hypot(pos.u-t.u,pos.v-t.v)<(MEALS.includes(t.id)?.13:.045));
       if(reached&&reached.id!==near){
         near=reached.id;stoppedAt=ms;dest=null;
-        options.current.arrive(reached.id);
-      }else if(!reached)near=null;
+        if(options.current.arrive(reached.id)==='eat') meal={id:reached.id,from:ms};
+      }else if(!reached&&!meal)near=null;
+      const eaten=meal?Math.min(1,(ms-meal.from)/MEAL_MS):0;
+      if(meal){
+        scene?.eat(options.current.targets,meal.id,eaten);
+        if(eaten===1)meal=null;
+      }
       if(f===1)dest=null;
-      if(scene && (distance || ms-lastDraw>(reduced?1000:75) || lastDraw<0 || ms-stoppedAt<1100)){
-        scene.draw(pos,dir,ms,ms-stoppedAt<1100?(ms-stoppedAt)/1100:0);
+      if(scene && (distance || ms-lastDraw>(reduced?1000:75) || lastDraw<0 || ms-stoppedAt<1100||meal)){
+        scene.draw(pos,dir,ms,meal?eaten*4%1:ms-stoppedAt<1100?(ms-stoppedAt)/1100:0,steps);
         lastDraw=ms;
       }
     }
@@ -117,6 +127,7 @@ function Habitat({creature,biome,targets,arrive,art}){
     {targets.map(({id,u,v})=><button type="button" data-find={id} key={id} style={{left:u*100+'%',top:v*100+'%'}}
       onClick={()=>api.current?.go({id,u,v})} aria-label={'Go to '+labels[id][1]}>
       {flat&&<span aria-hidden="true">{labels[id][0]}</span>}<b>{labels[id][1]}</b>
+      {eating===id&&<em className="trail-yum" aria-hidden="true">😋 Yum!</em>}
     </button>)}
   </div>;
 }
@@ -127,6 +138,10 @@ export default function Expedition({playerId,creature,onChoose,onPaint,onAlbum,c
   const [keys,setKeys]=useState(()=>{try{return readTrail(localStorage,playerId,creature.id);}catch{return [];}});
   const [line,setLine]=useState('');
   const [failed,setFailed]=useState(false);
+  const [eating,setEating]=useState(null);
+  const settle=useRef();
+  useEffect(()=>()=>clearTimeout(settle.current),[]);
+  useGuide('dinodiscovery',{soundOn,enabled:!keys.length});
   const count=Object.keys(trail.facts).filter(k=>keys.includes(k)).length;
   const food=keys.includes('food'),done=count===5;
   const [replay,setReplay]=useState(()=>count===5);
@@ -148,10 +163,16 @@ export default function Expedition({playerId,creature,onChoose,onPaint,onAlbum,c
     setLine(fact);say(fact);
     try{
       const saved=recordFind(localStorage,playerId,creature.id,key);
-      setKeys(saved);
+      // The find is saved at once. The plate stays until the meal is finished.
+      if(key==='food'){
+        setEating(id);
+        clearTimeout(settle.current);
+        settle.current=setTimeout(()=>{setEating(null);setKeys(saved);},MEAL_MS);
+      }else setKeys(saved);
       const complete=Object.keys(trail.facts).every(k=>saved.includes(k));
       setFailed(complete&&(!done||failed||!collected)&&!collect(creature.id));
     }catch{setFailed(true);}
+    return key==='food'?'eat':undefined;
   }
   return <main className="trail-game" data-board-focus="" data-scarf={scarf}>
     <div className="trail-top">
@@ -160,8 +181,8 @@ export default function Expedition({playerId,creature,onChoose,onPaint,onAlbum,c
       <button aria-label={soundOn?'Turn sound off':'Turn sound on'} onClick={toggle}>{soundOn?<Volume2/>:<VolumeX/>}</button>
     </div>
     <div className="trail-stage">
-      <Habitat creature={creature} biome={trail.biome} targets={targets} arrive={arrive} art={art}/>
-      <div className="trail-prompt"><strong>{prompt}</strong><span data-fact-count="">★ {count}/5</span></div>
+      <Habitat creature={creature} biome={trail.biome} targets={targets} arrive={arrive} art={art} eating={eating}/>
+      <div className="trail-prompt"><strong>{eating?'Munch, munch, munch!':prompt}</strong><span data-fact-count="">★ {count}/5</span></div>
     </div>
     <div className="trail-footer">
       <button className="trail-fact" aria-live="polite" onClick={()=>say(message)}>{soundOn&&<Volume2 size={20}/>} {message}</button>

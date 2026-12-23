@@ -29,7 +29,10 @@ export default function NumberLineJump({
 }) {
   const [progressState, setProgressState] = useState(() => readTimeLineProgressStrict('numberline', playerId));
   const progress = progressState.ok ? progressState.progress : { completedChapterIds: [], bestStars: {}, recentQuestionIds: {}, unlockedChapter: 0 };
-  const [chapterIndex, setChapterIndex] = useState(() => readTimeLineProgressStrict('numberline', playerId).progress?.unlockedChapter || 0);
+  // Askia stays with the first kind of question. The rest is for later.
+  const lastChapter = littleMode ? 0 : NUMBER_LINE_CHAPTERS.length - 1;
+  const unlockedChapter = Math.min(progress.unlockedChapter, lastChapter);
+  const [chapterIndex, setChapterIndex] = useState(() => Math.min(readTimeLineProgressStrict('numberline', playerId).progress?.unlockedChapter || 0, lastChapter));
   const [phase, setPhase] = useState('start');
   const [seed, setSeed] = useState(null);
   const [run, setRun] = useState([]);
@@ -155,7 +158,7 @@ export default function NumberLineJump({
       const s = createArithmeticSeed();
       const recent = loaded.progress.recentQuestionIds[index] || [];
       bookmark.recent.current=recent;
-      const queue = createNumberLineRun({ chapter: index, seed: s, recentIds: recent });
+      const queue = createNumberLineRun({ chapter: index, seed: s, recentIds: recent, little: littleMode });
       attempt = { chapterIndex: index, seed: s, run: queue };
     }
     startRef.current = attempt;
@@ -248,7 +251,7 @@ export default function NumberLineJump({
     if (!q || locked || q.type !== 'hop') return;
     const dir = q.direction;
     const next = position + dir;
-    if (next < 0 || next > chapter.max || trail.length >= q.b) return;
+    if (next < 0 || next > (littleMode ? 5 : chapter.max) || trail.length >= q.b) return;
     if (value !== next) {
       onGameEvent?.('numberline', 'answer_attempt', {
         level: chapterIndex, round: ri, seed, difficulty: chapter.id,
@@ -365,7 +368,7 @@ export default function NumberLineJump({
     setProgressRetryBusy(true);
     const loaded = readTimeLineProgressStrict('numberline', playerId);
     setProgressState(loaded);
-    if (loaded.ok) setChapterIndex((current) => Math.min(current, loaded.progress.unlockedChapter));
+    if (loaded.ok) setChapterIndex((current) => Math.min(current, loaded.progress.unlockedChapter, lastChapter));
     setProgressRetryBusy(false);
     if (loaded.ok) void drainPendingRewards();
   };
@@ -382,7 +385,7 @@ export default function NumberLineJump({
   const closeOptions = () => setOptionsOpen(false);
   const backLabel = littleMode ? 'Back to home' : 'Back to Maths Missions';
   const bookmark=useMathsBookmark({playerId,game:'numberline',phase,
-    ready:canStart,unlocked:progress.unlockedChapter,start,run,
+    ready:canStart,unlocked:unlockedChapter,start,run,
     state:{level:chapterIndex,seed,round:ri,locked,mistake,hint:hintUsed,first,explored,hops:trail.length},
     restore:({level,seed,run,round,locked,mistake,hint,first,hops,explored})=>{
       setExplored(explored);
@@ -397,13 +400,13 @@ export default function NumberLineJump({
     }
   });
   const menu = phase !== 'play';
-  const nextIndex = pendingStart?.chapterIndex ?? progress.unlockedChapter;
+  const nextIndex = pendingStart?.chapterIndex ?? unlockedChapter;
   const nextChapter = NUMBER_LINE_CHAPTERS[nextIndex];
-  const nextLabel = pendingStart ? 'Retry saving this run' : progress.completedChapterIds.includes(nextChapter.id) ? `Replay: ${nextChapter.title}`
+  const nextLabel = pendingStart ? 'Retry saving this run' : littleMode && phase === 'done' ? '▶ Play again' : progress.completedChapterIds.includes(nextChapter.id) ? `Replay: ${nextChapter.title}`
     : phase === 'done' ? `Next: ${nextChapter.title}` : `Start: ${nextChapter.title}`;
   const startBlocked = !progressState.ok || rewardClaimError;
   const soundChoice = { label: soundOn ? 'Turn sound off' : 'Turn sound on', action: () => { closeOptions(); onToggleSound?.(); } };
-  const chapterChoices = NUMBER_LINE_CHAPTERS.map((item,index) => {
+  const chapterChoices = NUMBER_LINE_CHAPTERS.slice(0, lastChapter + 1).map((item,index) => {
     const completed = progress.completedChapterIds.includes(item.id);
     return {
       label: `${item.title}${index > progress.unlockedChapter ? ' · Locked' : completed ? ' · Complete' : ''}`,
@@ -421,7 +424,7 @@ export default function NumberLineJump({
     soundChoice,
     { label: backLabel, action: leave },
   ];
-  const limit = chapter.max;
+  const limit = littleMode ? 5 : chapter.max;
   const missingStart = q?.type === 'missing' && q.missing === 0 && !locked && !hintUsed;
   const missingEnd = q?.type === 'missing' && q.missing === 2 && !locked && !hintUsed;
   return <div data-board-focus="" className="focus-game orbit-school trail-school maths-focus" data-numberline-phase={phase} data-numberline-question={menu ? undefined : q.id} data-run-seed={menu ? undefined : seed} data-chapter={menu ? undefined : chapter.id} data-mission-index={menu ? undefined : ri + 1}>
@@ -434,7 +437,7 @@ export default function NumberLineJump({
       {optionsOpen ? <FocusMenu choices={menu ? [...chapterChoices, soundChoice] : playChoices} onBack={closeOptions} /> : menu ? <>
         <Welcome counting={true} />
         {phase === 'done' && <p role="status" className="focus-game-message">{feedback}</p>}
-        {startBlocked || startError ? <p role="alert" className="focus-game-message">{startError || (!progressState.ok ? 'Saved progress could not be checked.' : 'Confirm the saved reward before starting.')}</p> : <p className="focus-game-message">{nextChapter.skill} · six missions</p>}
+        {startBlocked || startError ? <p role="alert" className="focus-game-message">{startError || (!progressState.ok ? 'Saved progress could not be checked.' : 'Confirm the saved reward before starting.')}</p> : !littleMode && <p className="focus-game-message">{nextChapter.skill} · six missions</p>}
         <div className="focus-game-actions">
           {startBlocked ? <button type="button" className="focus-game-button is-primary" disabled={progressRetryBusy || rewardDrainBusy} onClick={!progressState.ok ? retryProgressRead : () => void drainPendingRewards()}>{!progressState.ok ? 'Retry saved progress' : 'Retry reward confirmation'}</button>
             : <button type="button" data-numberline-start className="focus-game-button is-primary" disabled={!canStart} onClick={() => start(nextIndex, Boolean(pendingStart))}>{rewardDrainBusy ? 'Checking saved progress…' : nextLabel}</button>}

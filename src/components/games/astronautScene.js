@@ -91,7 +91,7 @@ export function buildSpace(canvas, refresh) {
   const earth = ball(planet, 0x0c79ef, 0, 0, 0, 1);
   let disposed = false;
   new GLTFLoader().load(
-    '/models/solar-v2/earth.glb',
+    '/models/solar-v3/earth.glb',
     ({ scene: model }) => {
       if (disposed) {
         release(model);

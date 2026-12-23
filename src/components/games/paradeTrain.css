@@ -449,3 +449,10 @@
     padding: 6px;
   }
 }
+
+/* Glossy toy pictures, and a gap that is plainly waiting to be filled. */
+.parade-toy { stroke: color-mix(in srgb, var(--shape) 58%, #22104a); stroke-width: 4; stroke-linejoin: round; filter: drop-shadow(0 3px 0 #22104a33); }
+.parade-face { fill: #2b1a4d; }
+.parade-game .pattern-focus-token.is-missing { animation: parade-wait 1.5s ease-in-out infinite; }
+@keyframes parade-wait { 50% { transform: scale(1.07); box-shadow: 0 0 0 7px #ffd84799; } }
+@media (prefers-reduced-motion: reduce) { .parade-game .pattern-focus-token.is-missing { animation: none; } }

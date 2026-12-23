@@ -138,3 +138,22 @@
   .code-cadets .cc-grid { width: min(100%, max(15rem, 49dvh)); }
   .code-cadets .cc-heading { margin-bottom: .4rem; }
 }
+
+/* The original missions share the adventure's sky and sit on one clear card. */
+.studio-shell.code-cadets-shell { background: #236abb url('/art/discovery-v2/environment.webp') center / cover fixed; }
+.studio-shell.code-cadets-shell > main:has(> .code-cadets) { display: grid; place-items: start center; padding: clamp(.6rem, 2vw, 1.6rem); }
+.studio-shell .code-cadets { min-height: 0; border: 4px solid #fff; border-radius: 2rem; background: #f5fbffF2; box-shadow: 0 16px 40px #07245066; }
+.code-cadets .cc-form:has(.cc-list), .code-cadets .cc-heading { width: min(100%, 44rem); }
+.code-cadets .cc-form h2 { margin: 0; color: #142e4b; font-size: 1.15rem; font-weight: 900; }
+.code-cadets .cc-chapter { display: grid; gap: .5rem; }
+.code-cadets .cc-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .6rem; }
+.code-cadets .cc-commands { grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); }
+.studio-shell .code-cadets .cc-list button { display: flex; align-items: center; gap: .7rem; min-height: 60px; margin: 0; padding: .55rem .8rem; border: 3px solid #fff; border-radius: 1.2rem; background: linear-gradient(#fff, #dff2ff); color: #123a63; font-weight: 900; text-align: left; box-shadow: 0 4px #6ea9d8; }
+.studio-shell .code-cadets .cc-list button b { flex: none; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: #0e7490; color: #fff; font-size: 1.1rem; }
+.studio-shell .code-cadets .cc-list button small { display: block; color: #3d6480; font-size: .8rem; font-weight: 750; }
+.studio-shell .code-cadets .cc-list button[aria-current] { border-color: #facc15; }
+.studio-shell .code-cadets .cc-list button:disabled { opacity: 1; background: #e6edf3; box-shadow: none; color: #536b80; }
+.studio-shell .code-cadets .cc-list button:disabled b { background: #cbd8e3; }
+.code-cadets .cc-heading h1 { font-weight: 950; }
+.code-cadets:has(.cc-play) .cc-heading { width: 100%; }
+@media (min-width: 640px) { .code-cadets .cc-chapter .cc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

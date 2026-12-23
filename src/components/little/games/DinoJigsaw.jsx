@@ -1,5 +1,6 @@
 import {restoreDino} from '../../../data/pictureRun.js';
 import {readSession} from '../../../data/matchingSession.js';
+import {readPairLittleProgress} from '../../../data/pairLittleProgress.js';
 import PuzzleStudio from '../../games/PuzzleStudio.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import LittleGameShell from '../LittleGameShell.jsx';
@@ -200,7 +201,16 @@ const DinoJigsaw = (props) => {
 
   const draftFor = (level,config) => readSession(props.playerId+'_jigsaw'+level+'_bookmark_v1',
     data=>restoreDino(data,config,JIGSAW_SCENES));
-  const [run,setRun] = useState(null);
+  // Askia opens straight onto his unfinished picture; Amari sees it on the
+  // Puzzle Studio cover first.
+  const [run,setRun] = useState(() => {
+    if (props.bigKid) return null;
+    const level = readPairLittleProgress(props.playerId,'dinojigsaw',false).level;
+    const config = JIGSAW_LEVELS[level];
+    const draft = config && draftFor(level,config);
+    return draft ? {playId:1,level,scenes:draft.order,draft} : null;
+  });
+  const [resume] = useState(() => (props.bigKid ? null : run?.draft ?? null));
   const sceneFor = (level, config, round, playId) => {
     if (run?.playId===playId && run.level===level) return run.scenes[round];
     // Show newly unlocked pictures first; rotate otherwise to keep replays fresh.
@@ -215,7 +225,9 @@ const DinoJigsaw = (props) => {
       title="Dino Jigsaw"
       intro={LITTLE_LINES.jigsawIntro}
       pairSafeProgress
+      resumeDraft={resume}
       focusedControls
+      visibleBack={!props.bigKid}
       manualNext
       compactStart
       compactDone
@@ -246,7 +258,7 @@ const DinoJigsaw = (props) => {
           <JigsawRound
             key={`${playId}-${round}`}
             draft={run?.playId===playId && run.draft?.round===round ? run.draft : null}
-            remember={data=>{if(props.bigKid)rememberPuzzle({...data,round,order:ids})}}
+            remember={data=>rememberPuzzle({...data,round,order:ids})}
             scene={scene}
             grid={config.grids[round]}
             complete={complete}

@@ -66,7 +66,7 @@ const HOLD_MS = 3000;
 
 // Grown-up gate: a young child is unlikely to read the instruction and hold
 // a button for three seconds, but a parent finds it easy.
-export const ParentGate = ({ onUnlock, onBack }) => {
+export const ParentGate = ({ onUnlock, onBack, title = 'Grown-ups', subtitle = 'Progress and settings', purpose = 'to open progress and settings' }) => {
   const [progress, setProgress] = useState(0);
   const frameRef = useRef(null);
   const startRef = useRef(0);
@@ -97,11 +97,11 @@ export const ParentGate = ({ onUnlock, onBack }) => {
 
   return (
     <div className="flex min-h-[100dvh] w-full flex-col items-center bg-gradient-to-b from-slate-100 to-indigo-100 p-4 sm:p-6">
-      <PageHeader title="Grown-ups" subtitle="Progress and settings" onBack={onBack} />
+      <PageHeader title={title} subtitle={subtitle} onBack={onBack} />
       <section className="mt-10 w-full max-w-md rounded-[2rem] border-4 border-white bg-white/90 p-8 text-center shadow-xl">
         <Lock className="mx-auto text-indigo-500" size={42} />
         <h2 className="mt-3 text-2xl font-black text-slate-800">For grown-ups</h2>
-        <p className="mt-2 font-semibold text-slate-600">Press and hold the button for 3 seconds to open progress and settings.</p>
+        <p className="mt-2 font-semibold text-slate-600">Press and hold the button for 3 seconds {purpose}.</p>
         <button
           type="button"
           onPointerDown={begin}

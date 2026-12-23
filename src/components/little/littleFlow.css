@@ -1,0 +1,36 @@
+/* Askia's between-round card: the picture, his stars and one big arrow that
+   fills up and presses itself. No reading needed. */
+.little-flow-card {
+  margin: auto;
+  flex: 0 1 auto;
+  width: min(92%, 34rem);
+  border: 6px solid #fff;
+  border-radius: 2.4rem;
+  background: linear-gradient(#fffef6, #e9f8ff);
+}
+.little-flow-next {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 7rem;
+  height: 7rem;
+  padding-left: 0.4rem;
+  border-radius: 50%;
+  border: 6px solid #fff;
+  color: #fff;
+  background: linear-gradient(#a3e635, #16a34a);
+  box-shadow: 0 8px 0 #166534, 0 16px 30px #16653455;
+}
+.little-flow-next:active { transform: translateY(6px); box-shadow: 0 2px 0 #166534; }
+.little-flow-next::after {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  background: conic-gradient(#f59e0b var(--little-fill, 0%), #fde68a 0);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+  animation: little-fill 3.2s linear forwards;
+}
+@property --little-fill { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@keyframes little-fill { to { --little-fill: 100%; } }

@@ -77,6 +77,20 @@ const ExplorerHome = ({
           </div>
       </section>
 
+      {quickGames.length > 0 && (
+        <section className="relative z-10 w-full max-w-7xl" aria-labelledby="quick-heading">
+          <h2 id="quick-heading" className="mb-2 text-left text-xl font-black text-slate-900">Keep playing</h2>
+          <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+            {quickGames.map((game) => (
+              <button key={game.id} type="button" onClick={() => onLaunch(game.id)} className="flex min-w-52 items-center gap-3 rounded-2xl border border-white bg-white/85 p-2 text-left shadow-md transition hover:-translate-y-0.5 active:translate-y-0">
+                <MiniIcon icon={game.icon} className="h-12 w-12 bg-indigo-50" />
+                <span className="min-w-0"><strong className="block truncate text-sm text-slate-900">{game.title}</strong><span className="text-xs font-bold text-slate-500">{favouriteGames.includes(game.id) ? '★ Favourite' : '↺ Recent'}</span></span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="relative z-10 w-full max-w-7xl" aria-label="Find a game">
         <label className="discovery-game-search">
           <Search size={22} aria-hidden="true" />
@@ -132,20 +146,6 @@ const ExplorerHome = ({
           ))}
         </div>
       </section>
-
-      {quickGames.length > 0 && (
-        <section className="relative z-10 w-full max-w-7xl" aria-labelledby="quick-heading">
-          <h2 id="quick-heading" className="mb-2 text-left text-xl font-black text-slate-900">Play again</h2>
-          <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
-            {quickGames.map((game) => (
-              <button key={game.id} type="button" onClick={() => onLaunch(game.id)} className="flex min-w-52 items-center gap-3 rounded-2xl border border-white bg-white/85 p-2 text-left shadow-md transition hover:-translate-y-0.5 active:translate-y-0">
-                <MiniIcon icon={game.icon} className="h-12 w-12 bg-indigo-50" />
-                <span className="min-w-0"><strong className="block truncate text-sm text-slate-900">{game.title}</strong><span className="text-xs font-bold text-slate-500">{favouriteGames.includes(game.id) ? '★ Favourite' : '↺ Recent'}</span></span>
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
 
       <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-center gap-3 border-t border-white/80 bg-white/85 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-10px_30px_rgba(30,105,175,.12)] backdrop-blur-xl" aria-label="Home shortcuts">
         <button type="button" onClick={() => onOpenPage('stickers')} className="flex min-h-14 flex-1 max-w-xs items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-amber-300 to-orange-400 px-4 font-black text-amber-950 shadow-md active:translate-y-0.5">

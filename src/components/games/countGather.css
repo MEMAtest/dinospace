@@ -291,3 +291,6 @@
     max-width: 60%;
   }
 }
+
+/* The heading takes focus for screen readers, not for sighted players. */
+[data-discovery-game='counting'] :is(h1, h2)[tabindex='-1']:focus { outline: none; }

@@ -101,8 +101,10 @@ function MoveToys({question:q,removed,setRemoved,locked,playSfx}) {
 export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak = () => {}, cancelNarration = noopCancel, onCelebrate = () => {}, onGameEvent, onPhaseChange, playerId = 'amari', littleMode = false }) {
   const [progressState, setProgressState] = useState(() => readArithmeticProgressStrict('subtraction', playerId));
   const progress = progressState.ok ? progressState.progress : { completedChapterIds: [], bestStars: {}, recentQuestionIds: {} };
-  const unlockedChapter = Math.min(progress.completedChapterIds.length, SUBTRACTION_CHAPTERS.length - 1);
-  const [chapterIndex, setChapterIndex] = useState(() => Math.min(readArithmeticProgressStrict('subtraction', playerId).progress?.completedChapterIds.length || 0, SUBTRACTION_CHAPTERS.length - 1));
+  // Askia stays with the first kind of question. The rest is for later.
+  const lastChapter = littleMode ? 0 : SUBTRACTION_CHAPTERS.length - 1;
+  const unlockedChapter = Math.min(progress.completedChapterIds.length, lastChapter);
+  const [chapterIndex, setChapterIndex] = useState(() => Math.min(readArithmeticProgressStrict('subtraction', playerId).progress?.completedChapterIds.length || 0, lastChapter));
   const [phase, setPhase] = useState('start');
   const [optionsOpen, setOptionsOpen] = useState(false);
   const headingRef = useRef(null);
@@ -242,7 +244,7 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
       const newSeed = createArithmeticSeed();
       const recent = loaded.progress.recentQuestionIds[index] || [];
       bookmark.recent.current=recent;
-      const queue = createSubtractionRun({ chapter: index, seed: newSeed, recentIds: recent });
+      const queue = createSubtractionRun({ chapter: index, seed: newSeed, recentIds: recent, little: littleMode });
       attempt = { chapterIndex: index, seed: newSeed, queue };
     }
     pendingStartRef.current = attempt;
@@ -405,7 +407,7 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
     setProgressRetryBusy(true);
     const loaded = readArithmeticProgressStrict('subtraction', playerId);
     setProgressState(loaded);
-    if (loaded.ok) setChapterIndex((current) => Math.min(current, loaded.progress.completedChapterIds.length, SUBTRACTION_CHAPTERS.length - 1));
+    if (loaded.ok) setChapterIndex((current) => Math.min(current, loaded.progress.completedChapterIds.length, lastChapter));
     setProgressRetryBusy(false);
     if (loaded.ok) void drainPendingRewards();
   };
@@ -452,10 +454,10 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
   const nextIndex = pendingStartRef.current?.chapterIndex ?? unlockedChapter;
   const recommended = SUBTRACTION_CHAPTERS[nextIndex];
   const retryStart = pendingStartRef.current?.chapterIndex === nextIndex;
-  const recommendedLabel = retryStart ? 'Retry saving this chapter' : progress.completedChapterIds.includes(recommended.id)
+  const recommendedLabel = retryStart ? 'Retry saving this chapter' : littleMode && phase === 'done' ? '▶ Play again' : progress.completedChapterIds.includes(recommended.id)
     ? `Replay: ${recommended.title}` : phase === 'done' ? `Next: ${recommended.title}` : `Start: ${recommended.title}`;
   const soundChoice = { label: soundOn ? 'Turn sound off' : 'Turn sound on', action: () => { closeOptions(); onToggleSound?.(); } };
-  const chapterChoices = SUBTRACTION_CHAPTERS.map((item, index) => {
+  const chapterChoices = SUBTRACTION_CHAPTERS.slice(0, lastChapter + 1).map((item, index) => {
     const completed = progress.completedChapterIds.includes(item.id);
     return {
       label: `${item.title}${index > unlockedChapter ? ' · Locked' : completed ? ' · Complete' : ''}`,
@@ -490,7 +492,7 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
         {phase === 'done' && <p role="status" className="focus-game-message">{feedback}</p>}
         {startBlocked || startError
           ? <p role="alert" className="focus-game-message">{startError || (!progressState.ok ? 'Saved chapter progress could not be checked.' : 'Confirm the saved reward before starting.')}</p>
-          : <p className="focus-game-message">{recommended.skill} · six questions</p>}
+          : !littleMode && <p className="focus-game-message">{recommended.skill} · six questions</p>}
         <div className="focus-game-actions">
           {startBlocked ? <button type="button" className="focus-game-button is-primary" disabled={progressRetryBusy || rewardDrainBusy} onClick={!progressState.ok ? retryProgressRead : () => void drainPendingRewards()}>{!progressState.ok ? 'Retry saved progress' : 'Retry reward confirmation'}</button>
             : <button type="button" data-subtraction-start className="focus-game-button is-primary" disabled={!canStart} onClick={() => start(nextIndex)}>{rewardDrainBusy ? 'Checking saved progress…' : recommendedLabel}</button>}

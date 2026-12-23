@@ -65,9 +65,6 @@ function ClassicCodeCadets({ player: playerProp, playerId = 'amari', registerDir
   const [draftFailed, setDraftFailed] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [view, setView] = useState('rover');
-  const [option, setOption] = useState('missions');
-  const [selectedMission, setSelectedMission] = useState(missionId);
-  const [selectedCommand, setSelectedCommand] = useState('');
   const [selectedBlock, setSelectedBlock] = useState(0);
   const [blockChange, setBlockChange] = useState('remove');
   const [sound, setSound] = useState(soundOn);
@@ -263,9 +260,9 @@ function ClassicCodeCadets({ player: playerProp, playerId = 'amari', registerDir
     setStatus('Original saved program opened. The original slot was not changed.');
   };
 
-  const showMissions = () => { setSelectedMission(missionId); setView('missions'); };
-  const showOptions = () => { setOption('missions'); setView('options'); };
-  const showEditor = () => { setSelectedCommand(mission.allowedBlocks[0]); setView('editor'); };
+  const showMissions = () => { setView('missions'); };
+  const showOptions = () => { setView('options'); };
+  const showEditor = () => { setView('editor'); };
   const showBlockEditor = () => { setSelectedBlock(0); setBlockChange('remove'); setView('block'); };
   const backToRover = () => setView('rover');
   const available = (id) => isCodeMissionUnlocked(progress, id) || progress.completedMissionIds.includes(id);
@@ -283,7 +280,6 @@ function ClassicCodeCadets({ player: playerProp, playerId = 'amari', registerDir
     ...(onToggleSound ? [{ id: 'sound', label: sound ? 'Turn sound off' : 'Turn sound on', action: () => { stopAudio(); onToggleSound(); backToRover(); } }] : []),
     ...(onBack ? [{ id: 'world', label: 'Back to Creative Lab', action: onBack }] : []),
   ];
-  const chosenOption = options.find(item => item.id === option);
   const titleText = mission.title.replace(/^\d+ · /, '');
   const nextTitle = nextMission && MISSION_BY_ID[nextMission].title.replace(/^\d+ · /, '');
   const heading = {
@@ -379,32 +375,34 @@ function ClassicCodeCadets({ player: playerProp, playerId = 'amari', registerDir
     </div>)}
 
     {view === 'options' && <div className="cc-form">
-      <label><span id="cc-option-label">What would you like to do?</span>
-        <select aria-labelledby="cc-option-label" value={option} onChange={event => setOption(event.target.value)}>{options.map(item => <option key={item.id} value={item.id} disabled={item.disabled}>{item.label}</option>)}</select>
-      </label>
-      <div className="cc-actions"><button type="button" className="cc-primary" onClick={chosenOption?.action} disabled={!chosenOption || chosenOption.disabled}>{chosenOption?.label || 'Continue'}</button><button type="button" onClick={backToRover}>Back</button></div>
+      <h2>What would you like to do?</h2>
+      <div className="cc-list">{options.map(item => <button type="button" key={item.id} disabled={item.disabled} onClick={item.action}>{item.label}</button>)}</div>
+      <div className="cc-actions"><button type="button" onClick={backToRover}>Back</button></div>
     </div>}
 
     {view === 'missions' && <div className="cc-form">
-      <label><span id="cc-mission-label">Mission</span>
-        <select aria-labelledby="cc-mission-label" value={selectedMission} onChange={event => setSelectedMission(event.target.value)}>
-          {CHAPTERS.map(group => <optgroup key={group.id} label={group.title}>
-            {group.missionIds.map(id => <option key={id} value={id} disabled={!available(id)}>{MISSION_BY_ID[id].title}{progress.completedMissionIds.includes(id) ? ' · Complete' : available(id) ? '' : ' · Locked'}</option>)}
-          </optgroup>)}
-        </select>
-      </label>
-      <div className="cc-actions"><button type="button" className="cc-primary" disabled={!available(selectedMission)} onClick={() => chooseMission(selectedMission)}>Play mission</button><button type="button" onClick={backToRover}>Back</button></div>
+      {CHAPTERS.map(group => <section key={group.id} className="cc-chapter" aria-label={group.title}>
+        <h2>{group.title}</h2>
+        <div className="cc-list">{group.missionIds.map((id) => {
+          const done = progress.completedMissionIds.includes(id);
+          const open = available(id);
+          return <button type="button" key={id} disabled={!open} aria-current={id === missionId ? 'true' : undefined} onClick={() => chooseMission(id)}>
+            <b aria-hidden="true">{done ? '⭐' : open ? MISSIONS.findIndex(item => item.id === id) + 1 : '🔒'}</b><span>{MISSION_BY_ID[id].title.replace(/^\d+ · /, '')}{done && <small>Complete</small>}{!open && <small>Finish the one before</small>}</span>
+          </button>;
+        })}</div>
+      </section>)}
+      <div className="cc-actions"><button type="button" onClick={backToRover}>Back</button></div>
     </div>}
 
     {view === 'editor' && <div className="cc-play cc-editor">
       {missionBoard}
       <div className="cc-form">
       {programList}
-      {program.length < MAX_PROGRAM_BLOCKS && <label><span id="cc-command-label">Choose a command</span>
-        <select aria-labelledby="cc-command-label" value={selectedCommand} onChange={event => setSelectedCommand(event.target.value)}>{mission.allowedBlocks.map(op => <option key={op} value={op}>{COMMAND_NAMES[op]}</option>)}</select>
-      </label>}
+      {program.length < MAX_PROGRAM_BLOCKS && <>
+        <h2>Tap a command to add it</h2>
+        <div className="cc-list cc-commands">{mission.allowedBlocks.map(op => <button type="button" key={op} onClick={() => { edit([...program, op], `Added ${COMMAND_NAMES[op]}.`); if (program.length + 1 === MAX_PROGRAM_BLOCKS) backToRover(); }}><b aria-hidden="true">{COMMAND_SYMBOLS[op]}</b><span>{COMMAND_NAMES[op]}</span></button>)}</div>
+      </>}
       <div className="cc-actions">
-        {program.length < MAX_PROGRAM_BLOCKS && <button type="button" className="cc-primary" onClick={() => { edit([...program, selectedCommand], `Added ${COMMAND_NAMES[selectedCommand]}.`); if (program.length + 1 === MAX_PROGRAM_BLOCKS) backToRover(); }}>Add {COMMAND_NAMES[selectedCommand]}</button>}
         {program.length > 0 && <button type="button" onClick={showBlockEditor}>Change a command</button>}
         <button type="button" onClick={backToRover}>Back to map</button>
       </div>

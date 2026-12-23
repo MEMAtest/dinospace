@@ -9,6 +9,7 @@ import SpaceStrategyCollections from './components/shared/SpaceStrategyCollectio
 import CreativeProjectCollections from './components/shared/CreativeProjectCollections.jsx';
 import MemoryBadgeCollection from './components/shared/MemoryBadgeCollection.jsx';
 import Refresh from './components/shared/Refresh.jsx';
+import ErrorBoundary from './components/shared/ErrorBoundary.jsx';
 import {trail,markStop,nextStage,trailState} from './data/mathsTrail.js';
 import { CurriculumBadgeCollection } from './components/shared/CurriculumBadges.jsx';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -35,7 +36,7 @@ import { GAME_SESSIONS, ownsGameProgression } from './data/gameSessions.js';
 import { recordLegacyGameEvent } from './data/learningProgress.js';
 import { recordGameDiagnostic } from './data/gameDiagnostics.js';
 import {
-  BONUS_GAME_IDS, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, MATHS_LESSON_GAME_IDS, PRACTICE_GAME_IDS,
+  BONUS_GAME_IDS, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, LITTLE_MATHS_GAME_IDS, MATHS_LESSON_GAME_IDS, PRACTICE_GAME_IDS,
 } from './data/learningWorlds.js';
 import { ACTIVE_PLAYER_KEY, getPlayer, isLittleExplorer, playerStorageKey } from './data/players.js';
 import { commitPlayerReward, mergeRewards, readPlayerRewards, rewardKey } from './data/playerRewards.js';
@@ -46,6 +47,8 @@ const BONUS_GAMES = new Set(BONUS_GAME_IDS);
 const MAX_RECENT_GAMES = 4;
 // These games already provide Back at each step, including internal screens.
 const GAME_OWNED_BACK = new Set(['firerescue', 'fuelup', 'ladder', 'letters', 'words', 'storybooks']);
+// Askia's versions of these carry their own bar with Back, round and Options.
+const LITTLE_OWNED_BACK = new Set(['dino', 'dinojigsaw', 'shadowmatch', 'memory']);
 const SOUND_PREFERENCE_KEY = 'amari-sound-on';
 // Leaving a game straight after opening it (a mis-tap) needs no confirmation;
 // after this long, a "leave the game?" check protects the child's progress.
@@ -292,7 +295,7 @@ const PlayerSession = ({
 
   if (route.name === 'game' && currentGame) {
     const GameComponent = little && currentGame.id === 'dino' ? LittleDinoDetective
-      : !little && currentGame.id === 'counting' ? AmariCountTheStars
+      : currentGame.id === 'counting' ? AmariCountTheStars
         : !little && currentGame.id === 'trace' ? AmariLetterTrace
           : currentGame.component;
     const nextId = nextGameAfter(currentGame.id);
@@ -324,6 +327,7 @@ const PlayerSession = ({
     };
     content = (
       <ForcedDifficultyContext.Provider value={little ? 'starter' : null}>
+        <ErrorBoundary resetKey={currentGame.id} onHome={() => navigate({ name: 'home' })}>
         <Suspense fallback={<GameLoading />}>
           {sessionRule ? (
             <GameSession
@@ -347,6 +351,7 @@ const PlayerSession = ({
             <GameComponent key={currentGame.id} {...gameProps} />
           )}
         </Suspense>
+        </ErrorBoundary>
       </ForcedDifficultyContext.Provider>
     );
   } else if (route.name === 'world' && !little && LEARNING_WORLDS.some((world) => world.id === route.id)) {
@@ -410,6 +415,8 @@ const PlayerSession = ({
         player={player}
         points={points}
         games={homeGames}
+        recentGames={recentGames}
+        speak={speak}
         onLaunch={launchGame}
         onOpenPage={(name) => navigate({ name })}
         onSwitchPlayer={onSwitchPlayer}
@@ -438,26 +445,28 @@ const PlayerSession = ({
     );
   }
 
-  const gameExitBar = currentGame && !GAME_OWNED_BACK.has(currentGame.id) ? (
+  const gameExitBar = currentGame && !GAME_OWNED_BACK.has(currentGame.id) && !(little && LITTLE_OWNED_BACK.has(currentGame.id)) ? (
     <nav className="game-back-bar shared-game-exit" aria-label="Game navigation">
       <GameBackButton onClick={exitGame} label={`Back to ${exitDestination === 'Home' ? 'home' : exitDestination}`} />
       {inTrail && finishedStage && following ?
         <button className="trail-onward" type="button" onClick={()=>launchGame(following,'launch',{replace:true})}>Next · {getGame(following).title} →</button>
         : <span className="exit-title">{inTrail && currentGame.id !== 'math' ? 'Arithmetic · '+(trail.indexOf(currentGame.id)+1)+' / 6' : currentGame.title}</span>}
-      {(['addition','numberline','subtraction','math','make10','rocketbuilder','timeteller','worldmap','phonics','hangman','factfinder','german'].includes(currentGame.id) || (!little && currentGame.id==='counting')) && <Refresh/>}
+      {(['addition','numberline','subtraction','math','make10','rocketbuilder','timeteller','worldmap','phonics','hangman','factfinder','german','counting'].includes(currentGame.id)) && <Refresh/>}
     </nav>
   ) : null;
 
+  // The number games are drawn on the space backdrop. Askia's pale page made
+  // their light headings unreadable, so both children get the same stage.
   return (
     <>
       {rewardSaveFailed && <aside role="alert" className="relative z-40 border-b-2 border-amber-400 bg-amber-50 p-4 text-center font-bold text-amber-950">Your reward is here, but this browser could not save it. Keep this page open and free some browser storage, then <button type="button" className="min-h-12 rounded-xl border-2 border-amber-700 px-4 underline" onClick={() => { const next = commitPlayerReward(player.id, rewardsRef.current, 0); rewardsRef.current = next; setRewards(next); setRewardSaveFailed(!next.persisted); }}>Try saving again</button></aside>}
-      {route.name === 'game' && currentGame && !little ? <div className="discovery-game-surface" data-discovery-game={currentGame.id}
+      {route.name === 'game' && currentGame && (!little || LITTLE_MATHS_GAME_IDS.includes(currentGame.id)) ? <div className="discovery-game-surface" data-discovery-game={currentGame.id}
         data-discovery-world={gameWorld?.id}
         data-shared-game-exit={gameExitBar ? '' : undefined}
         style={{ '--discovery-game-art': `url("${currentGame.catalogueArt ?? `/art/catalog-v3/game-${currentGame.id}.webp`}")` }}>
         {gameExitBar}
-        <DiscoveryHeader playerName={player.name} points={points} onHome={() => openDiscoveryPage('home')} onWorlds={exitGame}
-          onStickers={() => openDiscoveryPage('stickers')} onGrownups={() => openDiscoveryPage('grownups')} />
+        {!little && <DiscoveryHeader playerName={player.name} points={points} onHome={() => openDiscoveryPage('home')} onWorlds={exitGame}
+          onStickers={() => openDiscoveryPage('stickers')} onGrownups={() => openDiscoveryPage('grownups')} />}
         <div className="discovery-game-content">{content}</div>
       </div> : <>{gameExitBar}{content}</>}
       {currentGame && !little && !currentGame.little && !NO_CHALLENGE_TRACKER.has(currentGame.id) && (!GAME_SESSIONS[currentGame.id] || sessionPhase === 'play') && (

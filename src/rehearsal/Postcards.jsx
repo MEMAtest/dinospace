@@ -4,7 +4,7 @@ import {blankCard,cardWords,loadCreative,planets,saveCreative,validCards} from '
 import './postcards.css';
 
 const colours = {Earth:'#1167a5',Mars:'#ad4026',Saturn:'#764aa9'};
-const image = name => name==='Earth'?'/models/solar-v2/earth.png':'/models/solar-v1/'+name.toLowerCase()+'.png';
+const image = name => name==='Earth'?'/models/solar-v3/earth.png':'/models/solar-v1/'+name.toLowerCase()+'.png';
 
 export default function Postcards({player,registerDirty,onPhaseChange,more}) {
   const key='postcards_v1:'+encodeURIComponent(player);

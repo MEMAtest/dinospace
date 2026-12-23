@@ -126,12 +126,22 @@ export function toy(k, parent, kind) {
       break;
     case 'meteor':
     case 'comet-seed':
-      bevel(p, gold, [
-        [-0.59, 0],
-        [0.69, 0.79],
-        [0.36, -0.32],
-      ]);
-      ball(p, kind === 'meteor' ? 0xe23f26 : 0xff8e11, -0.18, -0.19, 0.1, 0.55);
+      // A round head with three streaming tails and a smile.
+      for (const [y, length, color] of [[0.3, 0.62, 0xffe45c], [0, 0.86, 0xffb52e], [-0.3, 0.56, 0xffe45c]])
+        ball(p, color, 0.42, 0.42 + y * 0.72, -0.12, length, 0.15, 0.13).rotation.z = 0.76;
+      ball(p, kind === 'meteor' ? 0xe23f26 : 0xff7a1c, -0.22, -0.22, 0.08, 0.52);
+      for (const s of [-1, 1]) {
+        ball(p, 0xffffff, -0.22 + s * 0.18, -0.12, 0.54, 0.11, 0.14, 0.07);
+        ball(p, navy, -0.22 + s * 0.18, -0.13, 0.61, 0.055, 0.08, 0.04);
+      }
+      break;
+    case 'rocket-light':
+      for (const s of [-1, 1]) ball(p, 0xff2851, s * 0.42, -0.36, -0.05, 0.2, 0.34, 0.14).rotation.z = s * 0.5;
+      ball(p, 0xffb52e, 0, -0.74, 0, 0.17, 0.26, 0.15);
+      ball(p, 0xf4f7ff, 0, 0, 0, 0.4, 0.74, 0.4);
+      ball(p, 0xff2851, 0, 0.56, 0, 0.25, 0.3, 0.25);
+      ball(p, 0x2357ea, 0, 0.1, 0.32, 0.2, 0.2, 0.13);
+      ball(p, 0x9be8ff, 0, 0.1, 0.39, 0.13, 0.13, 0.09);
       break;
     case 'planet':
       ball(p, 0x3281ff, 0, 0, 0, 0.58);
@@ -139,17 +149,14 @@ export function toy(k, parent, kind) {
       break;
     case 'gold-counter':
     case 'nebula':
-    case 'rocket-light':
     case 'counter':
       ball(
         p,
         kind === 'gold-counter'
           ? gold
-          : kind === 'rocket-light'
-            ? 0xff2851
-            : kind === 'counter'
-              ? 0x00c7bb
-              : 0xc320ff,
+          : kind === 'counter'
+            ? 0x00c7bb
+            : 0xc320ff,
         0,
         0,
         0,

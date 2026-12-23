@@ -51,7 +51,7 @@ export default function TimeTeller({
 }) {
   const [progressState, setProgressState] = useState(() => readTimeLineProgressStrict('timeteller', playerId));
   const progress = progressState.ok ? progressState.progress : { completedChapterIds: [], bestStars: {}, recentQuestionIds: {}, unlockedChapter: 0 };
-  const [chapterIndex, setChapterIndex] = useState(() => readTimeLineProgressStrict('timeteller', playerId).progress?.unlockedChapter || 0);
+  const [chapterIndex, setChapterIndex] = useState(() => (littleMode ? 0 : readTimeLineProgressStrict('timeteller', playerId).progress?.unlockedChapter || 0));
   const [phase, setPhase] = useState('start');
   const [seed, setSeed] = useState(null);
   const [run, setRun] = useState([]);
@@ -88,6 +88,9 @@ export default function TimeTeller({
   const reconciledReceiptsRef = useRef(new Set());
   const chapter = TIME_CHAPTERS[chapterIndex],
     q = run[ri];
+  // Askia stays with o'clock. Half past and quarter past come later.
+  const chapters = littleMode ? TIME_CHAPTERS.slice(0, 1) : TIME_CHAPTERS;
+  const topChapter = Math.min(progress.unlockedChapter, chapters.length - 1);
   const canStart = progressState.ok && !rewardDrainBusy && !pendingRewardReceipt && !rewardClaimError;
   const refreshProgress = useCallback(() => {
     const loaded = readTimeLineProgressStrict('timeteller', playerId);
@@ -173,13 +176,13 @@ export default function TimeTeller({
       void drainPendingRewards();
       return;
     }
-    if (!Number.isInteger(index) || index < 0 || index >= TIME_CHAPTERS.length || index > loaded.progress.unlockedChapter) return;
+    if (!Number.isInteger(index) || index < 0 || index >= chapters.length || index > loaded.progress.unlockedChapter) return;
     let attempt = retry && startRef.current?.chapterIndex === index ? startRef.current : null;
     if (!attempt) {
       const s = createArithmeticSeed();
       const recent = loaded.progress.recentQuestionIds[index] || [];
       bookmark.recent.current=recent;
-      const queue = createClockDay({ chapter: index, seed: s, recentIds: recent });
+      const queue = createClockDay({ chapter: index, seed: s, recentIds: recent, little: littleMode });
       attempt = { chapterIndex: index, seed: s, run: queue };
     }
     startRef.current = attempt;
@@ -354,7 +357,8 @@ export default function TimeTeller({
     completionBusyRef.current = false;
     setCompletionBusy(false);
     completionRef.current = null;
-    if (draft.chapterIndex+1 < TIME_CHAPTERS.length) {
+    if (littleMode) start(0);
+    else if (draft.chapterIndex+1 < TIME_CHAPTERS.length) {
       start(draft.chapterIndex+1);
       setLevelUp(draft.newlyCompleted);
     }
@@ -365,7 +369,7 @@ export default function TimeTeller({
     setProgressRetryBusy(true);
     const loaded = readTimeLineProgressStrict('timeteller', playerId);
     setProgressState(loaded);
-    if (loaded.ok) setChapterIndex((current) => Math.min(current, loaded.progress.unlockedChapter));
+    if (loaded.ok) setChapterIndex((current) => Math.min(current, topChapter));
     setProgressRetryBusy(false);
     if (loaded.ok) void drainPendingRewards();
   };
@@ -380,7 +384,7 @@ export default function TimeTeller({
   };
 
   const closeOptions = () => setOptionsOpen(false);
-  const bookmark=useMathsBookmark({playerId,game:'timeteller',phase,ready:canStart,unlocked:progress.unlockedChapter,start,run,
+  const bookmark=useMathsBookmark({playerId,game:'timeteller',phase,ready:canStart,unlocked:topChapter,start,run,
     state:{level:chapterIndex,seed,round:ri,locked,mistake,hint:hintUsed,first,clock:setTime},
     restore:({level,seed,run,round,locked,mistake,hint,first,clock})=>{
       const item=run[round];
@@ -391,17 +395,28 @@ export default function TimeTeller({
       setPhase('play');
     }
   });
+  // Turning the hand to the right hour is the answer. Askia does not also
+  // have to find and read a "Check clock" button.
+  const matches = littleMode && phase === 'play' && q?.type === 'set' && !locked && !optionsOpen && !practice
+    && setTime.hour === q.target.hour && setTime.minute === q.target.minute;
+  const check = useRef(null);
+  useEffect(() => { check.current = () => attempt(setTime); });
+  useEffect(() => {
+    if (!matches) return undefined;
+    const timer = setTimeout(() => check.current?.(), 700);
+    return () => clearTimeout(timer);
+  }, [matches]);
   const menu = phase !== 'play';
   const setting = q?.type==='set';
   const time = setting ? setTime : q?.target;
   const quickFact = locked && q ? `${timeLabel(q.target)} · Blue hand on ${q.target.minute/5 || 12}` : '';
-  const nextIndex = pendingStart?.chapterIndex ?? progress.unlockedChapter;
+  const nextIndex = pendingStart?.chapterIndex ?? topChapter;
   const nextChapter = TIME_CHAPTERS[nextIndex];
   const nextLabel = pendingStart ? 'Retry saving this run' : progress.completedChapterIds.includes(nextChapter.id) ? `Replay: ${nextChapter.title}`
     : phase === 'done' ? `Next: ${nextChapter.title}` : `Start: ${nextChapter.title}`;
   const startBlocked = !progressState.ok || rewardClaimError;
   const soundChoice = { label: soundOn ? 'Turn sound off' : 'Turn sound on', action: () => { closeOptions(); onToggleSound?.(); } };
-  const chapterChoices = TIME_CHAPTERS.map((item,index) => {
+  const chapterChoices = chapters.map((item,index) => {
     const completed = progress.completedChapterIds.includes(item.id);
     return {
       label: `${item.title}${index > progress.unlockedChapter ? ' · Locked' : completed ? ' · Complete' : ''}`,
@@ -449,7 +464,7 @@ export default function TimeTeller({
             : <div className="clock-story">{locked ? '★ Well done!' : setting ? `${q.routine[0]} · Drag the hands` : q.routine ? q.routine[0] : 'Red shows hours · Blue shows minutes'}</div>}
           <LearningClock compact key={q.id} time={time} onChange={setting && !locked ? setSetTime : undefined} label={setting ? 'Clock setting controls' : locked ? `Clock showing ${timeLabel(q.target)}` : 'Clock face with short red hour hand and long blue minute hand'} />
         </div>
-        {!locked && q.type !== 'set' && <div className="maths-answer-grid my-3 grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Choose the time">
+        {!locked && q.type !== 'set' && <div className="maths-answer-grid my-3 grid grid-cols-2 gap-2 sm:grid-cols-4" data-answers={q.options.length} role="group" aria-label="Choose the time">
           {q.options.map(time => <button key={formatClock(time)} type="button" onClick={() => attempt(time)} className="focus-game-button">{timeLabel(time)}</button>)}
         </div>}
         {feedback && <p className="focus-game-message maths-result-cue" data-correct={locked || undefined} role="status">{locked && speechDone ? quickFact : feedback}</p>}
@@ -459,7 +474,7 @@ export default function TimeTeller({
             : locked && <button ref={nextRef} type="button" onClick={next} disabled={completionBusy} className="focus-game-button is-primary">{completionBusy ? 'Saving…' : 'Next'}</button>}
           {!completionError && !completionBusy && <>
             {locked && <MissionFlow key={q.id} locked next={next} speechDone={speechDone || !soundOn} delay={2000}/>}
-            {!locked && setting && <button type="button" onClick={() => attempt(setTime)} className="focus-game-button is-primary">Check clock</button>}
+            {!locked && setting && !littleMode && <button type="button" onClick={() => attempt(setTime)} className="focus-game-button is-primary">Check clock</button>}
             {!locked && <button type="button" aria-label="Hint" className={setting?'focus-game-button':'focus-game-button is-primary'} disabled={hintUsed} onClick={hint}><Lightbulb aria-hidden="true" />Hint</button>}
             {soundOn && (!setting || locked) && <button type="button" className="focus-game-button" aria-label={locked?'Hear explanation':'Listen'} onClick={() => locked ? explain() : tell(speak,q.prompt,timeNarrationSegments(q))}><Volume2 aria-hidden="true"/>Listen</button>}
             {!locked && <button type="button" className="focus-game-button clock-options" aria-label="Options" onClick={() => setOptionsOpen(true)}><Settings aria-hidden="true"/></button>}

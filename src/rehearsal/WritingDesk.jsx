@@ -343,7 +343,7 @@ function WritingProjects({ openStudio, player = 'amari', playerId = player, regi
     };
     setImageLoading(true);
     try {
-      const path = `/models/${planet === 'Earth' ? 'solar-v2' : 'solar-v1'}/${planet.toLowerCase()}.png`;
+      const path = `/models/${planet === 'Earth' ? 'solar-v3' : 'solar-v1'}/${planet.toLowerCase()}.png`;
       const response = await fetch(path);
       if (!response.ok) throw new Error('picture-fetch-failed');
       const blob = await response.blob();
@@ -520,7 +520,7 @@ function WritingProjects({ openStudio, player = 'amari', playerId = player, regi
         {panel ? <FocusMenu choices={projectOptions} onBack={closePanel} /> : <>
           {!complete && <button type="button" className="focus-game-button" onClick={openStudio}>Story Studio</button>}
           <div className="writing-focus-planet">
-            <img src={`/models/${primaryProject.planet === 'Earth' ? 'solar-v2' : 'solar-v1'}/${primaryProject.planet.toLowerCase()}.png`} alt={primaryProject.planet} />
+            <img src={`/models/${primaryProject.planet === 'Earth' ? 'solar-v3' : 'solar-v1'}/${primaryProject.planet.toLowerCase()}.png`} alt={primaryProject.planet} />
           </div>
           <p className={`focus-game-message${complete ? ' writing-focus-saved' : ''}`}>{complete ? 'Your project is saved.' : primaryBlocked ? 'The saved draft could not be opened. Look in Options for a recovery copy.' : primaryProject.description}</p>
           {!complete && legacyDraft && <p>An older saved postcard is available in Options.</p>}

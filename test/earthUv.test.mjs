@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
-test('Earth uses latitude UVs for the Blue Marble map, without the retired atlas mapping',async()=>{
- const bytes=await readFile(new URL('../public/models/solar-v2/earth.glb',import.meta.url));
+for(const version of ['v2','v3'])test(`Earth ${version} uses latitude UVs for the Blue Marble map, without the retired atlas mapping`,async()=>{
+ const bytes=await readFile(new URL(`../public/models/solar-${version}/earth.glb`,import.meta.url));
  const length=bytes.readUInt32LE(12),gltf=JSON.parse(bytes.subarray(20,20+length).toString()),start=28+length;
  const attributes=gltf.meshes[0].primitives[0].attributes;
  const accessor=(name,size)=>{const a=gltf.accessors[attributes[name]],v=gltf.bufferViews[a.bufferView];assert.equal(a.componentType,5126);return Array.from({length:a.count},(_,i)=>Array.from({length:size},(_,k)=>bytes.readFloatLE(start+(v.byteOffset||0)+(a.byteOffset||0)+i*(v.byteStride||size*4)+k*4)));};

@@ -40,3 +40,6 @@
   .trail-prompt>*{font-size:14px;padding:5px}
   .expedition-world [data-find]{height:54px}
 }
+.expedition-world [data-find] .trail-yum{position:absolute;top:-34%;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:clamp(20px,4vmin,34px);color:#7a3b06;background:#fffbe6;border:3px solid #ffca30;border-radius:28px;padding:4px 14px;animation:trail-yum .45s ease-out}
+@keyframes trail-yum{from{transform:translateX(-50%) scale(.3)}}
+@media(prefers-reduced-motion:reduce){.expedition-world [data-find] .trail-yum{animation:none}}

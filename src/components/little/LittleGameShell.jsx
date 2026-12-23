@@ -1,5 +1,6 @@
 import {readSession,shadowSession} from '../../data/matchingSession.js';
 import {storeBookmark} from '../../data/mathsBookmark.js';
+import { readRound, saveRound } from '../../data/roundBookmark.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Home, Play, RotateCcw, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { getPraise } from '../../utils.js';
@@ -15,6 +16,7 @@ import { FocusMenu } from '../shared/FocusMenu.jsx';
 import { GameBackButton } from '../shared/Navigation.jsx';
 import { RewardSticker } from '../shared/StickerArt.jsx';
 import { artUrl } from './littleArt.js';
+import './littleFlow.css';
 
 // One predictable flow for every little-explorer game:
 //   start card (big ▶, level dots, instructions spoken)
@@ -128,6 +130,7 @@ const LittleGameShell = ({
   manualNextPrompt = 'Great counting! Ready for the next rocket?',
   manualNextReviewLabel = 'Fuel count review',
   finishLine = LITTLE_LINES.finish,
+  resumeDraft = null,
   children,
 }) => {
   const levels = LITTLE_LEVELS[gameId];
@@ -240,10 +243,16 @@ const LittleGameShell = ({
 
   const [shadowDraft] = useState(()=>gameId==='shadowmatch'
     ? readSession(playerId+'_shadows_bookmark_v1',value=>shadowSession(config,value)) : null);
+  // Rocket Builder's lessons sit behind its own workshop, so they keep a menu.
+  const savesRounds = !['shadowmatch', 'rocketbuilder'].includes(gameId);
+  const markedRound = savesRounds && phase === 'start' ? readRound(playerId, gameId, level, rounds) : null;
+  // A half-built picture wins unless the child had already moved past it.
+  const savedRound = resumeDraft && phase === 'start' && resumeDraft.round >= (markedRound?.round ?? 0) ? resumeDraft : markedRound;
+  const opensInPlay = gameId === 'shadowmatch' || (!bigKid && savesRounds && !restoredDinoReward && !pairSaveWarning);
   const entered = useRef(false);
   useEffect(()=>{
-    if(gameId!=='shadowmatch'||entered.current) return;
-    const timer=setTimeout(()=>{entered.current=true;void start(null,shadowDraft)},0);
+    if(!opensInPlay||entered.current) return;
+    const timer=setTimeout(()=>{entered.current=true;void start(null,gameId==='shadowmatch'?shadowDraft:savedRound)},0);
     return ()=>clearTimeout(timer);
   });
 
@@ -313,7 +322,18 @@ const LittleGameShell = ({
     setPhase('play');
   };
 
-  const mistake = useCallback(() => { mistakesRef.current += 1; }, []);
+  const mistake = useCallback(() => {
+    mistakesRef.current += 1;
+    if (savesRounds) saveRound(playerId, gameId, { level, round, mistakes: mistakesRef.current });
+  }, [gameId, level, playerId, round, savesRounds]);
+
+  // Leaving or refreshing brings the child back to this round.
+  useEffect(() => {
+    if (phase !== 'play' || !savesRounds) return;
+    // A finished round is safe too: come back at the one after it.
+    const next = roundComplete ? Math.min(round + 1, rounds - 1) : round;
+    saveRound(playerId, gameId, { level, round: next, mistakes: mistakesRef.current });
+  }, [gameId, level, phase, playerId, round, roundComplete, rounds, savesRounds]);
 
   const showSavedResult = useCallback(async (pending, saved) => {
     if (rewardedTransactionsRef.current.has(pending.transactionId)) return;
@@ -347,6 +367,7 @@ const LittleGameShell = ({
     setPendingResult(null);
     if(gameId==='dinojigsaw') storeBookmark(playerId,'jigsaw'+level,null);
     if(gameId==='shadowmatch') storeBookmark(playerId,'shadows',null);
+    saveRound(playerId, gameId, null);
     setPairSaveWarning('');
     setResult({ stars: pending.stars, ...saved });
     setHighestLevel(saved.level);
@@ -399,6 +420,7 @@ const LittleGameShell = ({
       return;
     }
     const saved = recordLittleResult(playerId, gameId, bigKid, stars);
+    saveRound(playerId, gameId, null);
     setResult({ stars, ...saved });
     setLevel(saved.level);
     playSfx?.(saved.levelUp ? 'levelup-big' : 'complete');
@@ -413,7 +435,7 @@ const LittleGameShell = ({
     if (pendingResultRef.current) commitPendingResult(pendingResultRef.current);
   };
 
-  const advanceHeldRound = (event) => {
+  const advanceHeldRound = (event = { detail: 1 }) => {
     if (!roundComplete) return;
     setRoundComplete(null);
     if (round + 1 >= rounds) {
@@ -451,6 +473,17 @@ const LittleGameShell = ({
     if (roundComplete?.focusNext && !optionsOpen) heldActionRef.current?.focus();
   }, [optionsOpen, roundComplete]);
 
+  // A three-year-old should not have to find and read a button to carry on.
+  // The picture stays up long enough to enjoy, then the next round begins.
+  const latestAdvance = useRef(null);
+  useEffect(() => { latestAdvance.current = advanceHeldRound; });
+  const flowsOn = !bigKid && manualNext && phase === 'play' && Boolean(roundComplete) && !optionsOpen;
+  useEffect(() => {
+    if (!flowsOn) return undefined;
+    const timer = setTimeout(() => latestAdvance.current?.(), 3200);
+    return () => clearTimeout(timer);
+  }, [flowsOn]);
+
   const newStickers = phase === 'done'
     ? STICKERS.filter((sticker) => sticker.points > startPoints && sticker.points <= points).slice(-1)
     : [];
@@ -467,7 +500,7 @@ const LittleGameShell = ({
   const parentWorld = bigKid ? LEARNING_WORLDS.find(world => world.gameIds.includes(gameId)) : null;
   const backLabel = parentWorld ? `Back to ${parentWorld.title}` : 'Go home';
   const options = focusedControls ? [
-    ...(gameId === 'shadowmatch' && phase === 'play' && highestLevel > minimumPairLevel ?
+    ...(opensInPlay && phase === 'play' && highestLevel > minimumPairLevel ?
       [{ label: 'Choose level', action: () => { closeOptions(); setPhase('start'); } }] : []),
     ...(pairSafeProgress && phase !== 'play' ? Array.from({ length: highestLevel - minimumPairLevel + 1 }, (_, offset) => {
       const index = minimumPairLevel + offset;
@@ -479,6 +512,10 @@ const LittleGameShell = ({
     { label: backLabel, action: onBack },
   ] : [];
 
+
+  if (opensInPlay && phase === 'start' && !optionsOpen && !pairSaveWarning && !shadowRewardPending && !entered.current) {
+    return <div className={`min-h-[100dvh] w-full bg-gradient-to-b ${background}`} aria-busy="true" />;
+  }
 
   if (renderStart && phase === 'start' && !optionsOpen && !pairSaveWarning && !restoredDinoReward) {
     return renderStart({ level, config, start, openOptions, playId: playId + 1 });
@@ -539,10 +576,10 @@ const LittleGameShell = ({
           {!focusedControls && <LevelDots level={level} total={levels.length} />}
           <p className="max-w-md rounded-2xl bg-white/90 px-5 py-2 text-lg font-black text-slate-800 shadow-lg">{level < highestLevel ? 'Practice ' : ''}Level {level + 1} of {levels.length}: {LITTLE_LEVEL_GOALS[gameId]?.[level]}{pairSafeProgress && !compactStart ? `. Available through Level ${highestLevel + 1}.` : ''}</p>
           {focusedControls
-            ? <button type="button" onClick={start} disabled={Boolean(restoredDinoReward) || (gameId === 'shadowmatch' && (shadowRewardPending || Boolean(pairSaveWarning)))} className="focus-game-button is-primary little-focus-start"><Play size={20} fill="currentColor" aria-hidden="true" />Play level {level + 1}</button>
+            ? <button type="button" onClick={(event) => start(event, savedRound)} disabled={Boolean(restoredDinoReward) || (gameId === 'shadowmatch' && (shadowRewardPending || Boolean(pairSaveWarning)))} className="focus-game-button is-primary little-focus-start"><Play size={20} fill="currentColor" aria-hidden="true" />{savedRound ? `Continue · round ${savedRound.round + 1}` : `Play level ${level + 1}`}</button>
             : <>          <button
             type="button"
-            onClick={start}
+            onClick={(event) => start(event, savedRound)}
             disabled={Boolean(restoredDinoReward) || (pairSafeProgress && gameId === 'shadowmatch' && (shadowRewardPending || Boolean(pairSaveWarning)))}
             aria-label={`Play ${title}`}
             className="pair-compact-start-play grid h-32 w-32 place-items-center rounded-full border-[6px] border-white bg-gradient-to-b from-lime-400 to-green-600 text-white shadow-[0_10px_0_#166534,0_20px_40px_rgba(22,101,52,.35)] transition hover:scale-105 active:translate-y-2 active:shadow-none sm:h-40 sm:w-40"
@@ -558,10 +595,13 @@ const LittleGameShell = ({
       {phase === 'play' && (
         <main key={playId} className={playFullBleed && !roundComplete ? 'absolute inset-0 z-10' : 'relative z-10 flex flex-1 flex-col'}>
           {roundComplete && manualNext ? (
-            <section aria-label="Round complete" className={`pair-compact-review relative z-30 mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-5 rounded-[2rem] bg-white/95 p-6 text-center shadow-2xl`}>
-              {roundComplete.review && <div role="group" aria-label={manualNextReviewLabel} className="w-full">{roundComplete.review}</div>}
+            <section aria-label="Round complete" className={`pair-compact-review relative z-30 flex flex-col items-center justify-center gap-5 p-6 text-center shadow-2xl ${bigKid ? 'mx-auto w-full max-w-xl flex-1 rounded-[2rem] bg-white/95' : 'little-flow-card'}`}>
+              {!bigKid && <div className="flex gap-2 text-4xl" role="img" aria-label={`${round + 1} of ${rounds} done`}>
+                {Array.from({ length: rounds }, (_, index) => <span key={index} className={index <= round ? 'animate-pop-in' : 'opacity-25 grayscale'}>⭐</span>)}
+              </div>}
+              {bigKid && roundComplete.review && <div role="group" aria-label={manualNextReviewLabel} className="w-full">{roundComplete.review}</div>}
               {roundComplete.art && <div className="pair-compact-review-art max-h-64 w-full">{roundComplete.art}</div>}
-              <h2 className="text-3xl font-black text-slate-900">{manualNextPrompt}</h2>
+              {bigKid && <h2 className="text-3xl font-black text-slate-900">{manualNextPrompt}</h2>}
               <button
                 ref={heldActionRef}
                 type="button"
@@ -569,9 +609,10 @@ const LittleGameShell = ({
                 onKeyDown={(event) => {
                   if (roundComplete.focusNext && event.repeat && [' ', 'Enter'].includes(event.key)) event.preventDefault();
                 }}
-                className="min-h-16 rounded-full border-4 border-white bg-gradient-to-b from-lime-400 to-green-600 px-8 text-xl font-black text-white shadow-[0_6px_0_#166534]"
+                aria-label={round + 1 < rounds ? 'Next round' : 'Finish game'}
+                className={bigKid ? 'min-h-16 rounded-full border-4 border-white bg-gradient-to-b from-lime-400 to-green-600 px-8 text-xl font-black text-white shadow-[0_6px_0_#166534]' : 'little-flow-next'}
               >
-                {round + 1 < rounds ? 'Next round' : 'Finish game'}
+                {bigKid ? (round + 1 < rounds ? 'Next round' : 'Finish game') : <Play size={52} fill="currentColor" aria-hidden="true" />}
               </button>
             </section>
           ) : (
@@ -618,7 +659,7 @@ const LittleGameShell = ({
           <h2 className={`${compactDone ? 'text-3xl' : 'text-4xl sm:text-5xl'} font-black text-white drop-shadow-[0_3px_0_rgba(15,23,42,.35)]`}>
             {playerName ? `Well done, ${playerName}!` : 'Well done!'}
           </h2>
-          {pairSafeProgress && Number.isInteger(result.playedLevel) && (
+          {bigKid && pairSafeProgress && Number.isInteger(result.playedLevel) && (
             <p className={`max-w-lg rounded-xl bg-white/85 px-4 ${compactDone ? 'py-1 text-sm' : 'py-2'} font-bold text-slate-800`}>
               Completed Level {result.playedLevel + 1}. Progress saved; Level {result.level + 1} is available.
             </p>
@@ -658,7 +699,7 @@ const LittleGameShell = ({
               </BigRoundButton>
               <span className={`${compactDone ? 'rounded-md bg-white/95 px-1.5 leading-4' : ''} text-sm font-black text-slate-700`}>{pairSafeProgress ? pairRunActionLabel(level, result) : result.levelUp ? 'Next level' : 'Try again'}</span>
             </div>
-            {onNextGame && !focusedControls && (
+            {onNextGame && (!focusedControls || !bigKid) && (
               <div className="flex flex-col items-center gap-1">
                 <BigRoundButton onClick={onNextGame} label="Next game" size={compactDone ? 'h-16 w-16' : 'h-24 w-24'} tone="bg-gradient-to-b from-sky-400 to-blue-600 text-white">
                   <SkipForward size={54} strokeWidth={2.8} fill="currentColor" />

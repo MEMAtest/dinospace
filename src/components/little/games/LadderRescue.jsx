@@ -347,7 +347,7 @@ const LadderRescue = (props) => {
       backgroundArtName="fire-house"
       speak={speakPackaged}
       onToggleSound={toggleSound}
-      startArt={<div className="relative mx-auto h-full w-full max-w-sm"><LadderTruckArt className="h-full w-full object-contain" title="Fire truck" /><span className="absolute right-6 top-0 h-16 w-16" aria-hidden="true"><Animal animal={RESCUE_ANIMALS[0]} fixed /></span></div>}
+      startArt={<img src="/art/catalog-v3/game-ladder.webp" alt="" className="mx-auto h-full w-full max-w-md object-contain drop-shadow-xl" />}
       renderUnlock={(config) => (
         <div className="grid h-full w-full place-items-center rounded-xl bg-orange-200 text-3xl font-black text-slate-800">
           {config.unlock === 'numbers' ? '1 2 3' : `${config.floors} 🏢`}

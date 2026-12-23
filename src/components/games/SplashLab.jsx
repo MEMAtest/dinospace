@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { BookOpen, Check, Hand, Undo2, FilePlus2, ArrowRight, Star } from 'lucide-react';
 import { colourName, paintBoard, pigments, quests, shades } from './splashPaint.js';
 import './splashLab.css';
+import { speakGuide } from '../../data/guideVoice.js';
+import { useGuide } from '../shared/useGuide.js';
 
 const colours = shades.map(hex => hex && parseInt(hex.slice(1), 16));
 // Keep just the last sheet per child in this tab while visiting the expedition.
@@ -29,7 +31,7 @@ function draw(canvas, sheet, frame) {
   }
   canvas.getContext('2d').putImageData(frame,0,0);
 }
-export default function SplashLab({prior, playerId, onLessons, onLaunchGame, playSfx, soundOn}) {
+export default function SplashLab({prior, playerId, onLessons, onLaunchGame, playSfx, soundOn, speak}) {
   const canvas = useRef(null);
   const active = useRef(null);
   const board = useRef(null);
@@ -43,6 +45,8 @@ export default function SplashLab({prior, playerId, onLessons, onLaunchGame, pla
   const [celebrate,setCelebrate] = useState(false);
   const [storageError,setStorageError] = useState('');
   const goal = quests.find(q=>!wins.includes(q.mask));
+  useGuide('colormix',{speak,soundOn});
+  const say = line=>speakGuide(line,{speak,soundOn});
   const sfx = name=>{if(soundOn!==false) playSfx?.(name);};
 
   useLayoutEffect(()=>{
@@ -118,6 +122,7 @@ export default function SplashLab({prior, playerId, onLessons, onLaunchGame, pla
     setResult(shade);board.current.sheet.mark(shade);
     const discoveries=quests.filter(q=>blends.includes(q.mask)&&!wins.includes(q.mask));
     setNotice(colourName(shade)+(blends.length?'!':''));
+    if(blends.length&&shade!==stroke.paint)say(`It makes ${colourName(shade)}.`);
     if(discoveries.length){
       const next=[...wins,...discoveries.map(q=>q.mask)];
       setWins(next);setCelebrate(true);sfx('success');
@@ -172,7 +177,7 @@ export default function SplashLab({prior, playerId, onLessons, onLaunchGame, pla
     </div>
     <div className="splash-paints" role="group" aria-label="Choose a paint">
       {pigments.map((name,i)=><button key={name} aria-label={name+' paint'} aria-pressed={paint===1<<i}
-        onClick={()=>{if(active.current)return;setPaint(1<<i);setResult(1<<i);setNotice(name);setCelebrate(false);sfx('click');}}>
+        onClick={()=>{if(active.current)return;setPaint(1<<i);setResult(1<<i);setNotice(name);setCelebrate(false);sfx('click');say(name);}}>
         <span style={{'--colour':shades[1<<i]}}>{paint===1<<i&&<Check strokeWidth={4}/>}</span>{name}
       </button>)}
     </div>

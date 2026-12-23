@@ -256,3 +256,5 @@
     padding: 0;
   }
 }
+
+.addition-flight .maths-answer-grid[data-answers="3"] { grid-template-columns: repeat(3, 1fr); }

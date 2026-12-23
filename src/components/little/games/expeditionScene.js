@@ -22,7 +22,7 @@ export function createScene(canvas, species, biome, reduced) {
   scene.add(objects,land);
   const geo=[new SphereGeometry(1,12,9),new ConeGeometry(1,1,9),new CylinderGeometry(1,1,1,32),new TorusGeometry(1,.095,6,30)];
   const mat=new MeshStandardMaterial({roughness:.86});
-  let w=10,h=10,unit=1,angle=-.54,margin=0;
+  let w=10,h=10,unit=1,angle=-.54,margin=0,lastFrame=0;
   const x=u=>(u-.5)*w, z=v=>(v-.5)*h/tilt;
   function batch(layer,draw){
     for(const obj of [...layer.children]) { layer.remove(obj);obj.dispose(); }
@@ -86,14 +86,16 @@ export function createScene(canvas, species, biome, reduced) {
       for(let j=-1;j<=1;j++)add(i%2?0x7bbe36:0x1b925a,a+j*.13*unit,.12*unit,b,.14*unit,.44*unit,.17*unit,0,-j*.72);
     }
   }
-  function landmarks(list){
+  function landmarks(list,eatenId,left=1){
     batch(objects,add=>{
       for(const {id,u,v} of list){
-        const a=x(u),b=z(v),s=unit*.91;
+        const a=x(u),b=z(v);let s=unit*.91;
         const part=(color,dx,y,dz,r,t,d,type=0,rz=0,rx=0)=>add(color,a+dx*s,y*s,b+dz*s,r*s,t*s,d*s,type,rz,rx);
         part(0xd68f31,0,.064,0,.72,.12,.72,2);
         part(0xfff7c9,0,.14,0,.71,.06,.71,2);
         part(0xffcb28,0,.18,0,.71,.71,.65,3,0,Math.PI/2);
+        // Each bite leaves a smaller helping on the plate.
+        if(id===eatenId){if(left<=0)continue;s*=left;}
         if(id==='meat'){
           part(0xfff1da,.31,.72,0,.14,.43,.14,0,-.83);
           for(const j of [-1,1])part(0xfff8e5,.53+j*.08,.97-j*.07,0,.15,.16,.16);
@@ -141,14 +143,16 @@ export function createScene(canvas, species, biome, reduced) {
       landmarks(list);
     },
     landmarks,
-    draw(pos,velocity,ms,feeding){
+    eat(list,id,progress){landmarks(list,id,1-Math.ceil(progress*4-.35)/4);},
+    draw(pos,velocity,ms,feeding,steps){
       const moving=velocity.u||velocity.v;
       if(moving) angle=Math.atan2(-velocity.v*h/tilt,velocity.u*w);
       const a=animal.group;
       const diff=angle-a.rotation.y;
-      a.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*(reduced?1:.42);
+      a.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*(reduced?1:1-Math.exp(-Math.min(.1,(ms-lastFrame)/1000)*10));
+      lastFrame=ms;
       a.position.set(x(pos.u)-Math.max(0,margin)*(pos.u-.5)/.31,1.48*a.scale.y,z(pos.v));
-      animal.pose(ms,reduced,1,{moving,call:feeding});
+      animal.pose(ms,reduced,1,{moving,call:feeding,steps});
       renderer.render(scene,camera);
     },
     dispose(){

@@ -1,6 +1,7 @@
 import { createClockDay, createNumberLineRun } from './timeLineAdventure.js';
 import { createMonsterMathRun } from './monsterMathEpisodes.js';
 import { createSubtractionRun } from './arithmeticAdventure.js';
+import { isLittleExplorer } from './players.js';
 
 const key = (player, game) => player + '_' + game + '_bookmark_v1';
 export function storeBookmark(player, game, value) {
@@ -54,6 +55,7 @@ export function readBookmark(player, game, unlocked, storage) {
             chapter: level,
             seed,
             recentIds: recent,
+            little: isLittleExplorer(player),
           });
     if (!Array.isArray(ids) || ids.length !== run.length || !run.every((q, i) => ids[i] === q.id)) return null;
     const q = run[round],

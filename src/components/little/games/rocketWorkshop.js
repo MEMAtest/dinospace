@@ -42,3 +42,31 @@ export const timings = {
   flight: [2200, 'landing'],
   landing: [1800, 'landed'],
 };
+
+// The first four parts make a rocket that can fly. Paint and stickers are
+// extras, so they never stand between a child and the launch.
+export const readyToFly = (values) => validDesign(values) && values.slice(0, 4).every((v) => v !== null);
+
+// Rockets that have flown wait on a shelf, newest first.
+const hangarKey = (player) => 'rocket_hangar_v1:' + encodeURIComponent(player);
+export const HANGAR_SIZE = 5;
+export function readHangar(player, storage) {
+  try {
+    const list = JSON.parse((storage ?? globalThis.localStorage).getItem(hangarKey(player)) ?? '[]');
+    return Array.isArray(list) ? list.filter(readyToFly).slice(0, HANGAR_SIZE) : [];
+  } catch {
+    return [];
+  }
+}
+export function parkRocket(player, values, storage) {
+  const shelf = readHangar(player, storage);
+  if (!readyToFly(values)) return shelf;
+  const same = JSON.stringify(values);
+  const next = [values, ...shelf.filter((other) => JSON.stringify(other) !== same)].slice(0, HANGAR_SIZE);
+  try {
+    (storage ?? globalThis.localStorage).setItem(hangarKey(player), JSON.stringify(next));
+    return next;
+  } catch {
+    return shelf;
+  }
+}

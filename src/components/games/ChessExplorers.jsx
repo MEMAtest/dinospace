@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { analyzeChessMove, analyzeKingMove, attackedBySide, CHESS_ADVENTURES, CHESS_AUDIO_LINES, CHESS_CHAPTERS, CHESS_PIECES, chessMoveIsLegal, chessSquare, getChessPuzzleMoveAnalysis, seededChessRun } from '../../data/chessAdventure.js';
 import { completeChessChapter, readChessProgress, recordChessRun } from '../../data/chessProgress.js';
+import { readChessGameProgress } from '../../data/chessGameProgress.js';
 import { getOfflineVoiceClip } from '../../data/offlineVoice.js';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import { makeLearningEvent } from '../../data/literacy.js';
@@ -13,6 +14,7 @@ const LessonPiece = ({ type, side = 'white', size = 'h-10 w-10' }) => <span clas
 export default function ChessExplorers({ onBack = () => {}, playSfx = () => {}, soundOn, onToggleSound, cancelNarration = () => {}, onCelebrate = () => {}, onGameEvent, onPhaseChange, playerId = 'amari' }) {
   const [mode, setMode] = useState('menu');
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const [carryOn, setCarryOn] = useState(false);
   const [progress, setProgress] = useState(() => readChessProgress(playerId));
   const [chapterIndex, setChapterIndex] = useState(0);
   const [run, setRun] = useState([]);
@@ -109,7 +111,7 @@ export default function ChessExplorers({ onBack = () => {}, playSfx = () => {}, 
   const header = (title, back = backMenu) => <header className="flex items-center justify-between gap-2 py-3"><button type="button" className="game-icon-button" onClick={back} aria-label="Back to chapters"><ArrowLeft /></button><h1 className="text-xl sm:text-2xl font-black text-amber-900 text-center">{title}</h1><div aria-hidden="true" className="w-12" /></header>;
   const audioButton = (lines) => { const available = lines.every((line) => getOfflineVoiceClip(line, 'en-US')); const label = lines.length > 1 ? 'Replay recorded piece prompt and rule' : 'Replay recorded piece rule'; return <button type="button" className="min-h-12 rounded-full border-2 border-amber-400 bg-white px-4 py-2 font-bold text-amber-900" onClick={() => replay(lines)} disabled={!soundOn || !available} aria-label={!soundOn ? 'Narration muted' : available ? label : 'Recorded guidance unavailable'}>{!soundOn ? 'Narration muted' : available ? lines.length > 1 ? '🔊 Replay recorded prompt & rule' : '🔊 Replay recorded rule' : 'Recorded guidance unavailable'}</button>; };
 
-  if (mode === 'full-game') return <ChessGame playerId={playerId} onBack={() => { stopVoice(); setMode('menu'); }} onPhaseChange={onPhaseChange} onCelebrate={onCelebrate} playSfx={playSfx} soundOn={soundOn} onToggleSound={toggleSound} />;
+  if (mode === 'full-game') return <ChessGame resumeOnOpen={carryOn} playerId={playerId} onBack={() => { stopVoice(); setMode('menu'); }} onPhaseChange={onPhaseChange} onCelebrate={onCelebrate} playSfx={playSfx} soundOn={soundOn} onToggleSound={toggleSound} />;
 
   const piecePicker = <label className="my-3 flex items-center justify-center gap-2 font-bold">Piece
     <select className="min-h-12 rounded-lg border-2 border-amber-300 bg-white px-3" value={practicePiece.id} onChange={event => {
@@ -121,6 +123,8 @@ export default function ChessExplorers({ onBack = () => {}, playSfx = () => {}, 
 
   if (mode === 'menu') {
     const nextIndex = Math.min(progress.unlockedChapterIndex, CHESS_CHAPTERS.length - 1);
+    const savedMatch = readChessGameProgress(playerId).progress?.match;
+    const matchWaiting = Boolean(savedMatch && !savedMatch.result && savedMatch.history.length);
     const openStudy = (nextMode) => {
       setOptionsOpen(false);
       setPracticePiece(CHESS_PIECES[0]);
@@ -144,9 +148,9 @@ export default function ChessExplorers({ onBack = () => {}, playSfx = () => {}, 
         {!optionsOpen && <img className="board-cover" alt="" src="/art/catalog-v3/game-chess.webp"/>}
         <header className="focus-game-heading"><h1>Chess Explorers</h1></header>
         {optionsOpen ? <FocusMenu choices={choices} onBack={() => setOptionsOpen(false)} /> : <>
-          <p className="focus-game-message">Ready for a match? Choose your side and play the computer.</p>
+          <p className="focus-game-message">{matchWaiting ? 'Your match is saved. Carry on from the same move.' : 'Ready for a match? Choose your side and play the computer.'}</p>
           <div className="focus-game-actions">
-            <button type="button" className="focus-game-button is-primary" onClick={() => { stopVoice(); setMode('full-game'); }}>Play vs computer</button>
+            <button type="button" className="focus-game-button is-primary" onClick={() => { stopVoice(); setCarryOn(matchWaiting); setMode('full-game'); }}>{matchWaiting ? 'Continue my match' : 'Play vs computer'}</button>
             <button type="button" className="focus-game-button" onClick={() => begin(nextIndex)}>{CHESS_CHAPTERS[nextIndex].title}</button>
             <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}>Options</button>
           </div>
