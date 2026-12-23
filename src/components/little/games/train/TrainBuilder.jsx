@@ -2,22 +2,26 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { GameBackButton } from '../../../shared/Navigation.jsx';
 import HandHint from '../../HandHint.jsx';
-import { GUIDE_LINES, speakGuide } from '../../../../data/guideVoice.js';
+import { GUIDE_LINES, speakGuide, stopGuide } from '../../../../data/guideVoice.js';
 import { rewardClaimToken } from '../../../../data/playerRewards.js';
 import { LANDS, carriagesFor, centre, finish, landAt, openAt, railway, reach, touching, undo } from './track.js';
 import { CARS, COLOURS, ENGINE_PARTS, readTrain, writeTrain } from './trainStore.js';
-import { HOME_TARGET } from './trips.js';
+import { HOME_TARGET, PETS } from './trips.js';
 import { createTrainWorld } from './trainWorld.js';
 import { Icon } from './TrainIcons.jsx';
+import TrainHelp from './TrainHelp.jsx';
+import { CAR_NAMES, FIRST, PART_NAMES, SPEEDS, TELL, VIEWS, partLine } from './trainWords.js';
 import './trainBuilder.css';
 
 const STEPS = ['track', 'engine', 'cars', 'drive'];
 const STEP_NAMES = { track: 'Lay the track', engine: 'Build the engine', cars: 'Choose the carriages', drive: 'Drive the train' };
-const PART_NAMES = { body: ['Steam engine', 'Diesel engine', 'Fast train', 'Dinosaur engine'], colour: ['Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Orange'], top: ['Chimney', 'Star', 'Flashing light', 'Crown'], wheels: ['Black wheels', 'Gold wheels', 'Red wheels'] };
-const CAR_NAMES = { coach: 'Passenger carriage', logs: 'Log wagon', icecream: 'Ice cream wagon', treasure: 'Treasure wagon', tanker: 'Water tank', garden: 'Flower wagon' };
-const VIEWS = ['board', 'chase', 'cab'];
+const petArt = (i) => `/art/rescue-animals-v2/animal-${PETS[i % PETS.length]}.webp`;
 const EMPTY = Object.freeze({ path: Object.freeze([]), closed: false });
 const DONE = ENGINE_PARTS.length;
+
+// A round button with its one-word name underneath.
+const Tool = ({ tell, word, className = '', children, ...rest }) => <button type="button" className={`tb-tool ${className}`} data-tell={tell} {...rest}>{children}<b aria-hidden="true">{word ?? TELL[tell].word}</b></button>;
+const Next = ({ to, buttonRef, ...rest }) => <button ref={buttonRef} type="button" className="tb-next" data-tell="next" aria-label={`Next: ${STEP_NAMES[to]}`} {...rest}><Icon id={to} /><i aria-hidden="true">➜</i><b aria-hidden="true">{TELL[to].word}</b></button>;
 
 const Railway = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange }) => {
   const big = Boolean(bigKid);
@@ -46,7 +50,15 @@ const Railway = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarr
 
   const sound = useRef(soundOn);
   useEffect(() => { sound.current = soundOn; }, [soundOn]);
-  const say = useCallback((line) => speakGuide(GUIDE_LINES[line], { soundOn: sound.current }), []);
+  const speakLine = useCallback((line) => speakGuide(line, { soundOn: sound.current }), []);
+  const say = useCallback((line) => speakLine(GUIDE_LINES[line]), [speakLine]);
+  // The first time a button is used it says what it did, and why.
+  const explained = useRef(new Set());
+  const explain = (id) => { if (!explained.current.has(id)) { explained.current.add(id); speakLine(TELL[id].line); } };
+  const [help, setHelp] = useState(false), game = useRef(null);
+  const root = useCallback(() => game.current, []);
+  const closeHelp = useCallback(() => { setHelp(false); stopGuide(); }, []);
+  const askHelp = () => { touched(); if (going) setGoing(false); setHelp(true); };
   const store = useCallback((change) => {
     const next = { ...now.current, ...change };
     now.current = next;
@@ -122,10 +134,23 @@ const Railway = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarr
     if (next === 'engine') setPart(now.current.chosen < DONE ? now.current.chosen : 0);
     setStep(next);
   }, [setStep]);
+  const lines = useRef(new Set()), [nudge, setNudge] = useState(null);
+  const lineFor = (id) => (id === 'track' ? (track.closed ? null : big ? 'trainStars' : 'trainbuilder') : { engine: 'trainEngine', cars: 'trainCars', drive: 'trainGo' }[id]);
+  const lineKey = (id) => `${lineFor(id)}${save.lands}`;
   const choose = (next) => {
     touched();
+    if (next === 'drive' && missing) {
+      // Say what is missing, and go there.
+      playSfx?.('oops');
+      lines.current.add(lineKey(missing));
+      speakLine(FIRST[missing]);
+      setNudge((old) => ({ id: missing, n: (old?.n ?? 0) + 1 }));
+      go(missing);
+      return;
+    }
     playSfx?.('tap');
-    go(next === 'drive' && missing ? missing : next);
+    if (next === step || lines.current.has(lineKey(next))) speakLine(TELL[next].line);
+    go(next);
   };
   const finished = track.closed && step === 'track';
   const justClosed = useRef(false);
@@ -135,14 +160,12 @@ const Railway = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarr
     return () => clearTimeout(timer);
   }, [finished, go, touches]);
 
-  const lines = useRef(new Set());
   useEffect(() => {
-    const line = step === 'track' ? (track.closed ? null : big ? 'trainStars' : 'trainbuilder') : step === 'engine' ? 'trainEngine' : step === 'cars' ? 'trainCars' : 'trainGo';
-    const key = `${line}${save.lands}`;
+    const line = lineFor(step), key = lineKey(step);
     if (!line || lines.current.has(key)) return undefined;
     const timer = setTimeout(() => { lines.current.add(key); say(line); }, 500);
     return () => clearTimeout(timer);
-  }, [big, save.lands, say, step, track.closed]);
+  });
 
   // ---- laying track --------------------------------------------------
   const change = useCallback((next, { magic = false } = {}) => {
@@ -183,6 +206,7 @@ const Railway = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarr
     const [name] = ENGINE_PARTS[part], first = save.chosen <= part;
     touched();
     playSfx?.('clank');
+    speakLine(partLine(name, i));
     store({ engine: { ...now.current.engine, [name]: i }, chosen: Math.max(now.current.chosen, part + 1) });
     clearTimeout(partTimer.current);
     if (first) partTimer.current = setTimeout(() => { if (part + 1 < DONE) setPart(part + 1); else go(now.current.cars.length ? 'drive' : 'cars'); }, 950);
@@ -191,6 +215,7 @@ const Railway = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarr
     touched();
     if (cars.length >= max) { playSfx?.('oops'); if (max < (big ? 5 : 3)) say('trainLonger'); return; }
     playSfx?.('clank');
+    speakLine(`${CAR_NAMES[car]}!`);
     store({ cars: [...cars, car] });
   };
 
@@ -275,53 +300,62 @@ const Railway = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarr
     : step === 'engine' ? (save.chosen <= part ? 'tray' : null) : cars.length ? 'go' : 'tray';
   const firstPet = () => petButtons.current.find((el) => el && !el.hidden);
 
-  return <div className="tb-game" data-board-focus="" data-little-game="trainbuilder" data-step={step} data-land={land.id} data-view={stop ? 'stop' : view}>
+  const lockedOut = (id) => id === 'drive' && Boolean(missing);
+  const ready = { track: track.closed, engine: save.chosen >= DONE, cars: cars.length > 0, drive: false };
+  const nextView = VIEWS[(VIEWS.findIndex(({ id }) => id === view) + 1) % VIEWS.length];
+  const afterTrack = missing ?? 'drive', afterEngine = !track.closed ? 'track' : cars.length ? 'drive' : 'cars';
+
+  return <div ref={game} className="tb-game" data-board-focus="" data-little-game="trainbuilder" data-step={step} data-land={land.id} data-view={stop ? 'stop' : view}>
     <header className="little-focus-header game-back-bar">
       <GameBackButton onClick={onBack} label={big ? 'Back to Creative Lab' : 'Back to home'} />
       <h1 className="sr-only">Train Builder</h1>
       <nav className="tb-steps" aria-label="Build your railway">
-        {STEPS.map((id) => <button key={id} type="button" onClick={() => choose(id)} aria-label={STEP_NAMES[id]} aria-current={step === id ? 'step' : undefined}
-          data-ready={(id === 'track' ? track.closed : id === 'engine' ? save.chosen >= DONE : id === 'cars' ? cars.length > 0 : false) || undefined}><Icon id={id} /></button>)}
+        {STEPS.map((id, i) => <button key={nudge?.id === id ? `${id}${nudge.n}` : id} type="button" onClick={() => choose(id)} data-tell={id} data-nudge={nudge?.id === id || undefined}
+          aria-label={`${i + 1}. ${STEP_NAMES[id]}${ready[id] ? ', done' : lockedOut(id) ? ', not ready yet' : ''}`} aria-current={step === id ? 'step' : undefined}
+          data-ready={ready[id] || undefined} data-locked={lockedOut(id) || undefined}>
+          <Icon id={id} /><b aria-hidden="true">{TELL[id].word}</b><i aria-hidden="true">{ready[id] ? '✓' : lockedOut(id) ? <Icon id="lock" /> : i + 1}</i></button>)}
       </nav>
       <button type="button" className="tb-sound" onClick={() => { cancelNarration?.(); onToggleSound?.(); }} aria-label={soundOn ? 'Turn sound off' : 'Turn sound on'}>{soundOn ? <Volume2 /> : <VolumeX />}</button>
     </header>
     <main className="tb-stage" ref={host}>
       {broken && <div className="tb-broken"><Icon id="engine" /><p>The train is resting on this tablet.</p></div>}
       {step === 'track' && hintCells?.map((cell, i) => <i key={i} ref={(el) => { anchors.current[i] = el; }} className="tb-anchor" data-cell={cell} />)}
+      <button type="button" className="tb-ask" onClick={askHelp} aria-label="What does each button do?">?</button>
       {step === 'drive' && <>
         <div className="tb-cab" aria-hidden="true" />
-        <div className="tb-home" role="img" aria-label={`${save.home} of ${target} animals are home`}><b aria-hidden="true">🏠</b>{Array.from({ length: target }, (_, i) => <i key={i} data-on={i < save.home || undefined} />)}</div>
+        <div className="tb-home" data-tell="home" data-long={target > 8 || undefined} role="img" aria-label={`${save.home} of ${target} animals are home`}>{Array.from({ length: target }, (_, i) => <img key={i} src={petArt(i)} alt="" data-on={i < save.home || undefined} />)}<Icon id="house" /></div>
         {stop?.waiting.map((pet, i) => <button key={`${stop.station}-${i}`} ref={(el) => { petButtons.current[i] = el; }} type="button" className="tb-pet" aria-label={`Help the ${pet} hop on`} onClick={() => world.current?.boardPet(i)} />)}
-        {everyoneHome && <button type="button" className="tb-onward" data-keep-going="" onClick={newLand} aria-label="Build in a new land"><Icon id="land" /><i>▶</i></button>}
+        {everyoneHome && !help && <button type="button" className="tb-onward" data-tell="land" data-keep-going="" onClick={newLand} aria-label="Build in a new land"><Icon id="land" /><b aria-hidden="true">New land</b><i>➜</i></button>}
       </>}
     </main>
     <footer className="tb-tray" ref={tray}>
       {step === 'track' && <>
-        <button type="button" className="tb-tool" onClick={() => { touched(); justClosed.current = false; change({ path: undo(track.path), closed: false }); }} disabled={!track.path.length} aria-label="Take the last piece up"><Icon id="undo" /></button>
-        <button type="button" className="tb-tool" onClick={() => { touched(); playSfx?.('swish'); justClosed.current = false; lay(EMPTY); }} disabled={!track.path.length} aria-label="Clear the track"><Icon id="broom" /></button>
-        <button type="button" className="tb-tool is-magic" onClick={() => { touched(); change(finish(land, track.path), { magic: true }); }} disabled={track.closed} aria-label="Finish the track for me"><Icon id="wand" /></button>
-        {track.closed && <button type="button" className="tb-next" onClick={() => choose(missing ?? 'drive')} aria-label="Next">▶</button>}
+        <Tool tell="undo" onClick={() => { touched(); justClosed.current = false; explain('undo'); change({ path: undo(track.path), closed: false }); }} disabled={!track.path.length} aria-label="Undo: take the last piece up"><Icon id="undo" /></Tool>
+        <Tool tell="clear" onClick={() => { touched(); playSfx?.('swish'); justClosed.current = false; explain('clear'); lay(EMPTY); }} disabled={!track.path.length} aria-label="Clear the track and start again"><Icon id="broom" /></Tool>
+        <Tool tell="magic" className="is-magic" onClick={() => { touched(); explain('magic'); change(finish(land, track.path), { magic: true }); }} disabled={track.closed} aria-label="Finish the track for me"><Icon id="wand" /></Tool>
+        {track.closed && <Next to={afterTrack} onClick={() => choose(afterTrack)} />}
       </>}
       {step === 'engine' && <>
-        <div className="tb-parts" role="tablist" aria-label="Engine parts">{ENGINE_PARTS.map(([name], i) => <button key={name} type="button" role="tab" aria-selected={i === part} aria-label={{ body: 'Engine', colour: 'Colour', top: 'Top', wheels: 'Wheels' }[name]} disabled={i > save.chosen} onClick={() => { touched(); setPart(i); }}><Icon id={name} /></button>)}</div>
+        <div className="tb-parts" role="tablist" aria-label="Engine parts">{ENGINE_PARTS.map(([name], i) => <button key={name} type="button" role="tab" data-tell={name} aria-selected={i === part} aria-label={TELL[name].word} disabled={i > save.chosen} onClick={() => { touched(); speakLine(TELL[name].line); setPart(i); }}><Icon id={name} /><b aria-hidden="true">{TELL[name].word}</b></button>)}</div>
         <div className="tb-options">{partList.map((item, i) => <button key={`${partName}${i}`} type="button" className="tb-option" aria-pressed={save.chosen > part && save.engine[partName] === i} aria-label={PART_NAMES[partName][i]} onClick={() => pickPart(i)}>
           {partName === 'colour' ? <span className="tb-paint" style={{ background: COLOURS[i] }} /> : thumbs[`${partName}${i}`] ? <img src={thumbs[`${partName}${i}`]} alt="" draggable={false} /> : null}
         </button>)}</div>
-        {save.chosen >= DONE && <button type="button" className="tb-next" onClick={() => choose(cars.length ? 'drive' : 'cars')} aria-label="Next">▶</button>}
+        {save.chosen >= DONE && <Next to={afterEngine} onClick={() => choose(afterEngine)} />}
       </>}
       {step === 'cars' && <>
-        <button type="button" className="tb-tool" onClick={() => { touched(); playSfx?.('tap'); store({ cars: cars.slice(0, -1) }); }} disabled={!cars.length} aria-label="Take the last carriage off"><Icon id="undo" /></button>
+        <Tool tell="off" onClick={() => { touched(); playSfx?.('tap'); explain('off'); store({ cars: cars.slice(0, -1) }); }} disabled={!cars.length} aria-label="Take the last carriage off"><Icon id="uncouple" /></Tool>
         <div className="tb-options">{CARS.map((car) => <button key={car} type="button" className="tb-option" data-full={cars.length >= max || undefined} aria-label={CAR_NAMES[car]} onClick={() => addCar(car)}>{thumbs[car] && <img src={thumbs[car]} alt="" draggable={false} />}</button>)}</div>
-        <button ref={goButton} type="button" className="tb-next" data-ready={cars.length >= max || undefined} disabled={!cars.length} onClick={() => choose('drive')} aria-label="Go to the railway">▶</button>
+        <Next to="drive" buttonRef={goButton} data-ready={cars.length >= max || undefined} disabled={!cars.length} onClick={() => choose('drive')} />
       </>}
       {step === 'drive' && <>
-        <button type="button" className="tb-tool" onClick={() => { touched(); playSfx?.('tap'); setView(VIEWS[(VIEWS.indexOf(view) + 1) % VIEWS.length]); }} aria-label="Change the view"><Icon id="camera" /></button>
-        <button type="button" className="tb-tool" onClick={() => { touched(); playSfx?.('tap'); setFast((on) => !on); }} aria-pressed={fast} aria-label={fast ? 'Go slowly' : 'Go fast'}><Icon id={fast ? 'fast' : 'slow'} /></button>
-        <button ref={goButton} type="button" className="tb-go" data-running={going || undefined} onClick={pressGo} aria-label={going ? 'Stop the train' : 'Start the train'}><Icon id={going ? 'stop' : 'start'} /></button>
-        <button type="button" className="tb-tool is-whistle" onClick={() => { touched(); playSfx?.('whistle'); world.current?.toot(); }} aria-label="Blow the whistle"><Icon id="whistle" /></button>
+        <Tool tell="view" word={nextView.word} onClick={() => { touched(); playSfx?.('tap'); speakLine(nextView.line); setView(nextView.id); }} aria-label={`Change the view: ${nextView.word}`}><Icon id={`see-${nextView.id}`} /></Tool>
+        <Tool tell="speed" word={fast ? 'Fast' : 'Slow'} className="tb-speed" onClick={() => { touched(); playSfx?.('tap'); speakLine(fast ? SPEEDS.slow : SPEEDS.fast); setFast((on) => !on); }} role="switch" aria-checked={fast} aria-label="Go fast"><span data-on={!fast || undefined}><Icon id="slow" /></span><span data-on={fast || undefined}><Icon id="fast" /></span></Tool>
+        <button ref={goButton} type="button" className="tb-go" data-tell="go" data-running={going || undefined} onClick={pressGo} aria-label={going ? 'Stop the train' : 'Start the train'}><Icon id={going ? 'stop' : 'start'} /><b aria-hidden="true">{going ? 'Stop' : 'Go'}</b></button>
+        <Tool tell="whistle" className="is-whistle" onClick={() => { touched(); playSfx?.('whistle'); world.current?.toot(); }} aria-label="Blow the whistle"><Icon id="whistle" /></Tool>
       </>}
     </footer>
-    <HandHint key={`${hint}-${step}-${part}`} show={Boolean(hint)} mode={hint === 'track' ? 'drag' : 'tap'}
+    {help && <TrainHelp root={root} first={step} say={speakLine} onClose={closeHelp} />}
+    <HandHint key={`${hint}-${step}-${part}`} show={Boolean(hint) && !help} mode={hint === 'track' ? 'drag' : 'tap'}
       from={() => (hint === 'track' ? anchors.current[0] : hint === 'pet' ? firstPet() : hint === 'go' ? goButton.current : tray.current?.querySelector('.tb-option:nth-child(2)'))} to={() => anchors.current[1]} />
   </div>;
 };

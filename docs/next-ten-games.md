@@ -112,7 +112,7 @@ Keep the whole board visible. Animate the move, show the consequence and make th
 [Follow-up requests](gameplay-pairs.md#follow-up-requests) cover movement, flight, patterns and rescue.
 
 - [Drawing Studio and 3D colouring](qa-evidence/drawing-20261223/README.md) · v194 · Direct tools, fitted pictures and painting on rotating reliefs.
-- [Train Builder](https://dinospace.netlify.app/#/play/trainbuilder) · v195 · New game: lay the track, build the engine, add carriages, then drive animals home through four 3D lands.
+- [Train Builder](https://dinospace.netlify.app/#/play/trainbuilder) · v195 · New game: lay the track, build the engine, add carriages, then drive animals home through four 3D lands. v197 names every button, says why it is there, and adds a question-mark tour.
 
 ## How a pair passes
 

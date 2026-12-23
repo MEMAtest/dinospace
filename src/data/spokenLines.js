@@ -1,5 +1,6 @@
 import { GUIDE_LINES } from './guideVoice.js';
 import { LITTLE_WORLDS } from './littleWorlds.js';
+import { TRAIN_LINES } from '../components/little/games/train/trainWords.js';
 import { DISCOVERY_CREATURES, DISCOVERY_HABITATS } from './dinosaurDiscovery.js';
 import { expeditionFor } from './expedition.js';
 import { DETECTIVE_ROSTER, DINO_CLUE_PROMPTS } from './littleDinoDetective.js';
@@ -13,6 +14,7 @@ import { LESSONS, NAMES, ROUTES } from '../rehearsal/pipAdventure.js';
 // records these, and test/spokenLines.test.mjs fails if one has no clip.
 export const SPOKEN_LINES = Object.freeze([...new Set([
   ...Object.values(GUIDE_LINES),
+  ...TRAIN_LINES,
   ...LITTLE_WORLDS.map(({ title }) => title),
   ...pigments,
   ...quests.flatMap(({ name, mask }) => [name, `It makes ${colourName(mask)}.`]),

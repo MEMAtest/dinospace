@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CAR_GAP, LANDS, at, canLay, carriagesFor, finish, openAt, railway, reach, stationsFor, step, touching, undo, validPath } from '../src/components/little/games/train/track.js';
 import { newTrain, readTrain, trainSpeed, writeTrain } from '../src/components/little/games/train/trainStore.js';
+import { readFileSync } from 'node:fs';
+import { CARS, ENGINE_PARTS } from '../src/components/little/games/train/trainStore.js';
+import { CAR_NAMES, FIRST, PART_NAMES, TELL, TRAIN_LINES, tellTime } from '../src/components/little/games/train/trainWords.js';
+import { SPOKEN_LINES } from '../src/data/spokenLines.js';
 import { alight, board, canBoard, newTrip, refill } from '../src/components/little/games/train/trips.js';
 
 const meadow = LANDS[0];
@@ -115,4 +119,18 @@ test('a saved railway survives, and a damaged one is replaced', () => {
   assert.deepEqual(readTrain('amari', storage), { ...newTrain(), chosen: 4 });
   storage.setItem('amari_train_v1', '{oops');
   assert.deepEqual(readTrain('amari', storage), newTrain());
+});
+
+test('every button has a name, a spoken reason and a voice', () => {
+  const screen = readFileSync(new URL('../src/components/little/games/train/TrainBuilder.jsx', import.meta.url), 'utf8');
+  const used = [...screen.matchAll(/(?:data-tell|[^-]tell)="([a-z]+)"/g)].map(([, id]) => id);
+  assert.ok(used.length >= 11);
+  for (const id of [...used, ...ENGINE_PARTS.map(([part]) => part), 'track', 'engine', 'cars', 'drive']) {
+    assert.ok(TELL[id]?.word.length <= 9 && TELL[id].line, id);
+    assert.ok(tellTime(TELL[id].line) < 8000, id);
+  }
+  assert.deepEqual(Object.keys(FIRST), ['track', 'engine', 'cars']);
+  for (const [part, list] of ENGINE_PARTS) assert.equal(PART_NAMES[part].length, list.length);
+  assert.ok(CARS.every((car) => CAR_NAMES[car]));
+  assert.ok(TRAIN_LINES.every((line) => SPOKEN_LINES.includes(line)));
 });
