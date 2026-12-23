@@ -8,7 +8,7 @@ export function waitingAt(station, stations, seats, big, random = Math.random) {
   const count = Math.min(seats, 1 + Math.floor(random() * (big ? 3 : 2)));
   const start = Math.floor(random() * PETS.length);
   const others = Array.from({ length: stations }, (_, i) => i).filter((i) => i !== station);
-  return Array.from({ length: Math.max(1, count) }, (_, i) => ({ pet: PETS[(start + i) % PETS.length], to: big ? pick(others, random) : (station + 1) % stations }));
+  return Array.from({ length: Math.max(1, count) }, (_, i) => ({ pet: PETS[(start + i) % PETS.length], to: big ? pick(others, random) : null }));
 }
 
 export const newTrip = (stations, seats, big, random) => ({
@@ -16,11 +16,11 @@ export const newTrip = (stations, seats, big, random) => ({
   seats: Array(seats).fill(null),
 });
 
-// Everyone whose stop this is gets off. Returns who left which seat.
+// Everyone whose stop this is gets off. With no ticket, the next stop will do.
 export function alight(trip, station) {
-  const off = [];
-  trip.seats.forEach((rider, seat) => { if (rider?.to === station) off.push({ seat, pet: rider.pet }); });
-  return { off, trip: { ...trip, seats: trip.seats.map((rider) => (rider?.to === station ? null : rider)) } };
+  const off = [], here = (rider) => rider && (rider.to === null || rider.to === station);
+  trip.seats.forEach((rider, seat) => { if (here(rider)) off.push({ seat, pet: rider.pet }); });
+  return { off, trip: { ...trip, seats: trip.seats.map((rider) => (here(rider) ? null : rider)) } };
 }
 
 export function board(trip, station, index) {

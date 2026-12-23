@@ -1,32 +1,39 @@
 import {
-  AmbientLight, BackSide, BufferAttribute, CanvasTexture, CircleGeometry, Color, CylinderGeometry, DirectionalLight, Fog, Group,
+  AdditiveBlending, AmbientLight, BackSide, BufferAttribute, BufferGeometry, CanvasTexture, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide, Fog, Group,
   HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, Plane,
-  PlaneGeometry, Quaternion, Raycaster, Scene, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, TorusGeometry, Vector2, Vector3, WebGLRenderer,
+  PlaneGeometry, Points, PointsMaterial, Quaternion, Raycaster, Scene, SphereGeometry, SpotLight, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, TorusGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { CAR_GAP, CELL, COLS, ROWS, cellAt, centre, colOf, piece, railway, rowOf, stationsFor } from './track.js';
-import { bake, buildCar, buildEngine, buildRails, buildTunnel, makeKit, RAIL_TOP, starShape, unbake } from './trainModels.js';
+import { CAR_GAP, CELL, COLS, ROWS, cellAt, centre, colOf, piece, pieceFrom, rowOf } from './track.js';
+import { ahead, extend, network, placeOn, startRoute, stationsAfter, stopsOn, trim, turnOf } from './network.js';
+import { arrowShape, bake, buildCar, buildEngine, buildRails, buildSignal, buildTunnel, makeKit, RAIL_TOP, starShape, unbake } from './trainModels.js';
 import { alight, board, canBoard, newTrip, PETS, refill } from './trips.js';
 import { trainSpeed } from './trainStore.js';
 
-export const STOP_COLOURS = ['#ff4f6d', '#2f9bff', '#ffc21c'];
+export const STOP_COLOURS = ['#ff4f6d', '#2f9bff', '#f5a300', '#8e44ad', '#12a37f'];
+const NIGHT = ['#070d33', '#2b3a7c'];
 const LOOKS = {
   meadow: { sky: ['#3fa9ff', '#d9f4ff'], ground: '#86cf5f', light: '#8fd766', dark: '#83cd5b', bank: '#e8d49a', water: '#45b9f2', far: '#7cc558' },
   dino: { sky: ['#ff9a5a', '#ffe7b0'], ground: '#a8c25a', light: '#b3cc62', dark: '#a6c057', bank: '#d8a869', water: '#ff7a2f', far: '#c98f4e' },
   snow: { sky: ['#6fb4ee', '#f2faff'], ground: '#d3e3f3', light: '#e3eefa', dark: '#d2e2f3', bank: '#f7fbff', water: '#6fc4f0', far: '#c9dcee', dot: '#3d8fe0' },
   beach: { sky: ['#28b0f5', '#c9f6ff'], ground: '#ffe2a3', light: '#ffe8b1', dark: '#fbdc98', bank: '#fff3d0', water: '#2cc3dd', far: '#35bfd8', dot: '#ff7a3d' },
+  city: { sky: ['#4aa8f5', '#e4f3ff'], ground: '#9aa7b5', light: '#c3ccd6', dark: '#b5bfcb', bank: '#e9edf2', water: '#4ba8e8', far: '#93a58c', dot: '#ff7a3d' },
+  jungle: { sky: ['#1fa38a', '#d8f7c8'], ground: '#4f9a3f', light: '#6bb552', dark: '#5ca746', bank: '#b98d56', water: '#2fae9f', far: '#3d8a3c' },
+  moon: { sky: NIGHT, ground: '#a8a8bf', light: '#c2c2d6', dark: '#b3b3c9', bank: '#d8d8e6', water: '#4a4a6b', far: '#8f8fa8', dot: '#5b3fd6', space: true },
+  candy: { sky: ['#ff9ed2', '#fff0f8'], ground: '#ffc4de', light: '#ffd9ea', dark: '#ffcbe2', bank: '#fff6e0', water: '#8a4f2d', far: '#c9f0dd', dot: '#d6338a' },
 };
 const W = COLS * CELL, D = ROWS * CELL, SPEEDS = { slow: 1.75, fast: 3.3 };
 const lerp = (a, b, t) => a + (b - a) * t;
 const back = (t) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
 
-export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelease, onStop, onBoard, onAlight, onLeave, onChuff, onFrame, onLost }) {
+export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelease, onStop, onJunction, onBoard, onAlight, onLeave, onChuff, onFrame, onLost }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.setClearColor(0, 0);
   const owned = [], own = (thing) => { owned.push(thing); return thing; };
   const kit = makeKit(), toy = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.04 }));
+  const glow = own(new MeshBasicMaterial({ vertexColors: true }));
   const stone = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: 2 }));
   const camera = new PerspectiveCamera(38, 1, 0.1, 160), eye = new Vector3(0, 12, 12), look = new Vector3();
   const land3d = new Scene(), shop = new Scene();
@@ -35,7 +42,8 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
   for (const pet of PETS) { petTexture[pet] = own(loader.load(`/art/rescue-animals-v2/animal-${pet}.webp`)); petTexture[pet].colorSpace = SRGBColorSpace; }
 
   const lights = (scene) => {
-    scene.add(new HemisphereLight('#ffffff', '#b7cf9a', 1.7), new AmbientLight('#ffffff', 0.35));
+    const sky = new HemisphereLight('#ffffff', '#b7cf9a', 1.7), all = new AmbientLight('#ffffff', 0.35);
+    scene.add(sky, all);
     const sun = new DirectionalLight('#fff4d8', 2.5);
     sun.position.set(-7, 14, 8);
     sun.castShadow = true;
@@ -44,6 +52,7 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
     sun.shadow.normalBias = 0.03;
     sun.shadow.bias = -0.0006;
     scene.add(sun);
+    sun.userData = { sky, all };
     return sun;
   };
   const suns = [lights(land3d), lights(shop)];
@@ -84,8 +93,16 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
   }
 
   const seeded = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+  const lit = kit.paint('#ffe58a', true);
   function plant(id, group, seed) {
-    const { cone, ball, drum, box, rock } = kit;
+    const { cone, ball, drum, box, pane, rock, hoop } = kit;
+    if (id === 'city') {
+      if (seed > 0.42) { const tall = 0.9 + ((seed * 7) % 1) * 1.1, wall = ['#e8896b', '#6d9bd1', '#e9c46a', '#8fbf9a', '#b49bd6'][Math.floor(seed * 50) % 5]; box(group, 0.8, tall, 0.8, wall, 0, tall / 2, 0, 0.04); box(group, 0.88, 0.09, 0.88, '#ffffff', 0, tall, 0, 0.03); for (let y = 0.28; y < tall - 0.15; y += 0.34) for (const x of [-0.22, 0.05 + (seed % 0.1), 0.26]) for (const z of [-1, 1]) { pane(group, 0.14, 0.18, 0.03, lit, x, y, z * 0.405); pane(group, 0.03, 0.18, 0.14, lit, z * 0.405, y, x); } } else { drum(group, 0.05, 0.06, 1.2, '#5a6478', 0, 0.6, 0, 8); box(group, 0.36, 0.05, 0.08, '#5a6478', 0.13, 1.2, 0, 0.02); ball(group, 0.1, lit, 0.28, 1.13, 0); ball(group, 0.3, '#5fae57', -0.4, 0.26, 0.3); }
+      return;
+    }
+    if (id === 'jungle') { drum(group, 0.09, 0.15, 0.95, '#7a4f2b', 0, 0.47, 0, 9); for (let i = 0; i < 6; i += 1) { const a = i * 1.05 + seed * 3, leaf = ball(group, 0.4, i % 2 ? '#2f8f3e' : '#49ad4a', Math.cos(a) * 0.36, 1.05 + (i % 3) * 0.13, Math.sin(a) * 0.36); leaf.scale.y = 0.55; } if (seed > 0.5) for (let i = 0; i < 3; i += 1) ball(group, 0.09, ['#ff5d9e', '#ffb53d', '#c07bff'][i], Math.cos(i * 2.1) * 0.5, 0.95, Math.sin(i * 2.1) * 0.5); if (seed < 0.35) { cone(group, 0.05, 0.7, '#3f9b45', 0.4, 0.3, 0.3, 6).rotation.z = -0.5; cone(group, 0.05, 0.6, '#3f9b45', -0.4, 0.26, 0.2, 6).rotation.z = 0.5; } return; }
+    if (id === 'moon') { if (seed > 0.72) { for (let i = 0; i < 4; i += 1) { const c = cone(group, 0.11, 0.75 - i * 0.12, kit.paint(['#8ef0ff', '#c9a2ff', '#8effc7'][i % 3], true), Math.cos(i * 1.7) * 0.18, 0.32, Math.sin(i * 1.7) * 0.18, 5); c.rotation.set(Math.sin(i * 1.7) * 0.4, 0, -Math.cos(i * 1.7) * 0.4); } } else if (seed > 0.3) { rock(group, 0.3, '#8d8da8', 0, 0.17, 0).scale.y = 0.7; rock(group, 0.17, '#a3a3bd', 0.32, 0.1, 0.12); } else { const rim = hoop(group, 0.36, 0.1, '#d2d2e2', 0, 0.03, 0); rim.rotation.x = Math.PI / 2; rim.scale.z = 0.7; drum(group, 0.33, 0.33, 0.03, '#77778f', 0, 0.015, 0); } return; }
+    if (id === 'candy') { const sweet = ['#ff5d8f', '#4fc3ff', '#ffc928', '#9a6bff', '#5fd08a'][Math.floor(seed * 5)]; if (seed > 0.4) { drum(group, 0.045, 0.045, 0.95, '#ffffff', 0, 0.47, 0, 10); const disc = drum(group, 0.4, 0.4, 0.13, sweet, 0, 1.15, 0, 26); disc.rotation.x = Math.PI / 2; for (const [q, colour] of [[0.29, '#ffffff'], [0.15, '#ffffff']]) hoop(group, q, 0.035, colour, 0, 1.15, 0.06).scale.z = 0.7; for (const q of [0.29, 0.15]) hoop(group, q, 0.035, '#ffffff', 0, 1.15, -0.06).scale.z = 0.7; } else { for (const [x, z, q] of [[0, 0, 0.3], [0.36, 0.2, 0.2], [-0.3, 0.24, 0.22]]) { const drop = ball(group, q, ['#ff5d8f', '#5fd08a', '#ffc928'][Math.round(q * 20) % 3], x, q * 0.75, z); drop.scale.y = 1.15; } } return; }
     if (id === 'snow') { drum(group, 0.07, 0.09, 0.3, '#8a5a34', 0, 0.15, 0, 10); for (const [r, y] of [[0.42, 0.52], [0.34, 0.82], [0.23, 1.1]]) { cone(group, r, 0.46, '#4fa37c', 0, y, 0, 12); cone(group, r * 0.72, 0.3, '#ffffff', 0, y + 0.11, 0, 12); } return; }
     if (id === 'dino') { if (seed > 0.55) { for (let i = 0; i < 7; i += 1) { const leaf = cone(group, 0.09, 0.75, i % 2 ? '#4aa34a' : '#6cc04f', Math.cos(i * 0.9) * 0.22, 0.36, Math.sin(i * 0.9) * 0.22, 6); leaf.rotation.set(Math.sin(i * 0.9) * 0.75, 0, -Math.cos(i * 0.9) * 0.75); } } else { rock(group, 0.36, '#c98a5b', 0, 0.2, 0).scale.y = 0.75; rock(group, 0.2, '#dda376', 0.36, 0.12, 0.16); } return; }
     if (id === 'beach') { if (seed > 0.4) { for (let i = 0; i < 5; i += 1) drum(group, 0.075, 0.09, 0.27, i % 2 ? '#b97f45' : '#a86f38', i * i * 0.022, 0.13 + i * 0.25, 0, 10); for (let i = 0; i < 6; i += 1) { const leaf = ball(group, 0.3, i % 2 ? '#3fae5a' : '#56c46a', 0.35 + Math.cos(i * 1.05) * 0.3, 1.3, Math.sin(i * 1.05) * 0.3); leaf.scale.set(1.15, 0.2, 0.42); leaf.rotation.set(0, -i * 1.05, -0.35, 'YXZ'); } ball(group, 0.09, '#8a5426', 0.36, 1.18, 0.1); } else { cone(group, 0.6, 0.24, '#ff5d7a', 0, 0.95, 0, 8); cone(group, 0.36, 0.17, '#ffffff', 0, 1.0, 0, 8); drum(group, 0.03, 0.03, 0.95, '#ffffff', 0, 0.47, 0, 8); box(group, 0.4, 0.04, 0.7, '#4fc3ff', 0.32, 0.03, 0.1, 0.02); } return; }
@@ -96,12 +113,14 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
   }
   function mountain(id, group) {
     const { cone, rock } = kit;
-    const body = { meadow: '#7f8bb0', dino: '#8a5a3c', snow: '#a9bfe0', beach: '#d9a767' }[id];
+    if (id === 'city') { for (const [x, z, h, colour] of [[0, 0, 2.5, '#c9765a'], [0.55, 0.3, 1.6, '#6d9bd1'], [-0.5, 0.35, 1.3, '#e9c46a']]) { kit.box(group, 0.8, h, 0.8, colour, x, h / 2, z, 0.04); kit.box(group, 0.88, 0.09, 0.88, '#ffffff', x, h, z, 0.03); for (let y = 0.3; y < h - 0.2; y += 0.36) for (const o of [-0.22, 0.05, 0.27]) for (const side of [-1, 1]) { kit.pane(group, 0.14, 0.18, 0.03, lit, x + o, y, z + side * 0.405); kit.pane(group, 0.03, 0.18, 0.14, lit, x + side * 0.405, y, z + o); } } return; }
+    if (id === 'candy') { for (const [x, z, q, colour] of [[0, 0, 0.92, '#ff7fb2'], [0.62, 0.42, 0.52, '#9a6bff'], [-0.6, 0.45, 0.45, '#5fd08a']]) { const hill = kit.ball(group, q, colour, x, q * 0.35, z); hill.scale.y = 1.35; for (let i = 0; i < 9; i += 1) kit.ball(group, 0.05, '#ffffff', x + Math.cos(i * 2.4) * q * 0.72, q * (0.75 + (i % 4) * 0.14), z + Math.sin(i * 2.4) * q * 0.72); } return; }
+    const body = { meadow: '#7f8bb0', dino: '#8a5a3c', snow: '#a9bfe0', beach: '#d9a767', jungle: '#4f8f56', moon: '#9292ad' }[id];
     cone(group, 0.95, 1.9, body, 0, 0.95, 0, 7); cone(group, 0.62, 1.2, body, 0.42, 0.6, 0.35, 6).rotation.y = 0.5;
     if (id === 'dino') { cone(group, 0.34, 0.5, '#ff7a2f', 0, 1.72, 0, 7); rock(group, 0.16, '#ffd23c', 0, 1.95, 0); } else if (id !== 'beach') { cone(group, 0.42, 0.84, '#ffffff', 0, 1.49, 0, 7); }
   }
   function landmark(id, group) {
-    const { ball, box, cone, drum, rock } = kit;
+    const { ball, box, cone, drum, hoop, pane, rock } = kit;
     if (id === 'dino') { // a friendly long neck in the middle of the valley
       ball(group, 0.95, '#6bbf59', 0, 0.95, 0).scale.set(1.35, 0.85, 0.85);
       for (let i = 0; i < 7; i += 1) ball(group, 0.36 - i * 0.022, '#6bbf59', 1 + i * 0.12, 1.25 + i * 0.27, 0);
@@ -112,6 +131,31 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
       return;
     }
     if (id === 'snow') { ball(group, 0.52, '#ffffff', 0, 0.45, 0); ball(group, 0.37, '#ffffff', 0, 1.13, 0); ball(group, 0.27, '#ffffff', 0, 1.6, 0); cone(group, 0.05, 0.26, '#ff8a3d', 0, 1.6, 0.34, 8).rotation.x = Math.PI / 2; for (const x of [-1, 1]) ball(group, 0.045, '#24305c', x * 0.1, 1.68, 0.24); drum(group, 0.27, 0.27, 0.05, '#e53935', 0, 1.36, 0); drum(group, 0.2, 0.2, 0.26, '#39425f', 0, 1.95, 0); drum(group, 0.32, 0.32, 0.04, '#39425f', 0, 1.83, 0); return; }
+    if (id === 'city') { // a clock tower beside a glass tower
+      box(group, 1.1, 2.6, 1.1, '#7fc4e8', -0.95, 1.3, 0, 0.06); for (let y = 0.3; y < 2.5; y += 0.32) for (const side of [-1, 1]) { pane(group, 0.94, 0.17, 0.03, lit, -0.95, y, side * 0.555); pane(group, 0.03, 0.17, 0.94, lit, -0.95 + side * 0.555, y, 0); }
+      box(group, 0.86, 2.9, 0.86, '#d9a066', 0.95, 1.45, 0, 0.05); cone(group, 0.72, 0.8, '#3c7f6b', 0.95, 3.3, 0, 4).rotation.y = Math.PI / 4;
+      for (const [x, z, turn] of [[0.95, 0.44, 0], [0.95, -0.44, 0], [1.39, 0, 1], [0.51, 0, 1]]) { const face = drum(group, 0.32, 0.32, 0.05, lit, x, 2.35, z); if (turn) face.rotation.z = Math.PI / 2; else face.rotation.x = Math.PI / 2; }
+      return;
+    }
+    if (id === 'jungle') { // a mossy temple with steps
+      for (let i = 0; i < 4; i += 1) box(group, 1.7 - i * 0.38, 0.42, 1.7 - i * 0.38, i % 2 ? '#c8b27a' : '#b59d68', 0, 0.21 + i * 0.42, 0, 0.04);
+      box(group, 0.36, 1.7, 0.95, '#d8c48e', 0, 0.62, 0.42, 0.03).rotation.x = -0.62; pane(group, 0.3, 0.34, 0.04, lit, 0, 1.86, 0.27); box(group, 0.56, 0.4, 0.5, '#c8b27a', 0, 1.86, 0, 0.03);
+      for (const [x, y, z] of [[0.8, 0.45, 0.6], [-0.75, 0.45, -0.5], [-0.55, 0.88, 0.5]]) ball(group, 0.17, '#4fae4a', x, y, z).scale.y = 0.6;
+      return;
+    }
+    if (id === 'moon') { // a rocket on its pad and a dome to live in
+      drum(group, 0.75, 0.85, 0.12, '#5d6288', -0.95, 0.06, 0); drum(group, 0.34, 0.4, 1.7, '#ffffff', -0.95, 1.25, 0); cone(group, 0.34, 0.75, '#ff4f6d', -0.95, 2.47, 0, 22); drum(group, 0.2, 0.32, 0.3, '#39425f', -0.95, 0.32, 0);
+      for (let i = 0; i < 3; i += 1) { const a = i * 2.09 + 0.5, fin = cone(group, 0.24, 0.75, '#ff4f6d', -0.95 + Math.cos(a) * 0.4, 0.62, Math.sin(a) * 0.4, 4); fin.scale.z = 0.4; fin.rotation.y = -a; }
+      for (const side of [-1, 1]) ball(group, 0.15, lit, -0.95, 1.6, side * 0.28);
+      const dome = ball(group, 0.85, '#bfe6ff', 0.95, 0.1, 0); dome.scale.y = 0.95; hoop(group, 0.85, 0.08, '#ffffff', 0.95, 0.12, 0).rotation.x = Math.PI / 2; for (let i = 0; i < 6; i += 1) ball(group, 0.13, lit, 0.95 + Math.cos(i * 1.05) * 0.7, 0.52, Math.sin(i * 1.05) * 0.7);
+      return;
+    }
+    if (id === 'candy') { // a giant ice cream cake
+      drum(group, 0.92, 0.95, 0.55, '#ffd9a8', 0, 0.28, 0, 28); drum(group, 0.95, 0.93, 0.14, '#ff7fb2', 0, 0.6, 0, 28); drum(group, 0.62, 0.64, 0.5, '#ffffff', 0, 0.9, 0, 26); drum(group, 0.65, 0.63, 0.12, '#9a6bff', 0, 1.18, 0, 26);
+      ball(group, 0.42, '#8ee0c4', 0, 1.5, 0); ball(group, 0.13, '#e53935', 0, 1.98, 0); for (let i = 0; i < 8; i += 1) ball(group, 0.11, ['#ffc928', '#4fc3ff', '#ff5d8f'][i % 3], Math.cos(i * 0.785) * 0.82, 0.74, Math.sin(i * 0.785) * 0.82);
+      for (const [x, z] of [[0.4, 0.3], [-0.4, 0.3], [0, -0.48]]) { drum(group, 0.035, 0.035, 0.42, '#ffffff', x, 1.4, z, 8); ball(group, 0.06, kit.paint('#ffd23c', true), x, 1.66, z); }
+      return;
+    }
     box(group, 1.2, 0.5, 1.2, '#f0c878', 0, 0.25, 0, 0.05); box(group, 0.7, 0.5, 0.7, '#f5d38c', 0, 0.7, 0, 0.05);
     for (const x of [-0.55, 0.55]) for (const z of [-0.55, 0.55]) { drum(group, 0.2, 0.23, 0.9, '#f5d38c', x, 0.45, z, 12); cone(group, 0.24, 0.32, '#ff5d7a', x, 1.05, z, 12); }
     drum(group, 0.02, 0.02, 0.5, '#8a5426', 0, 1.15, 0, 6); rock(group, 0.1, '#4fc3ff', 0, 1.45, 0);
@@ -128,10 +172,9 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
     scenery = new Group(); sceneryOwned = []; deco = new Map(); hills = new Map(); starMeshes = [];
     land3d.add(scenery);
     land3d.fog = new Fog(look3.sky[1], 34, 92);
+    // Two squares side by side make room for a landmark.
     // Sky dome, far ground, island and the painted squares.
-    const dome = keep(new SphereGeometry(120, 24, 16)), top = new Color(look3.sky[0]), low = new Color(look3.sky[1]), tint = new Color(), count = dome.attributes.position.count, colours = new Float32Array(count * 3);
-    for (let i = 0; i < count; i += 1) tint.copy(low).lerp(top, Math.min(1, Math.max(0, dome.attributes.position.getY(i) / 120) * 1.7)).toArray(colours, i * 3);
-    dome.setAttribute('color', new BufferAttribute(colours, 3));
+    dome = keep(new SphereGeometry(120, 24, 16)); dome.setAttribute('color', new BufferAttribute(new Float32Array(dome.attributes.position.count * 3), 3));
     scenery.add(new Mesh(dome, keep(new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: false }))));
     const far = new Mesh(keep(new CircleGeometry(118, 40)), keep(new MeshStandardMaterial({ color: look3.far, roughness: 1 })));
     far.rotation.x = -Math.PI / 2; far.position.y = -0.62; far.receiveShadow = true; scenery.add(far);
@@ -139,12 +182,12 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
     island.position.y = -0.36; island.receiveShadow = true; scenery.add(island);
     const top3 = new Mesh(keep(new PlaneGeometry(W, D)), keep(new MeshStandardMaterial({ map: keep(groundTexture(look3)), roughness: 0.92 })));
     top3.rotation.x = -Math.PI / 2; top3.receiveShadow = true; scenery.add(top3);
-    const place = (make, x, z, turn = 0, scale = 1, y = 0) => { const g = new Group(); make(g); bake(g, toy); g.position.set(x, y, z); g.rotation.y = turn; g.scale.setScalar(scale); scenery.add(g); return g; };
+    const place = (make, x, z, turn = 0, scale = 1, y = 0) => { const g = new Group(); make(g); bake(g, toy, glow); g.position.set(x, y, z); g.rotation.y = turn; g.scale.setScalar(scale); scenery.add(g); return g; };
     // Far away hills and clouds make the world feel wide from the cab.
     for (let i = 0; i < 16; i += 1) { const a = i / 16 * Math.PI * 2 + seeded(i), r = 24 + seeded(i + 40) * 16; place((g) => (i % 3 ? plant(land.id, g, seeded(i + 9)) : mountain(land.id, g)), Math.cos(a) * r, Math.sin(a) * r * 0.9, seeded(i) * 6, i % 3 ? 2.4 : 3.6 + seeded(i + 3) * 2, -0.62); }
     for (let i = 0; i < 7; i += 1) { const a = i / 7 * Math.PI * 2 + 0.3; place((g) => { for (const [x, s] of [[0, 1], [0.95, 0.72], [-0.9, 0.66]]) kit.ball(g, 1, '#ffffff', x, 0, 0).scale.setScalar(s); g.scale.y = 0.62; }, Math.cos(a) * 34, Math.sin(a) * 32, -a, 2.1 + seeded(i) * 1.4, 12 + seeded(i + 5) * 6); }
     for (const cell of land.hills) { const c = centre(cell); hills.set(cell, place((g) => mountain(land.id, g), c.x, c.z, seeded(cell) * 0.6)); }
-    if (land.blocked.length) { const mid = land.blocked.map(centre).reduce((s, c) => ({ x: s.x + c.x / land.blocked.length, z: s.z + c.z / land.blocked.length }), { x: 0, z: 0 }); const mark = place((g) => landmark(land.id, g), mid.x, mid.z, land.id === 'dino' ? 0.25 : 0.5); mark.userData.tall = 2.2; deco.set('mark', mark); }
+    if (land.blocked.length) { const mid = land.blocked.map(centre).reduce((s, c) => ({ x: s.x + c.x / land.blocked.length, z: s.z + c.z / land.blocked.length }), { x: 0, z: 0 }); const mark = place((g) => landmark(land.id, g), mid.x, mid.z, land.id === 'dino' ? 0.25 : land.blocked.length > 1 ? 0 : 0.5); mark.userData.tall = land.blocked.length > 1 ? 2.2 : 1.5; deco.set('mark', mark); }
     for (let cell = 0; cell < COLS * ROWS; cell += 1) {
       if (land.water.includes(cell) || land.hills.includes(cell) || land.blocked.includes(cell) || land.stars.includes(cell) || cell === land.guide[0] || seeded(cell + land.id.length * 31) < 0.42) continue;
       const c = centre(cell), s = seeded(cell + 5);
@@ -152,12 +195,56 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
     }
     // Woods outside the board, thicker where a tall phone screen shows them.
     for (let i = 0; i < 26; i += 1) { const end = i < 14, sideways = i % 2 ? 1 : -1, x = end ? sideways * (10 + seeded(i + 60) * 8) : (seeded(i + 60) - 0.5) * 22, z = end ? (seeded(i + 80) - 0.5) * 15 : sideways * (7.8 + seeded(i + 80) * 6); deco.set(`wood${i}`, place((g) => plant(land.id, g, seeded(i + 100)), x, z, i, 1.1 + seeded(i) * 0.7, -0.62)); }
+    paintSky();
     const starGeometry = keep(starShape()), gold = keep(new MeshStandardMaterial({ color: '#ffd23c', emissive: '#ff9d00', emissiveIntensity: 0.35, roughness: 0.3 }));
     starMeshes = land.stars.map((cell) => { const mesh = new Mesh(starGeometry, gold), c = centre(cell); mesh.position.set(c.x, 0.62, c.z); mesh.castShadow = true; mesh.userData.cell = cell; scenery.add(mesh); return mesh; });
   }
 
+  // ---- night -----------------------------------------------------------
+  const starry = new Group(), speck = new BufferGeometry(), starAt = new Float32Array(420 * 3);
+  for (let i = 0; i < 420; i += 1) { const a = seeded(i) * Math.PI * 2, up = 0.06 + seeded(i + 500) * 0.92, flat = Math.sqrt(1 - up * up); starAt.set([Math.cos(a) * flat * 108, up * 108, Math.sin(a) * flat * 108], i * 3); }
+  speck.setAttribute('position', new BufferAttribute(starAt, 3)); own(speck);
+  starry.add(new Points(speck, own(new PointsMaterial({ color: '#ffffff', size: 2.6, sizeAttenuation: false, fog: false }))));
+  const moonBall = new Mesh(own(new SphereGeometry(5.2, 28, 20)), own(new MeshBasicMaterial({ color: '#fff6d2', fog: false }))), halo = document.createElement('canvas');
+  halo.width = halo.height = 128;
+  { const g = halo.getContext('2d'), fade = g.createRadialGradient(64, 64, 4, 64, 64, 64); fade.addColorStop(0, 'rgba(255,236,170,1)'); fade.addColorStop(0.35, 'rgba(255,214,120,.42)'); fade.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = fade; g.fillRect(0, 0, 128, 128); }
+  const haloMap = own(new CanvasTexture(halo)); haloMap.colorSpace = SRGBColorSpace;
+  const haloPaint = own(new SpriteMaterial({ map: haloMap, blending: AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
+  const poolPaint = own(new MeshBasicMaterial({ map: haloMap, blending: AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55, fog: false })), poolShape = own(new PlaneGeometry(3.6, 3.6));
+  moonBall.position.set(-34, 40, -62); starry.add(moonBall);
+  const earth = new Group(); earth.add(new Mesh(own(new SphereGeometry(7, 30, 22)), own(new MeshBasicMaterial({ color: '#3f97ea', fog: false }))));
+  for (const [x, y, z, q] of [[2.4, 3.2, 5.2, 2.6], [-3.4, -0.8, 5.4, 2.9], [3.2, -3.6, 4.4, 2.1], [-1.6, 4.9, 3.8, 1.6]]) { const patch = new Mesh(own(new SphereGeometry(q, 14, 10)), own(new MeshBasicMaterial({ color: '#6fd07a', fog: false }))); patch.position.set(x, y, z).multiplyScalar(0.8); earth.add(patch); }
+  earth.position.set(26, 30, -68); starry.add(earth);
+  land3d.add(starry);
+  // The beam in front of the engine: one real light and a soft cone.
+  const beam = new Group(), spotLight = new SpotLight('#ffe9b0', 0, 13, 0.52, 0.65, 1.1), cone3 = new ConeGeometry(1.15, 4.4, 22, 6, true);
+  { const spots = cone3.attributes.position, fade = new Float32Array(spots.count * 3); for (let i = 0; i < spots.count; i += 1) fade.fill(((spots.getY(i) + 2.2) / 4.4) ** 1.6, i * 3, i * 3 + 3); cone3.setAttribute('color', new BufferAttribute(fade, 3)); }
+  cone3.translate(0, -2.2, 0); cone3.rotateZ(Math.PI / 2); own(cone3);
+  const ray3 = new Mesh(cone3, own(new MeshBasicMaterial({ color: '#ffe9a8', vertexColors: true, transparent: true, opacity: 0.3, blending: AdditiveBlending, depthWrite: false, side: DoubleSide, fog: false })));
+  spotLight.position.set(0.7, 0.75, 0); spotLight.target.position.set(6, -0.3, 0); ray3.position.set(0.66, 0.7, 0); ray3.rotation.z = -0.06;
+  beam.add(spotLight, spotLight.target, ray3); land3d.add(beam);
+  let night = false, dome = null;
+  function paintSky() {
+    if (!land || !dome) return;
+    const look3 = LOOKS[land.id], dark = night || look3.space, [high, wide] = dark ? NIGHT : look3.sky;
+    const top = new Color(high), low = new Color(wide), tint = new Color(), at3 = dome.attributes.position, colours = dome.attributes.color;
+    for (let i = 0; i < at3.count; i += 1) tint.copy(low).lerp(top, Math.min(1, Math.max(0, at3.getY(i) / 120) * 1.7)).toArray(colours.array, i * 3);
+    colours.needsUpdate = true;
+    land3d.fog.color.set(wide);
+    starry.visible = Boolean(dark); earth.visible = Boolean(look3.space); moonBall.visible = !look3.space;
+    const [sun] = suns, { sky, all } = sun.userData;
+    sky.color.set(night ? '#8fa6ff' : '#ffffff'); sky.groundColor.set(night ? '#2b3560' : '#b7cf9a'); sky.intensity = night ? 0.62 : 1.7;
+    all.intensity = night ? 0.3 : 0.35; sun.color.set(night ? '#a9bcff' : '#fff4d8'); sun.intensity = night ? 0.75 : 2.5;
+    spotLight.intensity = night ? 46 : 0; beam.visible = night;
+    Object.values(petPaint).forEach((paint) => paint.color.set(night ? '#c3cbee' : '#ffffff'));
+    puffPaint.forEach((paint) => paint.color.set(night ? '#c9d2f2' : '#ffffff'));
+    stopsRoot.traverse((n) => { if (n.userData.night) n.visible = night; });
+  }
+
   // ---- rails -----------------------------------------------------------
-  let path = [], closed = false, line = null, stops = [], showGuide = false;
+  let path = [], closed = false, branches = [], net = null, on = [], stops = [], showGuide = false;
+  const laid = (cell) => path.includes(cell) || branches.some((branch) => branch.includes(cell)) || draft.includes(cell);
+  let draft = [];
   const drop = (entry) => { entry.group.traverse((n) => n.geometry?.dispose()); railsRoot.remove(entry.group); };
   const dotShape = own(new CircleGeometry(0.17, 18)), dotPaint = own(new MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.92, depthWrite: false }));
   const dots = new InstancedMesh(dotShape, dotPaint, COLS * ROWS * 2);
@@ -166,31 +253,36 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
   beacon.rotation.x = -Math.PI / 2; land3d.add(beacon);
   const goal = beacon.clone(); goal.material = own(new MeshBasicMaterial({ color: '#ffe14a', transparent: true })); land3d.add(goal);
 
-  function setTrack(nextPath, nextClosed, { quiet = false } = {}) {
-    path = nextPath; closed = nextClosed;
+  function setTrack(track, { quiet = false, pulling = [] } = {}) {
+    const same = track.path === path && track.branches === branches;
+    path = track.path; closed = track.closed; branches = track.branches ?? []; draft = pulling;
+    net = closed ? network({ path, branches }, land) : null;
+    if (!same) on = branches.map(() => false);
+    const parts = net ? [...net.pieces.values()] : path.map((_, i) => piece(path, i, closed, land));
+    if (net && draft.length > 1) draft.forEach((cell, i) => parts.push(pieceFrom(cell, i ? draft[i - 1] : path[(path.indexOf(cell) - 1 + path.length) % path.length], draft[i + 1] ?? null, land)));
     const seen = new Map(), now = performance.now();
     let fresh = 0;
-    path.forEach((_, i) => {
-      const part = piece(path, i, closed, land), key = part.key, before = rails.get(key);
+    parts.forEach((part) => {
+      const key = part.key, before = rails.get(key);
       if (before) { seen.set(key, before); rails.delete(key); return; }
+      if (seen.has(key)) return;
       const group = new Group();
       group.add(buildRails(part, land, toy));
       if (part.hill) group.add(buildTunnel(part, land, stone));
       group.children.forEach((mesh) => { const c = centre(part.cell); mesh.position.set(-c.x, 0, -c.z); });
-      if (part.hill) for (const k of [3, 7]) { const top = new Group(), c = centre(part.cell), p = part.points[k]; plant(land.id, top, seeded(part.cell + k)); bake(top, toy); top.scale.setScalar(k === 3 ? 0.5 : 0.7); top.position.set(p.x - c.x, 1.8, p.z - c.z); group.add(top); }
+      if (part.hill) for (const k of [3, 7]) { const top = new Group(), c = centre(part.cell), p = part.points[k]; plant(land.id, top, seeded(part.cell + k)); bake(top, toy, glow); top.scale.setScalar(k === 3 ? 0.5 : 0.7); top.position.set(p.x - c.x, 1.8, p.z - c.z); group.add(top); }
       const c = centre(part.cell); group.position.set(c.x, 0, c.z);
       // A piece that only changed shape does not need to drop in again.
-      const known = [...rails.keys()].some((old) => old.startsWith(`${part.cell}:`));
+      const known = [...rails.keys(), ...seen.keys()].some((old) => old.startsWith(`${part.cell}:`));
       railsRoot.add(group);
       seen.set(key, { group, born: quiet || known || reduced ? 0 : now + fresh * 45 });
       if (!known) fresh += 1;
     });
     for (const [, entry] of rails) drop(entry);
     rails = seen;
-    for (const [cell, mesh] of deco) if (cell !== 'mark') mesh.userData.off = path.includes(cell);
-    for (const [cell, mesh] of hills) mesh.visible = !path.includes(cell);
-    starMeshes.forEach((mesh) => { const got = path.includes(mesh.userData.cell); if (got && !mesh.userData.got && !quiet) sparkle(mesh.position.x, 0.8, mesh.position.z, 14); mesh.userData.got = got; });
-    line = path.length ? railway(path, closed, land) : null;
+    for (const [cell, mesh] of deco) if (cell !== 'mark') mesh.userData.off = laid(cell);
+    for (const [cell, mesh] of hills) mesh.visible = !laid(cell);
+    starMeshes.forEach((mesh) => { const got = laid(mesh.userData.cell); if (got && !mesh.userData.got && !quiet) sparkle(mesh.position.x, 0.8, mesh.position.z, 14); mesh.userData.got = got; });
     const m = new Matrix4(), flat = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2), one = new Vector3(1, 1, 1), at = new Vector3();
     let n = 0;
     if (showGuide && !closed) for (let i = 0; i < land.guide.length; i += 1) {
@@ -199,7 +291,7 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
       for (const k of [2, 7]) { const p = part.points[k]; m.compose(at.set(p.x, 0.05, p.z), flat, one); dots.setMatrixAt(n, m); n += 1; }
     }
     dots.count = n; dots.instanceMatrix.needsUpdate = true;
-    makeStops();
+    if (!same) { makeStops(); makePoints(); }
   }
 
   const ticketPaint = STOP_COLOURS.map((colour, i) => {
@@ -212,13 +304,16 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
   function makeStops() {
     stopsRoot.traverse((n) => { if (n.userData.baked) n.geometry.dispose(); });
     stopsRoot.clear();
-    stops = closed ? stationsFor(path, land, big ? 3 : 2) : [];
+    stops = net ? stopsOn(net, big ? 3 : 2) : [];
     for (const stop of stops) {
       const group = new Group(), colour = STOP_COLOURS[stop.index];
       kit.box(group, 1.7, 0.2, 0.56, '#f4ecdd', 0, 0.1, 0, 0.05); kit.box(group, 1.72, 0.06, 0.1, colour, 0, 0.19, -0.23, 0.02);
       for (const x of [-0.62, 0.62]) kit.drum(group, 0.035, 0.035, 1.35, '#ffffff', x, 0.82, -0.1, 10);
       kit.box(group, 1.75, 0.09, 0.5, colour, 0, 1.5, -0.1, 0.045); kit.box(group, 1.3, 0.09, 0.28, '#ffffff', 0, 1.57, -0.1, 0.04);
       bake(group, toy);
+      const shine = new Sprite(haloPaint), pool = new Mesh(poolShape, poolPaint);
+      shine.scale.setScalar(1.05); shine.position.set(0, 1.32, -0.25); pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.23, 0.1);
+      for (const lamp of [shine, pool]) { lamp.userData.night = true; lamp.visible = night; group.add(lamp); }
       const sign = new Sprite(ticketPaint[stop.index]); sign.scale.setScalar(0.62); sign.position.set(0, 1.93, -0.1); group.add(sign);
       group.position.set(stop.x + stop.nx * 0.93, 0, stop.z + stop.nz * 0.93);
       group.rotation.y = Math.atan2(stop.nx, stop.nz);
@@ -227,6 +322,43 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
       stop.group = group;
     }
   }
+
+  // ---- points and signals ----------------------------------------------
+  const pointsRoot = new Group(); land3d.add(pointsRoot);
+  const arrowGeometry = own(arrowShape()), openPaint = own(new MeshStandardMaterial({ color: '#25d366', emissive: '#12b04c', emissiveIntensity: 0.75, roughness: 0.4 }));
+  const greenLamp = kit.paint('#2dff7a', true), redLamp = kit.paint('#ff3b4e', true), bulb = own(new SphereGeometry(0.13, 16, 12));
+  let signals = [];
+  function makePoints() {
+    pointsRoot.traverse((n) => { if (n.userData.baked) n.geometry.dispose(); });
+    pointsRoot.clear();
+    signals = (net?.points ?? []).map(({ k, from }) => {
+      const straight = net.pieces.get(`m${from}`), turn = net.pieces.get(`a${k}`), group = new Group(), arrow = new Mesh(arrowGeometry, openPaint), p = straight.points[0];
+      const size = Math.hypot(p.dx, p.dz), fx = p.dx / size, fz = p.dz / size, c = centre(straight.cell);
+      // Stand on the side no way leads to, just before the points.
+      const way = (part) => part.points[10], used = [way(straight), way(turn)].map((q) => Math.sign(Math.round((q.dx * -fz + q.dz * fx) * 10)));
+      const side = !used.includes(1) ? 1 : !used.includes(-1) ? -1 : 1;
+      const post = bake(buildSignal(kit), toy, glow);
+      post.position.set(c.x - fx * 0.86 - fz * 0.84 * side, 0, c.z - fz * 0.86 + fx * 0.84 * side);
+      post.rotation.y = Math.atan2(-fx, -fz);
+      const left = turnOf(turn) === 'left' || turnOf(straight) === 'right', lamps = [0, 1].map((i) => { const lamp = new Mesh(bulb, redLamp); lamp.position.set((left ? (i ? -1 : 1) : (i ? 1 : -1)) * 0.22, 1.6, 0.07); post.add(lamp); return lamp; });
+      arrow.castShadow = true;
+      group.add(post, arrow); pointsRoot.add(group);
+      return { k, straight, turn, arrow, lamps, cell: straight.cell };
+    });
+    signals.forEach(({ k }) => throwPoints(k, on[k]));
+  }
+  function throwPoints(k, way) {
+    const signal = signals.find((one) => one.k === k);
+    if (!signal) return;
+    on[k] = way;
+    const p = (way ? signal.turn : signal.straight).points[8];
+    signal.arrow.position.set(p.x, 0.5, p.z); signal.arrow.rotation.y = Math.atan2(-p.dz, p.dx);
+    signal.lamps.forEach((lamp, i) => { lamp.material = Boolean(i) === way ? greenLamp : redLamp; });
+    asked = null;
+  }
+  let asked = null;
+  // What the child needs to know to choose: which way, and which station.
+  const junctionAt = (k) => { const { straight, turn } = signals.find((one) => one.k === k); return { k, on: on[k], ways: [false, true].map((way) => { const list = stationsAfter(net, stops, on, k, way); return { way, turn: turnOf(way ? turn : straight), station: list[0] ?? null, list }; }) }; };
 
   // ---- the train -------------------------------------------------------
   const trainRoot = new Group();
@@ -245,7 +377,7 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
     const id = JSON.stringify(look3);
     if (id !== engineLook) {
       if (engine) { unbake(engine); trainRoot.remove(engine); }
-      engine = bake(buildEngine(kit, look3), toy);
+      engine = bake(buildEngine(kit, look3), toy, glow);
       engine.userData.pop = engineLook && !reduced ? performance.now() : 0;
       engineLook = id;
       trainRoot.add(engine);
@@ -253,7 +385,7 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
     while (cars.length && (cars.length > list.length || cars[cars.length - 1].userData.id !== list[cars.length - 1])) { const gone = cars.pop(); unbake(gone); trainRoot.remove(gone); }
     list.forEach((car, i) => {
       if (cars[i]) return;
-      const group = bake(buildCar(kit, car, i), toy);
+      const group = bake(buildCar(kit, car, i), toy, glow);
       group.userData.id = car;
       group.userData.slide = reduced ? 0 : performance.now();
       cars.push(group);
@@ -262,7 +394,7 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
   }
   const turnWheels = (group, moved) => group.userData.wheels.forEach((axle) => { axle.rotation.z -= moved / axle.userData.size; });
   function seat(group, s) {
-    const a = line.along(s + 0.36), b = line.along(s - 0.36), dx = a.x - b.x, dz = a.z - b.z, flat = Math.hypot(dx, dz) || 1;
+    const a = placeOn(route, s + 0.36), b = placeOn(route, s - 0.36), dx = a.x - b.x, dz = a.z - b.z, flat = Math.hypot(dx, dz) || 1;
     group.position.set((a.x + b.x) / 2, (a.y + b.y) / 2 + RAIL_TOP, (a.z + b.z) / 2);
     group.rotation.set(0, Math.atan2(-dz, dx), Math.atan2(a.y - b.y, flat), 'YXZ');
     group.scale.setScalar(1);
@@ -291,14 +423,32 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
 
   // ---- driving ---------------------------------------------------------
   let mode = 'track', view = 'board', s = 0, v = 0, going = false, pace = 'slow', nextStop = 0, resting = null, chuffed = 0, sinceView = 0;
-  const parking = () => cars.length * CAR_GAP / 2;
-  const toNext = () => { const goalAt = (stops[nextStop].distance + parking()) % line.total; return ((goalAt - s) % line.total + line.total) % line.total; };
+  let route = null, served = -1;
+  const parking = () => cars.length * CAR_GAP / 2, tail = () => cars.length * CAR_GAP + 1;
+  // How far to the next platform, and which one, the way the points lie now.
+  function toNext() {
+    for (const { id, start } of ahead(route, net, on, s + 90)) {
+      const stop = stops.find((one) => one.id === id), mark = stop && start + stop.offset;
+      if (stop && mark > served + 0.05 && mark + parking() >= s - 0.01) { nextStop = stop.index; return { left: mark + parking() - s, mark }; }
+    }
+    return { left: 99, mark: null };
+  }
+  function toPoints() {
+    for (const { id, start } of ahead(route, net, on, s + 9)) {
+      if (start < s + 0.42 || !signals.length) continue;
+      const signal = signals.find(({ k }) => id === `a${k}` || id === `m${net.points[k].from}`);
+      if (signal) return { k: signal.k, gap: start - s };
+    }
+    return null;
+  }
   function startDriving() {
+    if (!net) return;
     petSprites.forEach((sprite) => land3d.remove(sprite)); petSprites.clear(); hops.clear();
     riders = cars.map(() => null); waiting = [];
     trip = newTrip(stops.length, cars.length, big);
     stops.forEach((_, k) => showWaiting(k));
-    s = (stops[0].distance + parking() - Math.min(5.5, line.total * 0.35) + line.total) % line.total;
+    ({ route, s } = startRoute(net, stops[0].piece, 3.4, tail()));
+    extend(route, net, on, s + 0.5); served = -1; asked = null;
     v = 0; going = false; resting = null; nextStop = 0;
   }
   function arrive() {
@@ -331,9 +481,10 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
   function leave() {
     if (!resting) { going = true; return; }
     const k = resting.station;
-    resting = null; going = true; sinceView = 0; nextStop = (k + 1) % stops.length;
+    resting = null; going = true; sinceView = 0;
     onLeave?.();
-    setTimeout(() => { if (mode === 'drive' && trip && stops[k] && !trip.waiting[k].some(Boolean)) { trip = refill(trip, k, big); showWaiting(k); } }, 2600);
+    const mine = trip;
+    setTimeout(() => { if (mode === 'drive' && trip && mine.waiting.length === trip.waiting.length && stops[k] && !trip.waiting[k].some(Boolean)) { trip = refill(trip, k, big); showWaiting(k); } }, 2600);
   }
 
   // ---- steam and sparkles ---------------------------------------------
@@ -380,7 +531,7 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
       frame([[0.95, 0], [-long - room, 0]].flatMap(([x]) => [0, 1.5].flatMap((y) => [-0.5, 0.5].map((z) => new Vector3(x, y, z)))), (mode === 'engine' ? 0.72 : tall() ? 0.6 + n * 0.09 : 0.5) + sway, 0.3, tall() ? 0.9 : 0.78);
       return;
     }
-    if (mode === 'track' || view === 'board' || !line || !engine) { frame(boardPoints, tall() ? Math.PI / 2 : 0, tall() ? 1.06 : 0.92, 0.97); return; }
+    if (mode === 'track' || view === 'board' || !route || !engine) { frame(boardPoints, tall() ? Math.PI / 2 : 0, tall() ? 1.06 : 0.92, 0.97); return; }
     const p = engine.position, yaw = engine.rotation.y, fx = Math.cos(yaw), fz = -Math.sin(yaw);
     if (resting) {
       const stop = stops[resting.station], n = tall() ? 6.4 : 5;
@@ -452,15 +603,19 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
         turnWheels(group, away ? group.position.x - was : 0);
       });
     }
-    if (mode === 'drive' && line && stops.length) {
+    if (mode === 'drive' && net && route && stops.length) {
       if (!resting) {
-        const left = toNext(), was = v;
-        v = trainSpeed(v, going ? SPEEDS[pace] : 0, left, dt);
+        const { left, mark } = toNext(), was = v, near = toPoints();
+        // Slow down for the points, so there is time to choose.
+        v = trainSpeed(v, going ? Math.min(SPEEDS[pace], near && near.gap < 3.4 ? 1.35 : 9) : 0, left, dt);
         const moved = Math.min(left, v * dt);
-        s = (s + moved) % line.total; chuffed += moved;
+        s += moved; chuffed += moved;
+        extend(route, net, on, s + 0.42); trim(route, s - tail());
+        const ask = near && near.gap < (pace === 'fast' ? 8 : 6.2) && going ? near.k : null;
+        if (ask !== asked) { asked = ask; onJunction?.(ask === null ? null : junctionAt(ask)); }
         vehicles().forEach((group) => turnWheels(group, moved));
         if (chuffed > 0.95) { chuffed = 0; puff(); onChuff?.(); }
-        if (going && (left - moved < 0.02 || (left < 0.08 && v < 0.05 && was <= v))) arrive();
+        if (going && (left - moved < 0.02 || (left < 0.08 && v < 0.05 && was <= v))) { served = mark; arrive(); }
       }
       vehicles().forEach((group, i) => { group.visible = !(inCab() && i === 0); seat(group, s - i * CAR_GAP); });
       for (const h of [...hops]) {
@@ -472,8 +627,11 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
       riders.forEach((sprite, i) => { if (sprite && !sprite.userData.hopping) { sprite.position.copy(seatSpot(i)); sprite.position.y += Math.abs(Math.sin(now / 260 + i)) * 0.05 * Math.min(1, v); } });
       waiting.forEach((list, k) => list?.forEach((sprite, i) => { if (sprite && !sprite.userData.hopping) sprite.position.y = 0.2 + (reduced ? 0 : Math.max(0, Math.sin(now / (resting?.station === k ? 170 : 420) + i * 1.7)) * (resting?.station === k ? 0.2 : 0.07)); }));
       petSprites.forEach((sprite) => { if (sprite.userData.leave && now > sprite.userData.leave) { const k = 1 - (now - sprite.userData.leave) / 300; if (k <= 0) forget(sprite); else sprite.scale.setScalar(k); } });
+      beam.position.copy(engine.position); beam.quaternion.copy(engine.quaternion); ray3.visible = !inCab();
       if (engine.userData.blink) engine.userData.blink.visible = Math.floor(now / 260) % 2 === 0;
     }
+    if (mode !== 'drive') beam.visible = false; else beam.visible = night;
+    signals.forEach(({ arrow }) => { arrow.position.y = 0.5 + (reduced ? 0 : Math.sin(now / 260) * 0.07); arrow.scale.setScalar(tall() ? 1.25 : 1.05); });
     puffs.forEach((mesh) => { const u = mesh.userData; if (!mesh.visible) return; u.t += dt; const k = u.t / 1.5; if (k >= 1) { mesh.visible = false; return; } mesh.position.y += dt * (1.1 - k * 0.6); mesh.scale.setScalar((0.6 + k * 1.05) * (u.size ?? 1)); mesh.material.opacity = 0.95 * (1 - k * k); });
     if (bits.visible) { let live = 0; bitState.forEach((b, i) => { b.t += dt; const on = b.t < 1.4; if (on) { live += 1; b.v.y -= 6.5 * dt; b.p.addScaledVector(b.v, dt); } m4.compose(b.p, q4.setFromAxisAngle(axis, b.r + b.t * 7), size4.setScalar(on ? Math.min(1, (1.4 - b.t) * 3) : 0)); bits.setMatrixAt(i, m4); }); bits.instanceMatrix.needsUpdate = true; bits.visible = live > 0; }
     aim();
@@ -482,7 +640,7 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
     eye.lerp(goalEye, ease); look.lerp(goalLook, ease); jump = false;
     camera.position.copy(eye); camera.lookAt(look); camera.updateMatrixWorld();
     for (const [, mesh] of deco) mesh.visible = !mesh.userData.off && !inTheWay(mesh);
-    for (const [cell, mesh] of hills) mesh.visible = !path.includes(cell) && !inTheWay(mesh);
+    for (const [cell, mesh] of hills) mesh.visible = !laid(cell) && !inTheWay(mesh);
   }
   function tick(now) {
     if (!alive) return;
@@ -506,8 +664,9 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
     if (trainRoot.parent !== scene) { scene.add(trainRoot, bits); jump = true; }
     trainRoot.visible = next !== 'track';
     puffs.forEach((mesh) => { mesh.visible = false; });
-    if (next !== 'drive') { petSprites.forEach((sprite) => { sprite.visible = false; }); trip = null; resting = null; going = false; v = 0; if (next !== 'track') view = 'board'; }
+    if (next !== 'drive') { petSprites.forEach((sprite) => { sprite.visible = false; }); trip = null; resting = null; route = null; going = false; v = 0; if (next !== 'track') view = 'board'; }
     vehicles().forEach((group) => { if (group) { group.userData.pop = 0; group.userData.slide = 0; } });
+    pointsRoot.visible = true;
     if (next === 'drive') startDriving();
   }
 
@@ -535,6 +694,10 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
     setMax: (n) => { maxCars = n; },
     setGoing: (on) => { going = on; if (on && resting) leave(); },
     setPace: (next) => { pace = next; },
+    setNight: (next) => { night = next; paintSky(); },
+    throwPoints: (k, way) => { throwPoints(k, way); return junctionAt(k); },
+    junctionAt, riders: () => trip?.seats.filter(Boolean).map((rider) => rider.to) ?? [],
+    pointSpots: () => signals.map(({ k, cell }) => ({ k, ...project({ ...centre(cell), y: 0.3 }) })),
     setView: (next) => { view = next; sinceView = 0; },
     toot: () => { for (let i = 0; i < 3; i += 1) setTimeout(() => alive && puff(1.5), i * 130); },
     cheer: () => { const p = engine?.position ?? new Vector3(); sparkle(p.x, 1.2, p.z, 60, 1.7); },

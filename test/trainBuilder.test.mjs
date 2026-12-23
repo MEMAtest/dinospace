@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { CARS, ENGINE_PARTS } from '../src/components/little/games/train/trainStore.js';
 import { CAR_NAMES, FIRST, PART_NAMES, TELL, TRAIN_LINES, tellTime } from '../src/components/little/games/train/trainWords.js';
 import { SPOKEN_LINES } from '../src/data/spokenLines.js';
+import { suggestBranch } from '../src/components/little/games/train/network.js';
 import { alight, board, canBoard, newTrip, refill } from '../src/components/little/games/train/trips.js';
 
 const meadow = LANDS[0];
@@ -111,11 +112,15 @@ test('animals hop on, ride, and get off where they wanted to go', () => {
 });
 
 test('a saved railway survives, and a damaged one is replaced', () => {
-  const storage = memory(), save = { ...newTrain(), chosen: 4, cars: ['coach', 'logs'], tracks: { meadow: { path: [...meadow.guide], closed: true } } };
+  const storage = memory(), save = { ...newTrain(), chosen: 4, cars: ['coach', 'logs'], night: true, home: 3, homes: { snow: 4 }, done: { dino: true }, tracks: { meadow: { path: [...meadow.guide], closed: true, branches: [suggestBranch(meadow, { path: meadow.guide, branches: [] }, 3)] } } };
   assert.ok(writeTrain('amari', save, storage));
   assert.deepEqual(readTrain('amari', storage), save);
   assert.deepEqual(readTrain('askia', storage), newTrain());
-  storage.setItem('amari_train_v1', JSON.stringify({ ...save, cars: ['x'], tracks: { meadow: { path: [1, 9, 40], closed: true } }, engine: { body: 99 } }));
+  // A railway saved before junctions existed still opens.
+  storage.setItem('amari_train_v1', JSON.stringify({ version: 1, land: 0, lands: 2, tracks: { meadow: { path: [...meadow.guide], closed: true } }, engine: {}, chosen: 4, cars: ['logs'], home: 5 }));
+  assert.deepEqual(readTrain('amari', storage).tracks.meadow, { path: [...meadow.guide], closed: true, branches: [] });
+  assert.equal(readTrain('amari', storage).home, 5);
+  storage.setItem('amari_train_v1', JSON.stringify({ ...save, night: 1, home: -1, homes: 3, done: null, cars: ['x'], tracks: { meadow: { path: [1, 9, 40], closed: true } }, engine: { body: 99 } }));
   assert.deepEqual(readTrain('amari', storage), { ...newTrain(), chosen: 4 });
   storage.setItem('amari_train_v1', '{oops');
   assert.deepEqual(readTrain('amari', storage), newTrain());

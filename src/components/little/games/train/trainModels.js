@@ -1,5 +1,5 @@
 import {
-  BufferAttribute, BufferGeometry, CapsuleGeometry, Color, ConeGeometry, CylinderGeometry, Group, IcosahedronGeometry,
+  BoxGeometry, BufferAttribute, BufferGeometry, CapsuleGeometry, Color, ConeGeometry, CylinderGeometry, Group, IcosahedronGeometry,
   Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, TorusGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -24,13 +24,15 @@ export function makeKit() {
     return mesh;
   };
   const box = (parent, w, h, d, colour, x, y, z, r = 0.06) => put(parent, shape(`b${w},${h},${d},${r}`, () => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1))), colour, x, y, z);
+  // Windows and other flat things: twelve triangles instead of hundreds.
+  const pane = (parent, w, h, d, colour, x, y, z) => put(parent, shape(`q${w},${h},${d}`, () => new BoxGeometry(w, h, d)), colour, x, y, z);
   const ball = (parent, r, colour, x, y, z, glow) => put(parent, shape(`s${r}`, () => new SphereGeometry(r, 16, 11)), colour, x, y, z, glow);
   const drum = (parent, top, bottom, h, colour, x, y, z, sides = 22) => put(parent, shape(`c${top},${bottom},${h},${sides}`, () => new CylinderGeometry(top, bottom, h, sides)), colour, x, y, z);
   const cone = (parent, r, h, colour, x, y, z, sides = 18) => put(parent, shape(`k${r},${h},${sides}`, () => new ConeGeometry(r, h, sides)), colour, x, y, z);
   const hoop = (parent, r, t, colour, x, y, z) => put(parent, shape(`t${r},${t}`, () => new TorusGeometry(r, t, 8, 26)), colour, x, y, z);
   const pill = (parent, r, h, colour, x, y, z) => put(parent, shape(`p${r},${h}`, () => new CapsuleGeometry(r, h, 6, 18)), colour, x, y, z);
   const rock = (parent, r, colour, x, y, z) => put(parent, shape(`i${r}`, () => new IcosahedronGeometry(r, 1)), colour, x, y, z);
-  return { box, ball, drum, cone, hoop, pill, rock, put, paint, shape, keep, dispose: () => made.forEach((thing) => thing.dispose()) };
+  return { box, pane, ball, drum, cone, hoop, pill, rock, put, paint, shape, keep, dispose: () => made.forEach((thing) => thing.dispose()) };
 }
 
 const wheelColours = { black: ['#37405c', '#cfd8ea'], gold: ['#f6b51e', '#fff2b8'], red: ['#d92f3a', '#ffe0a3'] };
@@ -59,6 +61,9 @@ function eyes(k, group, x, y, gap = 0.15, size = 0.1) {
 const smile = (k, group, x, y, colour = '#24305c') => { const mouth = k.put(group, k.shape('smile', () => new TorusGeometry(0.11, 0.022, 8, 18, Math.PI)), colour, x, y, 0); mouth.rotation.set(0, Math.PI / 2, Math.PI, 'YXZ'); };
 const lamp = (k, group, x, y) => { const glass = k.ball(group, 0.085, '#fff3b0', x, y, 0, true); glass.scale.x = 0.6; };
 
+// Windows are lit from inside, which shows once it is dark.
+const shine = (k, group, w, h, x, y, z) => { const pane = k.box(group, w, h, 0.03, k.paint('#fff0b0', true), x, y, z, 0.01); pane.castShadow = false; return pane; };
+
 export function buildEngine(k, engine) {
   const group = new Group(), colour = COLOURS[engine.colour], body = BODIES[engine.body], top = TOPS[engine.top], wheel = WHEELS[engine.wheels];
   let roof = { x: 0.36, y: 0.93 };
@@ -69,7 +74,7 @@ export function buildEngine(k, engine) {
     for (const x of [-0.1, 0.18, 0.46]) { const band = k.hoop(group, 0.272, 0.02, body === 'dino' ? '#a6e07d' : '#ffd54a', x, 0.62, 0); band.rotation.y = Math.PI / 2; }
     k.box(group, 0.42, 0.62, 0.64, colour, -0.37, 0.67, 0, 0.07);
     k.box(group, 0.56, 0.09, 0.78, body === 'dino' ? '#3b8f35' : '#ffd54a', -0.37, 1.02, 0, 0.045);
-    for (const side of [-1, 1]) k.box(group, 0.22, 0.2, 0.02, '#bfeaff', -0.37, 0.79, side * 0.325, 0.01);
+    for (const side of [-1, 1]) shine(k, group, 0.22, 0.2, -0.37, 0.79, side * 0.325);
     if (body === 'dino') {
       const snout = k.ball(group, 0.25, skin, 0.6, 0.6, 0); snout.scale.set(0.85, 0.85, 1.05);
       eyes(k, group, 0.62, 0.86, 0.15, 0.115);
@@ -81,6 +86,7 @@ export function buildEngine(k, engine) {
       eyes(k, group, 0.63, 0.7, 0.115, 0.095);
       smile(k, group, 0.64, 0.56, '#ffd54a');
       k.ball(group, 0.11, '#ffd54a', 0.1, 0.9, 0);
+      k.drum(group, 0.1, 0.1, 0.1, '#ffd54a', 0.6, 0.93, 0).rotation.z = Math.PI / 2; lamp(k, group, 0.64, 0.93);
       roof = { x: 0.4, y: 0.86 };
     }
     const guard = k.cone(group, 0.3, 0.26, '#d92f3a', 0.66, 0.2, 0, 4); guard.rotation.set(0, Math.PI / 4, -Math.PI / 2, 'ZYX'); guard.scale.set(0.55, 0.62, 1.05);
@@ -90,7 +96,7 @@ export function buildEngine(k, engine) {
     k.box(group, 1.16, 0.12, 0.675, '#ffffff', -0.02, 0.56, 0, 0.05);
     k.box(group, 0.62, 0.2, 0.56, colour, -0.14, 0.98, 0, 0.09);
     const glass = k.box(group, 0.08, 0.2, 0.5, '#bfeaff', 0.52, 0.8, 0, 0.03); glass.rotation.z = 0.12;
-    for (const side of [-1, 1]) for (const x of [-0.36, -0.08, 0.2]) k.box(group, 0.18, 0.17, 0.02, '#bfeaff', x, 0.78, side * 0.33, 0.01);
+    for (const side of [-1, 1]) for (const x of [-0.36, -0.08, 0.2]) shine(k, group, 0.18, 0.17, x, 0.78, side * 0.33);
     eyes(k, group, 0.555, 0.82, 0.12, 0.085);
     smile(k, group, 0.56, 0.6, '#24305c'); lamp(k, group, 0.56, 0.44);
     wheels(k, group, [[-0.4], [-0.12], [0.18], [0.44]], wheel, 0.16);
@@ -99,7 +105,7 @@ export function buildEngine(k, engine) {
     const hull = k.pill(group, 0.33, 0.62, colour, -0.06, 0.62, 0); hull.rotation.z = Math.PI / 2; hull.scale.set(0.95, 1, 1);
     const nose = k.ball(group, 0.32, '#ffffff', 0.32, 0.56, 0); nose.scale.set(1.32, 0.76, 0.98);
     const glass = k.ball(group, 0.25, '#3c4d86', 0.33, 0.76, 0); glass.scale.set(1.05, 0.62, 0.98);
-    for (const side of [-1, 1]) { k.box(group, 0.78, 0.13, 0.03, '#bfeaff', -0.24, 0.72, side * 0.315, 0.01); k.box(group, 0.95, 0.05, 0.03, '#ffd54a', -0.18, 0.53, side * 0.325, 0.01); }
+    for (const side of [-1, 1]) { shine(k, group, 0.78, 0.13, -0.24, 0.72, side * 0.315); k.box(group, 0.95, 0.05, 0.03, '#ffd54a', -0.18, 0.53, side * 0.325, 0.01); }
     eyes(k, group, 0.58, 0.77, 0.12, 0.085);
     smile(k, group, 0.735, 0.57);
     const fin = k.cone(group, 0.15, 0.3, '#ffd54a', -0.48, 1, 0, 4); fin.scale.z = 0.35; fin.rotation.z = 0.35;
@@ -138,7 +144,7 @@ export function buildCar(k, id, index = 0) {
   if (id === 'coach') {
     k.box(group, 1.06, 0.3, 0.66, tint, 0, 0.5, 0, 0.07);
     for (const x of [-0.46, 0, 0.46]) for (const side of [-1, 1]) k.box(group, 0.08, 0.34, 0.06, '#ffffff', x, 0.8, side * 0.29, 0.02);
-    k.box(group, 1.18, 0.1, 0.78, '#ffffff', 0, 1.02, 0, 0.05); k.box(group, 0.9, 0.08, 0.5, tint, 0, 1.09, 0, 0.04);
+    k.box(group, 1.18, 0.1, 0.78, '#ffffff', 0, 1.02, 0, 0.05); k.box(group, 0.7, 0.04, 0.2, k.paint('#ffe58a', true), 0, 0.955, 0, 0.01); k.box(group, 0.9, 0.08, 0.5, tint, 0, 1.09, 0, 0.04);
     seat = 0.62;
   } else if (id === 'logs') {
     k.box(group, 1.06, 0.1, 0.64, '#a86a36', 0, 0.4, 0, 0.03);
@@ -222,7 +228,7 @@ export function buildRails(part, land, material) {
       if (!part.straight) brush.sweep(points, slab(side * 0.62 - 0.045, side * 0.62 + 0.045, 0.33, 0.41), '#e5483f');
     }
     for (const i of [2, 8]) { const p = points[i], size = Math.hypot(p.dx, p.dz); brush.sweep([{ ...p, x: p.x - p.dx / size * 0.1, z: p.z - p.dz / size * 0.1 }, { ...p, x: p.x + p.dx / size * 0.1, z: p.z + p.dz / size * 0.1 }], [[-0.5, -p.y - 0.05], [-0.5, 0], [0.5, 0], [0.5, -p.y - 0.05]], '#b7b3c9'); }
-  } else brush.sweep(points, [[-0.62, 0], [-0.46, 0.06], [0.46, 0.06], [0.62, 0]], land.id === 'snow' ? '#aab6cf' : land.id === 'beach' ? '#e2c48f' : '#b9a48a');
+  } else brush.sweep(points, [[-0.62, 0], [-0.46, 0.06], [0.46, 0.06], [0.62, 0]], { snow: '#aab6cf', beach: '#e2c48f', city: '#8f97a8', jungle: '#a5865c', moon: '#6f7090', candy: '#fff1d6' }[land.id] ?? '#b9a48a');
   // Sleepers, then two rails.
   const count = part.straight ? 6 : 5;
   for (let i = 0; i < count; i += 1) {
@@ -237,7 +243,7 @@ export function buildRails(part, land, material) {
 export function buildTunnel(part, land, material) {
   const brush = new Painter(), N = 12;
   const arch = (r, h, lean = 0) => Array.from({ length: N + 1 }, (_, i) => { const a = Math.PI * i / N; return [-Math.cos(a) * (r + lean), Math.sin(a) * h]; });
-  const hill = land.id === 'snow' ? '#eef6ff' : land.id === 'beach' ? '#d9a767' : land.id === 'dino' ? '#8a9a4d' : '#6dbb57';
+  const hill = { snow: '#eef6ff', beach: '#d9a767', dino: '#8a9a4d', city: '#c9765a', jungle: '#4f9a4a', moon: '#a9a9c4', candy: '#ff9ac4' }[land.id] ?? '#6dbb57';
   const strip = (outline, colour, options) => { const first = brush.position.length; brush.sweep(part.points, outline, colour, { caps: false, ...options }); return first; };
   strip([...arch(0.98, 1.86), ...arch(0.62, 1.55).reverse()], hill);
   const stone = '#8d86a8', outer = arch(0.86, 1.76), inner = arch(0.58, 1.52);
@@ -253,11 +259,20 @@ export function buildTunnel(part, land, material) {
 
 // Melts a toy made of many shapes into one, so a long train stays quick to
 // draw on an older tablet. Wheels keep turning as their own pieces.
-export function bake(group, material) {
+export function bake(group, material, glow = null) {
   const wheels = group.userData.wheels ?? [];
+  const join = (root, parts, paint, lit) => {
+    if (!parts.length) return;
+    const mesh = new Mesh(mergeGeometries(parts), paint);
+    parts.forEach((part) => part.dispose());
+    mesh.castShadow = !lit;
+    mesh.receiveShadow = !lit;
+    mesh.userData.baked = true;
+    root.add(mesh);
+  };
   const melt = (root, skip) => {
     root.updateMatrixWorld(true);
-    const home = root.matrixWorld.clone().invert(), parts = [], gone = [], tint = new Color();
+    const home = root.matrixWorld.clone().invert(), solid = [], bright = [], gone = [], tint = new Color();
     const visit = (node) => {
       if (skip.includes(node) || node.userData.blink === true) return;
       if (node.isMesh) {
@@ -269,22 +284,36 @@ export function bake(group, material) {
         tint.copy(node.material.color);
         for (let i = 0; i < count; i += 1) tint.toArray(colour, i * 3);
         geometry.setAttribute('color', new BufferAttribute(colour, 3));
-        parts.push(geometry);
+        (glow && node.material.isMeshBasicMaterial ? bright : solid).push(geometry);
         gone.push(node);
       }
       node.children.forEach(visit);
     };
     visit(root);
     gone.forEach((node) => node.removeFromParent());
-    const mesh = new Mesh(mergeGeometries(parts), material);
-    parts.forEach((part) => part.dispose());
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    mesh.userData.baked = true;
-    root.add(mesh);
+    join(root, solid, material, false);
+    join(root, bright, glow, true);
   };
   melt(group, wheels);
   wheels.forEach((axle) => melt(axle, []));
   return group;
 }
 export const unbake = (group) => group.traverse((node) => { if (node.userData.baked) node.geometry.dispose(); });
+
+// The signal beside the points: a lamp for each way, and a post to hold them.
+export function buildSignal(k) {
+  const group = new Group();
+  k.drum(group, 0.05, 0.07, 1.5, '#ffffff', 0, 0.75, 0, 12);
+  k.box(group, 0.86, 0.36, 0.14, '#24305c', 0, 1.6, 0, 0.09);
+  return group;
+}
+export function arrowShape() {
+  const outline = [[-0.42, -0.13], [0.05, -0.13], [0.05, -0.34], [0.5, 0], [0.05, 0.34], [0.05, 0.13], [-0.42, 0.13]], position = [];
+  const quad = (a, b, c) => position.push(...a, ...b, ...c);
+  for (const y of [0.05, -0.05]) for (const [a, b, c] of [[0, 1, 6], [1, 5, 6], [2, 3, 4]]) { const tri = [a, b, c].map((i) => [outline[i][0], y, outline[i][1]]); if (y > 0) tri.reverse(); quad(...tri); }
+  outline.forEach((p, i) => { const q = outline[(i + 1) % outline.length]; const a = [p[0], 0.05, p[1]], b = [q[0], 0.05, q[1]], c = [q[0], -0.05, q[1]], d = [p[0], -0.05, p[1]]; quad(a, b, c); quad(a, c, d); });
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
+  geometry.computeVertexNormals();
+  return geometry;
+}

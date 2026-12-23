@@ -25,6 +25,12 @@ const ring = (top, left, bottom, right) => {
   return cells;
 };
 
+// A loop drawn from corner to corner.
+const tour = (...corners) => corners.flatMap(([r, c], i) => {
+  const [r2, c2] = corners[(i + 1) % corners.length], n = Math.abs(r2 - r) + Math.abs(c2 - c);
+  return Array.from({ length: n }, (_, k) => at(r + Math.sign(r2 - r) * k, c + Math.sign(c2 - c) * k));
+});
+
 // Rivers become bridges and mountains become tunnels when rails cross them.
 // Blocked squares hold something a railway has to go around.
 export const LANDS = Object.freeze([
@@ -32,6 +38,10 @@ export const LANDS = Object.freeze([
   { id: 'dino', water: line([5, 0], [4, 0], [4, 1], [5, 1]), hills: line([1, 5], [4, 4]), blocked: line([2, 3], [2, 4], [3, 3], [3, 4]), stars: line([1, 3], [3, 6], [4, 3]), guide: ring(1, 2, 4, 6) },
   { id: 'snow', water: line([4, 0], [4, 1], [4, 2], [4, 3], [5, 3]), hills: line([0, 4], [1, 4], [2, 4]), blocked: line([2, 2]), stars: line([1, 6], [4, 5], [3, 1]), guide: ring(1, 1, 4, 6) },
   { id: 'beach', water: [...line([0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7]), ...line([1, 6], [1, 7], [2, 7])], hills: line([3, 1]), blocked: line([2, 4]), stars: line([1, 6], [4, 3], [2, 1]), guide: ring(1, 1, 4, 6) },
+  { id: 'city', water: [0, 1, 2, 3, 4, 5, 6, 7].map((c) => at(3, c)), hills: line([2, 6]), blocked: line([2, 3], [2, 4]), stars: line([0, 4], [4, 5], [5, 2]), guide: tour([1, 1], [1, 3], [0, 3], [0, 6], [4, 6], [4, 4], [5, 4], [5, 1]) },
+  { id: 'jungle', water: line([0, 2], [1, 2], [2, 2], [2, 3], [3, 3], [3, 4], [4, 4], [5, 4]), hills: line([2, 6], [3, 1]), blocked: line([2, 5]), stars: line([0, 5], [4, 2], [5, 6]), guide: tour([1, 1], [1, 4], [0, 4], [0, 6], [3, 6], [3, 7], [5, 7], [5, 5], [4, 5], [4, 1]) },
+  { id: 'moon', water: line([1, 4], [3, 2], [3, 3], [5, 3]), hills: line([2, 1]), blocked: line([2, 3], [2, 4]), stars: line([2, 6], [5, 4], [3, 1]), guide: tour([1, 1], [1, 6], [3, 6], [3, 5], [5, 5], [5, 2], [4, 2], [4, 1]) },
+  { id: 'candy', water: line([3, 0], [3, 1], [3, 2], [4, 2], [5, 2]), hills: line([1, 3], [4, 6]), blocked: line([3, 4]), stars: line([2, 6], [5, 4], [2, 1]), guide: tour([1, 1], [1, 5], [2, 5], [2, 6], [5, 6], [5, 1]) },
 ].map(Object.freeze));
 
 export const landAt = (index) => LANDS[((index % LANDS.length) + LANDS.length) % LANDS.length];
@@ -149,8 +159,12 @@ const ease = (t) => t * t * (3 - 2 * t);
 
 // One square of railway as evenly spaced points with a direction.
 export function piece(path, i, closed, land) {
-  const n = path.length, cell = path[i], c = centre(cell);
-  const before = i > 0 ? path[i - 1] : closed ? path[n - 1] : null, after = i < n - 1 ? path[i + 1] : closed ? path[0] : null;
+  const n = path.length;
+  return pieceFrom(path[i], i > 0 ? path[i - 1] : closed ? path[n - 1] : null, i < n - 1 ? path[i + 1] : closed ? path[0] : null, land);
+}
+
+export function pieceFrom(cell, before, after, land) {
+  const c = centre(cell);
   const towards = (other) => { const o = centre(other); return { x: (o.x - c.x) / 2, z: (o.z - c.z) / 2 }; };
   const a = before !== null ? towards(before) : after !== null ? (({ x, z }) => ({ x: -x, z: -z }))(towards(after)) : { x: -1, z: 0 };
   const b = after !== null ? towards(after) : { x: -a.x, z: -a.z };
@@ -190,11 +204,12 @@ export function railway(path, closed, land) {
 export const CAR_GAP = 1.44;
 export const carriagesFor = (total, big) => Math.max(1, Math.min(big ? 5 : 3, Math.floor((total - 2.2) / CAR_GAP)));
 
-// Stations spread around whatever loop the child has made.
-export function stationsFor(path, land, count) {
+// Stations spread around whatever loop the child has made. `busy` squares hold
+// other rails, and `avoid` squares are where two ways meet.
+export function stationsFor(path, land, count, { busy = path, avoid = [] } = {}) {
   const line = railway(path, true, land);
   const once = (cell) => path.indexOf(cell) === path.lastIndexOf(cell);
-  const grade = ({ cell, straight, water, hill }) => (water || hill || !once(cell) ? 2 : straight ? 0 : 1);
+  const grade = ({ cell, straight, water, hill }) => (avoid.includes(cell) ? 6 : water || hill || !once(cell) ? 2 : straight ? 0 : 1);
   const taken = new Set();
   const mid = path.reduce((sum, cell) => { const c = centre(cell); return { x: sum.x + c.x / path.length, z: sum.z + c.z / path.length }; }, { x: 0, z: 0 });
   return Array.from({ length: Math.min(count, path.length) }, (_, k) => {
@@ -207,11 +222,14 @@ export function stationsFor(path, land, count) {
       if (value < score) { score = value; best = i; }
     });
     taken.add(best);
-    const part = line.pieces[best], p = part.points[SAMPLES / 2], size = Math.hypot(p.dx, p.dz);
-    const left = { x: p.dz / size, z: -p.dx / size };
-    const free = (side) => { const cell = cellAt(p.x + left.x * side * CELL, p.z + left.z * side * CELL); return cell >= 0 && !path.includes(cell) && !land.blocked.includes(cell) && !land.water.includes(cell); };
-    const out = (p.x - mid.x) * left.x + (p.z - mid.z) * left.z >= 0 ? 1 : -1;
-    const side = free(out) || !free(-out) ? out : -out;
-    return { index: k, piece: best, cell: part.cell, distance: line.starts[best] + part.length / 2, x: p.x, z: p.z, nx: left.x * side, nz: left.z * side };
+    return { piece: best, distance: line.starts[best] + line.pieces[best].length / 2, ...platform(line.pieces[best], mid, busy, land) };
   }).sort((a, b) => a.distance - b.distance).map((stop, index) => ({ ...stop, index }));
+}
+
+// The platform stands on the free side of the rails, or else on the outside.
+export function platform(part, mid, busy, land) {
+  const p = part.points[SAMPLES / 2], size = Math.hypot(p.dx, p.dz), left = { x: p.dz / size, z: -p.dx / size };
+  const free = (side) => { const cell = cellAt(p.x + left.x * side * CELL, p.z + left.z * side * CELL); return cell >= 0 && !busy.includes(cell) && !land.blocked.includes(cell) && !land.water.includes(cell); };
+  const out = (p.x - mid.x) * left.x + (p.z - mid.z) * left.z >= 0 ? 1 : -1, side = free(out) || !free(-out) ? out : -out;
+  return { cell: part.cell, x: p.x, z: p.z, nx: left.x * side, nz: left.z * side };
 }

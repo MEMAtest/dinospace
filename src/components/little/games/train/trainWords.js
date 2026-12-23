@@ -10,6 +10,10 @@ export const TELL = Object.freeze({
   undo: { word: 'Undo', line: 'This takes away the last piece, if you change your mind.' },
   clear: { word: 'Clear', line: 'This sweeps the track away, so you can start again.' },
   magic: { word: 'Finish', line: 'This is the magic wand. It joins up the track for you.' },
+  junction: { word: 'Junction', line: 'This adds a second way round, so you can choose where the train goes.' },
+  points: { word: 'Points', line: 'These arrows switch the points. Green is the way your train will go.' },
+  maps: { word: 'Maps', line: 'This opens the maps, so you can choose a new place to build.' },
+  night: { word: 'Night', line: 'This turns day into night, so your train can switch on its lights.' },
   next: { word: 'Next', line: 'All done here? This takes you to the next step.' },
   body: { word: 'Engine', line: 'Choose what kind of engine you want.' },
   colour: { word: 'Paint', line: 'Choose a colour to paint your engine.' },
@@ -38,6 +42,10 @@ export const VIEWS = Object.freeze([
 ]);
 export const SPEEDS = Object.freeze({ slow: 'Slow and steady.', fast: 'Super fast!' });
 
+export const LAND_NAMES = Object.freeze({ meadow: 'Green Meadow', dino: 'Dino Valley', snow: 'Snowy Hills', beach: 'Sunny Beach', city: 'Busy City', jungle: 'Jungle River', moon: 'Moon Base', candy: 'Candy Land' });
+export const stationLine = (i) => `Next stop, station ${['one', 'two', 'three', 'four', 'five'][i]}!`;
+export const SKY = Object.freeze({ night: 'It is night time. Lights on!', day: 'Good morning! The sun is up.' });
+
 export const PART_NAMES = Object.freeze({
   body: ['Steam engine', 'Diesel engine', 'Fast train', 'Dinosaur engine'],
   colour: ['Red', 'Blue', 'Green', 'Yellow', 'Purple', 'Orange'],
@@ -49,7 +57,8 @@ export const CAR_NAMES = Object.freeze({ coach: 'Passenger carriage', logs: 'Log
 export const partLine = (part, i) => (part === 'colour' ? `Your engine is ${PART_NAMES.colour[i].toLowerCase()} now!` : `${PART_NAMES[part][i]}!`);
 
 export const TRAIN_LINES = Object.freeze([
-  ...Object.values(TELL).map(({ line }) => line), ...Object.values(FIRST), ...VIEWS.map(({ line }) => line), ...Object.values(SPEEDS),
+  ...Object.values(TELL).map(({ line }) => line), ...Object.values(FIRST), ...VIEWS.map(({ line }) => line), ...Object.values(SPEEDS), ...Object.values(SKY),
+  ...Object.values(LAND_NAMES).map((name) => `${name}!`), ...[0, 1, 2, 3, 4].map(stationLine),
   ...Object.entries(PART_NAMES).flatMap(([part, names]) => names.map((_, i) => partLine(part, i))), ...Object.values(CAR_NAMES).map((name) => `${name}!`),
 ]);
 
