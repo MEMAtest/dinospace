@@ -4,6 +4,7 @@ import {
 } from 'three';
 import { buildCreature } from './discoveryModel.js';
 
+import { sharpness } from '../../shared/graphics.js';
 // The ground is projected onto the same normalised coordinates as the hit targets.
 // This keeps the camera, player and landmarks together through device rotation.
 const tilt = .56, rise = Math.sqrt(1-tilt*tilt);
@@ -181,7 +182,7 @@ export function createScene(canvas, species, biome, reduced) {
   }
   return {
     resize(width,height,list){
-      renderer.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt(1450000/(width*height))));
+      renderer.setPixelRatio(Math.min(sharpness(1.6),Math.sqrt(1450000/(width*height))));
       renderer.setSize(width,height,false);
       const aspect=width/height;
       h=Math.max(8,8.9/aspect); w=h*aspect;

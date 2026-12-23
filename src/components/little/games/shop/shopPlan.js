@@ -1,4 +1,4 @@
-import { coinsFor, dice, pick, shuffled, sum } from './money.js';
+import { MONEY, coinsFor, dice, pick, shuffled, sum } from './money.js';
 
 export const PETS = Object.freeze(['kitten', 'puppy', 'bunny', 'chick', 'panda']);
 
@@ -18,7 +18,7 @@ export const firstStock = (big) => (big ? 4 : 3);
 export const perDay = (day, big) => (day === 1 ? 3 : big ? 5 : 4);
 
 // Askia: how many of the same thing, and how many kinds of coin to match.
-export const LITTLE_COINS = Object.freeze([1, 100, 50]);
+export const LITTLE_COINS = Object.freeze([100, 50, 200]);
 export const LITTLE_LEVELS = Object.freeze([
   { few: 1, many: 1, shapes: 1 },
   { few: 1, many: 2, shapes: 2 },
@@ -27,19 +27,21 @@ export const LITTLE_LEVELS = Object.freeze([
   { few: 3, many: 5, shapes: 3 },
 ]);
 
-// Amari: each level opens with its own new idea and mixes in older ones.
-// Every price and every coin is a multiple of `step`.
+// Amari: real shop money. He starts with whole pounds, then prices with 50p,
+// then any ten pence, then five. Finding the change is the heart of it: the
+// customer hands over a note and he counts up from the price. Each level opens
+// with its own new idea, and every price and coin is a multiple of `step`.
 export const BIG_LEVELS = Object.freeze([
-  { kinds: ['pay'], step: 1, low: 2, high: 10, coins: [1, 2, 5] },
-  { kinds: ['pay', 'cheaper', 'pay'], step: 1, low: 5, high: 20, coins: [1, 2, 5, 10] },
-  { kinds: ['add', 'pay', 'add', 'cheaper'], step: 1, low: 2, high: 10, coins: [1, 2, 5, 10] },
-  { kinds: ['afford', 'pay', 'pay', 'cheaper'], step: 1, low: 11, high: 50, coins: [1, 2, 5, 10, 20] },
-  { kinds: ['change', 'add', 'change', 'pay'], step: 1, low: 3, high: 18, coins: [1, 2, 5, 10], give: [10, 20] },
-  { kinds: ['add', 'change', 'afford', 'change'], step: 1, low: 6, high: 34, coins: [1, 2, 5, 10, 20], give: [20, 50] },
-  { kinds: ['pay', 'add', 'afford', 'pay'], step: 5, low: 20, high: 95, coins: [5, 10, 20, 50, 100] },
-  { kinds: ['change', 'pay', 'change', 'add'], step: 5, low: 15, high: 90, coins: [5, 10, 20, 50], give: [50, 100] },
-  { kinds: ['pay', 'cheaper', 'afford', 'pay'], step: 10, low: 110, high: 390, coins: [10, 20, 50, 100, 200] },
-  { kinds: ['add', 'change', 'pay', 'change'], step: 10, low: 50, high: 260, coins: [10, 20, 50, 100, 200], give: [100, 200] },
+  { kinds: ['pay', 'change', 'change'], step: 100, low: 100, high: 600, coins: [100, 200], give: [500, 1000] },
+  { kinds: ['change', 'cheaper', 'change', 'pay'], step: 100, low: 100, high: 900, coins: [100, 200], give: [500, 1000] },
+  { kinds: ['add', 'change', 'add', 'change'], step: 100, low: 100, high: 600, coins: [100, 200, 500], give: [500, 1000] },
+  { kinds: ['change', 'pay', 'change', 'cheaper'], step: 50, low: 150, high: 450, coins: [50, 100, 200], give: [500] },
+  { kinds: ['afford', 'change', 'pay', 'change'], step: 50, low: 100, high: 600, coins: [50, 100, 200], give: [500, 1000] },
+  { kinds: ['change', 'add', 'change', 'cheaper'], step: 50, low: 150, high: 850, coins: [50, 100, 200, 500], give: [500, 1000] },
+  { kinds: ['pay', 'change', 'pay', 'change'], step: 10, low: 110, high: 490, coins: [10, 20, 50, 100, 200], give: [500] },
+  { kinds: ['change', 'cheaper', 'change', 'afford'], step: 10, low: 110, high: 890, coins: [10, 20, 50, 100, 200], give: [500, 1000] },
+  { kinds: ['add', 'change', 'pay', 'change'], step: 10, low: 110, high: 490, coins: [10, 20, 50, 100, 200], give: [500] },
+  { kinds: ['change', 'afford', 'change', 'pay'], step: 5, low: 105, high: 895, coins: [5, 10, 50, 100, 200], give: [500, 1000] },
 ]);
 export const levelsFor = (big) => (big ? BIG_LEVELS : LITTLE_LEVELS);
 
@@ -89,7 +91,7 @@ export function makeCustomer({ big, level, atLevel = 0, shop, stock, day, served
     // Enough for at least one thing, and too little for at least one other.
     const order = [...all].sort((a, b) => cost(a) - cost(b)), k = Math.floor(roll() * (order.length - 1));
     const from = cost(order[k]), to = cost(order[k + 1]) - plan.step, money = from + Math.floor(roll() * ((to - from) / plan.step + 1)) * plan.step;
-    return { ...base, kind, wants: [], money: coinsFor(money, plan.coins), total: money, target: 0 };
+    return { ...base, kind, wants: [], money: coinsFor(money, MONEY), total: money, target: 0 };
   }
   return { ...base, kind: 'pay', wants: [names[want]], total: cost(want), target: cost(want) };
 }

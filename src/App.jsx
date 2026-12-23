@@ -19,7 +19,7 @@ import { JourneyContext } from './components/journey/journeyContext.js';
 import { JOURNEYS, finishStop, getJourney, isRoundOver, journeyOf, readJourney, stopsFor, tileFor, tilesFor, writeJourney } from './data/journeys.js';
 import { trailState } from './data/mathsTrail.js';
 import { CurriculumBadgeCollection } from './components/shared/CurriculumBadges.jsx';
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { ACHIEVEMENTS, STICKERS } from './data/index.js';
@@ -31,14 +31,12 @@ import {
   CelebrationOverlay, BreakReminder, DailyChallengeTracker, InstallAppPrompt, VoiceSettings,
 } from './components/shared/index.jsx';
 import { GameBackButton, LeaveGameDialog, ParentGate } from './components/shared/Navigation.jsx';
-import ProgressDashboard from './components/games/ProgressDashboard.jsx';
 import IntroScreen from './components/games/IntroScreen.jsx';
 import ExplorerHome from './components/home/ExplorerHome.jsx';
 import LittleHome from './components/home/LittleHome.jsx';
 import WorldPage from './components/home/WorldPage.jsx';
 import StickerAlbum, { StickerReward } from './components/home/StickerAlbum.jsx';
 import GameSession from './components/shared/GameSession.jsx';
-import LittleDinoDetective from './components/little/games/LittleDinoDetective.jsx';
 import { GAME_SESSIONS, ownsGameProgression } from './data/gameSessions.js';
 import { recordLegacyGameEvent } from './data/learningProgress.js';
 import { recordGameDiagnostic } from './data/gameDiagnostics.js';
@@ -48,6 +46,7 @@ import {
 import { ACTIVE_PLAYER_KEY, getPlayer, isLittleExplorer, playerStorageKey } from './data/players.js';
 import { commitPlayerReward, mergeRewards, readPlayerRewards, rewardClaimToken, rewardKey } from './data/playerRewards.js';
 import { getGame } from './gameCatalog.jsx';
+import { lazyGame } from './lazyGame.js';
 import { gameReturnRoute } from './navigation.js';
 
 const BONUS_GAMES = new Set(BONUS_GAME_IDS);
@@ -64,8 +63,10 @@ const SOUND_PREFERENCE_KEY = 'amari-sound-on';
 // after this long, a "leave the game?" check protects the child's progress.
 const CONFIRM_LEAVE_AFTER_MS = 10000;
 const NO_CHALLENGE_TRACKER = new Set(['make10', 'factfinder', 'memory', 'words', 'jet', 'letters', 'math', 'puzzle', 'spot', 'solar', 'storybooks', 'worldmap', 'counting', 'trace', 'tictactoe', 'dino', 'addition', 'subtraction', 'timeteller', 'numberline', 'codecadets', 'writingdesk', 'astronaut', 'chess', 'colormix', 'oddoneout', 'pattern', 'phonics', 'hangman', 'german']);
-const AmariCountTheStars = lazy(() => import('./components/games/AmariCountTheStars.jsx'));
-const AmariLetterTrace = lazy(() => import('./components/games/AmariLetterTrace.jsx'));
+const ProgressDashboard = lazyGame(() => import('./components/games/ProgressDashboard.jsx'));
+const AmariCountTheStars = lazyGame(() => import('./components/games/AmariCountTheStars.jsx'));
+const LittleDinoDetective = lazyGame(() => import('./components/little/games/LittleDinoDetective.jsx'));
+const AmariLetterTrace = lazyGame(() => import('./components/games/AmariLetterTrace.jsx'));
 
 const clock = () => Date.now();
 const byIds = (ids) => ids.map(getGame).filter(Boolean);
@@ -423,7 +424,7 @@ const PlayerSession = ({
     </StickerAlbum>;
   } else if (route.name === 'grownups') {
     content = grownUpsUnlocked ? (
-      <ProgressDashboard
+      <Suspense fallback={<GameLoading />}><ProgressDashboard
         points={points}
         gamesPlayed={gamesPlayed}
         streak={streak}
@@ -443,7 +444,7 @@ const PlayerSession = ({
         <button type="button" onClick={onSwitchPlayer} className="mt-6 rounded-2xl bg-white px-6 py-3 font-black text-indigo-700 shadow-lg">
           Switch player
         </button>
-      </ProgressDashboard>
+      </ProgressDashboard></Suspense>
     ) : <ParentGate onUnlock={onUnlockGrownUps} onBack={() => back()} />;
   } else if (little) {
     content = (

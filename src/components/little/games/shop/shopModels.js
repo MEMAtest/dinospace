@@ -1,9 +1,9 @@
-import { BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, Group, RepeatWrapping, SRGBColorSpace, SphereGeometry, TorusGeometry } from 'three';
+import { BufferAttribute, BufferGeometry, CanvasTexture, CapsuleGeometry, Group, PlaneGeometry, RepeatWrapping, SRGBColorSpace, SphereGeometry, TorusGeometry } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { makeKit } from '../train/trainModels.js';
 import { buildGood } from './shopGoods.js';
 import { GOODS } from './shopPlan.js';
-import { COINS, price } from './money.js';
+import { COINS, isNote, price } from './money.js';
 
 const TAU = Math.PI * 2;
 
@@ -59,7 +59,9 @@ export function counterFront(shop) {
 
 // ---- coins: our own simple toys, with the right sizes, shapes and colours ----
 const MM = { 1: 20.3, 2: 25.9, 5: 18, 10: 24.5, 20: 21.4, 50: 27.3, 100: 23.4, 200: 28.4 };
-export const coinSize = (value) => MM[value] / MM[200];
+// Notes are drawn wider than any coin. NOTE is width and height.
+const NOTE = Object.freeze({ 500: [1.5, 0.8], 1000: [1.62, 0.85] });
+export const coinSize = (value) => (isNote(value) ? 1 : MM[value] / MM[200]);
 const METAL = { copper: ['#c9773f', '#eaa66f', '#6a3113'], silver: ['#cdd6e2', '#f4f8fd', '#36425e'], gold: ['#e9b32f', '#ffdf7d', '#36425e'] };
 const metalOf = (value) => (value < 5 ? 'copper' : value < 100 ? 'silver' : 'gold');
 const SIDES = { 20: 7, 50: 7, 100: 12 };
@@ -99,6 +101,33 @@ export function coinShape(value) {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
   geometry.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+// ---- notes: a five and a ten of our own, with a dinosaur on the front --------
+const NOTE_LOOK = { 500: ['#7cc7c3', '#d9f3ef', '#0f5a63'], 1000: ['#eeb06e', '#fdebd3', '#7a3d0d'] };
+export const noteFace = (value) => canvasMap(512, 272, (g) => {
+  const [base, light, ink] = NOTE_LOOK[value];
+  g.fillStyle = light; g.fillRect(0, 0, 512, 272);
+  g.fillStyle = base; g.fillRect(14, 14, 484, 244);
+  g.strokeStyle = light; g.lineWidth = 5;
+  for (let i = 0; i < 9; i += 1) { g.beginPath(); for (let x = 14; x <= 498; x += 8) g.lineTo(x, 44 + i * 24 + Math.sin(x / 42 + i) * 9); g.globalAlpha = 0.45; g.stroke(); }
+  g.globalAlpha = 1;
+  g.fillStyle = light; g.beginPath(); g.ellipse(386, 136, 88, 98, 0, 0, 7); g.fill();
+  // The long-necked dinosaur in the window.
+  g.fillStyle = ink; g.beginPath(); g.ellipse(384, 168, 47, 27, 0, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(412, 162); g.quadraticCurveTo(424, 120, 412, 82); g.lineTo(438, 78); g.lineTo(444, 94); g.lineTo(426, 100); g.quadraticCurveTo(444, 140, 426, 178); g.fill();
+  g.beginPath(); g.moveTo(350, 154); g.quadraticCurveTo(318, 152, 306, 184); g.quadraticCurveTo(326, 180, 350, 182); g.fill();
+  for (const x of [354, 374, 394, 411]) g.fillRect(x, 180, 13, 36);
+  g.fillStyle = light; g.beginPath(); g.arc(428, 87, 3.6, 0, 7); g.fill();
+  const text = price(value);
+  g.font = `900 ${value === 500 ? 158 : 132}px "Arial Rounded MT Bold", "Nunito", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.strokeStyle = '#fff'; g.lineWidth = 20; g.strokeText(text, 158, 146); g.fillStyle = ink; g.fillText(text, 158, 146);
+});
+export function noteShape(value) {
+  const [w, h] = NOTE[value], geometry = new PlaneGeometry(w, h, 14, 1), at = geometry.attributes.position;
+  for (let i = 0; i < at.count; i += 1) at.setZ(i, Math.sin((at.getX(i) / w + 0.5) * Math.PI * 2) * 0.035);
   geometry.computeVertexNormals();
   return geometry;
 }

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { COINS, bestCoin, coinsFor, dice, leftAsCoins, price, sum } from '../src/components/little/games/shop/money.js';
+import { COINS, MONEY, NOTES, bestCoin, countUp, coinsFor, dice, leftAsCoins, price, sum } from '../src/components/little/games/shop/money.js';
 import { BIG_LEVELS, DECOR, GOODS, LITTLE_LEVELS, SHELF, SHOPS, earned, firstStock, hintLevel, learn, leftToPay, levelsFor, makeCustomer, newRound, nextStep, pay, perDay, petFor, pricesFor, serve, slotsLeft, takeBack, treatsFor, wanted } from '../src/components/little/games/shop/shopPlan.js';
 import { banked, buy, dayDone, newShop, readShop, validShop, writeShop } from '../src/components/little/games/shop/shopStore.js';
-import { SAY, SHOP_LINES, TELL, THANKS, asks, goodName, sayTime } from '../src/components/little/games/shop/shopWords.js';
+import { SAY, SHOP_LINES, TELL, THANKS, asks, goodName, poundsLine, POUNDS, sayTime } from '../src/components/little/games/shop/shopWords.js';
 import { clipsFor } from '../src/data/speakOut.js';
 import { SPOKEN_LINES } from '../src/data/spokenLines.js';
 
@@ -32,7 +32,7 @@ test('money is whole pence and is written the British way', () => {
 test('every level offers coins that can always finish, whatever is paid first', () => {
   for (const { step, coins, low, high, give = [] } of BIG_LEVELS) {
     assert.equal(Math.min(...coins), step);
-    for (const value of [...coins, ...give]) assert.ok(COINS.includes(value) && value % step === 0);
+    for (const value of [...coins, ...give]) assert.ok(MONEY.includes(value) && value % step === 0);
     assert.ok(low % step === 0 && high % step === 0 && low < high && coins.length <= 5);
   }
 });
@@ -55,10 +55,10 @@ test('thousands of Amari’s customers can always be paid, with the coins on off
       assert.ok(wholePence(total) && total > 0 && wholePence(target) && Object.values(tags).every(wholePence));
       if (kind === 'pay') assert.equal(target, tags[wants[0]]);
       if (kind === 'add') { assert.notEqual(wants[0], wants[1]); assert.equal(target, tags[wants[0]] + tags[wants[1]]); }
-      if (kind === 'change') { assert.equal(customer.given, total + target); assert.ok(target > 0 && COINS.includes(customer.given) && total === tags[wants[0]]); }
+      if (kind === 'change') { assert.equal(customer.given, total + target); assert.ok(target > 0 && target <= 500 && NOTES.includes(customer.given) && total === tags[wants[0]]); }
       if (['pay', 'add', 'change'].includes(kind)) assert.equal(sum(coinsFor(target, coins)), target);
       if (kind === 'cheaper') { const [a, b] = customer.options.map((name) => tags[name]); assert.notEqual(a, b); assert.equal(tags[wants[0]], Math.min(a, b)); assert.ok(coinsFor(total, coins)); }
-      if (kind === 'afford') { const purse = sum(customer.money); assert.ok(customer.money.every((coin) => coins.includes(coin)) && customer.money.length <= 8, customer.money.join()); assert.ok(wanted(newRound(customer)).length); assert.ok(Object.values(tags).some((one) => one > purse)); }
+      if (kind === 'afford') { const purse = sum(customer.money); assert.ok(customer.money.every((coin) => MONEY.includes(coin)) && customer.money.length <= 8, customer.money.join()); assert.ok(wanted(newRound(customer)).length); assert.ok(Object.values(tags).some((one) => one > purse)); }
       const done = finishWell(newRound(customer));
       assert.ok(wholePence(earned(done)) && earned(done) > 0);
     }
@@ -200,7 +200,7 @@ test('each child has their own save, and a damaged one becomes a fresh shop', ()
 
 test('everything said is one short recorded line, and nothing is spoken that is not listed', () => {
   assert.equal(new Set(SHOP_LINES).size, SHOP_LINES.length);
-  assert.ok(SHOP_LINES.length < 120, String(SHOP_LINES.length));
+  assert.ok(SHOP_LINES.length < 140, String(SHOP_LINES.length));
   for (const line of SHOP_LINES) { assert.ok(SPOKEN_LINES.includes(line)); assert.match(line, /^[A-Z].*[.!?]$/); assert.ok(line.split(/\s+/).length <= 17, line); assert.ok(line.replace(/[^a-z]/gi, '').length > 2); assert.ok(sayTime(line) < 6500); }
   const listed = (text) => (SHOP_LINES.includes(text) ? text : null);
   for (const big of [true, false]) for (let level = 0; level < levelsFor(big).length; level += 1) for (const customer of crowd(big, level, 400)) assert.ok(clipsFor(asks(customer), listed), asks(customer));
@@ -214,4 +214,30 @@ test('every button on the screen has a word, a picture and a line that says why'
   for (const id of used) assert.ok(TELL[id], id);
   for (const id of Object.keys(TELL)) assert.ok(id === 'help' || used.includes(id), id);
   for (const { word, line } of Object.values(TELL)) assert.ok(!/\s/.test(word) && line.split(/\s+/).length >= 8, line);
+});
+
+test('Amari only ever sees shop prices in pounds, whole ones first', () => {
+  BIG_LEVELS.forEach(({ low, step, kinds }, level) => {
+    assert.ok(low >= 100 && kinds.includes('change'));
+    if (level < 3) assert.equal(step, 100);
+    if (level >= 3 && level < 6) assert.equal(step, 50);
+    for (const customer of crowd(true, level, 300)) for (const tag of Object.values(customer.tags)) assert.match(price(tag), /^£/);
+  });
+  assert.deepEqual([...LITTLE_LEVELS.keys()].flatMap((level) => [...crowd(false, level, 60)].flatMap(({ coins }) => coins)).every((coin) => [50, 100, 200].includes(coin)), true);
+});
+
+test('counting up from the price lands on the note: £3.50, £4, £5', () => {
+  assert.deepEqual(countUp(350, [50, 100]).map(({ from, to }) => [price(from), price(to)]), [['£3.50', '£4'], ['£4', '£5']]);
+  for (const customer of crowd(true, 3, 400)) {
+    if (customer.kind !== 'change') continue;
+    const steps = countUp(customer.total, finishWell(newRound(customer)).paid);
+    assert.equal(steps.at(-1).to, customer.given);
+    steps.slice(1).forEach((step, i) => assert.equal(step.from, steps[i].to));
+  }
+});
+
+test('pounds and halves are said out loud, and nothing odd is', () => {
+  assert.equal(POUNDS.length, 20);
+  assert.deepEqual([50, 100, 150, 200, 350, 1000].map(poundsLine), ['Fifty pence!', 'One pound!', 'One pound fifty!', 'Two pounds!', 'Three pounds fifty!', 'Ten pounds!']);
+  assert.deepEqual([0, 5, 370, 1050, 1100].map(poundsLine), [null, null, null, null, null]);
 });

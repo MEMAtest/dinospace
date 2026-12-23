@@ -9,6 +9,7 @@ import { carries, cellAt, colOf, laneAt, middle, xOf, yOf } from './board.js';
 import { BARS, MARBLE_PAINTS, PLACES, buildCup, buildPart, buildProp, buildStarter, makePaints, marblePaint, marbleShape } from './marbleModels.js';
 import { FRONT, RADIUS, cupRest, floorRest, footOf, placeAt, slopeAt, startOf, topOf, trail } from './motion.js';
 
+import { shadowSize, sharpness } from '../../../shared/graphics.js';
 const lerp = (a, b, t) => a + (b - a) * t;
 const back = (t) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
 const seeded = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
@@ -41,7 +42,7 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
   const sky = new HemisphereLight('#ffffff', '#d8c8b8', 0.62), all = new AmbientLight('#ffffff', 0.12), sun = new DirectionalLight('#fff3da', 2.1);
   sun.position.set(-4.5, 8, 9);
   sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(2048);
+  sun.shadow.mapSize.setScalar(shadowSize(2048));
   Object.assign(sun.shadow.camera, { left: -6.5, right: 6.5, top: 6.5, bottom: -6.5, near: 1, far: 26 });
   sun.shadow.normalBias = 0.02; sun.shadow.bias = -0.0008; sun.shadow.radius = 3;
   scene.add(sky, all, sun);
@@ -267,7 +268,7 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
   canvas.addEventListener('pointerdown', down); canvas.addEventListener('pointermove', move); canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', stopped);
 
   // ---- every frame -----------------------------------------------------
-  let raf = 0, before = performance.now(), slow = 0, frames = 0, ratio = Math.min(2, window.devicePixelRatio || 1), alive = true;
+  let raf = 0, before = performance.now(), slow = 0, frames = 0, ratio = sharpness(2), alive = true;
   const m4 = new Matrix4(), q4 = new Quaternion(), flat = new Quaternion(), tumble = new Vector3(0.4, 1, 0.2).normalize(), size4 = new Vector3(), dot = new Vector3();
   function resize() {
     const box = canvas.parentElement.getBoundingClientRect();

@@ -32,7 +32,7 @@ export const SAY = Object.freeze({
   notFit: 'That coin does not fit. Look at the shape.',
   tooMuch: 'That is a bit too much. Look what is still needed.',
   tooDear: 'I do not have enough money for that one.',
-  costsMore: 'That one costs more. Look at the pennies.',
+  costsMore: 'That one costs more. Look at the price.',
   shiny: 'Try the shiny one!',
   bigger: 'You can use bigger coins too!',
   treat: 'The till is full! What shall we get for our shop?',
@@ -43,6 +43,16 @@ export const SAY = Object.freeze({
 });
 export const THANKS = Object.freeze(['Thank you!', 'That is just right!', 'Lovely, thank you!', 'Hooray! See you soon!']);
 export const COUNT = Object.freeze(['One!', 'Two!', 'Three!', 'Four!', 'Five!']);
+// Whole pounds and halves are said out loud as the coins go down, up to ten
+// pounds. Anything between is shown only.
+const NUMBERS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+export const poundsLine = (pence) => {
+  if (pence === 50) return 'Fifty pence!';
+  const pounds = Math.floor(pence / 100), left = pence % 100;
+  if (!pounds || pounds > 10 || (left && left !== 50) || pence > 1000) return null;
+  return left ? `${NUMBERS[pounds]} pounds fifty!`.replace('One pounds', 'One pound') : `${NUMBERS[pounds]} pound${pounds > 1 ? 's' : ''}!`;
+};
+export const POUNDS = Object.freeze(Array.from({ length: 20 }, (_, i) => poundsLine((i + 1) * 50)));
 
 const NAMES = Object.freeze({
   apple: ['apple', 'apples'], banana: ['banana', 'bananas'], strawberry: ['strawberry', 'strawberries'], orange: ['orange', 'oranges'], grapes: ['bunch of grapes', 'bunches of grapes'], melon: ['melon', 'melons'],
@@ -72,7 +82,7 @@ export function asks(customer) {
 
 const goods = Object.values(GOODS).flat();
 export const SHOP_LINES = Object.freeze([
-  ...Object.values(TELL).map(({ line }) => line), ...Object.values(SAY), ...THANKS, ...COUNT,
+  ...Object.values(TELL).map(({ line }) => line), ...Object.values(SAY), ...THANKS, ...COUNT, ...POUNDS,
   ...goods.map(oneOf), ...goods.map(someOf), ...Object.values(SHOP_NAMES).map((name) => `${name}!`),
 ]);
 // Long enough to hear a line before moving on.

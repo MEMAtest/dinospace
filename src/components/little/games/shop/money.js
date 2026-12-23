@@ -1,5 +1,8 @@
 // Money in whole pence, always. Nothing here ever makes a fraction.
 export const COINS = Object.freeze([1, 2, 5, 10, 20, 50, 100, 200]);
+export const NOTES = Object.freeze([500, 1000]);
+export const MONEY = Object.freeze([...COINS, ...NOTES]);
+export const isNote = (value) => NOTES.includes(value);
 
 export const sum = (coins) => coins.reduce((total, coin) => total + coin, 0);
 
@@ -27,9 +30,13 @@ export const coinsFor = (pence, coins) => {
   return made;
 };
 
-// How much is still needed, as a picture: a row of pennies for a small
-// amount, or pounds, tens and pennies for a bigger one.
-export const leftAsCoins = (pence) => (pence <= 20 ? Array(pence).fill(1) : coinsFor(pence, [1, 10, 100]));
+// How much is still needed, as a picture: one gold pound for each pound, then
+// a fifty and the small change.
+export const leftAsCoins = (pence) => (pence <= 20 ? Array(pence).fill(1) : coinsFor(pence, [1, 10, 50, 100]));
+
+// Counting up from the price to the money handed over. Each step says where it
+// started, which coin was added and where that lands: £3.50, 50p, £4.
+export const countUp = (from, coins) => coins.map((coin, i) => { const start = from + sum(coins.slice(0, i)); return { from: start, coin, to: start + coin }; });
 
 export const dice = (seed) => {
   let at = (Math.abs(Math.trunc(seed)) * 2654435761 + 1013904223) % 2147483647 || 1;

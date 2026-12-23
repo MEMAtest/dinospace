@@ -13,6 +13,7 @@ import { readDesign } from '../little/games/rocketWorkshop.js';
 import { rocketModel } from '../little/games/rocketModel.js';
 import { flightPose, inspectionDistance, nextDiscovery } from './solarFlight.js';
 
+import { sharpness } from '../shared/graphics.js';
 const PLANET_COLORS = {
   Mercury: 0x8c8c8c,
   Venus: 0xd89b44,
@@ -320,7 +321,7 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
       window.setTimeout(() => setWebglUnavailable(true), 0);
       return undefined;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(sharpness(1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;

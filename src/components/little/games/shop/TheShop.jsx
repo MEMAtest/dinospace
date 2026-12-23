@@ -3,12 +3,12 @@ import { GameBackButton } from '../../../shared/Navigation.jsx';
 import HandHint from '../../HandHint.jsx';
 import { speakGuide, stopGuide } from '../../../../data/guideVoice.js';
 import { rewardClaimToken } from '../../../../data/playerRewards.js';
-import { COINS, coinsFor, leftAsCoins, price, sum } from './money.js';
+import { MONEY, coinsFor, leftAsCoins, price, sum } from './money.js';
 import { GOODS, SHOPS, earned, hintLevel, leftToPay, makeCustomer, newRound, nextStep, pay, perDay, petFor, serve, slotsLeft, takeBack, treatsFor, wanted } from './shopPlan.js';
 import { banked, buy, dayDone, readShop, writeShop } from './shopStore.js';
 import { LOOKS } from './shopModels.js';
 import { createShopWorld } from './shopWorld.js';
-import { COUNT, SAY, SHOP_NAMES, TELL, THANKS, asks, goodName, sayTime } from './shopWords.js';
+import { COUNT, SAY, SHOP_NAMES, TELL, THANKS, asks, goodName, poundsLine, sayTime } from './shopWords.js';
 import { Icon } from './ShopIcons.jsx';
 import { Coin, Count, Slots } from './ShopPay.jsx';
 import { Shops, Treats } from './ShopCards.jsx';
@@ -133,8 +133,11 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
     setNudge(0); playSfx?.('coin');
     w.layCoin(value, from, { till: little });
     if (little && after.customer.slots.length > 1) say(COUNT[after.paid.length - 1]);
+    // Each whole pound or half is said as he lands on it: "Four pounds!"
+    const landed = little ? null : poundsLine((after.customer.kind === 'change' ? after.customer.total : 0) + sum(after.paid));
+    if (landed) say(landed);
     if (!little && after.paid.length === 9 && !done && after.customer.coins.some((coin) => coin > value && coin <= leftToPay(after)) && few('bigger', 2)) say(SAY.bigger);
-    if (done) { stageNow.current = 'packing'; if (!little) w.write(price(after.customer.total)); soon(little ? 750 : 950, () => finish(after)); }
+    if (done) { stageNow.current = 'packing'; const change = after.customer.kind === 'change'; if (!little) w.write(price(change ? after.customer.target : after.customer.total)); soon(little ? 750 : change ? 2400 : landed ? 1300 : 950, () => finish(after)); }
   }, [few, finish, playSfx, say, show, soon]);
 
   // ---- the end of the day --------------------------------------------------------
@@ -179,7 +182,7 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
       world.current = made;
       made.setInset(drawer.current.offsetHeight);
       dress(now.current);
-      const all = Object.fromEntries([...COINS.map((value) => [`coin-${value}`, made.snap('coin', value)])]);
+      const all = Object.fromEntries([...MONEY.map((value) => [`coin-${value}`, made.snap('coin', value)])]);
       queueMicrotask(() => { if (world.current !== made) return; setPictures((old) => ({ ...old, ...all })); flow.current.next(); });
     } catch (error) {
       console.warn('The shop needs 3D pictures', error);

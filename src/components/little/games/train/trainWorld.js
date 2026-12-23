@@ -10,6 +10,7 @@ import { arrowShape, bake, buildCar, buildEngine, buildRails, buildSignal, build
 import { alight, board, canBoard, newTrip, PETS, refill } from './trips.js';
 import { trainSpeed } from './trainStore.js';
 
+import { shadowSize, sharpness } from '../../../shared/graphics.js';
 export const STOP_COLOURS = ['#ff4f6d', '#2f9bff', '#f5a300', '#8e44ad', '#12a37f'];
 const NIGHT = ['#070d33', '#2b3a7c'];
 const LOOKS = {
@@ -47,7 +48,7 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
     const sun = new DirectionalLight('#fff4d8', 2.5);
     sun.position.set(-7, 14, 8);
     sun.castShadow = true;
-    sun.shadow.mapSize.setScalar(2048);
+    sun.shadow.mapSize.setScalar(shadowSize(2048));
     Object.assign(sun.shadow.camera, { left: -11, right: 11, top: 10, bottom: -10, near: 1, far: 34 });
     sun.shadow.normalBias = 0.03;
     sun.shadow.bias = -0.0006;
@@ -573,7 +574,7 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
 
   // ---- every frame -----------------------------------------------------
   const vehicles = () => [engine, ...cars];
-  let raf = 0, before = performance.now(), slow = 0, frames = 0, ratio = Math.min(2, window.devicePixelRatio || 1), alive = true, shopRoll = 0;
+  let raf = 0, before = performance.now(), slow = 0, frames = 0, ratio = sharpness(2), alive = true, shopRoll = 0;
   const m4 = new Matrix4(), q4 = new Quaternion(), axis = new Vector3(0.4, 1, 0.2).normalize(), size4 = new Vector3();
   function resize() {
     const box = canvas.parentElement.getBoundingClientRect();

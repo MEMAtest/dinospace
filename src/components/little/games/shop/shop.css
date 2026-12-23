@@ -153,3 +153,16 @@
   .sh-cards{gap:10px}
 }
 @media (prefers-reduced-motion:reduce){.sh-game *{animation:none!important;transition:none!important}}
+
+/* Notes, and counting up along the line. */
+.sh-coins .sh-coin[data-note]{width:100%!important}
+.sh-row>span>.sh-coin[data-note]{width:112%!important;max-width:none}
+.sh-end.is-coin:has([data-note]){width:clamp(62px,11vmin,104px)}
+.sh-line[data-change] s{display:grid;place-items:center;color:#14532d;text-decoration:none;font:900 clamp(12px,2.1vmin,18px)/1 system-ui;white-space:nowrap;animation:sh-hop .4s}
+.sh-line[data-change] s:nth-of-type(even){background:#86efac}
+.sh-line>i{position:absolute;top:0;bottom:0;width:2px;translate:-1px 0;background:#16324f38}
+.sh-count.is-sum{justify-content:center;min-height:clamp(44px,7vmin,62px);gap:clamp(8px,1.6vw,20px);animation:sh-hop .45s}
+.sh-count.is-sum .sh-coin{width:clamp(66px,12vmin,112px)!important}
+.sh-count.is-sum i{font:900 clamp(22px,4vmin,36px)/1 system-ui;font-style:normal;color:#475569}
+.sh-count.is-sum em{font-size:clamp(20px,3.8vmin,34px)}
+.sh-count.is-sum .is-answer{background:#22c55e;color:#fff}

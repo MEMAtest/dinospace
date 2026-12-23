@@ -4,11 +4,12 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { bake, buildEngine, unbake } from '../train/trainModels.js';
-import { COINS } from './money.js';
+import { COINS, NOTES, isNote } from './money.js';
 import { GOODS, PETS } from './shopPlan.js';
 import { buildGood } from './shopGoods.js';
-import { LOOKS, PITCH, RACK, buildBag, buildDecor, buildDoor, buildFront, buildLedge, buildRack, buildShelf, buildSigns, buildTill, buildWagon, coinFaces, coinShape, counterFront, shopKit, wallPaper } from './shopModels.js';
+import { LOOKS, PITCH, RACK, buildBag, buildDecor, buildDoor, buildFront, buildLedge, buildRack, buildShelf, buildSigns, buildTill, buildWagon, coinFaces, coinShape, noteFace, noteShape, counterFront, shopKit, wallPaper } from './shopModels.js';
 
+import { shadowSize, sharpness } from '../../../shared/graphics.js';
 const V = (x, y, z) => new Vector3(x, y, z);
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
@@ -44,7 +45,7 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
   const scene = new Scene(), camera = new PerspectiveCamera(34, 1, 0.1, 60);
   scene.add(new HemisphereLight('#ffffff', '#e8cfae', 1.75), new AmbientLight('#ffffff', 0.5));
   const sun = new DirectionalLight('#fff4d8', 2.1);
-  sun.position.set(-2.6, 6.6, 10); sun.target.position.set(0, 2, 0); sun.castShadow = true; sun.shadow.mapSize.setScalar(1536);
+  sun.position.set(-2.6, 6.6, 10); sun.target.position.set(0, 2, 0); sun.castShadow = true; sun.shadow.mapSize.setScalar(shadowSize(1536));
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 5.5, bottom: -5, near: 1, far: 18 }); sun.shadow.normalBias = 0.025; sun.shadow.bias = -0.0008;
   scene.add(sun, sun.target);
   const loader = new TextureLoader(), petPaint = {};
@@ -123,9 +124,10 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
   }
 
   // ---- coins ---------------------------------------------------------------
-  const faces = own(coinFaces()), metal = own(new MeshStandardMaterial({ map: faces, roughness: 0.34, metalness: 0.12 })), coinShapes = Object.fromEntries(COINS.map((value) => [value, own(coinShape(value))]));
+  const faces = own(coinFaces()), metal = own(new MeshStandardMaterial({ map: faces, roughness: 0.34, metalness: 0.12 })), coinShapes = Object.fromEntries([...COINS.map((value) => [value, own(coinShape(value))]), ...NOTES.map((value) => [value, own(noteShape(value))])]);
+  const paper = Object.fromEntries(NOTES.map((value) => [value, own(new MeshStandardMaterial({ map: own(noteFace(value)), roughness: 0.8, side: 2 }))])), skin = (value) => paper[value] ?? metal;
   let laid = [];
-  const coinMesh = (value) => { const mesh = new Mesh(coinShapes[value], metal); mesh.castShadow = true; scene.add(mesh); return mesh; };
+  const coinMesh = (value) => { const mesh = new Mesh(coinShapes[value], skin(value)); mesh.castShadow = true; scene.add(mesh); return mesh; };
   function rackSpot(i, n) {
     let rows = 1, cell = 0;
     for (let r = 1; r <= 6; r += 1) { const c = Math.min((RACK.w - 0.12) / Math.ceil(n / r), (RACK.h - 0.12) / r, 0.46); if (c > cell + 0.001) { cell = c; rows = r; } }
@@ -133,7 +135,7 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
     parts.rack.updateMatrixWorld(true);
     return { at: parts.rack.children[0] ? parts.rack.localToWorld(V(x, 0.05 + y * Math.cos(RACK.lean) + 0.02, 0.12 - y * Math.sin(RACK.lean) + 0.05)) : V(0, 0, 0), size: cell * 0.96 * parts.rack.scale.x };
   }
-  function tidyRack() { laid.forEach((coin, i) => { coin.busy = true; const n = laid.length, { size } = rackSpot(i, n); fly(coin.mesh, () => rackSpot(i, n).at, { time: 0.34, arc: coin.fresh ? 0.45 : 0, size, done: () => { coin.busy = false; coin.fresh = false; } }); }); }
+  function tidyRack() { laid.forEach((coin, i) => { coin.busy = true; const n = laid.length, { size } = rackSpot(i, n); fly(coin.mesh, () => rackSpot(i, n).at, { time: 0.34, arc: coin.fresh ? 0.45 : 0, size: isNote(coin.value) ? size * 0.64 : size, done: () => { coin.busy = false; coin.fresh = false; } }); }); }
   const tillSpot = () => parts.till.localToWorld(V(0, 0.34, 0.5));
   function openTill() { parts.till.userData.open = performance.now(); parts.till.userData.jolt = performance.now(); }
   // A coin goes from anywhere on the screen to the rack, or into the till.
@@ -235,7 +237,7 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
     eye.set(x, up * Math.cos(p) - far * Math.sin(p), -up * Math.sin(p) - far * Math.cos(p));
     camera.position.copy(eye); camera.rotation.set(-p, 0, 0); camera.updateMatrixWorld();
   }
-  let ratio = Math.min(2, window.devicePixelRatio || 1);
+  let ratio = sharpness(2);
   function resize() {
     const box = canvas.parentElement.getBoundingClientRect(); width = Math.max(1, box.width); height = Math.max(1, box.height);
     renderer.setPixelRatio(ratio); renderer.setSize(width, height, false);
@@ -330,16 +332,16 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
   // Small pictures of the real toys, for bubbles, coins and cards.
   function snap(kind, id) {
     const group = kind === 'coin' ? new Group() : kind === 'good' ? buildGood(kit, id) : kind === 'decor' ? buildDecor(kit, id) : buildFront(kit, id);
-    if (kind === 'coin') group.add(new Mesh(coinShapes[id], metal)); if (id === 'clock') { group.children.filter((c) => c.isGroup).forEach((hand, i) => { hand.rotation.z = i ? 0 : 2.1; }); }
+    if (kind === 'coin') group.add(new Mesh(coinShapes[id], skin(id))); if (id === 'clock') { group.children.filter((c) => c.isGroup).forEach((hand, i) => { hand.rotation.z = i ? 0 : 2.1; }); }
     if (id === 'fish') group.children.filter((c) => c.isGroup).forEach((fish, i) => { fish.position.x = i ? 0.2 : -0.12; });
     group.rotation.set(kind === 'coin' ? -0.12 : 0.1, kind === 'coin' ? -0.2 : kind === 'shop' ? -0.32 : id === 'car' || id === 'duck' || id === 'dinosaur' ? -0.3 : -0.18, 0); group.updateMatrixWorld(true);
     const set = new Scene(); set.add(group, new HemisphereLight('#ffffff', '#e9dcc8', 2.2)); const lamp = new DirectionalLight('#fff4d8', 2.2); lamp.position.set(-3, 6, 7); set.add(lamp);
     const box = new Box3().setFromObject(group), mid = box.getCenter(V(0, 0, 0)), size = box.getSize(V(0, 0, 0)), cam = new PerspectiveCamera(20, 1, 0.1, 80), span = kind === 'coin' ? Math.max(size.x, size.y) * 1.03 : Math.min(Math.max(size.x, size.y), size.y * 3) * 1.07;
     cam.position.set(mid.x, mid.y, mid.z + span / 2 / Math.tan(Math.PI / 18) + size.z / 2); cam.lookAt(mid);
-    const px = Math.floor(Math.min(kind === 'shop' ? 420 : 220, renderer.domElement.width, renderer.domElement.height)), out = document.createElement('canvas'); out.width = out.height = px;
+    const px = Math.floor(Math.min(kind === 'shop' ? 420 : 220, renderer.domElement.width, renderer.domElement.height)), out = document.createElement('canvas'), tall = kind === 'coin' && isNote(id) ? Math.round(px * 0.6) : px; out.width = px; out.height = tall;
     const shadows = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false;
     renderer.setViewport(0, 0, px / ratio, px / ratio); renderer.setScissor(0, 0, px / ratio, px / ratio); renderer.setScissorTest(true); renderer.clear(); renderer.render(set, cam);
-    out.getContext('2d').drawImage(renderer.domElement, 0, renderer.domElement.height - px, px, px, 0, 0, px, px);
+    out.getContext('2d').drawImage(renderer.domElement, 0, renderer.domElement.height - px + (px - tall) / 2, px, tall, 0, 0, px, tall);
     renderer.setScissorTest(false); renderer.setViewport(0, 0, width, height); renderer.shadowMap.enabled = shadows;
     return out.toDataURL('image/webp', 0.92);
   }

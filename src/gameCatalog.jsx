@@ -1,47 +1,10 @@
 /* eslint-disable react-refresh/only-export-components -- Catalogue registry exports data and lookup functions, not refreshable components. */
 import letterRocketArt from './assets/little/fuel-rocket.webp';
-import { lazy } from 'react';
+import { lazyGame } from './lazyGame.js';
 import {
   AudioLines, BookOpen, Brain, CarFront, Clock3, Crown, Gamepad2, Globe2, Grid3X3, Hash, Minus,
   Palette, PenLine, Plus, Puzzle, Rocket, ScanSearch, Search, Shapes, Sparkles, Truck, Type,
 } from 'lucide-react';
-import DinoDetective from './components/games/DinoDetective.jsx';
-import JetSkyShapes from './components/games/JetSkyShapes.jsx';
-import GermanGarage from './components/games/GermanGarage.jsx';
-import MonsterMath from './components/games/MonsterMath.jsx';
-import LetterLaunch from './components/games/LetterLaunch.jsx';
-import MemoryMatch from './components/games/MemoryMatch.jsx';
-import PatternParade from './components/games/PatternParade.jsx';
-import LetterTrace from './components/games/LetterTrace.jsx';
-import SoundSafari from './components/games/SoundSafari.jsx';
-import SpotDifference from './components/games/SpotDifference.jsx';
-import PuzzlePlay from './components/games/PuzzlePlay.jsx';
-import AdditionAdventure from './components/games/AdditionAdventure.jsx';
-import SubtractionStation from './components/games/SubtractionStation.jsx';
-import AstronautAcademy from './components/games/AstronautAcademy.jsx';
-import CountTheStars from './components/games/CountTheStars.jsx';
-import WordBuilder from './components/games/WordBuilder.jsx';
-import ColorMixingLab from './components/games/ColorMixingLab.jsx';
-import OddOneOut from './components/games/OddOneOut.jsx';
-import TimeTeller from './components/games/TimeTeller.jsx';
-import NumberLineJump from './components/games/NumberLineJump.jsx';
-import ChessExplorers from './components/games/ChessExplorers.jsx';
-import TicTacToe from './components/games/TicTacToe.jsx';
-import CurriculumQuest from './components/games/CurriculumQuest.jsx';
-import DinoHangman from './components/games/Hangman.jsx';
-import StorybookStudio from './components/games/StorybookStudio.jsx';
-import DinoJigsaw from './components/little/games/DinoJigsaw.jsx';
-import ShadowMatch from './components/little/games/ShadowMatch.jsx';
-import DinosaurDiscovery from './components/little/games/DinosaurDiscovery.jsx';
-import MakeTen from './components/games/MakeTen.jsx';
-import RocketBuilder from './components/little/games/RocketBuilder.jsx';
-import FuelUp from './components/little/games/FuelUp.jsx';
-import FireRescue from './components/little/games/FireRescue.jsx';
-import RescueStreet from './components/little/games/RescueStreet.jsx';
-import TrainBuilder from './components/little/games/train/TrainBuilder.jsx';
-import MarbleRun from './components/little/games/marble/MarbleRun.jsx';
-import TheShop from './components/little/games/shop/TheShop.jsx';
-import LadderRescue from './components/little/games/LadderRescue.jsx';
 import { Dino } from './components/little/DinoArt.jsx';
 import { FireTruck, Flame, FuelUpIcon, RocketBlueprint } from './components/little/VehicleArt.jsx';
 import titleTrex from './assets/dinos/title-trex.png';
@@ -50,10 +13,49 @@ import { JOURNEYS } from './data/journeys.js';
 import { mathsSearchAliases } from './data/learningWorlds.js';
 import { ArtIcon, GameIcon } from './components/shared/GameIcons.jsx';
 
-const CodeCadetsGame = lazy(() => import('./rehearsal/DigitalSkillGame.jsx').then(m=>({default:m.CodeCadetsGame})));
-const WritingDeskGame = lazy(() => import('./rehearsal/DigitalSkillGame.jsx').then(m=>({default:m.WritingDeskGame})));
-const FactFinder = lazy(() => import('./components/games/FactFinder.jsx'));
-const SolarSystem = lazy(() => import('./components/games/SolarSystem.jsx'));
+// Each game is its own file, fetched when it is opened, so the app itself opens
+// quickly on a small tablet. The service worker keeps every one for offline play.
+const DinoDetective = lazyGame(() => import('./components/games/DinoDetective.jsx'));
+const JetSkyShapes = lazyGame(() => import('./components/games/JetSkyShapes.jsx'));
+const GermanGarage = lazyGame(() => import('./components/games/GermanGarage.jsx'));
+const MonsterMath = lazyGame(() => import('./components/games/MonsterMath.jsx'));
+const LetterLaunch = lazyGame(() => import('./components/games/LetterLaunch.jsx'));
+const MemoryMatch = lazyGame(() => import('./components/games/MemoryMatch.jsx'));
+const PatternParade = lazyGame(() => import('./components/games/PatternParade.jsx'));
+const LetterTrace = lazyGame(() => import('./components/games/LetterTrace.jsx'));
+const SoundSafari = lazyGame(() => import('./components/games/SoundSafari.jsx'));
+const SpotDifference = lazyGame(() => import('./components/games/SpotDifference.jsx'));
+const PuzzlePlay = lazyGame(() => import('./components/games/PuzzlePlay.jsx'));
+const AdditionAdventure = lazyGame(() => import('./components/games/AdditionAdventure.jsx'));
+const SubtractionStation = lazyGame(() => import('./components/games/SubtractionStation.jsx'));
+const AstronautAcademy = lazyGame(() => import('./components/games/AstronautAcademy.jsx'));
+const CountTheStars = lazyGame(() => import('./components/games/CountTheStars.jsx'));
+const WordBuilder = lazyGame(() => import('./components/games/WordBuilder.jsx'));
+const ColorMixingLab = lazyGame(() => import('./components/games/ColorMixingLab.jsx'));
+const OddOneOut = lazyGame(() => import('./components/games/OddOneOut.jsx'));
+const TimeTeller = lazyGame(() => import('./components/games/TimeTeller.jsx'));
+const NumberLineJump = lazyGame(() => import('./components/games/NumberLineJump.jsx'));
+const ChessExplorers = lazyGame(() => import('./components/games/ChessExplorers.jsx'));
+const TicTacToe = lazyGame(() => import('./components/games/TicTacToe.jsx'));
+const CurriculumQuest = lazyGame(() => import('./components/games/CurriculumQuest.jsx'));
+const DinoHangman = lazyGame(() => import('./components/games/Hangman.jsx'));
+const StorybookStudio = lazyGame(() => import('./components/games/StorybookStudio.jsx'));
+const DinoJigsaw = lazyGame(() => import('./components/little/games/DinoJigsaw.jsx'));
+const ShadowMatch = lazyGame(() => import('./components/little/games/ShadowMatch.jsx'));
+const DinosaurDiscovery = lazyGame(() => import('./components/little/games/DinosaurDiscovery.jsx'));
+const MakeTen = lazyGame(() => import('./components/games/MakeTen.jsx'));
+const RocketBuilder = lazyGame(() => import('./components/little/games/RocketBuilder.jsx'));
+const FuelUp = lazyGame(() => import('./components/little/games/FuelUp.jsx'));
+const FireRescue = lazyGame(() => import('./components/little/games/FireRescue.jsx'));
+const RescueStreet = lazyGame(() => import('./components/little/games/RescueStreet.jsx'));
+const TrainBuilder = lazyGame(() => import('./components/little/games/train/TrainBuilder.jsx'));
+const MarbleRun = lazyGame(() => import('./components/little/games/marble/MarbleRun.jsx'));
+const TheShop = lazyGame(() => import('./components/little/games/shop/TheShop.jsx'));
+const LadderRescue = lazyGame(() => import('./components/little/games/LadderRescue.jsx'));
+const CodeCadetsGame = lazyGame(() => import('./rehearsal/DigitalSkillGame.jsx').then(m=>({default:m.CodeCadetsGame})));
+const WritingDeskGame = lazyGame(() => import('./rehearsal/DigitalSkillGame.jsx').then(m=>({default:m.WritingDeskGame})));
+const FactFinder = lazyGame(() => import('./components/games/FactFinder.jsx'));
+const SolarSystem = lazyGame(() => import('./components/games/SolarSystem.jsx'));
 
 const icon = (Icon, tone, label, kind = 'default') => <GameIcon Icon={Icon} tone={tone} label={label} kind={kind} image={kind === 'letters' ? letterRocketArt : undefined} />;
 
