@@ -1,0 +1,222 @@
+draft luna 390
+390 dinodiscovery start [ 390, 844, [ 390, 619, 390, 619, 0 ] ]
+390 dinodiscovery trail [ 390, 844, [ 390, 619, 390, 619, 0 ] ]
+390 dinodiscovery audio [ 3, 0, 3, [] ]
+390 dinodiscovery done [ 390, 844, [ 390, 619, 390, 619, 0 ] ]
+390 dinodiscovery audio [ 3, 3, 3, [] ]
+390 dinodiscovery OK https://6b2bbb1a448efa199d43e0aa--dinospace.netlify.app/#/world/explore
+390 rocketbuilder bay [ 390, 844, [ 376, 456, 470, 570, 7 ] ]
+390 rocketbuilder ready [ 390, 844, [ 376, 392, 470, 490, 7 ] ]
+390 rocketbuilder orbit [ 390, 844, [ 384, 781, 384, 781, 3 ] ]
+390 rocketbuilder audio [ 6, 4, 10, [] ]
+390 rocketbuilder moon [ 390, 844, [ 376, 308, 470, 385, 7 ] ]
+390 rocketbuilder mars [ 390, 844, [ 376, 236, 470, 295, 7 ] ]
+390 rocketbuilder audio [ 5, 4, 6, [] ]
+390 rocketbuilder OK https://6b2bbb1a448efa199d43e0aa--dinospace.netlify.app/#/world/creative
+draft terra 390
+390 rocket new [ 390, 844, 14, [] ]
+390 rocket prior audio [ 'a4c789fc-matilda.mp3' ] 2
+390 rocket built [ 390, 844, 15, [] ]
+390 rocket orbit [ 390, 844, 3, [] ]
+390 rocket landed [ 390, 844, 18, [] ]
+390 rocket prior audio [
+390 rocket back https://6b2bbb1a448efa199d43e0aa--dinospace.netlify.app/#/world/creative 7
+390 rocket { api: [], errors: [], plays: [ 'a4c789fc-matilda.mp3' ] }
+390 dino habitat [ 390, 844, 9, [] ]
+390 dino retry I eat meat. Can you find some?
+390 dino targets [ 390, 844, 11, [] ]
+390 dino prior audio [ '31dfa718-matilda.mp3', '7c5049e3-matilda.mp3' ] 3
+390 dino done [ 390, 844, 9, [] ]
+390 dino prior audio [
+390 dino replay [ 390, 844, 14, [] ]
+390 dino back https://6b2bbb1a448efa199d43e0aa--dinospace.netlify.app/#/world/explore 9
+390 dino { api: [], errors: [], plays: [ '25ff0bd3-matilda.mp3' ] }
+draft luna 820
+820 dinodiscovery start [ 820, 1180, [ 820, 935, 820, 935, 0 ] ]
+820 dinodiscovery trail [ 820, 1180, [ 820, 935, 820, 935, 0 ] ]
+820 dinodiscovery audio [ 2, 0, 3, [] ]
+820 dinodiscovery done [ 820, 1180, [ 820, 935, 820, 935, 0 ] ]
+820 dinodiscovery audio [ 3, 0, 3, [] ]
+820 dinodiscovery OK https://6b2bbb1a448efa199d43e0aa--dinospace.netlify.app/#/world/explore
+820 rocketbuilder bay [ 820, 1180, [ 791, 707, 989, 884, 15 ] ]
+820 rocketbuilder ready [ 820, 1180, [ 791, 623, 989, 779, 15 ] ]
+820 rocketbuilder orbit [ 820, 1180, [ 814, 1117, 814, 1117, 3 ] ]
+820 rocketbuilder audio [ 5, 3, 7, [] ]
+820 rocketbuilder moon [ 820, 1180, [ 791, 511, 989, 639, 15 ] ]
+820 rocketbuilder mars [ 820, 1180, [ 791, 511, 989, 639, 15 ] ]
+820 rocketbuilder audio [ 5, 4, 6, [] ]
+820 rocketbuilder OK https://6b2bbb1a448efa199d43e0aa--dinospace.netlify.app/#/world/creative
+draft terra 820
+820 rocket new [ 820, 1180, 14, [] ]
+820 rocket prior audio [ 'a4c789fc-matilda.mp3' ] 2
+820 rocket built [ 820, 1180, 15, [] ]
+820 rocket orbit [ 820, 1180, 3, [] ]
+820 rocket landed [ 820, 1180, 18, [] ]
+820 rocket prior audio [
+820 rocket back https://6b2bbb1a448efa199d43e0aa--dinospace.netlify.app/#/world/creative 7
+820 rocket { api: [], errors: [], plays: [ 'a4c789fc-matilda.mp3' ] }
+820 dino habitat [ 820, 1180, 9, [] ]
+820 dino retry I eat meat. Can you find some?
+820 dino targets [ 820, 1180, 11, [] ]
+820 dino prior audio [ '31dfa718-matilda.mp3', '7c5049e3-matilda.mp3' ] 3
+820 dino done [ 820, 1180, 9, [] ]
+820 dino prior audio [
+820 dino replay [ 820, 1180, 14, [] ]
+820 dino back https://6b2bbb1a448efa199d43e0aa--dinospace.netlify.app/#/world/explore 9
+820 dino { api: [], errors: [], plays: [ '25ff0bd3-matilda.mp3' ] }
+draft luna 1440
+1440 dinodiscovery start [ 1440, 900, [ 1440, 634, 1440, 634, 0 ] ]
+1440 dinodiscovery trail [ 1440, 900, [ 1440, 634, 1440, 634, 0 ] ]
+1440 dinodiscovery audio [ 3, 0, 3, [] ]
+1440 dinodiscovery done [ 1440, 900, [ 1440, 634, 1440, 634, 0 ] ]
+1440 dinodiscovery audio [ 3, 2, 3, [] ]
+1440 dinodiscovery OK https://6b2bbb1a448efa199d43e0aa--dinospace.netlify.app/#/world/explore
+1440 rocketbuilder bay [ 1440, 900, [ 704, 758, 880, 948, 26 ] ]
+1440 rocketbuilder ready [ 1440, 900, [ 704, 758, 880, 948, 26 ] ]
+1440 rocketbuilder orbit [ 1440, 900, [ 1434, 837, 1434, 837, 3 ] ]
+1440 rocketbuilder audio [ 5, 3, 7, [] ]
+1440 rocketbuilder moon [ 1440, 900, [ 704, 758, 880, 948, 26 ] ]
+1440 rocketbuilder mars [ 1440, 900, [ 704, 758, 880, 948, 26 ] ]
+1440 rocketbuilder audio [ 5, 4, 6, [] ]
+1440 rocketbuilder OK https://6b2bbb1a448efa199d43e0aa--dinospace.netlify.app/#/world/creative
+draft terra 1440
+1440 rocket new [ 1440, 900, 14, [] ]
+1440 rocket prior audio [ 'a4c789fc-matilda.mp3' ] 2
+1440 rocket built [ 1440, 900, 15, [] ]
+1440 rocket orbit [ 1440, 900, 3, [] ]
+1440 rocket landed [ 1440, 900, 18, [] ]
+1440 rocket prior audio [
+1440 rocket back https://6b2bbb1a448efa199d43e0aa--dinospace.netlify.app/#/world/creative 7
+1440 rocket { api: [], errors: [], plays: [ 'a4c789fc-matilda.mp3' ] }
+1440 dino habitat [ 1440, 900, 9, [] ]
+1440 dino retry I eat meat. Can you find some?
+1440 dino targets [ 1440, 900, 11, [] ]
+1440 dino prior audio [ '31dfa718-matilda.mp3', '7c5049e3-matilda.mp3' ] 3
+1440 dino done [ 1440, 900, 9, [] ]
+1440 dino prior audio [
+1440 dino replay [ 1440, 900, 14, [] ]
+1440 dino back https://6b2bbb1a448efa199d43e0aa--dinospace.netlify.app/#/world/explore 9
+1440 dino { api: [], errors: [], plays: [ '25ff0bd3-matilda.mp3' ] }
+live luna 390
+390 dinodiscovery start [ 390, 844, [ 390, 619, 390, 619, 0 ] ]
+390 dinodiscovery trail [ 390, 844, [ 390, 619, 390, 619, 0 ] ]
+390 dinodiscovery audio [ 3, 0, 3, [] ]
+390 dinodiscovery done [ 390, 844, [ 390, 619, 390, 619, 0 ] ]
+390 dinodiscovery audio [ 3, 3, 3, [] ]
+390 dinodiscovery OK https://dinospace.netlify.app/#/world/explore
+390 rocketbuilder bay [ 390, 844, [ 376, 456, 470, 570, 7 ] ]
+390 rocketbuilder ready [ 390, 844, [ 376, 392, 470, 490, 7 ] ]
+390 rocketbuilder orbit [ 390, 844, [ 384, 781, 384, 781, 3 ] ]
+390 rocketbuilder audio [ 6, 4, 10, [] ]
+390 rocketbuilder moon [ 390, 844, [ 376, 308, 470, 385, 7 ] ]
+390 rocketbuilder mars [ 390, 844, [ 376, 236, 470, 295, 7 ] ]
+390 rocketbuilder audio [ 5, 4, 6, [] ]
+390 rocketbuilder OK https://dinospace.netlify.app/#/world/creative
+live terra 390
+390 rocket new [ 390, 844, 14, [] ]
+390 rocket prior audio [ 'a4c789fc-matilda.mp3' ] 2
+390 rocket built [ 390, 844, 15, [] ]
+390 rocket orbit [ 390, 844, 3, [] ]
+390 rocket landed [ 390, 844, 18, [] ]
+390 rocket prior audio [
+390 rocket back https://dinospace.netlify.app/#/world/creative 7
+390 rocket { api: [], errors: [], plays: [ 'a4c789fc-matilda.mp3' ] }
+390 dino habitat [ 390, 844, 9, [] ]
+390 dino retry I eat meat. Can you find some?
+390 dino targets [ 390, 844, 11, [] ]
+390 dino prior audio [ '31dfa718-matilda.mp3', '7c5049e3-matilda.mp3' ] 3
+390 dino done [ 390, 844, 9, [] ]
+390 dino prior audio [
+390 dino replay [ 390, 844, 14, [] ]
+390 dino back https://dinospace.netlify.app/#/world/explore 9
+390 dino { api: [], errors: [], plays: [ '25ff0bd3-matilda.mp3' ] }
+live luna 820
+820 dinodiscovery start [ 820, 1180, [ 820, 935, 820, 935, 0 ] ]
+820 dinodiscovery trail [ 820, 1180, [ 820, 935, 820, 935, 0 ] ]
+820 dinodiscovery audio [ 3, 0, 3, [] ]
+820 dinodiscovery done [ 820, 1180, [ 820, 935, 820, 935, 0 ] ]
+820 dinodiscovery audio [ 3, 0, 3, [] ]
+820 dinodiscovery OK https://dinospace.netlify.app/#/world/explore
+820 rocketbuilder bay [ 820, 1180, [ 791, 707, 989, 884, 15 ] ]
+820 rocketbuilder ready [ 820, 1180, [ 791, 623, 989, 779, 15 ] ]
+820 rocketbuilder orbit [ 820, 1180, [ 814, 1117, 814, 1117, 3 ] ]
+820 rocketbuilder audio [ 4, 3, 7, [] ]
+820 rocketbuilder moon [ 820, 1180, [ 791, 511, 989, 639, 15 ] ]
+820 rocketbuilder mars [ 820, 1180, [ 791, 511, 989, 639, 15 ] ]
+820 rocketbuilder audio [ 5, 4, 6, [] ]
+820 rocketbuilder OK https://dinospace.netlify.app/#/world/creative
+live terra 820
+820 rocket new [ 820, 1180, 14, [] ]
+820 rocket prior audio [ 'a4c789fc-matilda.mp3' ] 2
+820 rocket built [ 820, 1180, 15, [] ]
+820 rocket orbit [ 820, 1180, 3, [] ]
+820 rocket landed [ 820, 1180, 18, [] ]
+820 rocket prior audio [
+820 rocket back https://dinospace.netlify.app/#/world/creative 7
+820 rocket { api: [], errors: [], plays: [ 'a4c789fc-matilda.mp3' ] }
+820 dino habitat [ 820, 1180, 9, [] ]
+820 dino retry I eat meat. Can you find some?
+820 dino targets [ 820, 1180, 11, [] ]
+820 dino prior audio [ '31dfa718-matilda.mp3', '7c5049e3-matilda.mp3' ] 3
+820 dino done [ 820, 1180, 9, [] ]
+820 dino prior audio [
+820 dino replay [ 820, 1180, 14, [] ]
+820 dino back https://dinospace.netlify.app/#/world/explore 9
+820 dino { api: [], errors: [], plays: [ '25ff0bd3-matilda.mp3' ] }
+live luna 1440
+1440 dinodiscovery start [ 1440, 900, [ 1440, 634, 1440, 634, 0 ] ]
+1440 dinodiscovery trail [ 1440, 900, [ 1440, 634, 1440, 634, 0 ] ]
+1440 dinodiscovery audio [ 3, 0, 3, [] ]
+1440 dinodiscovery done [ 1440, 900, [ 1440, 634, 1440, 634, 0 ] ]
+1440 dinodiscovery audio [ 3, 1, 3, [] ]
+1440 dinodiscovery OK https://dinospace.netlify.app/#/world/explore
+1440 rocketbuilder bay [ 1440, 900, [ 704, 758, 880, 948, 26 ] ]
+1440 rocketbuilder ready [ 1440, 900, [ 704, 758, 880, 948, 26 ] ]
+1440 rocketbuilder orbit [ 1440, 900, [ 1434, 837, 1434, 837, 3 ] ]
+1440 rocketbuilder audio [ 5, 3, 7, [] ]
+1440 rocketbuilder moon [ 1440, 900, [ 704, 758, 880, 948, 26 ] ]
+1440 rocketbuilder mars [ 1440, 900, [ 704, 758, 880, 948, 26 ] ]
+1440 rocketbuilder audio [ 5, 4, 6, [] ]
+1440 rocketbuilder OK https://dinospace.netlify.app/#/world/creative
+live terra 1440
+1440 rocket new [ 1440, 900, 14, [] ]
+1440 rocket prior audio [ 'a4c789fc-matilda.mp3' ] 2
+1440 rocket built [ 1440, 900, 15, [] ]
+1440 rocket orbit [ 1440, 900, 3, [] ]
+1440 rocket landed [ 1440, 900, 18, [] ]
+1440 rocket prior audio [
+1440 rocket back https://dinospace.netlify.app/#/world/creative 7
+1440 rocket { api: [], errors: [], plays: [ 'a4c789fc-matilda.mp3' ] }
+1440 dino habitat [ 1440, 900, 9, [] ]
+1440 dino retry I eat meat. Can you find some?
+1440 dino targets [ 1440, 900, 11, [] ]
+1440 dino prior audio [ '31dfa718-matilda.mp3', '7c5049e3-matilda.mp3' ] 3
+1440 dino done [ 1440, 900, 9, [] ]
+1440 dino prior audio [
+1440 dino replay [ 1440, 900, 14, [] ]
+1440 dino back https://dinospace.netlify.app/#/world/explore 9
+1440 dino { api: [], errors: [], plays: [ '25ff0bd3-matilda.mp3' ] }
+local offline
+Moon [ 390, 844, 390, 844 ]
+Mars [ 390, 844, 390, 844 ]
+Europa [ 390, 844, 390, 844 ]
+Earth [ 390, 844, 390, 844 ]
+offline PASS
+
+live offline
+Moon [ 390, 844, 390, 844 ]
+Mars [ 390, 844, 390, 844 ]
+Europa [ 390, 844, 390, 844 ]
+Earth [ 390, 844, 390, 844 ]
+offline PASS
+
+Immutable, draft and live SHA-256
+{"/assets/arcade-3yXqFKGR.css":"fa27a909b82defa85dcb4fc6e1a65dec0d3a85030f055c0ea0735f4e29551f04","/assets/arcade-WAGt4X-M.js":"56eec2b5232166b43964be3b74ffffd9a5e51d68c6b434edd11bb5b971a4df5d"}
+Tests 921
+ℹ suites 0
+ℹ pass 921
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9013.033584

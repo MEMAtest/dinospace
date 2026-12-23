@@ -11,6 +11,8 @@ The nine scheduled pairs after v180 are complete. These follow-ups are separate 
 - [x] Dinosaur Discovery · smoother movement and feeding in the habitat
 - [x] Rocket Builder · optional stars and a new workshop after flight
 
+[v193 · Before and after, gameplay and offline results](qa-evidence/habitats-workshops-20261223/README.md)
+
 ### Patterns and rescue
 
 - [x] Pattern Parade · illustrate each sequence and make the missing piece clear

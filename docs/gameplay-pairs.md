@@ -26,6 +26,7 @@ Keep play continuous. After a discovery, leave the useful feedback on screen whi
 - [Memory Match and Shadow Match](qa-evidence/matching-20261220/README.md) · v188 · Stable illustrated boards, direct shadow matching and local resume.
 - [Spot the Difference and Puzzle Studio](qa-evidence/pictures-20261220/README.md) · v189 · Match either picture, resume partial boards and pause between pictures.
 - [Chess Explorers and Cosmic Tic-Tac-Toe](qa-evidence/boards-20261222/README.md) · v190 · Animated moves, clearer turns and saved free boards.
+- [Dinosaur Discovery and Rocket Builder](qa-evidence/habitats-workshops-20261223/README.md) · v193 · Responsive wildlife, continuous creature trails and four linked workshops.
 
 ## Next builds
 
