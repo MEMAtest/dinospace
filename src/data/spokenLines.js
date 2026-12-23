@@ -2,6 +2,7 @@ import { GUIDE_LINES } from './guideVoice.js';
 import { LITTLE_WORLDS } from './littleWorlds.js';
 import { JOURNEYS } from './journeys.js';
 import { TRAIN_LINES } from '../components/little/games/train/trainWords.js';
+import { MARBLE_LINES } from '../components/little/games/marble/marbleWords.js';
 import { DISCOVERY_CREATURES, DISCOVERY_HABITATS } from './dinosaurDiscovery.js';
 import { expeditionFor } from './expedition.js';
 import { DETECTIVE_ROSTER, DINO_CLUE_PROMPTS } from './littleDinoDetective.js';
@@ -16,6 +17,7 @@ import { LESSONS, NAMES, ROUTES } from '../rehearsal/pipAdventure.js';
 export const SPOKEN_LINES = Object.freeze([...new Set([
   ...Object.values(GUIDE_LINES),
   ...TRAIN_LINES,
+  ...MARBLE_LINES,
   ...JOURNEYS.map(({ title }) => `${title}!`),
   ...LITTLE_WORLDS.map(({ title }) => title),
   ...pigments,
