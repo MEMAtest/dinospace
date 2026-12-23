@@ -28,6 +28,8 @@ Keep play continuous. After a discovery, leave the useful feedback on screen whi
 - [Chess Explorers and Cosmic Tic-Tac-Toe](qa-evidence/boards-20261222/README.md) · v190 · Animated moves, clearer turns and saved free boards.
 - [Dinosaur Discovery and Rocket Builder](qa-evidence/habitats-workshops-20261223/README.md) · v193 · Responsive wildlife, continuous creature trails and four linked workshops.
 
+- [Drawing Studio and 3D colouring](qa-evidence/drawing-20261223/README.md) · v194 · Direct tools, fitted pictures and painting on rotating reliefs.
+
 ## Next builds
 
 [Completed pairs and follow-up checklist](next-ten-games.md). The nine scheduled pairs after v180 are complete.

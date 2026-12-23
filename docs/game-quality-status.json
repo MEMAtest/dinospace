@@ -3275,5 +3275,15 @@
     "testsPassed": 921,
     "liveChecks": "Dinosaur Discovery and Rocket Builder. Luna and Terra scripts each passed six emulated checks on draft and live. Offline four-stop circuit and T-Rex reload. Silent tests only.",
     "evidence": "qa-evidence/habitats-workshops-20261223/README.md"
+  },
+  "drawing20261223": {
+    "runtime": "4dec5c07bd2db76de32a77896c56cbb172014dd4",
+    "worker": "amari-discovery-v194",
+    "backendUrl": "https://dinospace-kopkxhv8o-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_EyCoWunwdPbThfaW9hn8pgoNQ8Ke",
+    "gatewayDeployment": "6b2bbebf5055d823d8978e2d",
+    "testsPassed": 924,
+    "liveChecks": "Drawing and 3D colouring through Sky Shapes and Colour Mixing Lab. Both reviewer scripts passed at three emulated sizes on draft and live, plus offline and profile switch.",
+    "evidence": "qa-evidence/drawing-20261223/README.md"
   }
 }

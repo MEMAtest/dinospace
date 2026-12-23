@@ -104,6 +104,8 @@ Keep the whole board visible. Animate the move, show the consequence and make th
 
 [Follow-up requests](gameplay-pairs.md#follow-up-requests) cover movement, flight, patterns and rescue.
 
+- [Drawing Studio and 3D colouring](qa-evidence/drawing-20261223/README.md) · v194 · Direct tools, fitted pictures and painting on rotating reliefs.
+
 ## How a pair passes
 
 Luna and Terra each start fresh on phone, iPad and desktop layouts before release and again live. Check the actual gestures and keyboard controls, recovery after a mistake, continuous next turn, replay, saves after reload, Back, artwork, audio behaviour and screen fit. Record failures and fixes, release version, comparison and results. Distinguish emulation from hardware and silent checks from listening. Keep player records separate.
