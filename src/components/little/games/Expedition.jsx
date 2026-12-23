@@ -126,7 +126,7 @@ function Habitat({creature,biome,targets,arrive,art,eating}){
   </div>;
 }
 
-export default function Expedition({playerId,creature,onChoose,onPaint,onAlbum,collected,collect,say,soundOn,toggle,art,titleRef,little,next,visit}){
+export default function Expedition({playerId,creature,onChoose,onPaint,onAlbum,collected,collect,say,soundOn,toggle,art,titleRef,little,next,visit,onPhaseChange}){
   const trail=useMemo(()=>expeditionFor(creature),[creature]);
   const [scarf]=useState(()=>{const hex=readPreference(playerId+'_expedition_scarf_v1','');return /^#[a-f0-9]{6}$/i.test(hex)?hex:clothes[0];});
   const [keys,setKeys]=useState(()=>{try{return readTrail(localStorage,playerId,creature.id);}catch{return [];}});
@@ -139,6 +139,8 @@ export default function Expedition({playerId,creature,onChoose,onPaint,onAlbum,c
   const count=Object.keys(trail.facts).filter(k=>keys.includes(k)).length;
   const food=keys.includes('food'),done=count===5;
   const [replay,setReplay]=useState(()=>count===5);
+  // All five found in this visit ends the hunt; walking round again does not.
+  useEffect(()=>{onPhaseChange?.(done&&!replay&&!eating?'finish':'play');},[done,eating,onPhaseChange,replay]);
   const targets=useMemo(()=>{
     const meals=[[trail.food==='fish'?'fish':'meat',.79,.61],['plants',.21,.61]];
     const list=replay ? [...sites,...meals] : food ? sites.filter(([id])=>!keys.includes(id)) : meals;

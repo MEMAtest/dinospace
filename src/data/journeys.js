@@ -1,0 +1,58 @@
+// Games that belong together share one picture on the shelf and one map. Each
+// stop on the map is a full game with its own saves, stars and address, so
+// nothing a child has earned moves. The map remembers where they are.
+import { playerStorageKey } from './players.js';
+
+export const JOURNEYS = Object.freeze([
+  { id: 'numbertown', title: 'Number Town', desc: 'Count, add, take away and hop', world: 'maths', scene: 'town', parts: ['counting', 'addition', 'subtraction', 'numberline', 'make10', 'math', 'fuelup'], little: ['counting', 'addition', 'subtraction', 'numberline', 'fuelup'] },
+  { id: 'firstsounds', title: 'Sound Safari', desc: 'Hear it, find it, launch it', world: 'read-write', scene: 'jungle', parts: ['phonics', 'letters'], little: [] },
+  { id: 'wordrescue', title: 'Word Rescue', desc: 'Build words and free the dinosaurs', world: 'read-write', scene: 'jungle', parts: ['words', 'hangman'], little: [] },
+  { id: 'eagleeyes', title: 'Eagle Eyes', desc: 'Look closely and crack the case', world: 'thinking', scene: 'city', parts: ['spot', 'oddoneout', 'shadowmatch'], little: [] },
+  { id: 'jigsaws', title: 'Jigsaws', desc: 'Dinosaurs, rivers and more to build', world: 'creative', scene: 'jungle', parts: ['dinojigsaw', 'puzzle'], little: [] },
+  { id: 'dinopark', title: 'Dino Park', desc: 'Track them, find them, feed them', world: 'explore', scene: 'dino', parts: ['dino', 'dinodiscovery'], little: ['dino', 'dinodiscovery'] },
+  { id: 'spaceexplorer', title: 'Space Explorer', desc: 'Fly to a planet and do a spacewalk', world: 'explore', scene: 'space', parts: ['solar', 'astronaut'], little: [] },
+  { id: 'artstudio', title: 'Art Studio', desc: 'Mix, paint and draw in the sky', world: 'creative', scene: 'studio', parts: ['colormix', 'jet'], little: [] },
+].map(Object.freeze));
+
+// Rescue Street already plays both of these, so they have no picture of their own.
+const INSIDE = Object.freeze({ firerescue: 'rescuestreet', ladder: 'rescuestreet' });
+
+export const getJourney = (id) => JOURNEYS.find((journey) => journey.id === id) || null;
+export const stopsFor = (journey, little = false) => (little ? journey.little : journey.parts);
+export const journeyOf = (gameId, little = false) => JOURNEYS.find((journey) => stopsFor(journey, little).includes(gameId)) || null;
+// The picture on the shelf that a game now lives behind.
+export const tileFor = (gameId, little = false) => INSIDE[gameId] ?? journeyOf(gameId, little)?.id ?? gameId;
+export const tilesFor = (ids, little = false) => [...new Set(ids.map((id) => tileFor(id, little)))];
+
+const key = (playerId) => playerStorageKey(playerId, 'journeys_v1');
+const store = () => { try { return globalThis.localStorage || null; } catch { return null; } };
+const readAll = (playerId, storage) => {
+  try {
+    const value = JSON.parse(storage?.getItem(key(playerId)) ?? 'null');
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  } catch { return {}; }
+};
+
+export function readJourney(playerId, journey, little = false, { start, storage = store() } = {}) {
+  const stops = stopsFor(journey, little), saved = readAll(playerId, storage)[journey.id];
+  const done = Array.isArray(saved?.done) ? stops.filter((id) => saved.done.includes(id)) : [];
+  const laps = Number.isInteger(saved?.laps) && saved.laps >= 0 ? saved.laps : 0;
+  const at = stops.includes(saved?.at) ? saved.at : stops.includes(start) ? start : stops[0];
+  return { at, done: done.length === stops.length ? [] : done, laps };
+}
+export function writeJourney(playerId, journey, value, storage = store()) {
+  try {
+    storage.setItem(key(playerId), JSON.stringify({ ...readAll(playerId, storage), [journey.id]: value }));
+    return true;
+  } catch { return false; }
+}
+
+// One stop finished: tick it and choose the next one that has no tick yet.
+export function finishStop(state, stops, id) {
+  const done = stops.filter((stop) => stop === id || state.done.includes(stop)), from = stops.indexOf(id);
+  const next = [...stops.slice(from + 1), ...stops.slice(0, from + 1)].find((stop) => !done.includes(stop));
+  return next ? { at: next, done, laps: state.laps, from: id } : { at: stops[(from + 1) % stops.length], done: [], laps: state.laps + 1, from: id, round: true };
+}
+
+// Phases that mean "this round is over" across the different games.
+export const isRoundOver = (phase) => ['finish', 'complete', 'done', 'chapter-results', 'chapter-complete'].includes(phase);

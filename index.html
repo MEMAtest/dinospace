@@ -20,6 +20,20 @@
         var key = 'amari-start-tries', busy = false;
         function tries() { try { return Number(sessionStorage.getItem(key)) || 0; } catch (e) { return 9; } }
         function note(n) { try { sessionStorage.setItem(key, String(n)); } catch (e) { /* private mode */ } }
+        // A file can also hang without failing. After a while, ask for the same
+        // files again, and only start over once the second copies have arrived.
+        setTimeout(function () {
+          var root = document.getElementById('root');
+          if (busy || (root && root.childElementCount) || !window.fetch || tries() >= 3) return;
+          var files = [].map.call(document.querySelectorAll('script[src],link[rel=stylesheet],link[rel=modulepreload]'), function (el) { return el.src || el.href; })
+            .filter(function (url) { return url.indexOf(location.origin) === 0; });
+          Promise.all(files.map(function (url) {
+            return fetch(url, { cache: 'reload' }).then(function (r) { if (!r.ok) throw r; return r.arrayBuffer(); });
+          })).then(function () {
+            if (busy || (root && root.childElementCount)) return;
+            busy = true; note(tries() + 1); location.reload();
+          }, function () { /* offline: the page keeps waiting */ });
+        }, 9000);
         window.addEventListener('error', function (event) {
           var el = event.target;
           var root = document.getElementById('root');

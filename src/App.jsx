@@ -1,4 +1,6 @@
+/* eslint-disable react-hooks/preserve-manual-memoization -- PlayerSession is memoised by hand and is not built with the React Compiler. */
 import './components/games/solarFlight.css';
+import './components/home/mathTrail.css';
 import DiscoveryHeader from './components/shared/DiscoveryHeader.jsx';
 import LetterLaunchBadgeCollection from './components/shared/LetterLaunchBadgeCollection.jsx';
 import Batch3BadgeCollections from './components/shared/Batch3BadgeCollections.jsx';
@@ -12,7 +14,10 @@ import Refresh from './components/shared/Refresh.jsx';
 import KeepGoing from './components/shared/KeepGoing.jsx';
 import { useGuide } from './components/shared/useGuide.js';
 import ErrorBoundary from './components/shared/ErrorBoundary.jsx';
-import {trail,markStop,nextStage,trailState} from './data/mathsTrail.js';
+import JourneyMap from './components/journey/JourneyMap.jsx';
+import { JourneyContext } from './components/journey/journeyContext.js';
+import { JOURNEYS, finishStop, getJourney, isRoundOver, journeyOf, readJourney, stopsFor, tileFor, tilesFor, writeJourney } from './data/journeys.js';
+import { trailState } from './data/mathsTrail.js';
 import { CurriculumBadgeCollection } from './components/shared/CurriculumBadges.jsx';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
@@ -41,14 +46,16 @@ import {
   BONUS_GAME_IDS, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, LITTLE_MATHS_GAME_IDS, MATHS_LESSON_GAME_IDS, PRACTICE_GAME_IDS,
 } from './data/learningWorlds.js';
 import { ACTIVE_PLAYER_KEY, getPlayer, isLittleExplorer, playerStorageKey } from './data/players.js';
-import { commitPlayerReward, mergeRewards, readPlayerRewards, rewardKey } from './data/playerRewards.js';
-import { ALL_GAMES, getGame } from './gameCatalog.jsx';
+import { commitPlayerReward, mergeRewards, readPlayerRewards, rewardClaimToken, rewardKey } from './data/playerRewards.js';
+import { getGame } from './gameCatalog.jsx';
 import { gameReturnRoute } from './navigation.js';
 
 const BONUS_GAMES = new Set(BONUS_GAME_IDS);
+// One entry for each picture on Amari's shelves.
+const SHELF = LEARNING_WORLDS.flatMap(({ gameIds }) => gameIds).map(getGame).filter(Boolean);
 const MAX_RECENT_GAMES = 4;
 // These games already provide Back at each step, including internal screens.
-const GAME_OWNED_BACK = new Set(['trainbuilder', 'rescuestreet', 'firerescue', 'fuelup', 'ladder', 'letters', 'words', 'storybooks']);
+const GAME_OWNED_BACK = new Set([...JOURNEYS.map(({ id }) => id), 'trainbuilder', 'rescuestreet', 'firerescue', 'fuelup', 'ladder', 'letters', 'words', 'storybooks']);
 // Askia's versions of these carry their own bar with Back, round and Options.
 const LITTLE_OWNED_BACK = new Set(['dino', 'dinojigsaw', 'shadowmatch', 'memory']);
 const SPOKEN_ARRIVALS = new Set(['make10', 'astronaut', 'codecadets', 'chess', 'spot', 'writingdesk', 'solar']);
@@ -60,6 +67,7 @@ const NO_CHALLENGE_TRACKER = new Set(['make10', 'factfinder', 'memory', 'words',
 const AmariCountTheStars = lazy(() => import('./components/games/AmariCountTheStars.jsx'));
 const AmariLetterTrace = lazy(() => import('./components/games/AmariLetterTrace.jsx'));
 
+const clock = () => Date.now();
 const byIds = (ids) => ids.map(getGame).filter(Boolean);
 
 const loadPlayerValue = (playerId, key, fallback) => loadSaved(playerStorageKey(playerId, key), fallback);
@@ -113,21 +121,15 @@ const PlayerSession = ({
   const todaysChallenge = useMemo(() => getTodaysChallenge(), []);
   const today = new Date().toISOString().slice(0, 10);
   const currentGame = route.name === 'game' ? getGame(route.id) : null;
+  const openGameId = currentGame?.id ?? null;
   // Games that say nothing by themselves get one spoken line on arrival.
   useGuide(currentGame?.id, { soundOn, enabled: SPOKEN_ARRIVALS.has(currentGame?.id) });
-  const gameWorld = currentGame && LEARNING_WORLDS.find(world => world.gameIds.includes(currentGame.id));
+  const gameWorld = currentGame && LEARNING_WORLDS.find(world => world.gameIds.includes(tileFor(currentGame.id)));
   const gameParent = currentGame && !little ? gameReturnRoute(route, window.history.state) : null;
-  const inTrail = !little && trail.includes(currentGame?.id);
-  const finishedStage = ['finish','complete'].includes(sessionPhase);
-  const following = inTrail && nextStage(currentGame.id);
-  useEffect(() => {
-    if (!inTrail || !currentGame) return;
-    if (sessionPhase==='play') markStop(player.id,currentGame.id);
-    else if (finishedStage) {
-      const state = trailState(player.id);
-      markStop(player.id, following || trail[state.complete.indexOf(false)] || trail[0]);
-    }
-  }, [currentGame, finishedStage, following, inTrail, player.id, sessionPhase]);
+  // A stop on a journey, and the map it belongs to.
+  const journey = currentGame && journeyOf(currentGame.id, little);
+  const mapOf = currentGame && getJourney(currentGame.id);
+  const [journeyVisit, setJourneyVisit] = useState({ choosing: false, state: null });
   const exitDestination = gameParent?.id === 'worldmap' ? 'Time Detectives'
     : gameParent?.id === 'factfinder' ? 'Fact Finder' : little ? 'Home' : gameWorld?.title || 'Home';
   const exitGame = useCallback(() => back({ toParent: !little, toHome: little }), [back, little]);
@@ -171,9 +173,9 @@ const PlayerSession = ({
   }, [lastPlayDate, today]);
 
   useEffect(() => {
-    currentGameIdRef.current = currentGame?.id || null;
-    if (currentGame) gameOpenedAtRef.current = Date.now();
-  }, [currentGame]);
+    currentGameIdRef.current = openGameId;
+    if (openGameId) gameOpenedAtRef.current = clock();
+  }, [openGameId]);
 
   useEffect(() => { window.scrollTo(0, 0); }, [route]);
 
@@ -196,7 +198,7 @@ const PlayerSession = ({
   };
   const leaveGame = useCallback(() => {
     setLeaveDialog(false);
-    if(pendingPage){const name=pendingPage;setPendingPage(null);navigate({name});return;}
+    if(pendingPage){const page=pendingPage;setPendingPage(null);if(page.name){setJourneyVisit({choosing:true,state:null});navigate(page,{replace:true});}else navigate({name:page});return;}
     back({ force: true, toParent: !little, toHome: little });
   }, [back, little, navigate, pendingPage]);
 
@@ -227,15 +229,20 @@ const PlayerSession = ({
     // their own phase as they appear.
     gamePhaseRef.current = null;
     setSessionPhase('intro');
-    if (gameId !== 'factfinder') setRecentGames((current) => [gameId, ...current.filter((id) => id !== gameId)].slice(0, MAX_RECENT_GAMES));
+    if (gameId !== 'factfinder') setRecentGames((current) => [tileFor(gameId, little), ...current.filter((id) => tileFor(id, little) !== tileFor(gameId, little))].slice(0, MAX_RECENT_GAMES));
     const curriculumModule = gameId === 'worldmap' && ['continents', 'time-detectives', 'nature-lab'].includes(module) ? module : undefined;
     navigate({ name: 'game', id: gameId, ...(curriculumModule ? { module: curriculumModule } : {}) }, { replace });
-  }, [navigate, playSfx]);
+  }, [little, navigate, playSfx]);
 
+  const openMap = useCallback((of, { choosing = true, state = null } = {}) => {
+    if (draftDirtyRef.current?.()) { if (choosing) { setPendingPage({ name: 'game', id: of.id }); setLeaveDialog(true); } return; }
+    setJourneyVisit({ choosing, state });
+    launchGame(of.id, 'click', { replace: true });
+  }, [launchGame]);
   const toggleFavourite = useCallback((gameId) => {
     playSfx('click');
-    setFavouriteGames((current) => (current.includes(gameId) ? current.filter((id) => id !== gameId) : [gameId, ...current]));
-  }, [playSfx]);
+    setFavouriteGames((current) => (tilesFor(current, little).includes(gameId) ? current.filter((id) => tileFor(id, little) !== gameId) : [gameId, ...current]));
+  }, [little, playSfx]);
 
   const celebrate = useCallback((message, pointsEarned = 5, delayMs = 0, gameIdOverride, { quiet = false, rewardToken } = {}) => {
     const finalMessage = message || getPraise();
@@ -247,7 +254,7 @@ const PlayerSession = ({
       rewardsRef.current = next;
       setRewards(next);
       // These lessons hold their own receipt and Retry action beside the result.
-      const lessonOwnsRetry = Boolean(rewardToken && ['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch', 'rescuestreet', 'trainbuilder'].includes(gameIdAtCall));
+      const lessonOwnsRetry = Boolean(rewardToken && ['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch', 'rescuestreet', 'trainbuilder', 'journey'].includes(gameIdAtCall));
       setRewardSaveFailed(!next.persisted && !lessonOwnsRetry);
       const total = next.points;
       const earnedNow = next.persisted && STICKERS.findLast(sticker => next.earnedStickerIds.includes(sticker.id) && !savedStickerIds.includes(sticker.id));
@@ -261,6 +268,25 @@ const PlayerSession = ({
     if (delayMs > 0) { setTimeout(run, Math.min(delayMs, 100)); return null; }
     return run();
   }, [player.id]);
+
+  // When a stop is finished, tick it and walk to the next one. Touching the
+  // screen first keeps the child where they are.
+  const playedRef = useRef(null);
+  useEffect(() => {
+    if (!journey || !currentGame) return undefined;
+    if (sessionPhase === 'play') { playedRef.current = currentGame.id; return undefined; }
+    if (!isRoundOver(sessionPhase) || playedRef.current !== currentGame.id) return undefined;
+    playedRef.current = null;
+    const state = finishStop(readJourney(player.id, journey, little), stopsFor(journey, little), currentGame.id);
+    writeJourney(player.id, journey, { at: state.at, done: state.done, laps: state.laps });
+    if (state.round) celebrate('You visited every place!', 3, 0, 'journey', { quiet: true, rewardToken: rewardClaimToken('journey', `${journey.id}-${state.laps}`) });
+    let timer = null;
+    const stay = () => { clearTimeout(timer); window.removeEventListener('pointerdown', stay, true); window.removeEventListener('keydown', stay, true); };
+    timer = setTimeout(() => { stay(); openMap(journey, { choosing: false, state }); }, 4300);
+    window.addEventListener('pointerdown', stay, true);
+    window.addEventListener('keydown', stay, true);
+    return stay;
+  }, [celebrate, currentGame, journey, little, openMap, player.id, sessionPhase]);
 
   const scaledCelebrate = useCallback(
     (message, pointsEarned = 5, ...rest) => celebrate(message, Math.max(1, Math.round(pointsEarned / 4)), ...rest),
@@ -281,8 +307,8 @@ const PlayerSession = ({
 
   const homeGames = useMemo(() => byIds(LITTLE_EXPLORER_GAME_IDS), []);
   const quickGames = useMemo(
-    () => byIds([...favouriteGames, ...recentGames].filter((id, index, all) => all.indexOf(id) === index)).slice(0, 6),
-    [favouriteGames, recentGames],
+    () => byIds(tilesFor([...favouriteGames, ...recentGames], little)).slice(0, 6),
+    [favouriteGames, little, recentGames],
   );
   const practiceGames = useMemo(() => {
     const seed = Math.floor(new Date().setHours(0, 0, 0, 0) / 86400000);
@@ -290,15 +316,20 @@ const PlayerSession = ({
   }, []);
 
   const nextGameAfter = (gameId) => {
-    const list = little ? LITTLE_EXPLORER_GAME_IDS : (LEARNING_WORLDS.find((world) => world.gameIds.includes(gameId))?.gameIds || []);
-    const index = list.indexOf(gameId);
+    const list = little ? LITTLE_EXPLORER_GAME_IDS : (LEARNING_WORLDS.find((world) => world.gameIds.includes(tileFor(gameId)))?.gameIds || []);
+    const index = list.indexOf(tileFor(gameId, little));
     return index >= 0 ? list[(index + 1) % list.length] : null;
   };
 
   const soundProps = { soundOn, onToggleSound };
   let content;
 
-  if (route.name === 'game' && currentGame) {
+  if (route.name === 'game' && mapOf) {
+    const saved = readJourney(player.id, mapOf, little, { start: mapOf.id === 'numbertown' ? trailState(player.id).current : undefined });
+    content = <JourneyMap key={`${mapOf.id}-${journeyVisit.choosing}`} journey={mapOf} stops={byIds(stopsFor(mapOf, little))} state={journeyVisit.state ?? saved} choosing={journeyVisit.choosing} little={little}
+      cancelNarration={voice.cancel} playSfx={playSfx} onBack={exitGame} {...soundProps}
+      onOpen={(id) => { writeJourney(player.id, mapOf, { ...saved, at: id }); setJourneyVisit({ choosing: false, state: null }); launchGame(id, 'launch', { replace: true }); }} />;
+  } else if (route.name === 'game' && currentGame) {
     const GameComponent = little && currentGame.id === 'dino' ? LittleDinoDetective
       : currentGame.id === 'counting' ? AmariCountTheStars
         : !little && currentGame.id === 'trace' ? AmariLetterTrace
@@ -367,8 +398,8 @@ const PlayerSession = ({
         world={world}
         games={byIds(world.gameIds)}
         bonusGameIds={BONUS_GAMES}
-        gamesPlayed={gamesPlayed}
-        favouriteGames={favouriteGames}
+        gamesPlayed={{ ...gamesPlayed, ...Object.fromEntries(JOURNEYS.map(({ id, parts }) => [id, parts.reduce((sum, part) => sum + (gamesPlayed[part] || 0), 0)])) }}
+        favouriteGames={tilesFor(favouriteGames)}
         onLaunch={launchGame}
         onToggleFavourite={toggleFavourite}
         onBack={() => back({ toParent: true })}
@@ -420,7 +451,7 @@ const PlayerSession = ({
         player={player}
         points={points}
         games={homeGames}
-        recentGames={recentGames}
+        recentGames={tilesFor(recentGames, true)}
         speak={speak}
         onLaunch={launchGame}
         onOpenPage={(name) => navigate({ name })}
@@ -434,13 +465,13 @@ const PlayerSession = ({
         player={player}
         points={points}
         streak={streak}
-        games={ALL_GAMES}
+        games={SHELF}
         challenge={todaysChallenge}
         challengeProgress={challengeProgress}
         challengeCompleted={challengeCompleted}
         practiceGames={practiceGames}
         quickGames={quickGames}
-        favouriteGames={favouriteGames}
+        favouriteGames={tilesFor(favouriteGames)}
         onLaunch={launchGame}
         onOpenWorld={(id) => { playSfx('click'); navigate({ name: 'world', id }); }}
         onOpenPage={(name) => { playSfx('click'); navigate({ name }); }}
@@ -453,17 +484,16 @@ const PlayerSession = ({
   const gameExitBar = currentGame && !GAME_OWNED_BACK.has(currentGame.id) && !(little && LITTLE_OWNED_BACK.has(currentGame.id)) ? (
     <nav className="game-back-bar shared-game-exit" aria-label="Game navigation">
       <GameBackButton onClick={exitGame} label={`Back to ${exitDestination === 'Home' ? 'home' : exitDestination}`} />
-      {inTrail && finishedStage && following ?
-        <button className="trail-onward" type="button" onClick={()=>launchGame(following,'launch',{replace:true})}>Next · {getGame(following).title} →</button>
-        : <span className="exit-title">{inTrail && currentGame.id !== 'math' ? 'Arithmetic · '+(trail.indexOf(currentGame.id)+1)+' / 6' : currentGame.title}</span>}
+      <span className="exit-title">{journey && journey.title !== currentGame.title ? `${journey.title} · ${currentGame.title}` : currentGame.title}</span>
       {(['addition','numberline','subtraction','math','make10','rocketbuilder','timeteller','worldmap','phonics','hangman','factfinder','german','counting'].includes(currentGame.id)) && <Refresh/>}
     </nav>
   ) : null;
 
   // The number games are drawn on the space backdrop. Askia's pale page made
   // their light headings unreadable, so both children get the same stage.
+  const mapDoor = journey ? { title: journey.title, open: () => openMap(journey) } : null;
   return (
-    <>
+    <JourneyContext.Provider value={mapDoor}>
       {currentGame && <KeepGoing key={currentGame.id} />}
       {rewardSaveFailed && <aside role="alert" className="relative z-40 border-b-2 border-amber-400 bg-amber-50 p-4 text-center font-bold text-amber-950">Your reward is here, but this browser could not save it. Keep this page open and free some browser storage, then <button type="button" className="min-h-12 rounded-xl border-2 border-amber-700 px-4 underline" onClick={() => { const next = commitPlayerReward(player.id, rewardsRef.current, 0); rewardsRef.current = next; setRewards(next); setRewardSaveFailed(!next.persisted); }}>Try saving again</button></aside>}
       {route.name === 'game' && currentGame && (!little || LITTLE_MATHS_GAME_IDS.includes(currentGame.id)) ? <div className="discovery-game-surface" data-discovery-game={currentGame.id}
@@ -475,7 +505,7 @@ const PlayerSession = ({
           onStickers={() => openDiscoveryPage('stickers')} onGrownups={() => openDiscoveryPage('grownups')} />}
         <div className="discovery-game-content">{content}</div>
       </div> : <>{gameExitBar}{content}</>}
-      {currentGame && !little && !currentGame.little && !NO_CHALLENGE_TRACKER.has(currentGame.id) && (!GAME_SESSIONS[currentGame.id] || sessionPhase === 'play') && (
+      {currentGame && !mapOf && !little && !currentGame.little && !NO_CHALLENGE_TRACKER.has(currentGame.id) && (!GAME_SESSIONS[currentGame.id] || sessionPhase === 'play') && (
         <DailyChallengeTracker
           challenge={todaysChallenge}
           progress={challengeProgress}
@@ -487,9 +517,9 @@ const PlayerSession = ({
       )}
       {newSticker ? <StickerReward key={newSticker.id} sticker={newSticker} little={little} />
         : <CelebrationOverlay celebration={celebration} />}
-      {leaveDialog && <LeaveGameDialog onStay={() => {setPendingPage(null);setLeaveDialog(false);}} onLeave={leaveGame} destination={pendingPage ? ({home:'Home',stickers:'Stickers',grownups:'Grown-ups'}[pendingPage]) : exitDestination} />}
+      {leaveDialog && <LeaveGameDialog onStay={() => {setPendingPage(null);setLeaveDialog(false);}} onLeave={leaveGame} destination={pendingPage?.name ? 'the map' : pendingPage ? ({home:'Home',stickers:'Stickers',grownups:'Grown-ups'}[pendingPage]) : exitDestination} />}
       <BreakWatcher onBreak={onBreakRequested} />
-    </>
+    </JourneyContext.Provider>
   );
 };
 

@@ -35,10 +35,15 @@ function getAlbum(playerId) {
   }
 }
 
-export default function DinosaurDiscovery({ playerId, bigKid, onLaunchGame, onBack, soundOn, onToggleSound, playSfx, cancelNarration }) {
+export default function DinosaurDiscovery({ playerId, bigKid, onLaunchGame, onBack, soundOn, onToggleSound, playSfx, cancelNarration, onPhaseChange }) {
   const resumeKey=playerId+'_expedition_friend_v1';
   const [creature, setCreature] = useState(()=>{
-    try{return DISCOVERY_CREATURES.find(item=>item.id===localStorage.getItem(resumeKey))||DISCOVERY_CREATURES[0];}
+    try{
+      const last=DISCOVERY_CREATURES.find(item=>item.id===localStorage.getItem(resumeKey))||DISCOVERY_CREATURES[0];
+      // Everything found last time: start with a dinosaur they have not met yet.
+      const met=getAlbum(playerId).stickers,fresh=nextFriend(DISCOVERY_CREATURES,last.id,met);
+      return met.includes(last.id)&&!met.includes(fresh.id)?fresh:last;
+    }
     catch{return DISCOVERY_CREATURES[0];}
   });
   const [habitatId, setHabitatId] = useState(()=>DISCOVERY_HABITATS.find(place=>place.creatures.includes(creature)).id);
@@ -125,7 +130,7 @@ export default function DinosaurDiscovery({ playerId, bigKid, onLaunchGame, onBa
 
   if(creature) return <Expedition key={playerId+creature.id} playerId={playerId} creature={creature}
     next={nextFriend(DISCOVERY_CREATURES,creature.id,album.stickers)} visit={visit}
-    titleRef={titleRef} onChoose={returnToHabitats} onPaint={onLaunchGame} little={!bigKid}
+    titleRef={titleRef} onPhaseChange={onPhaseChange} onChoose={returnToHabitats} onPaint={onLaunchGame} little={!bigKid}
     onAlbum={showStickers} collected={album.stickers.includes(creature.id)} collect={collect} say={say} soundOn={soundOn} toggle={onToggleSound}
     art={<CreatureArt creature={creature}/>}/>;
 

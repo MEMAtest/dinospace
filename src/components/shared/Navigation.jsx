@@ -1,13 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Home, Lock, Play } from 'lucide-react';
+import { useEffect, useRef, useState, useContext } from 'react';
+import { ArrowLeft, Home, Lock, Play, MapPinned } from 'lucide-react';
 import { SoundToggle } from './index.jsx';
+import { JourneyContext } from '../journey/journeyContext.js';
+import '../journey/journey.css';
 
-export const GameBackButton = ({ onClick, label }) => (
+const BackButton = ({ onClick, label }) => (
   <button type="button" className="game-back-button" onClick={onClick} aria-label={label}>
     <ArrowLeft size={22} strokeWidth={3} aria-hidden="true" />
     Back
   </button>
 );
+// Inside a journey the way back to its map travels with the back button, so
+// every game shows it in the same place.
+export const GameBackButton = (props) => {
+  const journey = useContext(JourneyContext);
+  if (!journey) return <BackButton {...props} />;
+  return <span className="back-pair"><BackButton {...props} />
+    <button type="button" className="jm-open" onClick={journey.open} aria-label={`${journey.title} map`}><MapPinned aria-hidden="true" strokeWidth={2.6} /><span aria-hidden="true">Map</span></button></span>;
+};
 
 // One header for every non-game page: a big back button, a title and an
 // optional right-hand slot. Keeps back in the same place on every screen.

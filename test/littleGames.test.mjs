@@ -106,9 +106,10 @@ test('older games have distinct levels with saved child-specific progress', asyn
   const { GAME_SESSIONS, sessionStars, sessionTarget } = await import('../src/data/gameSessions.js');
   const { SESSION_LEVELS, ASKIA_PATTERN_INDEXES, levelsForSession, getGameLevel, saveGameLevel } = await import('../src/data/sessionLevels.js');
   const { LEARNING_WORLDS } = await import('../src/data/learningWorlds.js');
+  const { tileFor } = await import('../src/data/journeys.js');
   const allGames = new Set(LEARNING_WORLDS.flatMap((world) => world.gameIds));
   Object.entries(GAME_SESSIONS).forEach(([id, rule]) => {
-    assert.ok(allGames.has(id), id);
+    assert.ok(allGames.has(tileFor(id)), id);
     assert.ok(rule.target >= 1 && rule.how, id);
     assert.ok(sessionTarget(rule, true) <= rule.target, id);
     assert.ok(levelsForSession(id, false).length >= 2, `${id} needs more than one level`);

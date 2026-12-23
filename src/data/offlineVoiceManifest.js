@@ -11532,5 +11532,16 @@ export const OFFLINE_VOICE_MANIFEST = {
   "8f9877fa": "/audio/en/8f9877fa-matilda.mp3",
   "5e6c73bc": "/audio/en/5e6c73bc-matilda.mp3",
   "4a3b09f2": "/audio/en/4a3b09f2-matilda.mp3",
-  "8d8e6346": "/audio/en/8d8e6346-matilda.mp3"
+  "8d8e6346": "/audio/en/8d8e6346-matilda.mp3",
+  "69f3439a": "/audio/en/69f3439a-matilda.mp3",
+  "510ba6c5": "/audio/en/510ba6c5-matilda.mp3",
+  "cd78eb4a": "/audio/en/cd78eb4a-matilda.mp3",
+  "2ce1c047": "/audio/en/2ce1c047-matilda.mp3",
+  "09ccd778": "/audio/en/09ccd778-matilda.mp3",
+  "51328ae8": "/audio/en/51328ae8-matilda.mp3",
+  "2a811475": "/audio/en/2a811475-matilda.mp3",
+  "cf33dde7": "/audio/en/cf33dde7-matilda.mp3",
+  "a389ce0f": "/audio/en/a389ce0f-matilda.mp3",
+  "b46fd84c": "/audio/en/b46fd84c-matilda.mp3",
+  "a068ee44": "/audio/en/a068ee44-matilda.mp3"
 };

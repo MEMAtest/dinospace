@@ -113,6 +113,7 @@ Keep the whole board visible. Animate the move, show the consequence and make th
 
 - [Drawing Studio and 3D colouring](qa-evidence/drawing-20261223/README.md) · v194 · Direct tools, fitted pictures and painting on rotating reliefs.
 - [Train Builder](https://dinospace.netlify.app/#/play/trainbuilder) · v195 · New game: lay the track, build the engine, add carriages, then drive animals home through four 3D lands. v197 names every button, says why it is there, and adds a question-mark tour. v198 adds junctions with signals, night trains, and a choice of eight maps.
+- Combined games · v199 · 39 pictures became 23: Number Town, Sound Safari, Word Rescue, Eagle Eyes, Jigsaws, Dino Park, Space Explorer and Art Studio each hold their old games on one map. Fire Truck Rescue and Ladder Rescue now live inside Rescue Street.
 
 ## How a pair passes
 

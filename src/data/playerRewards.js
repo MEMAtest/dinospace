@@ -31,12 +31,12 @@ export const rewardClaimToken = (gameId, receiptId) => (
                             : gameId === 'timeteller' ? `dino:timeteller:${receiptId}`
                               : gameId === 'phonics' ? `dino:phonics:${receiptId}`
                                 : gameId === 'colormix' ? `dino:colormix:${receiptId}`
-                                  : ['shadowmatch', 'rescuestreet', 'trainbuilder'].includes(gameId) ? `dino:${gameId}:${receiptId}` : `${gameId}:${receiptId}`
+                                  : ['shadowmatch', 'rescuestreet', 'trainbuilder', 'journey'].includes(gameId) ? `dino:${gameId}:${receiptId}` : `${gameId}:${receiptId}`
 );
 const normalizeClaimToken = (key) => {
   const alias = key.match(/^(chess|dinojigsaw):/i);
   if (alias) return rewardClaimToken(alias[1].toLowerCase(), key.slice(alias[0].length));
-  const reserved = key.match(/^dino:(chess|jigsaw|german|curriculum|letters|puzzle|spot|jet|math|counting|addition|subtraction|numberline|timeteller|phonics|colormix|shadowmatch|rescuestreet|trainbuilder):/i);
+  const reserved = key.match(/^dino:(chess|jigsaw|german|curriculum|letters|puzzle|spot|jet|math|counting|addition|subtraction|numberline|timeteller|phonics|colormix|shadowmatch|rescuestreet|trainbuilder|journey):/i);
   if (reserved) return `dino:${reserved[1].toLowerCase()}:${key.slice(reserved[0].length)}`;
   return key;
 };
@@ -56,7 +56,7 @@ const claimGame = (key) => key.startsWith('dino:chess:') ? 'chess'
                           : key.startsWith('dino:timeteller:') ? 'timeteller'
                             : key.startsWith('dino:phonics:') ? 'phonics'
                               : key.startsWith('dino:colormix:') ? 'colormix'
-                                : key.startsWith('dino:shadowmatch:') ? 'shadowmatch' : key.startsWith('dino:rescuestreet:') ? 'rescuestreet' : key.startsWith('dino:trainbuilder:') ? 'trainbuilder' : key.split(':')[0];
+                                : key.startsWith('dino:shadowmatch:') ? 'shadowmatch' : key.startsWith('dino:rescuestreet:') ? 'rescuestreet' : key.startsWith('dino:trainbuilder:') ? 'trainbuilder' : key.startsWith('dino:journey:') ? 'journey' : key.split(':')[0];
 const read = (storage, key, fallback) => {
   try { return JSON.parse(storage?.getItem(key) ?? 'null') ?? fallback; } catch { return fallback; }
 };
@@ -106,7 +106,7 @@ const commitClaimedReward = (playerId, current, amount, gameId, storage, rewardT
   const failed = (error) => ({ ...before, persisted: false, awardedPoints: 0, recovered: false, error });
   if (typeof rewardToken !== 'string') return failed('Reward claim is invalid.');
   rewardToken = normalizeClaimToken(rewardToken);
-  if (!['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch'].includes(gameId) || claimGame(rewardToken) !== gameId || !validClaim(rewardToken, amount)) return failed('Reward claim is invalid.');
+  if (!['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch', 'rescuestreet', 'trainbuilder', 'journey'].includes(gameId) || claimGame(rewardToken) !== gameId || !validClaim(rewardToken, amount)) return failed('Reward claim is invalid.');
   if (!storage || typeof storage.getItem !== 'function' || typeof storage.setItem !== 'function') return failed('Reward storage is unavailable.');
   let canonical, canonicalRaw;
   try {

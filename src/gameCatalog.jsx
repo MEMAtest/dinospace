@@ -44,6 +44,8 @@ import { Dino } from './components/little/DinoArt.jsx';
 import { FireTruck, Flame, FuelUpIcon, RocketBlueprint } from './components/little/VehicleArt.jsx';
 import titleTrex from './assets/dinos/title-trex.png';
 import titleTrike from './assets/dinos/title-trike.png';
+import { JOURNEYS } from './data/journeys.js';
+import { mathsSearchAliases } from './data/learningWorlds.js';
 import { ArtIcon, GameIcon } from './components/shared/GameIcons.jsx';
 
 const CodeCadetsGame = lazy(() => import('./rehearsal/DigitalSkillGame.jsx').then(m=>({default:m.CodeCadetsGame})));
@@ -110,6 +112,13 @@ const withCatalogueArtwork = (game) => ({
 });
 export const GAME_MENU_ITEMS = GAME_MENU_DEFINITIONS.map(withCatalogueArtwork);
 export const LITTLE_GAME_ITEMS = LITTLE_GAME_DEFINITIONS.map(withCatalogueArtwork);
-export const ALL_GAMES = [...LITTLE_GAME_ITEMS, ...GAME_MENU_ITEMS];
+const PART_ITEMS = [...LITTLE_GAME_ITEMS, ...GAME_MENU_ITEMS];
+const JOURNEY_COLOURS = { town: 'bg-gradient-to-br from-amber-400 to-orange-600', jungle: 'bg-gradient-to-br from-emerald-400 to-teal-700', city: 'bg-gradient-to-br from-sky-400 to-indigo-600', dino: 'bg-gradient-to-br from-lime-500 to-emerald-700', space: 'bg-gradient-to-br from-indigo-600 to-violet-800', studio: 'bg-gradient-to-br from-pink-400 to-fuchsia-600' };
+// Several games behind one picture. Searching for any of them finds it.
+export const JOURNEY_ITEMS = JOURNEYS.map((journey) => withCatalogueArtwork({
+  id: journey.id, title: journey.title, desc: journey.desc, category: 'All in one', color: JOURNEY_COLOURS[journey.scene], journey: true,
+  search: journey.parts.map((id) => { const part = PART_ITEMS.find((game) => game.id === id); return `${part.title} ${part.desc} ${part.category} ${mathsSearchAliases[id] || ''}`; }).join(' '),
+}));
+export const ALL_GAMES = [...PART_ITEMS, ...JOURNEY_ITEMS];
 
 export const getGame = (id) => ALL_GAMES.find((game) => game.id === id) || null;
