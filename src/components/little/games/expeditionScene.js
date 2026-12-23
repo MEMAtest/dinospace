@@ -22,7 +22,7 @@ export function createScene(canvas, species, biome, reduced) {
   scene.add(objects,land);
   const geo=[new SphereGeometry(1,12,9),new ConeGeometry(1,1,9),new CylinderGeometry(1,1,1,32),new TorusGeometry(1,.095,6,30)];
   const mat=new MeshStandardMaterial({roughness:.86});
-  let w=10,h=10,unit=1,angle=-.54,margin=0,lastFrame=0;
+  let w=10,h=10,unit=1,margin=0;
   const x=u=>(u-.5)*w, z=v=>(v-.5)*h/tilt;
   function batch(layer,draw){
     for(const obj of [...layer.children]) { layer.remove(obj);obj.dispose(); }
@@ -41,6 +41,59 @@ export function createScene(canvas, species, biome, reduced) {
       const mesh=new InstancedMesh(geo[i],mat,items.length);
       items.forEach(([matrix,colour],j)=>{mesh.setMatrixAt(j,matrix);mesh.setColorAt(j,colour);});
       layer.add(mesh);
+    });
+  }
+  // Small schools and butterflies share the scenery meshes. They scatter
+  // when approached and settle back into their roaming path afterwards.
+  const school=sea||sky;
+  const wildlife=Array.from({length:3},(_,index)=>{
+    const body=new Group(), wings=new Group();
+    body.add(wings);
+    scene.add(body);
+    const gold=index===0?0xffae19:index===1?0xee5689:0x6950e8;
+    const trunk=new Group();
+    body.add(trunk);
+    batch(trunk,add=>{
+      if(school){
+        add(gold,0,0,0,.32,.18,.13);
+        add(0xfff5c9,-.06,0,0,.055,.183,.135);
+        for(const side of [-1,1])add(0x162338,.17,.08,side*.10,.048,.048,.043);
+      }else{
+        add(0x44254e,0,0,0,.19,.052,.048);
+        add(0x44254e,.15,.04,0,.075,.075,.075);
+      }
+    });
+    wings.position.x=school?-.25:0;
+    batch(wings,add=>{
+      for(const side of [-1,1]){
+        if(school)add(gold,-.08,side*.07,0,.068,.14,.04,0,side*.72);
+        else{
+          add(gold,.07,0,side*.17,.18,.038,.21);
+          add(0xffda41,-.11,0,side*.13,.12,.038,.14);
+          add(0xfffbd9,.10,.032,side*.25,.056,.019,.046);
+        }
+      }
+    });
+    return {body,wings,trunk};
+  });
+  const path=new Group();
+  scene.add(path);
+  batch(path,add=>{
+    add(0xfaffe4,0,.06,0,.34,.34,.34,3,0,Math.PI/2);
+    add(0x0ab4a1,0,.055,0,.29,.024,.29);
+  });
+  function animateWildlife(pos,ms){
+    const t=reduced?0:ms*.001;
+    wildlife.forEach(({body,wings},i)=>{
+      const phase=t*.57+i*2.1;
+      const u=.5+.35*Math.sin(phase),v=.63+.15*Math.cos(phase*2+i);
+      const distance=Math.hypot(x(u)-x(pos.u),z(v)-z(pos.v))/unit;
+      const lift=reduced?0:Math.max(0,1-distance/2);
+      body.position.set(x(u),unit*((sky?.25:.82)+.14*Math.sin(3*phase)+lift*1.35),z(v));
+      body.rotation.y=Math.atan2(.30*Math.sin(2*phase+i)*h/tilt,.35*Math.cos(phase)*w);
+      body.scale.setScalar(unit);
+      if(school)wings.rotation.y=.6*Math.sin(t*10);
+      else wings.scale.z=.64+.35*Math.sin(t*14);
     });
   }
   function landscape(add){
@@ -144,19 +197,32 @@ export function createScene(canvas, species, biome, reduced) {
     },
     landmarks,
     eat(list,id,progress){landmarks(list,id,1-Math.ceil(progress*4-.35)/4);},
-    draw(pos,velocity,ms,feeding,steps){
+    stepLength(dir){
+      const travelled=Math.hypot(dir.u*(w-Math.max(0,margin)/.31),dir.v*h/tilt);
+      return travelled*2.25/animal.group.scale.y;
+    },
+    draw(pos,velocity,ms,feeding,steps,heading,dest){
       const moving=velocity.u||velocity.v;
-      if(moving) angle=Math.atan2(-velocity.v*h/tilt,velocity.u*w);
+      path.visible=!!dest&&!dest.id;
+      if(path.visible){
+        path.position.set(x(dest.u),.03,z(dest.v));
+        path.scale.setScalar(unit*(reduced?1:1+.14*Math.sin(ms*.012)));
+      }
+      animateWildlife(pos,ms);
       const a=animal.group;
-      const diff=angle-a.rotation.y;
-      a.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*(reduced?1:1-Math.exp(-Math.min(.1,(ms-lastFrame)/1000)*10));
-      lastFrame=ms;
+      a.rotation.y=Math.atan2(-Math.sin(heading)*h/tilt,Math.cos(heading)*w);
       a.position.set(x(pos.u)-Math.max(0,margin)*(pos.u-.5)/.31,1.48*a.scale.y,z(pos.v));
+      const airborne=sea||sky;
+      if(airborne&&!reduced){
+        a.position.y+=unit*(sky?.19:.07)*Math.sin(ms*.003);
+        a.rotation.z=.06*Math.sin(ms*.003);
+      }
       animal.pose(ms,reduced,1,{moving,call:feeding,steps});
       renderer.render(scene,camera);
     },
     dispose(){
-      batch(land,()=>{});batch(objects,()=>{});
+      batch(land,()=>{});batch(objects,()=>{});batch(path,()=>{});
+      for(const {trunk,wings} of wildlife){batch(trunk,()=>{});batch(wings,()=>{});}
       const resources=new Set([...geo,mat]);
       animal.root.traverse(o=>{if(o.isMesh){resources.add(o.geometry);resources.add(o.material);}});
       resources.forEach(r=>r.dispose());

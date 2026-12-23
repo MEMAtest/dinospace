@@ -43,3 +43,18 @@ test('a test stops at ready for a child to launch and flight always ends at land
   }
   assert.equal(timings.landed, undefined);
 });
+
+import {choices,ports,saveTrips,readTrips,validDesign} from '../src/components/little/games/rocketWorkshop.js';
+test('every arrival opens a new body and paint for this pilot, including after a circuit',()=>{
+  const db=new Map(),store={getItem:k=>db.get(k)??null,setItem:(k,v)=>db.set(k,v)};
+  for(let i=1;i<=ports.length;i++){
+    assert.ok(saveTrips('pilot',i,store));
+    assert.equal(readTrips('pilot',store),i);
+    assert.equal(readTrips('other',store),0);
+    const ids=choices(0,i);
+    assert.deepEqual(ids,choices(4,i));
+    assert.equal(new Set(ids).size,5+Math.min(i,3));
+    for(const id of ids)assert.ok(validDesign([id,1,2,3,id,null]));
+  }
+  assert.equal(validDesign([8,1,2,3,0,null]),false);
+});

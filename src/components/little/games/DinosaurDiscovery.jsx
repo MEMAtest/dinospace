@@ -5,6 +5,7 @@ import { FocusMenu } from '../../shared/FocusMenu.jsx';
 import { collectDiscoverySticker, DISCOVERY_CREATURES, DISCOVERY_HABITATS, readDiscoveryStickers } from '../../../data/dinosaurDiscovery.js';
 import { DinoSticker } from '../../shared/StickerArt.jsx';
 import Expedition from './Expedition.jsx';
+import {nextFriend} from './expeditionPace.js';
 
 import ShadowDino from '../ShadowDino.jsx';
 import './dinosaurDiscovery.css';
@@ -35,9 +36,13 @@ function getAlbum(playerId) {
 }
 
 export default function DinosaurDiscovery({ playerId, bigKid, onLaunchGame, onBack, soundOn, onToggleSound, playSfx, cancelNarration }) {
-  const [habitatId, setHabitatId] = useState('land');
-  const [page, setPage] = useState(0);
-  const [creature, setCreature] = useState(DISCOVERY_CREATURES[0]);
+  const resumeKey=playerId+'_expedition_friend_v1';
+  const [creature, setCreature] = useState(()=>{
+    try{return DISCOVERY_CREATURES.find(item=>item.id===localStorage.getItem(resumeKey))||DISCOVERY_CREATURES[0];}
+    catch{return DISCOVERY_CREATURES[0];}
+  });
+  const [habitatId, setHabitatId] = useState(()=>DISCOVERY_HABITATS.find(place=>place.creatures.includes(creature)).id);
+  const [page, setPage] = useState(()=>Math.floor(DISCOVERY_HABITATS.find(place=>place.id===habitatId).creatures.indexOf(creature)/PAGE_SIZE));
   const [showAlbum, setShowAlbum] = useState(false);
   const [panel, setPanel] = useState(null);
   const [album, setAlbum] = useState(() => getAlbum(playerId));
@@ -74,7 +79,10 @@ export default function DinosaurDiscovery({ playerId, bigKid, onLaunchGame, onBa
   const visit = item => {
     moveFocus.current = true;
     setCreature(item);
-    if (showAlbum) { setHabitatId(DISCOVERY_HABITATS.find(place => place.creatures.includes(item)).id); setPage(0); }
+    const place=DISCOVERY_HABITATS.find(h=>h.creatures.includes(item));
+    setHabitatId(place.id);
+    setPage(Math.floor(place.creatures.indexOf(item)/PAGE_SIZE));
+    try{localStorage.setItem(resumeKey,item.id);}catch{/* A visit still works with storage blocked. */}
     say(`Meet ${item.spokenName || item.name}.`);
   };
 
@@ -116,6 +124,7 @@ export default function DinosaurDiscovery({ playerId, bigKid, onLaunchGame, onBa
   ];
 
   if(creature) return <Expedition key={playerId+creature.id} playerId={playerId} creature={creature}
+    next={nextFriend(DISCOVERY_CREATURES,creature.id,album.stickers)} visit={visit}
     titleRef={titleRef} onChoose={returnToHabitats} onPaint={onLaunchGame} little={!bigKid}
     onAlbum={showStickers} collected={album.stickers.includes(creature.id)} collect={collect} say={say} soundOn={soundOn} toggle={onToggleSound}
     art={<CreatureArt creature={creature}/>}/>;
