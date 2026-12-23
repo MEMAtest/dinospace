@@ -121,7 +121,9 @@ const PlayerSession = ({
 
   const todaysChallenge = useMemo(() => getTodaysChallenge(), []);
   const today = new Date().toISOString().slice(0, 10);
-  const currentGame = route.name === 'game' ? getGame(route.id) : null;
+  // A link to one of Amari's own maps opens Askia's home, not an error.
+  const notHis = little && (route.id === 'words' || getJourney(route.id)?.little.length === 0);
+  const currentGame = route.name === 'game' && !notHis ? getGame(route.id) : null;
   const openGameId = currentGame?.id ?? null;
   // Games that say nothing by themselves get one spoken line on arrival.
   useGuide(currentGame?.id, { soundOn, enabled: SPOKEN_ARRIVALS.has(currentGame?.id) });
