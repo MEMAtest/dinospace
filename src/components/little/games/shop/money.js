@@ -6,8 +6,9 @@ export const isNote = (value) => NOTES.includes(value);
 
 export const sum = (coins) => coins.reduce((total, coin) => total + coin, 0);
 
-// "7p", "85p", "£2", "£1.50".
+// "£0", "7p", "85p", "£2", "£1.50".
 export const price = (pence) => {
+  if (!pence) return '£0';
   if (pence < 100) return `${pence}p`;
   const left = pence % 100;
   return `£${(pence - left) / 100}${left ? `.${String(left).padStart(2, '0')}` : ''}`;

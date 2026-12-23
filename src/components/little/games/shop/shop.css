@@ -166,3 +166,5 @@
 .sh-count.is-sum i{font:900 clamp(22px,4vmin,36px)/1 system-ui;font-style:normal;color:#475569}
 .sh-count.is-sum em{font-size:clamp(20px,3.8vmin,34px)}
 .sh-count.is-sum .is-answer{background:#22c55e;color:#fff}
+.sh-game[data-big] .sh-coins[data-many="2"] button,.sh-game[data-big] .sh-coins[data-many="3"] button{--c:clamp(64px,15vmin,124px)}
+.sh-row:has([data-note]){--thing:clamp(56px,10vmin,92px)}
