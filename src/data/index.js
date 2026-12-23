@@ -1000,6 +1000,7 @@ export const GAME_LABELS = {
   rocketbuilder: 'Rocket Builder',
   fuelup: 'Fuel Up',
   rescuestreet: 'Rescue Street',
+  trainbuilder: 'Train Builder',
   firerescue: 'Fire Truck Rescue',
   ladder: 'Ladder Rescue',
 };
