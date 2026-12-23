@@ -6,6 +6,8 @@ Keep play continuous. After a discovery, leave the useful feedback on screen whi
 
 ## Released pairs
 
+- [v196 · Field search and painting](qa-evidence/field-paint-20261223/README.md) · Dino Detective and Colour Mixing Lab
+
 - [Dinosaur Discovery and Colour Mixing Lab](qa-evidence/expedition-paint-20261216/index.html) · v169
 - [Rocket Builder and Code Cadets](qa-evidence/rocket-pip-20261216/index.html) · v170 and offline scene repair v171
 - [Fire Truck Rescue and Solar System Explorer](qa-evidence/rescue-solar-20261216/index.html) · v172

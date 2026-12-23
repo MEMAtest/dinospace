@@ -3285,5 +3285,15 @@
     "testsPassed": 924,
     "liveChecks": "Drawing and 3D colouring through Sky Shapes and Colour Mixing Lab. Both reviewer scripts passed at three emulated sizes on draft and live, plus offline and profile switch.",
     "evidence": "qa-evidence/drawing-20261223/README.md"
+  },
+  "fieldPaint20261223": {
+    "runtime": "472cc74e6cc897e73e95ef4ca7a57a0106c2a751",
+    "worker": "amari-discovery-v196",
+    "backendUrl": "https://dinospace-1bo9l0vhf-memas-projects-23a0001d.vercel.app",
+    "backendDeployment": "dpl_2dX2zJd1dmmbxZ67xxHvKBeyvZnJ",
+    "gatewayDeployment": "6b2bca0569bb6b26d234c2bf",
+    "testsPassed": 938,
+    "liveChecks": "Dino Detective and Colour Mixing Lab. Luna and Terra scripts each passed six emulated runs on draft and live. Muted offline phone smoke check.",
+    "evidence": "qa-evidence/field-paint-20261223/README.md"
   }
 }

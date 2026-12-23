@@ -18,6 +18,13 @@ The nine scheduled pairs after v180 are complete. These follow-ups are separate 
 - [x] Pattern Parade · illustrate each sequence and make the missing piece clear
 - [x] Rescue · try a connected street while keeping both standalone games and saves (built as **Rescue Street**, `#/play/rescuestreet`)
 
+### Field search and painting
+
+- [x] Dino Detective · magnify tracks and revisit discoveries
+- [x] Colour Mixing Lab · keep painting and save the ranger scarf separately
+
+[v196 · Field search and painting](qa-evidence/field-paint-20261223/README.md)
+
 # Completed pairs
 
 ## 09 · Taking away and jumping
