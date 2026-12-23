@@ -51,7 +51,7 @@ const MAX_RECENT_GAMES = 4;
 const GAME_OWNED_BACK = new Set(['rescuestreet', 'firerescue', 'fuelup', 'ladder', 'letters', 'words', 'storybooks']);
 // Askia's versions of these carry their own bar with Back, round and Options.
 const LITTLE_OWNED_BACK = new Set(['dino', 'dinojigsaw', 'shadowmatch', 'memory']);
-const SPOKEN_ARRIVALS = new Set(['make10', 'astronaut', 'codecadets', 'chess', 'spot', 'writingdesk']);
+const SPOKEN_ARRIVALS = new Set(['make10', 'astronaut', 'codecadets', 'chess', 'spot', 'writingdesk', 'solar']);
 const SOUND_PREFERENCE_KEY = 'amari-sound-on';
 // Leaving a game straight after opening it (a mis-tap) needs no confirmation;
 // after this long, a "leave the game?" check protects the child's progress.

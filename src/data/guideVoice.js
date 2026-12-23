@@ -19,6 +19,7 @@ export const GUIDE_LINES = Object.freeze({
   chess: 'Let’s play chess! It is you against the computer.',
   spot: 'Look at both pictures. Tap anything that is different.',
   writingdesk: 'Let’s write a postcard from space!',
+  solar: 'Where shall we fly? Tap a planet!',
   home: 'What shall we play? Tap a picture!',
   timeteller: 'The short red hand shows the hour.',
 });

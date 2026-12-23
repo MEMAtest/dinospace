@@ -13,6 +13,27 @@
     <meta name="apple-mobile-web-app-title" content="Amari Discovery" />
     <meta name="description" content="Amari Discovery — a playful learning arcade for curious kids." />
     <title>Amari Discovery | Kids Learning Arcade</title>
+    <script>
+      // If an app file fails to arrive, try again quietly before showing anything.
+      // React is not running yet at this point, so its own error screen cannot help.
+      (function () {
+        var key = 'amari-start-tries', busy = false;
+        function tries() { try { return Number(sessionStorage.getItem(key)) || 0; } catch (e) { return 9; } }
+        function note(n) { try { sessionStorage.setItem(key, String(n)); } catch (e) { /* private mode */ } }
+        window.addEventListener('error', function (event) {
+          var el = event.target;
+          var root = document.getElementById('root');
+          if (busy || !el || el.tagName !== 'SCRIPT' || !el.src || (root && root.childElementCount)) return;
+          busy = true;
+          var n = tries();
+          if (n < 3) { note(n + 1); setTimeout(function () { location.reload(); }, 700 * (n + 1)); return; }
+          note(0);
+          root.innerHTML = '<main role="alert" style="min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:18px;font:900 26px system-ui;color:#19375d;background:linear-gradient(#bae6fd,#fef3c7)"><span style="font-size:84px" aria-hidden="true">🦕</span><button type="button" style="width:110px;height:110px;border-radius:50%;border:5px solid #fff;background:#16a34a;color:#fff;font-size:54px" aria-label="Try again">↻</button></main>';
+          root.querySelector('button').onclick = function () { location.reload(); };
+        }, true);
+        window.addEventListener('load', function () { setTimeout(function () { var root = document.getElementById('root'); if (root && root.childElementCount && !busy) note(0); }, 1500); });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

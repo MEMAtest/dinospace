@@ -212,7 +212,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
   // grown-up beside him. Reading and picture stories stay open to him.
   const [grownUp, setGrownUp] = useState(!askia);
   const [gate, setGate] = useState(false);
-  useGuide('storybooks', { speak, soundOn, enabled: askia });
+  useGuide('storybooks', { speak, soundOn });
   const [featuredSlug, setFeaturedSlug] = useState('');
   const [shelf, setShelf] = useState('all');
   const [ageFilter, setAgeFilter] = useState('all');
