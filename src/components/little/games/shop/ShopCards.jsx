@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { SHOPS } from './shopPlan.js';
-import { DECOR_NAMES, SHOP_NAMES, goodName } from './shopWords.js';
+import { DECOR_NAMES, PAINT_NAMES, SHOP_NAMES, goodName } from './shopWords.js';
 import { PAINT_POTS } from './shopModels.js';
 import { Icon } from './ShopIcons.jsx';
 
-const word = ({ type, id }) => (type === 'good' ? goodName(id) : type === 'decor' ? DECOR_NAMES[id] : type === 'shop' ? SHOP_NAMES[id] : 'Paint');
+const word = ({ type, id }) => (type === 'good' ? goodName(id) : type === 'decor' ? DECOR_NAMES[id] : type === 'shop' ? SHOP_NAMES[id] : PAINT_NAMES[id]);
 
 // The day's takings buy one of three things. Left alone, the first is chosen.
 export function Treats({ list, pictures, paint, onPick }) {
   const [ready, setReady] = useState(false), first = useRef(null);
   useEffect(() => { const timer = setTimeout(() => setReady(true), 7000); first.current?.focus({ preventScroll: true }); return () => clearTimeout(timer); }, []);
   return <div className="sh-over" role="dialog" aria-label="Choose something new for your shop">
-    <div className="sh-cards" data-treats="">{list.map((treat, i) => <button key={`${treat.type}${treat.id}`} ref={i ? undefined : first} type="button" onClick={() => onPick(treat)} data-keep-going={ready && !i ? '' : undefined} aria-label={word(treat)}>
+    <div className="sh-cards" data-treats="">{list.map((treat, i) => <button key={`${treat.type}${treat.id}`} ref={i ? undefined : first} type="button" onClick={() => onPick(treat)} data-keep-going={ready && !i ? '' : undefined} aria-label={treat.type === 'paint' ? `Paint the walls: ${word(treat)}` : word(treat)}>
       {treat.type === 'paint' ? <span className="sh-pot" style={{ '--pot': (PAINT_POTS[treat.id] ?? [paint])[0] }}><Icon id="paint" /></span> : <img src={pictures[`${treat.type}-${treat.id}`]} alt="" draggable={false} />}
       <b aria-hidden="true">{word(treat)}</b></button>)}</div>
   </div>;

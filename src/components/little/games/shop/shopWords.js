@@ -58,6 +58,9 @@ export const someOf = (id) => `${big(NAMES[id][1])}, please!`;
 export const SHOP_NAMES = Object.freeze({ fruit: 'Fruit shop', toys: 'Toy shop', bakery: 'Bakery', space: 'Space shop', dino: 'Dinosaur shop' });
 export const DECOR_NAMES = Object.freeze({ bunting: 'Flags', plant: 'Plant', lamps: 'Lights', balloons: 'Balloons', clock: 'Clock', fish: 'Fish' });
 
+// Pots of paint, in the order of PAINT_POTS. Seen on their cards, not spoken.
+export const PAINT_NAMES = Object.freeze(['First', 'Blue', 'Lilac', 'Peach', 'Mint', 'Pink']);
+
 // What a customer says. Two short sentences play as two recordings, so three
 // apples needs "Three!" and "Apples, please!" rather than a line of its own.
 export function asks(customer) {

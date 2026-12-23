@@ -44,7 +44,7 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
   const scene = new Scene(), camera = new PerspectiveCamera(34, 1, 0.1, 60);
   scene.add(new HemisphereLight('#ffffff', '#e8cfae', 1.75), new AmbientLight('#ffffff', 0.5));
   const sun = new DirectionalLight('#fff4d8', 2.1);
-  sun.position.set(-3.2, 8.5, 8); sun.target.position.set(0, 2, 0); sun.castShadow = true; sun.shadow.mapSize.setScalar(1536);
+  sun.position.set(-2.6, 6.6, 10); sun.target.position.set(0, 2, 0); sun.castShadow = true; sun.shadow.mapSize.setScalar(1536);
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 5.5, bottom: -5, near: 1, far: 18 }); sun.shadow.normalBias = 0.025; sun.shadow.bias = -0.0008;
   scene.add(sun, sun.target);
   const loader = new TextureLoader(), petPaint = {};
@@ -253,8 +253,9 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
   const pokes = () => [['till', parts.till, 0.6, 0.62], ['bag', bag, 0.4, 0.5], ['pet', guest?.sprite, 0, 0.75], ['train', engine, 0.3, 0.5], ...(parts.door?.visible ? [['door', parts.door, 1.5, 0.95]] : []), ...[...decor].map(([id, group]) => [id, group, { bunting: 0, lamps: 0, balloons: 1.1 }[id] ?? 0.5, { bunting: 1.5, lamps: 1.6 }[id] ?? 0.55])];
   const down = (event) => {
     cast(event.clientX, event.clientY);
-    let best = null, near = Infinity;
-    for (const [id, thing, up, r] of pokes()) { if (!thing) continue; hit.copy(thing.position); hit.y += up * thing.scale.y * (id === 'pet' ? 0 : 1); const away = hit.distanceTo(camera.position); if (ray.ray.distanceToPoint(hit) < r && away < near) { near = away; best = [id, thing]; } }
+    // The thing whose middle is closest to the finger, for its size.
+    let best = null, near = 1;
+    for (const [id, thing, up, r] of pokes()) { if (!thing) continue; hit.copy(thing.position); hit.y += up * thing.scale.y * (id === 'pet' ? 0 : 1); const miss = ray.ray.distanceToPoint(hit) / r; if (miss < near) { near = miss; best = [id, thing]; } }
     if (!best) return;
     poke(...best); onPoke?.(best[0]);
   };

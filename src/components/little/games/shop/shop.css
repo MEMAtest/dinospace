@@ -41,6 +41,7 @@
 .sh-coin{display:block;height:auto;pointer-events:none;-webkit-user-drag:none}
 .sh-row.is-coins .sh-coin{max-width:calc(var(--thing)*.86);flex:none}
 .sh-row.is-coins{align-items:center;min-height:calc(var(--thing)*.86)}
+.sh-row.is-coins[data-many="4"],.sh-row.is-coins[data-many="5"]{width:calc(var(--thing)*2.4 + 22px)}
 .sh-row.is-coins>.sh-coin{width:calc(var(--thing)*.8)!important}
 .sh-left{display:flex;align-items:center;gap:10px}
 .sh-left>b{font:900 clamp(21px,3.8vmin,34px)/1 system-ui}
@@ -96,7 +97,7 @@
 .sh-cards button:focus-visible{outline:none;border-color:#facc15}
 .sh-cards button[aria-current]{border-color:#facc15}
 .sh-cards img,.sh-pot{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:20px;background:linear-gradient(#e6f6ff,#c3e7fb)}
-.sh-pot{padding:17%}.sh-pot svg{width:100%;height:100%}
+.sh-game .sh-pot{padding:17%;background:var(--pot)}.sh-pot svg>*{stroke:#fff;stroke-width:3}.sh-pot svg{width:100%;height:100%}
 .sh-cards b{display:block;margin-top:7px;font-size:clamp(15px,2.8vmin,25px);line-height:1.1;font-weight:850}
 .sh-cards button[data-locked] img{filter:grayscale(.85) brightness(.82);opacity:.6}
 .sh-cards button>i{position:absolute;left:50%;top:42%;translate:-50% -50%;display:grid;place-items:center;width:33%;aspect-ratio:1;border-radius:50%;background:#475569d9;border:4px solid #fff}
