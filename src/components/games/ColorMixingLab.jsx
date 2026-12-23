@@ -244,7 +244,7 @@ export default function ColorMixingLab({ littleMode, onLaunchGame, onBack, playS
     if (loaded.ok) void drainPendingRewards();
   };
 
-  if (splash) return <SplashLab key={playerId} playerId={playerId} onLaunchGame={onLaunchGame} prior={padSession?.playerId===playerId?padSession:null} onLessons={snapshot=>{setPadSession(snapshot);setSplash(false);}} playSfx={playSfx} soundOn={soundOn} speak={speak}/>;
+  if (splash) return <SplashLab key={playerId} playerId={playerId} onLaunchGame={onLaunchGame} prior={padSession?.playerId===playerId?padSession:null} onLessons={(snapshot,draw)=>{setPadSession(snapshot);setSplash(false);if(draw)goCanvas();}} playSfx={playSfx} soundOn={soundOn} speak={speak}/>;
   if (freePaint) return <CreativeCanvas playerId={playerId} mixing onLessons={() => setFreePaint(false)} onBack={leave} />;
 
   const inPlay = phase === 'play';

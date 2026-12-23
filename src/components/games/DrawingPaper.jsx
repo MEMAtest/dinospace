@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import ColouringPicture from './ColouringPicture.jsx';
-import { drawMarks, drawStamps, inkPoint, makeInkSurface } from './creativeInk.js';
+import { drawMarks, drawStamps, inkPoint, makeInkSurface, pictureFrame, stampAt } from './creativeInk.js';
 import { MAX_POINTS, MAX_STAMPS, MAX_STROKES } from '../../data/creativeCanvasState.js';
 
 const CENTRE = { x: .5, y: .5 };
@@ -51,7 +51,17 @@ export default function DrawingPaper({ sheet, picture, tool, colour, size, stamp
       bitmap.height = element.height = Math.round(height * density);
       const context = bitmap.getContext('2d');
       if (!context) return;
-      base.current = { ...makeInkSurface(width, height, density, picture), bitmap };
+      const svg=element.parentElement.querySelector('[data-colouring-source]');
+      let frame;
+      if(svg){
+        const bounds=svg.getBBox();
+        if(bounds.width && bounds.height){
+          frame=pictureFrame(width,height,bounds);
+          const {left,top,scale}=frame;
+          svg.setAttribute('viewBox',[-left/scale,-top/scale,width/scale,height/scale].join(' '));
+        }
+      }
+      base.current = { ...makeInkSurface(width, height, density, picture, frame), bitmap };
       drawMarks(context, base.current, sheet.strokes);
       stampCanvas.current.width = element.width;
       stampCanvas.current.height = element.height;
@@ -101,26 +111,42 @@ export default function DrawingPaper({ sheet, picture, tool, colour, size, stamp
     if (event.pointerType === 'mouse' || active.current?.pointerId === event.pointerId) setCursor(position);
     const stroke = active.current;
     if (!stroke || stroke.pointerId !== event.pointerId) return;
-    const point = inkPoint(base.current, position, stroke.artSpace);
-    const last = stroke.points.at(-1);
-    if (Math.hypot(event.clientX - stroke.startX, event.clientY - stroke.startY) > 5) stroke.moved = true;
-    if (Math.hypot(point[0] - last[0], point[1] - last[1]) < 2) return;
-    if (stroke.points.length >= MAX_POINTS) {
-      stroke.points = stroke.points.filter((_, index, points) => index % 2 === 0 || index === points.length - 1);
+    const samples=event.nativeEvent.getCoalescedEvents?.()||[];
+    const bounds=event.currentTarget.getBoundingClientRect();
+    for(const sample of [...samples,event]){
+      const pos=sample===event?position:{
+        x:clampPosition((sample.clientX-bounds.left)/bounds.width),
+        y:clampPosition((sample.clientY-bounds.top)/bounds.height)
+      };
+      const point = inkPoint(base.current, pos, stroke.artSpace);
+      const last = stroke.points.at(-1);
+      if (Math.hypot(sample.clientX - stroke.startX, sample.clientY - stroke.startY) > 5) stroke.moved = true;
+      if (Math.hypot(point[0] - last[0], point[1] - last[1]) < 1) continue;
+      if (stroke.points.length >= MAX_POINTS) {
+        stroke.points = stroke.points.filter((_, index, points) => index % 2 === 0 || index === points.length - 1);
     }
-    stroke.points.push(point);
+      stroke.points.push(point);
+    }
     setPreview({ ...stroke });
   };
 
   const finish = (event, cancelled = false) => {
     const stroke = active.current;
     if (!stroke || stroke.pointerId !== event.pointerId) return;
+    if(!cancelled) move(event);
     active.current = null;
     setPreview(null);
     setDrawing(false);
     if (stroke.pointerType !== 'mouse' || cancelled) setCursor(null);
     if (cancelled) return;
-    if (stroke.erasing && !stroke.moved && sheet.colours[stroke.hitRegion]) {
+    if(stroke.erasing && !stroke.moved){
+      const index=stampAt(base.current,sheet.stamps,positionIn(event),stroke.hitRegion);
+      if(index!==-1){
+        onChange({...sheet,stamps:sheet.stamps.filter((_,i)=>i!==index)});
+        return;
+      }
+    }
+    if (stroke.erasing && !stroke.moved && (sheet.colours[stroke.hitRegion] || sheet.textures[stroke.hitRegion])) {
       onRegion(stroke.hitRegion, 'eraser');
       return;
     }
@@ -144,6 +170,13 @@ export default function DrawingPaper({ sheet, picture, tool, colour, size, stamp
     }
     if (!mark && (!event.shiftKey || (position.x === next.x && position.y === next.y))) return;
     const erasing = tool === 'eraser';
+    if(erasing && mark){
+      const index=stampAt(base.current,sheet.stamps,next);
+      if(index!==-1){
+        onChange({...sheet,stamps:sheet.stamps.filter((_,i)=>i!==index)});
+        return;
+      }
+    }
     if (erasing && !sheet.strokes.some(stroke => !stroke.erasing)) return;
     const points = mark ? [inkPoint(base.current, next)] : [inkPoint(base.current, position), inkPoint(base.current, next)];
     onChange({ ...sheet, strokes: [...sheet.strokes, { colour, erasing, size, points }].slice(-MAX_STROKES) });
