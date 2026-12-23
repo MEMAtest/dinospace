@@ -1,6 +1,6 @@
 // Bump the app shell cache when compiled application assets change. Media has
 // its own stable cache so an app upgrade does not discard clips already used.
-const CACHE_NAME = 'amari-discovery-v199';
+const CACHE_NAME = 'amari-discovery-v200';
 const MEDIA_CACHE_NAME = 'amari-discovery-media-v1';
 const PRECACHE_ASSETS = []; // __PRECACHE_ASSETS__
 // The illustrated selectors use public URLs outside the compiled assets.
@@ -23,7 +23,7 @@ const FLIGHT_ART = [
 const RESCUE_SOLAR_ART = [
   '/art/catalog-v3/game-ladder.webp', '/art/rescue-animals-v2/ladder-truck.webp',
   ...['kitten','bunny','puppy','chick','panda'].map(id => `/art/rescue-animals-v2/animal-${id}.webp`),
-  '/art/catalog-v3/game-solar.webp', '/art/catalog-v3/game-firerescue.webp', '/art/catalog-v3/game-rescuestreet.webp', '/art/catalog-v3/game-trainbuilder.webp', '/art/catalog-v3/game-marblerun.webp',
+  '/art/catalog-v3/game-solar.webp', '/art/catalog-v3/game-firerescue.webp', '/art/catalog-v3/game-rescuestreet.webp', '/art/catalog-v3/game-trainbuilder.webp', '/art/catalog-v3/game-marblerun.webp', '/art/catalog-v3/game-shop.webp',
   ...['numbertown','firstsounds','wordrescue','eagleeyes','jigsaws','dinopark','spaceexplorer','artstudio'].map(id => `/art/catalog-v3/game-${id}.webp`),
   ...['meadow','dino','snow','beach','city','jungle','moon','candy'].map(id => `/art/train/map-${id}.webp`),
   ...['bronto','ankylo','trike','stego','ptero','trex'].map(id => `/art/shadow-match-v1/${id}.webp`),

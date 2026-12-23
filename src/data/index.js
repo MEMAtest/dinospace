@@ -1002,6 +1002,7 @@ export const GAME_LABELS = {
   rescuestreet: 'Rescue Street',
   trainbuilder: 'Train Builder',
   marblerun: 'Marble Run',
+  shop: 'The Shop',
   numbertown: 'Number Town',
   firstsounds: 'Sound Safari',
   wordrescue: 'Word Rescue',
