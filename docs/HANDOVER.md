@@ -88,3 +88,9 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - Block Builder lives in `src/components/little/games/blocks/`: `blockLogic.js`, `blockPlans.js` and `blockStore.js` are pure and tested in `test/blockBuilder.test.mjs`; `blockWorld.js`, `blockCrowd.js` and `blockLife.js` draw it. One build per world and child.
 - In "My own" railway, `freeRiders.js` is the passengers, `freeCross.js` bridges, tunnels and level crossings, `freeCamera.js` the driver's seat. Pure parts are tested in `test/trainFreeLife.test.mjs`, which also loads real v201 saves.
 - Grown-ups is `src/components/grownups/`. "Save a copy" (`familySave.js`, `familyFile.js`) picks up every localStorage key by itself; only keys listed in `STAYS_HERE` are left out. A save that holds several creations goes in `HOLDS_MANY`. The weekly page reads `playLog.js`, filled by `PlayTimer.jsx`, which also runs rest time (`playTime.js`). There is no online copy and no code to type: the owner asked for it to stay that simple.
+
+## v203 (24 December 2026)
+
+- **Askia: First Sounds and Big Tracing** (`src/components/little/games/letters/`). Only s, a, t, p, i, n have recorded pure sounds; the other letters use a second word with the same start. The vehicle in Big Tracing is picked up by landing on it or sliding onto it.
+- **Pattern Parade, Memory Match, Time Teller, German Garage** rebuilt to open straight into play (`src/components/games/{parade,memory,time,german,older}`). Old saves still load.
+- **Finger drags:** `DragItem` sets `touch-action: none` inline, because a game's own button rule once beat the class and the browser cancelled every finger drag while the mouse still worked. Test drags with real touch events.
