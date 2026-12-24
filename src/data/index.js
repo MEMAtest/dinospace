@@ -956,7 +956,7 @@ export const ACHIEVEMENTS = [
   { id: 'color_mixer', name: 'Color Scientist', emoji: '🎨', desc: 'Mix 10 colors', check: (g) => (g.colormix || 0) >= 10 },
   { id: 'odd_master', name: 'Sharp Eye', emoji: '👁️', desc: 'Find 15 odd ones out', check: (g) => (g.oddoneout || 0) >= 15 },
   { id: 'astro_grad', name: 'Space Graduate', emoji: '🎓', desc: 'Complete all Astronaut missions', check: (g) => (g.astronaut || 0) >= 38 },
-  { id: 'puzzle_king', name: 'Puzzle King', emoji: '👑', desc: 'Complete 10 puzzles', check: (g) => (g.puzzle || 0) >= 10 },
+  { id: 'puzzle_king', name: 'Puzzle King', emoji: '👑', desc: 'Complete 10 puzzles', check: (g) => (g.jigsaws || 0) + (g.puzzle || 0) + (g.dinojigsaw || 0) >= 10 },
   { id: 'grid_master', name: 'Grid Master', emoji: '⭕', desc: 'Win 5 tic-tac-toe rounds', check: (g) => (g.tictactoe || 0) >= 5 },
   { id: 'word_rescuer', name: 'Word Rescuer', emoji: '🛟', desc: 'Rescue 8 Hangman words', check: (g) => (g.hangman || 0) >= 8 },
   { id: 'all_rounder', name: 'All Rounder', emoji: '🏅', desc: 'Try every game', check: (g) => Object.keys(g).filter((k) => g[k] > 0).length >= 14 },
@@ -1251,7 +1251,7 @@ export const DAILY_CHALLENGES = [
   { id: 'astro3', game: 'astronaut', event: 'answer_correct', desc: 'Complete 3 astronaut questions', target: 3, emoji: '👨‍🚀' },
   { id: 'pattern3', game: 'pattern', event: 'answer_correct', desc: 'Solve 3 patterns', target: 3, emoji: '🔷' },
   { id: 'count5', game: 'counting', event: 'answer_correct', desc: 'Count 5 groups of stars', target: 5, emoji: '🔢' },
-  { id: 'puzzle1', game: 'puzzle', event: 'level_completed', desc: 'Complete a jigsaw puzzle', target: 1, emoji: '🧩' },
+  { id: 'puzzle1', game: 'jigsaws', event: 'level_completed', desc: 'Complete a jigsaw puzzle', target: 1, emoji: '🧩' },
   { id: 'letters3', game: 'letters', event: 'answer_correct', desc: 'Match 3 letters', target: 3, emoji: '🚀' },
   { id: 'grid1', game: 'tictactoe', event: 'round_completed', desc: 'Finish a cosmic tic-tac-toe round', target: 1, emoji: '⭕' },
 ];

@@ -5,9 +5,9 @@ import { BONUS_GAME_IDS, gameSearchTerms, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_
 
 const PLAYABLE_GAME_IDS = [
   'make10', 'tictactoe', 'hangman', 'dino', 'jet', 'solar', 'german', 'math', 'letters',
-  'memory', 'pattern', 'spot', 'puzzle', 'trace', 'phonics', 'addition', 'subtraction',
+  'memory', 'pattern', 'spot', 'trace', 'phonics', 'addition', 'subtraction',
   'astronaut', 'worldmap', 'counting', 'words', 'storybooks', 'colormix', 'oddoneout', 'timeteller', 'numberline', 'chess',
-  'dinojigsaw', 'shadowmatch', 'rocketbuilder', 'fuelup', 'trainbuilder', 'marblerun', 'shop', 'rescuestreet', 'firerescue', 'ladder',
+  'jigsaws', 'shadowmatch', 'rocketbuilder', 'fuelup', 'trainbuilder', 'marblerun', 'shop', 'rescuestreet', 'firerescue', 'ladder',
   'codecadets', 'writingdesk', 'factfinder', 'dinodiscovery',
 ];
 

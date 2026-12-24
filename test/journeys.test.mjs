@@ -19,6 +19,10 @@ test('each game belongs to one journey at most, and Askia only meets journeys wi
   assert.equal(tileFor('ladder', true), 'rescuestreet');
   assert.deepEqual(tilesFor(['addition', 'counting', 'chess']), ['numbertown', 'chess']);
   assert.equal(journeyOf('chess'), null);
+  // The two old jigsaw games are one game now, not a journey.
+  for (const id of ['dinojigsaw', 'puzzle', 'jigsaws']) assert.equal(tileFor(id), 'jigsaws');
+  assert.equal(getJourney('jigsaws'), null);
+  assert.deepEqual(tilesFor(['puzzle', 'dinojigsaw'], true), ['jigsaws']);
 });
 
 test('finishing every stop, in any order, goes round once and starts again', () => {
@@ -62,7 +66,7 @@ test('every game that hands out a claimed star can really save it', () => {
   // Rescue Street and Train Builder once lost their stars here.
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
   const ids = app.match(/lessonOwnsRetry = Boolean\(rewardToken && \[([^\]]+)\]/)[1].match(/[a-z0-9]+/g);
-  assert.ok(ids.includes('trainbuilder') && ids.includes('rescuestreet') && ids.includes('journey'));
+  assert.ok(ids.includes('trainbuilder') && ids.includes('rescuestreet') && ids.includes('jigsaws') && ids.includes('journey'));
   for (const id of ids) {
     const storage = memory(), token = rewardClaimToken(id, 'check-1');
     const first = commitPlayerReward('amari', {}, 2, id, storage, { rewardToken: token });
