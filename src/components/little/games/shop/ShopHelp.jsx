@@ -5,15 +5,15 @@ const shown = (root) => [...root.querySelectorAll('[data-tell]')].filter((el) =>
 
 // The question mark. It points at each part of the shop in turn and says what
 // it is for. Tapping any picture explains that one instead of pressing it.
-export default function ShopHelp({ root, say, onClose }) {
+export default function ShopHelp({ root, say, onClose, tell = TELL }) {
   const [at, setAt] = useState(null), box = useRef(null), closing = useRef(onClose);
   useEffect(() => { closing.current = onClose; });
 
   const point = useCallback((el, tour) => {
     const r = el.getBoundingClientRect(), id = el.dataset.tell;
     setAt({ id, tour, x: r.left, y: r.top, w: r.width, h: r.height });
-    say(TELL[id].line);
-  }, [say]);
+    say(tell[id].line);
+  }, [say, tell]);
   useEffect(() => {
     const start = setTimeout(() => { const [el] = shown(root()); if (el) point(el, true); }, 60);
     box.current?.focus();
@@ -26,9 +26,9 @@ export default function ShopHelp({ root, say, onClose }) {
     const timer = setTimeout(() => {
       const list = shown(root()), next = at.tour ? list[list.findIndex((el) => el.dataset.tell === at.id) + 1] : null;
       if (next) point(next, true); else closing.current();
-    }, sayTime(TELL[at.id].line) + (at.tour ? 0 : 1800));
+    }, sayTime(tell[at.id].line) + (at.tour ? 0 : 1800));
     return () => clearTimeout(timer);
-  }, [at, point, root]);
+  }, [at, point, root, tell]);
 
   const press = ({ clientX: x, clientY: y }) => {
     const hit = shown(root()).filter((el) => { const r = el.getBoundingClientRect(); return x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6; });
@@ -45,7 +45,7 @@ export default function ShopHelp({ root, say, onClose }) {
     {at && <>
       <i className="sh-ring" style={{ left: at.x - 8, top: at.y - 8, width: at.w + 16, height: at.h + 16 }} />
       <p key={at.id} className="sh-tell" data-low={low || undefined} aria-live="polite" style={{ '--x': `${at.x + at.w / 2}px`, ...(low ? { bottom: gap } : { top: gap }) }}>
-        <b>{TELL[at.id].word}</b><span>{TELL[at.id].line}</span>
+        <b>{tell[at.id].word}</b><span>{tell[at.id].line}</span>
       </p>
     </>}
   </div>;

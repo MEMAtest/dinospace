@@ -1,0 +1,119 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { GameBackButton } from '../../shared/Navigation.jsx';
+import Refresh from '../../shared/Refresh.jsx';
+import ShopHelp from '../../little/games/shop/ShopHelp.jsx';
+import CurriculumQuest from '../CurriculumQuest.jsx';
+import Mission from './Mission.jsx';
+import { Museum, Passport } from './QuestBooks.jsx';
+import { Icon } from './QuestIcons.jsx';
+import { FINDS, KEEP, MISSIONS, PLACE_IDS, missionsIn } from './questPlan.js';
+import { alarmAt, doneIn, nextIn, readQuest, writeQuest } from './questStore.js';
+import { PLACE_WORDS, SAY, TALK, TELL } from './questWords.js';
+import { createQuestWorld } from './questWorld.js';
+import { printCanvas } from './oldModels.js';
+import { useCrew } from './useCrew.js';
+import './worldQuest.css';
+
+const RIDES = { ocean: 'sub', savanna: 'truck', egypt: 'buggy' };
+const PRINTS = ['elephant', 'giraffe', 'lion', 'ostrich', 'camel'];
+
+function Quest({ playerId, playSfx, soundOn, onToggleSound, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange, onQuiz }) {
+  const [save, setSave] = useState(() => readQuest(playerId)), [view, setView] = useState('globe'), [mission, setMission] = useState(null), [run, setRun] = useState(0), [flying, setFlying] = useState(false), [panel, setPanel] = useState(null), [curtain, setCurtain] = useState(null);
+  const [pictures, setPictures] = useState(() => Object.fromEntries(PRINTS.map((id) => [`print-${id}`, printCanvas(id, '#6b4a1c').toDataURL()]))), [ready, setReady] = useState(false), [broken, setBroken] = useState(false), [worlds, setWorlds] = useState(0);
+  const root = useRef(null), host = useRef(null), world = useRef(null), act = useRef({}), crew = useCrew(soundOn), { say, then, soon, stop } = crew;
+  const reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
+  const alarm = alarmAt(save), call = nextIn(save, alarm);
+  useEffect(() => { onPhaseChange?.(view === 'globe' ? 'finish' : 'play'); }, [onPhaseChange, view]);
+
+  // Pictures are taken of the real models, once each, a few at a time.
+  const wanted = useRef(new Set()), taking = useRef(null);
+  const picture = useCallback((ids) => {
+    ids.forEach((id) => wanted.current.add(id));
+    const take = () => { taking.current = null; const w = world.current; if (!w) return; const made = {}, start = performance.now(); for (const id of wanted.current) { wanted.current.delete(id); made[id] = w.snap(id); if (performance.now() - start > 24) break; } setPictures((old) => ({ ...made, ...old })); if (wanted.current.size) taking.current = setTimeout(take, 16); };
+    taking.current ??= setTimeout(take, 0);
+  }, []);
+  const have = useRef(pictures); useEffect(() => { have.current = pictures; });
+  const ask = useCallback((ids) => picture(ids.filter((id) => !have.current[id])), [picture]);
+
+  const openGlobe = useCallback((from) => {
+    const w = world.current, now = readNow.current, ring = alarmAt(now); if (!w) return;
+    w.globe({ alarm: ring, from, pins: PLACE_IDS.map((place) => ({ place, who: KEEP[nextIn(now, place)], pin: MISSIONS[nextIn(now, place)].pin, done: doneIn(now, place) === missionsIn(place).length })) });
+  }, []);
+  const readNow = useRef(save); useEffect(() => { readNow.current = save; }, [save]);
+
+  // ---- the 3D world, made once and used for everything -------------------------------------
+  useEffect(() => {
+    const canvas = document.createElement('canvas'), box = host.current; canvas.className = 'wq-canvas'; canvas.setAttribute('aria-hidden', 'true'); box.prepend(canvas); let made = null, live = true;
+    try {
+      made = createQuestWorld(canvas, { reduced, onPoke: (kind, place) => act.current.pin?.(place), onLost: () => { if (worlds < 2) setWorlds(worlds + 1); else setBroken(true); } });
+      canvas.quest = made; world.current = made; openGlobe(readNow.current.last ? MISSIONS[readNow.current.last].pin : null);
+      queueMicrotask(() => { if (!live) return; setReady(true); setView('globe'); setMission(null); ask(['pip', ...Object.values(RIDES), ...Object.values(KEEP)]); });
+    } catch (error) { console.warn('World Quest needs 3D pictures', error); canvas.remove(); queueMicrotask(() => setBroken(true)); }
+    return () => { live = false; clearTimeout(taking.current); taking.current = null; stop(); world.current = null; made?.dispose(); canvas.remove(); };
+  }, [ask, openGlobe, reduced, stop, worlds]);
+
+  const hello = useRef(false);
+  useEffect(() => { if (!ready || view !== 'globe' || hello.current) return; hello.current = true; soon(400, () => { say(save.visits ? SAY.globe : SAY.hello); then(TALK[call].call); }); }, [call, ready, save.visits, say, soon, then, view]);
+  // Keep his ship clear of the tray and the cards at the bottom.
+  useEffect(() => {
+    const measure = () => { const el = host.current?.querySelector('.wq-dock, .wq-tray, .wq-finds'); world.current?.setInset(el ? Math.min(host.current.clientHeight * 0.45, el.offsetHeight) : 0); };
+    const watch = new MutationObserver(measure); watch.observe(host.current, { childList: true, subtree: true }); const size = new ResizeObserver(measure); size.observe(host.current); measure(); return () => { watch.disconnect(); size.disconnect(); };
+  }, [worlds]);
+
+  const start = (id) => {
+    if (flying || !world.current) return; const { place, pin } = MISSIONS[id]; stop(); setPanel(null); setFlying(true); playSfx?.('launch'); say(SAY.go);
+    world.current.globe({ alarm: place, from: save.last ? MISSIONS[save.last].pin : null, pins: PLACE_IDS.map((one) => ({ place: one, who: KEEP[one === place ? id : nextIn(save, one)], pin: one === place ? pin : MISSIONS[nextIn(save, one)].pin, done: false })) });
+    world.current.flyTo(place, () => { setCurtain({ place, on: true }); playSfx?.('whoosh'); soon(reduced ? 60 : 620, () => { setMission(id); setRun((n) => n + 1); setView('mission'); setFlying(false); soon(420, () => setCurtain({ place, on: false })); }); });
+  };
+  const visit = (place) => { if (flying) return; playSfx?.('tap'); start(nextIn(save, place)); };
+  useEffect(() => { act.current.pin = visit; });
+  const home = useCallback(() => {
+    const from = readNow.current.last ? MISSIONS[readNow.current.last].pin : null, place = mission && MISSIONS[mission].place; stop(); setCurtain({ place, on: true }); playSfx?.('whoosh');
+    soon(reduced ? 60 : 620, () => { setView('globe'); setMission(null); openGlobe(from); soon(260, () => setCurtain({ place, on: false })); const now = readNow.current; say(SAY.globe); then(TALK[nextIn(now, alarmAt(now))].call); });
+  }, [mission, openGlobe, playSfx, reduced, say, soon, stop, then]);
+  const store = useCallback((next) => { readNow.current = next; setSave(next); writeQuest(playerId, next); }, [playerId]);
+
+  const keys = (event) => { const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key]; if (!way || view !== 'mission') return; const sea = mission && MISSIONS[mission].place === 'ocean'; world.current?.push(way[0], sea ? -way[1] : way[1]); event.preventDefault(); };
+  const getWorld = useCallback(() => world.current, []);
+  const getRoot = useCallback(() => root.current, []), all = { ...TELL, ...PLACE_WORDS };
+  const shut = () => { setPanel(null); stop(); };
+  return <div ref={root} className="wq-game" data-board-focus="" data-view={view} onKeyDown={keys}>
+    <header className="little-focus-header game-back-bar">
+      <GameBackButton onClick={view === 'globe' ? onBack : home} label={view === 'globe' ? 'Back to Explore' : 'Back to the globe'} />
+      <h1 className="sr-only">World Quest{mission && view === 'mission' ? `: ${TALK[mission].title}` : ''}</h1>
+      <span className="wq-gap" />
+      {view === 'globe' && <>
+        <button type="button" className="wq-top" data-tell="passport" disabled={flying} onClick={() => { playSfx?.('click'); setPanel('passport'); say(SAY.passport); }} aria-label="Passport"><Icon id="passport" /><b aria-hidden="true">{TELL.passport.word}</b></button>
+        <button type="button" className="wq-top" data-tell="museum" disabled={flying} onClick={() => { playSfx?.('click'); setPanel('museum'); say(SAY.museum); }} aria-label="Museum"><Icon id="museum" /><b aria-hidden="true">{TELL.museum.word}</b></button>
+        <button type="button" className="wq-top" data-tell="quiz" disabled={flying} onClick={() => { playSfx?.('click'); onQuiz(); }} aria-label="Quiz"><Icon id="quiz" /><b aria-hidden="true">{TELL.quiz.word}</b></button>
+      </>}
+      <button type="button" className="wq-top wq-ask" disabled={flying} onClick={() => setPanel('help')} aria-label="What does each thing do?"><i aria-hidden="true">?</i><b aria-hidden="true">Help</b></button>
+      <button type="button" className="wq-top" data-tell="sound" onClick={() => { cancelNarration?.(); onToggleSound?.(); }} aria-label={soundOn ? 'Turn sound off' : 'Turn sound on'}><Icon id={soundOn ? 'on' : 'off'} /><b aria-hidden="true">Sound</b></button>
+    </header>
+    <main className="wq-stage" ref={host} data-place={mission ? MISSIONS[mission].place : 'globe'}>
+      {broken && <div className="wq-broken"><Icon id="globe" /><button type="button" onClick={onQuiz}>Play the quiz</button></div>}
+      {!broken && view === 'globe' && <div className="wq-dock" data-flying={flying || undefined}>{PLACE_IDS.map((place) => { const loud = place === alarm, who = FINDS[nextIn(save, place)][0]; return <button key={place} type="button" className="wq-place" data-tell={place} data-place={place} data-alarm={loud || undefined} disabled={flying} onClick={() => visit(place)} aria-label={`${PLACE_WORDS[place].word}: ${TALK[nextIn(save, place)].call} ${doneIn(save, place)} of ${missionsIn(place).length} done`}>
+        {loud && <span className="wq-siren" aria-hidden="true"><Icon id="siren" /></span>}
+        <img className="wq-ride" src={pictures[RIDES[place]]} alt="" />{loud && pictures[who] && <span className="wq-who" aria-hidden="true"><img src={pictures[who]} alt="" /></span>}
+        <b aria-hidden="true">{PLACE_WORDS[place].word}</b><span className="wq-dots" aria-hidden="true">{missionsIn(place).map(({ id }) => <i key={id} data-on={save.done[id] ? '' : undefined} />)}</span></button>; })}</div>}
+      {!broken && (view === 'mission' || crew.line) && <button type="button" className="wq-crew" data-tell="crew" onClick={() => { playSfx?.('tap'); if (crew.line) say(crew.line); }} aria-label={`Hear again: ${crew.line}`}><img src={pictures.pip} alt="" /><span aria-hidden="true"><Icon id="hear" /></span></button>}
+      {!broken && view === 'mission' && mission && <Mission key={run} id={mission} world={getWorld} ready={ready} save={save} crew={crew} pictures={pictures} picture={ask} playSfx={playSfx} onSave={store} onCelebrate={onCelebrate} onGameEvent={onGameEvent} onDone={home} />}
+      {curtain && <div className="wq-curtain" data-on={curtain.on || undefined} data-place={curtain.place} aria-hidden="true" />}
+    </main>
+    {panel === 'passport' && <Passport save={save} pictures={pictures} onPick={(id) => { playSfx?.('tap'); start(id); }} onLocked={() => { playSfx?.('oops'); say(SAY.empty); }} onClose={shut} />}
+    {panel === 'museum' && <Museum save={save} pictures={pictures} say={(line) => { playSfx?.('chime'); say(line); }} onClose={shut} />}
+    {panel === 'help' && <ShopHelp root={getRoot} say={say} tell={all} onClose={shut} />}
+  </div>;
+}
+
+// The quick quiz, with the look it always had.
+const Quiz = ({ onLeave, ...props }) => <div className="discovery-game-surface" data-discovery-game="worldmap" data-discovery-world="explore" data-shared-game-exit="" style={{ '--discovery-game-art': 'url("/art/catalog-v3/game-worldmap.webp")' }}>
+  <nav className="game-back-bar shared-game-exit" aria-label="Game navigation"><GameBackButton onClick={onLeave} label="Back" /><span className="exit-title">World Quest</span><Refresh /></nav>
+  <div className="discovery-game-content"><CurriculumQuest {...props} onBack={onLeave} /></div>
+</div>;
+
+export default function WorldQuest(props) {
+  // A link to one topic (from Fact Finder, or coming back from the clock) opens the quiz.
+  const [quiz, setQuiz] = useState(Boolean(props.initialModule));
+  return quiz ? <Quiz {...props} onLeave={props.initialModule ? props.onBack : () => setQuiz(false)} /> : <Quest key={props.playerId} {...props} onQuiz={() => setQuiz(true)} />;
+}

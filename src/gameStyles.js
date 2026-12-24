@@ -57,3 +57,4 @@ import './components/little/games/blocks/blockBuilder.css';
 import './components/little/games/band/band.css';
 import './components/little/games/letters/firstSounds.css';
 import './components/little/games/letters/bigTrace.css';
+import './components/games/worldquest/worldQuest.css';

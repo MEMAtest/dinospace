@@ -1,0 +1,95 @@
+import { BufferAttribute, CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace } from 'three';
+import { bake } from '../../little/games/train/trainModels.js';
+import { questKit } from './questKit.js';
+import { buildThing } from './questModels.js';
+import { PLACES, seaFloor } from './questPlan.js';
+
+const odd = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+const painted = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const map = new CanvasTexture(c); map.colorSpace = SRGBColorSpace; map.anisotropy = 4; return map; };
+const fade = (stops) => painted(8, 512, (g, w, h) => { const paint = g.createLinearGradient(0, 0, 0, h); stops.forEach(([at, colour]) => paint.addColorStop(at, colour)); g.fillStyle = paint; g.fillRect(0, 0, w, h); });
+
+// How each hour of the day looks on land.
+const HOURS = {
+  day: { sky: [[0, '#58b8f5'], [0.55, '#bfe9ff'], [0.75, '#fff3d6']], sun: ['#fff1cf', 2.5], air: ['#ffffff', '#d9b98a', 1.7], fog: '#e6f3f6' },
+  sunset: { sky: [[0, '#6a6fd0'], [0.45, '#ff9e7a'], [0.75, '#ffd98f']], sun: ['#ffc07a', 2.4], air: ['#ffe2cf', '#c98a6a', 1.5], fog: '#ffcf9f' },
+  night: { sky: [[0, '#101a4d'], [0.6, '#2c3f8f'], [0.8, '#5a64b8']], sun: ['#aebcff', 1.5], air: ['#9fb0ff', '#4a5088', 1.5], fog: '#3a4794' },
+};
+
+// Everything that stands still is melted into one piece, so it is quick to draw.
+function melted(k, things, solid, glow) {
+  const all = new Group(), made = new Map();
+  for (const [id, x, y, z, size = 1, turn = 0, tall = 1] of things) {
+    if (!made.has(id)) { const one = buildThing(k, id); one.userData.wheels = undefined; made.set(id, one); }
+    const copy = made.get(id).clone(); copy.position.set(x, y, z); copy.rotation.y = turn; copy.scale.set(size, size * tall, size); all.add(copy);
+  }
+  bake(all, solid, glow); all.children.forEach((mesh) => { mesh.castShadow = false; });
+  return all;
+}
+
+export function makeScenery(scene, place, time, { solid, glow, keep, low }) {
+  const k = questKit({ low: true }), group = new Group(), own = [], hold = (thing) => { own.push(thing); return thing; }, moving = [];
+  scene.add(group);
+  let look, blocks = [];
+  if (place === 'ocean') {
+    // The sea bed.
+    const wide = 110, deep = 46, shape = hold(new PlaneGeometry(wide, deep, 110, 16)), at = shape.attributes.position, colour = new Float32Array(at.count * 3), near = new Color('#f7dfa0'), far = new Color('#59639a'), tint = new Color();
+    shape.rotateX(-Math.PI / 2);
+    for (let i = 0; i < at.count; i += 1) { const x = at.getX(i), z = at.getZ(i) - 2, wave = Math.sin(x * 0.55 + z * 0.3) * 0.16 + Math.sin(x * 0.21 - z * 0.62) * 0.24, rise = Math.max(0, -z - 4) * 0.3; at.setZ(i, z); at.setY(i, seaFloor(x) - 0.2 + wave * Math.min(1, Math.abs(z) / 2.5) + rise); tint.lerpColors(near, far, Math.min(1, Math.max(0, (-seaFloor(x) - 9.5) / 15))); tint.multiplyScalar(0.94 + odd(i) * 0.1).toArray(colour, i * 3); }
+    shape.setAttribute('color', new BufferAttribute(colour, 3)); shape.computeVertexNormals();
+    const bed = new Mesh(shape, hold(new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }))); bed.receiveShadow = true; group.add(bed);
+    // The water behind: sunny at the top, black at the bottom.
+    const back = new Mesh(hold(new PlaneGeometry(150, 58)), hold(new MeshBasicMaterial({ map: hold(fade([[0, '#d9f6ff'], [0.14, '#8fe3ff'], [0.2, '#3fb9f0'], [0.38, '#1f86d6'], [0.56, '#154f9f'], [0.72, '#0c2a63'], [1, '#050f2c']])), fog: false }))); back.position.set(0, -17, -23); group.add(back);
+    const top = new Mesh(hold(new PlaneGeometry(110, 26, 70, 8)), hold(new MeshStandardMaterial({ color: '#c9f3ff', emissive: '#5cc6ee', emissiveIntensity: 0.45, transparent: true, opacity: 0.62, roughness: 0.2, side: 2 }))); top.rotation.x = -Math.PI / 2; top.position.set(0, 0, -8); group.add(top);
+    const surf = top.geometry.attributes.position, base = Float32Array.from(surf.array);
+    moving.push((now) => { for (let i = 0; i < surf.count; i += 1) surf.setZ(i, Math.sin(base[i * 3] * 0.6 + now / 700) * 0.16 + Math.sin(base[i * 3 + 1] * 0.8 + now / 900) * 0.12); surf.needsUpdate = true; });
+    // Sunbeams.
+    const beam = hold(new MeshBasicMaterial({ map: hold(fade([[0, '#ffffff00'], [0.16, '#ffffff22'], [0.4, '#ffffff99'], [0.75, '#ffffff22'], [1, '#ffffff00']])), transparent: true, opacity: 0.3, depthWrite: false, fog: false })), ray = hold(new PlaneGeometry(1.7, 17));
+    for (let i = 0; i < 8; i += 1) { const m = new Mesh(ray, beam); m.position.set(-30 + i * 7.4, -6.6, -6 - odd(i) * 5); m.rotation.z = -0.22; m.scale.x = 0.6 + odd(i + 4) * 1.3; m.renderOrder = 2; group.add(m); }
+    moving.push((now) => { beam.opacity = 0.24 + Math.sin(now / 1700) * 0.07; });
+    const things = [];
+    for (let i = 0; i < (low ? 46 : 66); i += 1) {
+      const x = -31 + odd(i) * 62, z = -1.8 - odd(i + 200) * 8.5, y = seaFloor(x) - 0.25 + Math.max(0, -z - 4) * 0.3, size = 0.75 + odd(i + 90) * 0.75, turn = odd(i + 31) * 6;
+      const id = x < 1 ? ['coral', 'fancoral', 'braincoral', 'seagrass', 'anemone', 'coral', 'seagrass', 'stone'][i % 8] : x < 10 ? ['seagrass', 'stone', 'seagrass', 'stone'][i % 4] : ['stone', 'stone', 'fancoral'][i % 3];
+      things.push([id, x, y, z, size * (id === 'stone' ? 1.5 : id === 'seagrass' ? 1.6 : 1.15), id === 'fancoral' ? (odd(i) - 0.5) : turn]);
+    }
+    for (let i = 0; i < 12; i += 1) { const x = -27 + i * 4.6 + odd(i) * 2; things.push([x < 4 ? ['starfish', 'seagrass', 'shellM'][i % 3] : 'stone', x, seaFloor(x) - 0.12, 2 + odd(i) * 1.6, 0.5 + odd(i + 9) * 0.4, odd(i + 2) * 6]); }
+    group.add(melted(k, things, solid, glow));
+    // Little lights in the deep.
+    const stars = new Group(); for (let i = 0; i < 34; i += 1) { const x = 3 + odd(i) * 28; k.ball(stars, 0.06 + (i % 3) * 0.03, ['#8ff6ff', '#c9a2ff', '#a8ffb0'][i % 3], x, seaFloor(x) + 0.2 + odd(i + 50) * 5, -2 - odd(i + 8) * 7, true); } bake(stars, solid, glow); group.add(stars);
+    look = { fog: ['#2a7fc0', 26, 62], air: ['#e4f8ff', '#8fb4c8', 2.3], sun: ['#fffbe6', 2] };
+  } else {
+    const hour = HOURS[time], sandy = place === 'egypt', { half: [w, h] } = PLACES[place];
+    const [base, light, dark] = sandy ? ['#f0cd8d', '#f8dfab', '#dfb56d'] : ['#d9c063', '#e8d580', '#b5b450'];
+    const map = hold(painted(1024, 1024, (g, S) => {
+      g.fillStyle = base; g.fillRect(0, 0, S, S);
+      for (let i = 0; i < 240; i += 1) { g.globalAlpha = 0.16; g.fillStyle = i % 2 ? light : dark; g.beginPath(); g.ellipse(odd(i) * S, odd(i + 300) * S, 30 + odd(i + 7) * 90, 14 + odd(i + 70) * 34, 0, 0, 7); g.fill(); }
+      g.globalAlpha = 0.5; g.lineWidth = 3; g.lineCap = 'round';
+      for (let i = 0; i < 520; i += 1) { const x = odd(i + 600) * S, y = odd(i + 900) * S; g.strokeStyle = i % 2 ? light : dark; g.beginPath(); if (sandy) { g.moveTo(x, y); g.quadraticCurveTo(x + 24, y - 8, x + 52, y); } else { g.moveTo(x, y); g.lineTo(x + 5, y - 13); g.moveTo(x, y); g.lineTo(x - 4, y - 11); } g.stroke(); }
+    })); map.wrapS = map.wrapT = RepeatWrapping; map.repeat.set(7, 4);
+    const ground = new Mesh(hold(new PlaneGeometry(170, 96, 60, 36)), hold(new MeshStandardMaterial({ map, roughness: 1 }))), at = ground.geometry.attributes.position;
+    ground.geometry.rotateX(-Math.PI / 2); for (let i = 0; i < at.count; i += 1) { const x = at.getX(i), z = at.getZ(i), out = Math.max(0, Math.abs(x) - w - 3, -z - h - 2); at.setY(i, Math.min(5, out * (sandy ? 0.22 : 0.09)) * (0.65 + Math.sin(x * 0.3 + z * 0.24) * 0.35)); } ground.geometry.computeVertexNormals(); ground.receiveShadow = true; group.add(ground);
+    const sky = hold(fade(hour.sky)); scene.background = sky;
+    const things = [], put = (id, n, from, size, grow = 0.4) => { for (let i = 0; i < n; i += 1) { const x = -34 + odd(i + from) * 68, back = ['acacia', 'baobab', 'palm'].includes(id) || i % 5 < 3, z = back ? -h - 1 - odd(i + from + 40) * 9 : h + 1.4 + odd(i + from + 40) * 1.6; things.push([id, x, 0, z, size + odd(i + from + 80) * grow, odd(i + from) * 6]); } };
+    if (sandy) {
+      put('palm', low ? 10 : 15, 3, 1.5, 0.7); put('stone', 18, 60, 0.7, 0.9); put('grass', 14, 90, 0.8, 0.4);
+      things.push(['pyramid', -20, -0.4, -33, 13, 0], ['pyramid', 1, -0.4, -39, 16.5, 0], ['pyramid', 21, -0.4, -33, 9.5, 0]);
+      for (let i = 0; i < 6; i += 1) things.push(['column', -12 + i * 2.7, 0, -13.6, 1.5, 0, i === 2 ? 0.45 : i === 4 ? 0.7 : 1]);
+      things.push(['tent', -23, 0, 1.5, 2.4, 0.5], ['tent', -21, 0, -5, 1.9, -0.2]); for (const [x, z, s] of [[24, -6, 1.8], [16.5, -7.6, 1.6], [25.2, -1, 1.5], [22, -7.8, 2]]) things.push(['palm', x, 0, z, s, x]);
+      for (let i = 0; i < 9; i += 1) things.push(['reeds', 17 + odd(i) * 7, 0, -6 + odd(i + 4) * 0.7, 1.3, i]);
+      const pool = new Mesh(hold(roundPlane(3.6, 2)), hold(new MeshStandardMaterial({ color: '#41b9ee', roughness: 0.12, metalness: 0.1 }))); pool.rotation.x = -Math.PI / 2; pool.position.set(20.5, 0.05, -4.2); pool.receiveShadow = true; group.add(pool);
+      blocks = [[20.5, -4.6, 2.3], [-23, 1.5, 2.6], [-21, -5, 2]];
+    } else {
+      put('acacia', low ? 13 : 19, 3, 1.35, 0.7); put('baobab', 5, 41, 1.4, 0.5); put('stone', 12, 60, 0.7, 1.1); put('grass', low ? 26 : 40, 90, 1, 0.7);
+      for (let i = 0; i < (low ? 24 : 40); i += 1) things.push(['grass', -26 + odd(i + 500) * 52, 0, -11 + odd(i + 540) * 22, 0.55 + odd(i) * 0.35, i]);
+      for (const [x, z, s] of [[-9, -5.4, 1.3], [4, -9.6, 1.25], [-20, -7, 1.2]]) { things.push(['acacia', x, 0, z, s, x]); blocks.push([x, z, 0.9]); }
+      for (const [x, z, s] of [[-2.5, 3.2, 1.2], [15.4, -8.6, 1.4]]) { things.push(['stone', x, 0, z, s, x]); blocks.push([x, z, 1]); }
+      const peak = k.cone(group, 24, 12, time === 'night' ? '#4a5aa8' : '#8fa6cf', 8, 4, -62, 26); peak.castShadow = false; const cap = k.cone(group, 8.2, 4.1, '#ffffff', 8, 8.05, -61.8, 26); cap.castShadow = false;
+    }
+    group.add(melted(k, things, solid, glow));
+    const disc = k.ball(group, 3, time === 'night' ? '#f4f1d0' : '#fff6c9', -18, time === 'sunset' ? 6.5 : 9.5, -64, true); disc.material.fog = false;
+    look = { fog: [hour.fog, 40, 105], air: hour.air, sun: hour.sun };
+  }
+  keep?.(k);
+  return { look, blocks, move: (now) => moving.forEach((run) => run(now)), drop() { group.traverse((node) => { if (node.userData.baked) node.geometry.dispose(); }); group.removeFromParent(); own.forEach((thing) => thing.dispose()); k.dispose(); scene.background = null; } };
+}
+function roundPlane(rx, rz) { const g = new PlaneGeometry(2, 2, 24, 24), at = g.attributes.position; for (let i = 0; i < at.count; i += 1) { const x = at.getX(i), y = at.getY(i), r = Math.max(Math.abs(x), Math.abs(y)), l = Math.hypot(x, y) || 1; at.setXY(i, x / l * r * rx, y / l * r * rz); } return g; }

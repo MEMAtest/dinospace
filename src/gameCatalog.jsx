@@ -35,7 +35,7 @@ const TimeTeller = lazyGame(() => import('./components/games/TimeTeller.jsx'));
 const NumberLineJump = lazyGame(() => import('./components/games/NumberLineJump.jsx'));
 const ChessExplorers = lazyGame(() => import('./components/games/ChessExplorers.jsx'));
 const TicTacToe = lazyGame(() => import('./components/games/TicTacToe.jsx'));
-const CurriculumQuest = lazyGame(() => import('./components/games/CurriculumQuest.jsx'));
+const WorldQuest = lazyGame(() => import('./components/games/worldquest/WorldQuest.jsx'));
 const DinoHangman = lazyGame(() => import('./components/games/Hangman.jsx'));
 const StorybookStudio = lazyGame(() => import('./components/games/StorybookStudio.jsx'));
 const Jigsaws = lazyGame(() => import('./components/little/games/jigsaw/Jigsaws.jsx'));
@@ -84,7 +84,7 @@ const GAME_MENU_DEFINITIONS = [
   { id: 'subtraction', icon: icon(Minus, 'text-violet-700', 'Subtraction minus', 'subtraction'), title: 'Subtraction Station', desc: 'Take it away!', color: 'bg-gradient-to-br from-violet-500 to-purple-700', category: 'Maths' , component: SubtractionStation },
   { id: 'astronaut', icon: icon(Gamepad2, 'text-purple-700', 'Astronaut mission', 'astronaut'), title: 'Astronaut Academy', desc: 'Explore space heroes', color: 'bg-gradient-to-br from-purple-600 to-indigo-800', category: 'Discover' , component: AstronautAcademy },
   { id: 'factfinder', icon: icon(BookOpen, 'text-teal-700', 'Fact Finder encyclopedia'), title: 'Fact Finder', desc: 'Search animals, dinosaurs, space and nature', color: 'bg-gradient-to-br from-teal-500 to-cyan-700', category: 'Discover', badge: 'NEW', component: FactFinder },
-  { id: 'worldmap', icon: icon(Globe2, 'text-sky-700', 'World Quest world map', 'worldmap'), title: 'World Quest', desc: 'Geography, history and science', color: 'bg-gradient-to-br from-sky-500 to-indigo-600', category: 'Discover', badge: 'NEW' , component: CurriculumQuest },
+  { id: 'worldmap', icon: icon(Globe2, 'text-sky-700', 'World Quest world map', 'worldmap'), title: 'World Quest', desc: 'Fly off and help around the world!', color: 'bg-gradient-to-br from-sky-500 to-indigo-600', category: 'Discover', badge: 'NEW' , component: WorldQuest, ownsScreen: true },
   { id: 'counting', icon: icon(Hash, 'text-indigo-700', 'Count the stars', 'counting'), title: 'Count the Stars', desc: 'Tap and count!', color: 'bg-gradient-to-br from-indigo-600 to-blue-800', category: 'Maths' , component: CountTheStars },
   { id: 'words', icon: icon(Type, 'text-pink-700', 'Spelling letters', 'words'), title: 'Spelling Studio', desc: 'Learn sounds and spell!', color: 'bg-gradient-to-br from-pink-500 to-rose-600', category: 'Words' , component: WordBuilder },
   { id: 'storybooks', icon: icon(BookOpen, 'text-indigo-700', 'Storybook library', 'storybooks'), title: 'Storybook Studio', desc: 'Read, listen and explore!', color: 'bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600', category: 'Words', badge: 'NEW' , component: StorybookStudio },

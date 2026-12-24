@@ -104,6 +104,16 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - **The train for two** (`games/train/TogetherTrain.jsx`, `PairPanels.jsx`, `pairPlan.js`): Together button in "My own". One loads passengers, the other drives; three deliveries, then swap. It plays on a copy in memory of the boys' own line (needs a train and two stations) or a ready-made loop, and saves nothing. A trip only counts once the train has really travelled (`arriving`).
 - `together/TogetherButton.jsx` and `together/Party.jsx` are shared by the Shop and the train.
 
+## v207 (24 December 2026)
+
+World Quest is now a full 3D game; the old quiz is a button inside it.
+
+- **How it plays:** a globe with an alarm. Amari flies to the ocean (Bubble Sub), the savanna (Rumbler truck) or Egypt (Sand Skipper buggy), helps somebody in about a minute, hears three facts, and gets a stamp. 15 missions, 5 a place. Crew and vehicles are our own designs: do not copy a TV show's.
+- **Code:** `src/components/games/worldquest/`. `questPlan.js` holds the missions as data, `questWords.js` every spoken line, `questStore.js` the save (`<player>_world_quest_v1`), `questWorld.js` the one 3D renderer (globe, place, party), `Mission.jsx` the steps, `WorldQuest.jsx` the screens.
+- **To add a place:** add it to `PLACES` and `MISSIONS`, its words to `questWords.js`, its scenery to `questScenery.js`, its models to a `*Models.js`, and a ride to `crewModels.js`. Adding a place changes the save's `level` and `streak` keys, so `readQuest` must fill in the missing ones first or every child loses their stamps.
+- **Levels:** each place has its own level 0 to 2. Two easy missions move it up, two hard ones move it down. A missed question comes back in a later mission.
+- **Quiz:** links to `#/play/worldmap/<topic>` still open the quiz directly. The long questions were rewritten in short words; ids and answers are unchanged.
+
 ## v206 (24 December 2026)
 
 - **Amari's home** is one screen (`ExplorerHome.jsx`, `explorerHome.css`; it shares Askia's top bar and tiles from `littleHome.css`). Five islands from `LEARNING_WORLDS` (`short` is the label, `say` is spoken); the rocket flies to the chosen one. `#/world/<id>` opens the same screen on that island. The "Today" row is the three practice games plus the daily challenge; `todayGames.js` ticks a picture after 45 seconds of real play today, from the play diary. The search box and favourite stars are gone; saved `*_favourite_games` lists are left untouched.
