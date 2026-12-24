@@ -56,7 +56,7 @@ const BONUS_GAMES = new Set(BONUS_GAME_IDS);
 const SHELF = LEARNING_WORLDS.flatMap(({ gameIds }) => gameIds).map(getGame).filter(Boolean);
 const MAX_RECENT_GAMES = 4;
 // These games already provide Back at each step, including internal screens.
-const GAME_OWNED_BACK = new Set([...JOURNEYS.map(({ id }) => id), 'jigsaws', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'band', 'rescuestreet', 'firerescue', 'fuelup', 'ladder', 'letters', 'words', 'storybooks']);
+const GAME_OWNED_BACK = new Set([...JOURNEYS.map(({ id }) => id), 'jigsaws', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'band', 'rescuestreet', 'firerescue', 'fuelup', 'ladder', 'letters', 'words', 'storybooks', 'pattern', 'memory', 'timeteller', 'german']);
 // Askia's versions of these carry their own bar with Back, round and Options.
 const LITTLE_OWNED_BACK = new Set(['dino', 'shadowmatch', 'memory']);
 const SPOKEN_ARRIVALS = new Set(['make10', 'astronaut', 'codecadets', 'chess', 'spot', 'writingdesk', 'solar']);

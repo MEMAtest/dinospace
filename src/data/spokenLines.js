@@ -8,6 +8,7 @@ import { BLOCK_LINES } from '../components/little/games/blocks/blockWords.js';
 import { BAND_LINES } from '../components/little/games/band/bandWords.js';
 import { SHOP_LINES } from '../components/little/games/shop/shopWords.js';
 import { STUDIO_LINES } from '../components/games/studioWords.js';
+import { OLDER_LINES } from '../components/games/olderWords.js';
 import { DISCOVERY_CREATURES, DISCOVERY_HABITATS } from './dinosaurDiscovery.js';
 import { expeditionFor } from './expedition.js';
 import { DETECTIVE_ROSTER, DINO_CLUE_PROMPTS } from './littleDinoDetective.js';
@@ -26,6 +27,7 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...SHOP_LINES,
   ...JIGSAW_LINES,
   ...STUDIO_LINES,
+  ...OLDER_LINES,
   ...BAND_LINES,
   ...BLOCK_LINES,
   ...JOURNEYS.map(({ title }) => `${title}!`),
