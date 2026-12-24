@@ -16,6 +16,7 @@
  font-weight:900;min-height:46px;padding:5px clamp(10px,1.5vw,28px)
 }
 .splash-return{margin:auto;padding:6px 20px}
+.splash-lab header .splash-draw{background:linear-gradient(#7960de,#5033ae);color:white;box-shadow:0 3px #35237a}
 .splash-lab button:disabled{opacity:.6}
 .splash-lab :is(button,canvas):focus-visible{outline:4px solid #3554cd;outline-offset:2px}
 .splash-lab button:not(:disabled):active{transform:translateY(3px)}

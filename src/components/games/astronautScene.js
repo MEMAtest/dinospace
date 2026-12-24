@@ -10,6 +10,7 @@ import {
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { toolkit } from '../shared/toyParts.js';
 
+import { sharpness } from '../shared/graphics.js';
 function release(root) {
   const assets = new Set();
   root.traverse((m) => {
@@ -112,7 +113,7 @@ export function buildSpace(canvas, refresh) {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       scale = Math.min(width, height);
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65, 1500 / Math.max(width, height)));
+      renderer.setPixelRatio(Math.min(sharpness(1.65), 1500 / Math.max(width, height)));
       renderer.setSize(width, height, false);
       Object.assign(camera, { left: 0, right: width, top: height, bottom: 0 });
       camera.updateProjectionMatrix();

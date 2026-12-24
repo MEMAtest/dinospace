@@ -5,11 +5,11 @@ import { TEXTURES } from '../../data/colouringEffects.js';
 const darkInk = '#263044';
 const textureInk = '#637083';
 
-export default function ColouringPicture({ picture, colours = {}, textures = {}, tool, onRegion }) {
+export default function ColouringPicture({ picture, colours = {}, textures = {}, tool, onRegion, children }) {
   const id = useId().replaceAll(':', '');
-  const interactive = ['fill', 'texture', 'eraser'].includes(tool);
-  const hittable = interactive || tool === 'brush' || tool === 'stamp';
-  const verb = tool === 'eraser' ? 'Reset' : tool === 'texture' ? 'Texture' : 'Colour';
+  const interactive = ['fill', 'eraser'].includes(tool);
+  const hittable = interactive || tool === 'stamp';
+  const verb = tool === 'eraser' ? 'Reset' : 'Colour';
 
   return <svg viewBox={`0 0 ${PAPER_WIDTH} ${PAPER_HEIGHT}`} className="pointer-events-none absolute inset-0 h-full w-full"
     data-colouring-source aria-hidden={!interactive || undefined} role={interactive ? 'group' : undefined} aria-label={interactive ? `${picture.label} colouring areas` : undefined}>
@@ -22,10 +22,12 @@ export default function ColouringPicture({ picture, colours = {}, textures = {},
           <stop offset="100%" stopColor={`color-mix(in srgb, ${colour} 86%, #273044)`} />
         </linearGradient>;
       })}
-      {TEXTURES.filter((texture) => texture.width && Object.values(textures).includes(texture.id)).map(({ id: textureId, width, height, dark, light }) => (
-        <pattern key={textureId} id={`${id}-texture-${textureId}`} width={width} height={height} patternUnits="userSpaceOnUse">
-          <path d={dark} fill="none" stroke="#17233c" strokeOpacity=".25" strokeWidth="2.3" strokeLinecap="round"/>
-          <path d={light} fill="none" stroke="#fff9eb" strokeOpacity=".52" strokeWidth="1.9" strokeLinecap="round"/>
+      {TEXTURES.filter((texture) => texture.width && Object.values(textures).includes(texture.id)).map((texture) => (
+        <pattern key={texture.id} id={`${id}-texture-${texture.id}`} width={texture.width} height={texture.height} patternUnits="userSpaceOnUse" patternTransform="scale(1.5)">
+          {texture.dark && <path d={texture.dark} fill="none" stroke="#121c34" strokeOpacity=".5" strokeWidth={texture.line || 2.3} strokeLinecap="round"/>}
+          {texture.light && <path d={texture.light} fill="none" stroke="#fffaee" strokeOpacity=".75" strokeWidth={texture.line || 2.3} strokeLinecap="round"/>}
+          {texture.blobs && <path d={texture.blobs} fill="#121c34" fillOpacity=".45"/>}
+          {texture.glints && <path d={texture.glints} fill="#fff"/>}
         </pattern>
       ))}
     </defs>
@@ -36,12 +38,12 @@ export default function ColouringPicture({ picture, colours = {}, textures = {},
         strokeLinecap="round" strokeLinejoin="round"
         className={hittable ? 'pointer-events-auto outline-none focus-visible:stroke-indigo-600' : undefined}
         onClick={interactive ? (event) => {
-          if (event.detail === 0 || tool !== 'eraser') onRegion(region.id, tool);
+          if (event.detail === 0) onRegion(region.id);
         } : undefined}
         onKeyDown={interactive ? (event) => {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
-            onRegion(region.id, tool);
+            onRegion(region.id);
           }
         } : undefined}/>
       {textures[region.id] && <path d={region.d} data-material={textures[region.id]} fill={`url(#${id}-texture-${textures[region.id]})`} />}
@@ -50,5 +52,6 @@ export default function ColouringPicture({ picture, colours = {}, textures = {},
       data-texture-region={line.region}
       stroke={line.fill ? 'none' : colours[line.region] ? `color-mix(in srgb, ${colours[line.region]} 42%, #303042)` : textureInk}
       strokeWidth={line.width || 3} strokeLinejoin="round" strokeLinecap="round" />)}
+    {children}
   </svg>;
 }

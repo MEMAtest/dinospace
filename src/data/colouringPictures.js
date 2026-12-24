@@ -1,8 +1,10 @@
 import { EXTRA_COLOURING_PICTURES } from './extraColouringPictures.js';
+import { DINO_COLOURING_PICTURES } from './dinoColouringPictures.js';
 
 // Each region is independently paintable. Fine lines are a separate layer so
 // colouring a material never paints over its texture or shape.
 export const COLOURING_GROUPS = [
+  { label: 'Dinosaurs', pictures: ['trex', 'stegosaurus', 'longneck'] },
   { label: 'Animals', pictures: ['tiger', 'turtle', 'owl', 'butterfly', 'elephant', 'red-panda'] },
   { label: 'Shapes', pictures: ['kite', 'shape-garden', 'colour-star', 'hexagons', 'shape-flower', 'shape-mosaic'] },
   { label: 'Vehicles', pictures: ['rocket', 'truck', 'sailboat', 'plane', 'train', 'submarine'] },
@@ -10,6 +12,7 @@ export const COLOURING_GROUPS = [
 
 export const COLOURING_PICTURES = {
   ...EXTRA_COLOURING_PICTURES,
+  ...DINO_COLOURING_PICTURES,
   tiger: {
     label: 'Tiger',
     regions: [

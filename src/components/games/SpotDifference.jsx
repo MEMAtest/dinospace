@@ -4,7 +4,6 @@ import MissionFlow from './MissionFlow.jsx';
 import {restoreRun} from '../../data/pictureRun.js';
 import {readSession} from '../../data/matchingSession.js';
 import {storeBookmark} from '../../data/mathsBookmark.js';
-import StudioStart from '../shared/StudioStart.jsx';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { getPraise } from '../../utils.js';
@@ -125,7 +124,7 @@ const SceneEditLayer = ({ scene }) => {
   </svg>;
 };
 
-const SpotDifference = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggleSound, speak = () => {}, onCelebrate = () => {}, onGameEvent, playerId, onPhaseChange }) => {
+const SpotDifference = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, speak = () => {}, onCelebrate = () => {}, onGameEvent, playerId, onPhaseChange }) => {
   const [progressState, setProgressState] = useState(() => getSpotDifferenceProgressStrict(playerId));
   const progress = progressState.ok ? progressState.progress : getSpotDifferenceProgress(playerId);
   const [chapterIndex, setChapterIndex] = useState(() => progress.unlockedChapter);
@@ -167,7 +166,6 @@ const SpotDifference = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onT
   const complete = Boolean(scene && found.length === scene.differences.length);
   const answer = showingAnswer ? scene?.differences.find(({ id }) => id === hintTarget) : null;
   const atLastPair = sceneIndex === queue.length - 1;
-  const completedCount = SPOT_DIFFERENCE_SCENES.filter((entry) => entry.chapterIndex === chapterIndex && progress.completedSceneIds.includes(entry.id)).length;
 
   useEffect(() => { onPhaseChange?.(phase === 'chapter-complete' && completionSaveState === 'saved' ? 'finish' : phase === 'intro' ? 'intro' : 'play'); }, [completionSaveState, phase, onPhaseChange]);
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'auto' }); }, [phase, chapterIndex, sceneIndex]);
@@ -276,10 +274,10 @@ const SpotDifference = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onT
     return true;
   };
 
-  const startChapter = (targetIndex = chapterIndex) => {
+  const startChapter = (wanted = chapterIndex, { quiet = false } = {}) => {
     const latest = refreshProgress();
     const available = latest.ok ? latest.progress : progress;
-    if (targetIndex > available.unlockedChapter) return;
+    const targetIndex = Math.min(wanted, available.unlockedChapter);
     setOptionsOpen(false);
     const draft = readSession(playerId+'_spot'+targetIndex+'_bookmark_v1',
       data=>restoreRun(data,SPOT_DIFFERENCE_SCENES.filter(item=>item.chapterIndex===targetIndex)));
@@ -306,9 +304,19 @@ const SpotDifference = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onT
     setPhase('play');
     onGameEvent?.('spot', 'start', { level: targetIndex, round: 0, seed: nextSeed });
     onGameEvent?.('spot', 'scene', { level: targetIndex, round: startIndex + 1, seed: nextSeed });
+    if (quiet) return;
     speakPackagedBatch2Line(speak, spotDifferenceNarration.start(SPOT_DIFFERENCE_CHAPTERS[targetIndex], nextQueue[startIndex]));
     playSfx('launch');
   };
+
+  // It opens on the pictures; the app itself says what to do on arrival.
+  const startRef = useRef(startChapter);
+  useEffect(() => { startRef.current = startChapter; });
+  useEffect(() => {
+    if (phase !== 'intro') return undefined;
+    const timer = window.setTimeout(() => startRef.current(undefined, { quiet: true }), 30);
+    return () => window.clearTimeout(timer);
+  }, [phase]);
 
   const clearScene = () => {
     setFound([]);
@@ -420,36 +428,24 @@ const SpotDifference = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onT
   const hintLabel = hintCount < chapter.hintTokens ? 'Show a hint' : 'Show me a change';
   const closeOptions = () => setOptionsOpen(false);
   const options = [
-    ...(phase === 'intro' ? SPOT_DIFFERENCE_CHAPTERS.map((entry, index) => ({
+    ...SPOT_DIFFERENCE_CHAPTERS.map((entry, index) => ({
       label: entry.name,
       description: `Find ${entry.differenceCount} changes in each picture pair.`,
       button: 'Play chapter',
       disabled: index > progress.unlockedChapter,
       action: () => startChapter(index),
-    })) : []),
+    })).filter((_, index) => phase !== 'play' || index !== chapterIndex),
     ...(inPlay ? [
       ...(soundOn ? [{ label: 'Hear the clue', action: () => { closeOptions(); speakPackagedBatch2Line(speak, spotDifferenceNarration.prompt(scene)); } }] : []),
     ] : []),
     ...(phase === 'chapter-complete' ? [{ label: 'Replay chapter', action: () => startChapter() }] : []),
-    ...(scene && !inPlay && phase !== 'intro' && soundOn ? [{ label: 'Hear the fact', action: () => { closeOptions(); speakPackagedBatch2Line(speak, spotDifferenceNarration.completed(scene)); } }] : []),
+    ...(scene && !inPlay && soundOn ? [{ label: 'Hear the fact', action: () => { closeOptions(); speakPackagedBatch2Line(speak, spotDifferenceNarration.completed(scene)); } }] : []),
     ...(claimError ? [{ label: 'Retry saved chapter reward', disabled: claimBusy, action: () => { closeOptions(); void retryPendingClaims(); } }] : []),
     { label: soundOn ? 'Turn sound off' : 'Turn sound on', action: () => { closeOptions(); onToggleSound?.(); } },
     { label: 'Back to Thinking & Play', action: leave },
   ];
 
-  if (phase === 'intro' && !optionsOpen) {
-    return <StudioStart id="spot" description="Compare both pictures. Tap a change in either one."
-      levels={SPOT_DIFFERENCE_CHAPTERS.map((item, index) => ({
-        title: item.name, locked: index > progress.unlockedChapter,
-        done: SPOT_DIFFERENCE_SCENES.filter(entry => entry.chapterIndex === index).every(entry => progress.completedSceneIds.includes(entry.id)),
-      }))}
-      selected={chapterIndex} onSelect={setChapterIndex} onOptions={() => setOptionsOpen(true)}
-      onPlay={() => startChapter()} onLaunchGame={onLaunchGame}>
-      {completedCount > 0 && <strong>{completedCount} of 4 pairs saved</strong>}
-      {!progressState.ok && <p role="status">Saved progress is unavailable. You can still practise.</p>}
-      {claimError && <p role="alert">{claimError}</p>}
-    </StudioStart>;
-  }
+  if (phase === 'intro') return <div className="focus-game spot-focused" data-board-focus="" />;
 
   return <div className="focus-game spot-focused" data-board-focus="">
     <main className={`focus-game-body${inPlay && !optionsOpen ? '' : ' is-menu'}`}>

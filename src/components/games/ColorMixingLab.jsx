@@ -10,7 +10,6 @@ import {
 import { rewardClaimToken } from '../../data/playerRewards.js';
 import { shuffle, getPraise } from '../../utils.js';
 import { mixPaintScoops } from '../../data/paintMix.js';
-import CreativeCanvas from './CreativeCanvas.jsx';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 
 const colourFor = (name) => ({ ...COLOUR_PAINTS, Orange: '#ef8a3a', Green: '#4caa71', Purple: '#8959b5', Teal: '#278f91', Lime: '#a6c943', Pink: '#ec9ab5', 'Sky Blue': '#90c9eb', 'Pale Grey': '#ccd3d8', 'Dark Red': '#923d47', Navy: '#3f527a', Grey: '#9aa3aa', Coral: '#ee8e75', Peach: '#f4bd91', 'Dark Grey': '#68717d', Brown: '#956448' }[name] || '#cbd5e1');
@@ -42,7 +41,6 @@ export const COLOUR_LAB_ROUND_DATA = COLOUR_LAB_MISSIONS.map((mission) => Object
 export default function ColorMixingLab({ littleMode, onLaunchGame, onBack, playSfx, soundOn, onToggleSound, speak, onCelebrate, onGameEvent, onReviewComplete, onPhaseChange, cancelNarration, playerId = 'default' }) {
   const [splash,setSplash] = useState(true);
   const [padSession,setPadSession] = useState(null);
-  const [freePaint, setFreePaint] = useState(false);
   const [progressState, setProgressState] = useState(() => readColourLabProgressStrict(playerId));
   const progress = progressState.ok ? progressState.progress : { version: 1, completed: [], chapters: [], recentMissionIds: [], rewardReceipts: {} };
   const [rewardDrainBusy, setRewardDrainBusy] = useState(true);
@@ -233,7 +231,7 @@ export default function ColorMixingLab({ littleMode, onLaunchGame, onBack, playS
   const finish = () => { cancelNarration?.(); if (onReviewComplete) onReviewComplete(); else onBack?.(); };
 
   const closeOptions = () => setPanel('lesson');
-  const goCanvas = () => { closeOptions(); cancelNarration?.(); setFreePaint(true); };
+  const goCanvas = () => { closeOptions(); cancelNarration?.(); onLaunchGame?.('artstudio', { replace: true }); };
   const leave = () => { cancelNarration?.(); onBack?.(); };
   const empty = () => { closeOptions(); setAdded({}); setMixed(false); setWrong(false); setRecipeWrong(false); };
   const retrySave = () => pendingResultRef.current
@@ -245,7 +243,6 @@ export default function ColorMixingLab({ littleMode, onLaunchGame, onBack, playS
   };
 
   if (splash) return <SplashLab key={playerId} playerId={playerId} onLaunchGame={onLaunchGame} prior={padSession?.playerId===playerId?padSession:null} onLessons={(snapshot,draw)=>{setPadSession(snapshot);setSplash(false);if(draw)goCanvas();}} playSfx={playSfx} soundOn={soundOn} speak={speak}/>;
-  if (freePaint) return <CreativeCanvas playerId={playerId} mixing onLessons={() => setFreePaint(false)} onBack={leave} />;
 
   const inPlay = phase === 'play';
   const nextLab = COLOUR_LABS[labPosition + 1];
@@ -265,7 +262,7 @@ export default function ColorMixingLab({ littleMode, onLaunchGame, onBack, playS
     ...(inPlay && answer && soundOn ? [{ label: 'Hear the explanation', action: () => { closeOptions(); speakFixed(mission.explanation); } }] : []),
     ...(inPlay ? [{ label: 'About these recipes', description: `${labInfo.lesson} Actual paint results can vary.`, button: 'Back to the recipe', action: closeOptions }] : []),
     { label: soundOn ? 'Turn sound off' : 'Turn sound on', action: () => { closeOptions(); cancelNarration?.(); onToggleSound?.(); } },
-    { label: 'Back to Creative Lab', action: leave },
+    { label: 'Back to Art Studio', action: leave },
   ];
 
   if (phase === 'intro' && panel === 'lesson') {

@@ -36,7 +36,9 @@
   gap: clamp(5px, 1.4vmin, 16px);
 }
 .quest-track { justify-content: space-between; }
-.quest-track > span { font-size: clamp(.9rem, 2vmin, 1.55rem); color: #fff3a1; }
+.quest-topics { display: flex; gap: clamp(5px, 1.2vmin, 12px); }
+.quest-focus .quest-track .quest-topics button { width: clamp(48px, 9vmin, 76px); min-height: clamp(48px, 9vmin, 76px); font-size: clamp(27px, 5.4vmin, 48px); opacity: .82; }
+.quest-focus .quest-track .quest-topics button[aria-pressed=true] { opacity: 1; background: #ffdd4d; box-shadow: 0 0 0 4px #ffe06688, 0 3px 0 #16266880; }
 .quest-track ol {
   border-radius: 100px;
   margin: 0;
@@ -216,13 +218,13 @@
   font-size: clamp(1rem, 2.5vmin, 1.6rem); line-height: 1.08; font-weight: 900;
 }
 .quest-choice-art {
-  display: block; width: min(90%, 25vmin); aspect-ratio: 1; object-fit: contain;
+  display: block; width: min(90%, 36vmin); aspect-ratio: 1; object-fit: contain;
   margin: auto; filter: drop-shadow(0 6px 5px #3b321f2e);
 }
 .quest-sprite { background-repeat: no-repeat; background-size: 300% 100%; background-position: left center; }
 .quest-sprite-lizard, .quest-sprite-telephone { background-position: center center; }
 .quest-sprite-cat, .quest-sprite-smartphone { background-position: right center; }
-.quest-choice-emoji, .quest-investigation-predictions button span { display: block; font-size: clamp(42px, 16vmin, 164px); line-height: 1.13; }
+.quest-choice-emoji, .quest-investigation-predictions button span { display: block; font-size: clamp(42px, min(30vmin, 17vw), 260px); line-height: 1.13; }
 .quest-investigation-observation-row { display: flex; align-items: center; gap: 8px; }
 .quest-audio-compact { flex: 0 0 48px; padding: 0; }
 .quest-focus .quest-route-card { display: flex; flex-direction: column; padding: clamp(5px, 1.4vmin, 15px); }
@@ -242,7 +244,8 @@
 .quest-timeline-item, .quest-specimen { width: 42%; }
 .quest-lesson-visual .quest-choice-emoji, .quest-lesson-visual .quest-choice-art { font-size: 40px; width: 52px; margin: auto; }
 
-@media (max-width: 630px) and (min-height: 560px) {
+@media (orientation: portrait) and (min-height: 560px) {
+  .quest-focus .quest-focus-board button strong:not(.quest-focus-marker strong) { font-size: clamp(1.05rem, 4vw, 2.3rem); }
   .quest-focus .quest-answer-grid, .quest-sequence-grid, .quest-focus .quest-investigation-predictions { grid-template-columns: 1fr; }
   .quest-sequence-grid:has(> :nth-child(4)) { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .quest-focus-board :is(.quest-answer-grid,.quest-sequence-grid,.quest-investigation-predictions) button {
@@ -262,12 +265,9 @@
   .quest-focus .quest-play-stage { gap: 4px; }
   .quest-track button, .quest-tools button { min-height: 44px; }
   .quest-focus .quest-hint { font-size: .85rem; padding: 4px; }
-  .quest-focus .quest-track > span { font-size: .78rem; }
   .quest-focus .quest-track ol { gap: 3px; }
-  .quest-focus .quest-focus-prompt { font-size: 1.15rem; }
-  .quest-focus .quest-focus-board button .quest-choice-art,
-  .quest-focus-board .quest-choice-emoji { width: 11vmin; flex-basis: 11vmin; font-size: 10vmin; }
-  .quest-focus .quest-focus-board button strong:not(.quest-focus-marker strong) { font-size: .88rem; }
+  .quest-focus .quest-focus-prompt { font-size: clamp(1.15rem, 4.6vh, 1.75rem); }
+  .quest-focus .quest-focus-board button strong:not(.quest-focus-marker strong) { font-size: clamp(.95rem, 3.4vh, 1.3rem); }
   .quest-focus .quest-route-body { grid-template-columns: minmax(0, 1fr) 142px; }
 }
 
@@ -286,7 +286,6 @@
   .quest-focus .quest-hint { grid-area: clue; }
   .quest-focus .quest-tools { grid-area: actions; }
   .quest-focus [data-quest-map] { min-height: 223px; }
-  .quest-focus .quest-track > span { max-width: 68px; }
   .quest-focus .quest-tools button { font-size: .82rem; }
   .quest-focus .quest-focus-board .quest-route-card { padding: 5px; }
   .quest-focus .quest-focus-board .quest-route-map { width: min(100%, 48dvh); }

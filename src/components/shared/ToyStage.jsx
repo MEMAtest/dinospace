@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Scene, PerspectiveCamera, DirectionalLight, HemisphereLight, WebGLRenderer } from 'three';
 
+import { sharpness } from './graphics.js';
 // One renderer per game. Draw on demand, including after a resize or a context restore.
 export default function ToyStage({ name, model, state, label, turnable = false }) {
   const ref = useRef(null),
@@ -40,7 +41,7 @@ export default function ToyStage({ name, model, state, label, turnable = false }
       const w = canvas.clientWidth,
         h = canvas.clientHeight;
       if (!w || !h || !current) return;
-      const ratio = Math.min(2, Math.max(1.25, window.devicePixelRatio), 1440 / Math.max(w, h));
+      const ratio = Math.min(Math.max(1.25, sharpness(2)), 1440 / Math.max(w, h));
       renderer.setSize(Math.round(w * ratio), Math.round(h * ratio), false);
       camera.aspect = w / h;
       const extent = Math.max(current.height, current.width / camera.aspect);

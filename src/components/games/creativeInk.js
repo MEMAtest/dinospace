@@ -1,5 +1,5 @@
 import { PAPER_HEIGHT, PAPER_WIDTH } from '../../data/creativeCanvasState.js';
-import { STAMPS } from '../../data/colouringEffects.js';
+import { STAMPS, TEXTURES } from '../../data/colouringEffects.js';
 
 export const artworkFrame = (width, height) => {
   const scale = Math.min(width / PAPER_WIDTH, height / PAPER_HEIGHT);
@@ -39,20 +39,62 @@ export const inkPoint = (surface, position, artwork) => artwork
   ? [clamp((position.x * surface.width - surface.left) / surface.scale, PAPER_WIDTH), clamp((position.y * surface.height - surface.top) / surface.scale, PAPER_HEIGHT)]
   : [Math.round(position.x * PAPER_WIDTH), Math.round(position.y * PAPER_HEIGHT)];
 
+// One repeating tile per material and colour, made once.
+const TILE = 2;
+const tiles = new Map();
+const materialTile = (material, colour) => {
+  const texture = TEXTURES.find(({ id }) => id === material);
+  if (!texture?.width) return null;
+  const key = material + colour;
+  if (!tiles.has(key)) {
+    const tile = document.createElement('canvas');
+    tile.width = texture.width * TILE;
+    tile.height = texture.height * TILE;
+    const context = tile.getContext('2d');
+    context.scale(TILE, TILE);
+    context.fillStyle = colour;
+    context.fillRect(0, 0, texture.width, texture.height);
+    context.lineCap = 'round';
+    context.lineWidth = texture.line || 2.3;
+    for (const [d, style] of [[texture.dark, 'rgba(18,28,52,.5)'], [texture.light, 'rgba(255,250,238,.75)']]) {
+      if (!d) continue;
+      context.strokeStyle = style;
+      context.stroke(new Path2D(d));
+    }
+    for (const [d, style] of [[texture.blobs, 'rgba(18,28,52,.45)'], [texture.glints, 'rgba(255,255,255,.95)']]) {
+      if (!d) continue;
+      context.fillStyle = style;
+      context.fill(new Path2D(d));
+    }
+    if (tiles.size > 60) tiles.clear();
+    tiles.set(key, tile);
+  }
+  return tiles.get(key);
+};
+export const inkStyle = (context, colour, material, zoom = 1) => {
+  const tile = materialTile(material, colour);
+  if (!tile) return colour;
+  const pattern = context.createPattern(tile, 'repeat');
+  pattern.setTransform(new DOMMatrix([zoom / TILE, 0, 0, zoom / TILE, 0, 0]));
+  return pattern;
+};
+
 export const drawStamps = (context, surface, stamps) => {
   context.setTransform(surface.density, 0, 0, surface.density, 0, 0);
-  for (const { kind, colour, point, region } of stamps) {
+  for (const { kind, colour, material, point, region, artSpace, scale: size = 1 } of stamps) {
     const stamp = STAMPS.find(({ id }) => id === kind);
     if (!stamp) continue;
     context.save();
     if (region) clipToRegion(context, surface, region);
-    context.translate(...pixelPoint(surface, point, Boolean(region)));
-    const scale = region ? surface.scale * 1.5 : 0.55;
+    const inArt = Boolean(region || artSpace);
+    context.translate(...pixelPoint(surface, point, inArt));
+    const scale = (inArt ? surface.scale * 1.7 : Math.max(0.8, surface.scale * 1.7)) * size;
     context.scale(scale, scale);
     const path = new Path2D(stamp.path);
-    context.fillStyle = colour;
+    context.fillStyle = inkStyle(context, colour, material, 0.8);
     context.strokeStyle = '#263044';
     context.lineWidth = 2.5;
+    context.lineJoin = 'round';
     context.fill(path);
     context.stroke(path);
     context.restore();
@@ -61,14 +103,15 @@ export const drawStamps = (context, surface, stamps) => {
 
 export const drawMarks = (context, surface, strokes) => {
   context.setTransform(surface.density, 0, 0, surface.density, 0, 0);
-  for (const { colour, points, erasing, size, region, artSpace } of strokes) {
+  for (const { colour, material, points, erasing, size, region, artSpace } of strokes) {
     if (!points.length) continue;
     context.save();
     if (region) clipToRegion(context, surface, region);
     const toPixel = (point) => pixelPoint(surface, point, Boolean(region || artSpace));
     context.globalCompositeOperation = erasing ? 'destination-out' : 'source-over';
-    context.strokeStyle = colour;
-    context.fillStyle = colour;
+    const style = erasing ? '#000' : inkStyle(context, colour, material);
+    context.strokeStyle = style;
+    context.fillStyle = style;
     context.lineWidth = size;
     context.lineCap = 'round';
     context.lineJoin = 'round';
@@ -101,8 +144,8 @@ export function pictureFrame(width,height,bounds) {
 export function stampAt(surface,stamps,position,region) {
   return stamps.findLastIndex(stamp=>{
     if (stamp.region && stamp.region!==region) return false;
-    const [x,y]=pixelPoint(surface,stamp.point,Boolean(stamp.region));
+    const [x,y]=pixelPoint(surface,stamp.point,Boolean(stamp.region||stamp.artSpace));
     return Math.hypot(x-position.x*surface.width,y-position.y*surface.height)
-      <= Math.max(15,stamp.region?surface.scale*42:16);
+      <= Math.max(22,stamp.region||stamp.artSpace?surface.scale*48:24);
   });
 }

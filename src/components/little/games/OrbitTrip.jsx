@@ -5,6 +5,7 @@ import {toolkit} from '../../shared/toyParts.js';
 import {rocketModel} from './rocketModel.js';
 import {variants} from './rocketWorkshop.js';
 import {fly,starLanes,engineTime,wingResponse} from './orbitLogic.js';
+import {sharpness} from '../../shared/graphics.js';
 import './orbitTrip.css';
 
 function release(root){
@@ -70,7 +71,7 @@ function buildSky(canvas,design,port,destination,refresh){
   return {
     resize(){
       const width=canvas.clientWidth||1,height=canvas.clientHeight||1;
-      renderer.setPixelRatio(Math.min(devicePixelRatio,1.55,Math.sqrt(1250000/(width*height))));
+      renderer.setPixelRatio(Math.min(sharpness(1.55),Math.sqrt(1250000/(width*height))));
       renderer.setSize(width,height,false);
       const aspect=width/height;
       h=Math.max(10,8/aspect);w=h*aspect;s=Math.min(h,w);

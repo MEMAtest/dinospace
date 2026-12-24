@@ -4,12 +4,13 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
+import { sharpness } from '../../shared/graphics.js';
 // The camera looks straight at the windows. All distances are CSS pixels,
 // so the tip of the water stream and the keyboard targets stay aligned.
 export function rescueVillage(canvas, layout, colour) {
   const {width:W,height:H,x,bottom,w,h,roof,size,windows,truck:t,truckX,truckY,nozzle}=layout;
   const renderer=new WebGLRenderer({canvas,alpha:true,antialias:true});
-  renderer.setPixelRatio(Math.min(1.5,devicePixelRatio,Math.sqrt(1500000/(W*H))));
+  renderer.setPixelRatio(Math.min(sharpness(1.5),Math.sqrt(1500000/(W*H))));
   renderer.setSize(W,H,false);
   const scene=new Scene();
   const camera=new OrthographicCamera(0,W,0,-H,1,6000);

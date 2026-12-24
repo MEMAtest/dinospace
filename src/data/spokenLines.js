@@ -1,6 +1,17 @@
 import { GUIDE_LINES } from './guideVoice.js';
 import { LITTLE_WORLDS } from './littleWorlds.js';
+import { LEARNING_WORLDS } from './learningWorlds.js';
+import { JOURNEYS } from './journeys.js';
 import { TRAIN_LINES } from '../components/little/games/train/trainWords.js';
+import { MARBLE_LINES } from '../components/little/games/marble/marbleWords.js';
+import { JIGSAW_LINES } from '../components/little/games/jigsaw/jigsawWords.js';
+import { BLOCK_LINES } from '../components/little/games/blocks/blockWords.js';
+import { BAND_LINES } from '../components/little/games/band/bandWords.js';
+import { SHOP_LINES } from '../components/little/games/shop/shopWords.js';
+import { LETTER_LINES } from '../components/little/games/letters/letterWords.js';
+import { TOGETHER_LINES } from '../components/little/together/togetherWords.js';
+import { STUDIO_LINES } from '../components/games/studioWords.js';
+import { OLDER_LINES } from '../components/games/olderWords.js';
 import { DISCOVERY_CREATURES, DISCOVERY_HABITATS } from './dinosaurDiscovery.js';
 import { expeditionFor } from './expedition.js';
 import { DETECTIVE_ROSTER, DINO_CLUE_PROMPTS } from './littleDinoDetective.js';
@@ -15,7 +26,18 @@ import { LESSONS, NAMES, ROUTES } from '../rehearsal/pipAdventure.js';
 export const SPOKEN_LINES = Object.freeze([...new Set([
   ...Object.values(GUIDE_LINES),
   ...TRAIN_LINES,
+  ...MARBLE_LINES,
+  ...SHOP_LINES,
+  ...TOGETHER_LINES,
+  ...JIGSAW_LINES,
+  ...STUDIO_LINES,
+  ...OLDER_LINES,
+  ...BAND_LINES,
+  ...BLOCK_LINES,
+  ...LETTER_LINES,
+  ...JOURNEYS.map(({ title }) => `${title}!`),
   ...LITTLE_WORLDS.map(({ title }) => title),
+  ...LEARNING_WORLDS.map(({ say }) => say),
   ...pigments,
   ...quests.flatMap(({ name, mask }) => [name, `It makes ${colourName(mask)}.`]),
   ...pigments.map((name) => `It makes ${name}.`),

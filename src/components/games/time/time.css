@@ -1,0 +1,40 @@
+.tt{background:#7dd3fc}
+.tt .ob-bar{background:#eef5fdf2}
+.tt-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(#60b8f5,#c7ecff)}
+.tt-scene i{position:absolute;display:block}
+.tt-sky{inset:0;transition:opacity .6s}
+.tt-sky.is-dusk{background:linear-gradient(#7c6ccf,#ffb37a)}
+.tt-sky.is-night{background:radial-gradient(circle at 12% 22%,#fff 0 2px,transparent 3px),radial-gradient(circle at 36% 40%,#fff 0 1px,transparent 2px),radial-gradient(circle at 64% 18%,#fff 0 2px,transparent 3px),radial-gradient(circle at 88% 36%,#fff 0 1.5px,transparent 2.5px),linear-gradient(#0f1747,#3b3a86)}
+.tt-orb{left:0;top:80px;width:clamp(48px,9vmin,90px);aspect-ratio:1;border-radius:50%;transition:transform .5s}
+.tt-orb.is-sun{background:#fde047;box-shadow:0 0 0 12px #fde04766,0 0 40px 20px #fde04766}
+.tt-orb.is-moon{background:radial-gradient(circle at 68% 35%,#cbd5e1 0 12%,transparent 13%),#f8fafc;box-shadow:0 0 30px 8px #e2e8f055}
+.tt-ground{left:-10%;right:-10%;bottom:-6%;height:24%;border-radius:50% 50% 0 0/40% 40% 0 0;background:linear-gradient(#5cc46a,#2f8f57)}
+.tt-scene[data-night] .tt-ground{background:linear-gradient(#27566a,#163a4d)}
+.tt-life{position:absolute;left:2%;bottom:3%;display:flex;align-items:flex-end;gap:4px}
+.tt-life img{width:clamp(60px,15vmin,150px);height:clamp(60px,15vmin,150px);object-fit:contain}
+.tt-life span{font-size:clamp(44px,11vmin,110px);line-height:1;animation:ob-pop .5s}
+.tt-scene[data-night] .tt-life img{transform:rotate(-70deg) translateY(12%)}
+.tt-main{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(12px,5vw,70px);padding:8px}
+.tt-face{position:relative;width:min(58vw,calc(100dvh - 110px),640px);aspect-ratio:1;flex:none}
+.tt-clock{width:100%;height:100%;touch-action:none;cursor:grab;filter:drop-shadow(0 10px 14px #0005)}
+.tt[data-solved] .tt-clock{animation:tt-hooray .7s ease-out}
+.tt[data-slip] .tt-clock{animation:tt-wobble .45s}
+.tt-ask{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(32vw,330px)}
+.tt-say{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:12px 8px;border-radius:28px;background:#fff;border:5px solid #fbbf24;box-shadow:0 8px 0 #0003}
+.tt-say strong{font:900 clamp(22px,4.6vmin,44px)/1.1 system-ui;text-align:center}
+.tt-say .tt-digits{font:900 clamp(20px,4vmin,36px)/1 ui-monospace,monospace;color:#64748b}
+.tt-digits em{font-style:normal}
+.tt-digits em[data-match]{color:#16a34a}
+.tt-say svg{width:clamp(30px,6vmin,52px);height:clamp(30px,6vmin,52px);color:#0284c7}
+.tt-say .tt-do{font-size:clamp(36px,8vmin,76px);line-height:1}
+.tt-main .ob-next{flex:none}
+.tt-veil-note{position:relative;text-align:center;padding:10px 16px;border-radius:18px;background:#fff;font-weight:850}
+.tt-mini{font-size:clamp(40px,9vmin,70px);line-height:1}
+@keyframes tt-hooray{40%{transform:scale(1.06)}}
+@keyframes tt-wobble{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+@media (orientation:portrait){
+  .tt-main{flex-direction:column-reverse;justify-content:flex-end;padding-top:14px;gap:clamp(12px,3vh,32px)}
+  .tt-face{width:min(94vw,calc(100dvh - 400px))}
+  .tt-ask{width:min(92vw,480px)}
+}
+@media (prefers-reduced-motion:reduce){.tt-orb,.tt-sky{transition:none}.tt .tt-clock,.tt-life span{animation:none!important}}

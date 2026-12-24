@@ -14,6 +14,7 @@ import {
 import { DINO_SEARCH_SPOTS } from '../../data/dinoDetectiveBatch3.js';
 import { coverSize } from './trackClues.js';
 
+import { sharpness } from '../shared/graphics.js';
 const palettes = {
   jungle: [0xb2db62, 0x25844a, 0x7cd934],
   river: [0x81e3dc, 0x188c8e, 0x9bc843],
@@ -50,7 +51,7 @@ export function grove(canvas, theme, snapshot) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(1.65, window.devicePixelRatio, 1800 / Math.max(w, h)));
+    renderer.setPixelRatio(Math.min(sharpness(1.65), 1800 / Math.max(w, h)));
     renderer.setSize(w, h, false);
     Object.assign(camera, { left: -w / 2, right: w / 2, top: h / 2, bottom: -h / 2 });
     camera.updateProjectionMatrix();

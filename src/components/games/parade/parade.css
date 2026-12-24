@@ -1,0 +1,44 @@
+.pp{background:linear-gradient(#8fd8ff 0 45%,#c9efff 45% 58%,#9bd85f 58% 100%)}
+.pp-road{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pp-road::before{content:'';position:absolute;top:0;left:0;right:0;height:34px;background:radial-gradient(circle at 50% 0,#f43f5e 0 17px,transparent 18px) 0 0/48px 34px repeat-x,radial-gradient(circle at 50% 0,#facc15 0 17px,transparent 18px) 24px 0/48px 34px repeat-x}
+.pp-road::after{content:'';position:absolute;left:0;right:0;bottom:0;height:16%;background:repeating-linear-gradient(90deg,#fff 0 30px,transparent 30px 60px) 0 50%/100% 8px no-repeat,#8b7f96}
+.pp-line{--cols:var(--cl);--gap:clamp(4px,.8vw,12px);--w:min(calc((100vw - 16px) / var(--cols) - var(--gap)),24dvh,190px);position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:calc(var(--w)*.2) var(--gap);width:100%;padding:0 8px;animation:pp-arrive .7s ease-out}
+@media (orientation:portrait){.pp-line{--cols:var(--cp)}}
+.pp-line[data-marching]{animation:pp-off var(--march,3s) cubic-bezier(.6,0,.9,.4) forwards}
+.pp-float,.pp-leader{position:relative;width:var(--w);height:var(--w);flex:none}
+.pp-float{display:grid;place-items:center;padding:0;border:3px solid #422a5d;border-radius:18%;background:#fffaf0;box-shadow:inset 0 -10px 0 #ffd59e;margin-bottom:calc(var(--w)*.1);animation:pp-bob 1.6s ease-in-out infinite}
+.pp-float::before,.pp-float::after{content:'';position:absolute;bottom:-17%;width:25%;aspect-ratio:1;border-radius:50%;background:#ffca45;border:calc(var(--w)*.06) solid #422a5d;box-sizing:border-box}
+.pp-float::before{left:7%}.pp-float::after{right:7%}
+.pp-float:nth-child(even){animation-delay:-.8s}
+.pp-float.is-empty{background:#fef08a99;border-style:dashed;box-shadow:none;color:#7c2d12;font:900 calc(var(--w)*.5)/1 system-ui}
+.pp-float.is-next{animation:ob-beat 1s ease-in-out infinite}
+.pp-float[data-sing]{background:#fde047;transform:translateY(-14%) scale(1.12);animation:none;box-shadow:0 0 18px 6px #fde047}
+.pp-float.is-landed{animation:pp-land .4s ease-out}
+.pp-leader img{width:100%;height:100%;object-fit:contain;animation:pp-bob .8s ease-in-out infinite}
+.pp-shape{display:grid;place-items:center;width:100%;height:100%;grid-template-columns:100%;pointer-events:none}
+.pp-shape svg{width:100%;height:100%;min-height:0}
+.pp-shape:not([data-count="1"]){grid-template-columns:repeat(2,50%);align-content:center}
+.pp-shape:not([data-count="1"]) svg{height:auto;aspect-ratio:1}
+.pp-shape[data-count="5"],.pp-shape[data-count="6"],.pp-shape[data-count="7"],.pp-shape[data-count="8"]{grid-template-columns:repeat(3,33%)}
+.pp-shelf{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:clamp(8px,3vw,40px);padding:12px 8px max(12px,env(safe-area-inset-bottom));background:linear-gradient(#6d3fb0,#46207a)}
+.pp-choice{width:clamp(90px,min(24vw,22dvh),180px);aspect-ratio:1;padding:12px;border-radius:28px;background:#fff;box-shadow:0 8px 0 #0004}
+.pp-choice[data-wrong]{animation:pp-shake .5s}
+.pp-shelf.is-own{gap:clamp(6px,1.2vw,14px)}
+.pp-shelf.is-own .pp-choice{width:clamp(70px,min(11vw,14dvh),116px);padding:8px;border-radius:20px}
+.pp-go,.pp-again{display:grid;place-items:center;width:clamp(72px,12vmin,100px);aspect-ratio:1;border-radius:50%;border:4px solid #fff;background:#22c55e;color:#fff}
+.pp-again{background:#94a3b8}
+.pp-go svg,.pp-again svg{width:52%;height:52%}
+.pp-go:disabled,.pp-again:disabled{opacity:.35}
+.pp-go:not(:disabled){animation:ob-beat 1.1s ease-in-out infinite}
+.pp-mini{display:flex;gap:4px;justify-content:center}
+.pp-mini>span{width:clamp(22px,4.4vmin,36px);height:clamp(22px,4.4vmin,36px)}
+.pp-finish{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:16;display:flex;gap:20px;align-items:center}
+.pp-alert{display:flex;gap:8px;align-items:center;padding:8px 14px;border-radius:16px;background:#fff;font-weight:800}
+@keyframes pp-bob{50%{transform:translateY(-5%)}}
+@keyframes pp-arrive{from{transform:translateX(70vw);opacity:0}}
+@keyframes pp-off{0%,25%{transform:translateX(0)}100%{transform:translateX(-110vw)}}
+@keyframes pp-land{0%{transform:translateY(-40%) scale(1.2)}60%{transform:translateY(4%) scale(.95)}}
+@keyframes pp-shake{20%,60%{translate:-10px 0}40%,80%{translate:10px 0}}
+@media (prefers-reduced-motion:reduce){.pp-line,.pp-line[data-marching],.pp-float,.pp-leader img,.pp-go{animation:none!important}}
+.pp-float>.pp-shape{position:absolute;inset:8%;width:84%;height:84%}
+.pp-mini .pp-shape{grid-template-rows:100%}

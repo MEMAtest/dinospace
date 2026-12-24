@@ -63,7 +63,7 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 2. **Artwork.** Waiting on the owner's images (`docs/image-brief.md`). Once added, check that `dino-*` images have clean transparent edges, because Shadow Match silhouettes are made from them with `filter: brightness(0)`.
 3. **Old sessions count only progress events.** Several older games don't report wrong answers, so their session stars depend on `firstAttempt` in the `answer_correct` payload. Where a game doesn't send it, every answer counts as a first try.
 4. **Parent gate** is a 3-second hold. That's fine for a 3-year-old, but not strong security.
-5. **Bundle size.** The main chunk is over 500 kB (a Vite warning). Lazy-loading the game components in `src/gameCatalog.jsx` would help.
+5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
 ## Rules the next agent should keep
@@ -71,8 +71,42 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - Children should not have to read to play. Say an instruction (add it to `GUIDE_LINES` or `src/data/spokenLines.js`, then run `VOICE_PROXY_URL=https://dinospace.netlify.app/api/voice npm run voice:offline`) and wrap its on-screen copy in `className="said"`. Tool buttons use `Cue`, progress uses `Steps`.
 - Play should not stop. Mark the forward button on a cover, round or chapter end with `data-keep-going`.
 
+- Overlapping games share one shelf picture and one map: see `src/data/journeys.js` (pure, tested in `test/journeys.test.mjs`) and `src/components/journey/`. Each stop keeps its own id, address, saves and rewards. A game joins a journey by being listed there; it must report `onPhaseChange('play')` and then a round-over phase so the map can walk on. `tileFor(id)` gives the picture a game lives behind. A game that claims stars must be in every list in `playerRewards.js`; the journeys test checks this.
+- Marble Run lives in `src/components/little/games/marble/`: `board.js`, `motion.js` (the whole roll is worked out before it is drawn), `walls.js` and `marbleStore.js` are pure and tested in `test/marbleRun.test.mjs`; `marbleModels.js` and `marbleWorld.js` draw it. Words and spoken lines are in `marbleWords.js`.
+- The Shop lives in `src/components/little/games/shop/`: `money.js` (whole pence only), `shopPlan.js` (shops, levels, customers, hints) and `shopStore.js` are pure and tested in `test/shop.test.mjs`; `shopGoods.js`, `shopModels.js` and `shopWorld.js` draw it. Words and spoken lines are in `shopWords.js`; prices are never read out whole, so no new recordings are needed for new prices. Money is real British coins and £5 and £10 notes; change is taught by counting up from the price.
 - Train Builder lives in `src/components/little/games/train/`: `track.js` (grid, routing, the line), `trips.js` (passengers) and `trainStore.js` (save) are pure and tested; `trainModels.js` and `trainWorld.js` draw it; `TrainBuilder.jsx` is the screen. New lands go in `LANDS` plus `LOOKS`; new parts go in `trainStore.js` plus `trainModels.js`. `network.js` holds branches, points, routing and which station each way leads to (pure, tested in `test/trainNetwork.test.mjs`). A new land also needs a name in `LAND_NAMES`, a picture in `public/art/train/` and both offline lists. Every button needs an entry in `trainWords.js` (one-word label, plus one spoken line saying what it does and why) and a `data-tell`, so the question-mark tour can explain it.
+- Train Builder opens on a chooser. "My own" is free building: `freeTrack.js` (drawing, things, ready-made pieces), `freeSim.js` (trains) and `freeStore.js` (one save per land and child) are pure and tested in `test/trainFree.test.mjs`; `freeWorld.js` draws it and `FreeRailway.jsx` is the screen. A new thing goes in `THINGS` and `freeThings.js`.
+- The Band lives in `src/components/little/games/band/`: `bandPlan.js`, `song.js` and `bandStore.js` are pure and tested in `test/band.test.mjs`; `synth.js` makes every sound, so there are no music files.
+- Jigsaws lives in `src/components/little/games/jigsaw/` and replaced Dino Jigsaw and Puzzle Pop. The old ids `dinojigsaw` and `puzzle` still open it (`MERGED` in `journeys.js`), and their old stars still count. `jigsawShape.js` (cutting, layout, snapping) and `jigsawStore.js` are pure and tested. A new picture is one line in `pictures.js`.
+- Art Studio is `src/components/games/ArtStudio.jsx` with `StudioBits.jsx`, `studioPaper.js` and `DrawingPaper.jsx`. It opens on the paper. It is a `direct` journey: no map, and paint mixing and the jet open from buttons inside it.
+- Every game is fetched when it is opened (`src/lazyGame.js`): register it in `gameCatalog.jsx` with `lazyGame`, and add its stylesheet to `src/gameStyles.js`, which keeps all the styles in one fixed order. Without that, a screen's look would depend on which game was opened first.
+- 3D scenes take their sharpness and shadow size from `src/components/shared/graphics.js`, which goes easier on Fire tablets.
 - Adding a line to a game requires adding it to `LITTLE_VOICE_LINES` (little games) or the corpus. Otherwise it's silent offline.
 - Don't put randomness in render. Use `useState` initialisers or `seededShuffle` (`src/components/little/littleKit.js`); the React hooks lint (v7) is strict about this.
 - New little games go through `LittleGameShell` and `LITTLE_LEVELS`, and get an entry in `LITTLE_EXPLORER_GAME_IDS` and `gameCatalog.jsx`.
 - Don't change Amari's `amari_*` storage keys. They hold real progress.
+- Block Builder lives in `src/components/little/games/blocks/`: `blockLogic.js`, `blockPlans.js` and `blockStore.js` are pure and tested in `test/blockBuilder.test.mjs`; `blockWorld.js`, `blockCrowd.js` and `blockLife.js` draw it. One build per world and child.
+- In "My own" railway, `freeRiders.js` is the passengers, `freeCross.js` bridges, tunnels and level crossings, `freeCamera.js` the driver's seat. Pure parts are tested in `test/trainFreeLife.test.mjs`, which also loads real v201 saves.
+- Grown-ups is `src/components/grownups/`. "Save a copy" (`familySave.js`, `familyFile.js`) picks up every localStorage key by itself; only keys listed in `STAYS_HERE` are left out. A save that holds several creations goes in `HOLDS_MANY`. The weekly page reads `playLog.js`, filled by `PlayTimer.jsx`, which also runs rest time (`playTime.js`). There is no online copy and no code to type: the owner asked for it to stay that simple.
+
+## v203 (24 December 2026)
+
+- **Askia: First Sounds and Big Tracing** (`src/components/little/games/letters/`). Only s, a, t, p, i, n have recorded pure sounds; the other letters use a second word with the same start. The vehicle in Big Tracing is picked up by landing on it or sliding onto it.
+- **Pattern Parade, Memory Match, Time Teller, German Garage** rebuilt to open straight into play (`src/components/games/{parade,memory,time,german,older}`). Old saves still load.
+- **Finger drags:** `DragItem` sets `touch-action: none` inline, because a game's own button rule once beat the class and the browser cancelled every finger drag while the mouse still worked. Test drags with real touch events.
+
+## v204 (24 December 2026)
+
+- **The Shop for two** (`games/shop/TogetherShop.jsx`, `togetherPlan.js`): one boy is the customer, the other the shopkeeper, and they swap. Only the lit side answers. It reads both boys' shops to suit each of them and writes nothing back; whoever is logged in gets 2 stars after 3 customers. `src/components/little/together/TurnSides.jsx` is the shared "whose turn" bar for any two-player game.
+
+## v205 (24 December 2026)
+
+- **The train for two** (`games/train/TogetherTrain.jsx`, `PairPanels.jsx`, `pairPlan.js`): Together button in "My own". One loads passengers, the other drives; three deliveries, then swap. It plays on a copy in memory of the boys' own line (needs a train and two stations) or a ready-made loop, and saves nothing. A trip only counts once the train has really travelled (`arriving`).
+- `together/TogetherButton.jsx` and `together/Party.jsx` are shared by the Shop and the train.
+
+## v206 (24 December 2026)
+
+- **Amari's home** is one screen (`ExplorerHome.jsx`, `explorerHome.css`; it shares Askia's top bar and tiles from `littleHome.css`). Five islands from `LEARNING_WORLDS` (`short` is the label, `say` is spoken); the rocket flies to the chosen one. `#/world/<id>` opens the same screen on that island. The "Today" row is the three practice games plus the daily challenge; `todayGames.js` ticks a picture after 45 seconds of real play today, from the play diary. The search box and favourite stars are gone; saved `*_favourite_games` lists are left untouched.
+- **Options in every older game** is `FocusMenu.jsx`: big one-tap buttons, no drop-down. An entry's `button` text is only used to choose its picture.
+- **World Quest** (was Curriculum Quest, id still `worldmap`): the three topics are picture buttons at the top, answers have large pictures.
+- **Spot the Difference** opens on the pictures; chapters are in Options.

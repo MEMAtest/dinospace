@@ -35,5 +35,6 @@ const injectPwaPrecache = () => {
 export default defineConfig({
   plugins: [react(), injectPwaPrecache()],
   define: { 'import.meta.env.VITE_STORY_DEPLOYMENT': JSON.stringify(process.env.VERCEL_URL || '') },
-  build: { rollupOptions: { input: { arcade: resolve(import.meta.dirname, 'index.html'), rehearsal: resolve(import.meta.dirname, 'rehearsal/index.html') } } },
+  // Fire tablets that have stopped updating run an older browser engine.
+  build: { target: ['chrome87', 'safari14'], rollupOptions: { input: { arcade: resolve(import.meta.dirname, 'index.html'), rehearsal: resolve(import.meta.dirname, 'rehearsal/index.html') } } },
 })

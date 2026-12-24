@@ -8,6 +8,9 @@ export const GUIDE_LINES = Object.freeze({
   dinodiscovery: 'Tap the ground and the dinosaur will walk there. Can you find some food?',
   colormix: 'Let’s paint! Pick a colour and draw. Mix two colours to make a new one.',
   storybooks: 'Story time! Tap a picture to choose a book.',
+  journeyNext: 'Well done! Let’s go to the next place.',
+  journeyChoose: 'Where shall we go? Tap a picture!',
+  journeyRound: 'You visited every place! Let’s go round again.',
   rescuestreet: 'Someone needs help! Press and hold to drive the fire engine.',
   streetFire: 'Another fire! Drive to the house.',
   streetLadder: 'Somebody is stuck! Drive to the house.',
@@ -36,7 +39,11 @@ export const GUIDE_LINES = Object.freeze({
   writingdesk: 'Let’s write a postcard from space!',
   solar: 'Where shall we fly? Tap a planet!',
   home: 'What shall we play? Tap a picture!',
+  today: 'Here are your games for today. Tap the next one!',
+  todayDone: 'You played all of today’s games! Well done!',
   timeteller: 'The short red hand shows the hour.',
+  lastGo: 'Last go! Then it is time for a rest.',
+  rest: 'Time for a rest. See you soon!',
 });
 
 export const stopGuide = stopSpeaking;

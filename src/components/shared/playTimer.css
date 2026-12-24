@@ -1,0 +1,19 @@
+.last-go{position:fixed;z-index:45;right:10px;bottom:10px;width:46px;height:46px;border-radius:50%;pointer-events:none;background:#1e2a6b;box-shadow:0 4px 14px #0005;animation:last-go 2.4s ease-in-out infinite}
+.last-go::before,.rest-moon::before{content:'';position:absolute;inset:18%;border-radius:50%;box-shadow:inset -.5em -.2em 0 .1em #ffe9a3;transform:rotate(-20deg)}
+.last-go::before{font-size:14px}
+@keyframes last-go{50%{transform:scale(1.12)}}
+.rest{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,22px);padding:16px;overflow:hidden;color:#fff;text-align:center;background:linear-gradient(#0b1440,#26327f 62%,#3b3f8f);touch-action:manipulation}
+.rest h2{margin:0;font-size:clamp(30px,6vh,56px);font-weight:900}
+.rest-moon{position:absolute;top:6%;right:10%;width:clamp(80px,17vh,150px);aspect-ratio:1}
+.rest-moon::before{font-size:clamp(26px,5vh,44px)}
+.rest-dino{height:min(38vh,340px);max-width:80vw;object-fit:contain;transform-origin:50% 100%;animation:rest-breathe 4s ease-in-out infinite}
+@keyframes rest-breathe{50%{transform:scale(1.03,.97)}}
+.rest-sky i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff8d6}
+.rest-sky i:nth-child(1){top:12%;left:14%}.rest-sky i:nth-child(2){top:26%;left:30%}.rest-sky i:nth-child(3){top:9%;left:52%}.rest-sky i:nth-child(4){top:36%;left:8%}.rest-sky i:nth-child(5){top:40%;left:88%}
+.rest-bye{min-height:76px;padding:0 44px;border-radius:999px;background:#ffd34d;color:#3a2600;font-size:clamp(24px,4vh,34px);font-weight:900;box-shadow:0 7px 0 #c98f00}
+.rest-bye:active{transform:translateY(4px);box-shadow:0 3px 0 #c98f00}
+.rest-more{position:relative;min-height:52px;padding:0 22px;overflow:hidden;border-radius:999px;background:#ffffff1f;color:#dfe5ff;font-weight:800;touch-action:none;user-select:none}
+.rest-more::before{content:'';position:absolute;inset:0;transform:scaleX(0);transform-origin:0 50%;background:#ffffff40}
+.rest-more[data-held]::before{transform:scaleX(1);transition:transform 2s linear}
+.rest-more span{position:relative}
+@media (prefers-reduced-motion:reduce){.last-go,.rest-dino{animation:none}}

@@ -11,11 +11,12 @@ import { LITTLE_WORLDS } from '../../data/littleWorlds.js';
 import memoryScene from '../../assets/game-scenes/askia-memory-treehouse.webp';
 import jungleScene from '../../assets/little/bg-dino.webp';
 import rocketScene from '../../assets/little/bg-fuelup.webp';
+import lettersScene from '../../assets/game-scenes/sound-safari.webp';
 import fireScene from '../../assets/little/fire-house.webp';
 import './littleHome.css';
 
-const SCENES = { dino: jungleScene, maths: '/art/discovery-v2/environment.webp', rocket: rocketScene, rescue: fireScene, thinkers: memoryScene };
-const BADGES = { dino: artUrl('detective-trike'), maths: '/art/catalog-v3/world-maths.webp', rocket: artUrl('fuel-rocket'), rescue: artUrl('rescue-firetruck'), thinkers: '/art/catalog-v3/game-storybooks.webp' };
+const SCENES = { dino: jungleScene, maths: '/art/discovery-v2/environment.webp', rocket: rocketScene, rescue: fireScene, letters: lettersScene, thinkers: memoryScene };
+const BADGES = { dino: artUrl('detective-trike'), maths: '/art/catalog-v3/world-maths.webp', rocket: artUrl('fuel-rocket'), rescue: artUrl('rescue-firetruck'), letters: '/art/catalog-v3/game-firstletters.webp', thinkers: '/art/catalog-v3/game-band.webp' };
 const gameArt = (id) => (id === 'dinodiscovery' ? artUrl('detective-trex') : `/art/catalog-v3/game-${id}.webp`);
 
 // Askia cannot read yet. Everything he needs fits on one screen: carry on

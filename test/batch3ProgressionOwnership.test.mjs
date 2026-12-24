@@ -27,7 +27,7 @@ test('existing board and chapter games keep their progression owner', () => {
   for (const game of ['addition', 'subtraction', 'timeteller', 'numberline']) {
     assert.equal(ownsGameProgression(game), true, game);
   }
-  for (const game of ['memory', 'puzzle', 'jet', 'math', 'spot']) {
+  for (const game of ['memory', 'jigsaws', 'jet', 'math', 'spot']) {
     assert.equal(ownsGameProgression(game), true, game);
   }
 });

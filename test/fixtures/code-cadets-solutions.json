@@ -1,0 +1,14 @@
+{
+  "first-route": ["forward", "forward", "forward"],
+  "sequence-detour": ["forward", "left", "forward", "right", "forward", "forward", "forward", "right", "forward"],
+  "sequence-sample": ["forward", "forward", "collect", "forward", "forward"],
+  "sequence-independent": ["forward", "left", "forward", "forward", "forward", "forward", "right", "forward", "forward", "forward"],
+  "debug-turn": ["forward", "forward", "right", "forward", "forward"],
+  "debug-wall": ["forward", "left", "forward", "right", "forward", "forward", "forward", "right", "forward"],
+  "debug-collect": ["forward", "forward", "collect", "forward", "forward"],
+  "debug-independent": ["forward", "right", "forward", "forward", "forward", "left", "forward", "forward", "forward"],
+  "repeat-rescue": ["repeat3", "right", "repeat3", "collect"],
+  "repeat-wall": ["forward", "right", "repeat3", "collect"],
+  "repeat-compress": ["repeat3", "right", "repeat3", "collect"],
+  "repeat-independent": ["repeat3", "right", "repeat3", "collect"]
+}

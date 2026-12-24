@@ -13,7 +13,13 @@ import { STOP_COLOURS, createTrainWorld } from './trainWorld.js';
 import { Icon } from './TrainIcons.jsx';
 import TrainHelp from './TrainHelp.jsx';
 import { CAR_NAMES, FIRST, LAND_NAMES, PART_NAMES, SKY, SPEEDS, TELL, VIEWS, partLine, stationLine } from './trainWords.js';
+import TrainChooser from './TrainChooser.jsx';
+import FreeRailway from './FreeRailway.jsx';
+import { readBoard, readFree, writeFree } from './freeStore.js';
+import { isEmpty } from './freeTrack.js';
+import { FREE } from './trainWords.js';
 import './trainBuilder.css';
+import './free.css';
 
 const STEPS = ['track', 'engine', 'cars', 'drive'];
 const STEP_NAMES = { track: 'Lay the track', engine: 'Build the engine', cars: 'Choose the carriages', drive: 'Drive the train' };
@@ -387,7 +393,7 @@ const Railway = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarr
 
   return <div ref={game} className="tb-game" data-board-focus="" data-little-game="trainbuilder" data-step={step} data-land={land.id} data-view={stop ? 'stop' : view}>
     <header className="little-focus-header game-back-bar">
-      <GameBackButton onClick={onBack} label={big ? 'Back to Creative Lab' : 'Back to home'} />
+      <GameBackButton onClick={onBack} label="Back to the railway pictures" />
       <h1 className="sr-only">Train Builder</h1>
       <nav className="tb-steps" aria-label="Build your railway">
         {STEPS.map((id, i) => <button key={nudge?.id === id ? `${id}${nudge.n}` : id} type="button" onClick={() => choose(id)} data-tell={id} data-nudge={nudge?.id === id || undefined}
@@ -453,6 +459,41 @@ const Railway = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarr
   </div>;
 };
 
+// The railway a child was last making, if there is anything in it.
+function inProgress(playerId) {
+  const free = readFree(playerId), mission = readTrain(playerId), begun = Boolean(mission.tracks[landAt(mission.land).id]?.path.length);
+  const own = free.last && !isEmpty(readBoard(free.lands[free.last.land], free.last.land));
+  if (free.last?.mode === 'own' && own) return free.last;
+  return begun ? { mode: 'missions', land: landAt(mission.land).id } : null;
+}
+
+// The first screen: two ways to play and eight places to build.
+function Station(props) {
+  const { playerId, bigKid, soundOn, onToggleSound, cancelNarration, onBack, onPhaseChange } = props;
+  const [screen, setScreen] = useState(null);
+  const [resume, setResume] = useState(() => inProgress(playerId));
+  const sound = useRef(soundOn);
+  useEffect(() => { sound.current = soundOn; }, [soundOn]);
+  useEffect(() => { onPhaseChange?.('play'); }, [onPhaseChange]);
+  useEffect(() => {
+    if (screen) return undefined;
+    const timer = setTimeout(() => speakGuide(FREE.choose, { soundOn: sound.current }), 600);
+    return () => { clearTimeout(timer); stopGuide(); };
+  }, [screen]);
+  const open = (mode, land) => {
+    props.playSfx?.('whistle');
+    const free = readFree(playerId);
+    const here = land ?? (mode === 'own' ? (free.last?.mode === 'own' ? free.last.land : 'city') : landAt(readTrain(playerId).land).id);
+    writeFree(playerId, { ...free, last: { mode, land: here } });
+    setScreen({ mode, land: here });
+  };
+  const leave = () => { setResume(inProgress(playerId)); setScreen(null); };
+  if (screen?.mode === 'missions') return <Railway {...props} onBack={leave} />;
+  if (screen) return <FreeRailway {...props} land={screen.land} onBack={leave} />;
+  return <TrainChooser big={Boolean(bigKid)} resume={resume} soundOn={soundOn} onSound={() => { cancelNarration?.(); onToggleSound?.(); }} onBack={onBack}
+    onResume={() => open(resume.mode, resume.land)} onMissions={() => open('missions')} onOwn={(land) => open('own', land)} />;
+}
+
 export default function TrainBuilder(props) {
-  return <Railway key={props.playerId} {...props} />;
+  return <Station key={props.playerId} {...props} />;
 }

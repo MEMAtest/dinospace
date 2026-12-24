@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import './discoveryPremium.css'
+import './gameStyles.js'
 import App from './App.jsx'
 import ErrorBoundary from './components/shared/ErrorBoundary.jsx'
 import AppUpdateNotice from './components/shared/AppUpdateNotice.jsx'
@@ -14,6 +15,9 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
     });
   });
 }
+
+// Ask the browser not to clear the boys' saves when the tablet runs low on room.
+navigator.storage?.persist?.().catch(() => {});
 
 // Preserve a reload's known route and related lesson history. Fresh visits
 // start with player selection; App also guards screens without a chosen child.
