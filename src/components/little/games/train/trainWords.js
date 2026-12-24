@@ -56,7 +56,23 @@ export const CAR_NAMES = Object.freeze({ coach: 'Passenger carriage', logs: 'Log
 
 export const partLine = (part, i) => (part === 'colour' ? `Your engine is ${PART_NAMES.colour[i].toLowerCase()} now!` : `${PART_NAMES[part][i]}!`);
 
+// "My own" railway and the first screen.
+export const FREE = Object.freeze({
+  choose: 'Missions, or build your own? Pick a picture!',
+  track: 'Slide your finger to draw track anywhere you like.',
+  things: 'Pick a picture, then tap a square to put it there.',
+  onTrack: 'Now tap the track to put it there.',
+  train: 'Pick a train, then tap the track.',
+  first: 'Draw some track first, then add a train.',
+  rub: 'Rub your finger on anything to take it away.',
+  clear: 'All swept away. Tap undo to bring it back.',
+  magic: 'Ta-da! Here comes a ready-made railway!',
+  full: 'No room there. Rub something out first.',
+  points: 'Tap the arrow to change the way the train goes.',
+});
+
 export const TRAIN_LINES = Object.freeze([
+  ...Object.values(FREE),
   ...Object.values(TELL).map(({ line }) => line), ...Object.values(FIRST), ...VIEWS.map(({ line }) => line), ...Object.values(SPEEDS), ...Object.values(SKY),
   ...Object.values(LAND_NAMES).map((name) => `${name}!`), ...[0, 1, 2, 3, 4].map(stationLine),
   ...Object.entries(PART_NAMES).flatMap(([part, names]) => names.map((_, i) => partLine(part, i))), ...Object.values(CAR_NAMES).map((name) => `${name}!`),

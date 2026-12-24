@@ -1,0 +1,68 @@
+.tc-screen,.fr-game{width:100%;height:100dvh;color:#18304d;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden;background:#eaf5ff}
+.tc-screen{display:flex;flex-direction:column}
+.tc-screen .little-focus-header{max-width:none}
+.tc-gap{flex:1}
+.tc-main{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(8px,2vmin,18px);width:min(1100px,100%);margin:0 auto;padding:0 clamp(10px,2vw,20px) clamp(10px,2vmin,18px)}
+.tc-modes{flex:1.25;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.8vw,18px)}
+.tc-modes[data-resume]{grid-template-columns:1fr 1fr 1fr}
+.tc-lands{flex:2;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:clamp(8px,1.6vmin,16px)}
+.tc-mode,.tc-lands button{position:relative;display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0;padding:6px;gap:3px;border-radius:24px;background:#fff;border:4px solid #cfe0f5;box-shadow:0 5px 14px #29466a26;transition:transform .12s;color:#18304d}
+.tc-mode:active,.tc-lands button:active{transform:scale(.95)}
+.tc-mode svg,.tc-mode img,.tc-lands img{flex:1;min-height:0;width:100%;border-radius:16px;object-fit:cover}
+.tc-mode svg{object-fit:contain}
+.tc-mode b{font-size:clamp(19px,3.6vmin,32px);font-weight:850;line-height:1.1}
+.tc-mode.is-own{background:#fff7d6;border-color:#facc15}
+.tc-mode.is-resume{background:#dcfce7;border-color:#22c55e}
+.tc-mode i{position:absolute;left:50%;top:44%;translate:-50% -50%;display:grid;place-items:center;width:clamp(56px,11vmin,92px);aspect-ratio:1;border-radius:50%;background:#22c55e;border:5px solid #fff;color:#fff;font-style:normal;font-size:clamp(24px,4.6vmin,40px);padding-left:4px;box-shadow:0 6px 18px #14532d66;animation:tb-pulse 1.3s ease-in-out infinite}
+.tc-lands b{font-size:clamp(14px,2.6vmin,22px);font-weight:800;line-height:1.1}
+.tc-lands [data-land=city]{border-color:#fb8c00;box-shadow:0 0 0 3px #fb8c0055,0 5px 14px #29466a26}
+.tc-screen .tb-sound{width:56px;height:56px}
+
+.fr-game{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);--tool:clamp(64px,11vmin,84px)}
+.fr-side,.fr-tools{display:grid;align-content:center;justify-items:center;gap:clamp(6px,1.4vmin,14px);padding:6px;background:#fff;z-index:2;overflow:hidden}
+.fr-side{grid-template-columns:var(--tool);box-shadow:4px 0 16px #29466a22}
+.fr-tools{grid-template-columns:var(--tool) var(--tool);box-shadow:-4px 0 16px #29466a22}
+.fr-back{display:grid;justify-content:center;margin:0;padding:0;min-height:58px}
+.fr-back .game-back-button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;width:var(--tool);min-width:0;height:64px;padding:2px;margin:0;font-size:13px}
+.fr-tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:var(--tool);height:var(--tool);padding:6px 2px;border-radius:22px;background:#e8f2ff;border:3px solid #cfe0f5;color:#334a68;transition:transform .12s}
+.fr-tool>svg{width:auto;height:calc(var(--tool) - 32px);aspect-ratio:1;flex:none}
+.fr-tool b{font-size:clamp(12px,1.9vmin,15px);font-weight:850;line-height:1.1;white-space:nowrap}
+.fr-tool:active{transform:scale(.92)}
+.fr-tool:disabled{opacity:.32}
+.fr-tool[aria-pressed=true]{background:#fef08a;border-color:#eab308;box-shadow:0 0 0 3px #facc15}
+.fr-tool.is-magic{background:#f3e8ff;border-color:#d8b4fe}
+.fr-tools .is-go{grid-column:1/-1;width:calc(var(--tool)*1.3);height:calc(var(--tool)*1.18);border-radius:999px;background:#22c55e;border:4px solid #fff;box-shadow:0 0 0 4px #22c55e55,0 6px 14px #14532d44;color:#fff}
+.fr-tools .is-go[data-running]{background:#ef4444;box-shadow:0 0 0 4px #ef444455,0 6px 14px #7f1d1d44}
+.fr-tools .is-go b{font-size:clamp(16px,2.6vmin,22px)}
+.fr-middle{display:flex;flex-direction:column;min-width:0;min-height:0}
+.fr-stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#bfe6ff}
+.fr-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.fr-anchor{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none}
+.fr-shelf{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px 4px;background:#fff;box-shadow:0 -4px 14px #29466a22;z-index:1}
+.fr-shelf button{position:relative;width:clamp(64px,7.6vw,86px);height:clamp(76px,13vmin,98px);display:flex;flex-direction:column;align-items:center;padding:2px;border-radius:18px;background:linear-gradient(#eaf8ff,#c9ecff);border:3px solid #fff;box-shadow:0 0 0 2px #cfe0f5;transition:transform .12s}
+.fr-shelf button[data-train]{width:clamp(76px,11vw,120px)}
+.fr-shelf button:active{transform:scale(.93)}
+.fr-shelf button[aria-pressed=true]{background:#fef08a;box-shadow:0 0 0 4px #eab308}
+.fr-shelf img{flex:1;min-height:0;width:100%;object-fit:contain;pointer-events:none}
+.fr-shelf b{font-size:clamp(11px,1.6vmin,13px);font-weight:800;line-height:1.1;white-space:nowrap}
+.fr-shelf u{position:absolute;right:-4px;top:-5px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#22c55e;border:3px solid #fff;color:#fff;font:900 12px/1 system-ui;text-decoration:none}
+
+@media (max-width:840px) and (orientation:portrait),(max-width:600px){
+  .tc-modes{flex:1.2;grid-template-columns:1fr 1fr}
+  .tc-modes[data-resume]{grid-template-columns:1fr 1fr;grid-template-rows:1.15fr 1fr}
+  .tc-modes[data-resume] .is-resume{grid-column:1/-1}
+  .tc-modes[data-resume] .is-resume i{top:40%}
+  .tc-lands{flex:2.4;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr)}
+  .fr-game{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;--tool:clamp(64px,17vw,84px)}
+  .fr-side{display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 14px #29466a22}
+  .fr-back{min-width:var(--tool)}
+  .fr-tools{display:flex;flex-wrap:wrap;justify-content:center;box-shadow:0 -4px 14px #29466a22;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  .fr-tools .is-go{width:calc(var(--tool)*1.35);height:var(--tool);flex-direction:row;gap:6px}
+  .fr-tools .is-go>svg{height:40%}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .fr-game{--tool:56px}
+  .fr-side,.fr-tools{gap:5px;padding:4px}
+  .fr-side{grid-template-columns:var(--tool) var(--tool)}
+}
+@media (prefers-reduced-motion:reduce){.tc-screen *,.fr-game *{animation:none!important}}

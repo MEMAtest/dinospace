@@ -28,6 +28,8 @@ const P = {
   start: <path d="M20 10v44l36-22Z" fill="#fff" />,
   stop: <rect x="15" y="15" width="34" height="34" rx="7" fill="#fff" />,
   whistle: <><path d="M6 24h36a15 15 0 1 1-15 15v-5H6Z" fill="#f59e0b" /><circle cx="42" cy="39" r="6" fill="#fff3c4" /><path d="M44 16l3-9M53 19l7-6M34 16l-2-8" stroke="#0ea5e9" strokeWidth="4" /></>,
+  things: <><path d="M4 34 20 18l16 16" stroke="#e5483f" strokeWidth="6" /><path d="M8 33v23h24V33L20 21Z" fill="#fde68a" /><rect x="16" y="42" width="9" height="14" fill="#8a4b2d" /><path d="M47 38v18" stroke="#9a6233" strokeWidth="6" /><circle cx="47" cy="24" r="14" fill="#43a047" /></>,
+  rub: <><path d="M36 8 58 30 34 54H20L8 42Z" fill="#ff8fb8" /><path d="M22 22 44 44 34 54H20L8 42Z" fill="#e6f0ff" /><path d="M36 8 58 30 34 54H20L8 42ZM22 22l22 22" stroke="#334a68" strokeWidth="4" /><path d="M26 58h32" stroke="#334a68" strokeWidth="5" /></>,
   land: <><circle cx="47" cy="16" r="9" fill="#ffd23c" /><path d="M3 54 22 20l12 20 7-10 20 24Z" fill="#7f8bb0" /><path d="m22 20-7 12h13Z" fill="#fff" /><path d="M2 54q30-14 60 0v6H2Z" fill="#6cc255" /></>,
 };
 export const Icon = ({ id }) => <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">{P[id]}</svg>;
