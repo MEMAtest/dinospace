@@ -168,11 +168,11 @@ const TogetherShop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cance
   const hold = (kind, id) => {
     const act = (from) => (kind === 'good' ? pickThing(id) : giveCoin(id, from));
     return {
-      onPointerDown: (event) => { if (event.button) return; skip.current = false; drag.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, on: false }; try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* the finger already left */ } },
+      onPointerDown: (event) => { if (event.button || busy.current) return; skip.current = false; drag.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, on: false }; try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* the finger already left */ } },
       onPointerMove: (event) => {
         const d = drag.current;
         if (!d || d.pointer !== event.pointerId || (!d.on && Math.hypot(event.clientX - d.x, event.clientY - d.y) < 9)) return;
-        d.on = true; setGhost({ src: pictures[`${kind}-${id}`], x: event.clientX, y: event.clientY, w: event.currentTarget.querySelector('img')?.offsetWidth });
+        d.on = true; setGhost({ turn, src: pictures[`${kind}-${id}`], x: event.clientX, y: event.clientY, w: event.currentTarget.querySelector('img')?.offsetWidth });
       },
       onPointerUp: (event) => {
         const d = drag.current; drag.current = null; setGhost(null);
@@ -217,7 +217,7 @@ const TogetherShop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cance
         <button type="button" onClick={() => restart(true)} aria-label="Change jobs" data-swap=""><Swap /><b aria-hidden="true">Swap</b></button>
       </div>
     </div>}
-    {ghost && <img className="sh-ghost" src={ghost.src} alt="" style={{ left: ghost.x, top: ghost.y, width: ghost.w }} />}
+    {ghost && ghost.turn === turn && active && <img className="sh-ghost" src={ghost.src} alt="" style={{ left: ghost.x, top: ghost.y, width: ghost.w }} />}
     <HandHint key={`${key}-${turn}-${view.bag.length}-${view.round?.paid.length}`} show={Boolean(key) && level >= 3} mode="tap" from={() => root.current?.querySelector(`.tg-side[data-on] [data-key="${key}"]`)} />
   </div>;
 };
