@@ -13,12 +13,12 @@ export function Slots({ round, pictures }) {
 // Amari's side: a line from nothing to the price, or from the price up to the
 // note the customer gave. The coins fill it up, and each one lands on a number.
 export function Count({ round, pictures, reveal }) {
-  const { customer, paid } = round, { kind, total, given, wants, tags } = customer, now = sum(paid), change = kind === 'change', all = change ? given : total, at = change ? total + now : now;
+  const { customer, paid } = round, { kind, total, given, wants, tags, money = [given] } = customer, now = sum(paid), change = kind === 'change', all = change ? given : total, at = change ? total + now : now;
   const hidden = kind === 'add' && !reveal && now < total;
   // While the total is a secret the line must not give it away.
   const far = hidden ? Math.min(92, 100 * now / (Math.ceil(total * 1.35 / 10) * 10)) : 100 * at / all;
   // The answer, written down as the sum he has just worked out.
-  if (change && round.phase === 'done') return <div className="sh-count is-sum" data-tell="count" role="img" aria-label={`${price(given)} take away ${price(total)} is ${price(now)}`}><Coin value={given} pictures={pictures} size={0.12} /><i>−</i><em>{price(total)}</em><i>=</i><em className="is-answer">{price(now)}</em></div>;
+  if (change && round.phase === 'done') return <div className="sh-count is-sum" data-tell="count" role="img" aria-label={`${price(given)} take away ${price(total)} is ${price(now)}`}>{money.map((note, i) => <Coin key={i} value={note} pictures={pictures} size={0.12} />)}<i>−</i><em>{price(total)}</em><i>=</i><em className="is-answer">{price(now)}</em></div>;
   const pounds = change ? Array.from({ length: Math.ceil(given / 100) - 1 }, (_, i) => (i + 1) * 100) : [];
   return <div className="sh-count" data-tell="count" role="img" aria-label={change ? `${price(at)} of ${price(given)}` : hidden ? `${price(now)} so far` : `${price(now)} of ${price(total)}`}>
     {kind === 'add' && <span className="sh-plus">{wants.map((name, i) => <span key={name}>{i > 0 && <i>+</i>}<img src={pictures[`good-${name}`]} alt="" /><em>{price(tags[name])}</em></span>)}<i>=</i></span>}
@@ -27,6 +27,6 @@ export function Count({ round, pictures, reveal }) {
       {change ? countUp(total, paid).map(({ from, coin }, i) => <s key={i} data-hop="" style={{ left: `${100 * from / given}%`, width: `${100 * coin / given}%` }}>{i < paid.length - 1 && coin / given >= 0.09 && `+${price(coin)}`}</s>) : <s style={{ left: 0, width: `${far}%` }} />}
       {pounds.map((one) => <i key={one} style={{ left: `${100 * one / given}%` }} />)}
       <b style={{ left: `clamp(var(--half), ${far}%, calc(100% - var(--half)))` }}>{price(at)}</b></span>
-    {change ? <span className="sh-end is-coin"><Coin value={given} pictures={pictures} size={1} /></span> : <span className="sh-end"><em>{hidden ? '?' : price(total)}</em></span>}
+    {change ? money.map((note, i) => <span key={i} className="sh-end is-coin"><Coin value={note} pictures={pictures} size={1} /></span>) : <span className="sh-end"><em>{hidden ? '?' : price(total)}</em></span>}
   </div>;
 }

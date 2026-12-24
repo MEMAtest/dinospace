@@ -1,0 +1,88 @@
+.tg-game{--ph:clamp(264px,45dvh,420px)}
+/* The big button in the ordinary shop. */
+.sh-game .tg-start{position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:2;display:grid;justify-items:center;gap:2px;padding:8px 12px 6px;border-radius:26px;background:#fff;border:5px solid #facc15;color:#18304d;box-shadow:0 6px 16px #0005;transition:transform .12s}
+.tg-start>span{display:flex}
+.tg-start .tg-face{width:clamp(48px,9vmin,76px)}
+.tg-start .tg-face+.tg-face{margin-left:-10px}
+.tg-start b{font:900 clamp(14px,2.4vmin,19px)/1.1 system-ui}
+.sh-game .tg-start:active{transform:scale(.94)}
+.tg-dots{margin-inline:auto;display:flex;align-items:center;gap:clamp(3px,1vw,10px)}
+.tg-dots i{font:normal 900 clamp(22px,5vmin,40px)/1 system-ui;color:#cbd5e1}
+.tg-dots i[data-on]{color:#f59e0b}
+.tg-dots svg{width:clamp(28px,5.6vmin,44px);height:auto;aspect-ratio:1}
+.tg-jobs{position:absolute;right:8px;top:8px;display:flex;align-items:center;padding:4px 8px 4px 4px;gap:4px;border-radius:99px;background:#fffd;box-shadow:0 3px 8px #0003;pointer-events:none}
+.tg-jobs .tg-face{width:clamp(36px,7vmin,54px);border-width:3px}
+.tg-jobs svg{width:clamp(28px,5.4vmin,42px);height:auto;aspect-ratio:1}
+.tg-top,.tg-paying{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.6vw,18px);max-width:100%}
+.tg-order{display:flex;justify-content:center;gap:clamp(4px,.8vw,10px);padding:4px;border-radius:20px;background:#fff;box-shadow:inset 0 2px 8px #0002}
+.tg-order>*{position:relative;display:grid;place-items:center;width:clamp(56px,9vh,76px);aspect-ratio:1;border-radius:16px}
+.tg-order>span{border:3px dashed #cbd5e1}
+.tg-order.is-list>span{border:3px solid #fde68a;background:#fffbeb}
+.tg-order.is-list>span[data-on]{border-color:#22c55e}
+.tg-order.is-list>span[data-on]>img{opacity:.4}
+.tg-order.is-list>span[data-on]::after{content:'✓';position:absolute;right:-3px;top:-3px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#22c55e;color:#fff;font:900 15px/1 system-ui}
+.tg-order img{width:100%;height:100%;object-fit:contain}
+.sh-game .tg-go{flex:none;display:grid;place-items:center;width:clamp(66px,10vh,84px);aspect-ratio:1;border-radius:50%;background:#22c55e;border:5px solid #fff;color:#fff;box-shadow:0 4px 10px #0004}
+.tg-go b{font:900 clamp(34px,6vh,48px)/1 system-ui}
+.sh-game .tg-go:disabled{opacity:.35}
+.tg-shelf{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(5px,.8vw,10px);max-width:100%}
+.sh-game .tg-good,.sh-game .tg-coin{position:relative;display:grid;place-items:center;padding:4px;border-radius:20px;background:#fff;box-shadow:0 4px 0 #0f213d33;touch-action:none;transition:transform .12s,opacity .25s}
+.sh-game .tg-good{width:clamp(66px,min(10.2vw,17vh),112px);aspect-ratio:1}
+.tg-good>img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.tg-good em{position:absolute;left:50%;bottom:-4px;translate:-50% 0;padding:.05em .4em .1em;border-radius:7px;background:#fef3c7;color:#18304d;font:900 clamp(15px,2.8vmin,23px)/1.15 system-ui;font-style:normal;white-space:nowrap;box-shadow:0 2px 4px #0003}
+.tg-onecoin{position:absolute;right:-4px;bottom:-5px;width:44%;pointer-events:none;filter:drop-shadow(0 2px 2px #0005)}
+.tg-coins{display:flex;justify-content:center;gap:clamp(5px,1vw,12px);padding:6px;border-radius:24px;background:#3a2415b8}
+.sh-game .tg-coin{width:clamp(56px,min(11vw,14vh),108px);aspect-ratio:1;background:#ffffff24;box-shadow:none}
+.sh-game .tg-coins[data-many="5"] .tg-coin{width:clamp(48px,min(8.4vw,13vh),96px)}
+.tg-coin .sh-coin[data-note]{width:100%!important}
+.tg-slots{display:flex;gap:clamp(8px,1.6vw,18px);padding:6px 10px;border-radius:20px;background:#fff}
+.tg-slots>span{display:grid;place-items:center;width:clamp(72px,12vw,132px);padding:4px;border:3px dashed #94a3b8;border-radius:12px}
+/* The note asked for is shown faintly, so £5 and £10 can be told apart. */
+.tg-slots .sh-coin{width:100%!important;opacity:.42}
+.tg-slots>span[data-full]{border-color:#22c55e;border-style:solid}
+.tg-slots>span[data-full] .sh-coin{opacity:1;animation:sh-hop .45s}
+.tg-side .sh-count{flex:none;align-self:stretch;box-shadow:0 2px 6px #0003}
+.sh-game [data-key][data-faint]{opacity:.32}
+.sh-game [data-key][data-shine=soft]{box-shadow:0 0 0 5px #facc15}
+.sh-game [data-key][data-shine]:not([data-shine=soft]){background:#fde047;box-shadow:0 0 0 6px #facc15,0 0 24px #facc15;animation:sh-pulse 1s ease-in-out infinite;opacity:1}
+.sh-game .tg-good:active,.sh-game .tg-coin:active,.sh-game .tg-go:active{transform:scale(.93)}
+.tg-party{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,4vh,40px);background:#10233fb8;touch-action:manipulation}
+.tg-faces{display:flex;align-items:center;gap:clamp(10px,3vw,36px)}
+.tg-faces .tg-face{width:clamp(110px,28vmin,240px);border-width:7px;animation:tg-jump 1s ease-in-out infinite}
+.tg-faces .tg-face:last-child{animation-delay:.5s}
+.tg-faces>span{font-size:clamp(50px,13vmin,120px);line-height:1;animation:sh-in .6s}
+.tg-choices{display:flex;gap:clamp(18px,5vw,56px)}
+.sh-game .tg-choices button{display:grid;justify-items:center;align-content:center;gap:2px;width:clamp(100px,20vmin,150px);height:clamp(96px,18vmin,140px);border-radius:30px;background:#fff;border:5px solid #fff;color:#18304d;box-shadow:0 8px 20px #0006}
+.sh-game .tg-choices button[data-next]{background:#22c55e;color:#fff}
+.tg-choices span{font:900 clamp(38px,8vmin,64px)/1 system-ui}
+.tg-choices svg{width:clamp(48px,10vmin,76px);height:auto;aspect-ratio:1}
+.tg-choices b{font:900 clamp(16px,2.8vmin,22px)/1 system-ui}
+@keyframes tg-jump{30%{transform:translateY(-18px) rotate(-6deg)}60%{transform:translateY(0) rotate(5deg)}}
+@media (max-width:640px){
+  .tg-game{--ph:clamp(330px,45dvh,420px)}
+  .sh-game.tg-game .little-focus-header{flex-wrap:nowrap}
+  .sh-game.tg-game .little-focus-header::after{content:none}
+  .tg-dots svg{display:none}
+  .sh-game .tg-good{width:min(21vw,84px)}
+  .tg-shelf{row-gap:5px}
+  .sh-game .tg-shelf[data-many="4"] .tg-good,.sh-game .tg-shelf[data-many="5"] .tg-good,.sh-game .tg-shelf[data-many="6"] .tg-good{width:min(20vw,76px)}
+  .tg-shelf{max-width:272px}
+  .tg-order>*{width:56px}
+  .sh-game .tg-go{width:64px}
+  .sh-game .tg-coin,.sh-game .tg-coins[data-many] .tg-coin{width:clamp(58px,16vw,66px)}
+  .sh-game .tg-side[data-who=askia] .tg-coin{width:clamp(72px,23vw,92px)}
+  .tg-coins{flex-wrap:wrap;max-width:100%;padding:4px;gap:4px}
+  .tg-coins[data-many="5"]{max-width:214px}
+  .tg-paying{flex-direction:column;gap:5px}
+  .tg-slots{flex-wrap:wrap;justify-content:center;max-width:100%}
+  .tg-slots>span{width:66px}
+  .tg-side .sh-plus{display:none}
+}
+@media (max-width:900px) and (orientation:portrait) and (min-width:641px){
+  .tg-shelf{max-width:370px}
+  .sh-game .tg-good{width:112px}
+  .tg-coins{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){.tg-party *{animation:none!important}}
+.tg-side .sh-line{--half:clamp(38px,6vmin,48px)}
+.sh-game.tg-game .sh-undo{width:clamp(60px,9vmin,76px)}

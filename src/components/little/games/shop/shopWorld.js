@@ -34,7 +34,7 @@ const LAYOUTS = {
 LAYOUTS.flat = { ...LAYOUTS.wide, till: V(4.25, 1, 1.35), tillSize: 0.95, balloons: [V(5.7, 1, 0.8), 1], fish: [V(5.55, 1, 1.35), 0.8], see: [[-4.2, 0.86, 2.2], [5, 0.86, 2.2], ...LAYOUTS.wide.see.slice(2)] };
 const besides = (layout) => layout !== LAYOUTS.tall;
 
-export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame, onLost }) {
+export function createShopWorld(canvas, { big, reduced = false, faces: visitors = {}, onPoke, onFrame, onLost }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
@@ -49,7 +49,8 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 5.5, bottom: -5, near: 1, far: 18 }); sun.shadow.normalBias = 0.025; sun.shadow.bias = -0.0008;
   scene.add(sun, sun.target);
   const loader = new TextureLoader(), petPaint = {};
-  for (const pet of PETS) { const map = own(loader.load(`/art/rescue-animals-v2/animal-${pet}.webp`)); map.colorSpace = SRGBColorSpace; petPaint[pet] = own(new SpriteMaterial({ map, alphaTest: 0.3 })); }
+  // Animals are the usual customers; the brothers can walk in too.
+  for (const [pet, url] of [...PETS.map((one) => [one, `/art/rescue-animals-v2/animal-${one}.webp`]), ...Object.entries(visitors)]) { const map = own(loader.load(url)); map.colorSpace = SRGBColorSpace; petPaint[pet] = own(new SpriteMaterial({ map, alphaTest: 0.3 })); }
   const made = (group) => bake(group, toy, glow);
   const drop = (group) => { if (!group) return; unbake(group); group.removeFromParent(); };
 

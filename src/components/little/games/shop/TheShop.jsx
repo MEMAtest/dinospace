@@ -13,14 +13,17 @@ import { Icon } from './ShopIcons.jsx';
 import { Coin, Count, Slots } from './ShopPay.jsx';
 import { Shops, Treats } from './ShopCards.jsx';
 import ShopHelp from './ShopHelp.jsx';
+import TogetherShop from './TogetherShop.jsx';
+import Face from '../../together/Face.jsx';
 import './shop.css';
+import './togetherShop.css';
 
 const petArt = (pet) => `/art/rescue-animals-v2/animal-${pet}.webp`;
 // Left quite alone, the shop plays a little by itself and then waits.
 const REST = 14;
 const centreOf = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 
-const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange }) => {
+const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange, onTogether }) => {
   const big = Boolean(bigKid);
   const [save, setSave] = useState(() => readShop(playerId, big));
   const now = useRef(save);
@@ -306,6 +309,7 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
         <i className="sh-spot" data-tell="till" style={{ left: spots.till.x - spots.unit * 0.5, top: spots.till.y - spots.unit * 0.55, width: spots.unit, height: spots.unit * 1.1 }} />
         <i className="sh-spot" ref={paySpot} style={{ left: (big ? spots.rack.x : spots.till.x) - 20, top: (big ? spots.rack.y : spots.till.y) - 20, width: 40, height: 40 }} />
       </>}
+      {!broken && !coinsOut && stage !== 'treat' && stage !== 'bring' && <button type="button" className="tg-start" onClick={() => { cancelNarration?.(); playSfx?.('tap'); onTogether(); }} aria-label="Play together: Askia and Amari"><span aria-hidden="true"><Face who="askia" /><Face who="amari" /></span><b aria-hidden="true">Together</b></button>}
       <div key={save.shop} className="sh-curtain" aria-hidden="true" style={{ '--a': look.edge[0], '--b': look.edge[1] }} />
       <div ref={drawer} className="sh-drawer" data-open={coinsOut || undefined} inert={!coinsOut || undefined}>
         {round && customer.kind === 'match' && <Slots round={round} pictures={pictures} />}
@@ -327,5 +331,8 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
 };
 
 export default function TheShop(props) {
-  return <Shop key={props.playerId} {...props} />;
+  // Two boys on one tablet; leaving comes back to the ordinary shop.
+  const [pair, setPair] = useState(false);
+  return pair ? <TogetherShop key={props.playerId} {...props} onLeave={() => setPair(false)} />
+    : <Shop key={props.playerId} {...props} onTogether={() => setPair(true)} />;
 }
