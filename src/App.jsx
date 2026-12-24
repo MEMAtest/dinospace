@@ -16,7 +16,7 @@ import { useGuide } from './components/shared/useGuide.js';
 import ErrorBoundary from './components/shared/ErrorBoundary.jsx';
 import JourneyMap from './components/journey/JourneyMap.jsx';
 import { JourneyContext } from './components/journey/journeyContext.js';
-import { JOURNEYS, MERGED, finishStop, getJourney, getMap, isRoundOver, journeyOf, readJourney, stopsFor, tileFor, tilesFor, writeJourney } from './data/journeys.js';
+import { JOURNEYS, MERGED, finishStop, getMap, isRoundOver, journeyOf, readJourney, stopsFor, tileFor, tilesFor, writeJourney } from './data/journeys.js';
 import { trailState } from './data/mathsTrail.js';
 import { CurriculumBadgeCollection } from './components/shared/CurriculumBadges.jsx';
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
