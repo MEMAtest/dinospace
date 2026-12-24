@@ -94,3 +94,7 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - **Askia: First Sounds and Big Tracing** (`src/components/little/games/letters/`). Only s, a, t, p, i, n have recorded pure sounds; the other letters use a second word with the same start. The vehicle in Big Tracing is picked up by landing on it or sliding onto it.
 - **Pattern Parade, Memory Match, Time Teller, German Garage** rebuilt to open straight into play (`src/components/games/{parade,memory,time,german,older}`). Old saves still load.
 - **Finger drags:** `DragItem` sets `touch-action: none` inline, because a game's own button rule once beat the class and the browser cancelled every finger drag while the mouse still worked. Test drags with real touch events.
+
+## v204 (24 December 2026)
+
+- **The Shop for two** (`games/shop/TogetherShop.jsx`, `togetherPlan.js`): one boy is the customer, the other the shopkeeper, and they swap. Only the lit side answers. It reads both boys' shops to suit each of them and writes nothing back; whoever is logged in gets 2 stars after 3 customers. `src/components/little/together/TurnSides.jsx` is the shared "whose turn" bar for any two-player game.

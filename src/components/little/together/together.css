@@ -7,6 +7,8 @@
 .tg-side[data-on]{flex:1 1 0;justify-content:flex-start;background:#dcfce7;box-shadow:inset 0 0 0 6px #facc15}
 .tg-side[data-who=amari]{flex-direction:row-reverse}
 .tg-side[data-who=amari][data-on]{background:#e0e7ff}
+/* Nobody's turn (the party): an even half each. */
+.tg-sides[data-active=none] .tg-side{flex:1 1 0}
 .tg-side[data-on] .tg-who{width:clamp(84px,min(15vw,26vh),170px);filter:none;opacity:1;animation:tg-arrive .6s}
 .tg-side:not([data-on]) .tg-who{animation:tg-hop .7s}
 .tg-body{display:none}

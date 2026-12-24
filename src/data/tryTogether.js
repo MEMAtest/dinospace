@@ -6,7 +6,7 @@ export const TOGETHER = Object.freeze({
   numberline: 'Chalk 0 to 10 on the ground and jump forwards and back.',
   make10: 'Hold up some fingers. How many more make ten?',
   math: 'Share snacks fairly between two plates.',
-  shop: 'Play shops with real coins. Start with 1p, 2p and 5p.',
+  shop: 'Tap the button with both faces in the Shop: one boy buys, the other keeps shop.',
   timeteller: 'Look at a real clock together at the next o’clock.',
   phonics: 'Play I spy with sounds: “something that starts with sss”.',
   letters: 'Pick a sound and find three things at home that start with it.',
