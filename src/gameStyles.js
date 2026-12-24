@@ -22,7 +22,6 @@ import './components/games/monsterFeast.css';
 import './components/games/numberStage.css';
 import './components/games/countGather.css';
 import './components/games/letterLaunch.css';
-import './components/games/memoryMatch.css';
 import './components/games/safariTrail.css';
 import './components/shared/adventure.css';
 import './components/games/additionFlight.css';
