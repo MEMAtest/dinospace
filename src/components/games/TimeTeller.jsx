@@ -89,7 +89,8 @@ function TimePlay({ onBack, playSfx = noop, soundOn, onToggleSound, speak = noop
   useEffect(() => {
     if (!asking) return;
     onGameEvent?.('timeteller', 'question', { level: chapterIndex, round: ri, seed, difficulty: chapter.id });
-    askTime(q);
+    // The first time of a day says what to do before it says the time.
+    if (ri === 0) { say(OLDER_WORDS.turnClock); later(() => askTime(q), 1700); } else askTime(q);
     // One question, asked once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asking, q, ri, seed]);
@@ -192,6 +193,7 @@ function TimePlay({ onBack, playSfx = noop, soundOn, onToggleSound, speak = noop
   }, [locked, phase, ri, saveError, saving, choosing]);
 
   const solve = (answer) => {
+    timers.current.forEach(clearTimeout);
     setLocked(true);
     setAsked(false);
     const clean = !mistake && !hintUsed;
