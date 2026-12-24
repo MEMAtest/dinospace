@@ -40,6 +40,8 @@ export const GUIDE_LINES = Object.freeze({
   solar: 'Where shall we fly? Tap a planet!',
   home: 'What shall we play? Tap a picture!',
   timeteller: 'The short red hand shows the hour.',
+  lastGo: 'Last go! Then it is time for a rest.',
+  rest: 'Time for a rest. See you soon!',
 });
 
 export const stopGuide = stopSpeaking;

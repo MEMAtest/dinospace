@@ -1,0 +1,38 @@
+.gu{min-height:100dvh;padding:14px clamp(12px,3vw,32px) 40px;background:#eef2fb;color:#1c2546}
+.gu button{touch-action:manipulation}
+.gu-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;max-width:1080px;margin:0 auto 14px}
+.gu-top>button{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:#2a5bd7;color:#fff}
+.gu-top h1{flex:1;margin:0;font-size:clamp(24px,4vw,32px);font-weight:900}
+.gu-who{display:flex;gap:6px;padding:5px;border-radius:999px;background:#fff}
+.gu-who button{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px 0 6px;border-radius:999px;font-weight:800;color:#4a5578}
+.gu-who img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#dfe7fb}
+.gu-who [aria-pressed=true]{background:#1c2546;color:#fff}
+.gu-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px;max-width:1080px;margin:0 auto}
+.gu-card{padding:18px 20px;border-radius:22px;background:#fff;box-shadow:0 1px 3px #1c254618}
+.gu-card h2{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;font-size:20px;font-weight:900}
+.gu-card p{margin:0 0 12px;color:#4a5578;font-weight:600}
+.gu-days{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:10px 0 14px;padding:0;list-style:none;text-align:center}
+.gu-days li{display:grid;grid-template-rows:20px 96px 22px}
+.gu-min{font-size:14px;font-weight:800}
+.gu-bar{display:flex;align-items:flex-end;justify-content:center;border-bottom:2px solid #d5dcee}
+.gu-bar i{width:min(24px,70%);border-radius:4px 4px 0 0;background:#2a78d6}
+.gu-day{padding-top:4px;font-size:13px;font-weight:700;color:#5a6484}
+.gu-days [data-today] .gu-day{color:#1c2546}
+.gu-games{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.gu-games li{display:flex;align-items:center;gap:12px;font-weight:700}
+.gu-games img{width:60px;height:40px;border-radius:10px;object-fit:cover}
+.gu-games span{flex:1;min-width:0}
+.gu .gu-empty{margin:0}
+.gu-going dl{display:grid;gap:12px;margin:8px 0 0}
+.gu-going dt{font-size:14px;font-weight:800;color:#5a6484}
+.gu-going dd{margin:2px 0 0;font-size:17px;font-weight:700}
+.gu-idea{padding:12px 14px;border-radius:14px;background:#fff4d6}
+.gu-choice,.gu-save{display:flex;flex-wrap:wrap;gap:8px}
+.gu-choice button,.gu-save button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 18px;border-radius:14px;background:#e8edf9;color:#1c2546;font-weight:800}
+.gu-choice button{flex:1;min-width:72px;padding:0 8px}
+.gu-choice [aria-pressed=true],.gu-save .gu-go{background:#2a5bd7;color:#fff}
+.gu-save button:disabled{opacity:.55}
+.gu .gu-said{min-height:22px;margin:10px 0 0;color:#1c2546}
+.gu-foot{display:flex;flex-direction:column;align-items:center;margin:0 auto;padding:0 14px 18px}
+.gu-more{max-width:1080px;margin:18px auto 0;border-radius:22px;background:#fff;overflow:hidden}
+.gu-more summary{display:flex;align-items:center;min-height:60px;padding:0 20px;font-weight:800;cursor:pointer}

@@ -16,6 +16,9 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   });
 }
 
+// Ask the browser not to clear the boys' saves when the tablet runs low on room.
+navigator.storage?.persist?.().catch(() => {});
+
 // Preserve a reload's known route and related lesson history. Fresh visits
 // start with player selection; App also guards screens without a chosen child.
 const navigationType = window.performance.getEntriesByType('navigation')[0]?.type;

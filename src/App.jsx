@@ -12,6 +12,8 @@ import CreativeProjectCollections from './components/shared/CreativeProjectColle
 import MemoryBadgeCollection from './components/shared/MemoryBadgeCollection.jsx';
 import Refresh from './components/shared/Refresh.jsx';
 import KeepGoing from './components/shared/KeepGoing.jsx';
+import PlayTimer from './components/shared/PlayTimer.jsx';
+import { addToPlayLog } from './data/playLog.js';
 import { useGuide } from './components/shared/useGuide.js';
 import ErrorBoundary from './components/shared/ErrorBoundary.jsx';
 import JourneyMap from './components/journey/JourneyMap.jsx';
@@ -22,13 +24,13 @@ import { CurriculumBadgeCollection } from './components/shared/CurriculumBadges.
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
-import { ACHIEVEMENTS, STICKERS } from './data/index.js';
+import { STICKERS } from './data/index.js';
 import { createBursts, createConfetti, getPraise, getTodaysChallenge, loadSaved, saveSafe } from './utils.js';
 import { useSfx, useVoice, useInstallPrompt } from './hooks.js';
 import { useHashRouter } from './hooks/useHashRouter.js';
 import { ForcedDifficultyContext } from './hooks/useGameDifficulty.js';
 import {
-  CelebrationOverlay, BreakReminder, DailyChallengeTracker, InstallAppPrompt, VoiceSettings,
+  CelebrationOverlay, DailyChallengeTracker, InstallAppPrompt, VoiceSettings,
 } from './components/shared/index.jsx';
 import { GameBackButton, LeaveGameDialog, ParentGate } from './components/shared/Navigation.jsx';
 import IntroScreen from './components/games/IntroScreen.jsx';
@@ -63,6 +65,7 @@ const SOUND_PREFERENCE_KEY = 'amari-sound-on';
 // after this long, a "leave the game?" check protects the child's progress.
 const CONFIRM_LEAVE_AFTER_MS = 10000;
 const NO_CHALLENGE_TRACKER = new Set(['make10', 'factfinder', 'memory', 'words', 'jet', 'letters', 'math', 'jigsaws', 'spot', 'solar', 'storybooks', 'worldmap', 'counting', 'trace', 'tictactoe', 'dino', 'addition', 'subtraction', 'timeteller', 'numberline', 'codecadets', 'writingdesk', 'astronaut', 'chess', 'colormix', 'artstudio', 'oddoneout', 'pattern', 'phonics', 'hangman', 'german']);
+const GrownUps = lazyGame(() => import('./components/grownups/GrownUps.jsx'));
 const ProgressDashboard = lazyGame(() => import('./components/games/ProgressDashboard.jsx'));
 const AmariCountTheStars = lazyGame(() => import('./components/games/AmariCountTheStars.jsx'));
 const LittleDinoDetective = lazyGame(() => import('./components/little/games/LittleDinoDetective.jsx'));
@@ -207,13 +210,9 @@ const PlayerSession = ({
     back({ force: true, toParent: inStudio || !little, toHome: little && !inStudio });
   }, [back, inStudio, little, navigate, pendingPage]);
 
-  const unlockedAchievements = useMemo(
-    () => ACHIEVEMENTS.filter((a) => a.check(gamesPlayed, points, streak)).map((a) => a.id),
-    [gamesPlayed, points, streak],
-  );
-
   const recordGameEvent = useCallback((gameId, event, amount = 1) => {
     recordGameDiagnostic(gameId, event, amount);
+    if (typeof amount?.correct === 'boolean' && amount.diagnosticOnly !== true) addToPlayLog(player.id, gameId, amount.correct && amount.firstAttempt !== false ? { y: 1 } : { x: 1 });
     // Learning evidence drives Amari's adaptive difficulty; Askia's games all
     // run at the starter level, so his play is not mixed into that record.
     if (!little) recordLegacyGameEvent(gameId, event, amount);
@@ -226,7 +225,7 @@ const PlayerSession = ({
       challengeCompletedRef.current = true;
       setChallengeCompleted(true);
     }
-  }, [little, todaysChallenge]);
+  }, [little, player.id, todaysChallenge]);
 
   const launchGame = useCallback((gameId, sfx = 'click', { replace = false, module } = {}) => {
     playSfx(sfx);
@@ -429,15 +428,8 @@ const PlayerSession = ({
     </StickerAlbum>;
   } else if (route.name === 'grownups') {
     content = grownUpsUnlocked ? (
-      <Suspense fallback={<GameLoading />}><ProgressDashboard
-        points={points}
-        gamesPlayed={gamesPlayed}
-        streak={streak}
-        achievements={unlockedAchievements}
-        playerName={player.name}
-        showLearningSettings={!little}
-        onBack={() => navigate({ name: 'home' })}
-      >
+      <Suspense fallback={<GameLoading />}><GrownUps player={player} onBack={() => navigate({ name: 'home' })}
+        more={<ProgressDashboard points={points} gamesPlayed={gamesPlayed} streak={streak} playerName={player.name} showLearningSettings={!little} />}>
         <VoiceSettings
           voiceMode={voice.voiceMode}
           onVoiceModeChange={voice.setVoiceMode}
@@ -449,7 +441,7 @@ const PlayerSession = ({
         <button type="button" onClick={onSwitchPlayer} className="mt-6 rounded-2xl bg-white px-6 py-3 font-black text-indigo-700 shadow-lg">
           Switch player
         </button>
-      </ProgressDashboard></Suspense>
+      </GrownUps></Suspense>
     ) : <ParentGate onUnlock={onUnlockGrownUps} onBack={() => back()} />;
   } else if (little) {
     content = (
@@ -524,28 +516,8 @@ const PlayerSession = ({
       {newSticker ? <StickerReward key={newSticker.id} sticker={newSticker} little={little} />
         : <CelebrationOverlay celebration={celebration} />}
       {leaveDialog && <LeaveGameDialog onStay={() => {setPendingPage(null);setLeaveDialog(false);}} onLeave={leaveGame} destination={pendingPage?.name ? 'the map' : pendingPage ? ({home:'Home',stickers:'Stickers',grownups:'Grown-ups'}[pendingPage]) : exitDestination} />}
-      <BreakWatcher onBreak={onBreakRequested} />
+      <PlayTimer playerId={player.id} gameId={currentGame && !mapOf ? currentGame.id : null} between={!currentGame || Boolean(mapOf) || isRoundOver(sessionPhase)} soundOn={soundOn} onBye={onBreakRequested} />
     </JourneyContext.Provider>
-  );
-};
-
-// A 30-minute screen-time nudge, shared by both players.
-const BreakWatcher = ({ onBreak }) => {
-  const [showBreak, setShowBreak] = useState(false);
-  const timerRef = useRef(null);
-  useEffect(() => {
-    timerRef.current = setTimeout(() => setShowBreak(true), 30 * 60 * 1000);
-    return () => clearTimeout(timerRef.current);
-  }, []);
-  if (!showBreak) return null;
-  return (
-    <BreakReminder
-      onDismiss={() => {
-        setShowBreak(false);
-        timerRef.current = setTimeout(() => setShowBreak(true), 5 * 60 * 1000);
-      }}
-      onTakeBreak={() => { setShowBreak(false); onBreak(); }}
-    />
   );
 };
 

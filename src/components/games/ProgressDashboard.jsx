@@ -1,5 +1,4 @@
 import { Download, RotateCcw, Settings2 } from 'lucide-react';
-import { PageHeader } from '../shared/Navigation.jsx';
 import { ACHIEVEMENTS, GAME_LABELS } from '../../data/index.js';
 import { BONUS_GAME_IDS, DIFFICULTY_BANDS, PHASE_SOUNDS } from '../../data/learningProgress.js';
 import { WRITING_SAMPLES_KEY } from '../../data/literacy.js';
@@ -13,7 +12,7 @@ const LEARNING_GAMES = Object.entries(GAME_LABELS).filter(([id]) =>
 const BAND_LABELS = { starter: 'Starter', growing: 'Growing', challenge: 'Challenge' };
 
 const ProgressDashboard = ({
-  points, gamesPlayed, streak, onBack, playerName, showLearningSettings = true, children,
+  points, gamesPlayed, streak, playerName, showLearningSettings = true,
 }) => {
   const { profile, mastery, outcomes, setPhase, toggleSound, setDifficulty } = useLearningProgress();
   const unlockedAchievements = ACHIEVEMENTS.filter((a) => a.check(gamesPlayed, points, streak));
@@ -32,13 +31,13 @@ const ProgressDashboard = ({
   };
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-b from-indigo-100 via-purple-100 to-indigo-200 flex flex-col items-center p-6 relative overflow-hidden">
+    <div className="w-full bg-gradient-to-b from-indigo-100 via-purple-100 to-indigo-200 flex flex-col items-center p-6 relative overflow-hidden">
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-8 right-8 w-48 h-48 bg-white/60 rounded-full blur-3xl" />
         <div className="absolute bottom-0 left-0 w-72 h-72 bg-purple-200/60 rounded-full blur-3xl" />
       </div>
       <div className="mb-6 w-full max-w-4xl z-10">
-        <PageHeader title={playerName ? `${playerName}’s progress` : 'Progress'} subtitle="For grown-ups" onBack={onBack} backLabel="Back to home" />
+        <h2 className="text-2xl font-black text-indigo-800">{playerName ? `${playerName}’s progress` : 'Progress'}</h2>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-4xl mb-8 z-10">
         <div className="bg-white/90 rounded-2xl p-4 text-center shadow-lg border-2 border-indigo-200">
@@ -179,7 +178,6 @@ const ProgressDashboard = ({
           ))}
         </div>
       </div>
-      <div className="z-10 mt-8 flex w-full max-w-4xl flex-col items-center">{children}</div>
     </div>
   );
 };
