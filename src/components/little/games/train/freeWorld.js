@@ -9,10 +9,13 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { sharpness, shadowSize } from '../../../shared/graphics.js';
 import { arrowShape, bake, buildCar, buildEngine, buildRails, buildTunnel, makeKit, RAIL_TOP } from './trainModels.js';
-import { dayOrNight, frameView, lightScene, LOOKS, makeBeam, makeEffects, makeNight, makeScenery, paintDome, seeded, snapToy } from './trainScenery.js';
+import { dayOrNight, lightScene, LOOKS, makeBeam, makeEffects, makeNight, makeScenery, paintDome, seeded, snapToy } from './trainScenery.js';
 import { makeThingKit } from './freeThings.js';
 import { at, CAR_GAP, MAX_TRAINS, pointOn, tick, trainOn } from './freeSim.js';
-import { bit, blocks, CELL, cellAt, centre, COLS, neighbour, opposite, pointsAt, ROWS, SIDES, sidesOf, SIZE, trace } from './freeTrack.js';
+import { bit, blocks, CELL, cellAt, centre, COLS, neighbour, opposite, pointsAt, riseAt, ROWS, SIDES, sidesOf, SIZE, trace } from './freeTrack.js';
+import { arrive, stepCrowd } from './freeRiders.js';
+import { buildRaised, makeLife, pillars } from './freeLife.js';
+import { makeView } from './freeCamera.js';
 
 const W = COLS * CELL, D = ROWS * CELL, BLOCK = 5, ACROSS = Math.ceil(COLS / BLOCK), BLOCKS = ACROSS * Math.ceil(ROWS / BLOCK);
 const blockOf = (cell) => Math.floor((cell % COLS) / BLOCK) + ACROSS * Math.floor(Math.floor(cell / COLS) / BLOCK);
@@ -42,9 +45,14 @@ const skyline = (put) => {
 };
 
 // The rails of one square as the shared rail builder expects them.
-const partOf = (cell, a, b, bridge) => {
+const partOf = (cell, a, b, bridge, board = null) => {
   const leg = { cell, a, b, length: a === null || b === null ? CELL / 2 + 0.3 : opposite(a) === b ? CELL : Math.PI * CELL / 4 };
-  return { cell, straight: a !== null && b !== null && opposite(a) === b, water: bridge, points: Array.from({ length: 11 }, (_, i) => pointOn(leg, leg.length * i / 10, bridge)) };
+  const points = Array.from({ length: 11 }, (_, i) => {
+    const point = pointOn(leg, leg.length * i / 10, bridge);
+    if (board) point.y += riseAt(board, cell, a, b, i / 10, leg.length);
+    return point;
+  });
+  return { cell, straight: a !== null && b !== null && opposite(a) === b, water: bridge, points, raised: points.some((point) => !bridge && point.y > 0.05) };
 };
 const legsOf = (mask) => {
   const sides = sidesOf(mask), points = pointsAt(mask);
@@ -54,7 +62,7 @@ const legsOf = (mask) => {
   return [[0, 2], [3, 1]];
 };
 
-export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp, onEvents, onFrame, onChuff, onLost }) {
+export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp, onEvents, onFrame, onChuff, onLost, onDark }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
@@ -74,6 +82,10 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
   const effects = makeEffects(own, scene, reduced);
   const beams = makeBeam(own);
   beams.beam.visible = false; scene.add(beams.beam);
+  const view = makeView(camera, reduced);
+  // A picture of a thing, for the signs and the thought bubbles.
+  const life = makeLife({ kit, own, toy, scene, picture: (kind) => picture(kind, true) });
+  let signs = {}, crowd = null, people = [];
 
   // ---- the land ----------------------------------------------------------
   let land = null, night = false, dome = null, world = null, worldOwned = [];
@@ -140,6 +152,7 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
     top.rotation.x = -Math.PI / 2; top.receiveShadow = true; world.add(top);
     world.add(surroundings(land));
     for (const [cell, entry] of built) { clear(entry); built.delete(cell); }
+    life.setLand(land);
     meshes.forEach((pair) => pair.forEach((mesh) => { mesh.visible = false; }));
     paintSky();
     dirtyShadows();
@@ -157,25 +170,33 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
     const free = sidesOf(~board.mask[cell] & 15), open = (side) => { const next = neighbour(cell, side); return next >= 0 && !board.mask[next] && !blocks(board.things[next]); };
     return [2, 1, 3, 0].find((side) => free.includes(side) && open(side)) ?? [2, 1, 3, 0].find((side) => free.includes(side)) ?? 2;
   };
-  const roadJoins = (cell) => [0, 1, 2, 3].reduce((joins, side) => { const next = neighbour(cell, side); return next >= 0 && board.things[next] === 'road' ? joins | bit(side) : joins; }, 0);
+  // A road joins the roads beside it, and any level crossing it leads onto.
+  const roadJoins = (cell) => [0, 1, 2, 3].reduce((joins, side) => { const next = neighbour(cell, side), kind = board.things[next]; return next >= 0 && (kind === 'road' || (kind === 'crossing' && !(board.mask[next] & bit(side)))) ? joins | bit(side) : joins; }, 0);
   const keyOf = (cell) => {
     const mask = board.mask[cell], kind = board.things[cell];
     if (!mask && !kind) return '';
-    return `${mask}|${kind ?? ''}|${kind === 'road' ? roadJoins(cell) : kind === 'station' ? beside(cell) : ''}`;
+    const bridges = [board.over[cell], ...[0, 1, 2, 3].map((side) => board.over[neighbour(cell, side)])].join(',');
+    return `${mask}|${kind ?? ''}|${kind === 'road' ? roadJoins(cell) : kind === 'station' ? beside(cell) : ''}|${bridges}`;
   };
   function buildCell(cell) {
     const mask = board.mask[cell], kind = board.things[cell], c = centre(cell), solid = [], bright = [];
     const root = new Group();
-    if (kind && kind !== 'station' && kind !== 'bridge' && kind !== 'tunnel') {
+    if (kind && !['station', 'bridge', 'tunnel', 'crossing'].includes(kind)) {
       const g = new Group();
       makeThing(kind, land, g, seeded(cell + 3), { joins: roadJoins(cell), rails: Boolean(mask) });
       g.position.set(c.x, 0, c.z);
       root.add(g);
     }
     if (mask) for (const [a, b] of legsOf(mask)) {
-      const part = partOf(cell, a, b, kind === 'bridge');
+      const part = partOf(cell, a, b, kind === 'bridge', board);
       solid.push(buildRails(part, { id: land }, toy).geometry);
-      if (kind === 'tunnel') solid.push(buildTunnel(part, { id: land }, toy).geometry);
+      // The tunnel is tall enough for a driver to see along it.
+      if (kind === 'tunnel') solid.push(buildTunnel(part, { id: land }, toy).geometry.scale(1, 1.2, 1));
+      if (part.raised) {
+        const raised = buildRaised(kit, part, toy, board.over[cell] !== undefined);
+        solid.push(...raised.geometry);
+        root.add(raised.posts);
+      }
       if (b === null) {
         // A buffer stands just past the middle.
         const g = new Group(), side = SIDES[a];
@@ -187,10 +208,12 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
         root.add(g);
       }
     }
+    if (board.over[cell] !== undefined) { const g = new Group(); pillars(kit, g, cell); root.add(g); }
+    if (kind === 'crossing') { const g = makeThing(kind, land, new Group(), 0); g.position.set(c.x, 0, c.z); g.rotation.y = mask & 2 ? 0 : Math.PI / 2; root.add(g); }
     if (kind === 'bridge') { const g = new Group(); kit.drum(g, 0.98, 0.98, 0.04, LOOKS[land].water, 0, 0.02, 0); g.position.set(c.x, 0, c.z); root.add(g); }
     if (kind === 'station') {
       const g = new Group(), side = SIDES[beside(cell)];
-      makeThing('station', land, g, seeded(cell + 9));
+      makeThing('station', land, g, seeded(cell + 9), { empty: true });
       g.position.set(c.x + side.x * 0.9, 0, c.z + side.z * 0.9);
       g.rotation.y = Math.atan2(side.x, side.z);
       root.add(g);
@@ -233,9 +256,9 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
     for (let cell = 0; cell < SIZE && board; cell += 1) {
       const points = pointsAt(board.mask[cell]);
       if (!points || board.things[cell] === 'tunnel') continue;
-      const c = centre(cell), side = SIDES[sim?.way[cell] ? points.branch : points.through[0]];
-      m4.compose(spot.set(c.x, 0.26, c.z), q4.identity(), size.set(1, 1, 1)); discs.setMatrixAt(n, m4);
-      m4.compose(spot.set(c.x + side.x * 0.08, 0.36, c.z + side.z * 0.08), q4.setFromAxisAngle(up, Math.atan2(-side.z, side.x)), size.set(1.15, 1.4, 1.15)); arrows.setMatrixAt(n, m4);
+      const c = centre(cell), side = SIDES[sim?.way[cell] ? points.branch : points.through[0]], high = riseAt(board, cell, ...points.through, 0.5, CELL);
+      m4.compose(spot.set(c.x, high + 0.26, c.z), q4.identity(), size.set(1, 1, 1)); discs.setMatrixAt(n, m4);
+      m4.compose(spot.set(c.x + side.x * 0.08, high + 0.36, c.z + side.z * 0.08), q4.setFromAxisAngle(up, Math.atan2(-side.z, side.x)), size.set(1.15, 1.4, 1.15)); arrows.setMatrixAt(n, m4);
       n += 1;
     }
     arrows.count = discs.count = n;
@@ -261,7 +284,7 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
   shadows.frustumCulled = false; shadows.count = 0; scene.add(shadows);
   const ring = new Mesh(own(new RingGeometry(0.9, 1.15, 28)).rotateX(-Math.PI / 2), own(new MeshBasicMaterial({ color: '#ffe14a', transparent: true, opacity: 0.9, depthWrite: false })));
   ring.visible = false; scene.add(ring);
-  let follow = 0, view = 'board', chosen = null, going = false;
+  let follow = 0, chosen = null, going = false, dark = false;
   const smoke = [0, 0, 0, 0];
   function seatTrains(dt) {
     for (const [colour, entry] of fleet) if (!sim.trains.some((train) => train.colour === colour && train.cars === entry.cars)) { shed(entry); fleet.delete(colour); }
@@ -290,31 +313,38 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
     shadows.count = n; shadows.instanceMatrix.needsUpdate = true;
     const picked = chosen === null ? null : fleet.get(chosen);
     ring.visible = Boolean(picked);
-    if (picked) ring.position.set(picked.vehicles[0].position.x, 0.24, picked.vehicles[0].position.z);
+    ring.visible &&= view.view !== 'cab';
+    if (picked) ring.position.set(picked.vehicles[0].position.x, picked.vehicles[0].position.y + 0.07, picked.vehicles[0].position.z);
     const lead = night ? (fleet.get(follow) ?? [...fleet.values()][0])?.vehicles[0] : null;
     beams.beam.visible = Boolean(lead);
     if (lead) { beams.beam.position.copy(lead.position); beams.beam.quaternion.copy(lead.quaternion); }
     beams.spotLight.intensity = night ? 46 : 0;
   }
 
-  // ---- camera --------------------------------------------------------------
-  let width = 1, height = 1, jump = true;
-  const eye = new Vector3(0, 30, 16), look = new Vector3(), goalEye = new Vector3(), goalLook = new Vector3();
-  const corners = [-1, 1].flatMap((x) => [-1, 1].flatMap((z) => [new Vector3(x * (W / 2 + 0.15), 0, z * (D / 2 + 0.15)), new Vector3(x * (W / 2 - 0.5), z < 0 ? 2.6 : 0.9, z * (D / 2 - 0.5))]));
-  function aim() {
-    const tall = camera.aspect < 0.95;
-    const lead = view === 'chase' ? fleet.get(follow) ?? [...fleet.values()][0] : null;
-    if (!lead) { frameView(camera, corners, tall ? Math.PI / 2 : 0, tall ? 1.12 : 0.98, goalEye, goalLook, 0.99); return; }
-    const p = lead.vehicles[0].position, yaw = lead.vehicles[0].rotation.y, fx = Math.cos(yaw), fz = -Math.sin(yaw), gap = tall ? 12 : 9;
-    goalEye.set(p.x - fx * gap - fz * 4, p.y + 8, p.z - fz * gap + fx * 4);
-    goalLook.set(p.x + fx * 1.5, p.y + 0.4, p.z + fz * 1.5);
+  // ---- where riders sit --------------------------------------------------
+  const lead = () => fleet.get(follow) ?? [...fleet.values()][0] ?? null;
+  // The top of each kind of carriage, where its two riders perch.
+  const TOP = { coach: 1.13, logs: 0.94, icecream: 0.92, treasure: 0.86, tanker: 1.02, garden: 0.78 };
+  const seat = new Vector3();
+  function seatOf(person) {
+    const entry = fleet.get(person.train);
+    if (!entry) return null;
+    const car = entry.cars ? 1 + Math.floor(person.seat / 2) : 0, vehicle = entry.vehicles[car];
+    if (!vehicle || (!entry.cars && view.view === 'cab' && entry === lead())) return null;
+    vehicle.updateMatrixWorld();
+    vehicle.localToWorld(seat.set(car ? (person.seat % 2 ? -0.27 : 0.27) : -0.36, car ? TOP[TRAIN_LOOKS[person.train].cars[(car - 1) % 2]] : 1.07, 0));
+    // Ducking: nobody pokes up through a tunnel or a bridge deck.
+    const cell = cellAt(seat.x, seat.z);
+    if (cell >= 0 && (board.things[cell] === 'tunnel' || (board.over[cell] !== undefined && vehicle.position.y < 1))) return null;
+    return { x: seat.x, y: seat.y, z: seat.z, yaw: vehicle.rotation.y };
   }
+  let width = 1, height = 1;
   function resize() {
     const box = canvas.parentElement.getBoundingClientRect();
     width = Math.max(1, box.width); height = Math.max(1, box.height);
     renderer.setPixelRatio(ratio); renderer.setSize(width, height, false);
-    camera.aspect = width / height; camera.fov = view === 'chase' ? 40 : 30; camera.updateProjectionMatrix();
-    jump = true; dirtyShadows();
+    camera.aspect = width / height;
+    view.resized(); dirtyShadows();
   }
 
   // ---- touch ---------------------------------------------------------------
@@ -336,10 +366,18 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
     was = point; last = cellAt(point.x, point.z); start = { x: event.clientX, y: event.clientY, far: false };
     const high = under(event, 1), upper = high ? cellAt(high.x, high.z) : -1, rail = under(event, 0.55);
     const train = rail ? trainOn(board, sim, rail.x, rail.z, 0.85) : null;
-    onDown?.({ cell: last, upper: upper >= 0 && board.things[upper] ? upper : -1, train: train?.colour ?? null });
+    // A finger on somebody waiting is for them, not for the board.
+    const box = canvas.getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top;
+    let person = null, close = 32;
+    for (const one of people) {
+      if (one.state !== 'wait' && one.state !== 'wave') continue;
+      const spot = project(one), far = Math.hypot(spot.x - x, spot.y - y);
+      if (far < close) { close = far; person = one.id; }
+    }
+    onDown?.({ cell: last, upper: upper >= 0 && board.things[upper] ? upper : -1, train: train?.colour ?? null, person, driving: view.view === 'cab' });
   };
   const move = (event) => {
-    if (finger !== event.pointerId) return;
+    if (finger !== event.pointerId || view.view === 'cab') return;
     if (!start.far && Math.hypot(event.clientX - start.x, event.clientY - start.y) > 14) start.far = true;
     const cells = [], events = event.getCoalescedEvents?.() ?? [];
     for (const e of events.length ? events : [event]) {
@@ -362,6 +400,9 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
     const round = (v) => Math.round(v * 100) / 100;
     canvas.dataset.trains = JSON.stringify([...fleet].map(([colour, entry]) => ({ colour, at: entry.vehicles.map(({ position }) => [round(position.x), round(position.z)]), screen: entry.vehicles.map(({ position }) => Object.values(project({ x: position.x, y: 0.5, z: position.z })).map(Math.round)) })));
     canvas.dataset.cells = JSON.stringify(Array.from({ length: SIZE }, (_, cell) => Object.values(project(centre(cell))).map(Math.round)));
+    canvas.dataset.people = JSON.stringify(people.map((one) => ({ id: one.id, state: one.state, screen: Object.values(project(one)).map(Math.round) })));
+    canvas.dataset.crossings = JSON.stringify([...life.crossings].map(([cell, one]) => ({ cell: Number(cell), shut: one.shut, arm: round(one.arm), p: round(one.p) })));
+    canvas.dataset.draws = `${renderer.info.render.calls} ${renderer.info.render.triangles}`;
   }
   function frame(now) {
     if (!alive) return;
@@ -369,14 +410,28 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
     const gap = now - before, dt = Math.min(0.05, gap / 1000); before = now;
     if (!land || !board) return;
     const happened = tick(board, sim, dt, going);
+    happened.off = 0; happened.on = 0;
+    if (crowd) {
+      stepCrowd(crowd, board, sim, dt);
+      for (const colour of happened.stopped) {
+        const train = sim.trains.find((one) => one.colour === colour), did = arrive(crowd, board, train, train.halted);
+        happened.off += did.off; happened.on += did.on;
+      }
+    }
     if (happened.toot.length || happened.stopped.length) onEvents?.(happened);
     seatTrains(dt);
     effects.step(dt);
     drawPoints();
-    aim();
-    const ease = jump || reduced ? 1 : 1 - Math.exp(-dt * (view === 'chase' ? 3 : 5));
-    eye.lerp(goalEye, ease); look.lerp(goalLook, ease); jump = false;
-    camera.position.copy(eye); camera.lookAt(look); camera.updateMatrixWorld();
+    const engine = lead()?.vehicles[0];
+    // Look a little way round a bend, to where the front of the train is going.
+    const train = view.view === 'cab' && (sim.trains.find((one) => one.colour === follow) ?? sim.trains[0]);
+    const nose = train && at(board, train, train.s);
+    const cut = view.move(dt, engine, nose && Math.atan2(engine.position.z - nose.z, nose.x - engine.position.x));
+    // The driver looks out of the engine, so is not shown it.
+    for (const entry of fleet.values()) entry.vehicles[0].visible = !(view.view === 'cab' && !reduced && entry.vehicles[0] === engine);
+    const inside = view.view === 'cab' && engine && board.things[cellAt(engine.position.x, engine.position.z)] === 'tunnel' ? 'tunnel' : '';
+    if (cut || inside !== dark) { dark = inside; onDark?.(cut ? 'cut' : inside); if (cut) dark = 'cut'; }
+    people = life.step(dt, { board, sim, signs, crowd, beside, seatOf, camera, reduced, cards: view.view === 'cab' && !reduced ? 0.6 : 1 });
     renderer.render(scene, camera);
     onFrame?.(project);
     count += 1;
@@ -384,8 +439,8 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
     if (gap < 500) { frames += 1; slow += gap; }
     if (frames >= 50) {
       // An older tablet gets a lighter picture instead of a slow one.
-      if (slow / frames > 34 && (ratio > 1 || renderer.shadowMap.enabled)) { if (ratio > 1) ratio = Math.max(1, ratio - 0.5); else { renderer.shadowMap.enabled = false; sun.castShadow = false; } resize(); jump = false; }
-      canvas.dataset.draws = `${renderer.info.render.calls} ${renderer.info.render.triangles} ${Math.round(slow / frames)}ms`; frames = 0; slow = 0;
+      if (slow / frames > 34 && (ratio > 1 || renderer.shadowMap.enabled)) { if (ratio > 1) ratio = Math.max(1, ratio - 0.5); else { renderer.shadowMap.enabled = false; sun.castShadow = false; } resize(); }
+      canvas.dataset.pace = `${Math.round(slow / frames)}ms`; frames = 0; slow = 0;
     }
   }
   const watcher = new ResizeObserver(resize); watcher.observe(canvas.parentElement);
@@ -395,19 +450,20 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
   raf = requestAnimationFrame(frame);
 
   // A small picture of a thing or a train, for the shelf.
-  function picture(kind) {
+  function picture(kind, raw = false) {
     const group = new Group(), scratch = [];
     let engine = null;
     if (typeof kind === 'number') { engine = buildEngine(kit, TRAIN_LOOKS[kind]); group.add(engine); }
     else {
-      const rails = kind === 'bridge' || kind === 'tunnel' || kind === 'station';
+      const rails = ['bridge', 'tunnel', 'station', 'crossing'].includes(kind);
       if (rails) { const part = partOf(0, 3, 1, kind === 'bridge'), c = centre(0); for (const mesh of [buildRails(part, { id: land }, toy), ...(kind === 'tunnel' ? [buildTunnel(part, { id: land }, toy)] : [])]) { mesh.position.set(-c.x, 0, -c.z); scratch.push(mesh.geometry); group.add(mesh); } }
       if (kind === 'bridge') kit.drum(group, 1.05, 1.05, 0.04, LOOKS[land].water, 0, 0.02, 0);
       else if (kind === 'station') { const g = makeThing('station', land, new Group(), 0.1); g.position.z = 0.9; group.add(g); }
       else if (kind !== 'tunnel') group.add(makeThing(kind, land, new Group(), 0.37));
       if (kind === 'tunnel') group.rotation.y = 0.9;
     }
-    const url = snapToy(renderer, group, { ratio, width, height, ...(engine ? {} : { focus: [0, 0.7, 7.4], lift: 0.62, side: 0.3 }) });
+    // The pictures on signs are drawn close up, to be seen when small.
+    const url = snapToy(renderer, group, { ratio, width, height, raw, ...(engine ? {} : { focus: [0, raw ? 0.8 : 0.7, raw ? 5.2 : 7.4], lift: 0.62, side: 0.3 }) });
     scratch.forEach((geometry) => geometry.dispose());
     dirtyShadows();
     return url;
@@ -415,10 +471,10 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
 
   return {
     setLand, picture, project,
-    setBoard: (next, trains) => { board = next; sim = trains; rebuild(); },
+    setBoard: (next, trains, newSigns = {}, newCrowd = null) => { board = next; sim = trains; signs = newSigns; crowd = newCrowd; rebuild(); },
     setGoing: (on) => { going = on; },
     setNight: (on) => { night = on; paintSky(); dirtyShadows(); },
-    setView: (next) => { view = next; camera.fov = view === 'chase' ? 40 : 30; camera.updateProjectionMatrix(); },
+    setView: (next) => { view.set(next); life.hideBehind(next === 'cab'); },
     setFollow: (colour) => { follow = colour; },
     choose: (colour) => { chosen = colour; },
     sparkle: (cell, many = 18) => { const c = centre(cell); effects.sparkle(c.x, 0.7, c.z, many, 1.4); },
@@ -428,6 +484,7 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
       canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', end); canvas.removeEventListener('pointercancel', end); canvas.removeEventListener('webglcontextlost', lost);
       for (const [, entry] of built) clear(entry);
       for (const [, entry] of fleet) shed(entry);
+      life.dispose();
       scene.traverse((n) => { n.geometry?.dispose(); });
       worldOwned.forEach((thing) => thing.dispose()); owned.forEach((thing) => thing.dispose()); kit.dispose(); renderer.dispose();
     },

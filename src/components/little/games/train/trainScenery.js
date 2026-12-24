@@ -242,7 +242,7 @@ export function makeStations(kit, own, toy, haloMap) {
 
 // A small picture of a real toy, for a button. Drawn in a corner of the
 // canvas and copied out.
-export function snapToy(renderer, group, { focus = [0.03, 0.62, 3.75], ratio, width, height, lift = 0.22, side = 0.42 }) {
+export function snapToy(renderer, group, { focus = [0.03, 0.62, 3.75], ratio, width, height, lift = 0.22, side = 0.42, raw = false }) {
   const set = new Scene(); set.add(group, new HemisphereLight('#ffffff', '#c9d6f5', 2.3)); const sun = new DirectionalLight('#fff4d8', 2.4); sun.position.set(-3, 6, 5); set.add(sun);
   const cam = new PerspectiveCamera(26, 1, 0.1, 60);
   cam.position.set(focus[0] + focus[2] * side, focus[1] + focus[2] * lift, focus[2]); cam.lookAt(focus[0], focus[1], 0);
@@ -253,7 +253,7 @@ export function snapToy(renderer, group, { focus = [0.03, 0.62, 3.75], ratio, wi
   renderer.clear(); renderer.render(set, cam);
   out.getContext('2d').drawImage(renderer.domElement, 0, renderer.domElement.height - px, px, px, 0, 0, px, px);
   renderer.setScissorTest(false); renderer.setViewport(0, 0, width, height); renderer.shadowMap.enabled = shadows;
-  return out.toDataURL('image/webp', 0.9);
+  return raw ? out : out.toDataURL('image/webp', 0.9);
 }
 
 // The signal and arrow at a set of points.

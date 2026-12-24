@@ -227,18 +227,56 @@ export function makeThingKit(k, { plant, landmark }) {
         for (let i = 1; i < 5; i += 1) { const a = i / 4 * Math.PI, bend = Math.cos(turn); k.ball(g, 0.115, i % 2 ? '#e53945' : '#ffffff', x + bend * (0.24 - Math.cos(a) * 0.24), 1.38 + Math.sin(a) * 0.24, 0); }
       }
     },
+    barn(g) {
+      mat(g, 1.86, 1.86, '#e4c768');
+      k.box(g, 1.3, 0.85, 1.05, '#d9443c', 0, 0.43, 0); roof(g, 1.08, 0.6, '#7a2f2a', 0.85);
+      k.pane(g, 0.56, 0.58, 0.05, '#ffffff', 0, 0.29, 0.53); k.pane(g, 0.46, 0.5, 0.06, '#8a3a2c', 0, 0.26, 0.54);
+      for (const turn of [0.78, -0.78]) k.pane(g, 0.66, 0.06, 0.06, '#ffffff', 0, 0.26, 0.56).rotation.z = turn;
+      for (const [x, z] of [[0.75, 0.55], [-0.74, 0.62]]) k.drum(g, 0.17, 0.17, 0.26, '#ffd23c', x, 0.17, z, 9).rotation.z = Math.PI / 2;
+    },
+    lighthouse(g) {
+      mat(g, 1.86, 1.86, '#ffe8b1'); k.rock(g, 0.5, '#a9a4b8', 0, 0.12, 0).scale.y = 0.45;
+      for (let i = 0; i < 5; i += 1) k.drum(g, 0.36 - i * 0.035 - 0.035, 0.36 - i * 0.035, 0.36, i % 2 ? '#e5483f' : '#ffffff', 0, 0.42 + i * 0.36, 0, 10);
+      k.drum(g, 0.27, 0.27, 0.07, '#39425f', 0, 2.04, 0, 10); k.drum(g, 0.17, 0.17, 0.3, lit, 0, 2.22, 0, 10); roof(g, 0.3, 0.26, '#e5483f', 2.37);
+    },
+    monkey(g) {
+      mat(g, 1.86, 1.86, '#5ea04c');
+      const body = k.ball(g, 0.3, '#9a6233', 0, 0.46, 0); body.scale.y = 1.15; k.ball(g, 0.18, '#f2cf98', 0, 0.43, 0.2);
+      k.ball(g, 0.29, '#9a6233', 0, 1.02, 0.04); k.ball(g, 0.19, '#f2cf98', 0, 0.98, 0.21);
+      for (const side of [-1, 1]) { k.ball(g, 0.13, '#9a6233', side * 0.3, 1.1, 0); k.ball(g, 0.07, '#f2cf98', side * 0.31, 1.1, 0.09); eye(g, side * 0.1, 1.08, 0.33, 0.06); k.drum(g, 0.07, 0.07, 0.42, '#9a6233', side * 0.32, 0.55, 0.06, 6).rotation.z = side * 0.7; k.ball(g, 0.11, '#9a6233', side * 0.2, 0.12, 0.12); }
+      for (let i = 0; i < 6; i += 1) k.ball(g, 0.065, '#9a6233', 0.3 + Math.sin(i * 0.7) * 0.22, 0.3 + i * 0.11, -0.2);
+      k.ball(g, 0.13, '#ffd23c', -0.55, 0.14, 0.45).scale.set(1.8, 0.6, 0.6);
+    },
+    alien(g) {
+      disc(g, 0.7, '#5d6288', 0, 0.04, 0, 0.08);
+      const body = k.ball(g, 0.3, '#7ee081', 0, 0.45, 0); body.scale.y = 1.15;
+      k.ball(g, 0.36, '#7ee081', 0, 1.02, 0); eye(g, 0, 1.08, 0.3, 0.15);
+      for (const side of [-1, 1]) { k.drum(g, 0.025, 0.025, 0.34, '#7ee081', side * 0.18, 1.42, 0, 5).rotation.z = -side * 0.4; k.ball(g, 0.08, k.paint('#ffd23c', true), side * 0.26, 1.6, 0); k.drum(g, 0.06, 0.06, 0.36, '#7ee081', side * 0.33, 0.55, 0, 6).rotation.z = side * 0.9; k.ball(g, 0.1, '#7ee081', side * 0.14, 0.14, 0.08); }
+    },
+    // A road over the rails, which run along x. The barriers move, so they are
+    // drawn apart from the square.
+    crossing(g) {
+      mat(g, 1.2, 2, '#5b6275', 0.03);
+      // The road carries on over the sleepers, level with the rails.
+      mat(g, 1.2, 0.48, '#5b6275', 0.125); for (const z of [-0.45, 0.45]) mat(g, 1.2, 0.18, '#5b6275', 0.1, 0, z);
+      for (const z of [-0.84, -0.56, 0.56, 0.84]) mat(g, 0.1, 0.16, '#ffffff', 0.056, 0, z);
+      for (const z of [-0.72, 0.72]) { const x = -Math.sign(z) * 0.68; k.drum(g, 0.07, 0.09, 0.62, '#48526b', x, 0.31, z, 8); k.box(g, 0.2, 0.46, 0.14, '#24305c', x, 0.86, z); }
+    },
     // A platform on the side of the rails which faces +z, with people waiting.
-    station(g, land, seed) {
+    station(g, land, seed, { empty = false } = {}) {
       const colour = pick(['#ff4f6d', '#2f9bff', '#f5a300', '#8e44ad'], seed);
       k.box(g, 1.8, 0.2, 0.55, '#f4ecdd', 0, 0.1, 0); k.pane(g, 1.82, 0.06, 0.1, colour, 0, 0.19, -0.24);
-      for (const x of [-0.72, 0.72]) k.drum(g, 0.04, 0.04, 1.2, '#ffffff', x, 0.75, 0.08, 8);
-      k.box(g, 1.85, 0.1, 0.55, colour, 0, 1.38, 0.06); k.box(g, 1.4, 0.09, 0.3, '#ffffff', 0, 1.46, 0.06);
+      // Out on the board, a small shelter leaves room to see who is waiting.
+      const [wide, middle, posts] = empty ? [0.62, -0.62, [-0.84, -0.4]] : [1.85, 0, [-0.72, 0.72]];
+      for (const x of posts) k.drum(g, 0.04, 0.04, 1.2, '#ffffff', x, 0.75, 0.08, 8);
+      k.box(g, wide, 0.1, 0.55, colour, middle, 1.38, 0.06); k.box(g, wide * 0.75, 0.09, 0.3, '#ffffff', middle, 1.46, 0.06);
+      if (empty) return;
       k.box(g, 0.34, 0.34, 0.08, '#ffffff', 0, 1.7, 0.1); disc(g, 0.11, colour, 0, 1.7, 0.15).rotation.x = Math.PI / 2;
       person(g, -0.35, 0.05, '#2f9bff'); person(g, 0.05, 0.1, '#e53935'); person(g, 0.42, 0.02, '#43a047');
     },
   };
   // Small creatures and ornaments are drawn larger, to be seen from above.
-  const LARGER = { sheep: 1.35, penguin: 1.4, tiger: 1.35, dinosaur: 1.15, snowman: 1.3, igloo: 1.15, rocks: 1.2, eggs: 1.2, volcano: 1.15, flowers: 1.1, crystal: 1.15, rover: 1.25, umbrella: 1.15, boat: 1.1, tree: 1.2 };
+  const LARGER = { monkey: 1.2, alien: 1.15, sheep: 1.35, penguin: 1.4, tiger: 1.35, dinosaur: 1.15, snowman: 1.3, igloo: 1.15, rocks: 1.2, eggs: 1.2, volcano: 1.15, flowers: 1.1, crystal: 1.15, rover: 1.25, umbrella: 1.15, boat: 1.1, tree: 1.2 };
   return (kind, land, group, seed, how) => {
     make[kind]?.(group, land, seed, how);
     group.scale.multiplyScalar(LARGER[kind] ?? 1);
