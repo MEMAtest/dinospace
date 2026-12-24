@@ -37,5 +37,7 @@ export const matchesGameSearch = (game, terms) => {
 // run on their starter level for this profile).
 export const LITTLE_EXPLORER_GAME_IDS = Object.freeze([
   'dinopark', 'jigsaws', 'shadowmatch', 'trainbuilder', 'blockbuilder', 'marblerun', 'rocketbuilder', 'rescuestreet', 'numbertown', 'shop', 'timeteller',
-  'storybooks', 'band', 'memory', 'pattern', 'artstudio',
+  'firstletters', 'bigtrace', 'storybooks', 'band', 'memory', 'pattern', 'artstudio',
 ]);
+// His alone: these have no picture on the older child's shelves.
+export const LITTLE_ONLY_GAME_IDS = Object.freeze(['firstletters', 'bigtrace']);

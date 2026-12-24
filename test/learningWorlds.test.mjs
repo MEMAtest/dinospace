@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getJourney, tileFor } from '../src/data/journeys.js';
-import { BONUS_GAME_IDS, gameSearchTerms, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, LITTLE_MATHS_GAME_IDS, matchesGameSearch, PRACTICE_GAME_IDS } from '../src/data/learningWorlds.js';
+import { BONUS_GAME_IDS, gameSearchTerms, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, LITTLE_MATHS_GAME_IDS, LITTLE_ONLY_GAME_IDS, matchesGameSearch, PRACTICE_GAME_IDS } from '../src/data/learningWorlds.js';
 
 const PLAYABLE_GAME_IDS = [
   'make10', 'tictactoe', 'hangman', 'dino', 'jet', 'solar', 'german', 'math', 'letters',
@@ -36,7 +36,9 @@ test('recommended practice excludes bonus-only games', () => {
 
 test('little explorer games all exist in a world and never include reading-heavy games', () => {
   const mapped = new Set(LEARNING_WORLDS.flatMap((world) => world.gameIds));
-  LITTLE_EXPLORER_GAME_IDS.forEach((id) => assert.ok(mapped.has(tileFor(id)), id));
+  // His own games stay off the older child's shelves.
+  LITTLE_ONLY_GAME_IDS.forEach((id) => assert.equal(mapped.has(id), false, id));
+  LITTLE_EXPLORER_GAME_IDS.forEach((id) => assert.ok(mapped.has(tileFor(id)) || LITTLE_ONLY_GAME_IDS.includes(id), id));
   ['words', 'wordrescue', 'firstsounds', 'hangman', 'trace', 'math', 'worldmap', 'chess', 'letters', 'factfinder'].forEach((id) => assert.equal(LITTLE_EXPLORER_GAME_IDS.includes(id), false, id));
 });
 
