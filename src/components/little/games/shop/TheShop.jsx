@@ -14,7 +14,7 @@ import { Coin, Count, Slots } from './ShopPay.jsx';
 import { Shops, Treats } from './ShopCards.jsx';
 import ShopHelp from './ShopHelp.jsx';
 import TogetherShop from './TogetherShop.jsx';
-import Face from '../../together/Face.jsx';
+import TogetherButton from '../../together/TogetherButton.jsx';
 import './shop.css';
 import './togetherShop.css';
 
@@ -309,7 +309,7 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
         <i className="sh-spot" data-tell="till" style={{ left: spots.till.x - spots.unit * 0.5, top: spots.till.y - spots.unit * 0.55, width: spots.unit, height: spots.unit * 1.1 }} />
         <i className="sh-spot" ref={paySpot} style={{ left: (big ? spots.rack.x : spots.till.x) - 20, top: (big ? spots.rack.y : spots.till.y) - 20, width: 40, height: 40 }} />
       </>}
-      {!broken && !coinsOut && stage !== 'treat' && stage !== 'bring' && <button type="button" className="tg-start" onClick={() => { cancelNarration?.(); playSfx?.('tap'); onTogether(); }} aria-label="Play together: Askia and Amari"><span aria-hidden="true"><Face who="askia" /><Face who="amari" /></span><b aria-hidden="true">Together</b></button>}
+      {!broken && !coinsOut && stage !== 'treat' && stage !== 'bring' && <TogetherButton label="Play together: Askia and Amari" onClick={() => { cancelNarration?.(); playSfx?.('tap'); onTogether(); }} />}
       <div key={save.shop} className="sh-curtain" aria-hidden="true" style={{ '--a': look.edge[0], '--b': look.edge[1] }} />
       <div ref={drawer} className="sh-drawer" data-open={coinsOut || undefined} inert={!coinsOut || undefined}>
         {round && customer.kind === 'match' && <Slots round={round} pictures={pictures} />}

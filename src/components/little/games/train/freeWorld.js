@@ -14,7 +14,7 @@ import { makeThingKit } from './freeThings.js';
 import { at, CAR_GAP, MAX_TRAINS, pointOn, tick, trainOn } from './freeSim.js';
 import { bit, blocks, CELL, cellAt, centre, COLS, neighbour, opposite, pointsAt, riseAt, ROWS, SIDES, sidesOf, SIZE, trace } from './freeTrack.js';
 import { arrive, stepCrowd } from './freeRiders.js';
-import { buildRaised, makeLife, pillars } from './freeLife.js';
+import { buildRaised, FIGURES, makeLife, pillars } from './freeLife.js';
 import { makeView } from './freeCamera.js';
 
 const W = COLS * CELL, D = ROWS * CELL, BLOCK = 5, ACROSS = Math.ceil(COLS / BLOCK), BLOCKS = ACROSS * Math.ceil(ROWS / BLOCK);
@@ -62,7 +62,7 @@ const legsOf = (mask) => {
   return [[0, 2], [3, 1]];
 };
 
-export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp, onEvents, onFrame, onChuff, onLost, onDark }) {
+export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp, onEvents, onFrame, onChuff, onLost, onDark, riders }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
@@ -411,7 +411,9 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
     if (!land || !board) return;
     const happened = tick(board, sim, dt, going);
     happened.off = 0; happened.on = 0;
-    if (crowd) {
+    // A game which looks after its own passengers takes over here.
+    if (riders) riders({ crowd, board, sim, dt, happened });
+    else if (crowd) {
       stepCrowd(crowd, board, sim, dt);
       for (const colour of happened.stopped) {
         const train = sim.trains.find((one) => one.colour === colour), did = arrive(crowd, board, train, train.halted);
@@ -454,6 +456,7 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
     const group = new Group(), scratch = [];
     let engine = null;
     if (typeof kind === 'number') { engine = buildEngine(kit, TRAIN_LOOKS[kind]); group.add(engine); }
+    else if (kind.startsWith('figure-')) { const g = new Group(); FIGURES[Number(kind.slice(7))](kit, g); g.scale.setScalar(2); group.add(g); }
     else {
       const rails = ['bridge', 'tunnel', 'station', 'crossing'].includes(kind);
       if (rails) { const part = partOf(0, 3, 1, kind === 'bridge'), c = centre(0); for (const mesh of [buildRails(part, { id: land }, toy), ...(kind === 'tunnel' ? [buildTunnel(part, { id: land }, toy)] : [])]) { mesh.position.set(-c.x, 0, -c.z); scratch.push(mesh.geometry); group.add(mesh); } }
@@ -463,7 +466,9 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
       if (kind === 'tunnel') group.rotation.y = 0.9;
     }
     // The pictures on signs are drawn close up, to be seen when small.
-    const url = snapToy(renderer, group, { ratio, width, height, raw, ...(engine ? {} : { focus: [0, raw ? 0.8 : 0.7, raw ? 5.2 : 7.4], lift: 0.62, side: 0.3 }) });
+    // A passenger's portrait is taken close up.
+    const frame = engine ? {} : String(kind).startsWith('figure-') ? { focus: [0, 0.74, 3.7], lift: 0.16, side: 0.22 } : { focus: [0, raw ? 0.8 : 0.7, raw ? 5.2 : 7.4], lift: 0.62, side: 0.3 };
+    const url = snapToy(renderer, group, { ratio, width, height, raw, ...frame });
     scratch.forEach((geometry) => geometry.dispose());
     dirtyShadows();
     return url;
@@ -476,6 +481,7 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
     setNight: (on) => { night = on; paintSky(); dirtyShadows(); },
     setView: (next) => { view.set(next); life.hideBehind(next === 'cab'); },
     setFollow: (colour) => { follow = colour; },
+    focus: (cells) => view.focus(cells),
     choose: (colour) => { chosen = colour; },
     sparkle: (cell, many = 18) => { const c = centre(cell); effects.sparkle(c.x, 0.7, c.z, many, 1.4); },
     toot: (colour) => { const engine = fleet.get(colour)?.vehicles[0]; if (engine) for (let i = 0; i < 3; i += 1) setTimeout(() => alive && effects.puff(engine.localToWorld(new Vector3(engine.userData.chimney.x, engine.userData.chimney.y + 0.1, 0)), 1.4), i * 130); },

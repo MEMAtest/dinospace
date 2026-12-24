@@ -232,7 +232,8 @@ export function tick(board, sim, dt, going) {
     train.wait = 0;
 
     // A station makes the train stop for a moment.
-    if (board.things[head.cell] === 'station' && train.halted !== head.cell) {
+    // `halts`, when given, names the only stations where trains stop by themselves.
+    if (board.things[head.cell] === 'station' && train.halted !== head.cell && (!sim.halts || sim.halts.includes(head.cell))) {
       const mark = head.start + (head.a === null || head.b === null ? head.length * 0.8 : head.length * 0.82);
       if (train.s <= mark && train.s + move >= mark) {
         train.s = mark; train.v = 0; train.pause = 1.8; train.halted = head.cell;

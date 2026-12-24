@@ -11,6 +11,8 @@ import { readBoard, readFree, readSigns, readSmiles, readTrains, writeBoard, wri
 import { createFreeWorld } from './freeWorld.js';
 import { Icon } from './TrainIcons.jsx';
 import { FREE, LAND_NAMES, RAIL, SKY, SPEEDS, VIEWS } from './trainWords.js';
+import TogetherButton from '../../together/TogetherButton.jsx';
+import TogetherTrain from './TogetherTrain.jsx';
 import './free.css';
 
 const HINT = [cellOf(5, 4), cellOf(5, 9)];
@@ -20,7 +22,7 @@ const UNDOS = 40;
 
 const Tool = ({ icon, word, className = '', children, ...rest }) => <button type="button" className={`fr-tool ${className}`} {...rest}>{icon && <Icon id={icon} />}{children}<b aria-hidden="true">{word}</b></button>;
 
-export default function FreeRailway({ playerId, land, playSfx, soundOn, onToggleSound, cancelNarration, onBack }) {
+function OwnRailway({ playerId, land, playSfx, soundOn, onToggleSound, cancelNarration, onBack, onTogether }) {
   const [start] = useState(() => {
     const free = readFree(playerId), saved = free.lands[land];
     const board = readBoard(saved, land);
@@ -329,6 +331,7 @@ export default function FreeRailway({ playerId, land, playSfx, soundOn, onToggle
         {HINT.map((cell, i) => <i key={cell} ref={(el) => { anchors.current[i] = el; }} className="fr-anchor" />)}
         <div ref={dim} className="fr-dim" aria-hidden="true" />
         <Smiles count={smiles} />
+        {!seated && !broken && <TogetherButton label="Drive the train together: Askia and Amari" onClick={() => { cancelNarration?.(); playSfx?.('tap'); onTogether(); }} />}
         {seated && <Driver train={driven} slow={slow} going={going} onHorn={horn} onLever={lever} />}
       </div>
       {tool === 'things' && !seated && <div className="fr-shelf" role="group" aria-label="Things to put down">
@@ -351,4 +354,10 @@ export default function FreeRailway({ playerId, land, playSfx, soundOn, onToggle
     </nav>
     <HandHint show={idle && blank && tool === 'track' && !broken} mode="drag" from={() => anchors.current[0]} to={() => anchors.current[1]} />
   </div>;
+}
+
+export default function FreeRailway(props) {
+  // Two boys on one tablet; leaving comes back to the railway as it was.
+  const [pair, setPair] = useState(false);
+  return pair ? <TogetherTrain {...props} onLeave={() => setPair(false)} /> : <OwnRailway {...props} onTogether={() => setPair(true)} />;
 }

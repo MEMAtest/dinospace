@@ -2,7 +2,7 @@
 // driver's seat of one train. Turns are eased, and nothing ever rolls.
 import { Vector3 } from 'three';
 import { frameView } from './trainScenery.js';
-import { COLS, CELL, ROWS } from './freeTrack.js';
+import { centre, COLS, CELL, ROWS } from './freeTrack.js';
 
 const W = COLS * CELL, D = ROWS * CELL;
 const corners = [-1, 1].flatMap((x) => [-1, 1].flatMap((z) => [new Vector3(x * (W / 2 + 0.15), 0, z * (D / 2 + 0.15)), new Vector3(x * (W / 2 - 0.5), z < 0 ? 2.9 : 1.2, z * (D / 2 - 0.5))]));
@@ -10,7 +10,7 @@ const wrap = (angle) => Math.atan2(Math.sin(angle), Math.cos(angle));
 
 export function makeView(camera, reduced) {
   const eye = new Vector3(0, 30, 16), look = new Vector3(), goalEye = new Vector3(), goalLook = new Vector3(), last = new Vector3();
-  let view = 'board', jump = true, heading = 0, nod = 0;
+  let view = 'board', jump = true, heading = 0, nod = 0, part = null;
   const lens = () => {
     const tall = camera.aspect < 0.95;
     camera.fov = view !== 'cab' ? 30 : reduced ? 42 : tall ? 70 : 56;
@@ -20,12 +20,20 @@ export function makeView(camera, reduced) {
     get view() { return view; },
     set(next) { if (next !== view) { view = next; jump = true; lens(); } },
     resized() { lens(); jump = true; },
+    // Look closely at these squares only, or at the whole board with none.
+    focus(cells) {
+      const at = cells?.map(centre), span = (key) => [Math.min(...at.map((p) => p[key])) - 1.3, Math.max(...at.map((p) => p[key])) + 1.3];
+      part = at?.length ? { x: span('x'), z: span('z') } : null;
+      jump = true;
+    },
     // Returns true when the driver's view had to cut to a new place.
     move(dt, engine, towards) {
       const tall = camera.aspect < 0.95;
       let cut = false;
       if (view !== 'cab' || !engine) {
-        frameView(camera, corners, tall ? Math.PI / 2 : 0, tall ? 1.12 : 0.98, goalEye, goalLook, 0.99);
+        const points = part ? part.x.flatMap((x) => part.z.flatMap((z) => [new Vector3(x, 0, z), new Vector3(x, 2.5, z)])) : corners;
+        const turned = tall && (!part || part.x[1] - part.x[0] > part.z[1] - part.z[0]);
+        frameView(camera, points, turned ? Math.PI / 2 : 0, tall ? 1.12 : 0.98, goalEye, goalLook, part ? 0.96 : 0.99);
         const ease = jump || reduced ? 1 : 1 - Math.exp(-dt * 5);
         eye.lerp(goalEye, ease); look.lerp(goalLook, ease);
       } else {

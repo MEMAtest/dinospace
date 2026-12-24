@@ -3,6 +3,7 @@ import { GameBackButton } from '../../../shared/Navigation.jsx';
 import HandHint from '../../HandHint.jsx';
 import Face, { ART } from '../../together/Face.jsx';
 import TurnSides from '../../together/TurnSides.jsx';
+import Party, { Swap } from '../../together/Party.jsx';
 import { PAIR_SAY } from '../../together/togetherWords.js';
 import { speakGuide, stopGuide } from '../../../../data/guideVoice.js';
 import { rewardClaimToken } from '../../../../data/playerRewards.js';
@@ -83,8 +84,7 @@ const TogetherShop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cance
       say(won ? PAIR_SAY.done : THANKS[next.served % THANKS.length]);
       // The boy who is logged in gets his usual stars, once for each round.
       if (won) onCelebrate?.(PAIR_SAY.done, 2, 0, 'shop', { quiet: true, rewardToken: rewardClaimToken('shop', `together-${Date.now()}-${next.served}`) });
-      setParty({ won, ready: false });
-      soon(900, () => setParty({ won, ready: true }));
+      setParty({ won });
     });
   };
 
@@ -132,7 +132,7 @@ const TogetherShop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cance
   const allChosen = () => { if (busy.current) return; touched(); playSfx?.('success'); commit(ready(now.current)); };
   const restart = (swap) => {
     const w = world.current;
-    if (busy.current || !w || (party && !party.ready)) return;
+    if (busy.current || !w) return;
     const next = nextTurn(now.current, swap);
     touched(); setParty(null); playSfx?.('doorbell'); w.write('');
     if (swap) say(PAIR_SAY.swap);
@@ -210,18 +210,10 @@ const TogetherShop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cance
       <div className="tg-jobs" aria-label={`${view.keeper === 'amari' ? 'Amari' : 'Askia'} is the shopkeeper`} role="img"><Face who={view.keeper} /><Icon id="shops" /></div>
     </main>
     <TurnSides active={active} turn={turn} say={say} cheer={wrong} sides={{ askia: active === 'askia' ? panel : null, amari: active === 'amari' ? panel : null }} />
-    {party && <div className="tg-party" role="dialog" aria-label={PAIR_SAY.done} data-won={party.won || undefined}>
-      <div className="tg-faces"><Face who="askia" /><span aria-hidden="true">{party.won ? '🎁' : '⭐'}</span><Face who="amari" /></div>
-      <div className="tg-choices">
-        <button type="button" onClick={() => restart(false)} aria-label="Next customer" data-next=""><span aria-hidden="true">▶</span><b aria-hidden="true">Again</b></button>
-        <button type="button" onClick={() => restart(true)} aria-label="Change jobs" data-swap=""><Swap /><b aria-hidden="true">Swap</b></button>
-      </div>
-    </div>}
+    {party && <Party won={party.won} label={PAIR_SAY.done} next="Next customer" onNext={() => restart(false)} onSwap={() => restart(true)} />}
     {ghost && ghost.turn === turn && active && <img className="sh-ghost" src={ghost.src} alt="" style={{ left: ghost.x, top: ghost.y, width: ghost.w }} />}
     <HandHint key={`${key}-${turn}-${view.bag.length}-${view.round?.paid.length}`} show={Boolean(key) && level >= 3} mode="tap" from={() => root.current?.querySelector(`.tg-side[data-on] [data-key="${key}"]`)} />
   </div>;
 };
-
-const Swap = () => <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#334a68" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 24h38L40 13M52 41H14l10 11" /></svg>;
 
 export default TogetherShop;
