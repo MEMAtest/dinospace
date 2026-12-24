@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { codeAttemptAttribution, completeCodeMission, codeProgressStorageKey, isCodeMissionUnlocked, readCodeProgress, saveCodeDraft } from '../src/rehearsal/codeProgress.js';
 import { CHAPTERS, MISSION_BY_ID, MISSION_ORDER, MISSIONS, simulateProgram } from '../src/rehearsal/rover.js';
-import solutions from '../tmp/code-cadets-solutions.json' with { type: 'json' };
+import solutions from './fixtures/code-cadets-solutions.json' with { type: 'json' };
 
 const memoryStore = () => { const map = new Map(); return { getItem: (key) => map.get(key) ?? null, setItem: (key, value) => map.set(key, value), map }; };
 
