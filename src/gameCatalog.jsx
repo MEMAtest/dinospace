@@ -41,6 +41,7 @@ import RescueStreet from './components/little/games/RescueStreet.jsx';
 import TrainBuilder from './components/little/games/train/TrainBuilder.jsx';
 import MarbleRun from './components/little/games/marble/MarbleRun.jsx';
 import TheShop from './components/little/games/shop/TheShop.jsx';
+import TheBand from './components/little/games/band/TheBand.jsx';
 import LadderRescue from './components/little/games/LadderRescue.jsx';
 import { Dino } from './components/little/DinoArt.jsx';
 import { FireTruck, Flame, FuelUpIcon, RocketBlueprint } from './components/little/VehicleArt.jsx';
@@ -103,6 +104,7 @@ const LITTLE_GAME_DEFINITIONS = [
   { id: 'marblerun', title: 'Marble Run', desc: 'Build it and let it roll!', color: 'bg-gradient-to-br from-amber-400 to-rose-600', category: 'Building', component: MarbleRun, little: true },
   { id: 'trainbuilder', title: 'Train Builder', desc: 'Lay the track and drive!', color: 'bg-gradient-to-br from-sky-400 to-emerald-600', category: 'Trains', component: TrainBuilder, little: true },
   { id: 'shop', title: 'The Shop', desc: 'Serve, count and give change!', color: 'bg-gradient-to-br from-amber-400 to-pink-600', category: 'Maths', component: TheShop, little: true, search: 'shopping money coins pence pounds change adding' },
+  { id: 'band', title: 'The Band', desc: 'Play, copy and make songs!', color: 'bg-gradient-to-br from-fuchsia-500 to-violet-700', category: 'Create', component: TheBand, little: true, search: 'music instruments drum xylophone trumpet ukulele song sing' },
   { id: 'rescuestreet', title: 'Rescue Street', desc: 'Drive, spray and climb!', color: 'bg-gradient-to-br from-orange-400 to-red-600', category: 'Fire trucks', component: RescueStreet, little: true },
   { id: 'firerescue', icon: <ArtIcon gameId="firerescue" label="Fire"><Flame /></ArtIcon>, title: 'Fire Truck Rescue', desc: 'Put out fires and rescue cats!', color: 'bg-gradient-to-br from-red-500 to-orange-500', category: 'Fire trucks', component: FireRescue, little: true },
   { id: 'ladder', icon: <ArtIcon gameId="ladder" label="Fire truck"><FireTruck /></ArtIcon>, title: 'Ladder Rescue', desc: 'Save the animals!', color: 'bg-gradient-to-br from-rose-500 to-red-600', category: 'Fire trucks', component: LadderRescue, little: true },

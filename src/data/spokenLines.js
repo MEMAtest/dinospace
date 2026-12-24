@@ -3,6 +3,7 @@ import { LITTLE_WORLDS } from './littleWorlds.js';
 import { JOURNEYS } from './journeys.js';
 import { TRAIN_LINES } from '../components/little/games/train/trainWords.js';
 import { MARBLE_LINES } from '../components/little/games/marble/marbleWords.js';
+import { BAND_LINES } from '../components/little/games/band/bandWords.js';
 import { SHOP_LINES } from '../components/little/games/shop/shopWords.js';
 import { DISCOVERY_CREATURES, DISCOVERY_HABITATS } from './dinosaurDiscovery.js';
 import { expeditionFor } from './expedition.js';
@@ -20,6 +21,7 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...TRAIN_LINES,
   ...MARBLE_LINES,
   ...SHOP_LINES,
+  ...BAND_LINES,
   ...JOURNEYS.map(({ title }) => `${title}!`),
   ...LITTLE_WORLDS.map(({ title }) => title),
   ...pigments,
