@@ -48,6 +48,7 @@ const FuelUp = lazyGame(() => import('./components/little/games/FuelUp.jsx'));
 const FireRescue = lazyGame(() => import('./components/little/games/FireRescue.jsx'));
 const RescueStreet = lazyGame(() => import('./components/little/games/RescueStreet.jsx'));
 const TrainBuilder = lazyGame(() => import('./components/little/games/train/TrainBuilder.jsx'));
+const BlockBuilder = lazyGame(() => import('./components/little/games/blocks/BlockBuilder.jsx'));
 const MarbleRun = lazyGame(() => import('./components/little/games/marble/MarbleRun.jsx'));
 const TheBand = lazyGame(() => import('./components/little/games/band/TheBand.jsx'));
 const TheShop = lazyGame(() => import('./components/little/games/shop/TheShop.jsx'));
@@ -104,6 +105,7 @@ const LITTLE_GAME_DEFINITIONS = [
   { id: 'fuelup', icon: <ArtIcon gameId="fuelup" label="Rocket and fuel"><FuelUpIcon /></ArtIcon>, title: 'Fuel Up', desc: 'Count the fuel cans', color: 'bg-gradient-to-br from-sky-500 to-violet-600', category: 'Rockets', component: FuelUp, little: true },
   { id: 'marblerun', title: 'Marble Run', desc: 'Build it and let it roll!', color: 'bg-gradient-to-br from-amber-400 to-rose-600', category: 'Building', component: MarbleRun, little: true },
   { id: 'trainbuilder', title: 'Train Builder', desc: 'Lay the track and drive!', color: 'bg-gradient-to-br from-sky-400 to-emerald-600', category: 'Trains', component: TrainBuilder, little: true },
+  { id: 'blockbuilder', title: 'Block Builder', desc: 'Build with blocks and bring it to life!', color: 'bg-gradient-to-br from-violet-500 to-indigo-600', category: 'Create', badge: 'NEW', component: BlockBuilder, little: true },
   { id: 'shop', title: 'The Shop', desc: 'Serve, count and give change!', color: 'bg-gradient-to-br from-amber-400 to-pink-600', category: 'Maths', component: TheShop, little: true, search: 'shopping money coins pence pounds change adding' },
   { id: 'band', title: 'The Band', desc: 'Play, copy and make songs!', color: 'bg-gradient-to-br from-fuchsia-500 to-violet-700', category: 'Create', component: TheBand, little: true, search: 'music instruments drum xylophone trumpet ukulele song sing' },
   { id: 'rescuestreet', title: 'Rescue Street', desc: 'Drive, spray and climb!', color: 'bg-gradient-to-br from-orange-400 to-red-600', category: 'Fire trucks', component: RescueStreet, little: true },
