@@ -24,9 +24,22 @@ export const TRAIN_LOOKS = Object.freeze([
 ]);
 const CAR_TINT = [3, 0, 2, 1]; // which of the carriage paints matches the engine
 const BIG = 1.15;
-// The child's own city is built on grass, so that roads and buildings stand out.
-const OWN_GROUND = { city: { ground: '#a7d884', light: '#b3df90', dark: '#a9d886', far: '#9ccb80' }, snow: { ground: '#bcd6f2', light: '#c9def6', dark: '#bfd7f3' }, beach: { light: '#f7d993', dark: '#f1d188' } };
+// The city is paved in pale stone, so that roads, parks and buildings stand out.
+const OWN_GROUND = { city: { ground: '#98a3b2', light: '#c6cdd7', dark: '#b7c0cc', far: '#a9b3bf' }, snow: { ground: '#bcd6f2', light: '#c9def6', dark: '#bfd7f3' }, beach: { light: '#f7d993', dark: '#f1d188' } };
 const LOOK_FOR = (id) => ({ ...LOOKS[id], ...OWN_GROUND[id] });
+
+// Streets of towers behind and beside the city, with shops and parks in front,
+// where nothing tall may hide the board.
+const skyline = (put) => {
+  const step = 2.5, back = -(D / 2 + 5), side = W / 2 + 2.1;
+  for (let i = -8; i <= 8; i += 1) { put(i % 4 === 0 ? 'shop' : 'tower', i * step, back, 1.25); if (i % 2) put('tower', i * step, back - 3.2, 1.9); }
+  for (const way of [-1, 1]) for (let i = 0; i < 5; i += 1) {
+    const z = -D / 2 + 1.2 + i * step * 1.55;
+    put(i % 3 === 1 ? 'park' : 'tower', way * side, z, 1.2);
+    put(i % 3 === 2 ? 'shop' : 'tower', way * (side + 2.9), z + 0.6, 1.3);
+  }
+  for (let i = -5; i <= 5; i += 1) put(i % 2 ? 'park' : 'shop', i * step * 1.1, D / 2 + 2.6, 1.15);
+};
 
 // The rails of one square as the shared rail builder expects them.
 const partOf = (cell, a, b, bridge) => {
@@ -69,6 +82,10 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
     c.width = COLS * S; c.height = ROWS * S;
     for (let r = 0; r < ROWS; r += 1) for (let k = 0; k < COLS; k += 1) {
       g.fillStyle = (r + k) % 2 ? look.light : look.dark; g.fillRect(k * S, r * S, S, S);
+      if (land === 'city') { // four paving stones to a square
+        g.strokeStyle = '#97a2b166'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo((k + 0.5) * S, r * S); g.lineTo((k + 0.5) * S, (r + 1) * S); g.moveTo(k * S, (r + 0.5) * S); g.lineTo((k + 1) * S, (r + 0.5) * S); g.stroke();
+      }
       g.fillStyle = '#ffffff55';
       for (let i = 0; i < 3; i += 1) g.fillRect((k + seeded(r * 31 + k * 7 + i)) * S, (r + seeded(r * 11 + k * 17 + i)) * S, 3, 3);
     }
@@ -84,10 +101,11 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
     const place = (make, x, z, turn = 0, scale = 1, y = -0.62) => { const g = new Group(); make(g); g.position.set(x, y, z); g.rotation.y = turn; g.scale.multiplyScalar(scale); root.add(g); };
     for (let i = 0; i < 14; i += 1) { const a = i / 14 * Math.PI * 2 + seeded(i), r = 36 + seeded(i + 40) * 16; place((g) => scenery.mountain(id, g), Math.cos(a) * r, Math.sin(a) * r * 0.85, seeded(i) * 6, 3.4 + seeded(i + 3) * 2.4); }
     for (let i = 0; i < 6; i += 1) { const a = i / 6 * Math.PI * 2 + 0.3; place((g) => { for (const [x, s] of [[0, 1], [0.95, 0.72], [-0.9, 0.66]]) kit.ball(g, 1, '#ffffff', x, 0, 0).scale.setScalar(s); g.scale.y = 0.62; }, Math.cos(a) * 44, Math.sin(a) * 40, -a, 2.4, 14 + seeded(i + 5) * 6); }
-    for (let i = 0; i < 44; i += 1) {
+    if (id === 'city') skyline((kind, x, z, scale) => place((g) => makeThing(kind, id, g, seeded(Math.round(x * 7 + z * 13) + 500)), x, z, 0, scale));
+    else for (let i = 0; i < 44; i += 1) {
       const sideways = i < 20, way = i % 2 ? 1 : -1;
       const x = sideways ? way * (W / 2 + 2 + seeded(i + 60) * 8) : (seeded(i + 60) - 0.5) * (W + 8), z = sideways ? (seeded(i + 80) - 0.5) * D : way * (D / 2 + (way < 0 ? 5 : 2) + seeded(i + 80) * 7);
-      place((g) => (id === 'city' && i % 3 ? makeThing(i % 2 ? 'tower' : 'house', id, g, seeded(i + 5)) : scenery.plant(id, g, seeded(i + 100))), x, z, id === 'city' ? 0 : i, id === 'city' ? 1.2 : 1.3 + seeded(i) * 0.7);
+      place((g) => scenery.plant(id, g, seeded(i + 100)), x, z, i, 1.3 + seeded(i) * 0.7);
     }
     const back = -(D / 2 + 2.3), flow = { dino: '#ff7a2f', snow: '#9fd6f7', moon: '#4c4d70', candy: '#ff9ac4', city: '#5b6275' }[id] ?? '#45b9f2';
     for (let i = 0; i < 15; i += 1) {

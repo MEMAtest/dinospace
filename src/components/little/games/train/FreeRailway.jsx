@@ -140,7 +140,7 @@ export default function FreeRailway({ playerId, land, playSfx, soundOn, onToggle
     const order = only ? [only] : PIECES.map((_, i) => PIECES[(pieces.current + i) % PIECES.length]);
     pieces.current += 1;
     const before = snapshot();
-    const made = order.reduce((found, piece) => found ?? addPiece(board.current, piece), null);
+    const made = order.reduce((found, piece) => found ?? addPiece(board.current, piece, land), null);
     if (!made) { playSfx?.('oops'); say(FREE.full); return; }
     remember(before);
     change(made.board);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addPiece, blocks, cellOf, centre, COLS, connect, emptyBoard, erase, isEmpty, lay, lines, neighbour, PIECES, pointsAt, put, ROWS, sidesOf, SIZE, thingsFor, trace } from '../src/components/little/games/train/freeTrack.js';
+import { addPiece, blocks, cellOf, centre, COLS, connect, emptyBoard, erase, isEmpty, lay, lines, neighbour, ON_TRACK, PIECES, pointsAt, put, ROWS, sidesOf, SIZE, THINGS, thingsFor, trace } from '../src/components/little/games/train/freeTrack.js';
 import { at, body, carsFor, exitFrom, GAP, mend, newSim, place, placeAnywhere, throwPoints, tick } from '../src/components/little/games/train/freeSim.js';
 import { freeKey, newFree, readBoard, readFree, readTrains, writeBoard, writeFree } from '../src/components/little/games/train/freeStore.js';
 import { LANDS } from '../src/components/little/games/train/track.js';
@@ -99,6 +99,14 @@ test('every ready-made piece fits in free space and carries a train', () => {
   assert.equal(lines(board).flat().filter((cell) => sidesOf(board.mask[cell]).length === 4).length, 1, 'the figure of eight crosses itself');
   run(board, sim, 30);
   assert.ok(apart(board, sim));
+});
+
+test('ready-made pieces bring the things of the land they are in', () => {
+  for (const [land, things] of Object.entries(THINGS)) {
+    const found = PIECES.reduce((board, piece) => addPiece(board, piece, land).board, emptyBoard()).things;
+    assert.equal(Object.keys(found).length, 8, land);
+    assert.ok(Object.values(found).every((kind) => things.includes(kind) || ON_TRACK.includes(kind)), land);
+  }
 });
 
 test('a train turns back at a dead end, even on two squares', () => {

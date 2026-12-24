@@ -154,16 +154,17 @@ const run = (...corners) => corners.slice(1).reduce((cells, [r, c]) => {
   while (row !== r || col !== c) { row += Math.sign(r - row); col += Math.sign(c - col); cells.push([row, col]); }
   return cells;
 }, [corners[0]]);
+// A number stands for one of the land's own things: a tower here, an igloo there.
 export const PIECES = Object.freeze([
-  { id: 'loop', rows: 4, cols: 5, way: run([0, 0], [0, 4], [3, 4], [3, 0], [0, 0]), things: [] },
+  { id: 'loop', rows: 4, cols: 5, way: run([0, 0], [0, 4], [3, 4], [3, 0], [0, 0]), things: [[1, 1, 0], [1, 2, 1], [1, 3, 0], [2, 1, 2], [2, 3, 3]] },
   // Round one way, over the middle, round the other.
-  { id: 'eight', rows: 5, cols: 5, way: run([2, 2], [0, 2], [0, 0], [2, 0], [2, 4], [4, 4], [4, 2], [2, 2]), things: [] },
+  { id: 'eight', rows: 5, cols: 5, way: run([2, 2], [0, 2], [0, 0], [2, 0], [2, 4], [4, 4], [4, 2], [2, 2]), things: [[1, 1, 3], [3, 3, 1]] },
   { id: 'halt', rows: 1, cols: 6, way: run([0, 0], [0, 5]), things: [[0, 2, 'station']] },
 ]);
 
 // Put a ready-made piece where there is nothing, keeping one square clear
 // round it if possible. Returns { board, cells } or null.
-export function addPiece(board, piece) {
+export function addPiece(board, piece, land = 'meadow') {
   const free = (row, col) => row < 0 || col < 0 || row >= ROWS || col >= COLS || (!board.mask[cellOf(row, col)] && !board.things[cellOf(row, col)]);
   const inside = (row, col) => row >= 0 && col >= 0 && row < ROWS && col < COLS;
   for (const gap of [1, 0]) {
@@ -177,7 +178,7 @@ export function addPiece(board, piece) {
     const [row, col] = spots.sort((a, b) => a[2] - b[2])[0];
     const cells = piece.way.map(([r, c]) => cellOf(row + r, col + c));
     let made = lay(board, cells);
-    for (const [r, c, kind] of piece.things) made = put(made, cellOf(row + r, col + c), kind) ?? made;
+    for (const [r, c, kind] of piece.things) made = put(made, cellOf(row + r, col + c), typeof kind === 'number' ? THINGS[land][kind] : kind) ?? made;
     return { board: made, cells: [...new Set(cells)] };
   }
   return null;
