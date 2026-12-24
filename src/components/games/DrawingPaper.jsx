@@ -1,207 +1,232 @@
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 import ColouringPicture from './ColouringPicture.jsx';
 import { drawMarks, drawStamps, inkPoint, makeInkSurface, pictureFrame, stampAt } from './creativeInk.js';
-import { MAX_POINTS, MAX_STAMPS, MAX_STROKES } from '../../data/creativeCanvasState.js';
+import { MAX_POINTS, MAX_STAMPS, MAX_STROKES, PAPER_HEIGHT, PAPER_WIDTH } from '../../data/creativeCanvasState.js';
 
-const CENTRE = { x: .5, y: .5 };
-const PAPER_CURSORS = {
-  ArrowLeft: [-.025, 0], ArrowRight: [.025, 0], ArrowUp: [0, -.025], ArrowDown: [0, .025],
-};
-const clampPosition = (value) => Math.max(0, Math.min(1, value));
-const positionIn = (event) => {
-  const r = event.currentTarget.getBoundingClientRect();
-  return {
-    x: clampPosition((event.clientX - r.left) / r.width),
-    y: clampPosition((event.clientY - r.top) / r.height),
-  };
-};
-const paintFrame = (canvas, base, preview) => {
-  if (!base) return;
-  const context = canvas.getContext('2d');
-  if (!context) return;
-  context.resetTransform();
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(base.bitmap, 0, 0);
-  if (preview) drawMarks(context, base, [preview]);
-};
+// A slow tablet gets a smaller bitmap rather than a slow brush.
+const MAX_PIXELS = 1_200_000;
+const TAP_SLOP = 10;
+const KEYS = { ArrowLeft: [-.025, 0], ArrowRight: [.025, 0], ArrowUp: [0, -.025], ArrowDown: [0, .025] };
+const limit = (value) => Math.max(0, Math.min(1, value));
+const positionIn = (event, box) => ({ x: limit((event.clientX - box.left) / box.width), y: limit((event.clientY - box.top) / box.height) });
+const appendedOnly = (before, after) => after.length === before.length + 1 && before.every((stroke, i) => stroke === after[i]);
 
-export default function DrawingPaper({ sheet, picture, tool, colour, size, stamp, onChange, onRegion }) {
+export default function DrawingPaper({ sheet, picture, tool, colour, material, size, stamp, stampScale, onChange, onRegion, onStamp }) {
+  const paper = useRef(null);
   const canvas = useRef(null);
   const stampCanvas = useRef(null);
+  const ring = useRef(null);
   const active = useRef(null);
   const base = useRef(null);
-  const [preview, setPreview] = useState(null);
-  const [cursor, setCursor] = useState(null);
-  const [drawing, setDrawing] = useState(false);
-  const [keyboardPosition, setKeyboardPosition] = useState(null);
-  const keyboardHelpId = useId();
-  const markTool = tool === 'brush' || tool === 'eraser';
-  const keyboardDrawing = !picture && (markTool || tool === 'stamp');
-  const keyboardDirections = tool === 'stamp' ? 'Arrow keys move. Space places a stamp.'
-    : `Arrow keys move. Use Space for a dot or hold Shift with an arrow to ${tool === 'eraser' ? 'erase' : 'draw'}.`;
+  const sheetRef = useRef(sheet);
+  const keyboard = useRef({ x: .5, y: .5 });
 
-  useLayoutEffect(() => {
+  // The visible ink is the saved strokes plus whatever is under the finger.
+  const show = useCallback(() => {
+    const context = canvas.current.getContext('2d');
+    const bitmap = base.current?.bitmap;
+    if (!context || !bitmap) return;
+    context.resetTransform();
+    context.clearRect(0, 0, canvas.current.width, canvas.current.height);
+    context.drawImage(bitmap, 0, 0);
+    if (active.current) drawMarks(context, base.current, [active.current.mark]);
+  }, []);
+
+  const render = useCallback(() => {
     const element = canvas.current;
-    const render = () => {
-      const { width, height } = element.getBoundingClientRect();
-      if (!width || !height) return;
-      const density = Math.min(window.devicePixelRatio || 1, 2);
-      const bitmap = base.current?.bitmap || document.createElement('canvas');
-      bitmap.width = element.width = Math.round(width * density);
-      bitmap.height = element.height = Math.round(height * density);
-      const context = bitmap.getContext('2d');
-      if (!context) return;
-      const svg=element.parentElement.querySelector('[data-colouring-source]');
+    const { width, height } = paper.current.getBoundingClientRect();
+    if (!width || !height) return;
+    const density = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(MAX_PIXELS / (width * height)));
+    const pixels = [Math.round(width * density), Math.round(height * density)];
+    const previous = base.current;
+    const same = previous && previous.picture === picture && previous.width === width && previous.height === height && previous.density === density;
+    const saved = sheetRef.current;
+    let surface = previous;
+    if (!same) {
+      const bitmap = previous?.bitmap || document.createElement('canvas');
+      [bitmap.width, bitmap.height] = [element.width, element.height] = [stampCanvas.current.width, stampCanvas.current.height] = pixels;
+      const svg = paper.current.querySelector('[data-colouring-source]');
       let frame;
-      if(svg){
-        const bounds=svg.getBBox();
-        if(bounds.width && bounds.height){
-          frame=pictureFrame(width,height,bounds);
-          const {left,top,scale}=frame;
-          svg.setAttribute('viewBox',[-left/scale,-top/scale,width/scale,height/scale].join(' '));
-        }
+      const bounds = svg?.getBBox();
+      if (bounds?.width && bounds.height) {
+        frame = pictureFrame(width, height, bounds);
+        const { left, top, scale } = frame;
+        svg.setAttribute('viewBox', [-left / scale, -top / scale, width / scale, height / scale].join(' '));
       }
-      base.current = { ...makeInkSurface(width, height, density, picture, frame), bitmap };
-      drawMarks(context, base.current, sheet.strokes);
-      stampCanvas.current.width = element.width;
-      stampCanvas.current.height = element.height;
-      const stampContext = stampCanvas.current.getContext('2d');
-      if (stampContext) drawStamps(stampContext, base.current, sheet.stamps);
-      paintFrame(element, base.current, active.current);
-    };
-    render();
-    const observer = new ResizeObserver(render);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [picture, sheet.strokes, sheet.stamps]);
+      surface = base.current = { ...makeInkSurface(width, height, density, picture, frame), bitmap, picture };
+    }
+    const ink = surface.bitmap.getContext('2d');
+    if (!ink) return;
+    if (same && surface.strokes !== saved.strokes && appendedOnly(surface.strokes, saved.strokes)) {
+      drawMarks(ink, surface, [saved.strokes.at(-1)]);
+    } else if (!same || surface.strokes !== saved.strokes) {
+      ink.resetTransform();
+      ink.clearRect(0, 0, surface.bitmap.width, surface.bitmap.height);
+      drawMarks(ink, surface, saved.strokes);
+    }
+    surface.strokes = saved.strokes;
+    if (!same || surface.stamps !== saved.stamps) {
+      const stamps = stampCanvas.current.getContext('2d');
+      stamps.resetTransform();
+      stamps.clearRect(0, 0, stampCanvas.current.width, stampCanvas.current.height);
+      drawStamps(stamps, surface, saved.stamps);
+      surface.stamps = saved.stamps;
+    }
+    show();
+  }, [picture, show]);
 
   useLayoutEffect(() => {
-    paintFrame(canvas.current, base.current, preview);
-  }, [preview]);
+    sheetRef.current = sheet;
+    render();
+  }, [sheet, render]);
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(render);
+    observer.observe(paper.current);
+    return () => observer.disconnect();
+  }, [render]);
 
-  const start = (event) => {
-    if (active.current || event.button !== 0 || !base.current) return;
-    setKeyboardPosition(null);
-    const position = positionIn(event);
-    const region = event.target.closest?.('[data-canvas-region]')?.getAttribute('data-canvas-region');
-    if (tool === 'stamp') {
-      if (picture && !region) return;
-      const placed = { kind: stamp, colour, point: inkPoint(base.current, position, Boolean(picture)), ...(region ? { region } : {}) };
-      onChange({ ...sheet, stamps: [...sheet.stamps, placed].slice(-MAX_STAMPS) });
+  const placeStamp = (position) => {
+    onStamp?.();
+    const now = sheetRef.current;
+    const placed = {
+      kind: stamp, colour, point: inkPoint(base.current, position, Boolean(picture)), scale: stampScale,
+      ...(material === 'smooth' ? {} : { material }), ...(picture ? { artSpace: true } : {}),
+    };
+    onChange(sheetRef.current = { ...now, stamps: [...now.stamps, placed].slice(-MAX_STAMPS) });
+  };
+
+  // A saved point as a share of the paper, which is what stamp hits use.
+  const onPaper = ([x, y], artSpace) => {
+    const { left, top, scale, width, height } = base.current;
+    return artSpace ? { x: (left + x * scale) / width, y: (top + y * scale) / height } : { x: x / PAPER_WIDTH, y: y / PAPER_HEIGHT };
+  };
+
+  const commit = () => {
+    const stroke = active.current;
+    if (!stroke) return;
+    active.current = null;
+    if (ring.current) ring.current.hidden = true;
+    const now = sheetRef.current;
+    const { mark, region, moved } = stroke;
+    const tapped = !moved && region;
+    if (mark.erasing) {
+      // Rubbing over a stamp lifts it; tapping a coloured area empties it.
+      const stamps = now.stamps.filter((item) => !mark.points.some((point) => stampAt(base.current, [item], onPaper(point, mark.artSpace), stroke.region) === 0));
+      const lifted = stamps.length !== now.stamps.length;
+      const inked = now.strokes.some((item) => !item.erasing);
+      if (tapped && !lifted && (now.colours[region] || now.textures[region])) {
+        show();
+        onRegion(region, true);
+        return;
+      }
+      if (!lifted && !inked) { show(); return; }
+      const rubbed = inked && !(lifted && !moved);
+      if (!rubbed) show();
+      onChange(sheetRef.current = { ...now, stamps, strokes: rubbed ? [...now.strokes, mark].slice(-MAX_STROKES) : now.strokes });
       return;
     }
-    if (!markTool || (picture && tool === 'brush' && !region)) return;
-    const artSpace = Boolean(picture && region);
-    event.currentTarget.setPointerCapture(event.pointerId);
-    const stroke = {
-      pointerId: event.pointerId, pointerType: event.pointerType,
-      startX: event.clientX, startY: event.clientY, moved: false,
-      hitRegion: region, ...(tool === 'brush' && region ? { region } : {}),
-      artSpace, colour, erasing: tool === 'eraser', size, points: [inkPoint(base.current, position, artSpace)],
+    if (tapped) {
+      show();
+      onRegion(region);
+      return;
+    }
+    onChange(sheetRef.current = { ...now, strokes: [...now.strokes, mark].slice(-MAX_STROKES) });
+  };
+
+  const start = (event) => {
+    if (event.button !== 0 || !base.current) return;
+    // A resting second finger is ignored; a lost lift must not block drawing.
+    if (active.current) {
+      if (!event.isPrimary) return;
+      commit();
+    }
+    event.preventDefault();
+    const box = paper.current.getBoundingClientRect();
+    const position = positionIn(event, box);
+    if (tool === 'stamp') { placeStamp(position); return; }
+    const region = event.target.closest?.('[data-canvas-region]')?.getAttribute('data-canvas-region') || undefined;
+    try { paper.current.setPointerCapture(event.pointerId); } catch { /* The finger has already gone. */ }
+    const erasing = tool === 'eraser';
+    const artSpace = Boolean(picture);
+    active.current = {
+      id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, region, box, drawn: 1,
+      mark: {
+        colour, erasing, size, points: [inkPoint(base.current, position, artSpace)],
+        ...(!erasing && material !== 'smooth' ? { material } : {}),
+        // Paint that starts inside an outline stays inside it.
+        ...(!erasing && region ? { region } : {}), ...(artSpace ? { artSpace: true } : {}),
+      },
     };
-    active.current = stroke;
-    setCursor(position);
-    setPreview(stroke);
-    setDrawing(true);
+    const context = canvas.current.getContext('2d');
+    drawMarks(context, base.current, [active.current.mark]);
+    moveRing(event, box);
+  };
+
+  const moveRing = (event, box) => {
+    const element = ring.current;
+    if (!element) return;
+    element.hidden = false;
+    element.style.transform = `translate(${event.clientX - box.left - size / 2}px, ${event.clientY - box.top - size / 2}px)`;
   };
 
   const move = (event) => {
-    if (!markTool) return;
-    const position = positionIn(event);
-    if (event.pointerType === 'mouse' || active.current?.pointerId === event.pointerId) setCursor(position);
     const stroke = active.current;
-    if (!stroke || stroke.pointerId !== event.pointerId) return;
-    const samples=event.nativeEvent.getCoalescedEvents?.()||[];
-    const bounds=event.currentTarget.getBoundingClientRect();
-    for(const sample of [...samples,event]){
-      const pos=sample===event?position:{
-        x:clampPosition((sample.clientX-bounds.left)/bounds.width),
-        y:clampPosition((sample.clientY-bounds.top)/bounds.height)
-      };
-      const point = inkPoint(base.current, pos, stroke.artSpace);
-      const last = stroke.points.at(-1);
-      if (Math.hypot(sample.clientX - stroke.startX, sample.clientY - stroke.startY) > 5) stroke.moved = true;
-      if (Math.hypot(point[0] - last[0], point[1] - last[1]) < 1) continue;
-      if (stroke.points.length >= MAX_POINTS) {
-        stroke.points = stroke.points.filter((_, index, points) => index % 2 === 0 || index === points.length - 1);
-    }
-      stroke.points.push(point);
-    }
-    setPreview({ ...stroke });
-  };
-
-  const finish = (event, cancelled = false) => {
-    const stroke = active.current;
-    if (!stroke || stroke.pointerId !== event.pointerId) return;
-    if(!cancelled) move(event);
-    active.current = null;
-    setPreview(null);
-    setDrawing(false);
-    if (stroke.pointerType !== 'mouse' || cancelled) setCursor(null);
-    if (cancelled) return;
-    if(stroke.erasing && !stroke.moved){
-      const index=stampAt(base.current,sheet.stamps,positionIn(event),stroke.hitRegion);
-      if(index!==-1){
-        onChange({...sheet,stamps:sheet.stamps.filter((_,i)=>i!==index)});
-        return;
+    if (!stroke || stroke.id !== event.pointerId) return;
+    const coalesced = event.nativeEvent.getCoalescedEvents?.();
+    const samples = coalesced?.length ? coalesced : [event];
+    const { mark } = stroke;
+    for (const sample of samples) {
+      if (Math.hypot(sample.clientX - stroke.x, sample.clientY - stroke.y) > TAP_SLOP) stroke.moved = true;
+      const point = inkPoint(base.current, positionIn(sample, stroke.box), mark.artSpace);
+      const last = mark.points.at(-1);
+      if (Math.hypot(point[0] - last[0], point[1] - last[1]) < 2) continue;
+      if (mark.points.length >= MAX_POINTS) {
+        mark.points = mark.points.filter((_, i, points) => i % 2 === 0 || i === points.length - 1);
+        stroke.drawn = mark.points.length;
       }
+      mark.points.push(point);
     }
-    if (stroke.erasing && !stroke.moved && (sheet.colours[stroke.hitRegion] || sheet.textures[stroke.hitRegion])) {
-      onRegion(stroke.hitRegion, 'eraser');
-      return;
+    // Only the new piece is painted, never the whole sheet.
+    if (mark.points.length > stroke.drawn) {
+      drawMarks(canvas.current.getContext('2d'), base.current, [{ ...mark, points: mark.points.slice(Math.max(0, stroke.drawn - 2)) }]);
+      stroke.drawn = mark.points.length;
     }
-    const { colour, erasing, points, size, region, artSpace } = stroke;
-    if (erasing && !sheet.strokes.some((mark) => !mark.erasing)) return;
-    onChange({ ...sheet, strokes: [...sheet.strokes, { colour, erasing, points, size, ...(region ? { region } : {}), ...(artSpace ? { artSpace } : {}) }].slice(-MAX_STROKES) });
+    if (mark.erasing) moveRing(event, stroke.box);
   };
 
-  const handleKeyboard = (event) => {
-    const direction = PAPER_CURSORS[event.key];
-    const mark = event.key === ' ' || event.key === 'Enter';
-    if (!keyboardDrawing || !base.current || active.current || (!direction && !mark)) return;
+  const finish = (event) => {
+    if (active.current?.id !== event.pointerId) return;
+    if (event.type === 'pointerup') move(event);
+    commit();
+  };
+
+  const handleKey = (event) => {
+    if (event.target !== paper.current || !base.current || active.current) return;
+    const direction = KEYS[event.key];
+    const press = event.key === ' ' || event.key === 'Enter';
+    if (!direction && !press) return;
     event.preventDefault();
-    const position = keyboardPosition || CENTRE;
-    const next = direction ? { x: clampPosition(position.x + direction[0]), y: clampPosition(position.y + direction[1]) } : position;
-    setKeyboardPosition(next);
-    setCursor(null);
-    if (tool === 'stamp') {
-      if (mark && !event.repeat) onChange({ ...sheet, stamps: [...sheet.stamps, { kind: stamp, colour, point: inkPoint(base.current, next) }].slice(-MAX_STAMPS) });
-      return;
-    }
-    if (!mark && (!event.shiftKey || (position.x === next.x && position.y === next.y))) return;
-    const erasing = tool === 'eraser';
-    if(erasing && mark){
-      const index=stampAt(base.current,sheet.stamps,next);
-      if(index!==-1){
-        onChange({...sheet,stamps:sheet.stamps.filter((_,i)=>i!==index)});
-        return;
-      }
-    }
-    if (erasing && !sheet.strokes.some(stroke => !stroke.erasing)) return;
-    const points = mark ? [inkPoint(base.current, next)] : [inkPoint(base.current, position), inkPoint(base.current, next)];
-    onChange({ ...sheet, strokes: [...sheet.strokes, { colour, erasing, size, points }].slice(-MAX_STROKES) });
+    const from = keyboard.current;
+    const next = direction ? { x: limit(from.x + direction[0]), y: limit(from.y + direction[1]) } : from;
+    keyboard.current = next;
+    if (tool === 'stamp') { if (press && !event.repeat) placeStamp(next); return; }
+    if (!press && !event.shiftKey) return;
+    const artSpace = Boolean(picture);
+    const points = (press ? [next] : [from, next]).map((at) => inkPoint(base.current, at, artSpace));
+    const now = sheetRef.current;
+    onChange(sheetRef.current = { ...now, strokes: [...now.strokes, {
+      colour, erasing: tool === 'eraser', size, points, ...(material === 'smooth' ? {} : { material }), ...(artSpace ? { artSpace } : {}),
+    }].slice(-MAX_STROKES) });
   };
 
-  return <div className="overflow-hidden rounded-2xl border-2 border-slate-300 bg-white shadow-sm">
-    <div role={keyboardDrawing ? 'application' : 'group'} aria-label={picture ? `${picture.label} canvas` : 'Blank drawing canvas'}
-      tabIndex={keyboardDrawing ? 0 : undefined} aria-describedby={keyboardDrawing ? keyboardHelpId : undefined}
-      className={`relative isolate block h-[max(350px,55dvh)] w-full touch-none select-none overflow-hidden sm:h-[min(65dvh,640px)] ${tool === 'eraser' ? 'cursor-none' : 'cursor-crosshair'}`}
-      style={{ backgroundColor: sheet.fill }} onPointerDown={start} onPointerEnter={move} onPointerMove={move}
-      onPointerUp={finish} onPointerCancel={(event) => finish(event, true)} onLostPointerCapture={(event) => finish(event, true)}
-      onKeyDown={handleKeyboard} onFocus={event => { if (keyboardDrawing && event.currentTarget.matches(':focus-visible')) setKeyboardPosition(CENTRE); }}
-      onBlur={() => setKeyboardPosition(null)}
-      onPointerLeave={() => { if (!active.current) setCursor(null); }}>
-      {picture && <ColouringPicture picture={picture} colours={sheet.colours} textures={sheet.textures} tool={tool} onRegion={onRegion}/>}
-      <canvas ref={stampCanvas} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full"/>
-      <canvas ref={canvas} data-brush-ink aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full"/>
-      {tool === 'eraser' && cursor && !keyboardPosition && <span aria-hidden="true" data-eraser-cursor
-        className={`pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-950 ring-2 ring-white ${drawing ? 'bg-white/30' : ''}`}
-        style={{ width: size, height: size, left: `${cursor.x * 100}%`, top: `${cursor.y * 100}%` }}/>}
-      {keyboardPosition && <span aria-hidden="true" data-keyboard-drawing-cursor
-        className="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-slate-950 ring-2 ring-white"
-        style={{ width: tool === 'eraser' ? size : 18, height: tool === 'eraser' ? size : 18,
-          left: `${keyboardPosition.x * 100}%`, top: `${keyboardPosition.y * 100}%` }}/>}
-    </div>
-    {keyboardDrawing && <p id={keyboardHelpId} hidden={!keyboardPosition} className="px-3 py-2 text-sm font-bold text-slate-800">{keyboardDirections}</p>}
+  return <div ref={paper} className="studio-sheet" data-paper="" style={{ backgroundColor: sheet.fill }}
+    role="application" aria-label={picture ? `${picture.label} canvas` : 'Blank drawing canvas'} tabIndex={0}
+    onPointerDown={start} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}
+    onContextMenu={(event) => event.preventDefault()} onKeyDown={handleKey}>
+    {picture && <ColouringPicture picture={picture} colours={sheet.colours} textures={sheet.textures}
+      tool={tool === 'brush' ? 'fill' : tool} onRegion={(id) => onRegion(id, tool === 'eraser')}/>}
+    <canvas ref={stampCanvas} data-stamp-ink aria-hidden="true"/>
+    <canvas ref={canvas} data-brush-ink aria-hidden="true"/>
+    {tool === 'eraser' && <span ref={ring} hidden aria-hidden="true" data-eraser-cursor style={{ width: size, height: size }}/>}
   </div>;
 }

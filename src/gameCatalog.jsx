@@ -52,6 +52,7 @@ import { ArtIcon, GameIcon } from './components/shared/GameIcons.jsx';
 
 const CodeCadetsGame = lazy(() => import('./rehearsal/DigitalSkillGame.jsx').then(m=>({default:m.CodeCadetsGame})));
 const WritingDeskGame = lazy(() => import('./rehearsal/DigitalSkillGame.jsx').then(m=>({default:m.WritingDeskGame})));
+const ArtStudio = lazy(() => import('./components/games/ArtStudio.jsx'));
 const FactFinder = lazy(() => import('./components/games/FactFinder.jsx'));
 const SolarSystem = lazy(() => import('./components/games/SolarSystem.jsx'));
 
@@ -120,6 +121,7 @@ const PART_ITEMS = [...LITTLE_GAME_ITEMS, ...GAME_MENU_ITEMS];
 const JOURNEY_COLOURS = { town: 'bg-gradient-to-br from-amber-400 to-orange-600', jungle: 'bg-gradient-to-br from-emerald-400 to-teal-700', city: 'bg-gradient-to-br from-sky-400 to-indigo-600', dino: 'bg-gradient-to-br from-lime-500 to-emerald-700', space: 'bg-gradient-to-br from-indigo-600 to-violet-800', studio: 'bg-gradient-to-br from-pink-400 to-fuchsia-600' };
 // Several games behind one picture. Searching for any of them finds it.
 export const JOURNEY_ITEMS = JOURNEYS.map((journey) => withCatalogueArtwork({
+  ...(journey.id === 'artstudio' ? { component: ArtStudio, ownsScreen: true } : {}),
   id: journey.id, title: journey.title, desc: journey.desc, category: 'All in one', color: JOURNEY_COLOURS[journey.scene], journey: true,
   search: journey.parts.map((id) => { const part = PART_ITEMS.find((game) => game.id === id); return `${part.title} ${part.desc} ${part.category} ${mathsSearchAliases[id] || ''}`; }).join(' '),
 }));

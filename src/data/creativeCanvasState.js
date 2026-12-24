@@ -1,5 +1,5 @@
 import { COLOURING_PICTURES } from './colouringPictures.js';
-import { STAMPS, TEXTURES } from './colouringEffects.js';
+import { STAMPS, isTexture } from './colouringEffects.js';
 
 export const MAX_STROKES = 100;
 export const MAX_POINTS = 600;
@@ -9,6 +9,7 @@ export const PAPER_HEIGHT = 700;
 export const BLANK_SHEET = 'blank';
 const isPaint = (value) => typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(value);
 const isPoint = (point) => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite);
+const material = (value) => (value !== 'smooth' && isTexture(value) ? { material: value } : {});
 
 export const newSheet = () => ({ fill: '#ffffff', strokes: [], colours: {}, textures: {}, stamps: [] });
 
@@ -17,8 +18,8 @@ const readSheet = (saved, picture) => {
   const knownRegions = new Set((picture?.regions || []).map(({ id }) => id));
   const strokes = saved.strokes.slice(-MAX_STROKES).filter((stroke) =>
     isPaint(stroke?.colour) && Array.isArray(stroke.points) && stroke.points.length > 0
-    && stroke.points.length <= MAX_POINTS && stroke.points.every(isPoint)).map(({ colour, erasing, points, size, region, artSpace }) => ({
-    colour, erasing: erasing === true,
+    && stroke.points.length <= MAX_POINTS && stroke.points.every(isPoint)).map(({ colour, erasing, points, size, region, artSpace, material: made }) => ({
+    colour, erasing: erasing === true, ...material(made),
     ...(knownRegions.has(region) ? { region } : {}),
     ...(picture && artSpace ? { artSpace: true } : {}), points: points.map(([x, y]) => [Math.max(0, Math.min(x, PAPER_WIDTH)), Math.max(0, Math.min(y, PAPER_HEIGHT))]),
     size: Number.isFinite(size) ? Math.max(2, Math.min(size, 60)) : erasing ? 22 : 6,
@@ -27,11 +28,15 @@ const readSheet = (saved, picture) => {
     isPaint(saved.colours?.[id]) ? [[id, saved.colours[id]]] : []
   )));
   const textures = Object.fromEntries([...knownRegions].flatMap((id) => (
-    TEXTURES.some((texture) => texture.id === saved.textures?.[id] && texture.id !== 'smooth') ? [[id, saved.textures[id]]] : []
+    material(saved.textures?.[id]).material ? [[id, saved.textures[id]]] : []
   )));
   const stamps = Array.isArray(saved.stamps) ? saved.stamps.slice(-MAX_STAMPS).flatMap((stamp) => (
-    STAMPS.some(({ id }) => id === stamp?.kind) && isPaint(stamp.colour) && isPoint(stamp.point) && (!picture || knownRegions.has(stamp.region))
-      ? [{ kind: stamp.kind, colour: stamp.colour, point: stamp.point, ...(picture ? { region: stamp.region } : {}) }]
+    STAMPS.some(({ id }) => id === stamp?.kind) && isPaint(stamp.colour) && isPoint(stamp.point)
+      && (!picture || knownRegions.has(stamp.region) || stamp.artSpace === true)
+      ? [{ kind: stamp.kind, colour: stamp.colour, point: stamp.point, ...material(stamp.material),
+        ...(picture && knownRegions.has(stamp.region) ? { region: stamp.region } : {}),
+        ...(picture && stamp.artSpace === true ? { artSpace: true } : {}),
+        ...(Number.isFinite(stamp.scale) ? { scale: Math.max(0.5, Math.min(stamp.scale, 2)) } : {}) }]
       : []
   )) : [];
   return { fill: saved.fill, strokes, colours, textures, stamps };

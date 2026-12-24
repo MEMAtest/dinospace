@@ -11,13 +11,15 @@ export const JOURNEYS = Object.freeze([
   { id: 'jigsaws', title: 'Jigsaws', desc: 'Dinosaurs, rivers and more to build', world: 'creative', scene: 'jungle', parts: ['dinojigsaw', 'puzzle'], little: [] },
   { id: 'dinopark', title: 'Dino Park', desc: 'Track them, find them, feed them', world: 'explore', scene: 'dino', parts: ['dino', 'dinodiscovery'], little: ['dino', 'dinodiscovery'] },
   { id: 'spaceexplorer', title: 'Space Explorer', desc: 'Fly to a planet and do a spacewalk', world: 'explore', scene: 'space', parts: ['solar', 'astronaut'], little: [] },
-  { id: 'artstudio', title: 'Art Studio', desc: 'Mix, paint and draw in the sky', world: 'creative', scene: 'studio', parts: ['colormix', 'jet'], little: [] },
+  { id: 'artstudio', title: 'Art Studio', desc: 'Colour, mix paint and fly', world: 'creative', scene: 'studio', parts: ['colormix', 'jet'], little: ['colormix', 'jet'], direct: true },
 ].map(Object.freeze));
 
 // Rescue Street already plays both of these, so they have no picture of their own.
 const INSIDE = Object.freeze({ firerescue: 'rescuestreet', ladder: 'rescuestreet' });
 
 export const getJourney = (id) => JOURNEYS.find((journey) => journey.id === id) || null;
+// A direct journey has no map: its picture opens a screen with buttons to the rest.
+export const getMap = (id) => (getJourney(id)?.direct ? null : getJourney(id));
 export const stopsFor = (journey, little = false) => (little ? journey.little : journey.parts);
 export const journeyOf = (gameId, little = false) => JOURNEYS.find((journey) => stopsFor(journey, little).includes(gameId)) || null;
 // The picture on the shelf that a game now lives behind.

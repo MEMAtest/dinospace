@@ -4,7 +4,6 @@ import {readFlight,writeFlight} from './skyFlightResume.js';
 import './skyFlight.css';
 import StudioStart from '../shared/StudioStart.jsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import CreativeCanvas from './CreativeCanvas.jsx';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import { skyShapeNarration, speakPackagedBatch2Line } from '../../data/batch2Narration.js';
 import { rewardClaimToken } from '../../data/playerRewards.js';
@@ -24,7 +23,6 @@ const pointString = (point) => `${point[0]},${point[1]}`;
 const percentFor = (done, all) => all ? Math.min(100, Math.round((done / all) * 100)) : 0;
 
 const JetSkyShapes = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onToggleSound, speak = () => {}, onCelebrate = () => {}, onGameEvent, onPhaseChange, playerId = 'amari' }) => {
-  const [freeDraw, setFreeDraw] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const svgRef = useRef(null);
   const pointerRef = useRef({ id: null, drawing: false });
@@ -601,6 +599,7 @@ const JetSkyShapes = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onTog
   };
 
   const closeOptions = () => setOptionsOpen(false);
+  const freeDraw = () => onLaunchGame?.('artstudio', { replace: true });
   const openOptions = () => setOptionsOpen(true);
   const canStart = progressState.ok && !rewardBusy && !pendingSkyShapesRewards(progressState.progress).length && !rewardError;
   const startLabel = pendingStartRef.current?.episodeIndex === episodeIndex ? 'Retry saving this sky' : `${confirmedEpisodeIds.includes(episode.id) ? 'Replay' : 'Start'}: ${episode.title}`;
@@ -615,7 +614,7 @@ const JetSkyShapes = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onTog
     })) : []),
     ...(phase === 'play' && !traceReady ? [
       { label: 'Choose a sky', action: () => {closeOptions();setPhase('start');} },
-      { label: 'Free draw', action: () => {closeOptions();setFreeDraw(true);} },
+      { label: 'Free draw', action: () => {closeOptions();freeDraw();} },
       { label: 'Restart flight', action: () => { closeOptions(); resetMission(); } },
       { label: 'Keyboard help', description: 'Focus the tracing board. Press Enter, then Space or an arrow key to guide the jet.', button: 'Back to tracing', action: closeOptions },
     ] : []),
@@ -625,7 +624,7 @@ const JetSkyShapes = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onTog
       { label: 'Choose a sky', action: () => { closeOptions(); setPhase('start'); } },
     ] : []),
     { label: soundOn ? 'Turn sound off' : 'Turn sound on', action: () => { onToggleSound?.(); closeOptions(); } },
-    { label: 'Back to Creative Lab', action: leaveGame },
+    { label: 'Back to Art Studio', action: leaveGame },
   ];
 
   useEffect(()=>{
@@ -653,13 +652,11 @@ const JetSkyShapes = ({ onLaunchGame, onBack, playSfx = () => {}, soundOn, onTog
     return ()=>clearTimeout(timer);
   },[phase,traceReady,flightSaveState,roundIndex,queue.length,optionsOpen]);
 
-  if (freeDraw) return <CreativeCanvas playerId={playerId} onBack={leaveGame} onLessons={() => setFreeDraw(false)} />;
-
   if (!optionsOpen && phase === 'start') {
     const retry = !progressState.ok || rewardError;
     return <StudioStart id="jet" description="Fly from the green dot to the flag." selected={episodeIndex}
       levels={SKY_SHAPE_EPISODES.map(({title,id}, i) => ({title, locked:i > progress.unlockedEpisode, done:confirmedEpisodeIds.includes(id)}))}
-      onSelect={setEpisodeIndex} onFree={() => setFreeDraw(true)} onLaunchGame={onLaunchGame}
+      onSelect={setEpisodeIndex} onFree={freeDraw} onLaunchGame={onLaunchGame}
       onOptions={openOptions} onPlay={retry ? retrySavedProgress : () => startSky()}
       disabled={retry ? rewardBusy : !canStart} playLabel={retry ? 'Retry saved progress' : startError ? startLabel : confirmedEpisodeIds.includes(episode.id) ? 'Replay sky' : 'Start tracing'}>
       {(retry || startError) && <p role="alert">{progressState.error || rewardError || startError}</p>}

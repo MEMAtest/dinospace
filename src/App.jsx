@@ -16,7 +16,7 @@ import { useGuide } from './components/shared/useGuide.js';
 import ErrorBoundary from './components/shared/ErrorBoundary.jsx';
 import JourneyMap from './components/journey/JourneyMap.jsx';
 import { JourneyContext } from './components/journey/journeyContext.js';
-import { JOURNEYS, finishStop, getJourney, isRoundOver, journeyOf, readJourney, stopsFor, tileFor, tilesFor, writeJourney } from './data/journeys.js';
+import { JOURNEYS, finishStop, getMap, isRoundOver, journeyOf, readJourney, stopsFor, tileFor, tilesFor, writeJourney } from './data/journeys.js';
 import { trailState } from './data/mathsTrail.js';
 import { CurriculumBadgeCollection } from './components/shared/CurriculumBadges.jsx';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -63,7 +63,7 @@ const SOUND_PREFERENCE_KEY = 'amari-sound-on';
 // Leaving a game straight after opening it (a mis-tap) needs no confirmation;
 // after this long, a "leave the game?" check protects the child's progress.
 const CONFIRM_LEAVE_AFTER_MS = 10000;
-const NO_CHALLENGE_TRACKER = new Set(['make10', 'factfinder', 'memory', 'words', 'jet', 'letters', 'math', 'puzzle', 'spot', 'solar', 'storybooks', 'worldmap', 'counting', 'trace', 'tictactoe', 'dino', 'addition', 'subtraction', 'timeteller', 'numberline', 'codecadets', 'writingdesk', 'astronaut', 'chess', 'colormix', 'oddoneout', 'pattern', 'phonics', 'hangman', 'german']);
+const NO_CHALLENGE_TRACKER = new Set(['make10', 'factfinder', 'memory', 'words', 'jet', 'letters', 'math', 'puzzle', 'spot', 'solar', 'storybooks', 'worldmap', 'counting', 'trace', 'tictactoe', 'dino', 'addition', 'subtraction', 'timeteller', 'numberline', 'codecadets', 'writingdesk', 'astronaut', 'chess', 'colormix', 'artstudio', 'oddoneout', 'pattern', 'phonics', 'hangman', 'german']);
 const AmariCountTheStars = lazy(() => import('./components/games/AmariCountTheStars.jsx'));
 const AmariLetterTrace = lazy(() => import('./components/games/AmariLetterTrace.jsx'));
 
@@ -128,11 +128,13 @@ const PlayerSession = ({
   const gameParent = currentGame && !little ? gameReturnRoute(route, window.history.state) : null;
   // A stop on a journey, and the map it belongs to.
   const journey = currentGame && journeyOf(currentGame.id, little);
-  const mapOf = currentGame && getJourney(currentGame.id);
+  const mapOf = currentGame && getMap(currentGame.id);
+  // Stops of a journey with no map go back to the screen they came from.
+  const inStudio = Boolean(journey?.direct);
   const [journeyVisit, setJourneyVisit] = useState({ choosing: false, state: null });
-  const exitDestination = gameParent?.id === 'worldmap' ? 'Time Detectives'
+  const exitDestination = inStudio ? journey.title : gameParent?.id === 'worldmap' ? 'Time Detectives'
     : gameParent?.id === 'factfinder' ? 'Fact Finder' : little ? 'Home' : gameWorld?.title || 'Home';
-  const exitGame = useCallback(() => back({ toParent: !little, toHome: little }), [back, little]);
+  const exitGame = useCallback(() => back({ toParent: inStudio || !little, toHome: little && !inStudio }), [back, inStudio, little]);
 
   const save = useCallback((key, value) => saveSafe(playerStorageKey(player.id, key), value), [player.id]);
   useEffect(() => {
@@ -199,8 +201,8 @@ const PlayerSession = ({
   const leaveGame = useCallback(() => {
     setLeaveDialog(false);
     if(pendingPage){const page=pendingPage;setPendingPage(null);if(page.name){setJourneyVisit({choosing:true,state:null});navigate(page,{replace:true});}else navigate({name:page});return;}
-    back({ force: true, toParent: !little, toHome: little });
-  }, [back, little, navigate, pendingPage]);
+    back({ force: true, toParent: inStudio || !little, toHome: little && !inStudio });
+  }, [back, inStudio, little, navigate, pendingPage]);
 
   const unlockedAchievements = useMemo(
     () => ACHIEVEMENTS.filter((a) => a.check(gamesPlayed, points, streak)).map((a) => a.id),
@@ -280,6 +282,7 @@ const PlayerSession = ({
     const state = finishStop(readJourney(player.id, journey, little), stopsFor(journey, little), currentGame.id);
     writeJourney(player.id, journey, { at: state.at, done: state.done, laps: state.laps });
     if (state.round) celebrate('You visited every place!', 3, 0, 'journey', { quiet: true, rewardToken: rewardClaimToken('journey', `${journey.id}-${state.laps}`) });
+    if (journey.direct) return undefined;
     let timer = null;
     const stay = () => { clearTimeout(timer); window.removeEventListener('pointerdown', stay, true); window.removeEventListener('keydown', stay, true); };
     timer = setTimeout(() => { stay(); openMap(journey, { choosing: false, state }); }, 4300);
@@ -491,12 +494,12 @@ const PlayerSession = ({
 
   // The number games are drawn on the space backdrop. Askia's pale page made
   // their light headings unreadable, so both children get the same stage.
-  const mapDoor = journey ? { title: journey.title, open: () => openMap(journey) } : null;
+  const mapDoor = journey && !inStudio ? { title: journey.title, open: () => openMap(journey) } : null;
   return (
     <JourneyContext.Provider value={mapDoor}>
       {currentGame && <KeepGoing key={currentGame.id} />}
       {rewardSaveFailed && <aside role="alert" className="relative z-40 border-b-2 border-amber-400 bg-amber-50 p-4 text-center font-bold text-amber-950">Your reward is here, but this browser could not save it. Keep this page open and free some browser storage, then <button type="button" className="min-h-12 rounded-xl border-2 border-amber-700 px-4 underline" onClick={() => { const next = commitPlayerReward(player.id, rewardsRef.current, 0); rewardsRef.current = next; setRewards(next); setRewardSaveFailed(!next.persisted); }}>Try saving again</button></aside>}
-      {route.name === 'game' && currentGame && (!little || LITTLE_MATHS_GAME_IDS.includes(currentGame.id)) ? <div className="discovery-game-surface" data-discovery-game={currentGame.id}
+      {route.name === 'game' && currentGame && !currentGame.ownsScreen && (!little || LITTLE_MATHS_GAME_IDS.includes(currentGame.id)) ? <div className="discovery-game-surface" data-discovery-game={currentGame.id}
         data-discovery-world={gameWorld?.id}
         data-shared-game-exit={gameExitBar ? '' : undefined}
         style={{ '--discovery-game-art': `url("${currentGame.catalogueArt ?? `/art/catalog-v3/game-${currentGame.id}.webp`}")` }}>
