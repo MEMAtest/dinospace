@@ -55,7 +55,8 @@ const DragItem = ({
       onPointerCancel={(event) => finish(event, true)}
       onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onTap?.(); } }}
       className={`touch-none ${dragging ? 'z-50 scale-110 cursor-grabbing drop-shadow-2xl' : 'cursor-grab transition-transform duration-200'} ${className}`}
-      style={{ ...style, transform: dragging ? `translate(${offset.x}px, ${offset.y}px) scale(1.1)` : style?.transform }}
+      // Set here so no game's own styles can hand the drag to the browser.
+      style={{ ...style, touchAction: 'none', transform: dragging ? `translate(${offset.x}px, ${offset.y}px) scale(1.1)` : style?.transform }}
     >
       {children}
     </button>
