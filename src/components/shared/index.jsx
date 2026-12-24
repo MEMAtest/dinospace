@@ -258,6 +258,21 @@ export const PauseOverlay = ({ onResume }) => (
   </div>
 );
 
+export const BreakReminder = ({ onDismiss, onTakeBreak }) => (
+  <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex flex-col items-center justify-center">
+    <div className="bg-white rounded-3xl p-10 text-center shadow-2xl max-w-sm">
+      <div className="text-6xl mb-4">🌙</div>
+      <h2 className="text-3xl font-black text-slate-800 mb-2">Break Time!</h2>
+      <p className="text-slate-500 font-semibold mb-2">You have been playing for 30 minutes.</p>
+      <p className="text-slate-500 font-semibold mb-6">How about a little rest?</p>
+      <div className="flex gap-4 justify-center">
+        <button onClick={onTakeBreak} className="bg-indigo-500 text-white font-bold px-6 py-3 rounded-full shadow-lg hover:bg-indigo-600 transition">Take a Break</button>
+        <button onClick={onDismiss} className="bg-slate-200 text-slate-700 font-bold px-6 py-3 rounded-full shadow-lg hover:bg-slate-300 transition">5 More Minutes</button>
+      </div>
+    </div>
+  </div>
+);
+
 export const DailyChallengeBanner = ({ challenge, progress, onGo, completed }) => (
   <div className={`w-full max-w-6xl mx-auto mb-6 rounded-3xl p-5 border-4 relative z-10 ${completed ? 'bg-green-100 border-green-300' : 'bg-gradient-to-r from-amber-100 to-orange-100 border-amber-300'}`}>
     <div className="flex items-center justify-between gap-4">
@@ -348,3 +363,35 @@ export const StreakBanner = ({ streak, bonusStars }) => {
   );
 };
 
+export const MenuCard = ({
+  icon, title, desc, color, onClick, span = '', badge, category, playedCount = 0,
+}) => (
+  <button
+    onClick={onClick}
+    className={`
+      ${span} catalogue-game-card relative group min-h-[330px] overflow-hidden rounded-[1.75rem] border-2 border-white/50 p-5 text-left transition-all duration-300
+      ${color} shadow-[0_9px_0_rgba(15,23,42,0.14),0_18px_35px_rgba(15,23,42,0.12)] hover:shadow-[0_13px_0_rgba(15,23,42,0.13),0_24px_44px_rgba(15,23,42,0.18)]
+      hover:-translate-y-1 active:translate-y-2 active:shadow-none tap-highlight-none
+    `}
+  >
+    <div className="absolute top-0 right-0 -mr-8 -mt-8 w-48 h-48 bg-white/25 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700" />
+    <div className="absolute -bottom-14 -left-10 h-28 w-28 rounded-full border-[18px] border-white/10 transition-transform duration-500 group-hover:scale-125" />
+    <div className="catalogue-game-card__badges absolute left-4 top-4 flex items-center gap-2">
+      {badge && <span className="rounded-full bg-yellow-300 px-3 py-1 text-xs font-black tracking-wide text-slate-900 shadow-md">{badge}</span>}
+      {playedCount > 0 && <span className="rounded-full bg-white/25 px-3 py-1 text-xs font-bold text-white backdrop-blur">✓ Played {playedCount}</span>}
+    </div>
+    <div className="relative z-10 flex h-full flex-col justify-between">
+      <div className="catalogue-game-card__art mt-6 mb-3 flex h-44 w-full items-center justify-center overflow-visible text-5xl transition-transform duration-300 origin-center group-hover:scale-105">
+        {icon}
+      </div>
+      <div>
+        <div className="catalogue-game-card__category mb-2 text-xs font-black uppercase tracking-[0.16em] text-white/65">{category}</div>
+        <h2 className="mb-1 pr-16 text-xl font-black leading-tight text-white drop-shadow-md">{title}</h2>
+        <p className="pr-16 text-sm font-bold text-white/90">{desc}</p>
+      </div>
+      <div className="catalogue-game-card__arrow absolute bottom-4 right-4 bg-white/25 p-1.5 rounded-full opacity-70 transition-all group-hover:translate-x-1 group-hover:bg-white/35 group-hover:opacity-100">
+        <ArrowRight className="text-white" size={19} />
+      </div>
+    </div>
+  </button>
+);
