@@ -20,7 +20,7 @@ const run = (board, sim, seconds, each) => { const all = { toot: 0, stopped: 0 }
 const apart = (board, sim) => {
   for (let i = 0; i < sim.trains.length; i += 1) for (let j = i + 1; j < sim.trains.length; j += 1) {
     const other = body(board, sim.trains[j]);
-    for (const p of body(board, sim.trains[i])) for (const q of other) if (Math.hypot(p.x - q.x, p.z - q.z) < GAP - 0.2) return false;
+    for (const p of body(board, sim.trains[i])) for (const q of other) if (Math.hypot(p.x - q.x, p.z - q.z) < GAP - 0.2 && Math.abs(p.y - q.y) < 1) return false;
   }
   return true;
 };
@@ -104,7 +104,7 @@ test('every ready-made piece fits in free space and carries a train', () => {
 test('ready-made pieces bring the things of the land they are in', () => {
   for (const [land, things] of Object.entries(THINGS)) {
     const found = PIECES.reduce((board, piece) => addPiece(board, piece, land).board, emptyBoard()).things;
-    assert.equal(Object.keys(found).length, 8, land);
+    assert.equal(Object.keys(found).length, 13, land);
     assert.ok(Object.values(found).every((kind) => things.includes(kind) || ON_TRACK.includes(kind)), land);
   }
 });
@@ -236,8 +236,8 @@ test('damaged saves are repaired or left out, never trusted', () => {
   assert.equal(ROWS * COLS, SIZE);
 });
 
-test('every land offers about eight things, and the new lines are short and registered', () => {
-  for (const { id } of LANDS) assert.ok(thingsFor(id).length >= 8 && thingsFor(id).length <= 9, id);
+test('every land offers about ten things, and the new lines are short and registered', () => {
+  for (const { id } of LANDS) assert.ok(thingsFor(id).length >= 9 && thingsFor(id).length <= 10, id);
   const lines = Object.values(FREE);
   assert.ok(lines.length <= 14);
   for (const line of lines) { assert.ok(line.length <= 60, line); assert.ok(TRAIN_LINES.includes(line)); }

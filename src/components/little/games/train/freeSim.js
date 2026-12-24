@@ -1,7 +1,7 @@
 // The trains on "my own" railway. Each train remembers the run of squares it is
 // lying on, as legs from one side to another. Turning back is the same run read
 // the other way. Trains never share a piece of rail. Nothing here draws.
-import { CELL, bit, centre, lines, neighbour, opposite, pointsAt, SIDES, sidesOf } from './freeTrack.js';
+import { CELL, bit, centre, lines, neighbour, opposite, pointsAt, riseAt, SIDES, sidesOf } from './freeTrack.js';
 
 export const MAX_TRAINS = 4;
 export const CAR_GAP = 1.44;
@@ -9,6 +9,8 @@ export const ENGINE = 1.24;
 export const SPEED = 1.7;
 export const END = 0.3; // how far past the middle a buffer stands
 export const GAP = 1.08; // closest two trains' middles of rail may come
+const CLEAR = 1.1; // this much higher or lower is a different piece of rail
+const SLOW = 0.45; // how fast a slow train goes, of its full speed
 const LOOK = 0.55;
 export const lengthOf = (cars) => ENGINE + cars * CAR_GAP;
 
@@ -47,7 +49,8 @@ export function exitFrom(board, switches, cell, entry) {
   return on ? branch : opposite(entry);
 }
 
-export const newSim = () => ({ trains: [], way: {}, pinned: {}, used: {}, turns: 0 });
+// `slow` holds the colours a child has slowed down.
+export const newSim = () => ({ trains: [], way: {}, pinned: {}, used: {}, turns: 0, slow: {} });
 export function throwPoints(sim, cell) {
   sim.way[cell] = !sim.way[cell];
   sim.pinned[cell] = true;
@@ -95,14 +98,16 @@ export function at(board, train, distance) {
   let i = train.legs.length - 1;
   while (i > 0 && train.legs[i].start > distance) i -= 1;
   const part = train.legs[i];
-  return { ...pointOn(part, distance - part.start, board.things[part.cell] === 'bridge'), cell: part.cell };
+  const along = distance - part.start, point = pointOn(part, along, board.things[part.cell] === 'bridge');
+  point.y += riseAt(board, part.cell, part.a, part.b, Math.max(0, Math.min(1, along / part.length)), part.length);
+  return { ...point, cell: part.cell };
 }
 // Points down the middle of a whole train.
 export function body(board, train) {
   const long = lengthOf(train.cars), n = Math.ceil(long / 0.2);
   return Array.from({ length: n + 1 }, (_, i) => at(board, train, train.s - long * i / n));
 }
-const near = (points, p) => points.some((q) => (q.x - p.x) ** 2 + (q.z - p.z) ** 2 < GAP * GAP);
+const near = (points, p) => points.some((q) => (q.x - p.x) ** 2 + (q.z - p.z) ** 2 < GAP * GAP && Math.abs(q.y - p.y) < CLEAR);
 
 // ---- putting a train down -----------------------------------------------
 export const carsFor = (size) => (size >= 7 ? 2 : size >= 5 ? 1 : 0);
@@ -198,7 +203,9 @@ export function tick(board, sim, dt, going) {
   const turn = (train) => { turnBack(train); train.pause = 0.45; if (!happened.toot.includes(train.colour)) happened.toot.push(train.colour); };
   for (const train of sim.trains) {
     if (train.pause > 0) { train.pause -= dt; train.v = 0; continue; }
-    train.v = going ? Math.min(SPEED, train.v + dt * 1.6) : Math.max(0, train.v - dt * 5);
+    const top = sim.slow?.[train.colour] ? SPEED * SLOW : SPEED;
+    if (!going) train.v = Math.max(0, train.v - dt * 5);
+    else train.v = train.v > top ? Math.max(top, train.v - dt * 3) : Math.min(top, train.v + dt * 1.6);
     if (!train.v) continue;
     let move = train.v * dt;
     extend(board, sim, train, train.s + move + LOOK);

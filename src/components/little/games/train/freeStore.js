@@ -1,8 +1,9 @@
 // What "my own" railways are saved as: one for each land, for each child, under
 // its own key. Anything damaged is repaired or left out, never trusted.
 import { LANDS } from './track.js';
-import { bit, emptyBoard, neighbour, ON_TRACK, opposite, SIZE, sidesOf, blocks, thingsFor } from './freeTrack.js';
+import { bit, emptyBoard, isStraight, neighbour, ON_TRACK, opposite, SIZE, sidesOf, blocks, thingsFor } from './freeTrack.js';
 import { MAX_TRAINS } from './freeSim.js';
+import { SIGN_COLOURS, signKinds } from './freeRiders.js';
 
 export const freeKey = (id) => `${id || 'askia'}_train_own_v1`;
 export const newFree = () => ({ version: 1, night: false, last: null, lands: {} });
@@ -24,9 +25,25 @@ export function readBoard(saved, land) {
     if (!Number.isInteger(cell) || cell < 0 || cell >= SIZE || String(cell) !== key || !kinds.includes(kind)) continue;
     if (blocks(kind) && joined) continue;
     if (ON_TRACK.includes(kind) && (kind === 'station' ? joined < 1 || joined > 2 : joined !== 2)) continue;
+    if (kind === 'crossing' && !isStraight(board.mask[cell])) continue;
     board.things[cell] = kind;
   }
+  // Older saves have no bridges over other track: their crossings stay flat.
+  for (const [key, axis] of Object.entries(saved?.over && typeof saved.over === 'object' ? saved.over : {})) {
+    const cell = Number(key);
+    if (String(cell) === key && board.mask[cell] === 15 && (axis === 0 || axis === 1)) board.over[cell] = axis;
+  }
   return board;
+}
+
+export const readSmiles = (saved) => (Number.isInteger(saved?.smiles) && saved.smiles > 0 ? Math.min(saved.smiles, 9999) : 0);
+// Picture signs, kept only for squares which still have a station.
+export function readSigns(saved, board, land) {
+  const signs = {}, kinds = signKinds(land);
+  for (const [key, sign] of Object.entries(saved?.signs && typeof saved.signs === 'object' ? saved.signs : {})) {
+    if (board.things[key] === 'station' && kinds.includes(sign?.kind) && Number.isInteger(sign.colour) && sign.colour >= 0 && sign.colour < SIGN_COLOURS.length) signs[key] = { kind: sign.kind, colour: sign.colour };
+  }
+  return signs;
 }
 
 export function readTrains(saved) {
@@ -38,7 +55,16 @@ export function readTrains(saved) {
     return good;
   }).map(({ colour, cell, side }) => ({ colour, cell, side }));
 }
-export const writeBoard = (board, trains) => ({ track: board.mask.map((bits) => bits.toString(16)).join(''), things: { ...board.things }, trains });
+// Bridges, station signs and smiles are written only when there are some, so
+// a railway without them is saved exactly as it always was.
+export function writeBoard(board, trains, { signs = {}, smiles = 0 } = {}) {
+  return {
+    track: board.mask.map((bits) => bits.toString(16)).join(''), things: { ...board.things }, trains,
+    ...(Object.keys(board.over ?? {}).length ? { over: { ...board.over } } : {}),
+    ...(Object.keys(signs).length ? { signs } : {}),
+    ...(smiles > 0 ? { smiles } : {}),
+  };
+}
 
 export function readFree(id, storage) {
   const fresh = newFree();
@@ -47,7 +73,10 @@ export function readFree(id, storage) {
     if (v?.version !== 1) return fresh;
     const last = ['own', 'missions'].includes(v.last?.mode) && ids().includes(v.last.land) ? { mode: v.last.mode, land: v.last.land } : null;
     const lands = Object.fromEntries(ids().filter((land) => v.lands?.[land] && typeof v.lands[land] === 'object')
-      .map((land) => [land, writeBoard(readBoard(v.lands[land], land), readTrains(v.lands[land]))]));
+      .map((land) => {
+        const saved = v.lands[land], board = readBoard(saved, land);
+        return [land, writeBoard(board, readTrains(saved), { signs: readSigns(saved, board, land), smiles: readSmiles(saved) })];
+      }));
     return { version: 1, night: v.night === true, last, lands };
   } catch {
     return fresh;

@@ -26,22 +26,68 @@ export function neighbour(cell, side) {
 export const sideTowards = (a, b) => [0, 1, 2, 3].find((side) => neighbour(a, side) === b) ?? -1;
 
 // Things which stand on a railway rather than beside it.
-export const ON_TRACK = Object.freeze(['station', 'bridge', 'tunnel']);
+export const ON_TRACK = Object.freeze(['station', 'bridge', 'tunnel', 'crossing']);
+// These only snap onto straight track when they are put down.
+const STRAIGHT = ['tunnel', 'crossing'];
+export const isStraight = (mask) => mask === (bit(0) | bit(2)) || mask === (bit(1) | bit(3));
 export const THINGS = Object.freeze({
   city: ['tower', 'house', 'shop', 'park', 'lights', 'road'],
-  meadow: ['tree', 'house', 'mill', 'sheep', 'flowers'],
+  meadow: ['tree', 'house', 'mill', 'sheep', 'flowers', 'barn'],
   dino: ['tree', 'volcano', 'dinosaur', 'rocks', 'eggs'],
   snow: ['tree', 'igloo', 'snowman', 'house', 'penguin'],
-  beach: ['tree', 'umbrella', 'castle', 'hut', 'boat'],
-  jungle: ['tree', 'temple', 'hut', 'flowers', 'tiger'],
-  moon: ['crater', 'dome', 'rocket', 'crystal', 'rover'],
+  beach: ['tree', 'umbrella', 'castle', 'hut', 'boat', 'lighthouse'],
+  jungle: ['tree', 'temple', 'hut', 'flowers', 'tiger', 'monkey'],
+  moon: ['crater', 'dome', 'rocket', 'crystal', 'rover', 'alien'],
   candy: ['tree', 'gumdrops', 'gingerbread', 'icecream', 'cane'],
 });
 export const thingsFor = (land) => [...ON_TRACK, ...(THINGS[land] ?? [])];
 // A road is ground: rails may run over it and make a level crossing.
 export const blocks = (kind) => Boolean(kind) && kind !== 'road' && !ON_TRACK.includes(kind);
 
-export const emptyBoard = () => ({ mask: Array(SIZE).fill(0), things: {} });
+// `over` remembers, for a square where two lines cross on a bridge, which of
+// the two is on top: 0 for north to south, 1 for east to west. A crossing
+// without it is flat, as every crossing in an older save is.
+export const emptyBoard = () => ({ mask: Array(SIZE).fill(0), things: {}, over: {} });
+
+// ---- bridges over other track -------------------------------------------
+export const LIFT = 1.85; // high enough for a train to pass underneath
+const FLAT = 0.6, FOOT = 3; // from the middle of the bridge: deck, then ramp
+const ramp = (distance) => LIFT * Math.max(0, Math.min(1, (FOOT - distance) / (FOOT - FLAT)));
+const highSide = (over, cell, side) => over[cell] === side % 2;
+// A square with a ramp on it, or the bridge itself.
+export const isRaised = (board, cell) => board.over?.[cell] !== undefined
+  || sidesOf(board.mask[cell]).some((side) => { const next = neighbour(cell, side); return next >= 0 && highSide(board.over ?? {}, next, side); });
+// How high the rails are `t` of the way along a leg from side `a` to side `b`
+// (null at a buffer), which is `length` long.
+export function riseAt(board, cell, a, b, t, length) {
+  const over = board.over;
+  if (!over) return 0;
+  if (over[cell] !== undefined) {
+    const side = a ?? b;
+    if (side % 2 !== over[cell]) return 0;
+    const near = t < 0.5 ? a : b, next = near === null ? -1 : neighbour(cell, near);
+    return next >= 0 && highSide(over, next, near) ? LIFT : ramp(Math.abs(t - 0.5) * 2);
+  }
+  let height = 0;
+  for (const [side, away] of [[a, t], [b, 1 - t]]) {
+    if (side === null) continue;
+    const next = neighbour(cell, side);
+    // A curve comes down to the ground by its far edge, however long it is.
+    if (next >= 0 && highSide(over, next, side)) height = Math.max(height, ramp(1 + away * (a === null || b === null ? length : CELL)));
+  }
+  return height;
+}
+// Which line may go over at a square where four ways meet, or undefined if it
+// has to stay flat. `first` is the line which was drawn last.
+function overFor(board, mask, cell, first) {
+  return [first, 1 - first].find((axis) => [0, 1, 2, 3].every((side) => {
+    const next = neighbour(cell, side);
+    if (next < 0 || !(mask[next] & bit(opposite(side)))) return true;
+    if (board.over[next] !== undefined) return (side % 2 === axis) === highSide(board.over, next, side);
+    // A ramp has no room for a platform, a tunnel or a crossing.
+    return side % 2 !== axis || !ON_TRACK.includes(board.things[next]);
+  }));
+}
 export const isEmpty = (board) => board.mask.every((mask) => !mask) && !Object.keys(board.things).length;
 
 // Join two squares side by side. Returns the same board if nothing changed and
@@ -60,7 +106,14 @@ export function connect(board, a, b) {
   const mask = [...board.mask];
   mask[a] |= bit(side);
   mask[b] |= bit(back);
-  return { mask, things: board.things };
+  const over = { ...board.over };
+  // Drawing across another line carries the new one over it.
+  for (const [cell, way] of [[a, side], [b, back]]) {
+    if (mask[cell] !== 15 || board.mask[cell] === 15) continue;
+    const axis = overFor(board, mask, cell, way % 2);
+    if (axis !== undefined) over[cell] = axis;
+  }
+  return { mask, things: board.things, over };
 }
 
 // Lay track along a list of squares.
@@ -68,34 +121,41 @@ export const lay = (board, cells) => cells.reduce((made, cell, i) => (i ? connec
 
 export function erase(board, cell) {
   if (cell < 0 || (!board.mask[cell] && !board.things[cell])) return board;
-  const mask = [...board.mask], things = { ...board.things };
+  const mask = [...board.mask], things = { ...board.things }, over = { ...board.over };
   delete things[cell];
+  delete over[cell];
   for (const side of sidesOf(mask[cell])) {
     const next = neighbour(cell, side);
     if (next < 0) continue;
     mask[next] &= ~bit(opposite(side));
+    delete over[next];
+    if (things[next] === 'crossing' && !isStraight(mask[next])) delete things[next];
     // A station or bridge goes with the last of its track.
     if (!mask[next] && ON_TRACK.includes(things[next])) delete things[next];
   }
   mask[cell] = 0;
-  return { mask, things };
+  return { mask, things, over };
 }
 
 // The square a tap on `cell` really means for this thing, or -1.
 export function spotFor(board, cell, kind) {
   if (cell < 0) return -1;
   if (ON_TRACK.includes(kind)) {
-    const most = (at) => { const n = sidesOf(board.mask[at]).length; return kind === 'station' ? n === 1 || n === 2 : n === 2; };
-    if (board.mask[cell]) return most(cell) ? cell : -1;
+    const fits = (at) => {
+      const n = sidesOf(board.mask[at]).length;
+      if (STRAIGHT.includes(kind) ? !isStraight(board.mask[at]) : kind === 'station' ? n !== 1 && n !== 2 : n !== 2) return false;
+      return !isRaised(board, at);
+    };
+    if (board.mask[cell]) return board.things[cell] === kind || fits(cell) ? cell : -1;
     // Beside the line counts, so small fingers need not be exact.
-    return [0, 1, 2, 3].map((side) => neighbour(cell, side)).find((at) => at >= 0 && board.mask[at] && most(at) && !ON_TRACK.includes(board.things[at])) ?? -1;
+    return [0, 1, 2, 3].map((side) => neighbour(cell, side)).find((at) => at >= 0 && board.mask[at] && fits(at) && !ON_TRACK.includes(board.things[at])) ?? -1;
   }
   return board.mask[cell] && kind !== 'road' ? -1 : cell;
 }
 export function put(board, cell, kind) {
   const at = spotFor(board, cell, kind);
   if (at < 0) return null;
-  return board.things[at] === kind ? board : { mask: board.mask, things: { ...board.things, [at]: kind } };
+  return board.things[at] === kind ? board : { mask: board.mask, things: { ...board.things, [at]: kind }, over: board.over };
 }
 
 // ---- which squares hang together ----------------------------------------
@@ -156,10 +216,10 @@ const run = (...corners) => corners.slice(1).reduce((cells, [r, c]) => {
 }, [corners[0]]);
 // A number stands for one of the land's own things: a tower here, an igloo there.
 export const PIECES = Object.freeze([
-  { id: 'loop', rows: 4, cols: 5, way: run([0, 0], [0, 4], [3, 4], [3, 0], [0, 0]), things: [[1, 1, 0], [1, 2, 1], [1, 3, 0], [2, 1, 2], [2, 3, 3]] },
-  // Round one way, over the middle, round the other.
+  { id: 'loop', rows: 4, cols: 5, way: run([0, 0], [0, 4], [3, 4], [3, 0], [0, 0]), things: [[1, 1, 0], [1, 2, 1], [1, 3, 0], [2, 1, 2], [2, 3, 3], [0, 2, 'station'], [3, 2, 'station'], [2, 4, 'tunnel'], [1, 0, 'crossing']] },
+  // Round one way, over the bridge in the middle, round the other.
   { id: 'eight', rows: 5, cols: 5, way: run([2, 2], [0, 2], [0, 0], [2, 0], [2, 4], [4, 4], [4, 2], [2, 2]), things: [[1, 1, 3], [3, 3, 1]] },
-  { id: 'halt', rows: 1, cols: 6, way: run([0, 0], [0, 5]), things: [[0, 2, 'station']] },
+  { id: 'halt', rows: 1, cols: 6, way: run([0, 0], [0, 5]), things: [[0, 1, 'station'], [0, 4, 'station']] },
 ]);
 
 // Put a ready-made piece where there is nothing, keeping one square clear

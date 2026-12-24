@@ -71,8 +71,18 @@ export const FREE = Object.freeze({
   points: 'Tap the arrow to change the way the train goes.',
 });
 
+// Passengers, the driver's seat and the new things on "my own" railway.
+export const RAIL = Object.freeze({
+  wish: 'Can I go there, please?',
+  ride: 'I want to go for a ride round!',
+  aboard: 'All aboard!',
+  arrived: 'Hooray, we are here!',
+  lever: 'Push up to go fast. Push down to go slow.',
+  dark: 'Into the dark tunnel!',
+});
+
 export const TRAIN_LINES = Object.freeze([
-  ...Object.values(FREE),
+  ...Object.values(FREE), ...Object.values(RAIL),
   ...Object.values(TELL).map(({ line }) => line), ...Object.values(FIRST), ...VIEWS.map(({ line }) => line), ...Object.values(SPEEDS), ...Object.values(SKY),
   ...Object.values(LAND_NAMES).map((name) => `${name}!`), ...[0, 1, 2, 3, 4].map(stationLine),
   ...Object.entries(PART_NAMES).flatMap(([part, names]) => names.map((_, i) => partLine(part, i))), ...Object.values(CAR_NAMES).map((name) => `${name}!`),
