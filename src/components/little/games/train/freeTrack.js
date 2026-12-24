@@ -1,0 +1,184 @@
+// "My own" railway without any drawing: a 14 x 10 board where each square
+// remembers which of its sides are joined, plus whatever the child has put
+// down. Every shape is allowed. Nothing here touches the screen.
+export const COLS = 14;
+export const ROWS = 10;
+export const CELL = 2;
+export const SIZE = COLS * ROWS;
+export const cellOf = (row, col) => row * COLS + col;
+export const rowOf = (cell) => Math.floor(cell / COLS);
+export const colOf = (cell) => cell % COLS;
+export const centre = (cell) => ({ x: (colOf(cell) - (COLS - 1) / 2) * CELL, z: (rowOf(cell) - (ROWS - 1) / 2) * CELL });
+export const cellAt = (x, z) => {
+  const col = Math.round(x / CELL + (COLS - 1) / 2), row = Math.round(z / CELL + (ROWS - 1) / 2);
+  return col >= 0 && col < COLS && row >= 0 && row < ROWS ? cellOf(row, col) : -1;
+};
+
+// Sides are north, east, south, west.
+export const SIDES = Object.freeze([{ x: 0, z: -1 }, { x: 1, z: 0 }, { x: 0, z: 1 }, { x: -1, z: 0 }]);
+export const bit = (side) => 1 << side;
+export const opposite = (side) => (side + 2) % 4;
+export const sidesOf = (mask) => [0, 1, 2, 3].filter((side) => mask & bit(side));
+export function neighbour(cell, side) {
+  const row = rowOf(cell) + SIDES[side].z, col = colOf(cell) + SIDES[side].x;
+  return col >= 0 && col < COLS && row >= 0 && row < ROWS ? cellOf(row, col) : -1;
+}
+export const sideTowards = (a, b) => [0, 1, 2, 3].find((side) => neighbour(a, side) === b) ?? -1;
+
+// Things which stand on a railway rather than beside it.
+export const ON_TRACK = Object.freeze(['station', 'bridge', 'tunnel']);
+export const THINGS = Object.freeze({
+  city: ['tower', 'house', 'shop', 'park', 'lights', 'road'],
+  meadow: ['tree', 'house', 'mill', 'sheep', 'flowers'],
+  dino: ['tree', 'volcano', 'dinosaur', 'rocks', 'eggs'],
+  snow: ['tree', 'igloo', 'snowman', 'house', 'penguin'],
+  beach: ['tree', 'umbrella', 'castle', 'hut', 'boat'],
+  jungle: ['tree', 'temple', 'hut', 'flowers', 'tiger'],
+  moon: ['crater', 'dome', 'rocket', 'crystal', 'rover'],
+  candy: ['tree', 'gumdrops', 'gingerbread', 'icecream', 'cane'],
+});
+export const thingsFor = (land) => [...ON_TRACK, ...(THINGS[land] ?? [])];
+// A road is ground: rails may run over it and make a level crossing.
+export const blocks = (kind) => Boolean(kind) && kind !== 'road' && !ON_TRACK.includes(kind);
+
+export const emptyBoard = () => ({ mask: Array(SIZE).fill(0), things: {} });
+export const isEmpty = (board) => board.mask.every((mask) => !mask) && !Object.keys(board.things).length;
+
+// Join two squares side by side. Returns the same board if nothing changed and
+// null if something is in the way.
+export function connect(board, a, b) {
+  const side = sideTowards(a, b);
+  if (side < 0) return null;
+  const back = opposite(side);
+  if (board.mask[a] & bit(side)) return board;
+  for (const [cell, way] of [[a, side], [b, back]]) {
+    const kind = board.things[cell];
+    if (blocks(kind)) return null;
+    // Stations, bridges and tunnels never grow points.
+    if (ON_TRACK.includes(kind) && sidesOf(board.mask[cell] | bit(way)).length > 2) return null;
+  }
+  const mask = [...board.mask];
+  mask[a] |= bit(side);
+  mask[b] |= bit(back);
+  return { mask, things: board.things };
+}
+
+// Lay track along a list of squares.
+export const lay = (board, cells) => cells.reduce((made, cell, i) => (i ? connect(made, cells[i - 1], cell) ?? made : made), board);
+
+export function erase(board, cell) {
+  if (cell < 0 || (!board.mask[cell] && !board.things[cell])) return board;
+  const mask = [...board.mask], things = { ...board.things };
+  delete things[cell];
+  for (const side of sidesOf(mask[cell])) {
+    const next = neighbour(cell, side);
+    if (next < 0) continue;
+    mask[next] &= ~bit(opposite(side));
+    // A station or bridge goes with the last of its track.
+    if (!mask[next] && ON_TRACK.includes(things[next])) delete things[next];
+  }
+  mask[cell] = 0;
+  return { mask, things };
+}
+
+// The square a tap on `cell` really means for this thing, or -1.
+export function spotFor(board, cell, kind) {
+  if (cell < 0) return -1;
+  if (ON_TRACK.includes(kind)) {
+    const most = (at) => { const n = sidesOf(board.mask[at]).length; return kind === 'station' ? n === 1 || n === 2 : n === 2; };
+    if (board.mask[cell]) return most(cell) ? cell : -1;
+    // Beside the line counts, so small fingers need not be exact.
+    return [0, 1, 2, 3].map((side) => neighbour(cell, side)).find((at) => at >= 0 && board.mask[at] && most(at) && !ON_TRACK.includes(board.things[at])) ?? -1;
+  }
+  return board.mask[cell] && kind !== 'road' ? -1 : cell;
+}
+export function put(board, cell, kind) {
+  const at = spotFor(board, cell, kind);
+  if (at < 0) return null;
+  return board.things[at] === kind ? board : { mask: board.mask, things: { ...board.things, [at]: kind } };
+}
+
+// ---- which squares hang together ----------------------------------------
+export function lines(board) {
+  const seen = new Set(), found = [];
+  for (let start = 0; start < SIZE; start += 1) {
+    if (!board.mask[start] || seen.has(start)) continue;
+    const cells = [start];
+    seen.add(start);
+    for (let i = 0; i < cells.length; i += 1) for (const side of sidesOf(board.mask[cells[i]])) {
+      const next = neighbour(cells[i], side);
+      if (next >= 0 && board.mask[next] && !seen.has(next)) { seen.add(next); cells.push(next); }
+    }
+    found.push(cells);
+  }
+  return found.sort((a, b) => b.length - a.length);
+}
+
+// Three joined sides: a straight way through and one way off it.
+export function pointsAt(mask) {
+  const sides = sidesOf(mask);
+  if (sides.length !== 3) return null;
+  const branch = sides.find((side) => !(mask & bit(opposite(side))));
+  return { through: sides.filter((side) => side !== branch), branch };
+}
+
+// ---- a finger on the board ----------------------------------------------
+// The squares a finger goes through, one side step at a time. A row or column
+// changes only once the finger is clearly past the edge, so a wobbly line along
+// an edge does not make a tangle. `from` and `to` are places on the ground.
+export function trace(last, from, to) {
+  const cells = [], clear = 0.58;
+  const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / (CELL * 0.12)));
+  let at = last;
+  for (let i = 1; i <= steps; i += 1) {
+    const x = from.x + (to.x - from.x) * i / steps, z = from.z + (to.z - from.z) * i / steps;
+    if (cellAt(x, z) < 0) continue;
+    if (at < 0) { at = cellAt(x, z); cells.push(at); continue; }
+    let row = rowOf(at), col = colOf(at);
+    const across = x / CELL + (COLS - 1) / 2, down = z / CELL + (ROWS - 1) / 2;
+    const wantCol = Math.abs(across - col) > clear ? Math.max(0, Math.min(COLS - 1, Math.round(across))) : col;
+    const wantRow = Math.abs(down - row) > clear ? Math.max(0, Math.min(ROWS - 1, Math.round(down))) : row;
+    // A jump across a corner is filled in along the longer way first.
+    while (row !== wantRow || col !== wantCol) {
+      if (Math.abs(wantCol - col) >= Math.abs(wantRow - row)) col += Math.sign(wantCol - col); else row += Math.sign(wantRow - row);
+      at = cellOf(row, col);
+      cells.push(at);
+    }
+  }
+  return cells;
+}
+
+// ---- ready-made pieces --------------------------------------------------
+const run = (...corners) => corners.slice(1).reduce((cells, [r, c]) => {
+  let [row, col] = cells[cells.length - 1];
+  while (row !== r || col !== c) { row += Math.sign(r - row); col += Math.sign(c - col); cells.push([row, col]); }
+  return cells;
+}, [corners[0]]);
+export const PIECES = Object.freeze([
+  { id: 'loop', rows: 4, cols: 5, way: run([0, 0], [0, 4], [3, 4], [3, 0], [0, 0]), things: [] },
+  // Round one way, over the middle, round the other.
+  { id: 'eight', rows: 5, cols: 5, way: run([2, 2], [0, 2], [0, 0], [2, 0], [2, 4], [4, 4], [4, 2], [2, 2]), things: [] },
+  { id: 'halt', rows: 1, cols: 6, way: run([0, 0], [0, 5]), things: [[0, 2, 'station']] },
+]);
+
+// Put a ready-made piece where there is nothing, keeping one square clear
+// round it if possible. Returns { board, cells } or null.
+export function addPiece(board, piece) {
+  const free = (row, col) => row < 0 || col < 0 || row >= ROWS || col >= COLS || (!board.mask[cellOf(row, col)] && !board.things[cellOf(row, col)]);
+  const inside = (row, col) => row >= 0 && col >= 0 && row < ROWS && col < COLS;
+  for (const gap of [1, 0]) {
+    const spots = [];
+    for (let row = 0; row + piece.rows <= ROWS; row += 1) for (let col = 0; col + piece.cols <= COLS; col += 1) {
+      let clear = true;
+      for (let r = -gap; clear && r < piece.rows + gap; r += 1) for (let c = -gap; clear && c < piece.cols + gap; c += 1) clear = free(row + r, col + c) && (r < 0 || c < 0 || r >= piece.rows || c >= piece.cols || inside(row + r, col + c));
+      if (clear) spots.push([row, col, Math.abs(row + (piece.rows - 1) / 2 - (ROWS - 1) / 2) * 1.4 + Math.abs(col + (piece.cols - 1) / 2 - (COLS - 1) / 2)]);
+    }
+    if (!spots.length) continue;
+    const [row, col] = spots.sort((a, b) => a[2] - b[2])[0];
+    const cells = piece.way.map(([r, c]) => cellOf(row + r, col + c));
+    let made = lay(board, cells);
+    for (const [r, c, kind] of piece.things) made = put(made, cellOf(row + r, col + c), kind) ?? made;
+    return { board: made, cells: [...new Set(cells)] };
+  }
+  return null;
+}
