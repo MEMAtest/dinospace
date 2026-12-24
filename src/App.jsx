@@ -121,8 +121,8 @@ const PlayerSession = ({
 
   const todaysChallenge = useMemo(() => getTodaysChallenge(), []);
   const today = new Date().toISOString().slice(0, 10);
-  // A link to one of Amari's own maps opens Askia's home, not an error.
-  const notHis = little && (route.id === 'words' || getJourney(route.id)?.little.length === 0);
+  // A link to a game that is not on Askia's list opens his home.
+  const notHis = little && !LITTLE_EXPLORER_GAME_IDS.includes(tileFor(route.id, true));
   const currentGame = route.name === 'game' && !notHis ? getGame(route.id) : null;
   const openGameId = currentGame?.id ?? null;
   // Games that say nothing by themselves get one spoken line on arrival.
