@@ -1,0 +1,89 @@
+.art-studio{
+  --b:60px;position:fixed;inset:0;z-index:5;display:grid;overflow:hidden;
+  grid-template:"shelf paper tools" minmax(0,1fr) "bar bar bar" auto / 116px minmax(0,1fr) calc(var(--b) * 3 + 24px);
+  gap:6px;padding:6px;background:linear-gradient(145deg,#def4ff,#f5edff 55%,#ffe6da);color:#302459;
+  font-weight:900;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+}
+.art-studio[data-little]{--b:64px}
+.art-studio button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;
+  width:var(--b);height:var(--b);min-width:0;min-height:0;padding:3px;border:3px solid white;border-radius:18px;
+  background:linear-gradient(#fff,#f3f1ff);box-shadow:0 3px 0 #b9b6dd;color:#302459;font:inherit;font-size:13px;line-height:1;touch-action:manipulation;cursor:pointer;
+}
+.art-studio button[aria-pressed=true]{border-color:#5033ae;box-shadow:0 0 0 3px #5033ae;background:#e6dcff}
+.art-studio button:disabled{opacity:.35}
+.art-studio button:not(:disabled):active{transform:scale(.93)}
+.art-studio button:focus-visible{outline:4px solid #2450d8;outline-offset:2px}
+.art-studio button>svg{width:100%;height:100%;max-width:52px;min-height:0;pointer-events:none}
+.art-studio button>.lucide{width:30px;height:30px;flex:none}
+
+.studio-shelf{grid-area:shelf;display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0;align-items:center}
+.art-studio .studio-back{width:100%}
+.studio-pictures{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;padding:3px}
+.art-studio .studio-pictures button{position:relative;width:100%;height:auto;aspect-ratio:10/7;background:white;overflow:hidden;touch-action:pan-x pan-y;border-radius:12px}
+.art-studio .studio-pictures button>svg{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);max-width:none}
+.studio-pictures [data-canvas-region]{pointer-events:none}
+
+.studio-paper{grid-area:paper;position:relative;min-width:0;min-height:0}
+.studio-sheet{
+  position:absolute;inset:0;overflow:hidden;isolation:isolate;border:3px solid white;border-radius:20px;
+  box-shadow:0 4px 14px #46398333;touch-action:none;cursor:crosshair;
+}
+.studio-sheet:focus-visible{outline:4px solid #2450d8;outline-offset:-6px}
+.studio-sheet canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.studio-sheet [data-eraser-cursor]{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;background:#fff8;box-shadow:0 0 0 2px white,0 0 0 4px #7047bb}
+.studio-unsaved{position:absolute;left:8px;bottom:8px;font-size:28px;pointer-events:none}
+.studio-wait{position:absolute;inset:0;display:grid;place-items:center}
+.studio-wait svg{width:90px;height:90px}
+
+.studio-tools{grid-area:tools;display:flex;flex-direction:column;justify-content:safe center;gap:10px;min-height:0;min-width:0;overflow-y:auto;scrollbar-width:none}
+.studio-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:2px}
+.art-studio .studio-blob{background:none;border-color:transparent;box-shadow:none}
+.studio-blob i{width:100%;height:100%;border-radius:48% 52% 46% 54%/52% 46% 54% 48%;border:3px solid white;background:radial-gradient(ellipse at 32% 20%,#ffffff99,transparent 40%),var(--ink);box-shadow:0 3px 5px #35224666,inset 0 -5px 5px #0002,0 0 0 1px #30245940;pointer-events:none}
+.art-studio .studio-blob[aria-pressed=true]{background:none;border-color:#5033ae;box-shadow:0 0 0 3px #5033ae}
+.art-studio .studio-pot img{width:100%;height:calc(100% - 13px);object-fit:cover;border-radius:12px;pointer-events:none}
+
+.studio-bar{grid-area:bar;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px}
+.studio-group{display:flex;gap:4px}
+.studio-group b{display:block;border-radius:50%;border:2px solid #302459;pointer-events:none}
+.art-studio .studio-big{width:clamp(104px,14vw,180px);height:calc(var(--b) + 8px);flex-direction:row;gap:8px;font-size:clamp(18px,2.4vw,26px);border-radius:24px}
+.art-studio .studio-big>.lucide{width:36px;height:36px}
+.art-studio .studio-undo{background:linear-gradient(#8fd3ff,#5bb4f2)}
+.art-studio .studio-clear{background:linear-gradient(#ffb59b,#ff8a70)}
+.art-studio .studio-clear[data-empty]{opacity:.6}
+
+.studio-paper>section{position:absolute;inset:0}
+
+@media (orientation:portrait){
+  .art-studio{grid-template:"shelf" auto "paper" minmax(0,1fr) "tools" auto "bar" auto / minmax(0,1fr)}
+  .studio-shelf{flex-direction:row}
+  .art-studio .studio-back{width:var(--b)}
+  .studio-pictures{flex-direction:row;overflow-x:auto;overflow-y:hidden;touch-action:pan-x}
+  .art-studio .studio-pictures button{width:auto;height:var(--b)}
+  .studio-tools{gap:6px;overflow:visible}
+  .studio-grid{gap:2px}
+  .studio-bar{justify-content:center;column-gap:8px;row-gap:3px}
+  .studio-bar>.studio-group:nth-of-type(1),.studio-bar>.studio-group:nth-of-type(2){order:-2}
+  .studio-bar::before{content:"";order:-1;width:100%}
+  .studio-bar .studio-group{gap:2px}
+  .art-studio .studio-big{width:clamp(96px,24vw,180px)}
+}
+@media (max-width:500px){
+  .art-studio{--b:56px;gap:4px;padding:4px}
+  .art-studio[data-little]{--b:62px}
+  .studio-grid{max-width:calc(var(--b) * 5 + 12px);width:100%;margin:0 auto}
+  .art-studio .studio-big{width:92px;gap:4px;font-size:16px}
+  .art-studio .studio-big>.lucide{width:28px;height:28px}
+  .studio-bar{column-gap:2px}
+  .studio-bar .studio-group{gap:1px}
+}
+/* Narrow portrait tablets: nine paints or stamps still make one row. */
+@media (orientation:portrait) and (min-width:501px) and (max-width:700px){
+  .art-studio .studio-grid button{width:min(var(--b), calc((100% - 20px) / 9))}
+}
+/* Where there is no room for both, the stamp shelf takes the textures' place.
+   Stamps are still drawn with the texture already chosen. */
+@media (orientation:landscape) and (max-height:760px), (max-width:500px){
+  .studio-grid[aria-label="Stamps"] + .studio-grid{display:none}
+}
+@media (prefers-reduced-motion:reduce){.art-studio button:not(:disabled):active{transform:none}}

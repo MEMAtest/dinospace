@@ -9,7 +9,7 @@
 //   #/stickers         sticker shelf
 //   #/grownups         progress and settings (behind the grown-up gate)
 
-import { tileFor } from './data/journeys.js';
+import { journeyOf, tileFor } from './data/journeys.js';
 import { LEARNING_WORLDS, MATHS_LESSON_GAME_IDS } from './data/learningWorlds.js';
 
 const PAGES = new Set(['home', 'stickers', 'grownups']);
@@ -50,6 +50,9 @@ export const parentRoute = (route) => {
     case 'welcome': return null;
     case 'home': return { name: 'welcome' };
     case 'game': {
+      // Paint mixing and the jet are reached from inside the Art Studio.
+      const home = journeyOf(route.id);
+      if (home?.direct) return { name: 'game', id: home.id };
       const world = LEARNING_WORLDS.find((item) => item.gameIds.includes(tileFor(route.id)));
       return world ? { name: 'world', id: world.id } : { name: 'home' };
     }

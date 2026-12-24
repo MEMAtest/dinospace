@@ -15,7 +15,6 @@ import './components/little/littleFlow.css';
 import './components/games/trackGrove.css';
 import './components/games/skyFlight.css';
 import './components/shared/studio.css';
-import './components/games/drawingStudio.css';
 import './components/games/missionFlow.css';
 import './components/games/garagePlay.css';
 import './components/games/clockwork.css';

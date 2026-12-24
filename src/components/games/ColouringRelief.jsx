@@ -6,8 +6,9 @@ import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { PAPER_HEIGHT, PAPER_WIDTH } from '../../data/creativeCanvasState.js';
 import { drawMarks, drawStamps, makeInkSurface } from './creativeInk.js';
+import { sharpness } from '../shared/graphics.js';
 
-const control = 'inline-flex min-h-12 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold text-indigo-950 disabled:opacity-40';
+const control = 'grid h-16 w-20 place-items-center rounded-2xl border-4 border-white bg-indigo-100 text-indigo-950 shadow-md';
 
 const artworkTexture = async (markup, picture, sheet) => {
   const blob = URL.createObjectURL(new Blob([markup], { type: 'image/svg+xml' }));
@@ -64,7 +65,7 @@ const buildRelief = (picture, resources) => {
   return { model, top, size: bounds.getSize(new THREE.Vector3()) };
 };
 
-export default function ColouringRelief({ picture, sheet, colour, onPaint, swatches = [], names = [], onColour }) {
+export default function ColouringRelief({ picture, sheet, onPaint }) {
   const host = useRef(null);
   const source = useRef(null);
   const handles = useRef(null);
@@ -113,7 +114,7 @@ export default function ColouringRelief({ picture, sheet, colour, onPaint, swatc
       const fit = () => {
         const { width, height } = target.getBoundingClientRect();
         if (!width || !height) return;
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75, Math.sqrt(2000000/(width*height))));
+        renderer.setPixelRatio(Math.min(sharpness(1.5), Math.sqrt(1200000/(width*height))));
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
@@ -207,9 +208,8 @@ export default function ColouringRelief({ picture, sheet, colour, onPaint, swatc
 
   const rotate = direction => handles.current?.rotate(direction);
   const ready = status === 'ready';
-  return <section className="flex min-h-[220px] flex-1 flex-col overflow-hidden rounded-2xl border border-indigo-200 bg-white" aria-label={picture.label+' 3D preview'}>
+  return <section className="flex flex-col overflow-hidden rounded-2xl border-4 border-white bg-white" aria-label={picture.label+' 3D preview'}>
     <div hidden ref={source}><ColouringPicture picture={picture} colours={sheet.colours} textures={sheet.textures}/></div>
-    <p className="py-1 text-center text-sm font-bold text-indigo-950">Tap to paint. Drag to turn.</p>
     <div ref={host} data-relief-frame data-relief-state={status}
       tabIndex={ready ? 0 : -1} role="group" aria-label="3D artwork. Arrow keys turn. Home resets the view."
       onKeyDown={e => {
@@ -219,25 +219,13 @@ export default function ColouringRelief({ picture, sheet, colour, onPaint, swatc
       }}
       className="relative min-h-24 flex-1 overflow-hidden focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-indigo-600"
       style={{background:'radial-gradient(ellipse at 50% 90%, #a3a6e3, transparent 36%), linear-gradient(#a9e2ff,#edfaff 64%,#cbc5ff)'}}>
-      {!ready && <p className="relative z-10 p-5 text-center font-bold text-indigo-950" role="status">
-        {status === 'loading' ? 'Building your 3D preview…' : '3D is unavailable on this browser. Use Back to colouring to continue.'}
-      </p>}
+      {!ready && <p className="relative z-10 p-5 text-center text-5xl" role="status"
+        aria-label={status === 'loading' ? 'Making 3D' : '3D is not working here. Tap 3D again.'}>{status === 'loading' ? '⏳' : '🙈'}</p>}
     </div>
-    {ready && <>
-      <div role="group" aria-label="Paint colours" className="flex justify-center overflow-x-auto px-1 py-1">
-        {swatches.map((swatch, i) => <button key={swatch} type="button" className="grid h-11 flex-1 place-items-center"
-          style={{minWidth:32,maxWidth:62}} aria-label={names[i] ? names[i]+' paint' : 'Paint '+swatch} aria-pressed={colour===swatch} onClick={()=>onColour(swatch)}>
-          <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full border-2 border-white font-black shadow-md"
-            style={{backgroundColor:swatch,outline:colour===swatch?'3px solid #3c3081':'1px solid #cdcde7',color:'white',textShadow:'0 1px 3px black'}}>
-            {colour===swatch && '✓'}
-          </span>
-        </button>)}
-      </div>
-      <div className="flex justify-center gap-1 pb-1">
-        <button className={control} type="button" onClick={() => rotate(-1)}><ChevronLeft size={17}/> Turn left</button>
-        <button className={control} type="button" onClick={() => rotate(0)} aria-label="Reset view"><RotateCcw size={18}/></button>
-        <button className={control} type="button" onClick={() => rotate(1)}>Turn right <ChevronRight size={17}/></button>
-      </div>
-    </>}
+    {ready && <div className="flex justify-center gap-3 py-1">
+      <button className={control} type="button" onClick={() => rotate(-1)} aria-label="Turn left"><ChevronLeft size={36}/></button>
+      <button className={control} type="button" onClick={() => rotate(0)} aria-label="Reset view"><RotateCcw size={30}/></button>
+      <button className={control} type="button" onClick={() => rotate(1)} aria-label="Turn right"><ChevronRight size={36}/></button>
+    </div>}
   </section>;
 }

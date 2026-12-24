@@ -451,58 +451,14 @@
 .little-focus-header button { flex: 0 0 auto; }
 .little-focus-start.focus-game-button { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; flex: 0 0 auto; width: min(100%, 21rem); }
 
-.creative-canvas-focus { background: #edf1f7; }
-.creative-canvas-focus .focus-game-body:not(.is-menu) { width: min(100%, 76rem); padding: clamp(.5rem, 2vw, 1.25rem); }
-.creative-paper-instructions, .creative-colour-control {
-  display: flex;
-  align-items: center;
-  gap: .5rem;
-}
-.creative-colour-control input { min-width: 3rem; min-height: 3rem; }
-.creative-current-paint { width: 1.2rem; height: 1.2rem; border: 1px solid #718197; border-radius: 50%; }
-.creative-paint-bucket {
-  display: grid;
-  place-items: center;
-  min-height: 8rem;
-  border: 2px solid #647b93;
-  border-radius: 1rem 1rem 2.2rem 2.2rem;
-  color: #20324c;
-}
-.mixing-canvas-focus, .colour-lessons-focus {
+.colour-lessons-focus {
   background: linear-gradient(155deg, #ffe8f4, #f7efff 43%, #e3f7ff);
 }
-.mixing-canvas-focus .focus-game-button.is-primary, .colour-lessons-focus .focus-game-button.is-primary {
+.colour-lessons-focus .focus-game-button.is-primary {
   background: #7138a4;
   border-color: #7138a4;
 }
-.creative-paint-mixer { width: 100%; }
-.creative-paint-mixer .creative-paint-bucket {
-  min-height: clamp(8rem, 35vw, 12rem);
-  border: 3px solid #5e4c7c;
-  box-shadow: inset 0 5px 0 #ffffff8c, inset 0 -8px 0 #1b173026;
-}
-.creative-paint-bucket svg { box-sizing: content-box; padding: .45rem; border-radius: .65rem; background: #fff; }
-.creative-mixer-instruction, .creative-mixer-recipe, .colour-mix-instruction { font-weight: 800; color: #4e2679; }
-.creative-paint-palette { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .3rem; }
-.creative-paint-palette button {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: .2rem;
-  min-width: 0;
-  min-height: 4.2rem;
-  padding: .35rem .1rem;
-  border-color: #9d83b7;
-  font-size: .85rem;
-}
-.creative-paint-palette button > span {
-  width: 1.8rem;
-  height: 1.8rem;
-  border: 1px solid #536078;
-  border-radius: 50%;
-  background: var(--scoop-colour);
-  box-shadow: inset 0 2px 0 #ffffff7d;
-}
+.colour-mix-instruction { font-weight: 800; color: #4e2679; }
 
 .sky-focused { --play-paper: #ecfaff; --play-ink: #153b67; --play-action: #285ca4; background: var(--play-paper); }
 .sky-focused .focus-game-body:not(.is-menu) { width: min(100%, 64rem); padding: clamp(.5rem, 2vw, 1rem); }
