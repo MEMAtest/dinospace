@@ -1,0 +1,43 @@
+/* Shared frame for Pattern Parade, Memory Match, Time Teller and German Garage. */
+.ob-game{position:relative;display:flex;flex-direction:column;width:100%;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;color:#18304d}
+.ob-game button{touch-action:manipulation}
+.ob-bar{flex:none;position:relative;z-index:5;display:flex;align-items:center;gap:clamp(6px,1.2vw,14px);padding:max(6px,env(safe-area-inset-top)) clamp(6px,1.2vw,14px) 6px;background:#eef5fd;border-bottom:2px solid #d5e3f5}
+.ob-bar .game-back-button{min-height:64px;flex:none}
+.ob-mid{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.2vw,14px)}
+.ob-tools{display:flex;gap:clamp(4px,1vw,10px);flex:none}
+.ob-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:none;width:clamp(64px,10vmin,76px);height:clamp(64px,10vmin,76px);border-radius:18px;background:#fff;border:3px solid #cfe0f5;color:#334a68;transition:transform .12s}
+.ob-btn svg,.ob-btn img{width:54%;height:54%;object-fit:contain}
+.ob-btn b{font-size:12px;line-height:1.1;font-weight:850}
+.ob-btn:active{transform:scale(.92)}
+.ob-btn[aria-pressed="true"]{background:#fde047;border-color:#f59e0b}
+.ob-game button:focus-visible{outline:5px solid #facc15;outline-offset:2px}
+.ob-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(4px,1vmin,9px);padding:7px 12px;border-radius:99px;background:#fff;max-width:100%}
+.ob-dots i{width:clamp(11px,2.4vmin,20px);aspect-ratio:1;border-radius:50%;background:#dbe4f0}
+.ob-dots i[data-on]{background:#22c55e;animation:ob-pop .35s}
+.ob-veil{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:10px;background:#1b1140b3}
+.ob-sheet{position:relative;max-width:100%;max-height:100%;overflow:auto;padding:14px;border-radius:28px;background:#fff;display:flex;flex-direction:column;align-items:center;gap:10px}
+.ob-close{display:grid;place-items:center;align-self:flex-end;width:64px;height:64px;border-radius:50%;background:#e8effa;color:#334a68}
+.ob-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:min(94vw,900px)}
+.ob-pick{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:clamp(96px,22vmin,170px);min-height:clamp(96px,22vmin,170px);padding:8px;border-radius:24px;background:#f1f6ff;border:4px solid #cfe0f5}
+.ob-pick[aria-current]{border-color:#f59e0b;background:#fef9c3}
+.ob-pick:active{transform:scale(.94)}
+.ob-pick:disabled{filter:grayscale(1);opacity:.55}
+.ob-art{display:grid;place-items:center;width:100%;flex:1;min-height:60px}
+.ob-art img{max-width:100%;max-height:clamp(60px,14vmin,110px);object-fit:contain}
+.ob-pick b{font-size:clamp(13px,2.2vmin,18px);font-weight:900}
+.ob-mark{position:absolute;top:6px;right:6px;width:28px;height:28px;padding:4px;border-radius:50%;background:#334a68;color:#fff}
+.ob-mark.is-done{background:#16a34a}
+.ob-confetti{position:absolute;inset:0;z-index:15;overflow:hidden;pointer-events:none}
+.ob-confetti i{position:absolute;top:-4%;width:14px;height:20px;border-radius:4px;animation:ob-fall 1.8s ease-in forwards}
+.ob-next{display:flex;flex-direction:column;align-items:center;justify-content:center;width:clamp(96px,20vmin,150px);height:clamp(96px,20vmin,150px);border-radius:50%;background:#22c55e;border:6px solid #fff;color:#fff;font:900 18px/1.2 system-ui;box-shadow:0 8px 0 #14532d80;animation:ob-beat 1.2s ease-in-out infinite}
+.ob-next svg{width:48%;height:48%}
+@keyframes ob-pop{50%{transform:scale(1.5)}}
+@keyframes ob-fall{to{transform:translateY(105vh) rotate(540deg)}}
+@keyframes ob-beat{50%{transform:scale(1.07)}}
+@media (max-width:520px){
+  .ob-bar .game-back-button{font-size:0;gap:0;min-width:56px;padding:0;justify-content:center}
+  .ob-btn{width:58px;height:62px}
+  .ob-dots{gap:3px;padding:5px 6px}
+  .ob-dots i{width:9px}
+}
+@media (prefers-reduced-motion:reduce){.ob-confetti{display:none}.ob-next,.ob-dots i[data-on]{animation:none}}

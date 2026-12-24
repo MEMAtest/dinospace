@@ -113,9 +113,10 @@ function optionsFor(mission, random) {
 }
 
 /** Creates a frozen six-question chapter run with independent question/choice shuffles. */
-export function createPatternRun(chapterId, seed, recentMissionIds = [], length = 6) {
+// Askia (`little`) only meets two things taking turns, with two to pick from.
+export function createPatternRun(chapterId, seed, recentMissionIds = [], length = 6, { little = false } = {}) {
   const chapter = PATTERN_CHAPTERS.find((item) => item.id === chapterId);
-  const pool = PATTERN_MISSIONS.filter((item) => item.chapterId === chapterId);
+  const pool = PATTERN_MISSIONS.filter((item) => item.chapterId === chapterId && (!little || item.cycle?.length === 2));
   if (!chapter || !Number.isInteger(length) || pool.length < length || length < 1) return null;
   const numericSeed = normalizePatternSeed(seed);
   const random = makeRandom(numericSeed);
@@ -133,7 +134,7 @@ export function createPatternRun(chapterId, seed, recentMissionIds = [], length 
       : item.cycle.length === 4 ? 'ABCD'
         : item.cycle[0] === item.cycle[1] ? 'AAB'
           : item.cycle[1] === item.cycle[2] ? 'ABB' : 'ABC';
-  const requiredForms = chapterId === 'colour-courtyard' ? ['AB', 'growing']
+  const requiredForms = little ? ['AB'] : chapterId === 'colour-courtyard' ? ['AB', 'growing']
     : chapterId === 'festival-friends' ? ['AAB', 'ABB', 'ABC'] : ['AAB', 'ABB', 'growing', 'ABCD'];
   for (const required of requiredForms.slice(0, length)) {
     const choices = pool.filter((item) => form(item) === required);
@@ -149,8 +150,10 @@ export function createPatternRun(chapterId, seed, recentMissionIds = [], length 
     const different = orderedSelection.findIndex((mission) => mission.id !== lastSeen);
     [orderedSelection[0], orderedSelection[different]] = [orderedSelection[different], orderedSelection[0]];
   }
-  const rounds = orderedSelection.map((mission) => ({ ...mission, options: optionsFor(mission, random) }));
-  if (rounds.some(({ answer, options }) => options.filter((option) => option === answer).length !== 1 || new Set(options).size !== 3)) return null;
+  const rounds = orderedSelection.map((mission) => ({ ...mission,
+    options: little ? shuffled([...mission.cycle], random) : optionsFor(mission, random) }));
+  const choices = little ? 2 : 3;
+  if (rounds.some(({ answer, options }) => options.filter((option) => option === answer).length !== 1 || new Set(options).size !== choices)) return null;
   return { chapterId, seed: numericSeed, rounds, signature: rounds.map(({ id }) => id).join('|') };
 }
 
