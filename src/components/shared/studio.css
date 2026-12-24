@@ -197,3 +197,23 @@ body:has(.sky-focused,.colour-lessons-focus) .sticker-reward strong {font-size:1
  .spot-focused .spot-focus-pictures {width:min(100%,max(230px,calc((100dvh - 322px) * var(--ratio) / 2)))}
  .spot-focused.focus-game .focus-game-body:not(.is-menu) {padding:5px;gap:5px}
 }
+
+/* Sideways, the two pictures get the whole screen and everything else one row. */
+@media (min-width:760px) and (orientation:landscape) {
+  .spot-focused.focus-game .focus-game-body:not(.is-menu) {display:grid;grid-template:'dots count hint' auto 'pics pics pics' minmax(0,1fr) 'talk talk talk' auto / auto minmax(0,1fr) auto;align-items:center;gap:6px 14px;width:100%;max-width:none;padding:6px 12px}
+  .spot-focused .focus-game-body:not(.is-menu) .focus-game-heading {grid-area:dots;display:flex;align-items:center;gap:14px}
+  .spot-focused .focus-game-body:not(.is-menu) .focus-game-heading h1 {font-size:clamp(17px,3.4vh,28px)}
+  .spot-focused .spot-focus-progress {grid-area:count}
+  .spot-focused .spot-focus-controls {grid-area:hint;flex-wrap:nowrap}
+  .spot-focused .spot-focus-controls .focus-game-button {width:auto;flex:none;padding-inline:16px}
+  .spot-focused .spot-focus-pictures {grid-area:pics;width:min(100%,calc((100dvh - 176px) * var(--ratio) * 2 + 12px));margin-inline:auto}
+  .spot-focused .spot-focus-pictures section {padding:4px}
+  .spot-focused .spot-focus-pictures section h2 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .spot-focused .spot-focus-pictures+.focus-game-message {grid-area:talk;padding:4px 12px}
+}
+@media (min-width:760px) and (orientation:landscape) {
+  .spot-focused.focus-game .focus-game-body.is-menu:has(.picture-prize) {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-content:center;align-items:center;gap:8px 22px;width:min(100% - 24px,62rem);max-width:none;min-height:0}
+  .spot-focused .focus-game-body.is-menu:has(.picture-prize)>* {grid-column:2;margin:0}
+  .spot-focused .focus-game-body.is-menu .focus-game-heading:has(~.picture-prize) {display:none}
+  .spot-focused .focus-game-body.is-menu .picture-prize {grid-column:1;grid-row:1/span 6;width:100%;max-height:62dvh}
+}

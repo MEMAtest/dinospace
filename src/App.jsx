@@ -36,14 +36,13 @@ import { GameBackButton, LeaveGameDialog, ParentGate } from './components/shared
 import IntroScreen from './components/games/IntroScreen.jsx';
 import ExplorerHome from './components/home/ExplorerHome.jsx';
 import LittleHome from './components/home/LittleHome.jsx';
-import WorldPage from './components/home/WorldPage.jsx';
 import StickerAlbum, { StickerReward } from './components/home/StickerAlbum.jsx';
 import GameSession from './components/shared/GameSession.jsx';
 import { GAME_SESSIONS, ownsGameProgression } from './data/gameSessions.js';
 import { recordLegacyGameEvent } from './data/learningProgress.js';
 import { recordGameDiagnostic } from './data/gameDiagnostics.js';
 import {
-  BONUS_GAME_IDS, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, LITTLE_MATHS_GAME_IDS, MATHS_LESSON_GAME_IDS, PRACTICE_GAME_IDS,
+  LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, LITTLE_MATHS_GAME_IDS, MATHS_LESSON_GAME_IDS, PRACTICE_GAME_IDS,
 } from './data/learningWorlds.js';
 import { ACTIVE_PLAYER_KEY, getPlayer, isLittleExplorer, playerStorageKey } from './data/players.js';
 import { commitPlayerReward, mergeRewards, readPlayerRewards, rewardClaimToken, rewardKey } from './data/playerRewards.js';
@@ -51,7 +50,6 @@ import { getGame } from './gameCatalog.jsx';
 import { lazyGame } from './lazyGame.js';
 import { gameReturnRoute } from './navigation.js';
 
-const BONUS_GAMES = new Set(BONUS_GAME_IDS);
 // One entry for each picture on Amari's shelves.
 const SHELF = LEARNING_WORLDS.flatMap(({ gameIds }) => gameIds).map(getGame).filter(Boolean);
 const MAX_RECENT_GAMES = 4;
@@ -85,7 +83,7 @@ const GameLoading = () => (
   </div>
 );
 
-// Everything that belongs to one child: stars, streak, favourites, recent
+// Everything that belongs to one child: stars, streak, recent
 // games and the daily challenge. It is keyed by player, so switching child
 // reloads that child's saved progress.
 const PlayerSession = ({
@@ -96,7 +94,6 @@ const PlayerSession = ({
   const draftDirtyRef=useRef(null);
   const [pendingPage,setPendingPage]=useState(null);
   const registerDraftDirty=useCallback(fn=>{draftDirtyRef.current=fn;},[]);
-  const [favouriteGames, setFavouriteGames] = useState(() => loadPlayerValue(player.id, 'favourite_games', []));
   const [recentGames, setRecentGames] = useState(() => loadPlayerValue(player.id, 'recent_games', []));
   const [rewards, setRewards] = useState(() => readPlayerRewards(player.id));
   const { points, earnedStickerIds, gamesPlayed } = rewards;
@@ -160,7 +157,6 @@ const PlayerSession = ({
   useEffect(() => { save('lastplay', lastPlayDate); }, [lastPlayDate, save]);
   useEffect(() => { challengeProgressRef.current = challengeProgress; save('challenge_progress', challengeProgress); }, [challengeProgress, save]);
   useEffect(() => { challengeCompletedRef.current = challengeCompleted; save('challenge_done', challengeCompleted); }, [challengeCompleted, save]);
-  useEffect(() => { save('favourite_games', favouriteGames); }, [favouriteGames, save]);
   useEffect(() => { save('recent_games', recentGames); }, [recentGames, save]);
 
   // Daily streak check (once per day per player).
@@ -243,10 +239,6 @@ const PlayerSession = ({
     setJourneyVisit({ choosing, state });
     launchGame(of.id, 'click', { replace: true });
   }, [launchGame]);
-  const toggleFavourite = useCallback((gameId) => {
-    playSfx('click');
-    setFavouriteGames((current) => (tilesFor(current, little).includes(gameId) ? current.filter((id) => tileFor(id, little) !== gameId) : [gameId, ...current]));
-  }, [little, playSfx]);
 
   const celebrate = useCallback((message, pointsEarned = 5, delayMs = 0, gameIdOverride, { quiet = false, rewardToken } = {}) => {
     const finalMessage = message || getPraise();
@@ -311,13 +303,9 @@ const PlayerSession = ({
   }, [newSticker]);
 
   const homeGames = useMemo(() => byIds(LITTLE_EXPLORER_GAME_IDS), []);
-  const quickGames = useMemo(
-    () => byIds(tilesFor([...favouriteGames, ...recentGames], little)).slice(0, 6),
-    [favouriteGames, little, recentGames],
-  );
   const practiceGames = useMemo(() => {
     const seed = Math.floor(new Date().setHours(0, 0, 0, 0) / 86400000);
-    return byIds(Array.from({ length: 3 }, (_, offset) => PRACTICE_GAME_IDS[(seed + offset * 3) % PRACTICE_GAME_IDS.length]));
+    return Array.from({ length: 3 }, (_, offset) => PRACTICE_GAME_IDS[(seed + offset * 3) % PRACTICE_GAME_IDS.length]);
   }, []);
 
   const nextGameAfter = (gameId) => {
@@ -395,22 +383,6 @@ const PlayerSession = ({
         </ErrorBoundary>
       </ForcedDifficultyContext.Provider>
     );
-  } else if (route.name === 'world' && !little && LEARNING_WORLDS.some((world) => world.id === route.id)) {
-    const world = LEARNING_WORLDS.find((item) => item.id === route.id);
-    content = (
-      <WorldPage
-        key={world.id} playerId={player.id}
-        world={world}
-        games={byIds(world.gameIds)}
-        bonusGameIds={BONUS_GAMES}
-        gamesPlayed={{ ...gamesPlayed, ...Object.fromEntries(JOURNEYS.map(({ id, parts }) => [id, parts.reduce((sum, part) => sum + (gamesPlayed[part] || 0), 0)])), jigsaws: ['jigsaws', ...Object.keys(MERGED)].reduce((sum, id) => sum + (gamesPlayed[id] || 0), 0) }}
-        favouriteGames={tilesFor(favouriteGames)}
-        onLaunch={launchGame}
-        onToggleFavourite={toggleFavourite}
-        onBack={() => back({ toParent: true })}
-        {...soundProps}
-      />
-    );
   } else if (route.name === 'stickers') {
     content = <StickerAlbum player={player} little={little} points={points} earnedStickerIds={earnedStickerIds}
       onBack={() => back()} playSfx={playSfx} onExplore={() => launchGame('dinodiscovery')} {...soundProps}>
@@ -460,18 +432,18 @@ const PlayerSession = ({
   } else {
     content = (
       <ExplorerHome
+        key={route.id ?? 'home'}
         player={player}
         points={points}
         streak={streak}
         games={SHELF}
+        startWorld={route.name === 'world' && LEARNING_WORLDS.some(({ id }) => id === route.id) ? route.id : undefined}
+        recentGames={tilesFor(recentGames)}
+        todayGames={practiceGames}
         challenge={todaysChallenge}
         challengeProgress={challengeProgress}
         challengeCompleted={challengeCompleted}
-        practiceGames={practiceGames}
-        quickGames={quickGames}
-        favouriteGames={tilesFor(favouriteGames)}
         onLaunch={launchGame}
-        onOpenWorld={(id) => { playSfx('click'); navigate({ name: 'world', id }); }}
         onOpenPage={(name) => { playSfx('click'); navigate({ name }); }}
         onSwitchPlayer={onSwitchPlayer}
         {...soundProps}

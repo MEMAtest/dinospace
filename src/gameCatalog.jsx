@@ -10,7 +10,6 @@ import { FireTruck, Flame, FuelUpIcon, RocketBlueprint } from './components/litt
 import titleTrex from './assets/dinos/title-trex.png';
 import titleTrike from './assets/dinos/title-trike.png';
 import { JOURNEYS, MERGED } from './data/journeys.js';
-import { mathsSearchAliases } from './data/learningWorlds.js';
 import { ArtIcon, GameIcon } from './components/shared/GameIcons.jsx';
 
 // Each game is its own file, fetched when it is opened, so the app itself opens
@@ -85,7 +84,7 @@ const GAME_MENU_DEFINITIONS = [
   { id: 'subtraction', icon: icon(Minus, 'text-violet-700', 'Subtraction minus', 'subtraction'), title: 'Subtraction Station', desc: 'Take it away!', color: 'bg-gradient-to-br from-violet-500 to-purple-700', category: 'Maths' , component: SubtractionStation },
   { id: 'astronaut', icon: icon(Gamepad2, 'text-purple-700', 'Astronaut mission', 'astronaut'), title: 'Astronaut Academy', desc: 'Explore space heroes', color: 'bg-gradient-to-br from-purple-600 to-indigo-800', category: 'Discover' , component: AstronautAcademy },
   { id: 'factfinder', icon: icon(BookOpen, 'text-teal-700', 'Fact Finder encyclopedia'), title: 'Fact Finder', desc: 'Search animals, dinosaurs, space and nature', color: 'bg-gradient-to-br from-teal-500 to-cyan-700', category: 'Discover', badge: 'NEW', component: FactFinder },
-  { id: 'worldmap', icon: icon(Globe2, 'text-sky-700', 'Curriculum Quest world map', 'worldmap'), title: 'Curriculum Quest', desc: 'Geography, history and science', color: 'bg-gradient-to-br from-sky-500 to-indigo-600', category: 'Discover', badge: 'NEW' , component: CurriculumQuest },
+  { id: 'worldmap', icon: icon(Globe2, 'text-sky-700', 'World Quest world map', 'worldmap'), title: 'World Quest', desc: 'Geography, history and science', color: 'bg-gradient-to-br from-sky-500 to-indigo-600', category: 'Discover', badge: 'NEW' , component: CurriculumQuest },
   { id: 'counting', icon: icon(Hash, 'text-indigo-700', 'Count the stars', 'counting'), title: 'Count the Stars', desc: 'Tap and count!', color: 'bg-gradient-to-br from-indigo-600 to-blue-800', category: 'Maths' , component: CountTheStars },
   { id: 'words', icon: icon(Type, 'text-pink-700', 'Spelling letters', 'words'), title: 'Spelling Studio', desc: 'Learn sounds and spell!', color: 'bg-gradient-to-br from-pink-500 to-rose-600', category: 'Words' , component: WordBuilder },
   { id: 'storybooks', icon: icon(BookOpen, 'text-indigo-700', 'Storybook library', 'storybooks'), title: 'Storybook Studio', desc: 'Read, listen and explore!', color: 'bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600', category: 'Words', badge: 'NEW' , component: StorybookStudio },
@@ -101,17 +100,17 @@ const GAME_MENU_DEFINITIONS = [
 // players, who get more pieces, bigger numbers and more floors.
 const LITTLE_GAME_DEFINITIONS = [
   { id: 'dinodiscovery', title: 'Dinosaur Discovery World', desc: 'Meet creatures from Land, Sea and Sky', color: 'bg-gradient-to-br from-green-500 to-emerald-700', category: 'Discover', component: DinosaurDiscovery, little: true, catalogueArt: '/art/shadow-match-v2/spino.webp' },
-  { id: 'jigsaws', title: 'Jigsaws', desc: 'Pick a picture, pick how many pieces', color: 'bg-gradient-to-br from-emerald-400 to-teal-700', category: 'Dino puzzles', component: Jigsaws, little: true, search: 'dino jigsaw puzzle pop picture pieces build' },
+  { id: 'jigsaws', title: 'Jigsaws', desc: 'Pick a picture, pick how many pieces', color: 'bg-gradient-to-br from-emerald-400 to-teal-700', category: 'Dino puzzles', component: Jigsaws, little: true },
   { id: 'shadowmatch', icon: <ArtIcon gameId="shadowmatch" label="Dino shadow"><Dino kind="stego" silhouette /></ArtIcon>, title: 'Shadow Match', desc: 'Whose shadow is it?', color: 'bg-gradient-to-br from-violet-500 to-indigo-600', category: 'Dino puzzles', component: ShadowMatch, little: true },
   { id: 'rocketbuilder', icon: <ArtIcon gameId="rocketbuilder" label="Half-built rocket"><RocketBlueprint colour="#ef4444" /></ArtIcon>, title: 'Rocket Builder', desc: 'Build it, then blast off!', color: 'bg-gradient-to-br from-indigo-600 to-sky-500', category: 'Rockets', component: RocketBuilder, little: true },
   { id: 'fuelup', icon: <ArtIcon gameId="fuelup" label="Rocket and fuel"><FuelUpIcon /></ArtIcon>, title: 'Fuel Up', desc: 'Count the fuel cans', color: 'bg-gradient-to-br from-sky-500 to-violet-600', category: 'Rockets', component: FuelUp, little: true },
   { id: 'marblerun', title: 'Marble Run', desc: 'Build it and let it roll!', color: 'bg-gradient-to-br from-amber-400 to-rose-600', category: 'Building', component: MarbleRun, little: true },
   { id: 'trainbuilder', title: 'Train Builder', desc: 'Lay the track and drive!', color: 'bg-gradient-to-br from-sky-400 to-emerald-600', category: 'Trains', component: TrainBuilder, little: true },
   { id: 'blockbuilder', title: 'Block Builder', desc: 'Build with blocks and bring it to life!', color: 'bg-gradient-to-br from-violet-500 to-indigo-600', category: 'Create', badge: 'NEW', component: BlockBuilder, little: true },
-  { id: 'shop', title: 'The Shop', desc: 'Serve, count and give change!', color: 'bg-gradient-to-br from-amber-400 to-pink-600', category: 'Maths', component: TheShop, little: true, search: 'shopping money coins pence pounds change adding' },
-  { id: 'band', title: 'The Band', desc: 'Play, copy and make songs!', color: 'bg-gradient-to-br from-fuchsia-500 to-violet-700', category: 'Create', component: TheBand, little: true, search: 'music instruments drum xylophone trumpet ukulele song sing' },
-  { id: 'firstletters', title: 'First Sounds', desc: 'Hear a letter, find its picture', color: 'bg-gradient-to-br from-rose-400 to-red-600', category: 'Words', component: FirstSounds, little: true, ownsScreen: true, search: 'letters phonics abc sounds' },
-  { id: 'bigtrace', title: 'Big Tracing', desc: 'Trace roads, shapes and letters', color: 'bg-gradient-to-br from-sky-400 to-blue-600', category: 'Words', component: BigTrace, little: true, ownsScreen: true, search: 'tracing drawing lines shapes letters' },
+  { id: 'shop', title: 'The Shop', desc: 'Serve, count and give change!', color: 'bg-gradient-to-br from-amber-400 to-pink-600', category: 'Maths', component: TheShop, little: true },
+  { id: 'band', title: 'The Band', desc: 'Play, copy and make songs!', color: 'bg-gradient-to-br from-fuchsia-500 to-violet-700', category: 'Create', component: TheBand, little: true },
+  { id: 'firstletters', title: 'First Sounds', desc: 'Hear a letter, find its picture', color: 'bg-gradient-to-br from-rose-400 to-red-600', category: 'Words', component: FirstSounds, little: true, ownsScreen: true },
+  { id: 'bigtrace', title: 'Big Tracing', desc: 'Trace roads, shapes and letters', color: 'bg-gradient-to-br from-sky-400 to-blue-600', category: 'Words', component: BigTrace, little: true, ownsScreen: true },
   { id: 'rescuestreet', title: 'Rescue Street', desc: 'Drive, spray and climb!', color: 'bg-gradient-to-br from-orange-400 to-red-600', category: 'Fire trucks', component: RescueStreet, little: true },
   { id: 'firerescue', icon: <ArtIcon gameId="firerescue" label="Fire"><Flame /></ArtIcon>, title: 'Fire Truck Rescue', desc: 'Put out fires and rescue cats!', color: 'bg-gradient-to-br from-red-500 to-orange-500', category: 'Fire trucks', component: FireRescue, little: true },
   { id: 'ladder', icon: <ArtIcon gameId="ladder" label="Fire truck"><FireTruck /></ArtIcon>, title: 'Ladder Rescue', desc: 'Save the animals!', color: 'bg-gradient-to-br from-rose-500 to-red-600', category: 'Fire trucks', component: LadderRescue, little: true },
@@ -127,11 +126,10 @@ export const GAME_MENU_ITEMS = GAME_MENU_DEFINITIONS.map(withCatalogueArtwork);
 export const LITTLE_GAME_ITEMS = LITTLE_GAME_DEFINITIONS.map(withCatalogueArtwork);
 const PART_ITEMS = [...LITTLE_GAME_ITEMS, ...GAME_MENU_ITEMS];
 const JOURNEY_COLOURS = { town: 'bg-gradient-to-br from-amber-400 to-orange-600', jungle: 'bg-gradient-to-br from-emerald-400 to-teal-700', city: 'bg-gradient-to-br from-sky-400 to-indigo-600', dino: 'bg-gradient-to-br from-lime-500 to-emerald-700', space: 'bg-gradient-to-br from-indigo-600 to-violet-800', studio: 'bg-gradient-to-br from-pink-400 to-fuchsia-600' };
-// Several games behind one picture. Searching for any of them finds it.
+// Several games behind one picture.
 export const JOURNEY_ITEMS = JOURNEYS.map((journey) => withCatalogueArtwork({
   ...(journey.id === 'artstudio' ? { component: ArtStudio, ownsScreen: true } : {}),
   id: journey.id, title: journey.title, desc: journey.desc, category: 'All in one', color: JOURNEY_COLOURS[journey.scene], journey: true,
-  search: journey.parts.map((id) => { const part = PART_ITEMS.find((game) => game.id === id); return `${part.title} ${part.desc} ${part.category} ${mathsSearchAliases[id] || ''}`; }).join(' '),
 }));
 export const ALL_GAMES = [...PART_ITEMS, ...JOURNEY_ITEMS];
 

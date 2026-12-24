@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getJourney, tileFor } from '../src/data/journeys.js';
-import { BONUS_GAME_IDS, gameSearchTerms, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, LITTLE_MATHS_GAME_IDS, LITTLE_ONLY_GAME_IDS, matchesGameSearch, PRACTICE_GAME_IDS } from '../src/data/learningWorlds.js';
+import { BONUS_GAME_IDS, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, LITTLE_MATHS_GAME_IDS, LITTLE_ONLY_GAME_IDS, PRACTICE_GAME_IDS } from '../src/data/learningWorlds.js';
 
 const PLAYABLE_GAME_IDS = [
   'make10', 'tictactoe', 'hangman', 'dino', 'jet', 'solar', 'german', 'math', 'letters',
@@ -51,16 +51,3 @@ test('both maths homes give counting and the four chapter games an early route',
   assert.ok(starters.every(id => LITTLE_EXPLORER_GAME_IDS.includes(tileFor(id, true))));
 });
 
-test('game search understands natural maths phrases and number-line punctuation', () => {
-  const addition = { id: 'addition', title: 'Addition Adventure', desc: 'Add it up!', category: 'Maths' };
-  const line = { id: 'numberline', title: 'Number Line Jump', desc: 'Hop to the answer!', category: 'Maths' };
-  const subtraction = { id: 'subtraction', title: 'Subtraction Station', desc: 'Take it away!', category: 'Maths' };
-  const time = { id: 'timeteller', title: 'Time Teller', desc: 'Read the clock!', category: 'Maths' };
-  assert.ok(matchesGameSearch(addition, gameSearchTerms('Addition of numbers')));
-  assert.ok(matchesGameSearch(addition, gameSearchTerms('adding numbers')));
-  assert.ok(matchesGameSearch(line, gameSearchTerms('number-line')));
-  assert.ok(matchesGameSearch(line, gameSearchTerms('numberline')));
-  assert.equal(matchesGameSearch(line, gameSearchTerms('Addition of numbers')), false);
-  assert.ok(matchesGameSearch(subtraction, gameSearchTerms('take away numbers')));
-  assert.ok(matchesGameSearch(time, gameSearchTerms('telling the time')));
-});

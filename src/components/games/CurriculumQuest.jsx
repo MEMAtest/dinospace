@@ -19,6 +19,7 @@ import { CurriculumBadgeCollection } from '../shared/CurriculumBadges.jsx';
 import './CurriculumQuest.css';
 
 const DIFFICULTY_LABELS = { starter: 'Starter', growing: 'Growing', challenge: 'Challenge' };
+const TOPIC_PICTURES = { continents: '🌍', 'time-detectives': '🕰️', 'nature-lab': '🌿' };
 const NEXT_BAND = { starter: 'growing', growing: 'challenge' };
 
 const CurriculumHintContext = createContext(() => {});
@@ -758,9 +759,6 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
     closePanel();
   };
   const options = [
-    ...CURRICULUM_MODULES.filter(module => module.id !== moduleId).map(module => ({
-      label: module.title, description: module.subtitle, action: () => selectModule(module),
-    })),
     ...Object.entries(DIFFICULTY_LABELS).filter(([band]) => band !== difficulty).map(([band, label]) => ({
       label: `${label} level`, action: () => { setNewBand(null); setDifficulty(band); closePanel(); },
     })),
@@ -777,7 +775,7 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
       data-quest-difficulty={difficulty} data-quest-stop={roundCursor + 1} data-quest-locked={locked}>
       <main className={`focus-game-body${panel || queueComplete ? ' is-menu' : ''}`}>
         {(panel || queueComplete) && <header className="focus-game-heading">
-          <p>Curriculum Quest · {DIFFICULTY_LABELS[difficulty]}</p>
+          <p>World Quest · {DIFFICULTY_LABELS[difficulty]}</p>
           <h1>{panel === 'notes' ? 'Lesson notes' : panel === 'badges' ? 'Saved badges' : activeModule.title}</h1>
         </header>}
         {panel === 'options' ? <FocusMenu choices={options} onBack={closePanel} /> : panel === 'notes' ? <>
@@ -818,7 +816,12 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
             </div>
           </> : <section className="quest-play-stage" aria-labelledby="quest-prompt">
             <div className="quest-track">
-              <span>{newBand === difficulty && !roundCursor && !locked ? '★ New level! ' : ''}{DIFFICULTY_LABELS[difficulty]}</span>
+              <nav className="quest-topics" aria-label="Choose a topic">
+                {CURRICULUM_MODULES.map(module => <button key={module.id} type="button" aria-label={module.title} aria-pressed={module.id === moduleId}
+                  disabled={Boolean(persistenceIssue)} onClick={() => { if (module.id !== moduleId) selectModule(module); }}>
+                  <span aria-hidden="true">{TOPIC_PICTURES[module.id]}</span>
+                </button>)}
+              </nav>
               <ol aria-label={`Stop ${roundCursor + 1} of ${roundOrder.length}`}>
                 {roundOrder.map((index, i) => <li key={index} aria-current={i === roundCursor ? 'step' : undefined}
                   className={i < roundCursor || (i === roundCursor && locked) ? 'is-visited' : ''}>
@@ -837,7 +840,7 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
               {round.type === 'investigation' && <InvestigationRound round={round} prediction={prediction} onPredict={handlePrediction} onConclude={handleInvestigationConclusion} disabled={disabled} selected={selected} soundOn={soundOn && !persistenceIssue} />}
             </div>
             <p role="status" className="quest-hint">
-              {feedback || (mapRound ? <span className="said">Tap a place or drag the plane there.</span> :
+              {newBand === difficulty && !roundCursor && !locked && '★ New level! '}{feedback || (mapRound ? <span className="said">Tap a place or drag the plane there.</span> :
                 round.type === 'route' ? 'Use the arrows to sail.' :
                 round.type === 'sequence' ? 'Start with the oldest clue.' :
                 round.type === 'investigation' && !prediction ? 'Choose your prediction.' : <span className="said">Tap your answer.</span>)}

@@ -81,7 +81,7 @@
     height: min(48vh, 350px);
     content: '';
     pointer-events: none;
-    background: url('../../assets/landing/amari-astronaut-robot.png') center bottom / contain no-repeat;
+    background: url('../../assets/landing/amari-crew.webp') center bottom / contain no-repeat;
     filter: drop-shadow(0 12px 15px rgb(5 25 65 / 32%));
   }
 }

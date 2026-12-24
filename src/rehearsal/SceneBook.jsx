@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import friends from '../assets/game-scenes/pip-friends.webp';
 import places from '../assets/game-scenes/pip-worlds.webp';
-import explorer from '../assets/landing/amari-astronaut-robot.png';
+import explorer from '../assets/landing/amari-crew.webp';
 import {
   actions,
   freshPage,

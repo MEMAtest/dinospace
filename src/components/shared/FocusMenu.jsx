@@ -1,23 +1,32 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { ArrowLeft, Lock, Play, Volume2, VolumeX, X } from 'lucide-react';
 
-export function FocusMenu({ label = 'What would you like to do?', choices, onBack }) {
-  const id = useRef(null);
-  const [index, setIndex] = useState(() => choices.findIndex(choice => !choice.disabled));
-  const choice = choices[index];
+const pictureFor = ({ label, button, disabled }) => {
+  if (disabled) return Lock;
+  if (/sound off$/i.test(label)) return VolumeX;
+  if (/sound on$|^hear |^read /i.test(label)) return Volume2;
+  if (/^(back|leave|exit)\b/i.test(label)) return ArrowLeft;
+  return /^(start|play)/i.test(button || '') || /^(start|play|replay|next|new)\b|level$/i.test(label) ? Play : null;
+};
 
-  useEffect(() => { id.current?.focus(); }, []);
+// Every choice is one big button: one tap does it.
+export function FocusMenu({ choices, onBack }) {
+  const heading = useRef(null);
+  useEffect(() => { heading.current?.focus(); }, []);
 
-  return <div className="focus-game-menu">
-    <h2 ref={id} tabIndex={-1}>Options</h2>
-    <label htmlFor="focus-game-choice">{label}</label>
-    <select id="focus-game-choice" value={choice ? index : ''} onChange={event => setIndex(Number(event.target.value))}>
-      {!choice && <option value="" disabled>Choose an option</option>}
-      {choices.map((item, position) => <option key={item.label} value={position} disabled={item.disabled}>{item.label}</option>)}
-    </select>
-    {choice?.description && <p>{choice.description}</p>}
-    <div className="focus-game-actions">
-      <button type="button" className="focus-game-button is-primary" disabled={!choice || choice.disabled} onClick={choice?.action}>{choice?.button || choice?.label || 'Continue'}</button>
-      {onBack && <button type="button" className="focus-game-button" onClick={onBack}>Back</button>}
+  return <div className="focus-game-menu is-choices">
+    <div className="focus-choice-top">
+      <h2 ref={heading} tabIndex={-1}>Options</h2>
+      {onBack && <button type="button" className="focus-choice-close" onClick={onBack} aria-label="Close options"><X size={30} strokeWidth={3.4} aria-hidden="true" /></button>}
+    </div>
+    <div className="focus-choice-list">
+      {choices.map((choice) => {
+        const Picture = pictureFor(choice);
+        return <button key={choice.label} type="button" className="focus-choice" disabled={choice.disabled} onClick={choice.action}>
+          {Picture && <i><Picture size={22} strokeWidth={3} aria-hidden="true" /></i>}
+          <span><b>{choice.label}</b>{choice.description && <small>{choice.description}</small>}</span>
+        </button>;
+      })}
     </div>
   </div>;
 }

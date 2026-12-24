@@ -39,6 +39,8 @@ export const GUIDE_LINES = Object.freeze({
   writingdesk: 'Let’s write a postcard from space!',
   solar: 'Where shall we fly? Tap a planet!',
   home: 'What shall we play? Tap a picture!',
+  today: 'Here are your games for today. Tap the next one!',
+  todayDone: 'You played all of today’s games! Well done!',
   timeteller: 'The short red hand shows the hour.',
   lastGo: 'Last go! Then it is time for a rest.',
   rest: 'Time for a rest. See you soon!',

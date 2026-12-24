@@ -103,3 +103,10 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 
 - **The train for two** (`games/train/TogetherTrain.jsx`, `PairPanels.jsx`, `pairPlan.js`): Together button in "My own". One loads passengers, the other drives; three deliveries, then swap. It plays on a copy in memory of the boys' own line (needs a train and two stations) or a ready-made loop, and saves nothing. A trip only counts once the train has really travelled (`arriving`).
 - `together/TogetherButton.jsx` and `together/Party.jsx` are shared by the Shop and the train.
+
+## v206 (24 December 2026)
+
+- **Amari's home** is one screen (`ExplorerHome.jsx`, `explorerHome.css`; it shares Askia's top bar and tiles from `littleHome.css`). Five islands from `LEARNING_WORLDS` (`short` is the label, `say` is spoken); the rocket flies to the chosen one. `#/world/<id>` opens the same screen on that island. The "Today" row is the three practice games plus the daily challenge; `todayGames.js` ticks a picture after 45 seconds of real play today, from the play diary. The search box and favourite stars are gone; saved `*_favourite_games` lists are left untouched.
+- **Options in every older game** is `FocusMenu.jsx`: big one-tap buttons, no drop-down. An entry's `button` text is only used to choose its picture.
+- **World Quest** (was Curriculum Quest, id still `worldmap`): the three topics are picture buttons at the top, answers have large pictures.
+- **Spot the Difference** opens on the pictures; chapters are in Options.

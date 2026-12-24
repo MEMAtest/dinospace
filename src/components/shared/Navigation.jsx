@@ -44,12 +44,6 @@ export const PageHeader = ({ title, subtitle, onBack, backLabel = 'Back', right,
 
 // Shows a game's icon at a fixed small size without the oversized sticker
 // frame spilling over neighbouring text.
-export const MiniIcon = ({ icon, className = 'h-14 w-14 bg-sky-50' }) => (
-  <span className={`relative shrink-0 overflow-hidden rounded-2xl ${className}`} aria-hidden="true">
-    <span className="absolute inset-1 grid place-items-center [&_.kid-pop-icon]:h-full [&_.kid-pop-icon]:w-full">{icon}</span>
-  </span>
-);
-
 export const LeaveGameDialog = ({ onStay, onLeave, destination = 'Home' }) => (
   <div className="fixed inset-0 z-[60] grid place-items-center bg-slate-950/55 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="leave-title">
     <section className="w-full max-w-sm rounded-[2rem] border-4 border-white bg-gradient-to-b from-sky-50 to-white p-6 text-center shadow-2xl animate-scale-in">

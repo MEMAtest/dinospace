@@ -6,7 +6,7 @@ import { tryTogether } from '../../data/tryTogether.js';
 import { PLAY_LENGTHS, readPlayLength, savePlayLength } from '../../data/playTime.js';
 import { getGame } from '../../gameCatalog.jsx';
 import { artUrl } from '../little/littleArt.js';
-import astronaut from '../../assets/landing/amari-astronaut-robot.png';
+import astronaut from '../../assets/landing/amari-crew.webp';
 import SaveCopy from './SaveCopy.jsx';
 import './grownUps.css';
 

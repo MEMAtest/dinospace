@@ -1,5 +1,6 @@
 import { GUIDE_LINES } from './guideVoice.js';
 import { LITTLE_WORLDS } from './littleWorlds.js';
+import { LEARNING_WORLDS } from './learningWorlds.js';
 import { JOURNEYS } from './journeys.js';
 import { TRAIN_LINES } from '../components/little/games/train/trainWords.js';
 import { MARBLE_LINES } from '../components/little/games/marble/marbleWords.js';
@@ -36,6 +37,7 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...LETTER_LINES,
   ...JOURNEYS.map(({ title }) => `${title}!`),
   ...LITTLE_WORLDS.map(({ title }) => title),
+  ...LEARNING_WORLDS.map(({ say }) => say),
   ...pigments,
   ...quests.flatMap(({ name, mask }) => [name, `It makes ${colourName(mask)}.`]),
   ...pigments.map((name) => `It makes ${name}.`),

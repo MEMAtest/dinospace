@@ -1,0 +1,16 @@
+/* The Options screen every older game shares (FocusMenu.jsx). */
+.focus-game-menu.is-choices{width:min(100%,60rem);margin-inline:auto;gap:12px;color:#173459;text-align:left}
+.focus-choice-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.focus-choice-top h2{color:inherit}
+.focus-game-menu .focus-choice-close{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:50%;border:3px solid #fff;background:linear-gradient(#ff9a86,#dc3440);color:#fff;box-shadow:0 4px 0 #7f1d2a66}
+.focus-choice-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:12px}
+.focus-game-menu .focus-choice{display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 14px;border-radius:22px;border:3px solid #fff;background:linear-gradient(#fff,#dcecff);color:#173459;text-align:left;box-shadow:0 4px 0 #1f3a5540,0 0 0 1px #9bb8dc}
+.focus-game-menu .focus-choice:active,.focus-game-menu .focus-choice-close:active{transform:translateY(3px)}
+.focus-choice i{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#2563c9;color:#fff}
+.focus-choice span{min-width:0;overflow-wrap:anywhere}
+.focus-choice b{display:block;font-size:1.08rem;font-weight:900;line-height:1.15}
+.focus-choice small{display:block;margin-top:3px;font-size:.86rem;font-weight:700;line-height:1.25;color:#46607f}
+.focus-game-menu .focus-choice:disabled{opacity:.62;background:#e3e9f1;box-shadow:none}
+.focus-choice:disabled i{background:#74859b}
+.focus-game .focus-game-body.is-menu:has(.is-choices),.focus-game-body.is-menu.focus-game:has(.is-choices){width:min(100% - 16px,66rem)!important;max-width:none!important}
+@media(max-height:650px){.focus-choice-list{gap:9px}.focus-game-menu .focus-choice{min-height:60px;padding:6px 12px}.focus-choice b{font-size:1rem}.focus-choice small{font-size:.8rem}}

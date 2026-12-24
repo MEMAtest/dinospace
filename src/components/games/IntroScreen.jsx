@@ -1,5 +1,5 @@
 import { SoundToggle } from '../shared/index.jsx';
-import astronautCrew from '../../assets/landing/amari-astronaut-robot.png';
+import astronautCrew from '../../assets/landing/amari-crew.webp';
 import askiaExplorer from '../../assets/little/askia-detective.webp';
 import { PLAYERS } from '../../data/players.js';
 import { LITTLE_LINES } from '../../data/littleGames.js';

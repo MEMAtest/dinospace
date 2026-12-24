@@ -1,5 +1,5 @@
 import { artUrl } from '../littleArt.js';
-import astronaut from '../../../assets/landing/amari-astronaut-robot.png';
+import astronaut from '../../../assets/landing/amari-crew.webp';
 import './together.css';
 
 export const ART = Object.freeze({ askia: artUrl('askia-detective'), amari: astronaut });
