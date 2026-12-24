@@ -21,3 +21,23 @@
   .tg-side[data-on] .tg-body{width:100%;height:auto;min-height:0}
 }
 @media (prefers-reduced-motion:reduce){.tg-side,.tg-side *{animation:none!important;transition:none!important}}
+/* The button which starts a game for two, and the cheer at the end. */
+button.tg-start{display:grid;justify-items:center;gap:2px;padding:8px 12px 6px;border-radius:26px;background:#fff;border:5px solid #facc15;color:#18304d;box-shadow:0 6px 16px #0005;transition:transform .12s}
+.tg-start>span{display:flex}
+.tg-start .tg-face{width:clamp(48px,9vmin,76px)}
+.tg-start .tg-face+.tg-face{margin-left:-10px}
+.tg-start b{font:900 clamp(14px,2.4vmin,19px)/1.1 system-ui}
+button.tg-start:active{transform:scale(.94)}
+.tg-party{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,4vh,40px);background:#10233fb8;touch-action:manipulation}
+.tg-faces{display:flex;align-items:center;gap:clamp(10px,3vw,36px)}
+.tg-faces .tg-face{width:clamp(110px,28vmin,240px);border-width:7px;animation:tg-jump 1s ease-in-out infinite}
+.tg-faces .tg-face:last-child{animation-delay:.5s}
+.tg-faces>span{font-size:clamp(50px,13vmin,120px);line-height:1;animation:tg-arrive .6s}
+.tg-choices{display:flex;gap:clamp(18px,5vw,56px)}
+.tg-party .tg-choices button{display:grid;justify-items:center;align-content:center;gap:2px;width:clamp(100px,20vmin,150px);height:clamp(96px,18vmin,140px);border-radius:30px;background:#fff;border:5px solid #fff;color:#18304d;box-shadow:0 8px 20px #0006}
+.tg-party .tg-choices button[data-next]{background:#22c55e;color:#fff}
+.tg-choices span{font:900 clamp(38px,8vmin,64px)/1 system-ui}
+.tg-choices svg{width:clamp(48px,10vmin,76px);height:auto;aspect-ratio:1}
+.tg-choices b{font:900 clamp(16px,2.8vmin,22px)/1 system-ui}
+@keyframes tg-jump{30%{transform:translateY(-18px) rotate(-6deg)}60%{transform:translateY(0) rotate(5deg)}}
+@media (prefers-reduced-motion:reduce){.tg-party *{animation:none!important}}

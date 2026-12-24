@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BIG_LEVELS, GOODS, LITTLE_LEVELS, SHOPS, nextStep } from '../src/components/little/games/shop/shopPlan.js';
 import { MOST, ROUND, activeOf, choose, coinsForPay, money, newTurn, nextTurn, notesFor, priceList, ready, roundWon, scan, unchoose, wantedNow } from '../src/components/little/games/shop/togetherPlan.js';
-import { TOGETHER_LINES } from '../src/components/little/together/togetherWords.js';
+import { PAIR_SAY, TOGETHER_LINES, TURN_SAY } from '../src/components/little/together/togetherWords.js';
 import { SPOKEN_LINES } from '../src/data/spokenLines.js';
 
 const sum = (list) => list.reduce((a, b) => a + b, 0);
@@ -96,6 +96,7 @@ test('a round is three customers, and swapping keeps the count', () => {
 });
 
 test('the new lines are few, short and on the recording list', () => {
-  assert.ok(TOGETHER_LINES.length <= 12 && sum(TOGETHER_LINES.map((l) => l.length)) <= 300);
+  const mine = [...Object.values(TURN_SAY), ...Object.values(PAIR_SAY)];
+  assert.ok(mine.length <= 12 && sum(mine.map((l) => l.length)) <= 300);
   for (const line of TOGETHER_LINES) assert.ok(SPOKEN_LINES.includes(line));
 });

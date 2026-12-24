@@ -32,7 +32,7 @@ export function pillars(kit, group, cell) {
 
 // ---- figures -------------------------------------------------------------
 const eyes = (k, g, y, z, gap = 0.04) => { for (const x of [-gap, gap]) k.ball(g, 0.018, '#24305c', x, y, z); };
-const FIGURES = [
+export const FIGURES = [
   ...['#2f9bff', '#e53935'].map((shirt, i) => (k, g) => {
     for (const x of [-0.05, 0.05]) k.drum(g, 0.035, 0.035, 0.16, '#39425f', x, 0.08, 0, 6);
     k.drum(g, 0.08, 0.13, 0.26, shirt, 0, 0.29, 0, 8); k.ball(g, 0.13, i ? '#8d5a3a' : '#c68a5e', 0, 0.54, 0); k.ball(g, 0.12, '#3b2a1a', 0, 0.6, -0.04);
