@@ -1,504 +1,386 @@
-import Steps from '../shared/Steps.jsx';
-import Cue from '../shared/Cue.jsx';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import MissionFlow from './MissionFlow.jsx';
-import { useTileDrop } from './useTileDrop.js';
-import { storeBookmark } from '../../data/mathsBookmark.js';
-import './garagePlay.css';
-import { Volume2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Grid2x2, Hand, RotateCcw, Volume2 } from 'lucide-react';
 import { GERMAN_MATCH_MODES } from '../../data/index.js';
-import { getGermanAudioPath } from '../../data/germanAudio.js';
-import { buildSeededGermanRound, germanHistoryMode, germanTranslation, readGermanTargetHistory, rememberGermanTarget, saveGermanTargetHistory } from '../../data/germanLearning.js';
-import { rewardClaimToken } from '../../data/playerRewards.js';
-import { FocusMenu } from '../shared/FocusMenu.jsx';
-import { commitGermanChapter, drainPendingGermanChapterRewards, markGermanChapterRewardClaimed, pendingGermanChapterRewards, readGermanChapterProgress } from '../../data/germanChapterProgress.js';
-import { applyGermanDriveCommand, buildGermanDriveRouteOrder, createGermanDriveState, GERMAN_DRIVE_COMMANDS, GERMAN_DRIVE_GRID_SIZE } from '../../data/germanRouteFlow.js';
+import { storeBookmark } from '../../data/mathsBookmark.js';
+import { GERMAN_MODE_ITEMS, buildSeededGermanRound, germanHistoryMode, germanTranslation, readGermanTargetHistory, rememberGermanTarget, saveGermanTargetHistory } from '../../data/germanLearning.js';
+import { commitGermanChapter, pendingGermanChapterRewards } from '../../data/germanChapterProgress.js';
+import { applyGermanDriveCommand, buildGermanDriveRouteOrder, createGermanDriveState } from '../../data/germanRouteFlow.js';
+import PlayBar, { BarButton } from './older/PlayBar.jsx';
+import PictureRow from './older/PictureRow.jsx';
+import Confetti, { Dots } from './older/Payoff.jsx';
+import DragItem from '../little/DragItem.jsx';
+import HandHint from '../little/HandHint.jsx';
+import { useRoundHint } from '../little/useRoundHint.js';
+import Picture from './german/Pictures.jsx';
+import DriveBoard from './german/DriveBoard.jsx';
+import useGermanAudio from './german/useGermanAudio.js';
+import useGarageRewards from './german/useGarageRewards.js';
+import { OLDER_WORDS } from './olderWords.js';
 import emptyGarage from '../../assets/german-garage/empty-garage.png';
 import friendlyCar from '../../assets/german-garage/friendly-car.png';
-import garageScene from '../../assets/german-garage/scenes/garage.webp';
 import numbersScene from '../../assets/german-garage/scenes/numbers.webp';
 import animalsScene from '../../assets/german-garage/scenes/animals.webp';
 import shapesScene from '../../assets/german-garage/scenes/shapes.webp';
 import foodsScene from '../../assets/german-garage/scenes/foods.webp';
-import vehiclesScene from '../../assets/german-garage/scenes/vehicles.webp';
 import bodyScene from '../../assets/german-garage/scenes/body.webp';
 import greetingsScene from '../../assets/german-garage/scenes/greetings.webp';
+import './german/german.css';
 
 const CHAPTERS = [
-  { id: 'colour-painter', title: 'Colour Painter', subtitle: 'Paint the car and find its garage', modes: ['paint', 'park'], goal: 5 },
-  { id: 'vehicle-workshop', title: 'Vehicle Workshop', subtitle: 'Name vehicles and their parts', modes: ['vehicles', 'parts'], goal: 6 },
-  { id: 'direction-driver', title: 'Direction Driver', subtitle: 'Hear commands, then drive a two-step route', modes: ['directions'], goal: 7 },
+  { id: 'colour-painter', title: 'Colour Painter', word: 'Paint', art: '🎨', modes: ['paint', 'park'], goal: 5 },
+  { id: 'vehicle-workshop', title: 'Vehicle Workshop', word: 'Cars', art: '🔧', modes: ['vehicles', 'parts'], goal: 6 },
+  { id: 'direction-driver', title: 'Direction Driver', word: 'Drive', art: '⭐', modes: ['directions'], goal: 7 },
 ];
-const PRACTICE_MODES = [
-  { id: 'paint', label: 'Farben · paint' }, { id: 'park', label: 'Garage · park' },
-  ...GERMAN_MATCH_MODES.map(({ id, label }) => ({ id, label: `${label} · practice` })),
-  { id: 'parts', label: 'Autoteile · parts' }, { id: 'directions', label: 'Richtungen · directions' },
-];
-const commandFor = (id) => GERMAN_DRIVE_COMMANDS.find((command) => command.id === id);
-const MODE_SCENES = { park: garageScene, numbers: numbersScene, animals: animalsScene, shapes: shapesScene, foods: foodsScene, vehicles: vehiclesScene, parts: vehiclesScene, directions: garageScene, body: bodyScene, greetings: greetingsScene };
-const attemptId = (playerId, chapterIndex, seed) => `${playerId || 'amari'}_${chapterIndex}_${seed.toString(36)}`;
+const PRACTICE_WORDS = { numbers: 'Numbers', animals: 'Animals', shapes: 'Shapes', foods: 'Food', vehicles: 'Vehicles', body: 'Body', greetings: 'Hello', parts: 'Parts', directions: 'Ways' };
+const PRACTICE_ART = { parts: '🔩', directions: '🧭' };
+const SCENES = { paint: emptyGarage, park: emptyGarage, numbers: numbersScene, animals: animalsScene, shapes: shapesScene, foods: foodsScene, vehicles: emptyGarage, parts: emptyGarage, directions: emptyGarage, body: bodyScene, greetings: greetingsScene };
+const HEADING = { Geradeaus: 0, Rechts: 90, Zurück: 180, Links: -90 };
+const lineFor = (mode, practice) => OLDER_WORDS[practice ? 'find' : { paint: 'paint', park: 'park', parts: 'fit', vehicles: 'bring', directions: 'drive' }[mode] || 'find'];
 
 function makeSeed() {
   try { return globalThis.crypto?.getRandomValues(new Uint32Array(1))[0] ?? Math.floor(Math.random() * 0x100000000); }
   catch { return Math.floor(Math.random() * 0x100000000); }
 }
 
-export default function GermanGarage({ onBack, playSfx, soundOn, onToggleSound, onCelebrate, onGameEvent, onPhaseChange, playerId = 'amari', cancelNarration }) {
-  const entered = useRef(null);
+const readDraft = (playerId, latest, done) => {
+  try {
+    const d = JSON.parse(localStorage.getItem(`${playerId}_german_bookmark_v1`));
+    const valid = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
+    if (d && valid(d.chapter, latest) && valid(d.seed, 4294967295)
+      && valid(d.turn, CHAPTERS[d.chapter].goal - 1) && valid(d.step, 2)
+      && typeof d.last === 'string' && d.last.length < 90
+      && Array.isArray(d.history) && d.history.length <= 20 && d.history.every((x) => typeof x === 'string' && x.length < 60)
+      && (!(d.turn + 1 === CHAPTERS[d.chapter].goal && (d.solved || d.step === 2)) || done.has(CHAPTERS[d.chapter].id))) return d;
+  } catch { /* Start from unlocked progress. */ }
+  return null;
+};
+
+function GaragePlay({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebrate, onGameEvent, onPhaseChange, playerId = 'amari', cancelNarration }) {
+  const { progress, claimError, claim, refresh, drain } = useGarageRewards({ playerId, onCelebrate });
+  const { play, instruct, stop, failed } = useGermanAudio({ soundOn, speak, cancelNarration });
+  const [historyRead] = useState(() => readGermanTargetHistory(playerId));
+  const recent = useRef(historyRead.history);
   const prior = useRef([]);
-  const [lastWord,setLastWord] = useState('');
-  const {handlers,targetRef,endDrag} = useTileDrop();
-  const [seed, setSeed] = useState(makeSeed);
-  const [progress, setProgress] = useState(() => readGermanChapterProgress(playerId));
-  const [progressPlayerId, setProgressPlayerId] = useState(playerId);
-  const [historyStatus, setHistoryStatus] = useState(() => readGermanTargetHistory(playerId));
+  const last = useRef('');
+  const [seed, setSeed] = useState(0);
   const [chapterIndex, setChapterIndex] = useState(null);
+  const [practice, setPractice] = useState(null);
   const [mode, setMode] = useState('paint');
   const [roundIndex, setRoundIndex] = useState(0);
   const [round, setRound] = useState(null);
-  const [driveRoutes, setDriveRoutes] = useState([]);
-  const [driveState, setDriveState] = useState(null);
-  const [directionReady, setDirectionReady] = useState(false);
-  const [routeWordsShown, setRouteWordsShown] = useState(false);
-  const [practiceMode, setPracticeMode] = useState(null);
-  const [feedback, setFeedback] = useState('');
+  const [routes, setRoutes] = useState([]);
+  const [drive, setDrive] = useState(null);
+  const [heading, setHeading] = useState(0);
   const [held, setHeld] = useState(null);
-  const [painted, setPainted] = useState(null);
+  const [miss, setMiss] = useState(null);
+  const [words, setWords] = useState(false);
+  const [asked, setAsked] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState('');
-  const [claimError, setClaimError] = useState(false);
-  const [soundError, setSoundError] = useState(false);
-  const [optionsOpen, setOptionsOpen] = useState(false);
-  const audioRef = useRef(null);
-  const audioGenerationRef = useRef(0);
-  const recentRef = useRef(historyStatus.history);
-  const claimedAttemptRef = useRef(new Set());
-  const attemptRef = useRef(null);
-  const playerIdRef = useRef(playerId);
-  const mistakeRef = useRef(false);
-  const answeredRef = useRef(false);
-  const activeChapter = chapterIndex === null ? null : CHAPTERS[chapterIndex];
-  const isPractice = practiceMode !== null;
-  const activeMode = isPractice ? practiceMode : mode;
-  const activeRound = activeMode === 'directions' && !isPractice ? null : round;
-  const chapterIds = useMemo(() => new Set(progress.progress?.completedChapterIds || []), [progress]);
+  const [saveError, setSaveError] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  const { showHint, mistake, touch } = useRoundHint();
+  const entered = useRef(false);
+  const attempt = useRef(null);
+  const answered = useRef(false);
+  const wrong = useRef(false);
+  const helped = useRef(false);
+  const missTimer = useRef(null);
+  const world = useRef(null);
 
-  const stopAudio = useCallback(() => {
-    audioGenerationRef.current += 1;
-    const audio = audioRef.current;
-    audioRef.current = null;
-    if (audio) {
-      audio.onended = null;
-      audio.onerror = null;
-      try { audio.pause(); audio.currentTime = 0; } catch { /* detached media */ }
-    }
-    cancelNarration?.();
-  }, [cancelNarration]);
+  const chapter = chapterIndex === null ? null : CHAPTERS[chapterIndex];
+  const started = chapter !== null || practice !== null;
+  const activeMode = practice || mode;
+  const driving = chapterIndex === 2 && !practice;
+  const route = driving ? routes[roundIndex] : null;
+  const done = new Set(progress.progress?.completedChapterIds || []);
+  const latest = Math.min(progress.progress?.unlockedChapterIndex ?? 0, CHAPTERS.length - 1);
+  const pendingReward = claimError && progress.ok && pendingGermanChapterRewards(progress.storedProgress).length > 0;
+  const target = round?.target;
 
-  const playTerms = useCallback((terms) => {
-    stopAudio();
-    setSoundError(false);
-    if (!soundOn || !Array.isArray(terms) || !terms.length) return;
-    const generation = audioGenerationRef.current;
-    let index = 0;
-    const playNext = () => {
-      if (audioGenerationRef.current !== generation || !soundOn || index >= terms.length) return;
-      const path = getGermanAudioPath(terms[index]);
-      index += 1;
-      if (!path) { setSoundError(true); return; }
-      const audio = new Audio(path);
-      audioRef.current = audio;
-      const isCurrentPlayback = () => audioGenerationRef.current === generation && audioRef.current === audio;
-      audio.onended = () => {
-        if (audioRef.current === audio) audioRef.current = null;
-        playNext();
-      };
-      audio.onerror = () => {
-        if (!isCurrentPlayback()) return;
-        if (audioRef.current === audio) audioRef.current = null;
-        setSoundError(true);
-      };
-      audio.play().catch(() => {
-        if (!isCurrentPlayback()) return;
-        audioRef.current = null;
-        setSoundError(true);
-      });
-    };
-    playNext();
-  }, [soundOn, stopAudio]);
+  useEffect(() => () => clearTimeout(missTimer.current), []);
+  useEffect(() => { onPhaseChange?.(!started ? 'intro' : held?.final && !saving && !saveError ? 'finish' : 'play'); }, [started, held?.final, onPhaseChange, saveError, saving]);
 
-  useEffect(() => { if (!soundOn) stopAudio(); }, [soundOn, stopAudio]);
-  useEffect(() => () => stopAudio(), [stopAudio]);
-  useEffect(() => { onPhaseChange?.(chapterIndex === null && practiceMode === null ? 'intro' : held?.final && !saving && !saveError ? 'finish' : 'play'); }, [chapterIndex, held?.final, onPhaseChange, practiceMode, saveError, saving]);
+  const freshRound = () => {
+    answered.current = false; wrong.current = false; helped.current = false;
+    setHeld(null); setMiss(null); setWords(false); setAsked(false); setSaveError(false); setSaving(false);
+    touch();
+  };
 
-  const refreshProgress = useCallback(() => {
-    const next = readGermanChapterProgress(playerId);
-    setProgress(next);
-    setProgressPlayerId(playerId);
-    return next;
-  }, [playerId]);
+  const openRoute = (next, index, list) => {
+    setRoundIndex(index);
+    setDrive(createGermanDriveState(list[index]));
+    setHeading(0);
+    instruct(OLDER_WORDS.drive, next);
+  };
 
-  const claimReceipt = useCallback(async (receipt, quiet = true) => {
-    if (!receipt || claimedAttemptRef.current.has(receipt.transactionId)) return true;
-    const token = rewardClaimToken('german', receipt.transactionId);
-    try {
-      const result = await onCelebrate?.(quiet ? 'German chapter saved.' : 'Chapter complete!', 4, 0, 'german', { quiet, rewardToken: token });
-      if (result?.persisted !== true) { setClaimError(true); return false; }
-      const saved = markGermanChapterRewardClaimed(playerId, receipt.transactionId);
-      if (!saved.ok) { setClaimError(true); return false; }
-      claimedAttemptRef.current.add(receipt.transactionId);
-      setClaimError(false);
-      refreshProgress();
-      return true;
-    } catch { setClaimError(true); return false; }
-  }, [onCelebrate, playerId, refreshProgress]);
-
-  useEffect(() => {
-    let live = true;
-    const timer = setTimeout(async () => {
-      if (!live) return;
-      const current = readGermanChapterProgress(playerId);
-      setProgress(current);
-      setProgressPlayerId(playerId);
-      if (current.ok) {
-        const result = await drainPendingGermanChapterRewards(current.storedProgress, (receipt) => claimReceipt(receipt, true));
-        if (live) setClaimError(!result.ok);
-      }
-    }, 0);
-    return () => { live = false; clearTimeout(timer); };
-  }, [playerId, claimReceipt]);
-
-  const startVocabulary = (index, practice = null, draft = null) => {
-    if (index !== null && (progressPlayerId !== playerId || !progress.ok || index > progress.progress.unlockedChapterIndex)) return;
-    stopAudio();
+  const start = (index, practiceMode = null, draft = null) => {
+    if (index !== null && (!progress.ok || index > progress.progress.unlockedChapterIndex)) return;
+    stop();
+    setChoosing(false);
+    freshRound();
     const nextSeed = draft?.seed ?? makeSeed();
     const turn = draft?.turn ?? 0;
-    setLastWord(draft?.last || '');
+    const entry = index === null ? null : CHAPTERS[index];
+    const first = practiceMode || entry.modes[turn % entry.modes.length];
+    last.current = draft?.last || '';
     setSeed(nextSeed);
     setChapterIndex(index);
-    setPracticeMode(practice);
-    const chapter = index === null ? null : CHAPTERS[index];
-    const initialMode = practice || chapter?.modes[turn % chapter.modes.length] || 'numbers';
-    setMode(initialMode);
-    setDirectionReady(false);
-    setRouteWordsShown(false);
+    setPractice(practiceMode);
+    setMode(first);
     setRoundIndex(turn);
-    setFeedback(''); setHeld(null); setPainted(null); setSaveError(''); setSaving(false);
-    attemptRef.current = index === null ? null : attemptId(playerId, index, nextSeed);
-    mistakeRef.current = false; answeredRef.current = false;
-    if (index === 2 && !practice) {
-      const routes = buildGermanDriveRouteOrder(nextSeed);
-      setDriveRoutes(routes);
-      setDriveState(null);
+    attempt.current = index === null ? null : `${playerId}_${index}_${nextSeed.toString(36)}`;
+    if (index === 2 && !practiceMode) {
+      const list = buildGermanDriveRouteOrder(nextSeed);
+      setRoutes(list);
+      setRound(null);
+      openRoute(list[turn].commands, turn, list);
       if (draft?.driving) {
-        const route = routes[turn];
-        let state = createGermanDriveState(route);
-        for (const id of route.commands.slice(0,draft.step)) state = applyGermanDriveCommand(route,state,id).state;
-        setDriveState(state);
-        setDirectionReady(true);
-        if(state.solved) setHeld({kind:'route',route:route.id,final:turn===routes.length-1,saved:true});
-        else playTerms(route.commands.slice(state.step));
+        let state = createGermanDriveState(list[turn]);
+        for (const id of list[turn].commands.slice(0, draft.step)) state = applyGermanDriveCommand(list[turn], state, id).state;
+        setDrive(state);
+        if (state.solved) { answered.current = true; setHeld({ kind: 'route', final: turn === list.length - 1, saved: true }); }
       }
       onGameEvent?.('german', 'chapter_start', { chapter: 'direction-driver', seed: nextSeed, difficulty: 'challenge' });
       return;
     }
-    const history = draft?.history || recentRef.current[germanHistoryMode(initialMode)] || [];
-    const firstRound = buildSeededGermanRound(initialMode, history, 4, nextSeed, turn);
+    const history = draft?.history || recent.current[germanHistoryMode(first)] || [];
+    const firstRound = buildSeededGermanRound(first, history, 4, nextSeed, turn);
     prior.current = history;
-    if (draft?.solved) {
-      answeredRef.current = true;
-      setHeld({kind:'word',target:firstRound.target.name,mode:initialMode,final:turn+1===chapter.goal,saved:true});
-      if(initialMode==='paint') setPainted(firstRound.target);
-    }
     setRound(firstRound);
-    recentRef.current = rememberGermanTarget(recentRef.current, initialMode, firstRound.target.name);
-    onGameEvent?.('german', practice ? 'practice_start' : 'chapter_start', { chapter: chapter?.id || 'practice', seed: nextSeed, difficulty: practice ? 'practice' : index === 0 ? 'starter' : 'growing' });
-    playTerms([firstRound.target.name]);
+    if (draft?.solved) {
+      answered.current = true;
+      setHeld({ kind: 'word', target: firstRound.target.name, mode: first, final: turn + 1 === entry.goal, saved: true });
+    }
+    recent.current = rememberGermanTarget(recent.current, first, firstRound.target.name);
+    onGameEvent?.('german', practiceMode ? 'practice_start' : 'chapter_start', { chapter: entry?.id || 'practice', seed: nextSeed, difficulty: practiceMode ? 'practice' : index === 0 ? 'starter' : 'growing' });
+    instruct(lineFor(first, practiceMode), [firstRound.target.name]);
   };
 
+  // Straight in: the chapter he was on, where he left it.
   useEffect(() => {
-    if (playerId === playerIdRef.current) return;
-    playerIdRef.current = playerId;
+    if (entered.current || !progress.ok || pendingReward) return undefined;
     const timer = setTimeout(() => {
-      stopAudio(); setChapterIndex(null); setHeld(null); setRound(null); setDriveState(null); setSaving(false); setSaveError('');
-      const history = readGermanTargetHistory(playerId);
-      recentRef.current = history.history;
-      setHistoryStatus(history);
-      attemptRef.current = null; answeredRef.current = false; mistakeRef.current = false;
-      refreshProgress();
+      entered.current = true;
+      const draft = readDraft(playerId, latest, done);
+      start(draft?.chapter ?? latest, null, draft);
     }, 0);
-    return () => clearTimeout(timer);
-  }, [playerId, refreshProgress, stopAudio]);
-
-  const goMenu = () => {
-    stopAudio(); setChapterIndex(null); setPracticeMode(null); setHeld(null); setRound(null); setDriveState(null); setSaveError(''); setSaving(false);
-  };
-
-  const retryPendingClaims = async () => {
-    const current = refreshProgress();
-    if (!current.ok) { setClaimError(true); return; }
-    const result = await drainPendingGermanChapterRewards(current.storedProgress, (receipt) => claimReceipt(receipt, true));
-    setClaimError(!result.ok);
-  };
-
-  const beginNextVocabularyRound = (nextMode) => {
-    const nextIndex = roundIndex + 1;
-    const chapter = CHAPTERS[chapterIndex];
-    const selectedMode = nextMode || practiceMode || chapter.modes[nextIndex % chapter.modes.length];
-    const cursor = nextIndex + (practiceMode ? 50 : 0);
-    const history = recentRef.current[germanHistoryMode(selectedMode)] || [];
-    prior.current = history;
-    const nextRound = buildSeededGermanRound(selectedMode, history, 4, seed, cursor);
-    recentRef.current = rememberGermanTarget(recentRef.current, selectedMode, nextRound.target.name);
-    saveGermanTargetHistory(playerId, recentRef.current);
-    setHistoryStatus(readGermanTargetHistory(playerId));
-    setRoundIndex(nextIndex); setMode(selectedMode); setRound(nextRound); setHeld(null); setFeedback(''); setPainted(null);
-    answeredRef.current = false; mistakeRef.current = false;
-    playTerms([nextRound.target.name]);
-  };
-
-  const beginDirectionDrive = () => {
-    if (!driveRoutes.length) return;
-    setDriveState(createGermanDriveState(driveRoutes[0]));
-    setDirectionReady(true);
-    setFeedback('Listen for two commands, then use the English movement buttons.');
-    playTerms(driveRoutes[0].commands);
-  };
-
-  const submitCompletion = async () => {
-    if (chapterIndex === null || practiceMode || saving || progressPlayerId !== playerId) return false;
-    setSaving(true); setSaveError('');
-    const committed = commitGermanChapter(playerId, chapterIndex, attemptRef.current);
-    if (!committed.ok) {
-      setSaving(false); setSaveError(committed.error || 'Progress could not be saved. Retry.'); return false;
-    }
-    setProgress(readGermanChapterProgress(playerId));
-    if (committed.receipt && committed.rewardDelta > 0) {
-      const claimed = await claimReceipt(committed.receipt, false);
-      if (!claimed) {
-        setSaving(false); setSaveError('Your chapter is saved. Retry to confirm its garage badge.'); return false;
-      }
-    }
-    setSaving(false);
-    setHeld((current) => current ? { ...current, saved: true } : current);
-    setFeedback('');
-    return true;
-  };
-
-  const chooseVocabulary = (option) => {
-    if (!isPractice && progressPlayerId !== playerId) return;
-    if (answeredRef.current || held || !activeRound) return;
-    if (option.name !== activeRound.target.name) {
-      mistakeRef.current = true;
-      setFeedback('Try again · Pick another picture.');
-      playSfx?.('oops'); playTerms([activeRound.target.name]);
-      onGameEvent?.('german', 'answer_attempt', { chapter: activeChapter?.id || 'practice', round: roundIndex, seed: activeRound.seed, firstAttempt: false, assisted: false });
-      return;
-    }
-    answeredRef.current = true;
-    const chapter = CHAPTERS[chapterIndex];
-    const finalRound = !isPractice && roundIndex + 1 >= chapter.goal;
-    const explanation = `Richtig! ${activeRound.target.name} means ${germanTranslation(activeMode, activeRound.target.name)}.`;
-    setFeedback(finalRound ? 'Saving chapter progress…' : explanation); setHeld({ kind: 'word', final: finalRound, saved: !finalRound, mode: activeMode, target: activeRound.target.name });
-    if (activeMode === 'paint') setPainted(option);
-    saveGermanTargetHistory(playerId, rememberGermanTarget(recentRef.current, activeMode, activeRound.target.name));
-    setHistoryStatus(readGermanTargetHistory(playerId));
-    playSfx?.('success'); playTerms([activeRound.target.name]);
-    onGameEvent?.('german', isPractice ? 'practice_correct' : 'answer_correct', { chapter: activeChapter?.id || 'practice', round: roundIndex, seed: activeRound.seed, firstAttempt: !mistakeRef.current, assisted: false, finalRound });
-    if (finalRound) submitCompletion();
-  };
-
-  const moveDrive = (commandId) => {
-    if (progressPlayerId !== playerId) return;
-    if (!driveState || held) return;
-    const route = driveRoutes[roundIndex];
-    const result = applyGermanDriveCommand(route, driveState, commandId);
-    const command = commandFor(commandId);
-    if (!result.accepted) {
-      const expected = result.expected || route.commands[driveState.step];
-      const firstAttempt = !mistakeRef.current;
-      mistakeRef.current = true;
-      setFeedback(result.reason === 'wrong-command'
-        ? `Nicht ganz · Not that one. The car stays here. Replay the current German command and try again.`
-        : `That move would leave the garage grid. The car stays here.`);
-      playSfx?.('oops'); playTerms([expected]);
-      onGameEvent?.('german', 'route_attempt', { chapter: 'direction-driver', route: route.id, step: driveState.step, firstAttempt, assisted: routeWordsShown, reason: result.reason });
-      return;
-    }
-    const firstAttempt = !mistakeRef.current;
-    setDriveState(result.state);
-    if (result.state.solved) {
-      setHeld({ kind: 'route', final: roundIndex + 1 >= driveRoutes.length, saved: false, route: route.id });
-      const finalRoute = roundIndex + 1 >= driveRoutes.length;
-      setFeedback(finalRoute ? 'Saving chapter progress…' : `Route complete! ${route.commands.map((id) => `${id} means ${commandFor(id).english}`).join(' · ')}.`);
-      if (finalRoute) submitCompletion();
-    } else {
-      setHeld({ kind: 'route-step', final: false, saved: true, route: route.id, command: commandId, english: command.english });
-      setFeedback(`${commandId} means ${command.english}.${result.state.slowForNextMove ? ' The next move will be slow.' : ''}`);
-    }
-    playSfx?.('click'); playTerms([commandId]);
-    onGameEvent?.('german', 'route_step', { chapter: 'direction-driver', route: route.id, step: driveState.step, commandIndex: GERMAN_DRIVE_COMMANDS.findIndex(({ id }) => id === commandId), slow: result.state.moveDurationMs > 260, solved: result.state.solved, firstAttempt, assisted: routeWordsShown });
-  };
-
-  const advanceHeld = () => {
-    if (!isPractice && progressPlayerId !== playerId) return;
-    if (!held || saving) return;
-    stopAudio(); playSfx?.('click');
-    if (held.final) {
-      storeBookmark(playerId,'german',null);
-      if(chapterIndex < CHAPTERS.length-1) startVocabulary(chapterIndex+1);
-      else { goMenu(); refreshProgress(); }
-      return;
-    }
-    if (held.kind==='word') setLastWord(held.target+' · '+germanTranslation(held.mode,held.target));
-    if (held.kind === 'route-step') {
-      const route = driveRoutes[roundIndex];
-      mistakeRef.current = false;
-      setFeedback('Listen for the next command and choose its movement.'); setHeld(null);
-      playTerms([route.commands[driveState.step]]);
-      return;
-    }
-    setFeedback(''); setHeld(null); mistakeRef.current = false; answeredRef.current = false;
-    if (held.kind === 'route') {
-      const nextIndex = roundIndex + 1;
-      const route = driveRoutes[nextIndex];
-      setRoundIndex(nextIndex); setDriveState(createGermanDriveState(route)); setRouteWordsShown(false); mistakeRef.current = false; setFeedback('Listen to two German commands, then choose each movement.'); playTerms(route.commands);
-      return;
-    }
-    beginNextVocabularyRound();
-  };
-
-  const atGarage = chapterIndex === null && !isPractice;
-  const available = progress.ok && progressPlayerId === playerId;
-  const latestChapter = Math.min(progress.progress?.unlockedChapterIndex ?? 0, CHAPTERS.length - 1);
-  const nextChapter = CHAPTERS[latestChapter];
-  const pendingReward = claimError && progress.ok && pendingGermanChapterRewards(progress.storedProgress).length > 0;
-  const closeOptions = () => setOptionsOpen(false);
-  const leaveGarage = () => { stopAudio(); onBack?.(); };
-  const chooseChapter = (index, practice) => { closeOptions(); startVocabulary(index, practice); };
-  const handleSound = () => {
-    if (soundOn) stopAudio();
-    onToggleSound?.();
-    closeOptions();
-  };
-  const toggleRouteWords = () => {
-    if (!routeWordsShown) onGameEvent?.('german', 'route_assistance', { chapter: 'direction-driver', route: currentRoute.id, step: driveState?.step || 0, helpType: 'german-word-list' });
-    setRouteWordsShown(shown => !shown);
-    closeOptions();
-  };
-  const directionLesson = chapterIndex === 2 && !isPractice && !directionReady;
-  const currentRoute = chapterIndex === 2 && !isPractice && directionReady ? driveRoutes[roundIndex] : null;
-  const heldRoute = held?.kind === 'route' ? driveRoutes.find(({ id }) => id === held.route) : null;
-  const target = activeRound?.target;
-  useEffect(() => {
-    if (!atGarage || !available || pendingReward || entered.current === playerId) return;
-    const timer = setTimeout(() => {
-      entered.current = playerId;
-      let draft;
-      try {
-        const d = JSON.parse(localStorage.getItem(playerId+'_german_bookmark_v1'));
-        const valid = (n,max) => Number.isInteger(n) && n>=0 && n<=max;
-        if (d && valid(d.chapter,latestChapter) && valid(d.seed,4294967295) &&
-          valid(d.turn,CHAPTERS[d.chapter].goal-1) && valid(d.step,2) &&
-          typeof d.last==='string' && d.last.length<90 &&
-          Array.isArray(d.history) && d.history.length<=20 && d.history.every(x=>typeof x==='string' && x.length<60) &&
-          (!(d.turn+1===CHAPTERS[d.chapter].goal && (d.solved || d.step===2)) || chapterIds.has(CHAPTERS[d.chapter].id))) draft=d;
-      } catch { /* Start from unlocked progress. */ }
-      startVocabulary(draft?.chapter ?? latestChapter,null,draft);
-    },0);
     return () => clearTimeout(timer);
   });
 
   useEffect(() => {
-    if (!available || !activeChapter || saving || saveError || (held?.final && !held.saved)) return;
-    storeBookmark(playerId,'german',{chapter:chapterIndex,turn:roundIndex,seed,history:prior.current,
-      solved:held?.kind==='word',last:lastWord,driving:directionReady,step:directionReady ? driveState?.step ?? 0 : 0});
-  },[available,activeChapter,saving,saveError,held,playerId,chapterIndex,roundIndex,seed,lastWord,directionReady,driveState]);
+    if (!progress.ok || !chapter || practice || saving || saveError || (held?.final && !held.saved)) return;
+    storeBookmark(playerId, 'german', { chapter: chapterIndex, turn: roundIndex, seed, history: prior.current,
+      solved: held?.kind === 'word', last: last.current, driving, step: driving ? drive?.step ?? 0 : 0 });
+  }, [progress.ok, chapter, practice, saving, saveError, held, playerId, chapterIndex, roundIndex, seed, driving, drive]);
 
-  const options = [
-    ...(atGarage ? [
-      ...CHAPTERS.map((chapter, index) => ({
-        label: chapter.title, description: chapter.subtitle, disabled: !available || index > latestChapter,
-        button: chapterIds.has(chapter.id) ? 'Replay chapter' : 'Start chapter', action: () => chooseChapter(index),
-      })),
-      ...PRACTICE_MODES.map(item => ({ label: item.label, action: () => chooseChapter(null, item.id) })),
-    ] : [
-      ...(currentRoute ? [
-        { label: routeWordsShown ? 'Hide words' : 'Show words', action: toggleRouteWords },
-        ...(soundOn ? [{ label: 'Pause German audio', action: () => { stopAudio(); closeOptions(); } }] : []),
-      ] : []),
-      { label: 'Back to the garage', action: () => { closeOptions(); goMenu(); } },
-    ]),
-    { label: soundOn ? 'Turn sound off' : 'Turn sound on', action: handleSound },
-    { label: 'Back to Explore & Languages', action: leaveGarage },
+  const submit = async () => {
+    if (chapterIndex === null || practice || saving) return;
+    setSaving(true); setSaveError(false);
+    const committed = commitGermanChapter(playerId, chapterIndex, attempt.current);
+    if (!committed.ok) { setSaving(false); setSaveError(true); return; }
+    refresh();
+    if (committed.receipt && committed.rewardDelta > 0 && !await claim(committed.receipt, false)) { setSaving(false); setSaveError(true); return; }
+    setSaving(false);
+    setHeld((current) => (current ? { ...current, saved: true } : current));
+    playSfx?.('complete');
+  };
+
+  const nextRound = () => {
+    const index = roundIndex + 1;
+    const nextMode = practice || chapter.modes[index % chapter.modes.length];
+    const history = recent.current[germanHistoryMode(nextMode)] || [];
+    prior.current = history;
+    const next = buildSeededGermanRound(nextMode, history, 4, seed, index + (practice ? 50 : 0));
+    recent.current = rememberGermanTarget(recent.current, nextMode, next.target.name);
+    saveGermanTargetHistory(playerId, recent.current);
+    freshRound();
+    setRoundIndex(index); setMode(nextMode); setRound(next);
+    instruct(lineFor(nextMode, practice), [next.target.name]);
+  };
+
+  const advance = () => {
+    if (!held || saving) return;
+    stop();
+    if (held.final) {
+      storeBookmark(playerId, 'german', null);
+      start(chapterIndex < CHAPTERS.length - 1 ? chapterIndex + 1 : 0);
+      return;
+    }
+    if (held.kind === 'route-step') {
+      wrong.current = false;
+      answered.current = false;
+      setHeld(null);
+      play([route.commands[drive.step]]);
+      return;
+    }
+    if (held.kind === 'route') {
+      freshRound();
+      openRoute(routes[roundIndex + 1].commands, roundIndex + 1, routes);
+      return;
+    }
+    last.current = `${held.target} · ${germanTranslation(held.mode, held.target)}`;
+    nextRound();
+  };
+  const advanceRef = useRef(advance);
+  useEffect(() => { advanceRef.current = advance; });
+  // The game keeps going by itself after the little celebration.
+  useEffect(() => {
+    if (!held || held.final || saving || choosing) return undefined;
+    const timer = setTimeout(() => advanceRef.current(), held.kind === 'route-step' ? 900 : 2600);
+    return () => clearTimeout(timer);
+  }, [held, saving, choosing]);
+
+  const wobble = (id) => {
+    setMiss(id);
+    clearTimeout(missTimer.current);
+    missTimer.current = setTimeout(() => setMiss(null), 550);
+  };
+
+  const choose = (option) => {
+    touch();
+    if (answered.current || !round) { play([option.name]); return; }
+    if (option.name !== target.name) {
+      wrong.current = true;
+      mistake();
+      wobble(option.name);
+      playSfx?.('boing');
+      play([option.name, target.name]);
+      onGameEvent?.('german', 'answer_attempt', { chapter: chapter?.id || 'practice', round: roundIndex, seed: round.seed, firstAttempt: false, assisted: helped.current });
+      return;
+    }
+    answered.current = true;
+    const final = !practice && roundIndex + 1 >= chapter.goal;
+    const box = world.current?.getBoundingClientRect();
+    const door = document.querySelector(`[data-word="${option.name}"]`)?.getBoundingClientRect();
+    if (box && door) world.current.style.setProperty('--to-x', `${door.left + door.width / 2 - box.left - box.width / 2}px`);
+    setHeld({ kind: 'word', final, saved: !final, mode: activeMode, target: target.name });
+    saveGermanTargetHistory(playerId, rememberGermanTarget(recent.current, activeMode, target.name));
+    playSfx?.('success');
+    play([target.name]);
+    onGameEvent?.('german', practice ? 'practice_correct' : 'answer_correct', { chapter: chapter?.id || 'practice', round: roundIndex, seed: round.seed, firstAttempt: !wrong.current, assisted: helped.current, finalRound: final });
+    if (final) void submit();
+  };
+
+  const move = (commandId) => {
+    touch();
+    if (!drive || answered.current) return;
+    const result = applyGermanDriveCommand(route, drive, commandId);
+    if (!result.accepted) {
+      const expected = result.expected || route.commands[drive.step];
+      const firstAttempt = !wrong.current;
+      wrong.current = true;
+      mistake();
+      wobble(commandId);
+      playSfx?.('boing');
+      play([commandId, expected]);
+      onGameEvent?.('german', 'route_attempt', { chapter: 'direction-driver', route: route.id, step: drive.step, firstAttempt, assisted: helped.current, reason: result.reason });
+      return;
+    }
+    const firstAttempt = !wrong.current;
+    const { solved } = result.state;
+    const final = solved && roundIndex + 1 >= routes.length;
+    answered.current = true;
+    setDrive(result.state);
+    if (commandId in HEADING) setHeading(HEADING[commandId]);
+    setWords(false);
+    setHeld({ kind: solved ? 'route' : 'route-step', final, saved: !final });
+    playSfx?.(solved ? 'success' : 'click');
+    play([commandId]);
+    onGameEvent?.('german', 'route_step', { chapter: 'direction-driver', route: route.id, step: drive.step, commandIndex: ['Links', 'Rechts', 'Geradeaus', 'Zurück', 'Langsam', 'Halt'].indexOf(commandId), slow: result.state.moveDurationMs > 260, solved, firstAttempt, assisted: helped.current });
+    if (final) void submit();
+  };
+
+  const hear = () => {
+    touch();
+    play(driving ? route.commands.slice(drive?.step || 0) : [target.name]);
+  };
+  const help = () => {
+    hear();
+    if (held) return;
+    setAsked(true);
+    if (driving && !words) onGameEvent?.('german', 'route_assistance', { chapter: 'direction-driver', route: route.id, step: drive?.step || 0, helpType: 'german-word-list' });
+    if (driving) setWords(true);
+    helped.current = true;
+  };
+  const leave = () => { stop(); onBack?.(); };
+
+  const hint = started && !held && !choosing && (asked || showHint);
+  const answerSelector = () => document.querySelector(driving ? `[data-command="${route?.commands[drive?.step]}"]` : `[data-word="${target?.name}"]`);
+  const items = [
+    ...CHAPTERS.map((item, index) => ({ id: index, label: item.title, word: item.word, current: !practice && index === chapterIndex,
+      locked: !progress.ok || index > latest, done: done.has(item.id), art: <span className="gg-mini">{item.art}</span> })),
+    ...[...GERMAN_MATCH_MODES.map(({ id }) => id), 'parts', 'directions'].map((id) => ({ id, label: `${PRACTICE_WORDS[id]} practice`, word: PRACTICE_WORDS[id], current: practice === id,
+      art: <span className="gg-mini">{PRACTICE_ART[id] || GERMAN_MODE_ITEMS[id][0].emoji}</span> })),
   ];
-  if (atGarage || optionsOpen) return <div className="focus-game german-focus" data-board-focus="">
-    <main className="focus-game-body is-menu">
-      <header className="focus-game-heading"><h1>German Garage</h1></header>
-      {optionsOpen ? <FocusMenu choices={options} onBack={closeOptions} /> : <>
-        <p className="focus-game-message german-focus-start">{!available ? progress.error || 'Saved progress is unavailable. Practice is available in Options.' : nextChapter.subtitle}</p>
-        {pendingReward && available && <p className="focus-game-message" role="alert">Your saved chapter reward needs confirmation.</p>}
-        <div className="focus-game-actions">
-          {!available
-            ? <button className="focus-game-button is-primary" onClick={refreshProgress}>Retry progress</button>
-            : pendingReward
-              ? <button className="focus-game-button is-primary" onClick={retryPendingClaims}>Retry reward confirmation</button>
-              : <button data-keep-going="cover" className="focus-game-button is-primary" onClick={() => chooseChapter(latestChapter)}>{chapterIds.has(nextChapter.id) ? 'Replay' : 'Start'}: {nextChapter.title}</button>}
-          <button className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
-          <button className="focus-game-button" onClick={leaveGarage}>Back</button>
-        </div>
-      </>}
-    </main>
-  </div>;
+  const dropOnCar = (option) => ({ x, y }) => {
+    const box = world.current?.getBoundingClientRect();
+    if (box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) choose(option);
+  };
+  const dropCar = ({ x, y }) => {
+    const option = round.options.find(({ name }) => {
+      const box = document.querySelector(`[data-word="${name}"]`)?.getBoundingClientRect();
+      return box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+    });
+    if (option) choose(option);
+  };
+  const solved = held?.kind === 'word' ? target : null;
+  const paint = activeMode === 'paint' ? solved?.hex : null;
+  const kind = solved && (['paint', 'park', 'parts'].includes(activeMode) ? activeMode : 'find');
+  const say = driving ? (words || !soundOn || failed ? route?.commands.slice(drive?.step || 0).join(' · ') : '') : target?.name;
 
-  return <div className="focus-game german-focus" data-board-focus="" data-german-chapter={activeChapter?.id || 'practice'} data-german-mode={activeMode} data-german-route={currentRoute?.id || ''} data-german-step={driveState?.step ?? ''} data-run-seed={seed}>
-    <main className="focus-game-body">
-      <header className="focus-game-heading">
-        <p>{isPractice ? 'Practice' : <Steps at={roundIndex + 1} of={activeChapter.goal} />}</p>
-        <h1>{directionLesson ? 'Learn the driving words' : currentRoute ? 'Drive to the star' : activeMode === 'paint' ? 'Paint the car' : activeMode === 'park' ? 'Tap the matching garage' : PRACTICE_MODES.find(({ id }) => id === activeMode)?.label.split(' · ')[0] || 'Choose the picture'}</h1>
-      </header>
-      <div className="german-focus-play">
-      {directionLesson ? <section className="rounded-3xl border-2 border-white bg-white/95 p-3 text-center shadow-lg"><p className="text-sm font-bold">Forward is up · Zurück is down · Langsam slows a move · Halt stops the car.</p><div aria-label="German driving words" className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">{GERMAN_DRIVE_COMMANDS.map((command) => <button key={command.id} onClick={() => playTerms([command.id])} className="min-h-12 rounded-xl border-2 border-amber-200 bg-amber-50 px-2 font-black"><span className="block">{command.id} · {command.english}</span><span className="text-xs font-semibold">Tap to hear</span></button>)}</div>{soundError && <p className="mt-1 text-sm font-bold text-amber-800">Sound is unavailable. Read each German word and meaning above.</p>}<button onClick={beginDirectionDrive} className="mt-3 min-h-12 w-full rounded-xl bg-blue-700 px-5 font-black text-white">Start the driving routes</button></section> : currentRoute ? <>
-        <p className="focus-game-message">{routeWordsShown || !soundOn ? currentRoute.commands.join(' → ') : 'Listen, then choose a driving command.'}</p>
-        {soundError && <p className="focus-game-message">Sound is unavailable. Use Show words in Options.</p>}
-        <div className="german-focus-drive">
-        <div className="relative grid aspect-square w-full grid-cols-4 gap-1 rounded-2xl border-2 border-amber-300 bg-emerald-100 p-2" role="grid" aria-label="Four by four garage driving grid">
-          {Array.from({ length: GERMAN_DRIVE_GRID_SIZE * GERMAN_DRIVE_GRID_SIZE }, (_, i) => {
-            const x = i % GERMAN_DRIVE_GRID_SIZE; const y = Math.floor(i / GERMAN_DRIVE_GRID_SIZE);
-            const isCar = driveState?.position[0] === x && driveState?.position[1] === y;
-            const isGoal = currentRoute.goal[0] === x && currentRoute.goal[1] === y;
-            return <div key={`${x}-${y}`} role="gridcell" aria-label={`Column ${x + 1}, row ${y + 1}${isCar ? ', car' : ''}${isGoal ? ', star destination' : ''}`} className={`grid aspect-square place-items-center rounded-xl border-2 text-3xl ${isGoal ? 'border-yellow-500 bg-yellow-100' : 'border-white bg-white/70'}`}>{isGoal ? '⭐' : ''}</div>;
-          })}
-          {driveState && <span aria-hidden="true" className="pointer-events-none absolute z-10 grid aspect-square w-[calc((100%-1.5rem)/4)] place-items-center rounded-full bg-blue-700 text-3xl text-white shadow transition-[left,top] ease-linear" style={{ left: `calc(0.5rem + (100% - 1rem) * ${(driveState.position[0] + 0.5) / 4})`, top: `calc(0.5rem + (100% - 1rem) * ${(driveState.position[1] + 0.5) / 4})`, transform: 'translate(-50%, -50%)', transitionDuration: `${driveState.moveDurationMs}ms` }}>↑</span>}
-        </div>
-        <div aria-label="Driving controls" className="grid grid-cols-3 gap-2">{GERMAN_DRIVE_COMMANDS.map((command) => {
-          const label = command.id === 'Geradeaus' ? 'Move forward' : command.id === 'Zurück' ? 'Move back' : command.kind === 'move' ? `Move ${command.english}` : command.id === 'Langsam' ? 'Slow' : 'Stop';
-          return <button key={command.id} disabled={Boolean(held) || Boolean(driveState?.solved)} aria-label={label} onClick={() => moveDrive(command.id)} className="min-h-11 rounded-xl border-2 border-white bg-blue-700 px-0.5 text-xs font-black text-white shadow sm:min-h-12 sm:px-1 sm:text-sm">{command.icon}<span className="block text-[10px] font-semibold leading-tight sm:text-xs">{label}</span></button>;
-        })}</div>
-        </div>
-      </> : <>
-        <p className="german-focus-word" aria-label="German word clue">{target?.name}</p>
-        {soundError && <p className="focus-game-message">Sound could not play. Read the word and use the pictures.</p>}
-        {!historyStatus.ok && <p className="focus-game-message">Recent words could not be saved. Some may repeat.</p>}
-        <section ref={targetRef} className="german-focus-scene">
-          {lastWord && !held && <span className="garage-last">Last · {lastWord}</span>}
-          {held && activeMode==='park' && <div className="garage-park" style={{backgroundColor:target.hex}}><img src={friendlyCar} alt="Parked car"/></div>}{activeMode === 'paint' ? <><img src={emptyGarage} alt="An empty garage ready for the car" className="h-full w-full object-cover" /><div className="absolute inset-0 flex items-center justify-center pt-2"><div className="relative h-[92%] w-[62%] max-w-[620px]"><img src={friendlyCar} alt={painted ? `Car painted ${painted.name}` : 'Car ready to paint'} className="absolute inset-0 h-full w-full object-contain drop-shadow-[0_18px_18px_rgba(15,23,42,.32)]" />{painted && <div className="absolute inset-0 transition-all duration-300" style={{ backgroundColor: painted.hex, WebkitMaskImage: `url(${friendlyCar})`, maskImage: `url(${friendlyCar})`, WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center', WebkitMaskSize: 'contain', maskSize: 'contain', mixBlendMode: 'multiply', opacity: 0.72 }} />}</div>{painted && <span className="absolute right-2 top-2 rounded-full border-2 border-white bg-slate-900/75 px-3 py-1 text-sm font-black text-white">Painted {painted.name}</span>}</div></> : <img src={MODE_SCENES[activeMode] || garageScene} alt={`${activeMode} German learning scene`} className="h-full w-full object-cover" />}</section>
-        <div aria-label="Choose the matching picture" className="grid grid-cols-2 gap-2 sm:grid-cols-4">{activeRound?.options.map((option) => <button key={option.name} data-word={option.name} {...handlers}
-          onPointerUp={e=>endDrag(e,()=>chooseVocabulary(option))} disabled={Boolean(held)} onClick={() => chooseVocabulary(option)} className="flex min-h-16 items-center justify-center gap-2 rounded-2xl border-4 border-white bg-white px-2 py-2 text-center font-black shadow">{option.hex ? <i className="garage-pot" style={{backgroundColor:option.hex}}/> : <span className="text-3xl" aria-hidden="true">{option.emoji}</span>}<span>{germanTranslation(activeMode, option.name)}</span></button>)}</div>
+  return <main className="ob-game gg" data-board-focus="" data-german-chapter={chapter?.id || (practice ? 'practice' : '')} data-german-mode={started ? activeMode : ''}
+    data-german-route={route?.id || ''} data-german-step={driving ? drive?.step ?? '' : ''} data-run-seed={seed} data-done={kind || undefined}
+    style={{ '--scene': `url("${SCENES[activeMode]}")`, '--car': `url("${friendlyCar}")` }}>
+    <PlayBar onBack={leave} backLabel="Back to Explore & Languages" soundOn={soundOn} onToggleSound={onToggleSound}
+      tools={<>
+        {started && <BarButton label="Show me" word="Help" onClick={help}><Hand aria-hidden="true" /></BarButton>}
+        <BarButton label="Choose a game" word="Games" onClick={() => setChoosing(true)}><Grid2x2 aria-hidden="true" /></BarButton>
+      </>}>
+      {chapter && !practice && <Dots total={chapter.goal} done={roundIndex + Number(Boolean(held && held.kind !== 'route-step'))} label={`Round ${roundIndex + 1} of ${chapter.goal}`} />}
+    </PlayBar>
+    {!started ? <div className="gg-middle">
+      {(!progress.ok || pendingReward) && <>
+        <p role="alert" className="gg-note">Not saved yet</p>
+        <button type="button" className="ob-next" aria-label="Try saving again" onClick={() => { void drain(); }}><RotateCcw aria-hidden="true" /></button>
       </>}
-      {!held && feedback && <div className="german-focus-feedback text-center text-sm font-black" aria-live="polite">{feedback}</div>}
-      {saveError && <div className="rounded-xl border-2 border-rose-300 bg-white p-3 text-center" role="alert"><p className="font-bold">{saveError}</p>{held?.kind === 'word' && <p className="mt-1">Your answer: {held.target} · {germanTranslation(held.mode, held.target)}.</p>}{held?.kind === 'route' && heldRoute && <p className="mt-1">Route reached: {heldRoute.commands.map((id) => `${id} · ${commandFor(id).english}`).join(' → ')}.</p>}<button disabled={saving} className="mt-2 min-h-12 rounded-xl bg-rose-700 px-5 font-black text-white" onClick={submitCompletion}>Retry save</button></div>}
-      {held && !saveError && !saving && <section className="rounded-2xl border-2 border-emerald-200 bg-white p-3 text-center shadow" role="status" tabIndex={-1} ref={(node) => { if (node) node.focus({ preventScroll: true }); }}><p className="font-bold">{held.kind === 'word' ? `${held.target} means ${germanTranslation(held.mode, held.target)}.` : held.kind === 'route-step' ? `${held.command} means ${held.english}.` : heldRoute ? `You reached the destination and stopped the car. ${heldRoute.commands.map((id) => `${id} means ${commandFor(id).english}`).join(' · ')}.` : 'You reached the destination and stopped the car.'}</p>{held.final && !isPractice && <p className="mt-1 text-sm">Your chapter is saved.</p>}<MissionFlow locked last={held.final} next={advanceHeld} speechDone delay={2300}/>
-        <button disabled={saving} onClick={advanceHeld} className="mt-2 min-h-12 rounded-xl bg-emerald-700 px-6 font-black text-white">{held.final ? (chapterIndex<2 ? 'Next chapter' : 'Finish chapter') : held.kind === 'route-step' ? 'Next command' : held.kind === 'route' ? 'Next route' : 'Next word'}</button></section>}
-      {!held && <div className="focus-game-actions">
-        {soundOn && !directionLesson && (currentRoute || target) && (
-          <button type="button" className="focus-game-button" onClick={() => playTerms(currentRoute?.commands || [target.name])}>
-            <Cue kind="hear">{currentRoute ? 'Hear the commands' : 'Hear the word'}</Cue>
-          </button>
-        )}
-        <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>
-      </div>}
-      </div>
-    </main>
-  </div>;
+    </div> : <div className="gg-stage">
+      <button type="button" className="gg-word" key={`${activeMode}-${say}`} aria-label={driving ? 'Hear the commands' : 'Hear the word'} onClick={hear}>
+        {say}<Volume2 aria-hidden="true" />
+      </button>
+      {driving ? route && <DriveBoard route={route} state={drive} heading={heading} locked={Boolean(held)} missed={miss} onMove={move} onCar={hear} /> : <>
+        <div className="gg-world" ref={world}>
+          {activeMode === 'park'
+            ? <DragItem key={roundIndex} className="gg-car" label="The car" onTap={hear} onDrop={dropCar}><img src={friendlyCar} alt="" /></DragItem>
+            : <button type="button" key={`${activeMode}-${roundIndex}`} className="gg-car" aria-label="The car" onClick={hear}>
+              <img src={friendlyCar} alt="" />{paint && <i style={{ backgroundColor: paint }} />}
+            </button>}
+          {solved && !['paint', 'park'].includes(activeMode) && <span className="gg-fitted"><Picture mode={activeMode} option={solved} /></span>}
+        </div>
+        <div className="gg-shelf" role="group" aria-label="Choose the matching picture">
+          {round?.options.map((option) => <DragItem key={`${roundIndex}-${option.name}`} className="gg-choice" label={germanTranslation(activeMode, option.name)}
+            data={{ word: option.name, ...(miss === option.name && { miss: true }), ...(solved?.name === option.name && { right: true }) }}
+            onTap={() => choose(option)} onDrop={activeMode === 'park' ? () => choose(option) : dropOnCar(option)}>
+            <Picture mode={activeMode} option={option} />
+          </DragItem>)}
+        </div>
+      </>}
+      {saveError && <>
+        <p role="alert" className="gg-note">Not saved yet</p>
+        <button type="button" className="ob-next" aria-label="Retry save" disabled={saving} onClick={submit}><RotateCcw aria-hidden="true" /></button>
+      </>}
+    </div>}
+    {held?.final && !saving && !saveError && <>
+      <Confetti />
+      <div className="ob-next-row"><button type="button" className="ob-next" data-keep-going="" aria-label="Next chapter" onClick={advance}><ArrowRight aria-hidden="true" /></button></div>
+    </>}
+    {choosing && <PictureRow label="Choose a game" items={items} onClose={() => setChoosing(false)}
+      onPick={(id) => (typeof id === 'number' ? start(id) : start(null, id))} />}
+    <HandHint show={hint} mode={driving ? 'tap' : 'drag'}
+      from={() => (activeMode === 'park' && !driving ? world.current?.querySelector('.gg-car') : answerSelector())}
+      to={() => (activeMode === 'park' ? answerSelector() : world.current?.querySelector('.gg-car'))} />
+  </main>;
+}
+
+export default function GermanGarage(props) {
+  return <GaragePlay key={props.playerId || 'amari'} {...props} />;
 }

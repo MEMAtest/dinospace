@@ -16,7 +16,6 @@ import './components/games/trackGrove.css';
 import './components/games/skyFlight.css';
 import './components/shared/studio.css';
 import './components/games/missionFlow.css';
-import './components/games/garagePlay.css';
 import './components/games/clockwork.css';
 import './components/games/monsterFeast.css';
 import './components/games/numberStage.css';

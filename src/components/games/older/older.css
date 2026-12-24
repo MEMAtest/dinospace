@@ -41,3 +41,4 @@
   .ob-dots i{width:9px}
 }
 @media (prefers-reduced-motion:reduce){.ob-confetti{display:none}.ob-next,.ob-dots i[data-on]{animation:none}}
+.ob-next-row{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));z-index:16;display:flex;justify-content:center}
