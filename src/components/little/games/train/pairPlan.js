@@ -68,6 +68,21 @@ export const nextRide = (state, swap) => newRide({ driver: swap ? other(state.dr
 // Is any part of the train beside this station? `points` run down the train.
 export const near = (points, cell, reach = REACH) => { const c = centre(cell); return points.some((p) => Math.hypot(p.x - c.x, p.z - c.z) < reach); };
 
+// Somewhere to go is best when the train is not standing there already. On a
+// very short line every station may be, and then any of them will do.
+export const awayFrom = (stations, points, here) => { const far = stations.filter((at) => at !== here && !near(points, at)); return far.length ? far : stations; };
+// A trip only counts once the train has really gone somewhere: it left the
+// station it is heading for, or it has travelled a little way.
+export const RIDE = 2;
+export const newTrip = () => ({ moved: false, was: false, passes: 0, gone: 0, left: false, last: null });
+export function arriving(trip, points, cell) {
+  const at = near(points, cell), head = points[0];
+  if (trip.last) trip.gone += Math.hypot(head.x - trip.last.x, head.z - trip.last.z);
+  trip.last = head;
+  if (!at) trip.left = true;
+  return at && (trip.left || trip.gone >= RIDE);
+}
+
 // Passengers hop on, hop off, cheer and go home. Returns nothing.
 export function stepRiders(crowd, dt) {
   for (const person of crowd.people) {

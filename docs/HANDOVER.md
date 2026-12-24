@@ -98,3 +98,8 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 ## v204 (24 December 2026)
 
 - **The Shop for two** (`games/shop/TogetherShop.jsx`, `togetherPlan.js`): one boy is the customer, the other the shopkeeper, and they swap. Only the lit side answers. It reads both boys' shops to suit each of them and writes nothing back; whoever is logged in gets 2 stars after 3 customers. `src/components/little/together/TurnSides.jsx` is the shared "whose turn" bar for any two-player game.
+
+## v205 (24 December 2026)
+
+- **The train for two** (`games/train/TogetherTrain.jsx`, `PairPanels.jsx`, `pairPlan.js`): Together button in "My own". One loads passengers, the other drives; three deliveries, then swap. It plays on a copy in memory of the boys' own line (needs a train and two stations) or a ready-made loop, and saves nothing. A trip only counts once the train has really travelled (`arriving`).
+- `together/TogetherButton.jsx` and `together/Party.jsx` are shared by the Shop and the train.

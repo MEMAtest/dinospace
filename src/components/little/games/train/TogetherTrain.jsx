@@ -7,12 +7,12 @@ import Party from '../../together/Party.jsx';
 import { PAIR_SAY, RIDE_SAY } from '../../together/togetherWords.js';
 import { speakGuide, stopGuide } from '../../../../data/guideVoice.js';
 import { rewardClaimToken } from '../../../../data/playerRewards.js';
-import { centre } from './freeTrack.js';
+import { centre, routeFrom } from './freeTrack.js';
 import { newCrowd, signsFor } from './freeRiders.js';
 import { body, newSim, place, placeAnywhere, turnBack } from './freeSim.js';
 import { readBoard, readFree, readSigns, readTrains } from './freeStore.js';
 import { createFreeWorld } from './freeWorld.js';
-import { activeOf, load, near, newRide, nextRide, passenger, playable, readyMade, ROUND, stepRiders, stopped, unload, withPassenger } from './pairPlan.js';
+import { activeOf, arriving, awayFrom, load, newRide, newTrip, nextRide, passenger, playable, readyMade, ROUND, stepRiders, stopped, unload, withPassenger } from './pairPlan.js';
 import { Drive, Load, Unload } from './PairPanels.jsx';
 import { Icon } from './TrainIcons.jsx';
 import { RAIL, tellTime } from './trainWords.js';
@@ -35,7 +35,7 @@ export default function TogetherTrain({ playerId, land, playSfx, soundOn, onTogg
   const [nudge, setNudge] = useState(0), [touches, setTouches] = useState(0), [ghost, setGhost] = useState(null), [wrong, setWrong] = useState(0);
   const [party, setParty] = useState(null), [honked, setHonked] = useState(false);
   const host = useRef(null), world = useRef(null), sim = useRef(null), crowd = useRef(null), ring = useRef(null), root = useRef(null);
-  const ids = useRef(0), busy = useRef(false), trip = useRef({ moved: false, was: false, passes: 0 });
+  const ids = useRef(0), busy = useRef(false), trip = useRef(newTrip());
   const reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
 
   const sound = useRef(soundOn), until = useRef(0), talk = useRef(null);
@@ -53,7 +53,8 @@ export default function TogetherTrain({ playerId, land, playSfx, soundOn, onTogg
   // Somebody new on the platform where the train is standing.
   const arriveNext = useCallback((base) => {
     ids.current += 1;
-    const who = passenger({ id: ids.current, here: base.here, stations: yard.stations, signs: yard.signs, land });
+    const train = sim.current.trains[0];
+    const who = passenger({ id: ids.current, here: base.here, stations: train ? awayFrom(yard.stations, body(yard.board, train), base.here) : yard.stations, signs: yard.signs, land });
     // The one who has to pick sees nobody on the platform until they have.
     if (activeOf(base) === 'askia') crowd.current.people.push({ id: who.id, look: who.look, state: 'wait', at: base.here, to: who.to, t: 0 });
     commit(withPassenger(base, who));
@@ -73,7 +74,7 @@ export default function TogetherTrain({ playerId, land, playSfx, soundOn, onTogg
         if (happened.stopped.length && train.halted === to) live.current.arrived();
         return;
       }
-      const at = near(body(yard.board, train), to), log = trip.current;
+      const log = trip.current, at = arriving(log, body(yard.board, train), to);
       if (goingNow.current) log.moved = true;
       if (at !== log.was) {
         log.was = at;
@@ -131,8 +132,8 @@ export default function TogetherTrain({ playerId, land, playSfx, soundOn, onTogg
       made.setNight(yard.night);
       made.setBoard(yard.board, sim.current, yard.signs, crowd.current);
       made.setFollow(yard.colour);
-      // Come in close: only the railway matters here.
-      made.focus(yard.board.mask.flatMap((ways, cell) => (ways ? [cell] : [])));
+      // Come in close: only this train's own line matters here.
+      made.focus([...routeFrom(yard.board, yard.stations[0])]);
       const shots = Object.fromEntries([...new Set([...Object.values(yard.signs).map(({ kind }) => kind)])].map((kind) => [kind, made.picture(kind)]));
       for (let i = 0; i < 4; i += 1) shots[`figure-${i}`] = made.picture(`figure-${i}`);
       shots[`train-${yard.colour}`] = made.picture(yard.colour);
@@ -170,7 +171,7 @@ export default function TogetherTrain({ playerId, land, playSfx, soundOn, onTogg
     soon(150, () => Object.assign(one, { boarding: true, train: yard.colour, seat: 0 }));
     soon(1300, () => {
       busy.current = false;
-      trip.current = { moved: false, was: false, passes: 0 };
+      trip.current = newTrip();
       setHonked(false); setSlow(false); setHere(false);
       sim.current.halts = next.driver === 'askia' ? [next.who.to] : [];
       // Point the train away from the buffers, so it never starts by bumping.

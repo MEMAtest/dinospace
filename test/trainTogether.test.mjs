@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { activeOf, load, near, newRide, nextRide, passenger, playable, readyMade, ROUND, stepRiders, stopped, unload, withPassenger } from '../src/components/little/games/train/pairPlan.js';
+import { activeOf, arriving, awayFrom, load, near, newRide, newTrip, nextRide, passenger, playable, readyMade, ROUND, stepRiders, stopped, unload, withPassenger } from '../src/components/little/games/train/pairPlan.js';
 import { centre, emptyBoard, THINGS } from '../src/components/little/games/train/freeTrack.js';
 import { signsFor, stationsOf } from '../src/components/little/games/train/freeRiders.js';
 import { body, newSim, place, tick } from '../src/components/little/games/train/freeSim.js';
@@ -122,4 +122,21 @@ test('the train’s new lines are short and on the recording list', () => {
   const lines = Object.values(RIDE_SAY);
   assert.ok(lines.length <= 12 && lines.join('').length <= 300);
   for (const line of lines) assert.ok(TOGETHER_LINES.includes(line) && SPOKEN_LINES.includes(line));
+});
+
+test('a trip is a real drive: standing beside the station is not arriving', () => {
+  const goal = 5, c = centre(goal), at = (dx) => [{ x: c.x + dx, z: c.z }], trip = newTrip();
+  assert.equal(arriving(trip, at(1), goal), false, 'has not moved yet');
+  assert.equal(arriving(trip, at(0.5), goal), false);
+  assert.equal(arriving(trip, at(9), goal), false);
+  assert.equal(arriving(trip, at(1), goal), true, 'left and came round again');
+  const short = newTrip();
+  for (const x of [1, 0, 1, 0]) arriving(short, at(x), goal);
+  assert.equal(arriving(short, at(1), goal), true, 'a very short line still works');
+});
+
+test('passengers go somewhere the train is not already standing', () => {
+  const points = [centre(1), centre(2)];
+  assert.deepEqual(awayFrom([1, 2, 60], points, 1), [60]);
+  assert.deepEqual(awayFrom([1, 2], points, 1), [1, 2], 'unless there is nowhere else');
 });
