@@ -257,6 +257,8 @@ export function makeThingKit(k, { plant, landmark }) {
     // drawn apart from the square.
     crossing(g) {
       mat(g, 1.2, 2, '#5b6275', 0.03);
+      // The road carries on over the sleepers, level with the rails.
+      mat(g, 1.2, 0.48, '#5b6275', 0.125); for (const z of [-0.45, 0.45]) mat(g, 1.2, 0.18, '#5b6275', 0.1, 0, z);
       for (const z of [-0.84, -0.56, 0.56, 0.84]) mat(g, 0.1, 0.16, '#ffffff', 0.056, 0, z);
       for (const z of [-0.72, 0.72]) { const x = -Math.sign(z) * 0.68; k.drum(g, 0.07, 0.09, 0.62, '#48526b', x, 0.31, z, 8); k.box(g, 0.2, 0.46, 0.14, '#24305c', x, 0.86, z); }
     },

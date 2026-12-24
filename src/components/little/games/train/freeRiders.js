@@ -1,6 +1,6 @@
 // The little people and animals who wait at the stations of "my own" railway,
 // ride the trains and hop off where they wanted to go. Nothing here draws.
-import { centre, colOf, lines, ON_TRACK, rowOf, THINGS } from './freeTrack.js';
+import { centre, colOf, ON_TRACK, routeFrom, rowOf, THINGS } from './freeTrack.js';
 
 export const MAX_PEOPLE = 24;
 export const PER_STATION = 2;
@@ -12,7 +12,9 @@ const ARRIVE = 1.4; // seconds between new faces
 const GIVE_UP = 6; // stops without getting there before trying again
 export const SIGN_COLOURS = Object.freeze(['#ff4f6d', '#2f9bff', '#f5a300', '#8e44ad', '#12a37f', '#ff7ab8', '#7a5230', '#39425f']);
 
-export const signKinds = (land) => (THINGS[land] ?? []).filter((kind) => kind !== 'road');
+// Buildings and creatures come first: they are easier to tell apart than a tree.
+const PLAIN = ['tree', 'flowers', 'rocks'];
+export const signKinds = (land) => (THINGS[land] ?? []).filter((kind) => kind !== 'road').sort((a, b) => PLAIN.includes(a) - PLAIN.includes(b));
 export const stationsOf = (board) => Object.keys(board.things).filter((cell) => board.things[cell] === 'station').map(Number).sort((a, b) => a - b);
 
 // Every station has its own picture: the nearest of the land's things if one
@@ -44,10 +46,10 @@ export function signsFor(board, land, old = {}) {
 export const seatsFor = (cars) => (cars ? cars * 2 : 1);
 export const newCrowd = (smiles = 0) => ({ people: [], next: 1, clock: ARRIVE, smiles });
 
-// Stations which share rails with this one.
+// Stations a train could carry somebody to from this one.
 function reachable(board, stations, cell) {
-  const line = lines(board).find((cells) => cells.includes(cell)) ?? [];
-  return stations.filter((other) => other !== cell && line.includes(other));
+  const route = routeFrom(board, cell);
+  return stations.filter((other) => other !== cell && route.has(other));
 }
 const pick = (list, random) => list[Math.floor(random() * list.length) % list.length];
 function newcomer(crowd, board, stations, cell, random) {
@@ -69,6 +71,11 @@ export function stepCrowd(crowd, board, sim, dt, random = Math.random) {
   for (const person of crowd.people) {
     person.t += dt;
     if (person.to !== null && !here(person.to)) person.to = null;
+    // Somebody only going for a ride thinks of somewhere once there is one.
+    if (person.to === null && person.state === 'wait' && stations.length > 1) {
+      const others = reachable(board, stations, person.at);
+      if (others.length) person.to = pick(others, random);
+    }
     if (person.state === 'on' && person.t >= HOP) { person.state = 'ride'; person.t = 0; }
     if (person.state === 'off' && person.t >= HOP) { person.state = 'cheer'; person.t = 0; }
     if (person.state === 'wave' && person.t >= WAVE) { person.state = 'wait'; person.t = 0; }
@@ -106,13 +113,13 @@ export function arrive(crowd, board, train, cell) {
     off += 1;
     if (there) crowd.smiles = Math.min(9999, crowd.smiles + 1); else person.to = null;
   }
-  const line = lines(board).find((cells) => cells.includes(cell)) ?? [];
+  const route = routeFrom(board, cell);
   const taken = new Set(aboard().map((person) => person.seat));
   const waiting = crowd.people.filter((person) => person.at === cell && (person.state === 'wait' || person.state === 'wave'));
   for (let seat = 0; seat < seatsFor(train.cars) && waiting.length; seat += 1) {
     if (taken.has(seat)) continue;
     const person = waiting.shift();
-    if (person.to !== null && !line.includes(person.to)) person.to = null;
+    if (person.to !== null && !route.has(person.to)) person.to = null;
     Object.assign(person, { state: 'on', train: train.colour, seat, t: 0, stops: 0, away: false });
     on += 1;
   }

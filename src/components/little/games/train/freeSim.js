@@ -162,9 +162,10 @@ export function placeAnywhere(board, sim, colour) {
   const count = (cells) => sim.trains.filter((train) => train.colour !== colour && train.legs.some((part) => cells.includes(part.cell))).length;
   const ranked = lines(board).filter((cells) => cells.length > 1 && count(cells) < roomFor(cells.length)).sort((a, b) => count(a) - count(b) || b.length - a.length);
   for (const cells of ranked) {
-    const order = [...cells].sort((a, b) => a - b);
-    for (let i = 0; i < order.length; i += 1) {
-      const train = place(board, sim, colour, order[(Math.floor(order.length / 2) + i) % order.length]);
+    // A line with stations gets its train by one of them, so people can ride.
+    const order = [...cells].sort((a, b) => a - b), middle = order.slice(order.length >> 1).concat(order.slice(0, order.length >> 1));
+    for (const cell of [...order.filter((at) => board.things[at] === 'station'), ...middle]) {
+      const train = place(board, sim, colour, cell);
       if (train) return train;
     }
   }

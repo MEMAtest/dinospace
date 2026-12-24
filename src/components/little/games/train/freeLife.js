@@ -107,7 +107,7 @@ export function makeLife({ kit, own, toy, scene, picture }) {
   const signTile = ({ kind, colour }) => tileFor(`sign ${kind} ${colour}`, (g) => {
     g.fillStyle = '#39425f'; g.fillRect(57, 96, 14, 32);
     board3(g, 10, 2, 108, 106, '#ffffff'); board3(g, 15, 7, 98, 96, SIGN_COLOURS[colour]); board3(g, 26, 18, 76, 74, '#f4fbff');
-    g.drawImage(photo(kind), 24, 14, 80, 80);
+    g.beginPath(); g.roundRect(26, 18, 76, 74, 16); g.clip(); g.drawImage(photo(kind), 16, 7, 96, 96);
   });
   // A wish is a cloud with little puffs under it, coming from somebody's head.
   const bubbleTile = (sign) => tileFor(sign ? `wish ${sign.kind} ${sign.colour}` : 'wish ride', (g) => {
@@ -117,7 +117,7 @@ export function makeLife({ kit, own, toy, scene, picture }) {
     for (const [x, y, r] of puffs) disc(g, x, y, r, '#ffffff');
     if (sign) {
       board3(g, 28, 17, 72, 72, SIGN_COLOURS[sign.colour]); board3(g, 36, 25, 56, 56, '#f4fbff');
-      g.drawImage(photo(sign.kind), 32, 19, 64, 64);
+      g.save(); g.beginPath(); g.roundRect(36, 25, 56, 56, 12); g.clip(); g.drawImage(photo(sign.kind), 28, 17, 72, 72); g.restore();
       return;
     }
     // Round and round: just going for a ride.
@@ -126,8 +126,8 @@ export function makeLife({ kit, own, toy, scene, picture }) {
   });
 
   // ---- level crossings -----------------------------------------------------
-  const armShape = one((g) => { for (let i = 0; i < 6; i += 1) kit.pane(g, 0.22, 0.09, 0.08, i % 2 ? '#ffffff' : '#e5483f', 0.11 + i * 0.22, 0, 0); });
-  const arms = instanced(armShape, toy, SIZE), lamps = instanced(own(new SphereGeometry(0.11, 8, 6)), own(new MeshBasicMaterial({ color: '#ffffff' })), SIZE);
+  const armShape = one((g) => { for (let i = 0; i < 6; i += 1) kit.pane(g, 0.22, 0.14, 0.11, i % 2 ? '#ffffff' : '#e5483f', 0.11 + i * 0.22, 0, 0); });
+  const arms = instanced(armShape, toy, SIZE), lamps = instanced(own(new SphereGeometry(0.14, 8, 6)), own(new MeshBasicMaterial({ color: '#ffffff' })), SIZE);
   let walkers = null;
   const crossings = new Map(), red = new Color('#ff2f45'), off = new Color('#5b2730');
 
@@ -149,12 +149,16 @@ export function makeLife({ kit, own, toy, scene, picture }) {
     // From above, a bubble is never hidden; from the driver's seat it can be.
     hideBehind: (yes) => { paper.depthTest = yes; },
     // `seatOf(person)` says where on a train somebody sits, or null if hidden.
-    step(dt, { board, sim, signs, crowd, beside, seatOf, camera, reduced, cards: shrink = 1 }) {
+    step(dt, { board, sim, signs, crowd, beside, seatOf, camera, reduced, cards: closer = 1 }) {
+      // A board full of stations gets smaller pictures, so the people still show.
+      const shrink = closer * (Object.keys(signs).length > 6 ? 0.72 : 1);
       clock += dt;
       const counts = figures.map(() => 0), waiting = {}, cheering = {}, spots = [];
       let hand = 0, card = 0;
       const billboard = (x, y, z, s, uv) => { cards.setMatrixAt(card, m4.compose(spot.set(x, y, z), camera.quaternion, size.setScalar(s * shrink))); tiles.setXY(card, uv[0], uv[1]); card += 1; };
       const asked = new Set();
+      // Signs go to the left and wishes to the right, however the board is turned.
+      const aside = new Vector3(1, 0, 0).applyQuaternion(camera.quaternion).multiplyScalar(0.72 * shrink);
       for (const person of crowd?.people ?? []) {
         let at, s = PEOPLE_SIZE, lift = 0, lean = 0;
         const last = seen.get(person.id) ?? { state: '' };
@@ -192,14 +196,15 @@ export function makeLife({ kit, own, toy, scene, picture }) {
           if (person.state === 'wait' && crowd.people.some((other) => other.at === person.at && other.state === 'wave')) continue;
           asked.add(person.at);
           const big = person.state === 'wave' ? 2.8 : 1.9;
-          billboard(at.x + 0.35, 1.5 + big / 2, at.z, big, bubbleTile(person.to === null ? null : signs[person.to]));
+          const middle = platform(person.at, beside(person.at), 0);
+          billboard(middle.x + aside.x, 1.5 + big / 2, middle.z + aside.z, big, bubbleTile(person.to === null ? null : signs[person.to]));
         }
       }
       for (const id of seen.keys()) if (!crowd?.people.some((person) => person.id === id)) seen.delete(id);
       for (const [cell, sign] of Object.entries(signs)) {
         if (board.things[cell] !== 'station' || card >= MAX_PEOPLE * 2) continue;
-        const at = platform(Number(cell), beside(Number(cell)), -0.66);
-        billboard(at.x - 0.25, 2.15, at.z, 1.6, signTile(sign));
+        const at = platform(Number(cell), beside(Number(cell)), 0);
+        billboard(at.x - aside.x, 2.15, at.z - aside.z, 1.6, signTile(sign));
       }
       figures.forEach((mesh, i) => { mesh.count = counts[i]; mesh.instanceMatrix.needsUpdate = true; });
       hands.count = hand; hands.instanceMatrix.needsUpdate = true;

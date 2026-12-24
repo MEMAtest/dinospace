@@ -463,7 +463,7 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
       if (kind === 'tunnel') group.rotation.y = 0.9;
     }
     // The pictures on signs are drawn close up, to be seen when small.
-    const url = snapToy(renderer, group, { ratio, width, height, raw, ...(engine ? {} : { focus: [0, raw ? 0.75 : 0.7, raw ? 6 : 7.4], lift: 0.62, side: 0.3 }) });
+    const url = snapToy(renderer, group, { ratio, width, height, raw, ...(engine ? {} : { focus: [0, raw ? 0.8 : 0.7, raw ? 5.2 : 7.4], lift: 0.62, side: 0.3 }) });
     scratch.forEach((geometry) => geometry.dispose());
     dirtyShadows();
     return url;

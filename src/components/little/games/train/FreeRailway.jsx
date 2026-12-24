@@ -172,7 +172,7 @@ export default function FreeRailway({ playerId, land, playSfx, soundOn, onToggle
     act.current.down = ({ cell, upper, train, person, driving: inCab }) => {
       touched();
       if (!sim.current) return;
-      // In the driver's seat a tap is for the horn; nothing gets built.
+      // Nothing gets built from the driver's seat.
       if (inCab) { stroke.current = null; return; }
       const now = stroke.current = { before: snapshot(), at: cell, cell, train, changed: false, tapped: false };
       if (person !== null && tool !== 'rub') {

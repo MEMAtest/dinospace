@@ -40,6 +40,7 @@
 .fr-anchor{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none}
 .fr-shelf{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px 4px;background:#fff;box-shadow:0 -4px 14px #29466a22;z-index:1}
 .fr-shelf button{position:relative;width:clamp(64px,7.6vw,86px);height:clamp(76px,13vmin,98px);display:flex;flex-direction:column;align-items:center;padding:2px;border-radius:18px;background:linear-gradient(#eaf8ff,#c9ecff);border:3px solid #fff;box-shadow:0 0 0 2px #cfe0f5;transition:transform .12s}
+.fr-shelf button[data-thing]{flex:0 1 clamp(64px,7.6vw,86px);min-width:60px}
 .fr-shelf button[data-train]{width:clamp(76px,11vw,120px)}
 .fr-shelf button:active{transform:scale(.93)}
 .fr-shelf button[aria-pressed=true]{background:#fef08a;box-shadow:0 0 0 4px #eab308}

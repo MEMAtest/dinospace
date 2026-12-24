@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { addPiece, cellOf, connect, emptyBoard, erase, isRaised, lay, LIFT, PIECES, put, riseAt, sidesOf, THINGS } from '../src/components/little/games/train/freeTrack.js';
+import { addPiece, cellOf, connect, emptyBoard, erase, isRaised, lay, LIFT, PIECES, put, riseAt, routeFrom, sidesOf, THINGS } from '../src/components/little/games/train/freeTrack.js';
 import { at, body, GAP, newSim, place, placeAnywhere, tick, whereIs } from '../src/components/little/games/train/freeSim.js';
 import { freeKey, readBoard, readFree, readSigns, readTrains, writeBoard, writeFree } from '../src/components/little/games/train/freeStore.js';
 import { arrive, MAX_PEOPLE, newCrowd, PER_STATION, seatsFor, signsFor, stationsOf, stepCrowd, wave } from '../src/components/little/games/train/freeRiders.js';
@@ -158,6 +158,17 @@ test('passengers wait, ride to the right station, hop off and smile', () => {
   });
   assert.ok(done.on > 5 && done.off > 5, `${done.on} ${done.off}`);
   assert.ok(crowd.smiles > 5, `${crowd.smiles}`);
+});
+
+test('nobody wishes for a station on the other line of a bridge, and a new train goes where the people are', () => {
+  let board = draw(draw(emptyBoard(), [5, 1], [5, 12]), [1, 6], [8, 6]);
+  for (const col of [2, 10]) board = put(board, cellOf(5, col), 'station');
+  board = put(board, cellOf(2, 6), 'station');
+  assert.ok(routeFrom(board, cellOf(5, 2)).has(cellOf(5, 10)) && !routeFrom(board, cellOf(5, 2)).has(cellOf(2, 6)));
+  const sim = newSim(), crowd = newCrowd();
+  assert.ok(placeAnywhere(board, sim, 0));
+  const done = play(board, sim, crowd, 90, () => assert.ok(crowd.people.every((person) => person.to !== cellOf(2, 6) && (person.at !== cellOf(2, 6) || person.to === null))));
+  assert.ok(done.off > 2);
 });
 
 test('with one station they go for a ride round and come back', () => {

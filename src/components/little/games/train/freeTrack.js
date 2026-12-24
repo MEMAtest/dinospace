@@ -174,6 +174,20 @@ export function lines(board) {
   return found.sort((a, b) => b.length - a.length);
 }
 
+// The squares a train can get to from here: it goes straight over where four
+// ways meet, so the other line of a bridge or crossroad is not its own.
+export function routeFrom(board, start) {
+  const cells = new Set([start]), seen = new Set(), todo = sidesOf(board.mask[start] ?? 0).map((side) => [start, side]);
+  while (todo.length) {
+    const [cell, side] = todo.pop(), next = neighbour(cell, side);
+    if (next < 0 || !(board.mask[next] & bit(opposite(side))) || seen.has(next * 4 + opposite(side))) continue;
+    seen.add(next * 4 + opposite(side));
+    cells.add(next);
+    for (const way of board.mask[next] === 15 ? [side] : sidesOf(board.mask[next] & ~bit(opposite(side)))) todo.push([next, way]);
+  }
+  return cells;
+}
+
 // Three joined sides: a straight way through and one way off it.
 export function pointsAt(mask) {
   const sides = sidesOf(mask);

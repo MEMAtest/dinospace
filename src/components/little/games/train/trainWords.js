@@ -77,7 +77,6 @@ export const RAIL = Object.freeze({
   ride: 'I want to go for a ride round!',
   aboard: 'All aboard!',
   arrived: 'Hooray, we are here!',
-  lever: 'Push up to go fast. Push down to go slow.',
   dark: 'Into the dark tunnel!',
 });
 
