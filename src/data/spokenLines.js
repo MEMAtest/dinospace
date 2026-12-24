@@ -4,6 +4,7 @@ import { JOURNEYS } from './journeys.js';
 import { TRAIN_LINES } from '../components/little/games/train/trainWords.js';
 import { MARBLE_LINES } from '../components/little/games/marble/marbleWords.js';
 import { JIGSAW_LINES } from '../components/little/games/jigsaw/jigsawWords.js';
+import { BLOCK_LINES } from '../components/little/games/blocks/blockWords.js';
 import { BAND_LINES } from '../components/little/games/band/bandWords.js';
 import { SHOP_LINES } from '../components/little/games/shop/shopWords.js';
 import { STUDIO_LINES } from '../components/games/studioWords.js';
@@ -26,6 +27,7 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...JIGSAW_LINES,
   ...STUDIO_LINES,
   ...BAND_LINES,
+  ...BLOCK_LINES,
   ...JOURNEYS.map(({ title }) => `${title}!`),
   ...LITTLE_WORLDS.map(({ title }) => title),
   ...pigments,

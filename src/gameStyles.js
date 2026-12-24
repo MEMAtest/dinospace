@@ -54,4 +54,5 @@ import './components/little/games/train/trainBuilder.css';
 import './components/little/games/train/free.css';
 import './components/little/games/marble/marbleRun.css';
 import './components/little/games/shop/shop.css';
+import './components/little/games/blocks/blockBuilder.css';
 import './components/little/games/band/band.css';

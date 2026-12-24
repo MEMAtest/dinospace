@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { COLOUR, GRID, PIECE, PIECES, WORLDS } from '../src/components/little/games/blocks/blockCatalog.js';
+import { canPlace, compare, groups, paintAt, pick, place, removeAt, turnFor } from '../src/components/little/games/blocks/blockLogic.js';
+import { centred, CHALLENGES, STARTS } from '../src/components/little/games/blocks/blockPlans.js';
+import { newSave, readSave, storageKey, unpack, writeSave } from '../src/components/little/games/blocks/blockStore.js';
+import { drive, extent, fly, wanderer } from '../src/components/little/games/blocks/blockLife.js';
+import { BLOCK_LINES } from '../src/components/little/games/blocks/blockWords.js';
+import { existsSync } from 'node:fs';
+
+const b = (k, x, y, z, c = 'red') => ({ k, x, y, z, c, r: 0 });
+const memory = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
+
+test('blocks stack, never overlap and stay on the board', () => {
+  let blocks = place([], b('door', 1, 0, 1), 8);
+  assert.equal(canPlace(blocks, b('block', 1, 1, 1), 8), false);
+  assert.equal(canPlace(blocks, b('block', 8, 0, 1), 8), false);
+  assert.equal(canPlace(blocks, b('tree', 0, 9, 0), 8), false);
+  blocks = place(blocks, b('block', 1, 2, 1), 8);
+  assert.equal(blocks.length, 2);
+  assert.equal(paintAt(blocks, 1, 'blue')[1].c, 'blue');
+  assert.equal(paintAt(blocks, -1, 'blue'), null);
+  assert.equal(removeAt(blocks, 0).length, 1);
+  assert.equal(removeAt(blocks, -1), null);
+});
+
+test('a finger finds the ground, a top and a side', () => {
+  assert.deepEqual(pick([], [2.5, 5, 3.5], [0, -1, 0], 8), { index: -1, cell: [2, 0, 3] });
+  const one = [b('block', 2, 0, 3)];
+  assert.deepEqual(pick(one, [2.5, 5, 3.5], [0, -1, 0], 8), { index: 0, cell: [2, 1, 3] });
+  assert.deepEqual(pick(one, [2.5, 0.5, 9], [0, 0, -1], 8), { index: 0, cell: [2, 0, 4] });
+  assert.equal(pick([], [20, 5, 3], [0, -1, 0], 8), null);
+});
+
+test('roofs lean on their neighbour, or toward the middle', () => {
+  assert.equal(turnFor([b('block', 3, 0, 3)], 'roof', 2, 0, 3, 8), 0);
+  assert.equal(turnFor([b('block', 3, 0, 3)], 'roof', 4, 0, 3, 8), 2);
+  assert.equal(turnFor([], 'roof', 7, 0, 4, 8), 2);
+});
+
+test('every ready-made and picture fits both boards with nothing overlapping', () => {
+  for (const size of [GRID.little, GRID.big]) {
+    for (const blocks of [...STARTS.map((s) => s.make()), ...CHALLENGES.map((c) => c.blocks)]) {
+      let built = [];
+      for (const block of centred(blocks, size)) {
+        const next = place(built, block, size);
+        assert.ok(next, `${size}: ${JSON.stringify(block)}`);
+        built = next;
+      }
+    }
+  }
+});
+
+test('ready-mades come alive the right way', () => {
+  const acts = Object.fromEntries(STARTS.map((s) => [s.id, groups(s.make()).map((g) => g.act)]));
+  assert.ok(acts.car.includes('drive'));
+  assert.ok(acts.rocket.includes('fly'));
+  assert.ok(acts.dinosaur.includes('walk'));
+  assert.deepEqual([...new Set(acts.house)], ['stay']);
+  assert.deepEqual([...new Set(acts.castle)], ['stay']);
+});
+
+test('pictures get harder, and a copy counts anywhere and either way round', () => {
+  const sizes = CHALLENGES.map((c) => c.blocks.length);
+  assert.deepEqual(sizes, [...sizes].sort((a, z) => a - z));
+  for (const { blocks } of CHALLENGES) {
+    const moved = blocks.map((p) => ({ ...p, x: p.z + 2, z: 6 - p.x }));
+    assert.equal(compare(centred(blocks, 10), moved, 10).done, true);
+  }
+  const target = centred(CHALLENGES[0].blocks, 10);
+  const part = compare(target, [b('block', 0, 0, 0, 'red'), b('block', 5, 0, 5, 'green')], 10);
+  assert.equal(part.found, 1);
+  assert.deepEqual(part.extra, [1]);
+  assert.equal(part.missing[0].y, 1);
+  assert.equal(part.done, false);
+});
+
+test('motion stays finite and wanderers stay on the board', () => {
+  const blocks = [b('wheel', 2, 0, 2), b('block', 3, 0, 2)];
+  const box = extent(blocks, [0, 1]);
+  for (let t = 0; t < 20; t += 0.5) {
+    for (const v of [...Object.values(drive(t, box, 8)), fly(t).dy]) assert.ok(Number.isFinite(v));
+    assert.ok(fly(t).dy >= -0.1);
+  }
+  const roam = wanderer(extent([b('dino', 0, 0, 0)], [0]), new Set(['1,0']), 8, () => 0.99);
+  for (let t = 0; t < 60; t += 0.2) {
+    const p = roam(t);
+    assert.ok(p.dx >= -0.001 && p.dz >= -0.001 && p.dx <= 7.001 && p.dz <= 7.001);
+  }
+});
+
+test('each child keeps one build in each world, and damage is dropped safely', () => {
+  const storage = memory();
+  const save = { ...newSave(), world: 'moon', night: true, builds: { moon: [b('block', 1, 0, 1)] }, done: ['tower'] };
+  assert.ok(writeSave('amari', save, storage));
+  assert.equal(storageKey('amari'), 'amari_blocks_v1');
+  assert.deepEqual(readSave('amari', 10, storage), save);
+  assert.deepEqual(readSave('askia', 8, storage), newSave());
+  storage.setItem('askia_blocks_v1', '{broken');
+  assert.deepEqual(readSave('askia', 8, storage), newSave());
+  assert.equal(unpack([['block', 0, 0, 0, 'red', 0], ['block', 0, 0, 0, 'red', 0], ['__proto__', 1, 0, 0, 'red', 0], ['block', 99, 0, 0, 'red', 0], 7], 8).length, 1);
+});
+
+test('catalogue, art and the line budget', () => {
+  assert.ok(PIECES.every((p) => !p.fixed || COLOUR[p.fixed]));
+  assert.ok(Object.keys(PIECE).length === PIECES.length);
+  for (const w of WORLDS) assert.ok(existsSync(new URL(`../public/art/blocks/world-${w.id}.webp`, import.meta.url)));
+  assert.ok(BLOCK_LINES.length <= 25 && BLOCK_LINES.join('').length <= 600);
+});
