@@ -108,6 +108,10 @@ export default function Puzzle({ picture, size, run, reward, harder, onChange, o
     return { x: x - r.left, y: y - r.top, rect: r, inside: x >= r.left && x <= r.right && y >= r.top && y <= r.bottom };
   };
 
+  // Right if either the piece or the finger carrying it is over the place.
+  const lands = (index, x, y, lift) => snaps(index, onBoard(x, y - lift), size, art.pw, art.ph)
+    || (lift > 0 && snaps(index, onBoard(x, y), size, art.pw, art.ph));
+
   // Dragging moves one element by transform, at most once a frame.
   const paint = () => {
     frame.current = 0;
@@ -115,7 +119,7 @@ export default function Puzzle({ picture, size, run, reward, harder, onChange, o
     if (!d || !d.moved) return;
     const point = onBoard(d.x, d.y - d.lift);
     let x = d.x - art.outerW / 2, y = d.y - d.lift - art.outerH / 2, grow = 1.08;
-    if (snaps(d.index, point, size, art.pw, art.ph)) {
+    if (lands(d.index, d.x, d.y, d.lift)) {
       const home = homeOf(d.index, size, art.pw, art.ph);
       x = point.rect.left + home.x - art.outerW / 2;
       y = point.rect.top + home.y - art.outerH / 2;
@@ -164,7 +168,7 @@ export default function Puzzle({ picture, size, run, reward, harder, onChange, o
       return;
     }
     const point = onBoard(event.clientX, event.clientY - d.lift);
-    if (snaps(d.index, point, size, art.pw, art.ph)) place(d.index);
+    if (lands(d.index, event.clientX, event.clientY, d.lift)) place(d.index);
     else if (point.inside) miss(d.index);
   };
   const tapBoard = (event) => {
