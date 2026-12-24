@@ -502,7 +502,7 @@ const PlayerSession = ({
     <JourneyContext.Provider value={mapDoor}>
       {currentGame && <KeepGoing key={currentGame.id} />}
       {rewardSaveFailed && <aside role="alert" className="relative z-40 border-b-2 border-amber-400 bg-amber-50 p-4 text-center font-bold text-amber-950">Your reward is here, but this browser could not save it. Keep this page open and free some browser storage, then <button type="button" className="min-h-12 rounded-xl border-2 border-amber-700 px-4 underline" onClick={() => { const next = commitPlayerReward(player.id, rewardsRef.current, 0); rewardsRef.current = next; setRewards(next); setRewardSaveFailed(!next.persisted); }}>Try saving again</button></aside>}
-      {route.name === 'game' && currentGame && !currentGame.ownsScreen && (!little || LITTLE_MATHS_GAME_IDS.includes(currentGame.id)) ? <div className="discovery-game-surface" data-discovery-game={currentGame.id}
+      {route.name === 'game' && currentGame && !currentGame.ownsScreen && (!little || currentGame.id === 'jet' || LITTLE_MATHS_GAME_IDS.includes(currentGame.id)) ? <div className="discovery-game-surface" data-discovery-game={currentGame.id}
         data-discovery-world={gameWorld?.id}
         data-shared-game-exit={gameExitBar ? '' : undefined}
         style={{ '--discovery-game-art': `url("${currentGame.catalogueArt ?? `/art/catalog-v3/game-${currentGame.id}.webp`}")` }}>
