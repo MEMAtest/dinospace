@@ -50,6 +50,8 @@ export const poundsLine = (pence) => {
   if (pence === 50) return 'Fifty pence!';
   const pounds = Math.floor(pence / 100), left = pence % 100;
   if (!pounds || pounds > 10 || (left && left !== 50) || pence > 1000) return null;
+  // On its own, "One pound!" is too short for the recorded voice to say cleanly.
+  if (pence === 100) return 'That is one pound!';
   return left ? `${NUMBERS[pounds]} pounds fifty!`.replace('One pounds', 'One pound') : `${NUMBERS[pounds]} pound${pounds > 1 ? 's' : ''}!`;
 };
 export const POUNDS = Object.freeze(Array.from({ length: 20 }, (_, i) => poundsLine((i + 1) * 50)));

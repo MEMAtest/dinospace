@@ -238,6 +238,6 @@ test('counting up from the price lands on the note: £3.50, £4, £5', () => {
 
 test('pounds and halves are said out loud, and nothing odd is', () => {
   assert.equal(POUNDS.length, 20);
-  assert.deepEqual([50, 100, 150, 200, 350, 1000].map(poundsLine), ['Fifty pence!', 'One pound!', 'One pound fifty!', 'Two pounds!', 'Three pounds fifty!', 'Ten pounds!']);
+  assert.deepEqual([50, 100, 150, 200, 350, 1000].map(poundsLine), ['Fifty pence!', 'That is one pound!', 'One pound fifty!', 'Two pounds!', 'Three pounds fifty!', 'Ten pounds!']);
   assert.deepEqual([0, 5, 370, 1050, 1100].map(poundsLine), [null, null, null, null, null]);
 });
