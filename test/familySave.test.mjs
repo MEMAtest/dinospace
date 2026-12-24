@@ -49,6 +49,12 @@ test('railways and jigsaws are brought back one by one', () => {
   assert.deepEqual(JSON.parse(here.getItem('askia_train_own_v1')).lands, { city: { track: '00000000' }, snow: { track: '12345' }, beach: { track: '222' } });
 });
 
+test('block builds are brought back world by world', () => {
+  const here = makeStorage({ askia_blocks_v1: j({ v: 1, builds: { moon: [[1, 2, 3]] }, kept: {} }) });
+  restoreSaves(here, { askia_blocks_v1: j({ v: 1, builds: { river: [[4]] }, kept: {} }) });
+  assert.deepEqual(JSON.parse(here.getItem('askia_blocks_v1')).builds, { moon: [[1, 2, 3]], river: [[4]] });
+});
+
 test('both boys in one record are kept apart', () => {
   const here = makeStorage({ amari_letter_trace_progress_v1: j({ amari: { a: 1, b: 2, c: 3 } }), badges: j({ version: 1, players: { amari: ['x'] } }) });
   restoreSaves(here, { amari_letter_trace_progress_v1: j({ amari: {}, askia: { s: 1, t: 2, u: 3, v: 4 } }), badges: j({ version: 1, players: { askia: ['y'] } }) });

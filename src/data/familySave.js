@@ -74,7 +74,7 @@ const highest = (a, b) => Object.fromEntries([...new Set([...Object.keys(a), ...
 
 // Saves that hold several separate creations: a railway for each land, a jigsaw
 // for each picture. Each one is compared by itself, so none goes missing.
-const HOLDS_MANY = [[/_train_own_v1$/, ['lands']], [/_jigsaws_v1$/, ['done', 'progress']], [/_blocks_[a-z_]*v1$/, ['worlds']]];
+const HOLDS_MANY = [[/_train_own_v1$/, ['lands']], [/_jigsaws_v1$/, ['done', 'progress']], [/_blocks_v1$/, ['builds', 'kept']]];
 const size = (value) => (value === undefined ? -1 : JSON.stringify(value).length);
 function eachCreation(fields, a, b) {
   const [fuller, other] = size(a) >= size(b) ? [a, b] : [b, a], next = { ...fuller };
