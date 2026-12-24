@@ -344,7 +344,9 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
     committedCompletionRef.current = true;
     playSfx('success');
     const praise = getPraise();
-    if (result.awardedStars > 0) onCelebrate(praise, result.awardedStars * 4, 300);
+    const speedBonusStars = completedSeconds <= 60 ? 3 : completedSeconds <= 120 ? 2 : completedSeconds <= 180 ? 1 : 0;
+    const totalAward = (result.awardedStars || 0) + speedBonusStars;
+    if (totalAward > 0) onCelebrate(praise, totalAward * 4, 300);
     const completedLevel = levels[completedLevelIndex];
     const firstTry = finalMoves === completedLevel.emojis.length && hintCountRef.current === 0;
     recordGameDiagnostic('memory', 'complete', { ...diagnosticsRef.current, correct: true, firstAttempt: firstTry, hints: hintCountRef.current });
@@ -599,6 +601,10 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
             <div><strong data-memory-pair-count>{matches}/{level.emojis.length}</strong> pairs</div>
             <progress aria-label="Pairs found" value={matches} max={level.emojis.length} />
             <div><strong>{moves}</strong> moves</div>
+            <div title="Finish under 3:00 for bonus speed stars!">
+              <strong>⏱ {Math.floor(timer / 60)}:{String(timer % 60).padStart(2, '0')}</strong>
+              {bestTimes[level.id] ? ` · 🏆 ${Math.floor(bestTimes[level.id] / 60)}:${String(bestTimes[level.id] % 60).padStart(2, '0')}` : ''}
+            </div>
           </div>
         </header>
         <section ref={playAreaRef} id="memory-play-area" tabIndex={-1} className="memory-play-area" aria-label={`${level.name} memory board`}>
@@ -614,6 +620,10 @@ const MemoryMatch = ({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNar
         </section>
         {showLevelComplete && <section ref={completePanelRef} className="memory-focus-result">
           <p className="font-black" role="status">{completionMessage}</p>
+          <p className="mt-1 font-extrabold text-amber-300">
+            ⏱ Finished in {Math.floor(timer / 60)}:{String(timer % 60).padStart(2, '0')}
+            {timer <= 60 ? ' · ⚡⚡⚡ +3 Speed Bonus Stars!' : timer <= 120 ? ' · ⚡⚡ +2 Speed Bonus Stars!' : timer <= 180 ? ' · ⚡ +1 Speed Bonus Star!' : ''}
+          </p>
           <p className="mt-1">{level.fact}</p>
           <p className="mt-1 text-sm font-bold" aria-label="Memory passport">{Object.keys(passport).length} of {levels.length} stickers collected</p>
         </section>}

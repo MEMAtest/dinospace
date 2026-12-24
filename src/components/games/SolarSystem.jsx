@@ -219,13 +219,14 @@ const addPlanetTexture = (mesh, planetName, planetAnchor = mesh) => {
   return null;
 };
 
-const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selectedPlanet, playerId, onArrive, onDiscover }, ref) {
+const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, speedMultiplier = 1, selectedPlanet, playerId, onArrive, onDiscover }, ref) {
   const flight = useRef(null);
   const discover = useRef(onDiscover);
   useEffect(() => { discover.current = onDiscover; }, [onDiscover]);
   const mountRef = useRef(null);
   const onSelectRef = useRef(onSelect);
   const pausedRef = useRef(paused);
+  const speedRef = useRef(speedMultiplier);
   const controlsRef = useRef(null);
   const cameraRef = useRef(null);
   const fitDistanceRef = useRef(40);
@@ -236,6 +237,7 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
 
   useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
   useEffect(() => { pausedRef.current = paused; }, [paused]);
+  useEffect(() => { speedRef.current = speedMultiplier; }, [speedMultiplier]);
   useEffect(() => { selectedPlanetRef.current = selectedPlanet?.name || 'Earth'; }, [selectedPlanet]);
 
 
@@ -620,12 +622,13 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
         ring.scale.setScalar(!pausedRef.current && !motionPreference.matches && ring.visible ? 1 + Math.sin(performance.now() / 260) * 0.08 : 1);
       });
       if (!pausedRef.current) {
-        sunGroup.rotation.z += 0.002;
-        starField.rotation.y += 0.00008;
-        asteroidBelt.rotation.z += 0.0004;
+        const sp = speedRef.current || 0.5;
+        sunGroup.rotation.z += 0.0007 * sp;
+        starField.rotation.y += 0.00004 * sp;
+        asteroidBelt.rotation.z += 0.0002 * sp;
         orbitGroups.forEach((group) => {
-          group.rotation.z += group.userData.speed;
-          group.userData.mesh.rotation.y += 0.006;
+          group.rotation.z += group.userData.speed * sp;
+          group.userData.mesh.rotation.y += 0.0014 * sp;
         });
       }
       const focused = planetAnchors.get(focusedPlanetRef.current);
@@ -717,6 +720,8 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
   };
   const [quizFeedback, setQuizFeedback] = useState(() => passport.quizzes.Earth ? 'Correct — this challenge is already in your passport.' : '');
   const [paused, setPaused] = useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [orbitSpeed, setOrbitSpeed] = useState(0.5);
+  const [meteorBurst, setMeteorBurst] = useState(0);
   const [overview,setOverview] = useState(false);
 
   const sayPackaged = useCallback((text) => {
@@ -789,7 +794,10 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
     setActiveFact(index);
     setRevealed(true);
     playSfx('sparkle');
-    sayPackaged(`Discovery ${index + 1}. ${fact}`);
+    if (!sayPackaged(`Discovery ${index + 1}. ${fact}`) && soundOn) {
+      cancelNarration();
+      speak(fact, { premium: false });
+    }
 
     if (passportRef.current.facts[key]) {
       markMissionFact(index);
@@ -871,11 +879,11 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
   const stage = currentMissionStage;
   const facts = selectedPlanet.facts;
   const fact = revealed && !overview && (!stage || stage === 'discover' || stage === 'compare') && facts[activeFact];
-  const prompt = flying ? `Flying to ${name}…` : overview ? 'Tap a world to fly there!' :
+  const prompt = flying ? `🚀 Flying to ${name} World…` : overview ? 'Tap any planet to fly into its world!' :
     stage === 'challenge' ? selectedPlanet.quiz.question :
     stage === 'complete' ? 'Mission saved!' :
     stage === 'compare' ? selectedPlanet.compare :
-    fact || (stage === 'discover' ? 'Spin the world to find three facts!' : 'Spin the world or fly to another one!');
+    fact || `${selectedPlanet.mission} Tap any fact below to learn and hear more!`;
   return <div className="focus-game solar-focus solar-trip" data-board-focus="">
     <main className={`focus-game-body${!showScene ? ' is-menu' : ' solar-play'}`}>
       <header className="focus-game-heading">
@@ -883,16 +891,82 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
         {showScene && <button className="solar-tools" type="button" disabled={flying} onClick={() => setPanel('options')}><Cue kind="options">Options</Cue></button>}
       </header>
       <div className={showScene ? 'solar-focus-model' : 'hidden'} data-solar-view={overview ? 'overview' : name} data-flight={flying ? 'flying' : 'landed'}>
-        <SolarOrrery ref={orreryRef} onSelect={selectPlanet} onDiscover={spin} onArrive={setFlying} playerId={playerId} paused={paused} selectedPlanet={selectedPlanet} />
+        <SolarOrrery ref={orreryRef} onSelect={selectPlanet} onDiscover={spin} onArrive={setFlying} playerId={playerId} paused={paused} speedMultiplier={orbitSpeed} selectedPlanet={selectedPlanet} />
+        {meteorBurst > 0 && (
+          <div key={meteorBurst} className="solar-meteors" aria-hidden="true">
+            <span className="solar-meteor solar-meteor--1" />
+            <span className="solar-meteor solar-meteor--2" />
+            <span className="solar-meteor solar-meteor--3" />
+            <span className="solar-meteor solar-meteor--4" />
+            <span className="solar-meteor solar-meteor--5" />
+          </div>
+        )}
         <div className="solar-callout">
           <strong>{overview ? 'Our Solar System' : name}</strong>
           <span>{overview ? 'Sizes and distances simplified' : selectedPlanet.subtitle}</span>
+          {!overview && !flying && (
+            <div className="solar-stat-pills" aria-label={`${name} quick stats`}>
+              <span className="solar-stat-pill">🌡️ {selectedPlanet.temperature}</span>
+              {selectedPlanet.stats.slice(0, 2).map((st) => (
+                <span key={st.label} className="solar-stat-pill">{st.label}: {st.value}</span>
+              ))}
+            </div>
+          )}
         </div>
-        {!overview && !flying && (!stage || stage === 'discover') &&
-          <button type="button" className="solar-spin" disabled={Boolean(pendingSave)} onClick={() => {
-            orreryRef.current?.rotate('y',.7);
-            spin();
-          }}>↻ Spin</button>}
+        <div className="solar-stage-controls">
+          <button
+            type="button"
+            className="solar-hud-btn"
+            onClick={() => {
+              setMeteorBurst((n) => n + 1);
+              playSfx('sparkle');
+            }}
+            aria-label="Trigger meteor shower"
+          >
+            ☄️ Meteors
+          </button>
+          <div className="solar-speed-group" role="group" aria-label="Orbit speed">
+            {[
+              { id: 0.25, label: '🐢', title: 'Gentle drift' },
+              { id: 0.5, label: '🚀', title: 'Calm orbit' },
+              { id: 1.5, label: '⚡', title: 'Fast orbit' },
+            ].map((sp) => (
+              <button
+                key={sp.id}
+                type="button"
+                title={sp.title}
+                aria-label={sp.title}
+                aria-pressed={orbitSpeed === sp.id}
+                className={`solar-speed-btn${orbitSpeed === sp.id ? ' is-active' : ''}`}
+                onClick={() => { setOrbitSpeed(sp.id); setPaused(false); playSfx('click'); }}
+              >
+                {sp.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {!overview && !flying && (!stage || stage === 'discover') && (
+          <div className="solar-bottom-controls">
+            <button
+              type="button"
+              className="solar-hud-btn solar-speak-btn"
+              onClick={() => {
+                const spoken = fact || `${name}. ${selectedPlanet.subtitle}. ${selectedPlanet.mission}`;
+                if (!sayPackaged(spoken) && soundOn) {
+                  cancelNarration();
+                  speak(spoken, { premium: false });
+                }
+              }}
+              aria-label="Hear planet info"
+            >
+              🔊 Hear
+            </button>
+            <button type="button" className="solar-spin" disabled={Boolean(pendingSave)} onClick={() => {
+              orreryRef.current?.rotate('y',.7);
+              spin();
+            }}>↻ Spin</button>
+          </div>
+        )}
       </div>
       {panel === 'options' ? <FocusMenu choices={options} onBack={closeOptions} /> : panel === 'details' ? <>
         <p className="focus-game-message">{selectedPlanet.subtitle}</p>
@@ -907,6 +981,29 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
           {saveWarning && <p role="alert">{saveWarning}</p>}
           {saveWarning && pendingSave && <button type="button" className="focus-game-button is-primary" onClick={retryPassportSave}>Retry save</button>}
           {!inMission ? <>
+            {!overview && !flying && (
+              <div className="solar-fact-cards" aria-label={`Key facts about ${name}`}>
+                {facts.map((factText, idx) => {
+                  const seen = Boolean(discoveredFacts[`${name}-${idx}`]);
+                  const isCurrent = revealed && activeFact === idx;
+                  return (
+                    <button
+                      key={factText}
+                      type="button"
+                      className={`solar-fact-card${isCurrent ? ' is-active' : ''}${seen ? ' is-seen' : ''}`}
+                      disabled={Boolean(pendingSave)}
+                      onClick={() => {
+                        orreryRef.current?.rotate('y', 0.45);
+                        handleFact(idx);
+                      }}
+                    >
+                      <span className="solar-fact-num">{seen ? '✓' : idx + 1}</span>
+                      <span className="solar-fact-text">{factText}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             <nav className="solar-ports" aria-label="Choose a world">
               {PLANETS.map(planet => <button key={planet.name} type="button" disabled={Boolean(pendingSave)||flying}
                 aria-label={`Fly to ${planet.name}${planet.name === 'Pluto' ? ', a dwarf planet' : ''}`}

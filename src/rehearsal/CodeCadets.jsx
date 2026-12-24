@@ -1,6 +1,7 @@
 import Cue from '../components/shared/Cue.jsx';
 import { useEffect, useRef, useState } from 'react';
 import PipAdventure from './PipAdventure.jsx';
+import AstroSprint from './AstroSprint.jsx';
 import RoverArt from './RoverArt.jsx';
 import { BLOCKS, BOARD_SIZE, CHAPTERS, MAX_PROGRAM_BLOCKS, MISSION_BY_ID, MISSION_ORDER, MISSIONS, advanceRover, expandProgram, judgeRover, startRover, validateProgram } from './rover.js';
 import { codeAttemptAttribution, completeCodeMission, isCodeMissionUnlocked, readCodeProgress, saveCodeDraft } from './codeProgress.js';
@@ -37,10 +38,11 @@ const legacyMission = (legacyIndex) => [MISSION_BY_ID['first-route'], MISSION_BY
 const safeInitialMission = (progress) => isCodeMissionUnlocked(progress, progress.currentMissionId) ? progress.currentMissionId : MISSION_ORDER[Math.min(progress.unlockedMissionIndex, MISSION_ORDER.length - 1)];
 
 export default function CodeCadets(props) {
-  const [classic, setClassic] = useState(false);
+  const [view, setView] = useState('sprint'); // 'sprint' (3D Astro Sprint!) | 'pip' | 'classic'
   const player = props.player ?? props.playerId ?? 'amari';
-  if (classic) return <ClassicCodeCadets {...props} />;
-  return <PipAdventure key={player} {...props} player={player} openClassic={() => setClassic(true)} />;
+  if (view === 'sprint') return <AstroSprint {...props} openPuzzles={() => setView('pip')} />;
+  if (view === 'classic') return <ClassicCodeCadets {...props} />;
+  return <PipAdventure key={player} {...props} player={player} openSprint={() => setView('sprint')} openClassic={() => setView('classic')} />;
 }
 
 function ClassicCodeCadets({ player: playerProp, playerId = 'amari', registerDirty = () => {}, onCelebrate = () => {}, onGameEvent, onPhaseChange, playSfx = () => {}, soundOn = true, onToggleSound, onBack, cancelNarration = () => {} }) {

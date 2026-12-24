@@ -1,0 +1,93 @@
+.aga-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Tailored living motion directly on the actual game illustration */
+.aga-wrap[data-motion="float"] .catalogue-game-art { animation: aga-float 3.2s ease-in-out infinite; }
+.aga-wrap[data-motion="chuff"] .catalogue-game-art { animation: aga-chuff 2.4s ease-in-out infinite; }
+.aga-wrap[data-motion="bounce"] .catalogue-game-art { animation: aga-bounce 2.8s ease-in-out infinite; }
+.aga-wrap[data-motion="tilt"] .catalogue-game-art { animation: aga-tilt 3.4s ease-in-out infinite; }
+.aga-wrap[data-motion="pulse"] .catalogue-game-art { animation: aga-pulse 3s ease-in-out infinite; }
+
+/* Seamless full-scene transparent SVG effect layer (NO boxy corner badges!) */
+.aga-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.aga-spark { animation: aga-spark 2.1s ease-in-out infinite; transform-origin: center; }
+.aga-spark-2 { animation: aga-spark 2.1s 0.7s ease-in-out infinite; transform-origin: center; }
+.aga-spark-3 { animation: aga-spark 2.1s 1.4s ease-in-out infinite; transform-origin: center; }
+
+.aga-drop-brick { animation: aga-drop-brick 2.2s ease-in-out infinite; }
+.aga-drop-brick-2 { animation: aga-drop-brick 2.2s 1.1s ease-in-out infinite; }
+
+.aga-steam { animation: aga-steam 1.9s ease-out infinite; }
+.aga-steam-2 { animation: aga-steam 1.9s 0.95s ease-out infinite; }
+
+.aga-beacon { animation: aga-beacon 0.9s ease-in-out infinite alternate; }
+.aga-arrow-1 { animation: aga-seq 1.8s 0s ease-in-out infinite; }
+.aga-arrow-2 { animation: aga-seq 1.8s 0.45s ease-in-out infinite; }
+.aga-arrow-3 { animation: aga-seq 1.8s 0.9s ease-in-out infinite; }
+
+.aga-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 36%, #ffffff38 49%, transparent 62%);
+  transform: translateX(-120%);
+  animation: aga-sheen 4.8s ease-in-out infinite;
+  z-index: 3;
+}
+
+@keyframes aga-float { 50% { transform: translateY(-5px) scale(1.02); } }
+@keyframes aga-chuff { 25% { transform: translateX(3px) rotate(0.9deg); } 75% { transform: translateX(-3px) rotate(-0.9deg); } }
+@keyframes aga-bounce { 50% { transform: translateY(-4px) scale(1.025); } }
+@keyframes aga-tilt { 50% { transform: rotate(2.2deg) scale(1.02); } }
+@keyframes aga-pulse { 50% { transform: scale(1.032); } }
+
+@keyframes aga-spark {
+  0%, 100% { opacity: 0.15; transform: scale(0.5) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(45deg); }
+}
+
+@keyframes aga-drop-brick {
+  0% { opacity: 0; transform: translate(14px, -16px) rotate(14deg); }
+  20% { opacity: 1; }
+  65% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  85%, 100% { opacity: 0; transform: translate(0, 2px) scale(0.92); }
+}
+
+@keyframes aga-steam {
+  0% { opacity: 0.85; transform: translate(0, 0) scale(0.6); }
+  100% { opacity: 0; transform: translate(-14px, -24px) scale(1.6); }
+}
+
+@keyframes aga-beacon {
+  from { opacity: 0.2; fill: #ef4444; }
+  to { opacity: 0.9; fill: #38bdf8; }
+}
+
+@keyframes aga-seq {
+  0%, 100% { opacity: 0.2; transform: translateX(0); }
+  40% { opacity: 1; transform: translateX(4px); }
+}
+
+@keyframes aga-sheen {
+  0%, 72% { transform: translateX(-130%); }
+  100% { transform: translateX(130%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aga-wrap, .aga-wrap *, .aga-fx *, .aga-sheen { animation: none !important; }
+}

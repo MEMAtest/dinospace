@@ -4,6 +4,7 @@ import {trail} from '../../data/mathsTrail.js';
 import ArithmeticTrail from './ArithmeticTrail.jsx';
 import Refresh from '../shared/Refresh.jsx';
 import WorldIcon from '../shared/WorldIcon.jsx';
+import DinoSpaceBackdrop from '../shared/DinoSpaceBackdrop.jsx';
 import './discoveryVisuals.css';
 
 // One learning world on its own page, so opening a world never leaves the
@@ -18,6 +19,7 @@ const WorldPage = ({
   return (
   <div className={`discovery-world-page relative flex min-h-[100dvh] w-full flex-col items-center gap-5 bg-gradient-to-b ${world.color} p-3 pb-10 sm:p-6`}>
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-cover bg-center" style={{ backgroundImage: "url(/art/discovery-v2/environment.webp)" }} />
+    <DinoSpaceBackdrop variant="world" />
     <PageHeader
       title={world.title}
       subtitle={maths?'Pick a stop or follow the trail':world.desc}

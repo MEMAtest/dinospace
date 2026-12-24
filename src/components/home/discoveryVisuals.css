@@ -250,10 +250,21 @@
  .discovery-world-grid :is(.catalogue-game-card__badges,.catalogue-game-card__category,.catalogue-game-card__arrow) { display: none; }
 }
 
+.discovery-world-picker > .discovery-world-slot:last-child {
+  grid-column: span 2;
+}
+
 @media(min-width:640px) and (max-width:1023px){
  .discovery-world-picker{grid-template-columns:repeat(6,minmax(0,1fr))}
- .discovery-world-picker .discovery-world-card{grid-column:span 2;min-height:12rem}
- .discovery-world-picker .discovery-world-card:nth-last-child(-n+2){grid-column:span 3}
+ .discovery-world-picker > .discovery-world-slot{grid-column:span 2}
+ .discovery-world-picker > .discovery-world-slot:nth-last-child(-n+2){grid-column:span 3}
+ .discovery-world-picker .discovery-world-card{min-height:14.25rem}
+}
+
+@media(min-width:1024px){
+ .discovery-world-picker{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .discovery-world-picker > .discovery-world-slot,
+ .discovery-world-picker > .discovery-world-slot:last-child{grid-column:span 1}
 }
 
 .discovery-home-hero { grid-template-columns: auto minmax(0,1fr); grid-template-areas: "crew greeting" "daily daily"; gap: .75rem; }

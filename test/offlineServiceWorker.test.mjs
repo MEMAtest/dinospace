@@ -20,7 +20,7 @@ const flightArt = [
 const pairArt = [
   '/art/catalog-v3/game-ladder.webp', '/art/rescue-animals-v2/ladder-truck.webp',
   ...['kitten','bunny','puppy','chick','panda'].map(id => `/art/rescue-animals-v2/animal-${id}.webp`),
-  '/art/catalog-v3/game-solar.webp', '/art/catalog-v3/game-firerescue.webp', '/art/catalog-v3/game-rescuestreet.webp', '/art/catalog-v3/game-trainbuilder.webp',
+  '/art/catalog-v3/game-solar.webp', '/art/catalog-v3/game-firerescue.webp', '/art/catalog-v3/game-rescuestreet.webp', '/art/catalog-v3/game-trainbuilder.webp', '/art/catalog-v3/game-blockbuilder.webp',
   ...['meadow','dino','snow','beach','city','jungle','moon','candy'].map(id => `/art/train/map-${id}.webp`),
   ...['bronto','ankylo','trike','stego','ptero','trex'].map(id => `/art/shadow-match-v1/${id}.webp`),
   ...['para','allo','dillo','carno','cory'].map(id => `/art/shadow-match-v2/${id}.webp`),  '/art/adventures/make-ten.webp', '/art/shadow-match-v2/spino.webp',

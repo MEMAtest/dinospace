@@ -8,6 +8,7 @@ import { FocusMenu } from '../components/shared/FocusMenu.jsx';
 import './writingDesk.css';
 import Postcards from './Postcards.jsx';
 import SceneBook from './SceneBook.jsx';
+import MiniComputerDesk from './MiniComputerDesk.jsx';
 import {
   WRITING_PROJECTS, checkWritingProject, countWritingBodyWords, writingHeadingText,
 } from './writingProjects.js';
@@ -23,12 +24,8 @@ const blankDocument = (project) => ({ type: 'doc', content: [
   ...(project.id === 'planet-mini-report' ? [{ type: 'paragraph', content: [] }, { type: 'paragraph', content: [] }] : []),
 ] });
 export default function WritingDesk(props) {
-  const [projects, setProjects] = useState(false);
-  const [cards,setCards] = useState(true);
   const player = props.playerId ?? props.player ?? 'amari';
-  if (cards) return <Postcards {...props} key={player} player={player} more={()=>setCards(false)} />;
-  if (!projects) return <SceneBook key={player} openCards={()=>setCards(true)} {...props} player={player} openProjects={() => setProjects(true)} />;
-  return <WritingProjects {...props} openStudio={() => setProjects(false)} />;
+  return <MiniComputerDesk {...props} key={player} player={player} />;
 }
 
 function WritingProjects({ openStudio, player = 'amari', playerId = player, registerDirty, onCelebrate = () => {}, onGameEvent, onPhaseChange, cancelNarration = () => {}, soundOn = false, onBack }) {

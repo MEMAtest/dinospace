@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import { BONUS_GAME_IDS, gameSearchTerms, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, LITTLE_MATHS_GAME_IDS, matchesGameSearch, PRACTICE_GAME_IDS } from '../src/data/learningWorlds.js';
 
 const EXPECTED_GAME_IDS = [
-  'make10', 'tictactoe', 'hangman', 'dino', 'jet', 'solar', 'german', 'math', 'letters',
-  'memory', 'pattern', 'spot', 'puzzle', 'trace', 'phonics', 'addition', 'subtraction',
-  'astronaut', 'worldmap', 'counting', 'words', 'storybooks', 'colormix', 'oddoneout', 'timeteller', 'numberline', 'chess',
-  'dinojigsaw', 'shadowmatch', 'rocketbuilder', 'fuelup', 'trainbuilder', 'rescuestreet', 'firerescue', 'ladder',
-  'codecadets', 'writingdesk', 'factfinder', 'dinodiscovery',
+  'letters', 'phonics', 'words', 'trace', 'hangman', 'storybooks',
+  'numbergalaxy', 'rescuehq', 'math', 'timeteller',
+  'dinoexpedition', 'solar', 'astronaut', 'german', 'worldmap', 'factfinder',
+  'blockbuilder', 'beatlab', 'codecadets', 'writingdesk', 'trainbuilder', 'rocketbuilder', 'jet', 'colormix',
+  'memory', 'puzzlestudio', 'brainarcade', 'chess', 'tictactoe',
 ];
 
 test('five worlds map every game exactly once', () => {
@@ -28,11 +28,9 @@ test('little explorer games all exist in a world and never include reading-heavy
   ['words', 'hangman', 'trace', 'math', 'worldmap', 'chess', 'letters', 'factfinder'].forEach((id) => assert.equal(LITTLE_EXPLORER_GAME_IDS.includes(id), false, id));
 });
 
-test('both maths homes give counting and the four chapter games an early route', () => {
-  const starters = ['counting', 'addition', 'numberline', 'subtraction', 'timeteller'];
-  assert.deepEqual(LITTLE_MATHS_GAME_IDS, starters);
-  assert.deepEqual(LEARNING_WORLDS.find(({ id }) => id === 'maths').gameIds.slice(0, starters.length + 1), ['make10', ...starters]);
-  assert.ok(starters.every(id => LITTLE_EXPLORER_GAME_IDS.includes(id)));
+test('both maths homes give consolidated Number Galaxy an early route', () => {
+  assert.equal(LEARNING_WORLDS.find(({ id }) => id === 'maths').gameIds[0], 'numbergalaxy');
+  assert.ok(LITTLE_EXPLORER_GAME_IDS.includes('numbergalaxy'));
 });
 
 test('game search understands natural maths phrases and number-line punctuation', () => {

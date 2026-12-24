@@ -402,7 +402,7 @@ function Mission({
 }
 
 export default function PipAdventure(props) {
-  const { player, openClassic, onPhaseChange } = props;
+  const { player, openClassic, openSprint, onPhaseChange } = props;
   const [localSound, setLocalSound] = useState(true);
   const [mode, setMode] = useState(null);
   const [index, setIndex] = useState(0);
@@ -428,6 +428,24 @@ export default function PipAdventure(props) {
       <div className="pip-friends"><Sprite kind="robot" /><Sprite kind="dino" /></div>
       <h1>Code Cadets</h1>
       <p>How will you guide Pip?</p>
+      {openSprint && (
+        <button
+          type="button"
+          data-pip-sprint="true"
+          style={{ background: 'linear-gradient(135deg, #4f46e5, #0ea5e9)', color: '#fff', borderColor: '#fde047' }}
+          onClick={openSprint}
+        >
+          <span>🏎️</span>
+          <b>
+            Astro Sprint (3D!)
+            <small className="said" style={{ color: '#e0f2fe' }}>Drive, jump and hover to collect Dino Eggs, Stars and Gems!</small>
+          </b>
+          <strong style={{ color: '#fef08a' }}>
+            NEW!
+            <small>🥚⭐💎</small>
+          </strong>
+        </button>
+      )}
       {MODES.map(([title, description], i) => {
         const stars = readStars(player, i) ?? 0;
         return (

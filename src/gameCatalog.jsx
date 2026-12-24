@@ -39,12 +39,20 @@ import FuelUp from './components/little/games/FuelUp.jsx';
 import FireRescue from './components/little/games/FireRescue.jsx';
 import RescueStreet from './components/little/games/RescueStreet.jsx';
 import TrainBuilder from './components/little/games/train/TrainBuilder.jsx';
+import BlockBuilder from './components/little/games/blocks/BlockBuilder.jsx';
+import RescueHQ from './components/little/games/RescueHQ.jsx';
+import PuzzleStudio from './components/little/games/PuzzleStudio.jsx';
+import NumberGalaxy from './components/games/NumberGalaxy.jsx';
+import BrainArcade from './components/games/BrainArcade.jsx';
+import BeatLab from './components/games/BeatLab.jsx';
+import DinoExpedition from './components/games/DinoExpedition.jsx';
 import LadderRescue from './components/little/games/LadderRescue.jsx';
 import { Dino } from './components/little/DinoArt.jsx';
 import { FireTruck, Flame, FuelUpIcon, RocketBlueprint } from './components/little/VehicleArt.jsx';
 import titleTrex from './assets/dinos/title-trex.png';
 import titleTrike from './assets/dinos/title-trike.png';
 import { ArtIcon, GameIcon } from './components/shared/GameIcons.jsx';
+import AnimatedGameArt from './components/shared/AnimatedGameArt.jsx';
 
 const CodeCadetsGame = lazy(() => import('./rehearsal/DigitalSkillGame.jsx').then(m=>({default:m.CodeCadetsGame})));
 const WritingDeskGame = lazy(() => import('./rehearsal/DigitalSkillGame.jsx').then(m=>({default:m.WritingDeskGame})));
@@ -56,6 +64,10 @@ const icon = (Icon, tone, label, kind = 'default') => <GameIcon Icon={Icon} tone
 
 const GAME_MENU_DEFINITIONS = [
   { id: 'make10', title: 'Make 10', desc: 'Fill the ten frame', catalogueArt: '/art/adventures/make-ten.webp', color: 'bg-gradient-to-br from-indigo-500 to-blue-800', category: 'Maths', badge: 'NEW', component: MakeTen },
+  { id: 'numbergalaxy', title: 'Number Galaxy', desc: 'Count, Make 10, Number Line, Add & Subtract!', catalogueArt: '/art/catalog-v3/game-counting.webp', color: 'bg-gradient-to-br from-orange-400 via-amber-500 to-indigo-600', category: 'Maths', badge: 'NEW', component: NumberGalaxy },
+  { id: 'brainarcade', title: 'Brain Arcade', desc: 'Patterns, Odd One Out & Spot the Difference!', catalogueArt: '/art/catalog-v3/game-pattern.webp', color: 'bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600', category: 'Quick Think', badge: 'NEW', component: BrainArcade },
+  { id: 'dinoexpedition', title: 'Dino Expedition', desc: 'Shadow Match, Dino Detective & 3D Dino World!', catalogueArt: '/art/shadow-match-v2/spino.webp', color: 'bg-gradient-to-br from-emerald-500 via-green-600 to-teal-700', category: 'Discover', badge: 'NEW', component: DinoExpedition, little: true },
+  { id: 'beatlab', title: 'Music & Sound Lab', desc: 'Play Piano, Guitar, Ukulele & Beat Maker!', color: 'bg-gradient-to-br from-fuchsia-500 via-purple-600 to-indigo-700', category: 'Create', badge: 'NEW', component: BeatLab, little: true },
   {id:'codecadets',icon:<GameIcon image="/art/discovery-v2/pip.webp" alt="Pip the rover" label="Code Cadets"/>,title:'Code Cadets',desc:'Build, fix and shorten Pip’s programs',color:'bg-gradient-to-br from-blue-500 to-cyan-500',category:'Create',badge:'NEW',component:CodeCadetsGame},
   {id:'writingdesk',icon:icon(PenLine,'text-fuchsia-500','My Writing Desk'),title:'My Writing Desk',desc:'Postcards, field notes and reports',color:'bg-gradient-to-br from-violet-500 to-pink-500',category:'Create',badge:'NEW',component:WritingDeskGame},
   { id: 'tictactoe', icon: icon(Grid3X3, 'text-cyan-600', 'Cosmic noughts and crosses', 'tictactoe'), title: 'Cosmic Tic-Tac-Toe', desc: 'Dinos vs rockets!', color: 'bg-gradient-to-br from-slate-800 via-indigo-800 to-cyan-700', category: 'Quick Think', badge: 'NEW' , component: TicTacToe },
@@ -97,6 +109,9 @@ const LITTLE_GAME_DEFINITIONS = [
   { id: 'rocketbuilder', icon: <ArtIcon gameId="rocketbuilder" label="Half-built rocket"><RocketBlueprint colour="#ef4444" /></ArtIcon>, title: 'Rocket Builder', desc: 'Build it, then blast off!', color: 'bg-gradient-to-br from-indigo-600 to-sky-500', category: 'Rockets', component: RocketBuilder, little: true },
   { id: 'fuelup', icon: <ArtIcon gameId="fuelup" label="Rocket and fuel"><FuelUpIcon /></ArtIcon>, title: 'Fuel Up', desc: 'Count the fuel cans', color: 'bg-gradient-to-br from-sky-500 to-violet-600', category: 'Rockets', component: FuelUp, little: true },
   { id: 'trainbuilder', title: 'Train Builder', desc: 'Lay the track and drive!', color: 'bg-gradient-to-br from-sky-400 to-emerald-600', category: 'Trains', component: TrainBuilder, little: true },
+  { id: 'blockbuilder', title: 'Build Lab', desc: 'Pick, snap and bring blocks to life!', color: 'bg-gradient-to-br from-violet-500 to-indigo-600', category: 'Create', badge: 'NEW', component: BlockBuilder, little: true },
+  { id: 'rescuehq', title: 'Rescue HQ', desc: 'Drive, spray flames & climb ladders!', catalogueArt: '/art/catalog-v3/game-rescuestreet.webp', color: 'bg-gradient-to-br from-red-500 via-orange-500 to-amber-500', category: 'Fire trucks', badge: 'NEW', component: RescueHQ, little: true },
+  { id: 'puzzlestudio', title: 'Picture Puzzle Studio', desc: 'Mega 4–100 Piece Puzzles, Dino Jigsaw & Picture Pop!', catalogueArt: '/art/catalog-v3/game-dinojigsaw.webp', color: 'bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500', category: 'Dino puzzles', badge: 'NEW', component: PuzzleStudio, little: true },
   { id: 'rescuestreet', title: 'Rescue Street', desc: 'Drive, spray and climb!', color: 'bg-gradient-to-br from-orange-400 to-red-600', category: 'Fire trucks', component: RescueStreet, little: true },
   { id: 'firerescue', icon: <ArtIcon gameId="firerescue" label="Fire"><Flame /></ArtIcon>, title: 'Fire Truck Rescue', desc: 'Put out fires and rescue cats!', color: 'bg-gradient-to-br from-red-500 to-orange-500', category: 'Fire trucks', component: FireRescue, little: true },
   { id: 'ladder', icon: <ArtIcon gameId="ladder" label="Fire truck"><FireTruck /></ArtIcon>, title: 'Ladder Rescue', desc: 'Save the animals!', color: 'bg-gradient-to-br from-rose-500 to-red-600', category: 'Fire trucks', component: LadderRescue, little: true },
@@ -106,7 +121,7 @@ const LITTLE_GAME_DEFINITIONS = [
 // Names stay as live HTML; bitmap artwork contains no controls.
 const withCatalogueArtwork = (game) => ({
   ...game,
-  icon: <img className="catalogue-game-art" src={game.catalogueArt ?? `/art/catalog-v3/game-${game.id}.webp`} alt={`${game.title} illustration`} width="640" height="426" loading="lazy" decoding="async" draggable={false} />,
+  icon: <AnimatedGameArt game={game} />,
 });
 export const GAME_MENU_ITEMS = GAME_MENU_DEFINITIONS.map(withCatalogueArtwork);
 export const LITTLE_GAME_ITEMS = LITTLE_GAME_DEFINITIONS.map(withCatalogueArtwork);
