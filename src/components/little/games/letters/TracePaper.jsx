@@ -18,6 +18,8 @@ const turn = (vehicle, angle) => {
 
 const TracePaper = ({ item, done, onStroke, stroke }) => {
   const box = useRef(null), hand = useRef(null), active = useRef(null), idleSince = useRef(0);
+  // The finger that finished the last stroke; it must lift before it can start the next.
+  const spent = useRef(null);
   const [size, setSize] = useState(null);
   const [part, setPart] = useState(0); // how far along the current stroke, 0 to 1
   const still = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
@@ -85,11 +87,21 @@ const TracePaper = ({ item, done, onStroke, stroke }) => {
     if (next === at.current) return;
     at.current = next;
     if (reached(current, next, drawn.reach, STEP)) {
+      spent.current = active.current;
       active.current = null;
       at.current = 0;
       setPart(0);
       onStroke(drawn.strokes.length);
     } else setPart(next / (current.length - 1));
+  };
+  // Landing on the vehicle takes hold of it, and so does sliding onto it: small
+  // children often start again from the beginning of the road.
+  const take = (event, finger) => {
+    const here = current[at.current];
+    if (Math.hypot(finger[0] - here[0], finger[1] - here[1]) > drawn.reach * 1.5) return;
+    active.current = event.pointerId;
+    try { box.current.setPointerCapture(event.pointerId); } catch { /* older WebView */ }
+    move(finger);
   };
   const down = (event) => {
     idleSince.current = performance.now();
@@ -101,18 +113,18 @@ const TracePaper = ({ item, done, onStroke, stroke }) => {
       if (Math.hypot(finger[0] - here[0], finger[1] - here[1]) <= drawn.reach * 1.3) onStroke(drawn.strokes.length);
       return;
     }
-    if (Math.hypot(finger[0] - here[0], finger[1] - here[1]) > drawn.reach * 1.5) return;
-    active.current = event.pointerId;
-    try { box.current.setPointerCapture(event.pointerId); } catch { /* older WebView */ }
-    move(finger);
+    take(event, finger);
   };
   const drag = (event) => {
-    if (event.pointerId !== active.current || !current) return;
+    if (!current) return;
+    if (active.current === null && event.buttons && spent.current !== event.pointerId) { take(event, point(event)); return; }
+    if (event.pointerId !== active.current) return;
     idleSince.current = performance.now();
     move(point(event));
   };
   const up = (event) => {
     if (event.pointerId === active.current) active.current = null;
+    if (event.pointerId === spent.current) spent.current = null;
     idleSince.current = performance.now();
   };
 
