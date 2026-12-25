@@ -60,12 +60,19 @@ const car = () => [
   b('lamp', 5, 2, 3), b('lamp', 5, 2, 4), b('person', 4, 3, 4, 'blue'), b('tree', 0, 0, 1), b('tree', 7, 0, 6),
 ];
 
+// A little helicopter: body, tail, and a spinner on top.
+const copter = () => [
+  ...row('block', [2, 3, 4], 0, [3, 4], 'yellow'), b('window', 4, 1, 3, 'blue'), b('window', 4, 1, 4, 'blue'), ...row('block', [2, 3], 1, [3, 4], 'yellow'),
+  b('block', 1, 1, 3, 'orange'), b('block', 0, 1, 3, 'orange'), roof(0, 2, 3, 'orange', 2), ...row('block', [2, 3, 4], 2, [3, 4], 'orange'), b('prop', 3, 3, 3), b('person', 6, 0, 5, 'red'), b('tree', 0, 0, 0), b('lamp', 7, 0, 1),
+];
+
 export const STARTS = Object.freeze([
   { id: 'house', word: 'House', make: house },
   { id: 'dinosaur', word: 'Dinosaur', make: dinosaur },
   { id: 'rocket', word: 'Rocket', make: rocket },
   { id: 'castle', word: 'Castle', make: castle },
   { id: 'car', word: 'Car', make: car },
+  { id: 'copter', word: 'Helicopter', make: copter },
 ]);
 
 // Easiest first. No reading: the picture is the whole instruction.
@@ -76,7 +83,11 @@ export const CHALLENGES = Object.freeze([
   { id: 'truck', blocks: [b('wheel', 0, 0, 0), b('block', 1, 0, 0, 'blue'), b('wheel', 2, 0, 0), b('block', 0, 1, 0, 'orange'), b('block', 1, 1, 0, 'orange'), b('window', 2, 1, 0, 'blue'), b('person', 0, 2, 0, 'red'), b('lamp', 2, 2, 0)] },
   { id: 'gate', blocks: [...[0, 1, 2].flatMap((y) => [b('block', 0, y, 0, 'purple'), b('block', 4, y, 0, 'purple')]), ...[0, 1, 2, 3, 4].map((x) => b('block', x, 3, 0, x % 2 ? 'white' : 'purple')), b('lamp', 0, 4, 0), b('lamp', 4, 4, 0), b('dino', 2, 4, 0, 'green')] },
   { id: 'robot', blocks: [b('block', 1, 0, 0, 'blue'), b('block', 3, 0, 0, 'blue'), ...[1, 2, 3].map((x) => b('block', x, 1, 0, 'white')), ...[0, 1, 2, 3, 4].map((x) => b('block', x, 2, 0, x === 2 ? 'red' : 'white')), b('face', 2, 3, 0, 'yellow'), roof(0, 3, 0, 'orange', 0), roof(4, 3, 0, 'orange', 2), b('lamp', 2, 4, 0)] },
-]);
+  { id: 'plane', blocks: [b('block', 2, 0, 1, 'red'), b('block', 1, 0, 1, 'red'), b('block', 0, 0, 1, 'red'), b('block', 2, 0, 0, 'white'), b('block', 2, 0, 2, 'white'), b('window', 3, 0, 1, 'blue'), roof(0, 1, 1, 'red', 2), b('prop', 2, 1, 1)] },
+  { id: 'bridge', blocks: [b('block', 0, 0, 0, 'brown'), b('arch', 1, 0, 0, 'brown'), b('block', 2, 0, 0, 'brown'), b('arch', 3, 0, 0, 'brown'), b('block', 4, 0, 0, 'brown'), roof(0, 1, 0, 'orange', 0), b('block', 1, 1, 0, 'orange'), b('block', 2, 1, 0, 'orange'), b('block', 3, 1, 0, 'orange'), roof(4, 1, 0, 'orange', 2), b('person', 2, 2, 0, 'blue')] },
+  { id: 'rover', blocks: [...[0, 2].flatMap((z) => [b('wheel', 0, 0, z), b('wheel', 2, 0, z)]), b('block', 0, 0, 1, 'white'), b('block', 1, 0, 1, 'white'), b('block', 2, 0, 1, 'white'), ...[0, 1, 2].map((x) => b('block', x, 1, 1, 'blue')), b('face', 2, 2, 1, 'blue'), b('dome', 1, 2, 1, 'yellow'), b('lamp', 0, 2, 1)] },
+  { id: 'palace', blocks: [...[0, 3].flatMap((x) => [0, 1, 2].map((y) => b('block', x, y, 0, 'white'))), b('arch', 1, 0, 0, 'purple'), b('arch', 2, 0, 0, 'purple'), b('window', 1, 1, 0, 'blue'), b('window', 2, 1, 0, 'blue'), b('dome', 0, 3, 0, 'yellow'), b('dome', 3, 3, 0, 'yellow'), b('block', 1, 2, 0, 'purple'), b('block', 2, 2, 0, 'purple'), b('dome', 1, 3, 0, 'red'), b('dome', 2, 3, 0, 'red')] },
+].sort((one, two) => one.blocks.length - two.blocks.length));
 
 // Moved to the middle of the board, roofs leaning the way they were drawn.
 export function centred(blocks, size) {

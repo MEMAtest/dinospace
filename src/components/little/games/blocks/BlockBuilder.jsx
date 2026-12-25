@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Copy, Eraser, Globe2, House, Lightbulb, Moon, Paintbrush, Play, RotateCcw, RotateCw, Square, Star, Sun, Undo2, Volume2, VolumeX,
+  Blocks, Copy, Eraser, Globe2, House, Lightbulb, Moon, Paintbrush, Play, RotateCcw, RotateCw, Square, Star, Sun, Undo2, Volume2, VolumeX,
 } from 'lucide-react';
 import { GameBackButton } from '../../../shared/Navigation.jsx';
 import HandHint from '../../HandHint.jsx';
@@ -42,7 +42,8 @@ export default function BlockBuilder({ playerId, bigKid, playSfx, speak, soundOn
   const [broken, setBroken] = useState(false);
   const [touched, setTouched] = useState(false);
   const host = useRef(null), world = useRef(null), history = useRef({}), build = useRef(false), aimSpot = useRef(null);
-  const told = useRef(new Set());
+  const told = useRef(new Set()), alive = useRef(null);
+  useEffect(() => () => clearTimeout(alive.current), []);
 
   const blocks = copying ? copying.blocks : save.builds[save.world] ?? NONE;
   const context = copying ? 'copy' : save.world;
@@ -71,6 +72,9 @@ export default function BlockBuilder({ playerId, bigKid, playSfx, speak, soundOn
   const win = (state) => {
     playSfx?.('complete');
     say(SAY.copied);
+    // What he has built comes alive by itself.
+    clearTimeout(alive.current);
+    alive.current = setTimeout(() => { if (world.current) { const acts = world.current.live(true); setGoing(true); if (acts.some((one) => ['drive', 'fly', 'hover'].includes(one))) tell(SAY.steer); } }, 1900);
     if (!saved.current.done.includes(state.id)) {
       store({ done: [...saved.current.done, state.id] });
       onCelebrate?.('You copied it!', 3, 0, 'blockbuilder', { quiet: true, rewardToken: rewardClaimToken('blockbuilder', `copy-${state.id}`) });
@@ -94,11 +98,14 @@ export default function BlockBuilder({ playerId, bigKid, playSfx, speak, soundOn
     return { k: piece, x, y, z, c: fixed ?? colour, r: turnFor(blocks, piece, x, y, z, size) };
   };
 
+  // Building together: the next block glows, and a tap anywhere adds it.
+  const together = Boolean(copying) && !big, nextOne = together && !done ? result.missing[0] : null;
   const act = useRef({});
   useEffect(() => {
     act.current = {
       aim(hit) {
         aimSpot.current = hit;
+        if (nextOne && !going) return { block: nextOne };
         if (!hit || going || done) return null;
         if (tool !== 'add') return { mark: hit.index };
         const block = candidate(hit);
@@ -106,6 +113,7 @@ export default function BlockBuilder({ playerId, bigKid, playSfx, speak, soundOn
       },
       tap(hit) {
         setTouched(true);
+        if (nextOne && !going) { playSfx?.('clack'); change([...blocks, nextOne]); return; }
         if (going || done) { playSfx?.('boing'); return; }
         const next = tool === 'add' ? place(blocks, candidate(hit), size)
           : tool === 'off' ? removeAt(blocks, hit.index) : paintAt(blocks, hit.index, colour);
@@ -155,7 +163,10 @@ export default function BlockBuilder({ playerId, bigKid, playSfx, speak, soundOn
   useEffect(() => {
     world.current?.setBlocks(blocks, build.current);
     build.current = false;
-  }, [blocks]);
+    if (nextOne) world.current?.preview(nextOne);
+    // Only a new block, not every redraw, moves the glow on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blocks, together]);
 
   // Little pictures of each piece, in the colour now chosen.
   useEffect(() => {
@@ -207,9 +218,10 @@ export default function BlockBuilder({ playerId, bigKid, playSfx, speak, soundOn
     setTool('add');
     setPiece(target[0].k);
     setColour(target[0].c === 'white' && PIECE[target[0].k].fixed ? colour : target[0].c);
-    say(SAY.copy);
+    say(big ? SAY.copy : SAY.together);
   };
   const leaveCopy = () => {
+    clearTimeout(alive.current);
     setCopying(null);
     setGoing(false);
     setTool('add');
@@ -244,8 +256,9 @@ export default function BlockBuilder({ playerId, bigKid, playSfx, speak, soundOn
     if (!blocks.length) { playSfx?.('oops'); say(SAY.start); return; }
     const acts = world.current?.live(true) ?? [];
     setGoing(true);
-    playSfx?.(acts.includes('fly') ? 'launch' : acts.includes('drive') ? 'whistle' : 'sparkle');
-    if (acts.length) say(SAY.alive);
+    playSfx?.(acts.includes('fly') || acts.includes('hover') ? 'launch' : acts.includes('drive') ? 'whistle' : 'sparkle');
+    if (acts.some((one) => ['drive', 'fly', 'hover'].includes(one))) say(SAY.steer);
+    else if (acts.length) say(SAY.alive);
     if (!copying && blocks.length >= 8 && !save.cheered) {
       store({ cheered: true });
       onCelebrate?.('It’s alive!', 2, 0, 'blockbuilder', { quiet: true, rewardToken: rewardClaimToken('blockbuilder', 'first-go') });
@@ -269,7 +282,7 @@ export default function BlockBuilder({ playerId, bigKid, playSfx, speak, soundOn
   const shelfColours = copying ? COLOURS.filter((c) => copying.target.some((b) => b.c === c.id && !PIECE[b.k].fixed)) : COLOURS;
 
   return (
-    <div ref={rootRef} className={`bk ${big ? '' : 'bk-little'}`}>
+    <div ref={rootRef} className={`bk ${big ? '' : 'bk-little'}`} data-together={together || undefined}>
       <div className="bk-back">
         <GameBackButton label="Back" onClick={() => { if (copying) { leaveCopy(); return; } cancelNarration?.(); stopGuide(); onBack?.(); }} />
       </div>
@@ -280,7 +293,7 @@ export default function BlockBuilder({ playerId, bigKid, playSfx, speak, soundOn
       <nav className="bk-left" aria-label="Start and places">
         {!copying && <Tool icon={House} word="Start" label="Ready-made builds" onClick={() => openPicker('start')} />}
         {!copying && <Tool icon={Globe2} word="World" onClick={() => openPicker('worlds')} />}
-        {big && <Tool icon={Copy} word="Copy" label="Copy a picture" aria-pressed={Boolean(copying)} onClick={() => (copying ? leaveCopy() : openPicker('copy'))} />}
+        <Tool icon={big ? Copy : Blocks} word={big ? 'Copy' : 'Build'} label={big ? 'Copy a picture' : 'Build a picture together'} aria-pressed={Boolean(copying)} onClick={() => (copying ? leaveCopy() : openPicker('copy'))} />
         <Tool icon={save.night ? Sun : Moon} word={save.night ? 'Day' : 'Night'} onClick={() => { store({ night: !save.night }); playSfx?.('chime'); say(save.night ? SAY.day : SAY.night); }} />
       </nav>
 
@@ -297,7 +310,7 @@ export default function BlockBuilder({ playerId, bigKid, playSfx, speak, soundOn
             </span>
             {done
               ? <button type="button" className="bk-next" aria-label="More pictures" onClick={() => openPicker('copy')}><Star aria-hidden="true" /><b aria-hidden="true">More</b></button>
-              : <button type="button" className="bk-hint" aria-label="Show me the next block" onClick={hint}><Lightbulb aria-hidden="true" /></button>}
+              : big && <button type="button" className="bk-hint" aria-label="Show me the next block" onClick={hint}><Lightbulb aria-hidden="true" /></button>}
           </div>
         )}
       </main>

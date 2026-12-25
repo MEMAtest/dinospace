@@ -1,10 +1,10 @@
 // The 3D board: one finger aims and drops, two fingers turn and zoom.
 import * as THREE from 'three';
 import { isLightDevice, shadowSize, sharpness } from '../../../shared/graphics.js';
-import { WORLD } from './blockCatalog.js';
+import { PIECE, WORLD } from './blockCatalog.js';
 import { createCrowd } from './blockCrowd.js';
 import { groups, pick, tall } from './blockLogic.js';
-import { drive, extent, fly, roadRadius, wanderer } from './blockLife.js';
+import { drive, extent, fly, guided, hover, roadRadius, wanderer } from './blockLife.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DROP = 0.09; // seconds between blocks of a ready-made build
@@ -76,6 +76,11 @@ export function createBlockWorld(canvas, { size, reduced = false, onAim, onTap, 
   const mark = new THREE.Mesh(markGeo, keep(new THREE.MeshBasicMaterial({ color: '#ff3b30', transparent: true, opacity: 0.5, depthWrite: false })));
   mark.visible = false;
   scene.add(mark);
+  // Shows where he has sent his car.
+  const flag = new THREE.Mesh(keep(new THREE.TorusGeometry(0.42, 0.09, 8, 28)), keep(new THREE.MeshBasicMaterial({ color: '#fde047' })));
+  flag.rotation.x = Math.PI / 2;
+  flag.visible = false;
+  scene.add(flag);
 
   let blocks = [], night = false, life = null, falling = new Map(), dirty = true, recolour = true, frame = 0, disposed = false;
   let width = 1, height = 1, yaw = 0.55, yawTo = 0.55, pitch = 0.74, zoom = 1, reach = 0, look = 0, lastTime = 0;
@@ -84,7 +89,7 @@ export function createBlockWorld(canvas, { size, reduced = false, onAim, onTap, 
   // The points which must stay on screen, and the camera that just fits them.
   const inView = () => {
     let top = blocks.reduce((high, b) => Math.max(high, b.y + tall(b.k)), 1);
-    if (life?.groups.some((g) => g.act === 'fly')) top += 3.2;
+    if (life?.groups.some((g) => ['fly', 'hover'].includes(g.act))) top += 3.2;
     const points = [];
     for (const x of [-half, half]) for (const z of [-half, half]) points.push(new THREE.Vector3(x, 0, z));
     for (const b of blocks) points.push(new THREE.Vector3(b.x + 0.5 - half, b.y + tall(b.k) + (top > 6 && life ? 3.2 : 0), b.z + 0.5 - half));
@@ -127,7 +132,8 @@ export function createBlockWorld(canvas, { size, reduced = false, onAim, onTap, 
     if (b.k === 'door') out.door = clamp(s * 1.5, 0, 1) * 1.5;
     if (b.k === 'tree') out.sway = Math.sin(s * 2 + i) * 0.07;
     if (b.k === 'person') out.wave = Math.sin(s * 6 + i) * 0.5;
-    if (actor?.act === 'drive' && b.k === 'wheel') out.roll = -s * 7;
+    if (actor?.act === 'drive' && b.k === 'wheel') out.roll = actor.guide ? (actor.rolled ?? 0) : -s * 7;
+    if (b.k === 'prop') out.spin = s * (actor?.act === 'hover' ? 16 : 5);
     if (actor?.act === 'fly' && b.k === 'jet' && actor.pose.flame) out.flame = s + 0.01;
     return out;
   }
@@ -135,8 +141,14 @@ export function createBlockWorld(canvas, { size, reduced = false, onAim, onTap, 
   function step(t) {
     if (!life) return;
     const s = t - life.began;
+    const dt = Math.min(0.05, Math.max(0, t - (life.last ?? t)));
+    life.last = t;
     for (const group of life.groups) {
-      if (group.move) Object.assign(group.pose, group.move(s));
+      if (group.guide) {
+        Object.assign(group.pose, group.guide.step(dt, s));
+        group.rolled = (group.rolled ?? 0) - dt * 9 * group.pose.moving;
+        if (group.pose.moving < 0.1) flag.visible = false;
+      } else if (group.move) Object.assign(group.pose, group.move(s));
     }
   }
 
@@ -213,6 +225,30 @@ export function createBlockWorld(canvas, { size, reduced = false, onAim, onTap, 
     const o = ray.ray.origin, d = ray.ray.direction;
     return pick(blocks, [o.x + half, o.y, o.z + half], [d.x, d.y, d.z], size);
   };
+  // While things are alive, a finger tells the nearest car or plane where to go.
+  const lead = (x, y, first) => {
+    const movers = life?.groups.filter((g) => ['drive', 'fly', 'hover'].includes(g.act)) ?? [];
+    if (!movers.length) return false;
+    const r = canvas.getBoundingClientRect();
+    ray.setFromCamera({ x: ((x - r.left) / r.width) * 2 - 1, y: 1 - ((y - r.top) / r.height) * 2 }, camera);
+    const o = ray.ray.origin, d = ray.ray.direction, away = -o.y / (Math.min(d.y, -0.05));
+    const gx = o.x + d.x * away + half, gz = o.z + d.z * away + half;
+    const near = (g) => Math.hypot(g.box.cx + g.pose.dx - gx, g.box.cz + g.pose.dz - gz);
+    if (first || !life.led) life.led = movers.reduce((best, g) => (near(g) < near(best) ? g : best));
+    const { led } = life;
+    if (!led.guide) {
+      const mine = new Set([...life.actors].filter(([, g]) => g === led).map(([i]) => i));
+      const wall = new Set(blocks.flatMap((b, i) => (mine.has(i) || PIECE[b.k].friend || life.actors.has(i) || b.y > 1 ? [] : [`${b.x},${b.z}`])));
+      const wide = Math.min(led.box.wide, led.box.deep) / 2 - 0.2;
+      const blocked = led.act === 'drive' ? (px, pz) => [[-wide, 0], [wide, 0], [0, -wide], [0, wide], [0, 0]].some(([dx, dz]) => wall.has(`${Math.floor(px + dx)},${Math.floor(pz + dz)}`)) : undefined;
+      led.guide = guided(led.box, size, led.pose, { blocked, high: led.act === 'drive' ? 0 : 3, speed: led.act === 'drive' ? 3.8 : 4.6 });
+    }
+    led.guide.to(gx, gz);
+    flag.position.set(clamp(gx - half, -roadRadius(size) - 0.9, roadRadius(size) + 0.9), 0.1, clamp(gz - half, -roadRadius(size) - 0.9, roadRadius(size) + 0.9));
+    flag.visible = true;
+    need();
+    return true;
+  };
   const show = (preview) => {
     ghost.fill(preview?.block ? [preview.block] : [], half);
     const target = blocks[preview?.mark];
@@ -234,6 +270,7 @@ export function createBlockWorld(canvas, { size, reduced = false, onAim, onTap, 
     if (fingers.size === 1) {
       gesture = 'aim';
       aimer = e.pointerId;
+      if (lead(e.clientX, e.clientY, true)) { gesture = 'lead'; return; }
       show(onAim?.(hitAt(e.clientX, e.clientY)));
     } else {
       gesture = 'turn';
@@ -246,7 +283,8 @@ export function createBlockWorld(canvas, { size, reduced = false, onAim, onTap, 
     if (!finger) return;
     finger.x = e.clientX;
     finger.y = e.clientY;
-    if (gesture === 'aim' && e.pointerId === aimer) show(onAim?.(hitAt(e.clientX, e.clientY)));
+    if (gesture === 'lead' && e.pointerId === aimer) lead(e.clientX, e.clientY, false);
+    else if (gesture === 'aim' && e.pointerId === aimer) show(onAim?.(hitAt(e.clientX, e.clientY)));
     else if (gesture === 'turn' && fingers.size >= 2) {
       const next = pair();
       yaw = yawTo = yaw - (next.x - pinch.x) * 0.009;
@@ -278,10 +316,10 @@ export function createBlockWorld(canvas, { size, reduced = false, onAim, onTap, 
   canvas.addEventListener('webglcontextlost', lost);
   document.addEventListener('visibilitychange', hide);
 
-  const stop = () => { life = null; road.visible = false; recolour = true; need(); };
+  const stop = () => { life = null; flag.visible = false; road.visible = false; recolour = true; need(); };
 
   // Numbers for checking speed from outside.
-  canvas.blockStats = () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, blocks: blocks.length });
+  canvas.blockStats = () => ({ poses: life?.groups.map((g) => ({ act: g.act, led: Boolean(g.guide), ...g.pose })), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, blocks: blocks.length });
 
   return {
     // `build` drops the new blocks in one by one, in order.
@@ -331,10 +369,11 @@ export function createBlockWorld(canvas, { size, reduced = false, onAim, onTap, 
         indexes.forEach((i) => actors.set(i, group));
         list.push(group);
       };
-      let cars = 0, rockets = 0;
+      let cars = 0, rockets = 0, spinners = 0;
       for (const { list: indexes, act } of found) {
         if (act === 'drive') { const n = cars; cars += 1; add(indexes, act, (box) => (s) => drive(s, box, size, n)); }
         else if (act === 'fly') { const n = rockets; rockets += 1; add(indexes, act, () => (s) => fly(s, n)); }
+        else if (act === 'hover') { const n = spinners; spinners += 1; add(indexes, act, (box) => (s) => hover(s, box, size, n)); }
         else if (act === 'walk') add(indexes, act, (box) => { const ground = new Set(solid); indexes.forEach((i) => ground.delete(`${blocks[i].x},${blocks[i].z}`)); return wanderer(box, ground, size); });
       }
       blocks.forEach((b, i) => {

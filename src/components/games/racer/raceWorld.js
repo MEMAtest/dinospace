@@ -157,7 +157,7 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
     }
     if (!run.stopping && me.s >= FINISH) { run.stopping = true; run.over = 1.7; for (const x of [-4, 0, 4]) burst(spot(FINISH, x, 5), 24, { speed: 7, life: 1.6, size: 1.4, fall: 5 }); on('finish'); }
     if (run.stopping && run.over > 0) { run.over -= dt; if (run.over <= 0) { mode = 'won'; view = 0; me.hop = 2.4; on('won'); } }
-    if (!reduced && run.turbo > 0 && me.speed > 4) for (const x of [-0.42, 0.42]) burst(spot(me.s - 1.6, me.side + x, 0.5 + me.up), 1, { colours: ['#ffb02e', '#ff5d2e', '#fff3b0'], size: 1.5, speed: 2.4, fall: -1, life: 0.4 });
+    if (!reduced && run.turbo > 0 && me.speed > 4) for (const x of [-0.42, 0.42]) burst(spot(me.s - 1.6, me.side + x, 0.5 + me.up), 1, { colours: ['#ffb02e', '#ff5d2e', '#fff3b0'], size: 1.4, speed: 2.2, fall: -1, life: 0.26, carry: { way: way(me.s), speed: me.speed * 0.72 } });
   }
   const way = (s) => { const f = at(s); return new Vector3(Math.sin(f.turn), 0, -Math.cos(f.turn)); };
   function others(dt) {

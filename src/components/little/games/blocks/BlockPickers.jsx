@@ -37,7 +37,7 @@ export default function BlockPickers({ open, thumbs, save, hasBlocks, onStart, o
   }
   return (
     <Sheet label="Pictures to copy" onClose={onClose}>
-      {CHALLENGES.map((c, i) => <Card key={c.id} label={`Picture ${i + 1}`} word={'●'.repeat(i + 1)} img={thumbs[c.id]} star={save.done.includes(c.id)} onClick={() => onCopy(c)} />)}
+      {CHALLENGES.map((c, i) => <Card key={c.id} label={`Picture ${i + 1}`} img={thumbs[c.id]} star={save.done.includes(c.id)} onClick={() => onCopy(c)} />)}
     </Sheet>
   );
 }

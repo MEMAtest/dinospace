@@ -28,8 +28,10 @@ export const paintAt = (blocks, i, c) => (
 // Quarter turns: 0 faces +x, 1 +z, 2 -x, 3 -z. A roof leans against whatever
 // is next to it, or else toward the middle, so there is no turn button.
 export function turnFor(blocks, kind, x, y, z, size) {
-  if (kind !== 'roof') return 0;
+  if (!['roof', 'arch'].includes(kind)) return 0;
   const used = occupied(blocks);
+  // An arch lines up with whatever stands on either side of it.
+  if (kind === 'arch') { const at = (dx, dz) => used.has(key(x + dx, y, z + dz)); return (at(0, 1) || at(0, -1)) && !at(1, 0) && !at(-1, 0) ? 1 : 0; }
   const sides = [[1, 0], [0, 1], [-1, 0], [0, -1]];
   const solid = sides.findIndex(([dx, dz]) => {
     const b = blocks[used.get(key(x + dx, y, z + dz))];
@@ -101,7 +103,7 @@ export function groups(blocks) {
   });
   return out.map((list) => {
     const kinds = new Set(list.map((i) => blocks[i].k));
-    return { list, act: kinds.has('jet') ? 'fly' : kinds.has('wheel') ? 'drive' : kinds.has('face') ? 'walk' : 'stay' };
+    return { list, act: kinds.has('jet') ? 'fly' : kinds.has('prop') ? 'hover' : kinds.has('wheel') ? 'drive' : kinds.has('face') ? 'walk' : 'stay' };
   });
 }
 

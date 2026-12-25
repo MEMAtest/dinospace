@@ -13,6 +13,12 @@ export function extent(blocks, list) {
 
 export const roadRadius = (size) => size * 0.5 + 1.6;
 
+// Which way to turn something so its nose (its longer side) points along (dx, dz).
+export function headingTurn(box, dx, dz) {
+  const turn = Math.atan2(-dz, dx) + (box.deep > box.wide ? Math.PI / 2 : 0);
+  return Math.atan2(Math.sin(turn), Math.cos(turn));
+}
+
 // Out from where it was built onto the ring road, then round and round.
 export function drive(t, box, size, n = 0) {
   const R = roadRadius(size);
@@ -20,10 +26,7 @@ export function drive(t, box, size, n = 0) {
   const out = ease(t / 1.4);
   const a = from + Math.max(0, t - 1.4) * 0.55 + n * 0.5;
   const x = size / 2 + Math.cos(a) * R, z = size / 2 + Math.sin(a) * R;
-  // Nose along the longer side; `turn` points it the way it is going.
-  const nose = box.deep > box.wide ? Math.PI / 2 : 0;
-  let turn = a + Math.PI / 2 - nose;
-  turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+  const turn = headingTurn(box, -Math.sin(a), Math.cos(a));
   return { dx: (x - box.cx) * out, dy: Math.abs(Math.sin(t * 9)) * 0.05, dz: (z - box.cz) * out, turn: turn * out };
 }
 
@@ -56,5 +59,40 @@ export function wanderer(box, solid, size, random = Math.random) {
     turn += Math.atan2(Math.sin(heading - turn), Math.cos(heading - turn)) * 0.15;
     const moving = u < 1;
     return { ...still(), dx: at.x + (to.x - at.x) * u - box.cx, dz: at.z + (to.z - at.z) * u - box.cz, dy: moving ? Math.sin(u * Math.PI) * 0.4 : 0, turn: box.wide === 1 && box.deep === 1 ? turn : 0 };
+  };
+}
+
+// Up a little, then slowly round above the board, like a helicopter.
+export function hover(t, box, size, n = 0) {
+  const up = ease((t - n * 0.4) / 1.4), out = ease((t - 1.2) / 1.6), R = size * 0.3, a = Math.max(0, t - 1.2) * 0.6 + n * 2;
+  const x = size / 2 + Math.cos(a) * R, z = size / 2 + Math.sin(a) * R;
+  return { dx: (x - box.cx) * out, dy: up * 2.6 + Math.sin(t * 2.4) * 0.14 * up, dz: (z - box.cz) * out, turn: headingTurn(box, -Math.sin(a), Math.cos(a)) * out };
+}
+
+// Driven by a finger: it goes to where he points, round anything in the way.
+// `high` is how far off the ground it stays, and `blocked` says where it can't go.
+export function guided(box, size, from, { high = 0, speed = 3.6, blocked = () => false } = {}) {
+  let x = box.cx + from.dx, z = box.cz + from.dz, y = from.dy, turn = from.turn, goal = null, moving = 0, side = 0;
+  const far = roadRadius(size) + 0.9;
+  return {
+    to(gx, gz) { const r = Math.hypot(gx - size / 2, gz - size / 2) || 1, k = Math.min(1, far / r); goal = { x: size / 2 + (gx - size / 2) * k, z: size / 2 + (gz - size / 2) * k }; side = 0; },
+    step(dt, t) {
+      const gap = goal ? Math.hypot(goal.x - x, goal.z - z) : 0;
+      moving += ((gap > 0.25 ? 1 : 0) - moving) * Math.min(1, dt * 6);
+      if (gap > 0.12) {
+        const want = Math.atan2(goal.z - z, goal.x - x), go = Math.min(gap, speed * dt * Math.max(0.25, moving));
+        // Straight there; if something stands in the way, slide round one side of it.
+        const ways = side ? [0, side * 0.5, side, side * 1.5, side * 2, side * 2.6] : [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2];
+        const open = ways.find((w) => [go, go + 0.3].every((far) => !blocked(x + Math.cos(want + w) * far, z + Math.sin(want + w) * far)));
+        if (open !== undefined) {
+          if (open) side = Math.sign(open);
+          const a = want + open; x += Math.cos(a) * go; z += Math.sin(a) * go;
+          const face = headingTurn(box, Math.cos(a), Math.sin(a)); turn += Math.atan2(Math.sin(face - turn), Math.cos(face - turn)) * Math.min(1, dt * 7);
+        }
+      }
+      y += (high - y) * Math.min(1, dt * 2.5);
+      return { dx: x - box.cx, dy: y + (high ? Math.sin(t * 2.4) * 0.12 : Math.abs(Math.sin(t * 9)) * 0.05 * moving), dz: z - box.cz, turn, flame: high > 0, moving };
+    },
+    at: () => ({ x, z }),
   };
 }

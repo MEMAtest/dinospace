@@ -107,3 +107,20 @@ test('catalogue, art and the line budget', () => {
   for (const w of WORLDS) assert.ok(existsSync(new URL(`../public/art/blocks/world-${w.id}.webp`, import.meta.url)));
   assert.ok(BLOCK_LINES.length <= 25 && BLOCK_LINES.join('').length <= 600);
 });
+
+test('a car or plane points the way it is going', async () => {
+  const { drive, guided, headingTurn, hover } = await import('../src/components/little/games/blocks/blockLife.js');
+  for (const box of [{ cx: 5, cz: 5, wide: 4, deep: 2 }, { cx: 5, cz: 5, wide: 2, deep: 4 }]) for (const move of [drive, hover]) for (let t = 4; t < 14; t += 0.9) {
+    const a = move(t, box, 10), b = move(t + 0.01, box, 10), way = Math.atan2(b.dz - a.dz, b.dx - a.dx), nose = headingTurn(box, Math.cos(way), Math.sin(way));
+    assert.ok(Math.abs(Math.atan2(Math.sin(nose - a.turn), Math.cos(nose - a.turn))) < 0.1, `${move.name} ${t}`);
+  }
+  // It goes where it is sent, round a wall that is in the way.
+  const wall = (x, z) => x > 6 && x < 7 && z > 3 && z < 7, one = guided({ cx: 3, cz: 5, wide: 2, deep: 1 }, 10, { dx: 0, dy: 0, dz: 0, turn: 0 }, { blocked: wall });
+  one.to(9, 5); for (let i = 0; i < 500; i += 1) { one.step(0.016, i * 0.016); const { x, z } = one.at(); assert.equal(wall(x, z), false); }
+  const { x, z } = one.at(); assert.ok(Math.hypot(x - 9, z - 5) < 0.4, `${x},${z}`);
+});
+test('arches line up with the blocks beside them, and old builds still load', async () => {
+  const { turnFor } = await import('../src/components/little/games/blocks/blockLogic.js'), at = (x, z) => ({ k: 'block', x, y: 0, z, c: 'red', r: 0 });
+  assert.equal(turnFor([at(1, 2), at(3, 2)], 'arch', 2, 0, 2, 8), 0); assert.equal(turnFor([at(2, 1), at(2, 3)], 'arch', 2, 0, 2, 8), 1);
+  assert.equal(unpack([['jet', 0, 0, 0, 'white', 0], ['prop', 1, 0, 0, 'white', 0], ['dome', 2, 0, 0, 'blue', 0]], 8).length, 3);
+});

@@ -1,6 +1,6 @@
 // Bump the app shell cache when compiled application assets change. Media has
 // its own stable cache so an app upgrade does not discard clips already used.
-const CACHE_NAME = 'amari-discovery-v208';
+const CACHE_NAME = 'amari-discovery-v209';
 const MEDIA_CACHE_NAME = 'amari-discovery-media-v1';
 const PRECACHE_ASSETS = []; // __PRECACHE_ASSETS__
 // The illustrated selectors use public URLs outside the compiled assets.
@@ -9,6 +9,8 @@ const STUDIO_COVERS = [
   'spot', 'pattern', 'memory', 'oddoneout', 'shadowmatch', 'chess', 'tictactoe',
   'jet', 'colormix', 'rocketbuilder', 'writingdesk', 'puzzle', 'trace', 'letters', 'words', 'hangman', 'storybooks',
 ].map(id => `/art/catalog-v3/game-${id}.webp`);
+// 3D characters and things used by Piano Party and Magic Words.
+const THINGS = 'alien amari apple askia ball bear bed bee bell bells blacksheep boat box bridge bunny bus cake camel car cat clownfish cow crab cup dinosaur dog doughnut drum duck egg elephant fox frog giraffe guitar hat heart hen house jet leaf lion melon moon mouse piano pig pip planet robot rocket sheep squid star sun tree turtle van volcano whale zebra'.split(' ');
 // The shared home, Creative Lab and the two flight scenes use public files
 // outside the compiled asset list. Only cache explicitly named visuals.
 const FLIGHT_ART = [
@@ -26,6 +28,9 @@ const RESCUE_SOLAR_ART = [
   '/art/catalog-v3/game-solar.webp', '/art/catalog-v3/game-firerescue.webp', '/art/catalog-v3/game-rescuestreet.webp', '/art/catalog-v3/game-trainbuilder.webp', '/art/catalog-v3/game-blockbuilder.webp', '/art/catalog-v3/game-firstletters.webp', '/art/catalog-v3/game-bigtrace.webp', ...['meadow','river','dino','moon'].map(id => `/art/blocks/world-${id}.webp`), '/art/catalog-v3/game-marblerun.webp', '/art/catalog-v3/game-shop.webp', '/art/catalog-v3/game-band.webp',
   ...['numbertown','firstsounds','wordrescue','eagleeyes','jigsaws','dinopark','spaceexplorer','artstudio'].map(id => `/art/catalog-v3/game-${id}.webp`),
   ...['meadow','dino','snow','beach','city','jungle','moon','candy'].map(id => `/art/train/map-${id}.webp`),
+  ...['racer','tunes','magicwords'].map(id => `/art/catalog-v3/game-${id}.webp`),
+  ...['meadow','dino','snow','candy','space'].map(id => `/art/racer/${id}.webp`),
+  ...THINGS.map(id => `/art/things/${id}.webp`),
   ...['bronto','ankylo','trike','stego','ptero','trex'].map(id => `/art/shadow-match-v1/${id}.webp`),
   ...['para','allo','dillo','carno','cory'].map(id => `/art/shadow-match-v2/${id}.webp`),  '/art/adventures/make-ten.webp', '/art/shadow-match-v2/spino.webp',
   ...['addition','subtraction','timeteller','numberline','fuelup','math','german','worldmap','dino','factfinder','astronaut'].map(id => `/art/catalog-v3/game-${id}.webp`),

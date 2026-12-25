@@ -9,11 +9,11 @@ export const SAY = Object.freeze({
   second: 'You came second! What a race!',
   third: 'You came third! Great driving!',
   fourth: 'You finished the race! Great driving!',
-  fresh: 'Look! You won a new kart!',
+  fresh: 'Look! Here is a new kart for you!',
   locked: 'Finish more races to win this kart!',
 });
 export const PASSES = Object.freeze(['Zoom! You overtook one!', 'Zoom! You overtook another one!', 'You are in front!']);
-export const PRAISE = Object.freeze(['Yes!', 'That’s it!', 'Brilliant!', 'Super!']);
+export const PRAISE = Object.freeze(['Yes!', 'That’s it!', 'Brilliant!', 'Well done!']);
 export const PLACE_LINE = Object.freeze({ 1: SAY.first, 2: SAY.second, 3: SAY.third, 4: SAY.fourth });
 export const KART_WORD = Object.freeze({ racer: 'Racer', dino: 'Dino', rocket: 'Rocket', shark: 'Shark', fire: 'Fire engine', candy: 'Cupcake', monster: 'Monster truck', saucer: 'Flying saucer' });
 export const TELL = Object.freeze({

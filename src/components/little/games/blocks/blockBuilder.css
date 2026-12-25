@@ -37,7 +37,7 @@
 .bk-shelf{grid-area:shelf;display:flex;flex-direction:column;gap:6px;min-width:0}
 .bk-pieces,.bk-colours{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;justify-content:safe center;touch-action:pan-x;padding:2px}
 .bk-pieces::-webkit-scrollbar,.bk-colours::-webkit-scrollbar{display:none}
-.bk-piece{flex:none;width:74px;height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:18px;background:#fff;border:4px solid #d8cff8}
+.bk-piece{flex:none;width:clamp(60px,calc((100vw - 104px)/14),74px);height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:18px;background:#fff;border:4px solid #d8cff8}
 .bk-piece img{width:50px;height:50px;pointer-events:none}
 .bk-piece[aria-pressed=true]{border-color:#7c3aed;background:#fde047}
 .bk-colour{flex:none;width:60px;height:56px;display:grid;place-items:center;border-radius:16px;background:#fff;border:4px solid transparent}
@@ -54,6 +54,9 @@
 .bk-close{position:fixed;top:10px;right:12px;z-index:61;width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center}
 .bk-close svg{width:34px;height:34px}
 .bk-broken{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;font-weight:900;background:#fffc;z-index:2}
+/* Building together needs no pieces to choose from: the picture shows what comes next. */
+.bk[data-together] .bk-shelf{display:none}
+.bk[data-together] .bk-right .bk-tool:not(.bk-go):not(:first-child){display:none}
 @media (max-height:520px){.bk{--tool:56px}.bk-left,.bk-right{gap:4px}}
 @media (orientation:portrait){
   .bk{grid-template:"back . sound" auto "stage stage stage" minmax(0,1fr) "left left left" auto "right right right" auto "shelf shelf shelf" auto/auto minmax(0,1fr) auto}

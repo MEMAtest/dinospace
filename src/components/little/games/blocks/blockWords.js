@@ -7,11 +7,13 @@ export const BLOCK_LINES = Object.freeze([
   'Look, it’s alive!',
   'You copied it!',
   'Put one where it glows.',
+  'Tap where you want it to go!',
+  'Tap, tap, tap to build it!',
 ]);
-const [start, off, paint, alive, copied, hint] = BLOCK_LINES;
+const [start, off, paint, alive, copied, hint, steer, together] = BLOCK_LINES;
 
 export const SAY = Object.freeze({
-  start, off, paint, alive, copied, hint,
+  start, off, paint, alive, copied, hint, steer, together,
   choose: 'Pick a picture to build!',
   copy: 'Let’s build this picture!',
   worlds: 'Where shall we go? Tap a picture!',

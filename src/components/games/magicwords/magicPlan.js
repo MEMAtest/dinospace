@@ -8,7 +8,7 @@ export const SPELLS = Object.freeze({
 });
 export const TINTS = Object.freeze({ red: '#f03a3a', blue: '#2f7dff', pink: '#ff62ab', green: '#2fb84f', gold: '#ffc21f' });
 const SAME = Object.freeze({ rabbit: 'bunny', chicken: 'hen', chick: 'duck', plane: 'jet', ship: 'boat', lorry: 'van', truck: 'van', puppy: 'dog', kitten: 'cat', dino: 'dinosaur', teddy: 'bear', lamb: 'sheep', donut: 'doughnut', small: 'tiny', little: 'tiny', hop: 'jump', twirl: 'spin', present: 'box', taxi: 'car', love: 'heart' });
-export const meaning = (typed) => { const word = String(typed).toLowerCase(); const id = SAME[word] ?? word; return THINGS.includes(id) ? { id, kind: 'thing' } : SPELLS[id] ? { id, kind: SPELLS[id] } : null; };
+export const meaning = (typed) => { const word = String(typed).toLowerCase(); const id = Object.hasOwn(SAME, word) ? SAME[word] : word; return THINGS.includes(id) ? { id, kind: 'thing' } : Object.hasOwn(SPELLS, id) ? { id, kind: SPELLS[id] } : null; };
 // Pictures live in /art/things; a few have a different name there.
 export const artOf = (id) => ({ fish: 'clownfish' })[id] ?? id;
 
@@ -47,7 +47,7 @@ const key = (id) => `${id || 'amari'}_words_v1`;
 export const newMagic = () => ({ version: 1, level: 0, streak: 0, made: 0, recent: [], missed: [], scene: [], sky: 'day' });
 const words = (list, most) => Array.isArray(list) && list.length <= most && list.every((id) => TARGETS.includes(id));
 export const validMagic = (v, big) => Boolean(v) && typeof v === 'object' && v.version === 1 && Number.isInteger(v.level) && v.level >= 0 && v.level < levelsFor(big).length && Number.isInteger(v.streak) && Math.abs(v.streak) <= 5 && Number.isInteger(v.made) && v.made >= 0 && words(v.recent, 5) && words(v.missed, 8)
-  && ['day', 'night', 'rain', 'snow'].includes(v.sky) && Array.isArray(v.scene) && v.scene.length <= SPOTS && v.scene.every((one) => one && THINGS.includes(one.id) && Number.isInteger(one.spot) && one.spot >= 0 && one.spot < SPOTS && (one.tint === null || one.tint in TINTS) && ['big', 'tiny', null].includes(one.size)) && new Set(v.scene.map(({ spot }) => spot)).size === v.scene.length;
+  && ['day', 'night', 'rain', 'snow'].includes(v.sky) && Array.isArray(v.scene) && v.scene.length <= SPOTS && v.scene.every((one) => one && THINGS.includes(one.id) && Number.isInteger(one.spot) && one.spot >= 0 && one.spot < SPOTS && (one.tint === null || Object.hasOwn(TINTS, one.tint)) && ['big', 'tiny', null].includes(one.size)) && new Set(v.scene.map(({ spot }) => spot)).size === v.scene.length;
 export function readMagic(id, big, storage) { try { const v = JSON.parse((storage ?? globalThis.localStorage).getItem(key(id))); return validMagic(v, big) ? v : newMagic(); } catch { return newMagic(); } }
 export function writeMagic(id, value, storage) { try { (storage ?? globalThis.localStorage).setItem(key(id), JSON.stringify(value)); return true; } catch { return false; } }
 

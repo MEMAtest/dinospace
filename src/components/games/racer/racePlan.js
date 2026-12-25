@@ -13,10 +13,10 @@ export const BANK = Object.freeze({
   dots3: run(1, 3), dots6: run(1, 6), num5: run(1, 5), num10: run(1, 10), num20: run(11, 20), tens: [30, 40, 50, 60, 70, 80, 90, 100],
   add5: ['1+1', '2+1', '1+3', '2+2', '3+2', '4+1'], add10: ['3+3', '5+2', '4+4', '6+2', '5+4', '7+3', '6+4', '3+4'], add20: ['5+5', '6+6', '10+4', '8+3', '9+5', '7+7', '10+8', '9+9'],
   sub10: ['3-1', '4-2', '5-2', '6-3', '7-2', '8-4', '9-3', '10-5'], sub20: ['12-2', '11-1', '14-4', '15-5', '12-6', '13-3', '20-10', '18-8'],
-  word1: ['cat', 'dog', 'sun', 'pig', 'bed', 'hat', 'bus', 'red', 'mum', 'big'], word2: ['fish', 'ship', 'frog', 'moon', 'star', 'jump', 'duck', 'tree', 'rain', 'king'],
+  word1: ['cat', 'dog', 'sun', 'pig', 'bed', 'hat', 'bus', 'red', 'cup', 'big'], word2: ['fish', 'ship', 'frog', 'moon', 'star', 'jump', 'duck', 'tree', 'rain', 'king'],
   next: ['2,4,6', '4,6,8', '6,8,10', '5,10,15', '10,20,30', '20,30,40', '7,8,9', '10,9,8', '6,5,4', '10,8,6'],
 });
-const NEAR = { cat: ['cot', 'cap'], dog: ['dig', 'dot'], sun: ['sit', 'run'], pig: ['peg', 'pin'], bed: ['bad', 'beg'], hat: ['hit', 'ham'], bus: ['bug', 'bat'], red: ['rod', 'rat'], mum: ['mud', 'map'], big: ['bag', 'bin'],
+const NEAR = { cat: ['cot', 'cap'], dog: ['dig', 'dot'], sun: ['sit', 'run'], pig: ['peg', 'pin'], bed: ['bad', 'beg'], hat: ['hit', 'ham'], bus: ['bug', 'bat'], red: ['rod', 'rat'], cup: ['cap', 'cut'], big: ['bag', 'bin'],
   fish: ['dish', 'fast'], ship: ['shop', 'chip'], frog: ['flag', 'from'], moon: ['moth', 'soon'], star: ['stop', 'scar'], jump: ['just', 'lamp'], duck: ['dish', 'sock'], tree: ['trip', 'free'], rain: ['ring', 'sail'], king: ['kick', 'ring'] };
 
 // Easiest first. Each race uses the kinds of one level, so nothing jumps about.
@@ -33,7 +33,7 @@ export const lineFor = (id) => {
   if (kind === 'shape') return `Find the ${what}!`;
   if (kind.startsWith('dots')) return `Find ${say(+what)} ${what === '1' ? 'star' : 'stars'}!`;
   if (kind.startsWith('num') || kind === 'tens') return `Find number ${say(+what)}!`;
-  if (kind.startsWith('add')) return `What is ${what.split('+').map((n) => say(+n)).join(' and ')}?`;
+  if (kind.startsWith('add')) return `What is ${what.split('+').map((n) => say(+n)).join(' add ')}?`;
   if (kind.startsWith('sub')) return `What is ${say(+what.split('-')[0])} take away ${say(+what.split('-')[1])}?`;
   if (kind === 'next') return 'What comes next?';
   return `Find the word ${what}!`;

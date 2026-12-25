@@ -6,7 +6,7 @@ const Y = new THREE.Vector3(0, 1, 0);
 const Z = new THREE.Vector3(0, 0, 1);
 
 export function createCrowd(parent, { ghost = false, shadows = false, capacity = 1 } = {}) {
-  const limits = { box: 4200, glow: 420, flame: 420, drum: 1800, cone: 900, ball: 3600, wedge: 420 };
+  const limits = { box: 4200, glow: 420, flame: 420, drum: 1800, cone: 900, ball: 3600, wedge: 420, bridge: 420, dome: 420 };
   const meshes = {};
   const geometries = [], materials = [];
   for (const [name, make] of Object.entries(SHAPES)) {
@@ -68,6 +68,7 @@ export function createCrowd(parent, { ghost = false, shadows = false, capacity =
           position.x = -0.33 + (px + 0.33) * Math.cos(m.door) - (pz - 0.36) * Math.sin(m.door);
           position.z = 0.36 + (px + 0.33) * Math.sin(m.door) + (pz - 0.36) * Math.cos(m.door);
         }
+        if (extra === 'spin' && m?.spin) turn.setFromAxisAngle(Y, m.spin);
         if (extra === 'sway' && m?.sway) position.x += m.sway * (py - 0.8);
         if (extra === 'wave' && m?.wave) { turn.setFromAxisAngle(Z, m.wave); position.y += Math.abs(m.wave) * 0.12; }
         if (extra === 'flame') scale.y *= 1 + 0.25 * Math.sin(m.flame * 40);
