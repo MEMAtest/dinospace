@@ -26,8 +26,8 @@ export function pluck(freq, rate, seconds = 1.1, seed = 7) {
 
 const caches = new WeakMap();
 const cacheOf = (ctx) => { let c = caches.get(ctx); if (!c) { c = new Map(); caches.set(ctx, c); } return c; };
-const kept = (ctx, id, make) => { const c = cacheOf(ctx); if (!c.has(id)) c.set(id, make()); return c.get(id); };
-const fill = (ctx, data) => { const buffer = ctx.createBuffer(1, data.length, ctx.sampleRate); buffer.getChannelData(0).set(data); return buffer; };
+export const kept = (ctx, id, make) => { const c = cacheOf(ctx); if (!c.has(id)) c.set(id, make()); return c.get(id); };
+export const fill = (ctx, data) => { const buffer = ctx.createBuffer(1, data.length, ctx.sampleRate); buffer.getChannelData(0).set(data); return buffer; };
 const noise = (ctx) => kept(ctx, 'noise', () => {
   let state = 12345;
   return fill(ctx, Float32Array.from({ length: Math.floor(ctx.sampleRate * 0.5) }, () => { state = (state * 16807) % 2147483647; return state / 2147483647 * 2 - 1; }));
@@ -53,7 +53,7 @@ export function makeMaster(ctx) {
 }
 
 // Each voice plays into `out` and hands back what is needed to stop it early.
-function voice(ctx, out, time, length) {
+export function voice(ctx, out, time, length) {
   const bus = ctx.createGain(), sources = [], nodes = [bus];
   bus.connect(out);
   const gain = (value = 0, to = bus) => { const g = ctx.createGain(); g.gain.value = value; g.connect(to); nodes.push(g); return g; };

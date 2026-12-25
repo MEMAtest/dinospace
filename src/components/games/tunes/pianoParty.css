@@ -1,0 +1,40 @@
+.pp-game{--ink:#24305c;display:flex;flex-direction:column;width:100%;height:100dvh;background:#ff8ac4;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
+.pp-game button{touch-action:manipulation}
+.pp-game .little-focus-header{max-width:none;gap:clamp(6px,1.1vw,14px)}
+.pp-gap{flex:1}
+.pp-game .pp-top{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:none;width:clamp(54px,9.4vmin,76px);height:clamp(52px,8.6vmin,68px);border-radius:16px;background:#fff;border:3px solid #cfe0f5;color:var(--ink)}
+.pp-top svg{width:44%;height:auto;aspect-ratio:1}.pp-top b{font-size:clamp(11px,1.7vmin,14px);line-height:1.1;font-weight:800}
+.pp-game .pp-ask{background:#0ea5e9;border-color:#fff;color:#fff}.pp-ask i{font:900 clamp(23px,4vmin,34px)/1 system-ui}
+.pp-top:active,.pp-song:active,.pp-voice:active{scale:.93}
+.pp-game button:focus-visible{outline:5px solid #facc15;outline-offset:2px}
+.pp-game .pp-voice{position:relative;flex:none;display:grid;place-items:center;width:clamp(74px,14vmin,116px);height:clamp(52px,8.6vmin,68px);padding:0 0 7px;border-radius:18px;background:#fff3c4;border:4px solid #ffb52e;transition:opacity .2s}
+.pp-voice img{height:clamp(44px,7.6vmin,60px);width:auto;margin-top:-3px}.pp-voice i{position:absolute;bottom:3px;display:flex;gap:4px}.pp-voice u{width:6px;height:6px;border-radius:50%;background:#d9c48a}.pp-voice u[data-on]{background:#ef5a2a}.pp-voice:disabled{opacity:.45}
+.pp-stage{position:relative;flex:1;min-height:0;overflow:hidden}
+.pp-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pp-plain{position:absolute;inset:0;display:grid;place-items:center;color:#fff}.pp-plain svg{width:30%;height:auto}
+.pp-songs{position:absolute;inset:clamp(8px,1.6vmin,16px) 0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(6px,.9vw,12px);padding:0 8px;z-index:2}
+.pp-game .pp-song{position:relative;display:grid;place-items:center;width:clamp(62px,8.6vw,112px);aspect-ratio:1;border-radius:24%;background:#ffffffeb;border:4px solid #fff;box-shadow:0 5px 14px #0003;animation:pp-in .35s backwards}
+.pp-song img{width:88%}.pp-song span{position:absolute;right:-5px;top:-9px;font-size:clamp(22px,3.6vmin,32px);line-height:1;color:#ffc91f;-webkit-text-stroke:1.6px #24305c}
+.pp-game .pp-song[data-next]{border-color:#ffcf2e;background:#fffbe0;animation:pp-beat 1.5s infinite}
+.pp-bar{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0 clamp(0px,3vw,60px)}
+.pp-bar img{width:clamp(40px,8vmin,60px);background:#fff;border-radius:26%;padding:2px}.pp-bar i{flex:1;min-width:20px;height:clamp(13px,2.4vmin,20px);border-radius:99px;background:#d5e2f5;overflow:hidden}.pp-bar u{display:block;height:100%;border-radius:99px;background:#ffb52e;transition:width .25s}
+/* The keys */
+.pp-keys{flex:none;display:flex;height:clamp(168px,33dvh,330px);padding:0 0 max(8px,env(safe-area-inset-bottom));background:#3b2f7a;border-top:clamp(8px,1.6vmin,14px) solid #4b3d96;touch-action:none;position:relative;z-index:3}
+.pp-game .pp-key{position:relative;flex:1;min-width:0;padding:0 clamp(1px,.35vw,5px);background:none;border:0;touch-action:none}
+.pp-key>span{display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%;padding-bottom:clamp(8px,2vmin,20px);border-radius:0 0 clamp(14px,2.8vmin,28px) clamp(14px,2.8vmin,28px);background:linear-gradient(#ffffff40,#ffffff00 32%),var(--c);box-shadow:inset 0 -12px 0 #00000026,0 6px 0 #1f1750;color:#fff;font-size:clamp(20px,5.4vmin,46px);font-weight:900;text-shadow:0 2px 3px #0005}
+.pp-key>span.is-hit{animation:pp-hit .3s}
+.pp-key[data-dim]>span{filter:saturate(.8) brightness(.86)}
+.pp-key[data-want]{z-index:2}.pp-key[data-want]>span{box-shadow:inset 0 -12px 0 #00000026,inset 0 0 0 clamp(5px,1vmin,9px) #fff,0 0 34px 8px #fff;animation:pp-want .8s infinite}
+/* The guitar has strings that shake. */
+.pp-game[data-voice=guitar] .pp-key>span{border-radius:0;background:linear-gradient(90deg,transparent calc(50% - 4px),#fff calc(50% - 4px) calc(50% + 4px),transparent calc(50% + 4px)),repeating-linear-gradient(transparent 0 27%,#ffe9b8 27% 30%),linear-gradient(90deg,#00000030,#0000 30% 70%,#00000030),var(--c)}
+.pp-game[data-voice=guitar] .pp-key>span.is-hit{animation:pp-string .35s}
+.pp-game[data-voice=bells] .pp-key>span{height:calc(100% - var(--drop,0px));border-radius:20px;background:radial-gradient(circle at 50% 14%,#fff 0 7px,#0000 8px),linear-gradient(100deg,#ffffff70,#ffffff00 40%),var(--c)}
+.pp-game[data-voice=bells] .pp-key:nth-child(n+4)>span{--drop:12px}.pp-game[data-voice=bells] .pp-key:nth-child(n+7)>span{--drop:26px}
+@keyframes pp-hit{0%{transform:translateY(9px);filter:brightness(1.45)}100%{transform:none}}
+@keyframes pp-string{0%,100%{background-position:0 0,0 0,0 0,0 0}20%{background-position:7px 0,0 0,0 0,0 0;filter:brightness(1.3)}40%{background-position:-6px 0,0 0,0 0,0 0}60%{background-position:4px 0,0 0,0 0,0 0}80%{background-position:-2px 0,0 0,0 0,0 0}}
+@keyframes pp-want{50%{filter:brightness(1.28);transform:translateY(5px)}}
+@keyframes pp-beat{50%{scale:1.09}}
+@keyframes pp-in{from{scale:.4;opacity:0}}
+@media (max-width:560px){.pp-game .pp-song{width:calc((100% - 48px)/5)}}
+@media (max-height:460px){.pp-keys{height:130px}.pp-game .pp-song{width:54px}}
+@media (prefers-reduced-motion:reduce){.pp-game *{animation:none!important;transition:none!important}}
