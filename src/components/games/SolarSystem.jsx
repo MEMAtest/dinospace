@@ -903,16 +903,8 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
           </div>
         )}
         <div className="solar-callout">
-          <strong>{overview ? 'Our Solar System' : name}</strong>
-          <span>{overview ? 'Sizes and distances simplified' : selectedPlanet.subtitle}</span>
-          {!overview && !flying && (
-            <div className="solar-stat-pills" aria-label={`${name} quick stats`}>
-              <span className="solar-stat-pill">🌡️ {selectedPlanet.temperature}</span>
-              {selectedPlanet.stats.slice(0, 2).map((st) => (
-                <span key={st.label} className="solar-stat-pill">{st.label}: {st.value}</span>
-              ))}
-            </div>
-          )}
+          <strong>{overview ? 'Our Solar System' : `${name} World`}</strong>
+          <span>{overview ? 'Tap any planet to fly there' : selectedPlanet.subtitle}</span>
         </div>
         <div className="solar-stage-controls">
           <button
@@ -926,11 +918,12 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
           >
             ☄️ Meteors
           </button>
-          <div className="solar-speed-group" role="group" aria-label="Orbit speed">
+          <div className="solar-speed-group" role="group" aria-label="Planet spin speed">
+            <span className="solar-speed-label">Spin:</span>
             {[
-              { id: 0.25, label: '🐢', title: 'Gentle drift' },
-              { id: 0.5, label: '🚀', title: 'Calm orbit' },
-              { id: 1.5, label: '⚡', title: 'Fast orbit' },
+              { id: 0.25, label: '🐢 Slow', title: 'Slow spin' },
+              { id: 0.5, label: '🚀 Calm', title: 'Calm spin' },
+              { id: 1.5, label: '⚡ Fast', title: 'Fast spin' },
             ].map((sp) => (
               <button
                 key={sp.id}
@@ -977,6 +970,14 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
         <button type="button" className="focus-game-button mt-3" onClick={closeOptions}>Back to exploration</button>
       </> : <>
         <section className="solar-console">
+          {!overview && !flying && (
+            <div className="solar-stat-pills" aria-label={`${name} quick stats`}>
+              <span className="solar-stat-pill">🌡️ {selectedPlanet.temperature}</span>
+              {selectedPlanet.stats.slice(0, 2).map((st) => (
+                <span key={st.label} className="solar-stat-pill">{st.label}: {st.value}</span>
+              ))}
+            </div>
+          )}
           {stage === 'compare' && fact && <p className="solar-last">{fact}</p>}
           {stage === 'complete' ? <h2 className="solar-prompt">{prompt}</h2> : <p className="solar-prompt" aria-live="polite">{prompt}</p>}
           {saveWarning && <p role="alert">{saveWarning}</p>}
@@ -1021,23 +1022,46 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
           </> : <>
             {stage === 'discover' && <>
               <div className="solar-discovery-meter">
-                <p>Discoveries <strong data-solar-facts-seen>{mission.factsSeen.length}/3</strong></p>
+                <p>
+                  <strong>Step 1 of 2:</strong> Tap any 3 facts below to learn about {name}{' '}
+                  (<strong data-solar-facts-seen>{mission.factsSeen.length}/3</strong>)
+                </p>
                 <progress aria-label="Discoveries seen" value={mission.factsSeen.length} max={3} />
               </div>
-              <div className="solar-focus-facts solar-numbered" aria-label="Discovery facts">
-                {facts.map((text,index) => <button key={text} type="button" aria-label={`Discovery ${index+1}`} className="focus-game-button" disabled={Boolean(pendingSave)||flying} onClick={() => handleFact(index)} aria-pressed={mission.factsSeen.includes(index)}>
-                  {mission.factsSeen.includes(index) ? '✓' : index+1}
-                </button>)}
+              <div className="solar-fact-cards" aria-label="Discovery facts">
+                {facts.map((text, index) => {
+                  const picked = mission.factsSeen.includes(index);
+                  return (
+                    <button
+                      key={text}
+                      type="button"
+                      aria-label={`Discovery ${index + 1}: ${text}`}
+                      className={`solar-fact-card${picked ? ' is-seen is-active' : ''}`}
+                      disabled={Boolean(pendingSave) || flying}
+                      onClick={() => {
+                        orreryRef.current?.rotate('y', 0.45);
+                        handleFact(index);
+                      }}
+                      aria-pressed={picked}
+                    >
+                      <span className="solar-fact-num">{picked ? '✓' : index + 1}</span>
+                      <span className="solar-fact-text">{text}</span>
+                    </button>
+                  );
+                })}
               </div>
             </>}
             {stage === 'challenge' && <>
+              <div className="solar-discovery-meter">
+                <p><strong>Step 2 of 2: Space Quiz!</strong> Tap the right answer below.</p>
+              </div>
               <div className="solar-focus-facts solar-answers" aria-label="Choose your answer">
                 {quizOptions.map(option => <button key={option} type="button" className="focus-game-button" disabled={Boolean(pendingSave)} onClick={() => handleQuiz(option)}>{option}</button>)}
               </div>
               {quizFeedback && <p role="status" className="solar-last">{quizFeedback.startsWith('Not quite') ? `Try again. ${facts[quizClues[name]]}` : quizFeedback}</p>}
             </>}
-            {stage === 'complete' && <p role="status">Your {name} mission is saved in the discovery passport.</p>}
-            {stage === 'compare' && <button type="button" className="focus-game-button is-primary" onClick={() => continueMission('challenge')}>Next: Challenge</button>}
+            {stage === 'complete' && <p role="status" className="solar-last">🎉 Your {name} mission is saved in the discovery passport!</p>}
+            {stage === 'compare' && <button type="button" className="focus-game-button is-primary" onClick={() => continueMission('challenge')}>Next: Take the {name} Quiz →</button>}
             {stage === 'complete' && <button type="button" className="focus-game-button is-primary" onClick={() => setMission(null)}>Explore another world</button>}
           </>}
           <p className="solar-passport" ><span aria-hidden="true">💡 {Object.keys(discoveredFacts).length} · 🚀 {Object.keys(completedQuizzes).length} · 🏅 {badges.length}</span><span className="said">Passport: {counted(Object.keys(discoveredFacts).length, 'fact')}, {counted(Object.keys(completedQuizzes).length, 'mission')}, {counted(badges.length, 'badge')}</span></p>
