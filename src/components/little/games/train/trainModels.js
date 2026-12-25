@@ -296,10 +296,10 @@ export function bake(group, material, glow = null) {
     join(root, bright, glow, true);
   };
   melt(group, wheels);
-  wheels.forEach((axle) => melt(axle, []));
+  wheels.forEach((axle) => melt(axle, wheels.filter((other) => other !== axle)));
   return group;
 }
-export const unbake = (group) => group.traverse((node) => { if (node.userData.baked) node.geometry.dispose(); });
+export const unbake = (group) => group.traverse((node) => { if (node.userData.baked) node.geometry.dispose(); node.skeleton?.dispose(); });
 
 // The signal beside the points: a lamp for each way, and a post to hold them.
 export function buildSignal(k) {

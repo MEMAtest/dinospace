@@ -104,6 +104,16 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - **The train for two** (`games/train/TogetherTrain.jsx`, `PairPanels.jsx`, `pairPlan.js`): Together button in "My own". One loads passengers, the other drives; three deliveries, then swap. It plays on a copy in memory of the boys' own line (needs a train and two stations) or a ready-made loop, and saves nothing. A trip only counts once the train has really travelled (`arriving`).
 - `together/TogetherButton.jsx` and `together/Party.jsx` are shared by the Shop and the train.
 
+## v211 (25 December 2026)
+
+World Quest's animals look real: one smooth skin each, true proportions, markings, and knees that bend.
+
+- **Sculptures** are in `scripts/animals/` (`land`, `sea`, `ice`, `forest`), listed in `species.mjs`. `npm run animals` makes all of them and `npm run animals zebra lion` only those. It writes `animalData.js`: never edit that by hand.
+- **How one is made:** `egg` and `tube` shapes melt together (`k` is how softly), `bone` adds a moving part, `paint` gives the colour at each point, `ripple` adds wrinkles and tufts, `eye` and `line` (mouths) find the skin by themselves. Shading in the folds is painted in.
+- **In the game,** `animals.js` opens them. Bones are the same swinging parts as before, so `leg`, `arm` and `swing` work as they did; `knee` is new.
+- **Several animals in one model** (`hermit`, `huddle`, `slothhome`, `tadpole`) use `join()` in `questModels.js`.
+- **`test/worldQuestAnimals.test.mjs`** fails if an animal is missing, too heavy, or does not stand on the ground.
+
 ## v210 (25 December 2026)
 
 World Quest has two new places: **Antarctica** (Snow Cruiser) and the **rainforest** (Jungle Hopper). That makes 5 places and 25 missions.

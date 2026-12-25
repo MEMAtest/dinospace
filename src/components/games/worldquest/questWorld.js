@@ -86,10 +86,10 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
     if (one.sunk) body.position.y -= one.sunk;
   }
   function swing(part, now, speed, dt, joy = false) {
-    const { swing: s, leg, roll, spin, arm } = part.userData;
+    const { swing: s, leg, roll, spin, arm, knee } = part.userData;
     if (part.userData.blades) { part.rotation.x += dt * power * 9; return; } if (roll) { part.rotation.z -= speed * dt / roll; return; } if (spin) { part.rotation.x += dt * (spin * (0.3 + Math.min(1, speed / 5))); return; }
     if (joy && arm) { part.rotation.x = -arm * (2.35 + Math.sin(now / 130 + arm) * 0.35); return; }
-    if (!s || reduced) return; const [axis, by, fast, when] = s; part.rotation[axis] = Math.sin(now / 1000 * fast * (leg ? 1.5 : 1) + when) * by * (leg ? Math.min(1, speed / 3) : 1);
+    if (!s || reduced) return; const [axis, by, fast, when] = s; if (knee) { part.rotation.z = -Math.max(0, Math.cos(now / 1000 * fast * 1.5 + when)) * by * Math.min(1, speed / 3); return; } part.rotation[axis] = Math.sin(now / 1000 * fast * (leg ? 1.5 : 1) + when) * by * (leg ? Math.min(1, speed / 3) : 1);
   }
 
   // ---- the crew's ride --------------------------------------------------------
