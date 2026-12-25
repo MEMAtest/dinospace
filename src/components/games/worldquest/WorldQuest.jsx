@@ -6,16 +6,17 @@ import CurriculumQuest from '../CurriculumQuest.jsx';
 import Mission from './Mission.jsx';
 import { Museum, Passport } from './QuestBooks.jsx';
 import { Icon } from './QuestIcons.jsx';
-import { FINDS, KEEP, MISSIONS, PLACE_IDS, missionsIn } from './questPlan.js';
+import { FINDS, KEEP, MISSIONS, PLACES, PLACE_IDS, missionsIn } from './questPlan.js';
 import { alarmAt, doneIn, nextIn, readQuest, writeQuest } from './questStore.js';
-import { PLACE_WORDS, SAY, TALK, TELL } from './questWords.js';
+import { PLACE_WORDS, QUEST_LINES, SAY, TALK, TELL } from './questWords.js';
 import { createQuestWorld } from './questWorld.js';
 import { printCanvas } from './oldModels.js';
 import { useCrew } from './useCrew.js';
+import { keepVoices } from '../../../data/keepVoices.js';
 import './worldQuest.css';
 
-const RIDES = { ocean: 'sub', savanna: 'truck', egypt: 'buggy' };
-const PRINTS = ['elephant', 'giraffe', 'lion', 'ostrich', 'camel'];
+const RIDES = Object.fromEntries(PLACE_IDS.map((place) => [place, PLACES[place].ride]));
+const PRINTS = ['elephant', 'giraffe', 'lion', 'ostrich', 'camel', 'penguin', 'jaguar'];
 
 function Quest({ playerId, playSfx, soundOn, onToggleSound, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange, onQuiz }) {
   const [save, setSave] = useState(() => readQuest(playerId)), [view, setView] = useState('globe'), [mission, setMission] = useState(null), [run, setRun] = useState(0), [flying, setFlying] = useState(false), [panel, setPanel] = useState(null), [curtain, setCurtain] = useState(null);
@@ -52,6 +53,7 @@ function Quest({ playerId, playSfx, soundOn, onToggleSound, cancelNarration, onB
     return () => { live = false; clearTimeout(taking.current); taking.current = null; stop(); world.current = null; made?.dispose(); canvas.remove(); };
   }, [ask, openGlobe, reduced, stop, worlds]);
 
+  useEffect(() => keepVoices(QUEST_LINES), []);
   const hello = useRef(false);
   useEffect(() => { if (!ready || view !== 'globe' || hello.current) return; hello.current = true; soon(400, () => { say(save.visits ? SAY.globe : SAY.hello); then(TALK[call].call); }); }, [call, ready, save.visits, say, soon, then, view]);
   // Keep his ship clear of the tray and the cards at the bottom.

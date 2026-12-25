@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MISSIONS, PLACES, PLACE_IDS, QUESTIONS, homeOf, missionsIn, plan, scatter, seaFloor } from '../src/components/games/worldquest/questPlan.js';
+import { FINDS, KEEP, MISSIONS, PLACES, PLACE_IDS, QUESTIONS, homeOf, missionsIn, plan, scatter, seaFloor, skeleton } from '../src/components/games/worldquest/questPlan.js';
 import { alarmAt, doneIn, finishMission, newQuest, nextIn, readQuest, reviewFor, validQuest, writeQuest } from '../src/components/games/worldquest/questStore.js';
-import { ASK, MEET, PHOTO, PICTURE, QUEST_LINES, SEAS, TALK, WORD } from '../src/components/games/worldquest/questWords.js';
+import { ASK, LANDS, MEET, PHOTO, PICTURE, PLACE_WORDS, QUEST_LINES, SEAS, TALK, WORD } from '../src/components/games/worldquest/questWords.js';
 
 const every = (run) => { for (const id of Object.keys(MISSIONS)) for (const level of [0, 1, 2]) for (let visit = 0; visit < 8; visit += 1) run(plan(id, { level, visit }), `${id} ${level} ${visit}`); };
 
-test('three places with five missions each, and every step has its words', () => {
-  assert.equal(PLACE_IDS.length, 3);
+test('five places with five missions each, and every step has its words', () => {
+  assert.equal(PLACE_IDS.length, 5);
   for (const place of PLACE_IDS) assert.equal(missionsIn(place).length, 5);
   for (const { id, steps, place, sea } of Object.values(MISSIONS)) {
     const talk = TALK[id];
@@ -53,16 +53,36 @@ test('it gets harder after two easy missions and easier after two hard ones', ()
 
 test('new missions come first, and the alarm moves round the world', () => {
   let save = newQuest(); const seen = [];
-  for (let i = 0; i < 15; i += 1) { const place = alarmAt(save), id = nextIn(save, place); assert.notEqual(place, save.last && MISSIONS[save.last].place); seen.push(id); save = finishMission(save, id, { answers: [{ q: MISSIONS[id].steps.at(-1).q, ok: true }] }); }
-  assert.equal(new Set(seen).size, 15); PLACE_IDS.forEach((place) => assert.equal(doneIn(save, place), 5));
+  for (let i = 0; i < 25; i += 1) { const place = alarmAt(save), id = nextIn(save, place); assert.notEqual(place, save.last && MISSIONS[save.last].place); seen.push(id); save = finishMission(save, id, { answers: [{ q: MISSIONS[id].steps.at(-1).q, ok: true }] }); }
+  assert.equal(new Set(seen).size, 25); PLACE_IDS.forEach((place) => assert.equal(doneIn(save, place), 5));
   assert.ok(reviewFor(save, 'turtle'));
 });
 
 test('a save comes back whole, and a broken one starts again', () => {
   const box = new Map(), storage = { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, v) }, save = finishMission(newQuest(), 'lamp', { answers: [{ q: 'brush', ok: true }] });
   writeQuest('amari', save, storage); assert.deepEqual(readQuest('amari', storage), save); assert.deepEqual(readQuest('askia', storage), newQuest());
-  for (const bad of ['{', 'null', '[]', JSON.stringify({ ...save, done: { nope: 1 } }), JSON.stringify({ ...save, level: { ocean: 9, savanna: 0, egypt: 0 } }), JSON.stringify({ ...save, extra: 1 }), JSON.stringify({ ...save, missed: ['air', 'air'] })]) { box.set('amari_world_quest_v1', bad); assert.deepEqual(readQuest('amari', storage), newQuest()); }
+  for (const bad of ['{', 'null', '[]', JSON.stringify({ ...save, done: { nope: 1 } }), JSON.stringify({ ...save, level: { ...save.level, ocean: 9 } }), JSON.stringify({ ...save, extra: 1 }), JSON.stringify({ ...save, missed: ['air', 'air'] })]) { box.set('amari_world_quest_v1', bad); assert.deepEqual(readQuest('amari', storage), newQuest()); }
   assert.doesNotThrow(() => writeQuest('amari', save, { setItem() { throw Error('full'); } }));
+});
+
+test('a save from when there were three places keeps every stamp', () => {
+  const box = new Map(), storage = { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, v) };
+  const old = { version: 1, done: { turtle: 3, toy: 1 }, level: { ocean: 2, savanna: 1, egypt: 0 }, streak: { ocean: 1, savanna: -1, egypt: 0 }, right: { air: 2 }, missed: ['past'], visits: 4, last: 'toy' };
+  box.set('amari_world_quest_v1', JSON.stringify(old)); const now = readQuest('amari', storage);
+  assert.deepEqual(now, { ...old, level: { ...old.level, antarctica: 0, rainforest: 0 }, streak: { ...old.streak, antarctica: 0, rainforest: 0 } }); assert.ok(validQuest(now));
+  assert.equal(alarmAt(now), 'savanna'); assert.ok(validQuest(finishMission(now, 'chick', {})));
+  for (const bad of [{ ...old, level: { ocean: 2, moon: 1 } }, { ...old, level: null }, { ...old, streak: [] }]) { box.set('amari_world_quest_v1', JSON.stringify(bad)); assert.ok(validQuest(readQuest('amari', storage))); }
+});
+
+test('every place is named, and every mission has something to show and to keep', () => {
+  for (const place of PLACE_IDS) { assert.ok(PLACE_WORDS[place]); assert.equal(place !== 'ocean', Boolean(LANDS[place])); }
+  for (const id of Object.keys(MISSIONS)) { assert.equal(FINDS[id].length, 3); assert.ok(WORD[KEEP[id]], id); }
+  assert.equal(new Set(Object.values(KEEP)).size, Object.keys(MISSIONS).length);
+});
+
+test('the dinosaur starts with only the bones he does not have to find', () => {
+  assert.deepEqual([skeleton([]), skeleton(['bskull', 'bleg', 'btail', 'brib']), skeleton(['bskull'])], ['bones15', 'bones0', 'bones14']);
+  for (const level of [0, 1, 2]) { const { steps } = plan('dino', { level }), fit = steps.find((step) => step.do === 'fit'); assert.equal(fit.shapes.length, level + 2); assert.equal(fit.model, skeleton(fit.shapes)); assert.equal(steps.find((step) => step.do === 'rub').model, fit.model); }
 });
 
 test('nothing said is long', () => QUEST_LINES.forEach((line) => assert.ok(line.split(/\s+/).length <= 15, line)));

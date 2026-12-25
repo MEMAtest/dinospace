@@ -104,6 +104,18 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - **The train for two** (`games/train/TogetherTrain.jsx`, `PairPanels.jsx`, `pairPlan.js`): Together button in "My own". One loads passengers, the other drives; three deliveries, then swap. It plays on a copy in memory of the boys' own line (needs a train and two stations) or a ready-made loop, and saves nothing. A trip only counts once the train has really travelled (`arriving`).
 - `together/TogetherButton.jsx` and `together/Party.jsx` are shared by the Shop and the train.
 
+## v210 (25 December 2026)
+
+World Quest has two new places: **Antarctica** (Snow Cruiser) and the **rainforest** (Jungle Hopper). That makes 5 places and 25 missions.
+
+- **Old saves** are filled in by `grown()` in `questStore.js`, so no stamps are lost. A new place needs nothing more there.
+- **New kinds of step:** `rub` also takes `snow`, `ice`, `lid`, `vine` and `leaf`; `pump` also takes `wind` and `rain` (see `PUMPS` in `Mission.jsx`; `grow` turns seeds into trees); `order` with `first: true` asks "which comes first?" instead of "which is oldest?"; `count` takes any animal (`who`) and place (`near`).
+- **The dinosaur** (`dino`) is one model with a bit for each bone (`bones0` to `bones15`); `skeleton(missing)` in `questPlan.js` names the right one.
+- **Models** are in `iceModels.js` and `jungleModels.js`. Colours for each place are one line each: `GROUND` in `questScenery.js`, `DUST`, `PRINT` and `PARTY` in `questWorld.js`, `--c` in `worldQuest.css`.
+- **Counting** stands the herd in two rows, so all of them fit on a phone.
+- **Voices:** `aloud()` in `scripts/generate-offline-voices.mjs` respells words the voice reads wrongly ("tapir"). World Quest now keeps its voices for offline play.
+- World Quest is on Amari's side only, as before.
+
 ## v209 (25 December 2026)
 
 Two releases had split: the live one (v206, v208) and a different "v207" on `main` (last commit `6220ea33`). v209 brings them together. It was not a file merge: the good ideas from `main` were rebuilt simply, and `main` was then joined with `git merge -s ours`, so its history is kept but its files are not. To see an old screen, use `git show 6220ea33:<path>`.

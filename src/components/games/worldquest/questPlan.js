@@ -5,6 +5,8 @@ export const PLACES = Object.freeze({
   ocean: { id: 'ocean', ride: 'sub', name: 'Ocean', half: [27, 30], start: [-4, -3.4] },
   savanna: { id: 'savanna', ride: 'truck', name: 'Savanna', half: [27, 13], start: [-17, 5] },
   egypt: { id: 'egypt', ride: 'buggy', name: 'Egypt', half: [27, 13], start: [-17, 5] },
+  antarctica: { id: 'antarctica', ride: 'cruiser', name: 'Antarctica', half: [27, 13], start: [-17, 5] },
+  rainforest: { id: 'rainforest', ride: 'hopper', name: 'Rainforest', half: [27, 13], start: [-17, 5] },
 });
 export const PLACE_IDS = Object.freeze(Object.keys(PLACES));
 
@@ -14,8 +16,8 @@ export const seaFloor = (x) => { const t = Math.min(1, Math.max(0, (x + 9) / 21)
 // A step is one thing to do. `at` lists a few spots, so another visit differs.
 // find    drive to somebody (or a buried thing)
 // gather  drive over each one         photo   drive close to each one
-// rub     slide a finger over it      pump    tap to fill the waterhole
-// pick    drag the right thing over   order   oldest first
+// rub     slide a finger over it      pump    tap for water, wind or rain
+// pick    drag the right thing over   order   oldest first, or what comes `first`
 // lead    somebody follows you home   ask     one question about what he saw
 const list = [
   // ---- the ocean -------------------------------------------------------------
@@ -102,6 +104,65 @@ const list = [
     { do: 'rub', who: 'toyhorse', kind: 'sand', n: [12, 15, 18] },
     { do: 'order', items: ['toyhorse', 'teddy', 'robot'] },
     { do: 'ask', q: 'past' }] },
+  // ---- Antarctica --------------------------------------------------------------
+  { id: 'chick', place: 'antarctica', who: 'chick', pin: [-75, -27], steps: [
+    { do: 'find', who: 'chick', tracks: 'penguin', at: [[9, -6], [11, 6], [5, 8]], others: [['seal', [10, 6], [4, -8], [12, -4]]] },
+    { do: 'rub', who: 'chick', kind: 'snow', n: [7, 9, 11] },
+    { do: 'pick', who: 'chick', right: 'bluefish', wrong: ['cupcake', 'leaves'] },
+    { do: 'lead', who: 'chick', to: [[20, 1], [19, -4], [20, 3]], family: 'emperor' },
+    { do: 'ask', q: 'swim' }] },
+  { id: 'ship', place: 'antarctica', who: 'iceship', pin: [-72, -10], steps: [
+    { do: 'find', who: 'iceship', at: [[10, -3], [7, 4], [12, 3]] },
+    { do: 'rub', who: 'iceship', kind: 'ice', n: [9, 12, 15] },
+    { do: 'order', items: ['icecube', 'icemelt', 'puddle'], first: true },
+    { do: 'ask', q: 'ice' }] },
+  { id: 'dino', place: 'antarctica', who: 'skeleton', pin: [-80, 30], steps: [
+    { do: 'find', who: 'snowmound', at: [[8, -5], [11, 5], [3, -7]] },
+    { do: 'rub', who: 'skeleton', kind: 'snow', n: [12, 15, 18] },
+    { do: 'fit', who: 'skeleton', whole: 'cryo', shapes: ['bskull', 'bleg', 'btail', 'brib'], n: [2, 3, 4] },
+    { do: 'ask', q: 'bones' }] },
+  { id: 'huddle', place: 'antarctica', who: 'emperor', pin: [-70, 12], steps: [
+    { do: 'find', who: 'icehole', at: [[13, -2], [13, -2], [13, -2]] },
+    { do: 'rub', who: 'icehole', kind: 'lid', n: [8, 10, 12] },
+    { do: 'count', who: 'emperor', near: 'icehole', n: [[3, 4], [5, 4, 6], [7, 6, 8]] },
+    { do: 'order', items: ['egg', 'chick', 'emperor'], first: true },
+    { do: 'ask', q: 'warm' }] },
+  { id: 'power', place: 'antarctica', who: 'turbine', pin: [-72, 23], steps: [
+    { do: 'find', who: 'turbine', at: [[10, -3], [7, 4], [11, 3]], beside: 'icedark' },
+    { do: 'rub', who: 'turbine', kind: 'snow', n: [9, 11, 13] },
+    { do: 'pump', who: 'turbine', kind: 'wind', n: [5, 6, 8] },
+    { do: 'photo', who: ['petrel', 'seal', 'emperor'], at: [[[2, 7], [-6, -7], [19, 7]], [[-4, -7], [18, -6], [-2, 9]], [[1, -7], [-7, 7], [19, -6]]] },
+    { do: 'ask', q: 'wind' }] },
+  // ---- the rainforest ------------------------------------------------------------
+  { id: 'sloth', place: 'rainforest', who: 'sloth', pin: [-3, -60], steps: [
+    { do: 'find', who: 'sloth', at: [[7, -6], [9, 6], [3, 8]] },
+    { do: 'pick', who: 'sloth', right: 'leaves', wrong: ['meat', 'can'] },
+    { do: 'lead', who: 'sloth', to: [[18, 1], [19, -4], [18, 4]], family: 'slothtree' },
+    { do: 'ask', q: 'slow' }] },
+  { id: 'frog', place: 'rainforest', who: 'treefrog', pin: [-4, -74], steps: [
+    { do: 'find', who: 'treefrog', at: [[5, 7], [8, -7], [10, 5]] },
+    { do: 'lead', who: 'treefrog', to: [[18, -2], [17, 4], [20, -4]], family: 'bromeliad' },
+    { do: 'pump', who: 'family', kind: 'rain', n: [5, 6, 8] },
+    { do: 'order', items: ['spawn', 'tadpole', 'treefrog'], first: true },
+    { do: 'ask', q: 'tadpole' }] },
+  { id: 'macaw', place: 'rainforest', who: 'macaw', pin: [-11, -70], steps: [
+    { do: 'find', who: 'macaw', at: [[8, -6], [4, 8], [11, 5]] },
+    { do: 'rub', who: 'macaw', kind: 'vine', n: [5, 7, 9] },
+    { do: 'pick', who: 'macaw', right: 'nuts', wrong: ['can', 'meat'] },
+    { do: 'lead', who: 'macaw', to: [[19, 3], [20, -3], [18, -5]], family: 'macaw' },
+    { do: 'ask', q: 'beak' }] },
+  { id: 'jaguar', place: 'rainforest', who: 'jagcub', pin: [-8, -55], steps: [
+    { do: 'find', who: 'jagcub', tracks: 'jaguar', at: [[10, 6], [9, -7], [3, 8]], others: [['tapir', [9, -7], [11, 6], [11, -5]]] },
+    { do: 'rub', who: 'jagcub', kind: 'leaf', n: [6, 8, 10] },
+    { do: 'lead', who: 'jagcub', to: [[20, -4], [20, 4], [19, 2]], family: 'jaguar' },
+    { do: 'photo', who: ['tapir', 'macaw', 'sloth'], at: [[[8, 7], [0, -6], [-9, 5]], [[9, -6], [2, 7], [-8, -4]], [[7, 8], [4, -7], [-8, 6]]] },
+    { do: 'ask', q: 'spots' }] },
+  { id: 'seeds', place: 'rainforest', who: 'patch', pin: [-10, -63], steps: [
+    { do: 'gather', what: ['seed', 'seed', 'seed', 'seed', 'seed'], n: [3, 4, 5], near: 13 },
+    { do: 'find', who: 'patch', at: [[13, -2], [13, -2], [13, -2]] },
+    { do: 'pump', who: 'patch', kind: 'rain', n: [6, 7, 8], grow: true },
+    { do: 'order', items: ['seed', 'sprout', 'bigtree'], first: true },
+    { do: 'ask', q: 'seed' }] },
 ];
 export const MISSIONS = Object.freeze(Object.fromEntries(list.map((one) => [one.id, Object.freeze(one)])));
 export const missionsIn = (place) => list.filter((one) => one.place === place);
@@ -111,15 +172,20 @@ export const QUESTIONS = Object.freeze({
   air: ['turtle', 'clownfish', 'crab'], mammal: ['whale', 'bluefish', 'crab'], shell: ['shell', 'can', 'nest'], dark: ['sealamp', 'cupcake', 'hat'], coral: ['coral', 'bottle', 'stone'],
   trunk: ['elephant', 'zebra', 'ostrich'], tall: ['giraffe', 'zebra', 'lion'], meat: ['lion', 'giraffe', 'zebra'], water: ['water', 'ball', 'hat'], bird: ['ostrich', 'lion', 'elephant'],
   brush: ['brush', 'digger', 'hammer'], desert: ['camel', 'whale', 'turtle'], clay: ['pot', 'book', 'teddy'], writing: ['scroll', 'tablet', 'book'], past: ['toyhorse', 'robot', 'teddy'],
+  swim: ['emperor', 'petrel', 'macaw'], ice: ['water', 'stone', 'milk'], bones: ['bones', 'teddy', 'cupcake'], warm: ['huddle', 'candle', 'hat'], wind: ['wind', 'cupcake', 'milk'],
+  slow: ['sloth', 'jaguar', 'macaw'], tadpole: ['treefrog', 'bluefish', 'turtle'], beak: ['macaw', 'sloth', 'treefrog'], spots: ['jaguar', 'zebra', 'elephant'], seed: ['seed', 'stone', 'ball'],
 });
 // Three pictures for the report, one for each thing he found out.
 export const FINDS = Object.freeze({
   turtle: ['turtle', 'seagrass', 'net'], whale: ['whale', 'milk', 'whale'], crab: ['hermit', 'shellL', 'shellM'], deep: ['sealamp', 'jelly', 'angler'], reef: ['coral', 'clownfish', 'bottle'],
   elephant: ['elephant', 'calf', 'print-elephant'], giraffe: ['giraffe', 'acacia', 'leaves'], lion: ['meat', 'cub', 'lioness'], zebra: ['water', 'zebra', 'waterhole'], ostrich: ['ostrich', 'ostrich', 'egg'],
   lamp: ['oillamp', 'scroll', 'brush'], camel: ['camel', 'camel', 'camel'], pot: ['pot', 'water', 'pot'], scroll: ['scroll', 'reeds', 'scroll'], toy: ['toyhorse', 'robot', 'teddy'],
+  chick: ['emperor', 'bluefish', 'chick'], ship: ['icecube', 'icemelt', 'iceship'], dino: ['cryo', 'fern', 'bones'], huddle: ['huddle', 'egg', 'icehole'], power: ['turbine', 'icebase', 'seal'],
+  sloth: ['sloth', 'slothhome', 'sloth'], frog: ['tadpole', 'treefrog', 'rain'], macaw: ['macaw', 'nuts', 'mango'], jaguar: ['jaguar', 'jagcub', 'tapir'], seeds: ['seed', 'rain', 'bigtree'],
 });
 // What stands in his museum afterwards.
-export const KEEP = Object.freeze({ turtle: 'turtle', whale: 'whale', crab: 'hermit', deep: 'angler', reef: 'coral', elephant: 'elephant', giraffe: 'giraffe', lion: 'lion', zebra: 'zebra', ostrich: 'ostrich', lamp: 'oillamp', camel: 'camel', pot: 'pot', scroll: 'scroll', toy: 'toyhorse' });
+export const KEEP = Object.freeze({ turtle: 'turtle', whale: 'whale', crab: 'hermit', deep: 'angler', reef: 'coral', elephant: 'elephant', giraffe: 'giraffe', lion: 'lion', zebra: 'zebra', ostrich: 'ostrich', lamp: 'oillamp', camel: 'camel', pot: 'pot', scroll: 'scroll', toy: 'toyhorse',
+  chick: 'chick', ship: 'iceship', dino: 'cryo', huddle: 'emperor', power: 'turbine', sloth: 'sloth', frog: 'treefrog', macaw: 'macaw', jaguar: 'jaguar', seeds: 'bigtree' });
 export const homeOf = (q) => list.find(({ steps }) => steps.some((step) => step.q === q)).id;
 
 const pick = (options, visit) => options[visit % options.length];
@@ -127,6 +193,10 @@ const mix = (items, seed) => { const out = [...items]; let s = seed * 7919 + 13;
 export const shuffled = mix;
 
 export const askStep = (q, level, seed, again = false) => ({ do: 'ask', q, right: QUESTIONS[q][0], options: mix(QUESTIONS[q].slice(0, level ? 3 : 2), seed), again });
+
+// The dinosaur with some bones missing: one bit for each bone it still has.
+const BONES = ['bskull', 'bleg', 'btail', 'brib'];
+export const skeleton = (missing) => `bones${BONES.reduce((n, id, i) => n + (missing.includes(id) ? 0 : 2 ** i), 0)}`;
 
 // Turns a mission into exactly what will happen on this visit.
 export function plan(id, { level = 0, visit = 0, review = null } = {}) {
@@ -145,6 +215,7 @@ export function plan(id, { level = 0, visit = 0, review = null } = {}) {
     if (step.do === 'lead') return { ...step, to: spot(step.to) };
     return askStep(step.q, size, s);
   });
+  const bones = steps.find((step) => step.do === 'fit' && step.who === 'skeleton'); if (bones) steps.forEach((step) => { if (step.who === 'skeleton') step.model = skeleton(bones.shapes); });
   if (review) steps.push(askStep(review, size, seed + 99, true));
   return { id, place: mission.place, who: mission.who, visit, level: size, seed, time: mission.place === 'ocean' ? 'day' : ['day', 'sunset', 'day', 'night'][visit % 4], steps };
 }

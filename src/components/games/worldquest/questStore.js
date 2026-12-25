@@ -1,7 +1,8 @@
 import { MISSIONS, PLACE_IDS, QUESTIONS, homeOf, missionsIn } from './questPlan.js';
 
 const key = (id) => `${id || 'amari'}_world_quest_v1`;
-export const newQuest = () => ({ version: 1, done: {}, level: { ocean: 0, savanna: 0, egypt: 0 }, streak: { ocean: 0, savanna: 0, egypt: 0 }, right: {}, missed: [], visits: 0, last: null });
+const none = () => Object.fromEntries(PLACE_IDS.map((place) => [place, 0]));
+export const newQuest = () => ({ version: 1, done: {}, level: none(), streak: none(), right: {}, missed: [], visits: 0, last: null });
 
 const plain = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const whole = (v, low, high) => Number.isInteger(v) && v >= low && v <= high;
@@ -10,8 +11,10 @@ const counts = (v, from) => plain(v) && Object.entries(v).every(([id, n]) => Obj
 export const validQuest = (v) => plain(v) && Object.keys(v).length === Object.keys(newQuest()).length && v.version === 1 && counts(v.done, MISSIONS) && places(v.level, 0, 2) && places(v.streak, -1, 2) && counts(v.right, QUESTIONS)
   && Array.isArray(v.missed) && new Set(v.missed).size === v.missed.length && v.missed.every((q) => Object.hasOwn(QUESTIONS, q)) && whole(v.visits, 0, 999999) && (v.last === null || Object.hasOwn(MISSIONS, v.last));
 
+// A save from before a place was added keeps everything, and that place starts new.
+const grown = (v) => (plain(v) && plain(v.level) && plain(v.streak) ? { ...v, level: { ...none(), ...v.level }, streak: { ...none(), ...v.streak } } : v);
 export function readQuest(id, storage) {
-  try { const v = JSON.parse((storage ?? globalThis.localStorage).getItem(key(id))); return validQuest(v) ? v : newQuest(); } catch { return newQuest(); }
+  try { const v = grown(JSON.parse((storage ?? globalThis.localStorage).getItem(key(id)))); return validQuest(v) ? v : newQuest(); } catch { return newQuest(); }
 }
 export function writeQuest(id, value, storage) {
   try { (storage ?? globalThis.localStorage).setItem(key(id), JSON.stringify(value)); return true; } catch { return false; }

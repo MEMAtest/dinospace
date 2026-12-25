@@ -60,6 +60,9 @@ for (const [key, publicPath] of Object.entries(existingManifest)) {
   if (await exists(resolve(root, 'public', publicPath.replace(/^\//, '')))) manifest[key] = publicPath;
 }
 
+// Words the voice reads wrongly, written the way they sound. The clip keeps its usual name.
+const aloud = (text) => text.replace(/\btapir\b/gi, 'tay-peer');
+
 const generateItem = async (item, index) => {
   const language = item.lang.toLowerCase().startsWith('de') ? 'de' : 'en';
   const fileName = `${item.key}-${language === 'de' ? 'german' : 'matilda'}.mp3`;
@@ -88,13 +91,13 @@ const generateItem = async (item, index) => {
       ? await fetch(voiceProxyUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Origin: 'https://dinospace-eight.vercel.app' },
-          body: JSON.stringify({ text: item.text, language }),
+          body: JSON.stringify({ text: aloud(item.text), language }),
         })
       : await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'xi-api-key': apiKey, Accept: 'audio/mpeg' },
           body: JSON.stringify({
-            text: item.text,
+            text: aloud(item.text),
             model_id: model,
             voice_settings: { stability: 0.5, similarity_boost: 0.75, style: 0, use_speaker_boost: true, speed: 0.95 },
           }),

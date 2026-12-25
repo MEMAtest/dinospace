@@ -60,6 +60,21 @@ export const CREW = {
     for (const x of [0, -0.55]) k.limb(g, d, [x, 1.98, -0.42], [x, 1.98, 0.42], 0.05); k.egg(g, '#ffffff', [-0.28, 2.04, 0], [0.9, 0.08, 1]); aboard(k, g, [['amari', 0.04, 0.78, 0.26, 0.74], ['askia', 0.02, 0.8, -0.27, 0.7], ['pip', -0.58, 0.8, 0, 0.7]]);
     k.limb(g, '#8a94ad', [-0.95, 0.9, 0], [-1.3, 1.4, 0], 0.07); k.drum(g, 0.03, 0.03, 0.8, '#8a94ad', -1.12, 2.2, 0.3, 8); k.box(g, 0.34, 0.22, 0.03, '#ff5d6c', -1.29, 2.46, 0.3, 0.01);
   },
+  // The Snow Cruiser: warm inside, with wide tracks that do not sink.
+  cruiser(k, g) {
+    const c = '#e8483f', d = '#b9302a';
+    k.box(g, 2.3, 0.5, 1.12, c, 0, 0.86, 0, 0.16); k.egg(g, c, [0.98, 0.92, 0], [0.8, 0.6, 1.08]); k.box(g, 2.2, 0.1, 1.18, '#ffffff', 0, 1.06, 0, 0.04); k.box(g, 1.5, 0.12, 1.2, c, -0.36, 2.06, 0, 0.06); k.box(g, 0.5, 0.18, 0.7, '#ffcf2e', -0.62, 2.2, 0, 0.06);
+    for (const s of [-1, 1]) { k.box(g, 2.3, 0.16, 0.36, '#39425f', 0, 0.08, s * 0.64, 0.07); k.box(g, 2.1, 0.14, 0.36, '#39425f', 0, 0.62, s * 0.64, 0.06); for (const x of [-0.92, -0.32, 0.3, 0.9]) wheel(k, g, x, s * 0.64, 0.29, '#525d80', '#ffcf2e'); k.egg(g, k.paint('#fff7b8', true), [1.3, 1, s * 0.34], [0.14, 0.26, 0.26]); for (const x of [-1.02, 0.3]) k.limb(g, d, [x, 1.06, s * 0.52], [x, 2.04, s * 0.52], 0.05); }
+    const blade = k.box(g, 0.1, 0.42, 1.5, '#ffcf2e', 1.5, 0.4, 0, 0.04); blade.rotation.z = -0.2; aboard(k, g, [['amari', 0, 0.98, 0.27, 0.74], ['askia', -0.02, 1, -0.28, 0.7], ['pip', -0.66, 1, 0, 0.68]]);
+    k.limb(g, '#8a94ad', [-1.02, 2.1, 0.4], [-1.02, 2.7, 0.4], 0.025); k.box(g, 0.34, 0.2, 0.03, '#22b5a4', -1.2, 2.6, 0.4, 0.01);
+  },
+  // The Jungle Hopper: floats over mud and water on two big fans.
+  hopper(k, g) {
+    const c = '#5cbf4a', d = '#3c9337';
+    k.egg(g, c, [0, 0.66, 0], [2.6, 0.8, 1.42]); k.egg(g, '#ffe9a8', [0.02, 0.5, 0], [2.4, 0.5, 1.3]); k.egg(g, d, [-1.06, 1.02, 0], [0.5, 0.8, 0.14], 0.5); k.hoop(g, 0.72, 0.09, '#39425f', 0, 0.24, 0).rotation.x = Math.PI / 2; k.egg(g, k.paint('#bff7ff', true), [0, 0.2, 0], [1.2, 0.1, 1]);
+    for (const s of [-1, 1]) { k.egg(g, '#ffffff', [1, 0.94, s * 0.3], [0.32, 0.36, 0.34]); k.egg(g, INK, [1.12, 0.96, s * 0.31], [0.16, 0.22, 0.22]); k.ball(g, 0.035, '#ffffff', 1.2, 1.03, s * 0.33, true); k.limb(g, d, [-0.3, 0.68, s * 0.6], [-0.3, 0.72, s * 0.98], 0.07); k.hoop(g, 0.42, 0.075, '#ff7a2e', -0.3, 0.74, s * 1.2).rotation.x = Math.PI / 2; const fan = k.part(g, [-0.3, 0.74, s * 1.2], null); fan.userData.spin = 14; fan.rotation.order = 'ZYX'; fan.rotation.z = Math.PI / 2; for (let i = 0; i < 3; i += 1) { const a = i / 3 * TAU, b = k.egg(fan, '#fff3df', [0, Math.cos(a) * 0.19, Math.sin(a) * 0.19], [0.05, 0.4, 0.15]); b.rotation.set(a, 0, 0); } k.ball(fan, 0.09, '#ffcf2e', 0, 0, 0); k.egg(g, '#ffcf2e', [0.3, 0.72, s * 0.68], [0.26, 0.26, 0.08]); }
+    aboard(k, g, [['amari', 0.32, 0.86, 0.28, 0.76], ['askia', 0.3, 0.88, -0.29, 0.72], ['pip', -0.4, 0.9, 0, 0.72]]); k.egg(g, '#24305c', [0.76, 0.98, 0], [0.4, 0.22, 0.8]);
+  },
   rocket(k, g) {
     k.turned(g, 'rocket', '#ffffff', [[0, -0.7], [0.3, -0.68], [0.42, -0.3], [0.44, 0.15], [0.34, 0.6], [0.16, 0.94], [0, 1.06]], 24); k.turned(g, 'nose', '#ff5d5d', [[0.325, 0.62], [0.17, 0.95], [0, 1.09]], 24); k.egg(g, '#22b5a4', [0.36, 0.2, 0], [0.2, 0.44, 0.44]); k.egg(g, '#bff2ff', [0.4, 0.2, 0], [0.2, 0.32, 0.32]);
     for (let i = 0; i < 3; i += 1) { const a = i / 3 * TAU + 0.5, f = k.egg(g, '#ff7a2e', [Math.cos(a) * 0.46, -0.52, Math.sin(a) * 0.46], [0.5, 0.66, 0.12]); f.rotation.y = -a; } k.drum(g, 0.2, 0.26, 0.16, '#8a94ad', 0, -0.76, 0, 16); const fire = k.part(g, [0, -0.84, 0], null); fire.userData.fire = true; const f = k.cone(fire, 0.2, 0.62, k.paint('#ffb52e', true), 0, -0.3, 0, 12); f.rotation.x = Math.PI; const i = k.cone(fire, 0.11, 0.4, k.paint('#fff7b8', true), 0, -0.2, 0, 12); i.rotation.x = Math.PI;

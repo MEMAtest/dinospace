@@ -15,6 +15,14 @@ const HOURS = {
   night: { sky: [[0, '#101a4d'], [0.6, '#2c3f8f'], [0.8, '#5a64b8']], sun: ['#aebcff', 1.5], air: ['#9fb0ff', '#4a5088', 1.5], fog: '#3a4794' },
 };
 
+// The ground of each place, the colours of its sky, and what it is drawn with.
+const GROUND = {
+  savanna: { paint: ['#d9c063', '#e8d580', '#b5b450'], rise: 0.09, mark: 'grass' },
+  egypt: { paint: ['#f0cd8d', '#f8dfab', '#dfb56d'], rise: 0.22, mark: 'wave' },
+  antarctica: { paint: ['#edf6fd', '#ffffff', '#cfe4f5'], rise: 0.07, mark: 'wave', tint: { day: { sky: [[0, '#4fb0f0'], [0.55, '#b9e4fb'], [0.75, '#eef9ff']], air: ['#f4fbff', '#cfe6fb', 1.7], sun: ['#fff6e0', 1.75], fog: '#e2f2fb' }, sunset: { sky: [[0, '#6f7fd8'], [0.5, '#f3a9c9'], [0.75, '#ffe0d2']], fog: '#f3cfe0', air: ['#f4ecff', '#b7b6ee', 1.6], sun: ['#ffc9cf', 1.6] }, night: { sky: [[0, '#0b1440'], [0.55, '#1d3a7a'], [0.8, '#4a72b8']], fog: '#31508f', air: ['#a9c4ff', '#4a6098', 1.35] } } },
+  rainforest: { paint: ['#78b552', '#93cb62', '#569a41'], rise: 0.09, mark: 'grass', tint: { day: { sky: [[0, '#6cc7e8'], [0.55, '#cdf0dc'], [0.78, '#e9f8cf']], air: ['#fbfff0', '#7fae6a', 1.6], fog: '#cdebcf' }, sunset: { fog: '#f7cf9a' }, night: { fog: '#2c4a78', air: ['#a4b8ff', '#3f5c70', 1.5] } } },
+};
+
 // Everything that stands still is melted into one piece, so it is quick to draw.
 function melted(k, things, solid, glow) {
   const all = new Group(), made = new Map();
@@ -58,19 +66,34 @@ export function makeScenery(scene, place, time, { solid, glow, keep, low }) {
     const stars = new Group(); for (let i = 0; i < 34; i += 1) { const x = 3 + odd(i) * 28; k.ball(stars, 0.06 + (i % 3) * 0.03, ['#8ff6ff', '#c9a2ff', '#a8ffb0'][i % 3], x, seaFloor(x) + 0.2 + odd(i + 50) * 5, -2 - odd(i + 8) * 7, true); } bake(stars, solid, glow); group.add(stars);
     look = { fog: ['#2a7fc0', 26, 62], air: ['#e4f8ff', '#8fb4c8', 2.3], sun: ['#fffbe6', 2] };
   } else {
-    const hour = HOURS[time], sandy = place === 'egypt', { half: [w, h] } = PLACES[place];
-    const [base, light, dark] = sandy ? ['#f0cd8d', '#f8dfab', '#dfb56d'] : ['#d9c063', '#e8d580', '#b5b450'];
+    const { paint, rise, mark, tint } = GROUND[place], hour = { ...HOURS[time], ...tint?.[time] }, { half: [w, h] } = PLACES[place];
+    const [base, light, dark] = paint;
     const map = hold(painted(1024, 1024, (g, S) => {
       g.fillStyle = base; g.fillRect(0, 0, S, S);
       for (let i = 0; i < 240; i += 1) { g.globalAlpha = 0.16; g.fillStyle = i % 2 ? light : dark; g.beginPath(); g.ellipse(odd(i) * S, odd(i + 300) * S, 30 + odd(i + 7) * 90, 14 + odd(i + 70) * 34, 0, 0, 7); g.fill(); }
       g.globalAlpha = 0.5; g.lineWidth = 3; g.lineCap = 'round';
-      for (let i = 0; i < 520; i += 1) { const x = odd(i + 600) * S, y = odd(i + 900) * S; g.strokeStyle = i % 2 ? light : dark; g.beginPath(); if (sandy) { g.moveTo(x, y); g.quadraticCurveTo(x + 24, y - 8, x + 52, y); } else { g.moveTo(x, y); g.lineTo(x + 5, y - 13); g.moveTo(x, y); g.lineTo(x - 4, y - 11); } g.stroke(); }
+      for (let i = 0; i < 520; i += 1) { const x = odd(i + 600) * S, y = odd(i + 900) * S; g.strokeStyle = i % 2 ? light : dark; g.beginPath(); if (mark === 'wave') { g.moveTo(x, y); g.quadraticCurveTo(x + 24, y - 8, x + 52, y); } else { g.moveTo(x, y); g.lineTo(x + 5, y - 13); g.moveTo(x, y); g.lineTo(x - 4, y - 11); } g.stroke(); }
     })); map.wrapS = map.wrapT = RepeatWrapping; map.repeat.set(7, 4);
     const ground = new Mesh(hold(new PlaneGeometry(170, 96, 60, 36)), hold(new MeshStandardMaterial({ map, roughness: 1 }))), at = ground.geometry.attributes.position;
-    ground.geometry.rotateX(-Math.PI / 2); for (let i = 0; i < at.count; i += 1) { const x = at.getX(i), z = at.getZ(i), out = Math.max(0, Math.abs(x) - w - 3, -z - h - 2); at.setY(i, Math.min(5, out * (sandy ? 0.22 : 0.09)) * (0.65 + Math.sin(x * 0.3 + z * 0.24) * 0.35)); } ground.geometry.computeVertexNormals(); ground.receiveShadow = true; group.add(ground);
+    ground.geometry.rotateX(-Math.PI / 2); for (let i = 0; i < at.count; i += 1) { const x = at.getX(i), z = at.getZ(i), out = Math.max(0, place === 'rainforest' ? 0 : Math.abs(x) - w - 3, -z - h - 2); at.setY(i, Math.min(5, out * rise) * (0.65 + Math.sin(x * 0.3 + z * 0.24) * 0.35)); } ground.geometry.computeVertexNormals(); ground.receiveShadow = true; group.add(ground);
     const sky = hold(fade(hour.sky)); scene.background = sky;
-    const things = [], put = (id, n, from, size, grow = 0.4) => { for (let i = 0; i < n; i += 1) { const x = -34 + odd(i + from) * 68, back = ['acacia', 'baobab', 'palm'].includes(id) || i % 5 < 3, z = back ? -h - 1 - odd(i + from + 40) * 9 : h + 1.4 + odd(i + from + 40) * 1.6; things.push([id, x, 0, z, size + odd(i + from + 80) * grow, odd(i + from) * 6]); } };
-    if (sandy) {
+    const things = [], put = (id, n, from, size, grow = 0.4) => { for (let i = 0; i < n; i += 1) { const x = -34 + odd(i + from) * 68, back = ['acacia', 'baobab', 'palm', 'kapok', 'bigtree', 'iceberg', 'icepeak'].includes(id) || i % 5 < 3, z = back ? -h - 1 - odd(i + from + 40) * 9 : h + 1.4 + odd(i + from + 40) * 1.6; things.push([id, x, 0, z, size + odd(i + from + 80) * grow, odd(i + from) * 6]); } };
+    if (place === 'antarctica') {
+      put('iceberg', low ? 8 : 12, 3, 1, 1.1); put('stone', 7, 60, 0.6, 0.6);
+      for (const [x, z, s] of [[-34, -34, 11], [-17, -39, 15], [3, -42, 19], [21, -38, 13], [37, -33, 10]]) things.push(['icepeak', x, -0.4, z, s, x, 0.3]);
+      for (let i = 0; i < 9; i += 1) things.push(['icecube', -26 + odd(i + 20) * 52, -0.2, h + 1.2 + odd(i + 40) * 1.4, 0.6 + odd(i) * 0.6, i]);
+      for (const [x, z, s] of [[-9, -9.6, 1.1], [24.4, -9.4, 1.3], [-22, -4, 1.2]]) { things.push(['iceberg', x, 0, z, s, x]); blocks.push([x, z, 1.5 * s]); }
+      // The southern lights, at night.
+      if (time === 'night') for (const [i, [a, b]] of [['#5dffb0', '#7be8ff'], ['#7dffa0', '#b48bff']].entries()) {
+        const shape = hold(new PlaneGeometry(110, 11, 60, 1)), veil = new Mesh(shape, hold(new MeshBasicMaterial({ map: hold(fade([[0, `${b}00`], [0.35, `${b}88`], [0.75, `${a}cc`], [1, `${a}00`]])), transparent: true, opacity: 0.75, depthWrite: false, fog: false, side: 2 }))), p = shape.attributes.position, own0 = Float32Array.from(p.array);
+        veil.position.set(i * 12 - 6, 9.5 + i * 2.5, -58 - i * 4); group.add(veil); moving.push((now) => { for (let j = 0; j < p.count; j += 1) { const x = own0[j * 3]; p.setY(j, own0[j * 3 + 1] + Math.sin(x * 0.13 + now / (1500 + i * 500)) * 2.4 + Math.sin(x * 0.31 - now / 2100) * 1.1); } p.needsUpdate = true; });
+      }
+    } else if (place === 'rainforest') {
+      put('kapok', low ? 13 : 20, 3, 1.35, 0.7); put('bigtree', low ? 6 : 10, 30, 1.6, 0.8); put('fern', low ? 16 : 26, 90, 1.1, 0.7); put('bigleaf', 14, 130, 1, 0.6); put('bloom', 12, 170, 0.9, 0.5);
+      for (let i = 0; i < (low ? 16 : 28); i += 1) things.push([['fern', 'grass', 'bloom', 'grass'][i % 4], -26 + odd(i + 500) * 52, 0, -11 + odd(i + 540) * 22, 0.45 + odd(i) * 0.3, i]);
+      for (const [x, z, s] of [[-9, -6.4, 1.05], [-21, -6, 1.1], [24.2, -9.6, 1.1]]) { things.push(['kapok', x, 0, z, s, x]); blocks.push([x, z, 1]); }
+      const river = new Mesh(hold(new PlaneGeometry(150, 2.6)), hold(new MeshStandardMaterial({ color: '#3fa9dc', roughness: 0.12, metalness: 0.1 }))); river.rotation.x = -Math.PI / 2; river.position.set(0, 0.06, -h - 0.2); river.receiveShadow = true; group.add(river);
+    } else if (place === 'egypt') {
       put('palm', low ? 10 : 15, 3, 1.5, 0.7); put('stone', 18, 60, 0.7, 0.9); put('grass', 14, 90, 0.8, 0.4);
       things.push(['pyramid', -20, -0.4, -33, 13, 0], ['pyramid', 1, -0.4, -39, 16.5, 0], ['pyramid', 21, -0.4, -33, 9.5, 0]);
       for (let i = 0; i < 6; i += 1) things.push(['column', -12 + i * 2.7, 0, -13.6, 1.5, 0, i === 2 ? 0.45 : i === 4 ? 0.7 : 1]);

@@ -19,9 +19,10 @@ export const SAY = Object.freeze({
   oldest: 'Which one is the oldest? Tap it first.',
   notOldest: 'Not yet. Something else is older.',
   pip: 'Pip has a question.',
+  notFirst: 'Not yet. Something else comes first.',
 });
 export const SEAS = Object.freeze({ indian: 'We are in the Indian Ocean.', southern: 'We are in the Southern Ocean. It is icy cold!', atlantic: 'We are in the Atlantic Ocean.', pacific: 'We are in the Pacific Ocean. It is the biggest ocean!' });
-export const LANDS = Object.freeze({ savanna: 'We are in Kenya, in Africa. This is the savanna.', egypt: 'We are in Egypt, in Africa. This is the desert.' });
+export const LANDS = Object.freeze({ savanna: 'We are in Kenya, in Africa. This is the savanna.', egypt: 'We are in Egypt, in Africa. This is the desert.', antarctica: 'We are in Antarctica. It is the coldest place on Earth!', rainforest: 'We are in the Amazon rainforest, in South America.' });
 export const NUMBERS = Object.freeze([...COUNT, 'Six!', 'Seven!', 'Eight!']);
 
 // `call` is the alarm, `steps` is what to do, `done` is said when it is done,
@@ -87,6 +88,46 @@ export const TALK = Object.freeze({
     steps: ['Follow the arrows to the digging place.', 'Brush the sand away, very gently.', 'Put the toys in order. Which one is the oldest?', null],
     done: ['Here is the place!', 'It is a wooden horse on wheels!', 'First the wooden horse, then the teddy, then the robot.', null],
     facts: ['Children long ago played with toys, just like you.', 'Old toys were often made of wood or clay.', 'The past means the time before now.'] },
+  chick: { title: 'Lost penguin chick', call: 'A baby penguin is lost in the snow!',
+    steps: ['A penguin’s foot has three long toes. Follow the footprints!', 'He is covered in snow. Rub it all off!', 'He is hungry. What does a penguin eat?', 'Now lead him back to his mum.', null],
+    done: ['There is the little penguin!', 'All clean!', 'Gulp! Penguins eat fish.', 'Mum and baby are together again!', null],
+    facts: ['A penguin is a bird. It cannot fly, but it swims!', 'Penguins eat fish.', 'Baby penguins are fluffy, and that keeps them warm.'] },
+  ship: { title: 'The ship in the ice', call: 'A ship is stuck in the ice!',
+    steps: ['Follow the arrows to find the ship.', 'Rub the ice away to set the ship free!', 'Ice melts when it gets warm. Which picture comes first?', null],
+    done: ['There it is! It cannot move.', 'Hooray! The ship is free.', 'First ice, then melting ice, then water.', null],
+    facts: ['Ice is frozen water.', 'Ice melts when it gets warm.', 'Strong ships can break the ice to get through.'] },
+  dino: { title: 'The snow dinosaur', call: 'Something very old is hiding under the snow!',
+    steps: ['Our finder is beeping! Follow the arrows.', 'Brush the snow away, very gently.', 'They are dinosaur bones! Which bone fits here?', null],
+    done: ['Stop here! It is under this snow.', 'Wow! Look at these old bones.', 'It was a dinosaur with a crest on its head!', null],
+    facts: ['Dinosaurs lived in Antarctica long, long ago.', 'It was warm then, and plants grew there.', 'We learn about dinosaurs from their bones.'] },
+  huddle: { title: 'Count the penguins', call: 'The penguins cannot get to the sea!',
+    steps: ['Follow the arrows to the hole in the ice.', 'The hole is frozen over. Rub the ice away!', 'Here they come! How many penguins can you see?', 'How does a penguin grow? Which picture comes first?', null],
+    done: ['Oh dear, it is all frozen.', 'I can see the sea!', 'That is right!', 'First an egg, then a chick, then a penguin.', null],
+    facts: ['Penguins stand close together to keep warm.', 'A penguin dad keeps the egg warm on his feet.', 'They dive through holes in the ice to catch fish.'] },
+  power: { title: 'Lights for the snow base', call: 'The lights at the snow base have gone out!',
+    steps: ['Follow the arrows to the wind turbine.', 'Rub off all of the snow!', 'Tap the button to make the wind blow!', 'Look who came to see! Go and take their photos.', null],
+    done: ['It is covered in snow!', 'Now it can turn.', 'The wind turns it, and the lights are on!', 'What wonderful photos!', null],
+    facts: ['Wind can make electricity for our lights.', 'Scientists live here to learn about the ice.', 'A seal has thick fat to keep it warm.'] },
+  sloth: { title: 'Sloth goes home', call: 'A sloth is lost, far away from his tree!',
+    steps: ['Follow the arrows to find the sloth.', 'He is hungry. What does a sloth eat?', 'Now lead him home to his tree.', null],
+    done: ['Hello, little sloth!', 'Yum! Sloths eat leaves.', 'He loves to hang upside down!', null],
+    facts: ['Sloths move very, very slowly.', 'They eat and sleep hanging upside down.', 'Tiny green plants grow in a sloth’s fur.'] },
+  frog: { title: 'Water for a frog', call: 'A little frog needs some water!',
+    steps: ['Follow the arrows to find the frog.', 'Lead her to the big leafy plant.', 'The plant is dry. Tap the button to make it rain!', 'How does a frog grow? Which picture comes first?', null],
+    done: ['She is tiny, and very bright!', 'Here is the plant.', 'The plant is full of water!', 'First eggs, then a tadpole, then a frog.', null],
+    facts: ['A tadpole grows up to be a frog.', 'Her bright colours tell animals: do not eat me!', 'It rains a lot in the rainforest.'] },
+  macaw: { title: 'Macaw in the vines', call: 'A macaw is tangled up in the vines!',
+    steps: ['Follow the arrows to find the macaw.', 'Rub all of the vines off!', 'She is hungry. What does a macaw eat?', 'Her friend is calling. Lead her to him!', null],
+    done: ['There she is! Poor macaw.', 'She can flap her wings again!', 'Crack! She opens nuts with her beak.', 'They are so happy to see each other.', null],
+    facts: ['A macaw is a big, bright parrot.', 'Its strong beak can crack hard nuts.', 'Macaws eat nuts and fruit.'] },
+  jaguar: { title: 'Lost jaguar cub', call: 'A jaguar cub has lost his mum!',
+    steps: ['A jaguar’s paw has four toes. Follow the paw prints!', 'He is covered in leaves. Rub them off!', 'Now lead him home to his mum.', 'Three animals are hiding in the forest. Take their photos!', null],
+    done: ['There is the little cub.', 'All clean!', 'Mum is so happy to see him.', 'What wonderful photos!', null],
+    facts: ['A jaguar’s spots help it hide in the forest.', 'Jaguars are very good swimmers.', 'More kinds of animals live here than anywhere else on land.'] },
+  seeds: { title: 'Plant new trees', call: 'The forest has lost some trees. Let’s plant new ones!',
+    steps: ['Drive over the seeds to pick them up.', 'Follow the arrows to the empty ground.', 'We planted the seeds! Tap the button to make it rain.', 'How does a tree grow? Which picture comes first?', null],
+    done: ['That is plenty!', 'The trees here were cut down.', 'Look how tall our trees are!', 'First a seed, then a little sprout, then a big tree.', null],
+    facts: ['A tree grows from a seed.', 'Plants need water and light to grow.', 'Trees give animals food and a home.'] },
 });
 
 export const ASK = Object.freeze({
@@ -95,13 +136,18 @@ export const ASK = Object.freeze({
   tall: ['Who is the tallest animal in the world?', 'The giraffe is the tallest.'], meat: ['Who eats meat?', 'The lion eats meat.'], water: ['What does every animal need?', 'Every animal needs water.'],
   bird: ['Which one is a bird?', 'The ostrich is a bird.'], brush: ['What do we use to dig up old things gently?', 'We use a soft brush.'], desert: ['Who lives in the hot, dry desert?', 'The camel lives in the desert.'],
   clay: ['Which one is made of clay?', 'People made pots from clay.'], writing: ['Which one is the oldest?', 'The scroll is the oldest.'], past: ['Which toy is from long, long ago?', 'The wooden horse is from long ago.'],
+  swim: ['Which bird cannot fly, but swims very well?', 'The penguin is a great swimmer.'], ice: ['What is ice made from?', 'Ice is frozen water.'], bones: ['How do we learn about dinosaurs?', 'We learn about dinosaurs from their bones.'],
+  warm: ['How do penguins keep warm?', 'They all stand close together.'], wind: ['What makes a wind turbine turn?', 'The wind makes it turn.'], slow: ['Who moves very, very slowly?', 'The sloth is very slow.'],
+  tadpole: ['What does a tadpole grow into?', 'A tadpole grows up to be a frog.'], beak: ['Who cracks nuts with a strong beak?', 'The macaw cracks nuts.'], spots: ['Who has spots to help it hide?', 'The jaguar has spots.'], seed: ['What does a tree grow from?', 'A tree grows from a seed.'],
 });
 // Said when he drives up to somebody else first.
 export const MEET = Object.freeze({
   zebra: 'That is a zebra! A zebra’s foot is one hard hoof.', ostrich: 'That is an ostrich! An ostrich has two toes.', elephant: 'That is an elephant! Its feet are big and round.', giraffe: 'That is a giraffe! It has two long toes.',
   lion: 'That is a lion! A lion’s paw has four toes.', fennec: 'That is a fennec fox! Big ears help it stay cool.',
+  seal: 'That is a seal! It slides along on its tummy.', tapir: 'That is a tapir! Its back feet have three toes.',
 });
-export const PHOTO = Object.freeze({ jelly: 'A glowing jellyfish!', angler: 'An anglerfish! She has her own little light.', squid: 'A firefly squid! It sparkles blue.' });
+export const PHOTO = Object.freeze({ jelly: 'A glowing jellyfish!', angler: 'An anglerfish! She has her own little light.', squid: 'A firefly squid! It sparkles blue.',
+  petrel: 'A snow petrel! It is as white as snow.', seal: 'A seal! It loves to lie on the ice.', emperor: 'An emperor penguin! It is the biggest penguin.', tapir: 'A tapir! It has a long, bendy nose.', macaw: 'A macaw! It is red, yellow and blue.', sloth: 'A sloth! It is having a rest.' });
 
 // One word under each picture. `use…` is what a thing was for.
 export const WORD = Object.freeze({
@@ -109,6 +155,8 @@ export const WORD = Object.freeze({
   bottle: 'Bottle', can: 'Can', bag: 'Bag', milk: 'Milk', sealamp: 'Lamp', elephant: 'Elephant', calf: 'Baby elephant', giraffe: 'Giraffe', lion: 'Lion', cub: 'Lion cub', lioness: 'Lioness', zebra: 'Zebra', ostrich: 'Ostrich', camel: 'Camel', fennec: 'Fennec fox', leaves: 'Leaves', grass: 'Grass', meat: 'Meat', egg: 'Egg', nest: 'Nest', water: 'Water',
   oillamp: 'Oil lamp', candle: 'Candle', bulb: 'Light bulb', scroll: 'Scroll', book: 'Book', tablet: 'Tablet', toyhorse: 'Toy horse', teddy: 'Teddy', robot: 'Robot', pot: 'Pot', reeds: 'Reeds', brush: 'Brush', hammer: 'Hammer', digger: 'Digger', stone: 'Stone', hat: 'Hat', cupcake: 'Cake', ball: 'Ball',
   uselight: 'Light', useeat: 'Food', usewear: 'A hat', usewater: 'Water', usekick: 'A ball', round: 'Round piece', square: 'Square piece', three: 'Triangle piece', moon: 'Curved piece',
+  emperor: 'Penguin', chick: 'Chick', seal: 'Seal', petrel: 'Snow petrel', iceship: 'Ship', turbine: 'Wind turbine', icebase: 'Snow base', cryo: 'Dinosaur', bones: 'Bones', bskull: 'Skull', bleg: 'Legs', btail: 'Tail', brib: 'Ribs', icecube: 'Ice', icemelt: 'Melting', puddle: 'Water', wind: 'Wind', huddle: 'Close together',
+  sloth: 'Sloth', treefrog: 'Frog', tadpole: 'Tadpole', spawn: 'Frog eggs', macaw: 'Macaw', jaguar: 'Jaguar', jagcub: 'Jaguar cub', tapir: 'Tapir', nuts: 'Nuts', mango: 'Mango', seed: 'Seed', sprout: 'Sprout', bigtree: 'Tree', rain: 'Rain',
 });
 export const PICTURE = Object.freeze({ uselight: 'bulb', useeat: 'cupcake', usewear: 'hat', usewater: 'water', usekick: 'ball' });
 
@@ -125,7 +173,7 @@ export const TELL = Object.freeze({
   help: { word: 'Help', line: 'What does everything do? Tap a picture and I will tell you.' },
   sound: { word: 'Sound', line: 'This turns the sound on, or off when you want quiet.' },
 });
-export const PLACE_WORDS = Object.freeze({ ocean: { word: 'Ocean', line: 'The ocean! We will go in the submarine.' }, savanna: { word: 'Safari', line: 'The savanna! We will go in the safari truck.' }, egypt: { word: 'Egypt', line: 'Egypt! We will dig for things from long ago.' } });
+export const PLACE_WORDS = Object.freeze({ ocean: { word: 'Ocean', line: 'The ocean! We will go in the submarine.' }, savanna: { word: 'Safari', line: 'The savanna! We will go in the safari truck.' }, egypt: { word: 'Egypt', line: 'Egypt! We will dig for things from long ago.' }, antarctica: { word: 'Antarctica', line: 'Antarctica! We will go in the snow cruiser.' }, rainforest: { word: 'Rainforest', line: 'The rainforest! We will go in the jungle hopper.' } });
 
 const lines = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
 export const QUEST_LINES = Object.freeze([...new Set([

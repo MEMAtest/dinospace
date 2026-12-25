@@ -38,6 +38,10 @@ const PRINTS = {
   lion(c) { c.beginPath(); c.ellipse(64, 84, 30, 24, 0, 0, 7); c.fill(); for (const [x, y] of [[26, 52], [50, 32], [78, 32], [102, 52]]) { c.beginPath(); c.ellipse(x, y, 11.5, 15, 0, 0, 7); c.fill(); } },
   ostrich(c) { c.beginPath(); c.ellipse(58, 56, 15, 46, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(90, 78, 10, 24, 0.35, 0, 7); c.fill(); },
   camel(c) { for (const s of [-1, 1]) { c.beginPath(); c.ellipse(64 + s * 18, 68, 20, 38, s * -0.06, 0, 7); c.fill(); c.beginPath(); c.moveTo(64 + s * 10, 34); c.lineTo(64 + s * 18, 16); c.lineTo(64 + s * 28, 36); c.fill(); } },
+  jaguar: (c) => PRINTS.lion(c),
+  penguin(c) { for (const [x, a] of [[34, -0.42], [64, 0], [94, 0.42]]) { c.beginPath(); c.ellipse(x, 54 + Math.abs(x - 64) * 0.16, 11, 38, a, 0, 7); c.fill(); } c.beginPath(); c.ellipse(64, 92, 26, 18, 0, 0, 7); c.fill(); },
+  tapir(c) { for (const [x, y] of [[34, 58], [64, 42], [94, 58]]) { c.beginPath(); c.ellipse(x, y, 13, 23, (x - 64) * 0.012, 0, 7); c.fill(); } c.beginPath(); c.ellipse(64, 90, 27, 20, 0, 0, 7); c.fill(); },
+  seal(c) { c.beginPath(); c.ellipse(64, 64, 22, 60, 0, 0, 7); c.fill(); for (const s of [-1, 1]) { c.beginPath(); c.ellipse(64 + s * 44, 60, 9, 22, s * -0.5, 0, 7); c.fill(); } },
   fennec(c) { c.beginPath(); c.ellipse(64, 78, 17, 14, 0, 0, 7); c.fill(); for (const [x, y] of [[42, 56], [56, 42], [73, 42], [87, 56]]) { c.beginPath(); c.ellipse(x, y, 7, 10, 0, 0, 7); c.fill(); } },
 };
 export function printCanvas(kind, colour) { const el = document.createElement('canvas'); el.width = el.height = 128; const c = el.getContext('2d'); c.fillStyle = colour; PRINTS[kind](c); return el; }
