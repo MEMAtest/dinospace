@@ -50,6 +50,9 @@ const TrainBuilder = lazyGame(() => import('./components/little/games/train/Trai
 const BlockBuilder = lazyGame(() => import('./components/little/games/blocks/BlockBuilder.jsx'));
 const MarbleRun = lazyGame(() => import('./components/little/games/marble/MarbleRun.jsx'));
 const TheBand = lazyGame(() => import('./components/little/games/band/TheBand.jsx'));
+const StarRacers = lazyGame(() => import('./components/games/racer/StarRacers.jsx'));
+const MagicWords = lazyGame(() => import('./components/games/magicwords/MagicWords.jsx'));
+const PianoParty = lazyGame(() => import('./components/games/tunes/PianoParty.jsx'));
 const TheShop = lazyGame(() => import('./components/little/games/shop/TheShop.jsx'));
 const FirstSounds = lazyGame(() => import('./components/little/games/letters/FirstSounds.jsx'));
 const BigTrace = lazyGame(() => import('./components/little/games/letters/BigTrace.jsx'));
@@ -108,6 +111,9 @@ const LITTLE_GAME_DEFINITIONS = [
   { id: 'trainbuilder', title: 'Train Builder', desc: 'Lay the track and drive!', color: 'bg-gradient-to-br from-sky-400 to-emerald-600', category: 'Trains', component: TrainBuilder, little: true },
   { id: 'blockbuilder', title: 'Block Builder', desc: 'Build with blocks and bring it to life!', color: 'bg-gradient-to-br from-violet-500 to-indigo-600', category: 'Create', badge: 'NEW', component: BlockBuilder, little: true },
   { id: 'shop', title: 'The Shop', desc: 'Serve, count and give change!', color: 'bg-gradient-to-br from-amber-400 to-pink-600', category: 'Maths', component: TheShop, little: true },
+  { id: 'racer', title: 'Star Racers', desc: 'Race, listen and drive through the right gate!', color: 'bg-gradient-to-br from-sky-400 to-rose-500', category: 'Maths', badge: 'NEW', component: StarRacers, little: true, ownsScreen: true },
+  { id: 'magicwords', title: 'Magic Words', desc: 'Type a word and it comes alive!', color: 'bg-gradient-to-br from-violet-500 to-fuchsia-600', category: 'Words', badge: 'NEW', component: MagicWords, little: true, ownsScreen: true },
+  { id: 'tunes', title: 'Piano Party', desc: 'Play real tunes on a piano and guitar!', color: 'bg-gradient-to-br from-amber-400 to-pink-600', category: 'Create', badge: 'NEW', component: PianoParty, little: true, ownsScreen: true },
   { id: 'band', title: 'The Band', desc: 'Play, copy and make songs!', color: 'bg-gradient-to-br from-fuchsia-500 to-violet-700', category: 'Create', component: TheBand, little: true },
   { id: 'firstletters', title: 'First Sounds', desc: 'Hear a letter, find its picture', color: 'bg-gradient-to-br from-rose-400 to-red-600', category: 'Words', component: FirstSounds, little: true, ownsScreen: true },
   { id: 'bigtrace', title: 'Big Tracing', desc: 'Trace roads, shapes and letters', color: 'bg-gradient-to-br from-sky-400 to-blue-600', category: 'Words', component: BigTrace, little: true, ownsScreen: true },

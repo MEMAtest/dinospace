@@ -1,0 +1,52 @@
+.sr-game{--ink:#24305c;display:flex;flex-direction:column;width:100%;height:100dvh;background:#4bb2f5;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
+.sr-game button{touch-action:manipulation}
+.sr-game .little-focus-header{max-width:none;gap:clamp(6px,1.1vw,14px)}
+.sr-gap{flex:1}
+.sr-game .sr-top{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:none;width:clamp(54px,9.4vmin,76px);height:clamp(52px,8.6vmin,68px);border-radius:16px;background:#fff;border:3px solid #cfe0f5;color:var(--ink)}
+.sr-top svg{width:44%;height:auto;aspect-ratio:1}.sr-top b{font-size:clamp(11px,1.7vmin,14px);line-height:1.1;font-weight:800}
+.sr-game .sr-ask{background:#0ea5e9;border-color:#fff;color:#fff}.sr-ask i{font:900 clamp(23px,4vmin,34px)/1 system-ui}
+.sr-top:active,.sr-kart:active,.sr-track:active,.sr-go:active,.sr-card:active,.sr-steer:active{scale:.93}
+.sr-game button:focus-visible{outline:5px solid #facc15;outline-offset:2px}
+.sr-stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}
+.sr-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sr-count,.sr-place{display:flex;align-items:center;gap:6px;height:clamp(46px,7.6vmin,62px);padding:0 14px;border-radius:99px;background:#fff;font-weight:900;font-size:clamp(20px,4vmin,32px)}
+.sr-count svg{width:clamp(26px,5vmin,40px)}
+.sr-place{background:#24305c;color:#fff;animation:sr-pop .45s}.sr-place[data-first]{background:#ffcf2e;color:#24305c}
+/* The garage */
+.sr-tracks{position:absolute;inset:clamp(8px,1.6vmin,16px) 0 auto;display:flex;justify-content:center;gap:clamp(7px,1.3vw,16px);padding:0 8px}
+.sr-game .sr-track{width:clamp(58px,14.5vw,136px);aspect-ratio:4/3;padding:0;border-radius:clamp(14px,2.6vmin,22px);border:clamp(4px,.7vmin,6px) solid #fff;overflow:hidden;box-shadow:0 5px 14px #0003;opacity:.86}
+.sr-track img{width:100%;height:100%;object-fit:cover}.sr-game .sr-track[aria-pressed=true]{border-color:#ffcf2e;opacity:1;scale:1.1;box-shadow:0 0 0 4px #24305c,0 8px 18px #0005}
+.sr-dock{position:absolute;inset:auto 0 0;display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,26px);padding:clamp(8px,1.6vmin,16px)}
+.sr-karts{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1vmin,11px);padding:clamp(7px,1.2vmin,12px);border-radius:28px;background:#ffffffd9;box-shadow:0 6px 18px #0003}
+.sr-game .sr-kart{position:relative;display:grid;place-items:center;width:clamp(68px,14.5vmin,116px);aspect-ratio:1.12;border-radius:20px;background:#eaf4ff;border:4px solid transparent;padding:2px}
+.sr-kart img{width:100%;height:100%;object-fit:contain}.sr-game .sr-kart[aria-pressed=true]{border-color:#22c55e;background:#dcffe6}
+.sr-kart[data-shut] img{filter:brightness(0);opacity:.2}.sr-kart>svg{position:absolute;width:32%;height:auto;aspect-ratio:1;color:#6b7799}
+.sr-game .sr-go{display:grid;justify-items:center;align-content:center;gap:2px;width:clamp(104px,25vmin,196px);aspect-ratio:1;border-radius:50%;background:#22c55e;border:clamp(5px,1vmin,9px) solid #fff;color:#fff;box-shadow:0 8px 22px #0005;animation:sr-beat 1.5s infinite}
+.sr-go svg{width:44%;height:auto;aspect-ratio:1}.sr-go b{font-size:clamp(20px,4.6vmin,36px);line-height:1;font-weight:900}
+/* The race */
+.sr-lights{position:absolute;top:12%;left:50%;translate:-50%;display:flex;gap:12px;padding:14px 18px;border-radius:99px;background:#24305c;box-shadow:0 8px 22px #0006;z-index:3}
+.sr-lights i{width:clamp(44px,11vmin,84px);aspect-ratio:1;border-radius:50%;background:#46507a;transition:.15s}.sr-lights i[data-on]{background:#ff4545;box-shadow:0 0 26px #ff4545}.sr-lights[data-go] i{background:#2fe06a;box-shadow:0 0 30px #2fe06a}
+.sr-ask-box{position:absolute;top:clamp(6px,1.2vmin,12px);left:50%;translate:-50%;display:grid;justify-items:center;gap:clamp(5px,1vmin,10px);z-index:3;animation:sr-drop .35s}
+.sr-game .sr-clue{padding:2px clamp(16px,3vmin,30px);border-radius:99px;background:#24305c;color:#fff;border:4px solid #fff;font-size:clamp(26px,6.2vmin,50px);line-height:1.25;font-weight:900;white-space:pre}
+.sr-cards{display:flex;gap:clamp(10px,2.4vw,30px)}
+.sr-game .sr-card{width:clamp(84px,20vmin,158px);aspect-ratio:1;padding:0;background:none;border:0;border-radius:26%;transition:scale .15s;filter:drop-shadow(0 5px 8px #0005)}
+.sr-card img{width:100%;height:100%;pointer-events:none}.sr-game .sr-card[aria-pressed=true]{scale:1.13;box-shadow:0 0 0 6px #ffcf2e}
+.sr-game .sr-card[data-right]{box-shadow:0 0 0 8px #2fe06a;animation:sr-beat .7s infinite}.sr-game .sr-card[data-wrong]{opacity:.45;animation:sr-no .4s}
+.sr-game .sr-steer{position:absolute;bottom:clamp(12px,3vmin,30px);display:grid;place-items:center;width:clamp(78px,19vmin,140px);aspect-ratio:1;border-radius:50%;background:#ffffffd9;border:5px solid #24305c;color:var(--ink);box-shadow:0 5px 14px #0004}
+.sr-steer svg{width:74%;height:auto;stroke-width:3.4}.sr-steer.is-left{left:clamp(10px,2.2vw,30px)}.sr-steer.is-right{right:clamp(10px,2.2vw,30px)}
+/* The end */
+.sr-won{position:absolute;inset:0;pointer-events:none}.sr-won button{pointer-events:auto}
+.sr-medal{position:absolute;left:clamp(14px,4vw,60px);top:clamp(12px,5vmin,46px);display:grid;place-items:center;width:clamp(120px,32vmin,250px);aspect-ratio:1;border-radius:50%;border:clamp(8px,1.8vmin,14px) solid #fff;background:#ff9f5c;box-shadow:0 10px 26px #0005;animation:sr-pop .6s}
+.sr-medal[data-place="1"]{background:#ffcf2e}.sr-medal[data-place="2"]{background:#c9d5e8}.sr-medal[data-place="4"]{background:#7fd0ff}
+.sr-medal b{font-size:clamp(46px,13vmin,104px);line-height:1;font-weight:900}
+.sr-fresh{position:absolute;right:clamp(14px,4vw,60px);top:clamp(12px,5vmin,46px);width:clamp(120px,32vmin,240px);aspect-ratio:1;border-radius:34px;background:#fff;border:clamp(6px,1.2vmin,10px) solid #2fe06a;box-shadow:0 10px 26px #0005;animation:sr-pop .7s .5s backwards}.sr-fresh img{width:100%;height:100%;object-fit:contain}
+.sr-next{position:absolute;inset:auto 0 0;display:flex;justify-content:center;align-items:center;gap:clamp(16px,3vw,34px);padding:clamp(10px,2.4vmin,24px)}
+.sr-game .sr-home{width:clamp(74px,15vmin,116px);height:clamp(74px,15vmin,116px);border-radius:26px}.sr-home b{font-size:clamp(14px,2.6vmin,20px)}
+.sr-broken{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:#eaf4ff;font-weight:800;text-align:center}
+@media (max-aspect-ratio:4/5){.sr-dock{flex-direction:column-reverse}.sr-game .sr-kart{width:clamp(66px,19vmin,150px)}.sr-game .sr-go{width:clamp(110px,28vmin,210px)}.sr-game .sr-card{width:clamp(84px,25vmin,190px)}.sr-game .sr-steer{width:clamp(84px,22vmin,170px)}}
+@media (max-height:460px){.sr-game .sr-track{width:clamp(54px,11vw,92px)}.sr-karts{grid-template-columns:repeat(8,1fr)}.sr-game .sr-kart{width:clamp(48px,7.6vw,72px)}.sr-game .sr-go{width:92px}}
+@keyframes sr-pop{0%{scale:.3;opacity:0}60%{scale:1.15}100%{scale:1;opacity:1}}
+@keyframes sr-beat{50%{scale:1.06}}
+@keyframes sr-drop{from{translate:-50% -60px;opacity:0}}
+@keyframes sr-no{25%{translate:-8px}75%{translate:8px}}
+@media (prefers-reduced-motion:reduce){.sr-game *{animation:none!important;transition:none!important}}

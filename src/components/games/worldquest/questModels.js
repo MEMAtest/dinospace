@@ -25,8 +25,8 @@ export function buildThing(k, id) {
 
 // Which way each thing turns for its picture.
 const FLAT = new Set(['scroll', 'book', 'tablet', 'round', 'square', 'three', 'moon', 'net', 'teddy', 'robot', 'bulb', 'fancoral', 'pot', 'candle', 'cupcake', 'ball', 'banana', 'brush', 'hammer', 'bag', 'shell', 'shellS', 'shellM', 'shellL', 'coral', 'can', 'bottle', 'water', 'leaves', 'meat', 'milk', 'tent', 'reeds', 'oillamp', 'toyhorse', 'digger', 'rocket']);
-export function snapThing(renderer, k, id, { ratio = 1, px = 260, all = null } = {}) {
-  const g = buildThing(k, id), set = new Scene(), lamp = new DirectionalLight('#fff4d8', 2.2), box = new Box3(), size = new Vector3(), mid = new Vector3();
+export function snapThing(renderer, k, id, { ratio = 1, px = 260, all = null, build = buildThing } = {}) {
+  const g = build(k, id), set = new Scene(), lamp = new DirectionalLight('#fff4d8', 2.2), box = new Box3(), size = new Vector3(), mid = new Vector3();
   // Low, flat things are looked at from above.
   const over = ['starfish', 'nest', 'braincoral'].includes(id);
   g.rotation.set(over ? 0.75 : FLAT.has(id) ? 0.1 : 0, FLAT.has(id) ? -0.2 : -0.62, 0, 'XYZ'); g.updateMatrixWorld(true); lamp.position.set(-3, 6, 7); set.add(g, new HemisphereLight('#ffffff', '#e9dcc8', 2.3), lamp);
