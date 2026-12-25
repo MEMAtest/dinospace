@@ -104,11 +104,25 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - **The train for two** (`games/train/TogetherTrain.jsx`, `PairPanels.jsx`, `pairPlan.js`): Together button in "My own". One loads passengers, the other drives; three deliveries, then swap. It plays on a copy in memory of the boys' own line (needs a train and two stations) or a ready-made loop, and saves nothing. A trip only counts once the train has really travelled (`arriving`).
 - `together/TogetherButton.jsx` and `together/Party.jsx` are shared by the Shop and the train.
 
+## v209 (25 December 2026)
+
+Two releases had split: the live one (v206, v208) and a different "v207" on `main` (last commit `6220ea33`). v209 brings them together. It was not a file merge: the good ideas from `main` were rebuilt simply, and `main` was then joined with `git merge -s ours`, so its history is kept but its files are not. To see an old screen, use `git show 6220ea33:<path>`.
+
+- **Star Racers** (`src/components/games/racer/`): a 3D kart race. Drive through the gate with the right answer. Questions cover counting, adding, shapes and words, by level and by child. `racePlan.js` is pure and tested.
+- **Piano Party** (`src/components/games/tunes/`): ten public-domain tunes on eight coloured keys, five sounds. Askia gets only the keys each tune needs and is helped after three wrong taps.
+- **Magic Words** (`src/components/games/magicwords/`): spell a word and it appears; spells such as "big", "blue", "fly" and "snow" change it. Amari can also type any word he likes.
+- **Block Builder**: arch, dome and spinner pieces, four new pictures to copy, tap to drive, helicopters hover, and Askia's "Build" where any tap adds the next block.
+- **Solar System**: meteor shower and calmer turning. It no longer counts as finished when it opens; only a finished mission moves on to the next stop.
+- **Shared models**: `src/components/games/critters/` (animals and things). Pictures in `public/art/things/`.
+- **`src/data/keepVoices.js`** fetches a game's spoken lines on first visit so it talks offline. New games should use it.
+- **Left out on purpose:** Number Galaxy, Brain Arcade, Dino Expedition and Rescue HQ were extra menus in front of games already here. Jigsaws already goes to 100 pieces. Fact cards and speed buttons in Solar System were too much reading for the screen.
+- **Base new work on `main`.** `feat/block-builder` is the old line; bring it up to `main` before using it.
+
 ## v208 (24 December 2026)
 
 World Quest is now a full 3D game; the old quiz is a button inside it.
 
-**Branches:** this is on `claude/v208`, built on v206. `main` holds a different release, also called v207 (commit `22a53bee`), made from an older copy. The two have not been combined, so do not ship `main` until somebody has decided which games stay.
+**Branches:** settled in v209, see below.
 
 - **How it plays:** a globe with an alarm. Amari flies to the ocean (Bubble Sub), the savanna (Rumbler truck) or Egypt (Sand Skipper buggy), helps somebody in about a minute, hears three facts, and gets a stamp. 15 missions, 5 a place. Crew and vehicles are our own designs: do not copy a TV show's.
 - **Code:** `src/components/games/worldquest/`. `questPlan.js` holds the missions as data, `questWords.js` every spoken line, `questStore.js` the save (`<player>_world_quest_v1`), `questWorld.js` the one 3D renderer (globe, place, party), `Mission.jsx` the steps, `WorldQuest.jsx` the screens.

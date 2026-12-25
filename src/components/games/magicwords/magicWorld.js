@@ -8,7 +8,7 @@ import { buildAny } from '../critters/things.js';
 import { artOf, TINTS } from './magicPlan.js';
 
 const lerp = (a, b, t) => a + (b - a) * t, ease = (t) => t * t * (3 - 2 * t), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const PLACE = [[-2.7, 0.7], [2.7, 0.7], [-5.3, 1.2], [5.3, 1.2], [0, -1.6], [-3.9, -2.5], [3.9, -2.5], [-6.9, -1.9], [6.9, -1.9]];
+const PLACE = [[-2.9, 0.9], [2.9, 0.9], [-5.9, 0.9], [5.9, 0.9], [1.5, -2.3], [-1.5, -2.3], [4.6, -2.3], [-4.6, -2.3], [7.7, -2.3]];
 const WHEELS = ['bus', 'car', 'van'], WINGS = ['bee', 'jet', 'rocket', 'planet'], UP = ['sun', 'moon', 'star'], SIDE = [...WHEELS, 'jet', 'boat', 'bed', 'fish', 'whale', 'crab', 'turtle', 'dinosaur', 'lion', 'zebra', 'elephant', 'giraffe', 'camel', 'squid', 'guitar', 'piano', 'planet'];
 const SKY = { day: ['#54b8ff', '#d8f3ff', '#ffffff', 1.9, 2.2], night: ['#141a4f', '#5b4bb5', '#8a9bff', 1.5, 0.9], rain: ['#7f97b8', '#c6d5e6', '#dfe9ff', 1.7, 1.1], snow: ['#9ec4ea', '#eef6ff', '#f2f8ff', 1.9, 1.6] };
 const LAND = { day: '#7ed35e', night: '#4c8d62', rain: '#67b755', snow: '#f6fbff' }, HILL = { day: '#a5e27c', night: '#56a06c', rain: '#83c56e', snow: '#e3eefa' };

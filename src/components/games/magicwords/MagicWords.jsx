@@ -3,11 +3,12 @@ import { ArrowUp, CloudRain, Delete, Maximize2, Minimize2, Moon, Music, Paintbru
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import HandHint from '../../little/HandHint.jsx';
 import ShopHelp from '../../little/games/shop/ShopHelp.jsx';
+import { keepVoices } from '../../../data/keepVoices.js';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { soundClip } from '../../little/games/letters/letterData.js';
 import { useCrew } from '../worldquest/useCrew.js';
 import { ROWS, SPELLS, TINTS, artOf, cast, learn, littleKeys, meaning, newTry, nextWord, pressLetter, readMagic, writeMagic } from './magicPlan.js';
-import { SAY, TELL, doneLine, spellLine } from './spellWords.js';
+import { MAGIC_LINES, SAY, TELL, doneLine, spellLine } from './spellWords.js';
 import { createMagicWorld } from './magicWorld.js';
 
 const SIGN = { fly: Wind, jump: ArrowUp, spin: RotateCw, dance: Music, big: Maximize2, tiny: Minimize2, rain: CloudRain, snow: Snowflake, night: Moon, day: Sun };
@@ -20,6 +21,7 @@ function Magic({ playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarrat
   const host = useRef(null), root = useRef(null), world = useRef(null), now = useRef({ save, state, busy: false, text: '' }), voice = useRef(null), { say, then, soon, stop, left } = useCrew(soundOn);
 
   useEffect(() => { onPhaseChange?.('play'); }, [onPhaseChange]);
+  useEffect(() => keepVoices(MAGIC_LINES, ROWS.flat().map(soundClip)), []);
   useEffect(() => {
     const canvas = document.createElement('canvas'); canvas.className = 'mw-canvas'; canvas.setAttribute('aria-hidden', 'true'); host.current.prepend(canvas); let made = null;
     try { made = createMagicWorld(canvas, { reduced, onLost: () => setBroken(true) }); world.current = made; const { scene, sky } = now.current.save; made.load(scene, sky); } catch (error) { console.warn('Magic Words needs 3D pictures', error); made?.dispose(); canvas.remove(); world.current = null; queueMicrotask(() => setBroken(true)); return undefined; }

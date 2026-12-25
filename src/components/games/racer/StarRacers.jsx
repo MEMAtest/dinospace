@@ -3,10 +3,11 @@ import { ChevronLeft, ChevronRight, Lock, Play, Volume2, VolumeX, Warehouse } fr
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import HandHint from '../../little/HandHint.jsx';
 import ShopHelp from '../../little/games/shop/ShopHelp.jsx';
+import { keepVoices } from '../../../data/keepVoices.js';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { useCrew } from '../worldquest/useCrew.js';
 import { GATES, KARTS, TRACKS, finishRace, levelsFor, makeDeck, makeQuestion, makeThings, openKarts, passedBy, readRacer, writeRacer } from './racePlan.js';
-import { KART_WORD, PASSES, PLACE_LINE, PRAISE, SAY, TELL } from './raceWords.js';
+import { RACE_LINES, KART_WORD, PASSES, PLACE_LINE, PRAISE, SAY, TELL } from './raceWords.js';
 import { signFace } from './raceModels.js';
 import { createRaceWorld } from './raceWorld.js';
 import { createHum } from './raceSound.js';
@@ -23,6 +24,7 @@ function Racers({ playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarra
   const store = useCallback((next) => { now.current = next; setSave(next); writeRacer(playerId, next); }, [playerId]);
 
   useEffect(() => { onPhaseChange?.('play'); }, [onPhaseChange]);
+  useEffect(() => keepVoices(RACE_LINES), []);
   useEffect(() => { hum.current = createHum(); return () => { hum.current?.dispose(); hum.current = null; }; }, []);
   useEffect(() => { hum.current?.setOn(soundOn); }, [soundOn]);
   useEffect(() => {

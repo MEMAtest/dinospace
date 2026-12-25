@@ -621,12 +621,12 @@ const SolarOrrery = forwardRef(function SolarOrrery({ onSelect, paused, selected
         ring.scale.setScalar(!pausedRef.current && !motionPreference.matches && ring.visible ? 1 + Math.sin(performance.now() / 260) * 0.08 : 1);
       });
       if (!pausedRef.current) {
-        sunGroup.rotation.z += 0.002;
+        sunGroup.rotation.z += 0.001;
         starField.rotation.y += 0.00008;
         asteroidBelt.rotation.z += 0.0004;
         orbitGroups.forEach((group) => {
-          group.rotation.z += group.userData.speed;
-          group.userData.mesh.rotation.y += 0.006;
+          group.rotation.z += group.userData.speed * 0.5;
+          group.userData.mesh.rotation.y += 0.002;
         });
       }
       const focused = planetAnchors.get(focusedPlanetRef.current);
@@ -719,6 +719,7 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
   const [quizFeedback, setQuizFeedback] = useState(() => passport.quizzes.Earth ? 'Correct — this challenge is already in your passport.' : '');
   const [paused, setPaused] = useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [overview,setOverview] = useState(false);
+  const [meteors, setMeteors] = useState(0);
 
   const sayPackaged = useCallback((text) => {
     if (!soundOn || !text || !getOfflineVoiceClip(text, 'en-US')) return false;
@@ -728,7 +729,8 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
   }, [cancelNarration, soundOn, speak]);
 
   const isMissionActive = Boolean(mission && mission.stage !== 'complete');
-  const sessionPhase = pendingSave || isMissionActive ? 'play' : 'done';
+  // Looking round is not a finished game: only a finished mission moves him on.
+  const sessionPhase = pendingSave || isMissionActive ? 'play' : mission ? 'done' : 'intro';
   useEffect(() => { onPhaseChange?.(sessionPhase); }, [onPhaseChange, sessionPhase]);
   useEffect(() => () => cancelNarration(), [cancelNarration]);
   useEffect(() => { if (!soundOn) cancelNarration(); }, [soundOn, cancelNarration]);
@@ -889,11 +891,15 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
           <strong>{overview ? 'Our Solar System' : name}</strong>
           <span>{overview ? 'Sizes and distances simplified' : selectedPlanet.subtitle}</span>
         </div>
-        {!overview && !flying && (!stage || stage === 'discover') &&
+        {meteors > 0 && <div key={meteors} className="solar-meteors" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6].map((n) => <i key={n} style={{ '--n': n }} />)}</div>}
+        <div className="solar-fun">
+          <button type="button" className="solar-spin is-meteors" onClick={() => { setMeteors((n) => n + 1); playSfx('whoosh'); }}><span aria-hidden="true">☄️ </span>Meteors</button>
+          {!overview && !flying && (!stage || stage === 'discover') &&
           <button type="button" className="solar-spin" disabled={Boolean(pendingSave)} onClick={() => {
             orreryRef.current?.rotate('y',.7);
             spin();
           }}>↻ Spin</button>}
+        </div>
       </div>
       {panel === 'options' ? <FocusMenu choices={options} onBack={closeOptions} /> : panel === 'details' ? <>
         <p className="focus-game-message">{selectedPlanet.subtitle}</p>
@@ -928,7 +934,7 @@ const SolarSystem = ({ onBack, backLabel = 'Back to Explore & Languages', onLaun
                 <progress aria-label="Discoveries seen" value={mission.factsSeen.length} max={3} />
               </div>
               <div className="solar-focus-facts solar-numbered" aria-label="Discovery facts">
-                {facts.map((text,index) => <button key={text} type="button" aria-label={`Discovery ${index+1}`} className="focus-game-button" disabled={Boolean(pendingSave)||flying} onClick={() => handleFact(index)} aria-pressed={mission.factsSeen.includes(index)}>
+                {facts.map((text,index) => <button key={text} type="button" aria-label={`Discovery ${index+1}`} className="focus-game-button" disabled={Boolean(pendingSave)||flying} onClick={() => { orreryRef.current?.rotate('y', .45); handleFact(index); }} aria-pressed={mission.factsSeen.includes(index)}>
                   {mission.factsSeen.includes(index) ? '✓' : index+1}
                 </button>)}
               </div>

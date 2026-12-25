@@ -23,7 +23,16 @@
   min-height:44px;padding:6px 15px;background:#edf5ff;color:#163774;border-radius:25px;
   border:2px solid white;box-shadow:0 3px 0 #89a2dc;font-weight:900;
 }
-.solar-spin {position:absolute;bottom:5%;right:3%;font-size:clamp(16px,2vw,22px);background:#83fbe6;border-color:#c6fffa}
+.solar-fun {position:absolute;bottom:5%;right:3%;display:flex;gap:10px;z-index:4}
+.solar-spin.is-meteors {background:#ffe08a;border-color:#fff3cc}
+.solar-meteors {position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}
+.solar-meteors i {
+  position:absolute;top:calc(2% + var(--n)*9%);left:calc(-24% + mod(var(--n)*37,100)*.7%);width:clamp(90px,16vw,200px);height:6px;border-radius:9px;opacity:0;
+  background:linear-gradient(90deg,#fff0,#ffd84d 60%,#fff);box-shadow:0 0 14px #ffd84d;animation:solar-meteor 1.25s calc(var(--n)*.16s) ease-in both;
+}
+@keyframes solar-meteor {0%{opacity:0;transform:rotate(24deg) translateX(0)}15%,80%{opacity:1}100%{opacity:0;transform:rotate(24deg) translateX(85vw)}}
+@media(prefers-reduced-motion:reduce){.solar-meteors{display:none}}
+.solar-spin {font-size:clamp(16px,2vw,22px);background:#83fbe6;border-color:#c6fffa}
 .solar-callout {position:absolute;top:4%;left:3%;text-align:left;pointer-events:none;text-shadow:0 2px 5px #081134,0 0 10px #081134}
 .solar-callout strong,.solar-callout span {display:block;line-height:1.2}
 .solar-callout strong {font-size:clamp(24px,4vw,48px);color:#ffdf70}

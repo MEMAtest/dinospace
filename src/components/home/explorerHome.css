@@ -50,11 +50,12 @@
   .xh .lh-games[data-count='9']{grid-template-columns:repeat(20,minmax(0,1fr))}
   .xh .lh-games[data-count='9'] button{grid-column:span 4;border-radius:20px}
   .xh .lh-games[data-count='9'] button:nth-child(-n+4){grid-column:span 5}
+  .xh .lh-games[data-count='10']{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 @media(orientation:portrait),(max-width:759px){
   .xh .lh-games[data-count='9']{grid-template-columns:repeat(3,minmax(0,1fr))}
   .xh .lh-games[data-count='9'] button,.xh .lh-games[data-count='9'] button:nth-child(-n+4){grid-column:auto}
-  .xh .lh-games:is([data-count='4'],[data-count='5']){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .xh .lh-games:is([data-count='4'],[data-count='5'],[data-count='10']){grid-template-columns:repeat(2,minmax(0,1fr))}
   .xh .lh-games[data-count='5'] button:last-child{grid-column:1/-1}
 }
 @media(orientation:portrait){

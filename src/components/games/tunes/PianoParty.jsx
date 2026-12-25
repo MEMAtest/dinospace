@@ -4,10 +4,11 @@ import { GameBackButton } from '../../shared/Navigation.jsx';
 import HandHint from '../../little/HandHint.jsx';
 import ShopHelp from '../../little/games/shop/ShopHelp.jsx';
 import { createBandSound } from '../../little/games/band/sound.js';
+import { keepVoices } from '../../../data/keepVoices.js';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { useCrew } from '../worldquest/useCrew.js';
 import { COLOURS, SONGS, SOUNDS, keysFor, letterOf, midiOf, newPlay, nextSong, notesFor, played, press, readTunes, songOf, timing, writeTunes } from './tunesPlan.js';
-import { SAY, SOUND_WORD, TELL, songLine, soundLine } from './tunesWords.js';
+import { TUNE_LINES, SAY, SOUND_WORD, TELL, songLine, soundLine } from './tunesWords.js';
 import { TUNE_VOICES } from './instruments.js';
 import { createPartyWorld } from './partyWorld.js';
 
@@ -24,6 +25,7 @@ function Party({ playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarrat
   const { say, soon, stop } = useCrew(soundOn), want = mode === 'song' ? notes[play.at]?.key : undefined;
 
   useEffect(() => { onPhaseChange?.('play'); }, [onPhaseChange]);
+  useEffect(() => keepVoices(TUNE_LINES), []);
   useEffect(() => { sound.current = createBandSound({ instruments: TUNE_VOICES }); return () => { sound.current?.dispose(); sound.current = null; }; }, []);
   useEffect(() => { sound.current?.setOn(soundOn); }, [soundOn]);
   useEffect(() => { const hide = () => { if (document.hidden) sound.current?.sleep(); else sound.current?.wake(); }; document.addEventListener('visibilitychange', hide); return () => document.removeEventListener('visibilitychange', hide); }, []);
