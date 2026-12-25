@@ -1,4 +1,4 @@
-import { ExtrudeGeometry, Group, Shape } from 'three';
+import { Box3, ExtrudeGeometry, Group, Shape } from 'three';
 import { INK, TAU } from '../worldquest/questKit.js';
 import { buildThing } from '../worldquest/questModels.js';
 import { buildGood } from '../../little/games/shop/shopGoods.js';
@@ -37,10 +37,12 @@ export const THINGS = Object.freeze({
   bee(k, g) { const b = k.part(g, [0, 0.8, 0], ['z', 0.1, 4, 0]); k.egg(b, '#ffd21f', [0, 0, 0], [1.2, 0.84, 0.86]); for (const x of [-0.3, 0.02]) { const h = k.hoop(b, x ? 0.375 : 0.42, 0.075, INK, x, 0, 0); if (x < -0.1) h.scale.setScalar(0.9); h.rotation.y = Math.PI / 2; } k.cone(b, 0.09, 0.24, INK, -0.68, 0, 0, 12).rotation.z = Math.PI / 2; k.eyes(b, 0.46, 0.1, 0.19, 0.1); k.smile(b, 0.1, 0.565, -0.08); for (const s of [-1, 1]) { k.limb(b, INK, [0.4, 0.34, s * 0.12], [0.52, 0.62, s * 0.2], 0.025); k.ball(b, 0.06, INK, 0.52, 0.62, s * 0.2); const w = k.part(b, [-0.02, 0.32, s * 0.16], ['x', 0.7, 40, s > 0 ? 0 : Math.PI]); w.userData.flap = true; k.egg(w, '#e4f7ff', [-0.05, 0.26, s * 0.2], [0.4, 0.66, 0.1]).rotation.x = s * 0.6; } },
 });
 const GOODS = new Set(['apple', 'banana', 'ball', 'drum', 'robot', 'cake', 'planet', 'saucer', 'alien', 'dinosaur', 'teddy', 'melon', 'doughnut', 'cupcake', 'volcano', 'leaf']);
-const SIZE = { whale: 0.62, elephant: 0.62, giraffe: 0.5, lion: 0.8, zebra: 0.72, camel: 0.62, ostrich: 0.72, rocket: 0.8 };
+const SIZE = { whale: 0.62, elephant: 0.62, giraffe: 0.5, lion: 0.8, zebra: 0.72, camel: 0.62, ostrich: 0.72, rocket: 1.15, clownfish: 1.1, squid: 1.1, sub: 0.9 };
 export function buildAny(k, id) {
   if (CRITTERS[id]) return buildCritter(k, id); const g = new Group();
   if (THINGS[id]) { THINGS[id](k, g); return g; }
   if (GOODS.has(id)) { const good = buildGood(k, id); good.rotation.y = Math.PI / 2; good.scale.setScalar(1.55); g.add(good); return g; }
-  const one = buildThing(k, id); one.scale.setScalar(SIZE[id] ?? 1); g.add(one); g.userData.wheels = one.userData.wheels; one.userData.wheels = undefined; return g;
+  const one = buildThing(k, id); one.scale.setScalar(SIZE[id] ?? 1); g.add(one);
+  // Sea things are made around their middle, so lift them onto the grass.
+  g.updateMatrixWorld(true); one.position.y -= new Box3().setFromObject(g).min.y; g.userData.wheels = one.userData.wheels; one.userData.wheels = undefined; return g;
 }
