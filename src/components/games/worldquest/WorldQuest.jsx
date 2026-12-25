@@ -16,7 +16,7 @@ import { keepVoices } from '../../../data/keepVoices.js';
 import './worldQuest.css';
 
 const RIDES = Object.fromEntries(PLACE_IDS.map((place) => [place, PLACES[place].ride]));
-const PRINTS = ['elephant', 'giraffe', 'lion', 'ostrich', 'camel', 'penguin', 'jaguar'];
+const PRINTS = ['elephant', 'giraffe', 'lion', 'ostrich', 'camel', 'penguin', 'jaguar', 'hedgehog', 'dog'];
 
 function Quest({ playerId, playSfx, soundOn, onToggleSound, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange, onQuiz }) {
   const [save, setSave] = useState(() => readQuest(playerId)), [view, setView] = useState('globe'), [mission, setMission] = useState(null), [run, setRun] = useState(0), [flying, setFlying] = useState(false), [panel, setPanel] = useState(null), [curtain, setCurtain] = useState(null);

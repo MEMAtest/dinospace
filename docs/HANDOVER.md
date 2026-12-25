@@ -104,6 +104,17 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - **The train for two** (`games/train/TogetherTrain.jsx`, `PairPanels.jsx`, `pairPlan.js`): Together button in "My own". One loads passengers, the other drives; three deliveries, then swap. It plays on a copy in memory of the boys' own line (needs a train and two stations) or a ready-made loop, and saves nothing. A trip only counts once the train has really travelled (`arriving`).
 - `together/TogetherButton.jsx` and `together/Party.jsx` are shared by the Shop and the train.
 
+## v212 (25 December 2026)
+
+World Quest goes to the UK and Japan: seven places, 35 missions.
+
+- **UK** (Big Red Bus): hedgehog, clock tower, sheep, castle, lighthouse. **Japan** (Blossom Bullet): snow monkey, crane, bullet train, dog, fish kites. Models are in `ukModels.js` and `japanModels.js`; missions, words and scenery sit with the others in `questPlan.js`, `questWords.js` and `questScenery.js`.
+- New sculpted animals in `scripts/animals/islands.mjs`: hedgehog, puffin, squirrel, sheep, lamb, shorn sheep, monkey (walking and sitting), crane and deer. The red fox and the dog are options on the fox in `land.mjs`.
+- A step may have `becomes`: what the thing turns into when the step is done (a broken castle is mended, a sheep is shorn). A `count` step may have `bath`: the animals climb into the water to be counted.
+- Things to be counted must never be hidden by the ride. Lambs stand further along because the bus is tall, and the counting pool has no steam.
+- A test checks that everything a mission names has a model.
+- The passport and museum fit seven places from small phones on their side to big tablets.
+
 ## v211 (25 December 2026)
 
 World Quest's animals look real: one smooth skin each, true proportions, markings, and knees that bend.

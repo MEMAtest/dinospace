@@ -10,11 +10,13 @@ import { Report } from './QuestBooks.jsx';
 const pic = (id) => PICTURE[id] ?? id;
 const TRAY = new Set(['pick', 'fit', 'count', 'pump']);
 const FAMILY = { whale: { size: 2.5, off: [3.4, 0.6] }, elephant: { size: 1.35, off: [2.6, -0.6] }, lioness: { size: 1.3, off: [2.2, -0.4] }, camel: { size: 1.05, off: [2.4, -0.8] }, anemone: { size: 2.3, off: [0.2, 0], floor: true }, nest: { size: 1.5, off: [0, 0] },
-  emperor: { size: 1.2, off: [2, -0.5] }, slothtree: { size: 1.2, off: [1.2, -1.2], big: 3 }, bromeliad: { size: 1.6, off: [1.6, -0.6] }, macaw: { size: 1.25, off: [2.1, -0.4] }, jaguar: { size: 1.25, off: [3, -0.5] } };
+  emperor: { size: 1.2, off: [2, -0.5] }, slothtree: { size: 1.2, off: [1.2, -1.2], big: 3 }, bromeliad: { size: 1.6, off: [1.6, -0.6] }, macaw: { size: 1.25, off: [2.1, -0.4] }, jaguar: { size: 1.25, off: [3, -0.5] },
+  logpile: { size: 1.1, off: [1.8, -1.4], still: true }, hotspring: { size: 1.1, off: [0, -0.4], still: true, wide: true }, crane: { size: 1.2, off: [2.3, -0.4] }, teahouse: { size: 1.25, off: [2.2, -2.2], still: true, wide: true, big: 2.9 } };
 // Wide things are reached from further away, and buried things come out of a mound.
-const WIDE = new Set(['waterhole', 'icehole', 'iceship', 'patch', 'turbine']), MOUNDS = new Set(['mound', 'snowmound']);
+const WIDE = new Set(['waterhole', 'icehole', 'iceship', 'patch', 'turbine', 'brokencastle', 'bullettrain', 'lighthouse', 'clocktower', 'sheep']), MOUNDS = new Set(['mound', 'snowmound']);
 // What tapping does, and the picture on the button.
-const PUMPS = { water: { pic: 'water', sound: 'splash', word: 'Pump the water', name: 'pump' }, lamp: { pic: 'sealamp', sound: 'whirr', word: 'Charge the lamp', name: 'sealamp' }, wind: { pic: 'wind', sound: 'whoosh', word: 'Make the wind blow', name: 'turbine' }, rain: { pic: 'rain', sound: 'splash', word: 'Make it rain', name: 'raincloud' } };
+const PUMPS = { water: { pic: 'water', sound: 'splash', word: 'Pump the water', name: 'pump' }, lamp: { pic: 'sealamp', sound: 'whirr', word: 'Charge the lamp', name: 'sealamp' }, wind: { pic: 'wind', sound: 'whoosh', word: 'Make the wind blow', name: 'turbine' }, rain: { pic: 'rain', sound: 'splash', word: 'Make it rain', name: 'raincloud' },
+  windup: { pic: 'key', sound: 'whirr', word: 'Wind the clock up' }, shine: { pic: 'bulb', sound: 'whirr', word: 'Turn on the light' }, power: { pic: 'bolt', sound: 'whirr', word: 'Give it power' }, breeze: { pic: 'wind', sound: 'whoosh', word: 'Make the wind blow' } };
 const GARDEN = [[-1.1, 0.5], [0.2, -0.5], [1, 0.7]];
 
 export default function Mission({ id, world, ready, save, crew, pictures, picture, playSfx, onSave, onCelebrate, onGameEvent, onDone }) {
@@ -61,7 +63,7 @@ export default function Mission({ id, world, ready, save, crew, pictures, pictur
       if (!w.where(now.who)) { w.take('mound'); w.take('snowmound'); w.put(now.who, now.model ?? now.who, spot, { face: -0.55 }); }
       if (now.kind === 'dig') { w.dry(w.where('waterhole')); }
       w.closeUp(now.who); L.total = now.n;
-      w.cover(now.who, now.kind, now.n, (rest, total) => { L.n = total - rest; touched(); playSfx?.(L.n % 2 ? 'swish' : 'pop'); setState((s) => ({ ...s, got: L.n })); if (!rest) { w.uncover(); w.cheer(now.who, true); done(ended); } });
+      w.cover(now.who, now.kind, now.n, (rest, total) => { L.n = total - rest; touched(); playSfx?.(L.n % 2 ? 'swish' : 'pop'); setState((s) => ({ ...s, got: L.n })); if (!rest) { w.uncover(); if (now.becomes) w.swap(now.who, now.becomes); w.cheer(now.who, true); done(ended); } });
       setState({ got: 0, of: now.n, rub: true });
     }
     if (now.do === 'pump') {
@@ -72,8 +74,10 @@ export default function Mission({ id, world, ready, save, crew, pictures, pictur
       setState({ got: 0, of: now.n });
     }
     if (now.do === 'count') {
-      const near = now.near ?? 'waterhole', [x, y] = w.where(near); w.steer(false); w.closeUp(near, 2.9);
-      for (let i = 0; i < now.n; i += 1) { const back = i % 2, gap = now.n > 6 ? 1.75 : 2, spread = (Math.floor(i / 2) - (Math.ceil(now.n / 2) - 1) / 2 + back / 2 - 0.25) * gap; w.put(`herd${i}`, now.who, [x + 13 + i * 1.7, y - 3], { size: 0.72, face: back ? -1.2 : -1.9 }); w.walk(`herd${i}`, [x + spread, y - 2.6 - back * 1.5], () => w.cheer(`herd${i}`), 7); }
+      const near = now.near ?? 'waterhole', [x, y] = w.where(near); w.steer(false); w.closeUp(near, now.bath ? 2.5 : 2.9);
+      // One is in the bath already, and his friends come to join him.
+      if (now.bath) { w.swap(near, now.bath); for (let i = 0; i < now.n; i += 1) { const row = i % 2, back = Math.ceil(now.n / 2), spot = [x + (Math.floor(i / 2) - ((row ? now.n - back : back) - 1) / 2) * 1.05, y + (row ? 0.62 : -0.62)]; w.put(`herd${i}`, now.who, i ? [x + 11 + i * 1.3, y + (row ? 1 : -1)] : spot, { size: 1.12, face: -1.5 + (i - now.n / 2) * 0.12 }); if (i) w.walk(`herd${i}`, spot, () => { w.sink(`herd${i}`, 0.3); w.cheer(`herd${i}`); playSfx?.('splash'); }, 8); else w.sink('herd0', 0.3); } }
+      else for (let i = 0; i < now.n; i += 1) { const back = i % 2, gap = now.n > 6 ? 1.75 : 2, spread = (Math.floor(i / 2) - (Math.ceil(now.n / 2) - 1) / 2 + back / 2 - 0.25) * gap + (now.who === 'lamb' ? 1.9 : 0); w.put(`herd${i}`, now.who, [x + 13 + i * 1.7, y - 3], { size: now.who === 'lamb' ? 0.95 : 0.72, face: back ? -1.2 : -1.9 }); w.walk(`herd${i}`, [x + spread, y - 2.6 - back * 1.5], () => w.cheer(`herd${i}`), 7); }
       setState({ ready: false }); soon(3600, () => setState((s) => ({ ...s, ready: true })));
     }
     if (now.do === 'pick' || now.do === 'fit') {
@@ -82,16 +86,16 @@ export default function Mission({ id, world, ready, save, crew, pictures, pictur
     }
     if (now.do === 'lead') {
       const { to, who, family } = now, kin = FAMILY[family];
-      if (kin) { const spot = kin.floor ? [to[0] + kin.off[0], seaFloor(to[0]) + 0.05] : [to[0] + kin.off[0], to[1] + kin.off[1]]; if (family === 'nest') { w.take('ostrich'); w.put('ostrich', 'ostrich', [spot[0] + 2.6, spot[1] - 0.6], { face: -2.4 }); } w.put('family', family, spot, { size: kin.size, face: family === 'whale' ? Math.PI : family === 'nest' || family === 'anemone' || family === 'slothtree' || family === 'bromeliad' ? 0 : -2.3 }); }
+      if (kin) { const spot = kin.floor ? [to[0] + kin.off[0], seaFloor(to[0]) + 0.05] : [to[0] + kin.off[0], to[1] + kin.off[1]]; if (family === 'nest') { w.take('ostrich'); w.put('ostrich', 'ostrich', [spot[0] + 2.6, spot[1] - 0.6], { face: -2.4 }); } w.put('family', family, spot, { size: kin.size, face: family === 'whale' ? Math.PI : family === 'nest' || family === 'anemone' || family === 'slothtree' || family === 'bromeliad' || kin.still ? 0 : -2.3 }); }
       free(); if (who) w.follow(who, who === 'clownfish' || who === 'treefrog' ? 2.9 : 3.8);
       flow.current.there = () => {
-        w.steer(false); w.unwatch(); w.goal(null); touched();
-        const cheer = () => { playSfx?.('sparkle'); if (family === 'slothtree') { w.take('sloth'); w.swap('family', 'slothhome'); } else if (who) w.cheer(who, true); if (kin) w.cheer(family === 'nest' ? 'ostrich' : 'family', true); if (family === 'nest') for (let i = 0; i < made.steps.find((one) => one.do === 'gather').what.length; i += 1) { const a = i * 2.4; w.put(`laid${i}`, 'egg', [to[0] + Math.cos(a) * 0.6, to[1] + Math.sin(a) * 0.5], { size: 0.72 }); } };
+        w.steer(false); w.unwatch(); w.goal(null); touched(); if (kin?.wide) w.park('family');
+        const cheer = () => { playSfx?.('sparkle'); if (family === 'slothtree') { w.take('sloth'); w.swap('family', 'slothhome'); } else if (now.becomes) { w.take(who); w.swap('family', now.becomes); } else if (who) w.cheer(who, true); if (kin) w.cheer(family === 'nest' ? 'ostrich' : 'family', true); if (family === 'nest') for (let i = 0; i < made.steps.find((one) => one.do === 'gather').what.length; i += 1) { const a = i * 2.4; w.put(`laid${i}`, 'egg', [to[0] + Math.cos(a) * 0.6, to[1] + Math.sin(a) * 0.5], { size: 0.72 }); } };
         w.closeUp(kin ? 'family' : who, kin ? kin.big ?? (family === 'whale' ? 3 : family === 'elephant' ? 2.4 : 2.1) : 1.9);
         if (who) { const spot = kin ? (family === 'anemone' ? [to[0] + 0.2, seaFloor(to[0]) + 2] : family === 'bromeliad' ? [to[0] + 3.2, to[1] + 0.5] : family === 'whale' ? [to[0] - 0.4, to[1] - 0.9] : [to[0] - 0.4, to[1] + 0.7]) : [to[0], -0.75]; w.walk(who, spot, () => { w.face(who, family === 'whale' || !kin ? 0 : -0.5); cheer(); }); } else cheer();
         soon(900, () => done(ended));
       };
-      goTo(to, who ? 3 : 2.8);
+      goTo(to, kin?.wide ? 4.4 : who ? 3 : 2.8);
     }
     if (now.do === 'order') { w.steer(false); setState({ placed: [] }); }
     if (now.do === 'ask') w.steer(false);
@@ -135,15 +139,15 @@ export default function Mission({ id, world, ready, save, crew, pictures, pictur
       const ok = option === step.right; if (!wrongs) { score.current.answers.push({ q: step.q, ok }); onGameEvent?.('worldmap', ok ? 'answer_correct' : 'answer_wrong', { correct: ok, firstAttempt: true, amount: 1 }); }
       if (!ok) { oops(null); return; } setStop(true); setState((s) => ({ ...s, picked: option })); done(ASK[step.q][1], 700);
     } else if (step.do === 'order') {
-      const placed = state.placed ?? []; if (placed.includes(option)) return; if (option !== step.items[placed.length]) { oops(null, step.first ? SAY.notFirst : SAY.notOldest); return; }
-      const all = [...placed, option]; playSfx?.('pop'); setState((s) => ({ ...s, placed: all, wrong: 0 })); if (all.length === step.items.length) { setStop(true); done(talk.done[at], 1100); }
+      const placed = state.placed ?? []; if (placed.includes(option)) return; if (option !== step.items[placed.length]) { oops(null, step.big ? SAY.notBiggest : step.first ? SAY.notFirst : SAY.notOldest); return; }
+      const all = [...placed, option]; playSfx?.('pop'); setState((s) => ({ ...s, placed: all, wrong: 0 })); if (all.length === step.items.length) { if (step.becomes) world().swap(step.who, step.becomes); setStop(true); done(talk.done[at], 1100); }
     }
   }, [at, done, onGameEvent, oops, open, playSfx, say, soon, state.got, state.placed, step, stop, talk, touched, world, wrongs]);
   const pump = useCallback(() => {
     if (!open || step?.do !== 'pump' || stop) return; const got = (live.current.n += 1), w = world(); touched(); if (got > step.n) return;
-    const { sound, name } = PUMPS[step.kind]; playSfx?.(sound); w.pumped(name, got / step.n); setState((s) => ({ ...s, got }));
+    const { sound, name = step.who } = PUMPS[step.kind]; playSfx?.(sound); w.pumped(name, got / step.n); setState((s) => ({ ...s, got }));
     if (step.grow && (got === Math.ceil(step.n / 2) || got === step.n)) GARDEN.forEach((_, i) => { w.swap(`plant${i}`, got === step.n ? 'bigtree' : 'sprout'); });
-    if (got === step.n) { if (step.kind === 'wind') w.swap('beside', 'icebase'); if (step.kind === 'rain') { w.cheer(step.who); if (!step.grow) w.cheer('treefrog', true); } setStop(true); done(talk.done[at]); }
+    if (got === step.n) { if (step.becomes) { w.swap(step.who, step.becomes); w.cheer(step.who, true); } if (step.kind === 'wind') w.swap('beside', 'icebase'); if (step.kind === 'rain') { w.cheer(step.who); if (!step.grow) w.cheer('treefrog', true); } setStop(true); done(talk.done[at]); }
   }, [at, done, open, playSfx, step, stop, talk, touched, world]);
   useEffect(() => { flow.current.poke = (kind) => { if (kind === 'touch') setTouches((n) => n + 1); if (kind === 'actor') { if (step?.do === 'pump') pump(); else playSfx?.('chime'); } }; });
   useEffect(() => { const w = world(); w?.listen((...a) => flow.current.poke?.(...a)); return () => w?.listen(null); }, [world, ready]);
@@ -192,7 +196,7 @@ export default function Mission({ id, world, ready, save, crew, pictures, pictur
     {step?.do === 'find' && step.tracks && open && <div className="wq-clue" aria-label={`Look for ${step.tracks} footprints`} role="img"><img src={pictures[`print-${step.tracks}`]} alt="" /></div>}
     {flash && <div key={flash.n} className="wq-photo" aria-hidden="true" onAnimationEnd={(event) => { if (event.target === event.currentTarget) setFlash(null); }}><img src={pictures[flash.who]} alt="" /></div>}
     {step?.do === 'fit' && open && state.got < step.shapes.length && <div className="wq-hole" ref={hole} key={state.got}>{step.model ? <img src={pictures[step.shapes[state.got]]} alt="" /> : <Hole shape={step.shapes[state.got]} />}</div>}
-    {tray && <div className="wq-tray" data-tell="tray" data-do={step.do} data-wait={stop || undefined}>{step.do === 'pump' ? <button type="button" className="wq-pump" ref={(el) => { buttons.current.pump = el; }} onClick={pump} aria-label={PUMPS[step.kind].word}><img src={pictures[PUMPS[step.kind].pic]} alt="" /></button> : step.options.map((option) => Choice(option, step.do !== 'count'))}</div>}
+    {tray && <div className="wq-tray" data-tell="tray" data-do={step.do} data-wait={stop || undefined}>{step.do === 'pump' ? <button type="button" className="wq-pump" data-kind={step.kind} ref={(el) => { buttons.current.pump = el; }} onClick={pump} aria-label={PUMPS[step.kind].word}><img src={pictures[PUMPS[step.kind].pic]} alt="" /></button> : step.options.map((option) => Choice(option, step.do !== 'count'))}</div>}
     {cards && <div className="wq-cards" data-do={step.do} data-wait={stop || undefined}>
       {step.do === 'order' && <div className="wq-line">{step.items.map((item, i) => <span key={i} data-on={i < state.placed.length || undefined}>{i < state.placed.length ? <img src={pictures[item]} alt={WORD[item]} /> : <b aria-hidden="true">{i + 1}</b>}</span>)}</div>}
       <div className="wq-row">{step.options.map((option) => Choice(option, false))}</div>
@@ -202,5 +206,5 @@ export default function Mission({ id, world, ready, save, crew, pictures, pictur
   </>;
 }
 // Who dances at the end, when it is not simply whoever needed help.
-const HERO = { crab: 'hermit', deep: 'angler', dino: 'cryo', seeds: 'bigtree' };
+const HERO = { crab: 'hermit', deep: 'angler', dino: 'cryo', seeds: 'bigtree', clock: 'clockgoing', castle: 'castle', light: 'lighthouseon', kites: 'kitesup' };
 const nearest = (w, names) => { const [x, y] = w.where('ride'); return [...names].sort((a, b) => { const p = w.where(a), q = w.where(b); return Math.hypot(p[0] - x, p[1] - y) - Math.hypot(q[0] - x, q[1] - y); })[0]; };

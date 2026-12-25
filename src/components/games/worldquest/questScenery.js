@@ -1,4 +1,4 @@
-import { BufferAttribute, CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace } from 'three';
+import { BufferAttribute, CanvasTexture, Color, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Quaternion, RepeatWrapping, SRGBColorSpace, Vector3 } from 'three';
 import { bake } from '../../little/games/train/trainModels.js';
 import { questKit } from './questKit.js';
 import { buildThing } from './questModels.js';
@@ -21,7 +21,10 @@ const GROUND = {
   egypt: { paint: ['#f0cd8d', '#f8dfab', '#dfb56d'], rise: 0.22, mark: 'wave' },
   antarctica: { paint: ['#edf6fd', '#ffffff', '#cfe4f5'], rise: 0.07, mark: 'wave', tint: { day: { sky: [[0, '#4fb0f0'], [0.55, '#b9e4fb'], [0.75, '#eef9ff']], air: ['#f4fbff', '#cfe6fb', 1.7], sun: ['#fff6e0', 1.75], fog: '#e2f2fb' }, sunset: { sky: [[0, '#6f7fd8'], [0.5, '#f3a9c9'], [0.75, '#ffe0d2']], fog: '#f3cfe0', air: ['#f4ecff', '#b7b6ee', 1.6], sun: ['#ffc9cf', 1.6] }, night: { sky: [[0, '#0b1440'], [0.55, '#1d3a7a'], [0.8, '#4a72b8']], fog: '#31508f', air: ['#a9c4ff', '#4a6098', 1.35] } } },
   rainforest: { paint: ['#78b552', '#93cb62', '#569a41'], rise: 0.09, mark: 'grass', tint: { day: { sky: [[0, '#6cc7e8'], [0.55, '#cdf0dc'], [0.78, '#e9f8cf']], air: ['#fbfff0', '#7fae6a', 1.6], fog: '#cdebcf' }, sunset: { fog: '#f7cf9a' }, night: { fog: '#2c4a78', air: ['#a4b8ff', '#3f5c70', 1.5] } } },
+  uk: { paint: ['#79bf58', '#92d36b', '#5fa647'], rise: 0.13, mark: 'grass', tint: { day: { sky: [[0, '#5fb6ee'], [0.55, '#cbe9fb'], [0.78, '#f1f8ee']], air: ['#ffffff', '#93b878', 1.65], fog: '#dbeef0' }, night: { fog: '#33497f', air: ['#a9baff', '#47607c', 1.5] } } },
+  japan: { paint: ['#a3cf7c', '#bbe093', '#86b963'], rise: 0.1, mark: 'grass', tint: { day: { sky: [[0, '#79c4f0'], [0.5, '#d6ecfb'], [0.78, '#ffe6ee']], air: ['#fffafc', '#b9b78f', 1.65], fog: '#f7e8ee' }, sunset: { sky: [[0, '#7a72cf'], [0.45, '#ff9fae'], [0.78, '#ffd9a8']], fog: '#ffc9b8' }, night: { fog: '#40437f', air: ['#b4b8ff', '#5a5a80', 1.5] } } },
 };
+const BACK = new Set(['acacia', 'baobab', 'palm', 'kapok', 'bigtree', 'iceberg', 'icepeak', 'oak', 'sakura', 'pine', 'bamboo']);
 
 // Everything that stands still is melted into one piece, so it is quick to draw.
 function melted(k, things, solid, glow) {
@@ -77,7 +80,7 @@ export function makeScenery(scene, place, time, { solid, glow, keep, low }) {
     const ground = new Mesh(hold(new PlaneGeometry(170, 96, 60, 36)), hold(new MeshStandardMaterial({ map, roughness: 1 }))), at = ground.geometry.attributes.position;
     ground.geometry.rotateX(-Math.PI / 2); for (let i = 0; i < at.count; i += 1) { const x = at.getX(i), z = at.getZ(i), out = Math.max(0, place === 'rainforest' ? 0 : Math.abs(x) - w - 3, -z - h - 2); at.setY(i, Math.min(5, out * rise) * (0.65 + Math.sin(x * 0.3 + z * 0.24) * 0.35)); } ground.geometry.computeVertexNormals(); ground.receiveShadow = true; group.add(ground);
     const sky = hold(fade(hour.sky)); scene.background = sky;
-    const things = [], put = (id, n, from, size, grow = 0.4) => { for (let i = 0; i < n; i += 1) { const x = -34 + odd(i + from) * 68, back = ['acacia', 'baobab', 'palm', 'kapok', 'bigtree', 'iceberg', 'icepeak'].includes(id) || i % 5 < 3, z = back ? -h - 1 - odd(i + from + 40) * 9 : h + 1.4 + odd(i + from + 40) * 1.6; things.push([id, x, 0, z, size + odd(i + from + 80) * grow, odd(i + from) * 6]); } };
+    const things = [], put = (id, n, from, size, grow = 0.4) => { for (let i = 0; i < n; i += 1) { const x = -34 + odd(i + from) * 68, back = BACK.has(id) || i % 5 < 3, z = back ? -h - 1 - odd(i + from + 40) * 9 : h + 1.4 + odd(i + from + 40) * 1.6; things.push([id, x, 0, z, size + odd(i + from + 80) * grow, odd(i + from) * 6]); } };
     if (place === 'antarctica') {
       put('iceberg', low ? 8 : 12, 3, 1, 1.1); put('stone', 7, 60, 0.6, 0.6);
       for (const [x, z, s] of [[-34, -34, 11], [-17, -39, 15], [3, -42, 19], [21, -38, 13], [37, -33, 10]]) things.push(['icepeak', x, -0.4, z, s, x, 0.3]);
@@ -93,6 +96,24 @@ export function makeScenery(scene, place, time, { solid, glow, keep, low }) {
       for (let i = 0; i < (low ? 16 : 28); i += 1) things.push([['fern', 'grass', 'bloom', 'grass'][i % 4], -26 + odd(i + 500) * 52, 0, -11 + odd(i + 540) * 22, 0.45 + odd(i) * 0.3, i]);
       for (const [x, z, s] of [[-9, -6.4, 1.05], [-21, -6, 1.1], [24.2, -9.6, 1.1]]) { things.push(['kapok', x, 0, z, s, x]); blocks.push([x, z, 1]); }
       const river = new Mesh(hold(new PlaneGeometry(150, 2.6)), hold(new MeshStandardMaterial({ color: '#3fa9dc', roughness: 0.12, metalness: 0.1 }))); river.rotation.x = -Math.PI / 2; river.position.set(0, 0.06, -h - 0.2); river.receiveShadow = true; group.add(river);
+    } else if (place === 'uk') {
+      put('oak', low ? 10 : 16, 3, 1.3, 0.7); put('hedge', 9, 41, 1, 0.4); put('stone', 7, 60, 0.6, 0.6); put('grass', low ? 18 : 30, 90, 0.8, 0.5);
+      for (let i = 0; i < (low ? 18 : 32); i += 1) things.push([i % 3 ? 'grass' : 'bloom', -26 + odd(i + 500) * 52, 0, -11 + odd(i + 540) * 22, i % 3 ? 0.4 + odd(i) * 0.25 : 0.55, i]);
+      // White cliffs with the sea behind them, and a village.
+      for (let i = 0; i < 4; i += 1) things.push(['cliff', 14 + i * 7.6, 0, -h - 9 - (i % 2), 1.7, 0.06 * i]);
+      for (const [x, z, s, t] of [[-24, -15.4, 1.5, 0.3], [-18.6, -17.6, 1.6, -0.1], [-12.6, -16, 1.45, 0.2], [2, -18.4, 1.6, 0]]) things.push(['cottage', x, 0.1, z, s, t]);
+      things.push(['windmill', -4.6, 1.2, -25, 2.5, 0.15], ['windmill', 8.4, 2, -34, 2.3, -0.2], ['phonebox', -21.4, 0, -9.6, 1.25, 0.3], ['postbox', -13.4, 0, -10.4, 1.3, 0.2]); blocks.push([-21.4, -9.6, 0.7], [-13.4, -10.4, 0.5]);
+      for (const [x, z, s] of [[-8, -6, 1.15], [24, -9, 1.2], [-23, 9.4, 1]]) { things.push(['oak', x, 0, z, s, x]); blocks.push([x, z, 0.9]); }
+      const water = new Mesh(hold(new PlaneGeometry(70, 26)), hold(new MeshStandardMaterial({ color: '#3f9fd8', roughness: 0.2, metalness: 0.1 }))); water.rotation.x = -Math.PI / 2; water.position.set(38, 1.2, -38); group.add(water);
+    } else if (place === 'japan') {
+      put('sakura', low ? 9 : 14, 3, 1.35, 0.6); put('pine', 6, 41, 1.4, 0.6); put('bamboo', low ? 6 : 10, 130, 1.2, 0.5); put('stone', 8, 60, 0.6, 0.6); put('grass', low ? 16 : 26, 90, 0.8, 0.4);
+      for (let i = 0; i < (low ? 14 : 26); i += 1) things.push([i % 3 ? 'grass' : 'bloom', -26 + odd(i + 500) * 52, 0, -11 + odd(i + 540) * 22, i % 3 ? 0.4 + odd(i) * 0.25 : 0.5, i]);
+      things.push(['fuji', 7, -0.6, -60, 17, 0.4], ['pagoda', -22, 0.2, -18.4, 1.9, 0.3], ['gate', -12.4, 0, -13.6, 1.9, 0], ['bridge', 4, 0, -14.6, 1.5, 0], ['lantern', -15.8, 0, -10.6, 1.3, 0], ['lantern', -9, 0, -10.6, 1.3, 0], ['teahouse', 24, 0.1, -17, 1.4, -0.2]); blocks.push([-15.8, -10.6, 0.5], [-9, -10.6, 0.5]);
+      for (const [x, z, s] of [[-7.6, -5.4, 1.2], [24.4, -9, 1.25], [-23, -5, 1.2], [-22, 9.6, 1]]) { things.push(['sakura', x, 0, z, s, x]); blocks.push([x, z, 0.8]); }
+      const stream = new Mesh(hold(new PlaneGeometry(150, 2.4)), hold(new MeshStandardMaterial({ color: '#58b9e6', roughness: 0.14, metalness: 0.1 }))); stream.rotation.x = -Math.PI / 2; stream.position.set(0, 0.06, -h - 1.6); stream.receiveShadow = true; group.add(stream);
+      // Petals that drift down all day.
+      const n = low ? 40 : 70, petals = new InstancedMesh(hold(new PlaneGeometry(0.17, 0.12)), hold(new MeshBasicMaterial({ color: time === 'night' ? '#c58fb4' : '#ffb3d0', side: DoubleSide })), n), m = new Matrix4(), p = new Vector3(), q = new Quaternion(), one = new Vector3(1, 1, 1), axis = new Vector3(); let eye = null; petals.frustumCulled = false; petals.onBeforeRender = (_, __, camera) => { eye = camera.position; }; group.add(petals);
+      moving.push((now) => { for (let i = 0; i < n; i += 1) { const t = (now / 9000 + odd(i)) % 1; p.set(-28 + odd(i + 9) * 56 + Math.sin(now / 1300 + i) * 0.8 + t * 3, 8 * (1 - t), -11 + odd(i + 40) * 22); axis.set(odd(i + 3), odd(i + 5), 0.3).normalize(); m.compose(p, q.setFromAxisAngle(axis, now / 700 + i), one.setScalar(eye && p.distanceTo(eye) < 7 ? 0 : 1)); petals.setMatrixAt(i, m); } petals.instanceMatrix.needsUpdate = true; });
     } else if (place === 'egypt') {
       put('palm', low ? 10 : 15, 3, 1.5, 0.7); put('stone', 18, 60, 0.7, 0.9); put('grass', 14, 90, 0.8, 0.4);
       things.push(['pyramid', -20, -0.4, -33, 13, 0], ['pyramid', 1, -0.4, -39, 16.5, 0], ['pyramid', 21, -0.4, -33, 9.5, 0]);

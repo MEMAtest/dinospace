@@ -42,6 +42,11 @@ const PRINTS = {
   penguin(c) { for (const [x, a] of [[34, -0.42], [64, 0], [94, 0.42]]) { c.beginPath(); c.ellipse(x, 54 + Math.abs(x - 64) * 0.16, 11, 38, a, 0, 7); c.fill(); } c.beginPath(); c.ellipse(64, 92, 26, 18, 0, 0, 7); c.fill(); },
   tapir(c) { for (const [x, y] of [[34, 58], [64, 42], [94, 58]]) { c.beginPath(); c.ellipse(x, y, 13, 23, (x - 64) * 0.012, 0, 7); c.fill(); } c.beginPath(); c.ellipse(64, 90, 27, 20, 0, 0, 7); c.fill(); },
   seal(c) { c.beginPath(); c.ellipse(64, 64, 22, 60, 0, 0, 7); c.fill(); for (const s of [-1, 1]) { c.beginPath(); c.ellipse(64 + s * 44, 60, 9, 22, s * -0.5, 0, 7); c.fill(); } },
+  // Five tiny toes, two halves of a hoof, and a bird's long toes.
+  hedgehog(c) { c.beginPath(); c.ellipse(64, 80, 21, 17, 0, 0, 7); c.fill(); for (const [x, y, a] of [[24, 62, -0.7], [42, 38, -0.35], [64, 28, 0], [86, 38, 0.35], [104, 62, 0.7]]) { c.beginPath(); c.ellipse(x, y, 7, 15, a, 0, 7); c.fill(); } },
+  sheep(c) { for (const s of [-1, 1]) { c.beginPath(); c.ellipse(64 + s * 17, 64, 14, 38, s * 0.12, 0, 7); c.fill(); } },
+  deer: (c) => PRINTS.sheep(c), redfox: (c) => PRINTS.fennec(c), dog: (c) => PRINTS.lion(c),
+  crane(c) { c.lineWidth = 11; c.lineCap = 'round'; c.strokeStyle = c.fillStyle; for (const [x, y] of [[22, 32], [64, 14], [106, 32], [64, 112]]) { c.beginPath(); c.moveTo(64, 84); c.lineTo(x, y); c.stroke(); } },
   fennec(c) { c.beginPath(); c.ellipse(64, 78, 17, 14, 0, 0, 7); c.fill(); for (const [x, y] of [[42, 56], [56, 42], [73, 42], [87, 56]]) { c.beginPath(); c.ellipse(x, y, 7, 10, 0, 0, 7); c.fill(); } },
 };
 export function printCanvas(kind, colour) { const el = document.createElement('canvas'); el.width = el.height = 128; const c = el.getContext('2d'); c.fillStyle = colour; PRINTS[kind](c); return el; }

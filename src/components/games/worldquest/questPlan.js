@@ -7,6 +7,8 @@ export const PLACES = Object.freeze({
   egypt: { id: 'egypt', ride: 'buggy', name: 'Egypt', half: [27, 13], start: [-17, 5] },
   antarctica: { id: 'antarctica', ride: 'cruiser', name: 'Antarctica', half: [27, 13], start: [-17, 5] },
   rainforest: { id: 'rainforest', ride: 'hopper', name: 'Rainforest', half: [27, 13], start: [-17, 5] },
+  uk: { id: 'uk', ride: 'bus', name: 'United Kingdom', half: [27, 13], start: [-17, 5] },
+  japan: { id: 'japan', ride: 'bullet', name: 'Japan', half: [27, 13], start: [-17, 5] },
 });
 export const PLACE_IDS = Object.freeze(Object.keys(PLACES));
 
@@ -19,6 +21,7 @@ export const seaFloor = (x) => { const t = Math.min(1, Math.max(0, (x + 9) / 21)
 // rub     slide a finger over it      pump    tap for water, wind or rain
 // pick    drag the right thing over   order   oldest first, or what comes `first`
 // lead    somebody follows you home   ask     one question about what he saw
+// `becomes` is what it turns into when the step is done.
 const list = [
   // ---- the ocean -------------------------------------------------------------
   { id: 'turtle', place: 'ocean', who: 'turtle', pin: [-8, 72], sea: 'indian', steps: [
@@ -163,6 +166,68 @@ const list = [
     { do: 'pump', who: 'patch', kind: 'rain', n: [6, 7, 8], grow: true },
     { do: 'order', items: ['seed', 'sprout', 'bigtree'], first: true },
     { do: 'ask', q: 'seed' }] },
+  // ---- the United Kingdom ----------------------------------------------------------
+  { id: 'hedgehog', place: 'uk', who: 'hedgehog', pin: [52.5, -1.5], steps: [
+    { do: 'find', who: 'hedgehog', tracks: 'hedgehog', at: [[9, -6], [11, 6], [5, 8]], others: [['redfox', [10, 6], [4, -8], [12, -4]], ['sheep', [0, 9], [-3, -9], [-3, -8]]] },
+    { do: 'rub', who: 'hedgehog', kind: 'leaf', n: [6, 8, 10] },
+    { do: 'pick', who: 'hedgehog', right: 'beetle', wrong: ['cupcake', 'milk'] },
+    { do: 'lead', who: 'hedgehog', to: [[18, 2], [18, -4], [18, 4]], family: 'logpile' },
+    { do: 'ask', q: 'spines' }] },
+  { id: 'clock', place: 'uk', who: 'clocktower', pin: [51.5, 0], steps: [
+    { do: 'find', who: 'clocktower', at: [[10, -4], [8, 3], [12, 2]] },
+    { do: 'rub', who: 'clocktower', kind: 'vine', n: [7, 9, 11] },
+    { do: 'pump', who: 'clocktower', kind: 'windup', n: [5, 6, 8], becomes: 'clockgoing' },
+    { do: 'order', items: ['sundial', 'grandclock', 'digiclock'] },
+    { do: 'ask', q: 'clock' }] },
+  { id: 'sheep', place: 'uk', who: 'sheep', pin: [54.5, -3], steps: [
+    { do: 'find', who: 'sheep', at: [[13, -1], [12, 1], [13, 0]] },
+    { do: 'rub', who: 'sheep', kind: 'wool', n: [8, 10, 12], becomes: 'shorn' },
+    { do: 'count', who: 'lamb', near: 'sheep', n: [[3, 4], [4, 5, 3], [6, 5, 7]] },
+    { do: 'order', items: ['sheep', 'wool', 'jumper'], first: true },
+    { do: 'ask', q: 'wool' }] },
+  { id: 'castle', place: 'uk', who: 'brokencastle', pin: [53, -4], steps: [
+    { do: 'gather', what: ['castlestone', 'castlestone', 'castlestone', 'castlestone', 'castlestone'], n: [3, 4, 5], near: 12 },
+    { do: 'find', who: 'brokencastle', at: [[13, -2], [12, 2], [13, 0]] },
+    { do: 'fit', who: 'brokencastle', whole: 'castle', shapes: ['square', 'three', 'round', 'moon'], n: [2, 3, 4] },
+    { do: 'pick', who: 'pip', right: 'armour', wrong: ['swimring', 'hat'] },
+    { do: 'ask', q: 'castle' }] },
+  { id: 'light', place: 'uk', who: 'lighthouse', pin: [57.5, -3], steps: [
+    { do: 'find', who: 'lighthouse', at: [[10, -4], [8, 4], [12, 1]] },
+    { do: 'rub', who: 'lighthouse', kind: 'weed', n: [7, 9, 11] },
+    { do: 'pump', who: 'lighthouse', kind: 'shine', n: [5, 6, 8], becomes: 'lighthouseon' },
+    { do: 'photo', who: ['puffin', 'squirrel', 'redfox'], at: [[[2, 7], [-6, -7], [19, 7]], [[-4, -7], [18, -6], [-2, 9]], [[3, -8], [-7, 7], [20, -7]]] },
+    { do: 'ask', q: 'light' }] },
+  // ---- Japan ---------------------------------------------------------------------------
+  { id: 'monkey', place: 'japan', who: 'monkey', pin: [36.7, 138.5], steps: [
+    { do: 'find', who: 'monkey', at: [[3, -6], [2, 7], [4, 6]] },
+    { do: 'rub', who: 'monkey', kind: 'snow', n: [7, 9, 11] },
+    { do: 'lead', who: 'monkey', to: [[13, -2], [13, -2], [13, -2]], family: 'hotspring', becomes: 'bathone' },
+    { do: 'count', who: 'monkeysit', near: 'family', bath: 'hotpool', n: [[3, 4], [4, 5, 3], [6, 5, 7]] },
+    { do: 'ask', q: 'bath' }] },
+  { id: 'crane', place: 'japan', who: 'crane', pin: [43, 144], steps: [
+    { do: 'find', who: 'crane', at: [[8, -6], [9, 6], [4, 8]] },
+    { do: 'pick', who: 'crane', right: 'bluefish', wrong: ['cupcake', 'stone'] },
+    { do: 'lead', who: 'crane', to: [[19, 2], [18, -4], [19, 4]], family: 'crane' },
+    { do: 'order', items: ['paper', 'paperfold', 'papercrane'], first: true },
+    { do: 'ask', q: 'paper' }] },
+  { id: 'train', place: 'japan', who: 'bullettrain', pin: [35.5, 138], steps: [
+    { do: 'find', who: 'bullettrain', at: [[11, -2], [10, 3], [12, 0]] },
+    { do: 'rub', who: 'bullettrain', kind: 'petal', n: [8, 10, 12] },
+    { do: 'pump', who: 'bullettrain', kind: 'power', n: [5, 6, 8] },
+    { do: 'order', items: ['steamtrain', 'oldtrain', 'bullettrain'] },
+    { do: 'ask', q: 'fast' }] },
+  { id: 'dog', place: 'japan', who: 'shiba', pin: [35, 135.7], steps: [
+    { do: 'find', who: 'shiba', tracks: 'dog', at: [[9, -6], [8, 7], [4, 8]], others: [['deer', [10, 6], [5, -8], [11, -4]], ['crane', [-1, 9], [-3, -8], [-3, -9]]] },
+    { do: 'pick', who: 'shiba', right: 'dogbowl', wrong: ['cupcake', 'leaves'] },
+    { do: 'lead', who: 'shiba', to: [[17, 1], [17, -2], [17, 3]], family: 'teahouse' },
+    { do: 'pick', who: 'pip', right: 'shoes', wrong: ['teddy', 'ball'] },
+    { do: 'ask', q: 'pet' }] },
+  { id: 'kites', place: 'japan', who: 'kitepole', pin: [33.8, 132], steps: [
+    { do: 'gather', what: ['koiL', 'koiM', 'koiS'], n: [3, 3, 3], near: 12 },
+    { do: 'find', who: 'kitepole', at: [[12, -3], [10, 4], [12, 1]] },
+    { do: 'order', items: ['koiL', 'koiM', 'koiS'], big: true, who: 'kitepole', becomes: 'kiteslow' },
+    { do: 'pump', who: 'kitepole', kind: 'breeze', n: [5, 6, 8], becomes: 'kitesup' },
+    { do: 'ask', q: 'lift' }] },
 ];
 export const MISSIONS = Object.freeze(Object.fromEntries(list.map((one) => [one.id, Object.freeze(one)])));
 export const missionsIn = (place) => list.filter((one) => one.place === place);
@@ -174,6 +239,8 @@ export const QUESTIONS = Object.freeze({
   brush: ['brush', 'digger', 'hammer'], desert: ['camel', 'whale', 'turtle'], clay: ['pot', 'book', 'teddy'], writing: ['scroll', 'tablet', 'book'], past: ['toyhorse', 'robot', 'teddy'],
   swim: ['emperor', 'petrel', 'macaw'], ice: ['water', 'stone', 'milk'], bones: ['bones', 'teddy', 'cupcake'], warm: ['huddle', 'candle', 'hat'], wind: ['wind', 'cupcake', 'milk'],
   slow: ['sloth', 'jaguar', 'macaw'], tadpole: ['treefrog', 'bluefish', 'turtle'], beak: ['macaw', 'sloth', 'treefrog'], spots: ['jaguar', 'zebra', 'elephant'], seed: ['seed', 'stone', 'ball'],
+  spines: ['hedgehog', 'redfox', 'sheep'], clock: ['clocktower', 'castle', 'lighthouse'], wool: ['sheep', 'bigtree', 'puffin'], castle: ['castle', 'bus', 'robot'], light: ['lighthouse', 'castle', 'clocktower'],
+  bath: ['hotspring', 'icecube', 'milk'], paper: ['paper', 'stone', 'milk'], fast: ['bullettrain', 'bus', 'camel'], pet: ['shiba', 'crane', 'monkey'], lift: ['wind', 'milk', 'stone'],
 });
 // Three pictures for the report, one for each thing he found out.
 export const FINDS = Object.freeze({
@@ -182,10 +249,13 @@ export const FINDS = Object.freeze({
   lamp: ['oillamp', 'scroll', 'brush'], camel: ['camel', 'camel', 'camel'], pot: ['pot', 'water', 'pot'], scroll: ['scroll', 'reeds', 'scroll'], toy: ['toyhorse', 'robot', 'teddy'],
   chick: ['emperor', 'bluefish', 'chick'], ship: ['icecube', 'icemelt', 'iceship'], dino: ['cryo', 'fern', 'bones'], huddle: ['huddle', 'egg', 'icehole'], power: ['turbine', 'icebase', 'seal'],
   sloth: ['sloth', 'slothhome', 'sloth'], frog: ['tadpole', 'treefrog', 'rain'], macaw: ['macaw', 'nuts', 'mango'], jaguar: ['jaguar', 'jagcub', 'tapir'], seeds: ['seed', 'rain', 'bigtree'],
+  hedgehog: ['hedgehog', 'beetle', 'logpile'], clock: ['clocktower', 'sundial', 'bell'], sheep: ['sheep', 'lamb', 'jumper'], castle: ['castle', 'armour', 'castlestone'], light: ['lighthouseon', 'puffin', 'squirrel'],
+  monkey: ['bathtime', 'monkey', 'icecube'], crane: ['crane', 'crane', 'papercrane'], train: ['bullettrain', 'bolt', 'fuji'], dog: ['shiba', 'shoes', 'teahouse'], kites: ['kitesup', 'koiM', 'wind'],
 });
 // What stands in his museum afterwards.
 export const KEEP = Object.freeze({ turtle: 'turtle', whale: 'whale', crab: 'hermit', deep: 'angler', reef: 'coral', elephant: 'elephant', giraffe: 'giraffe', lion: 'lion', zebra: 'zebra', ostrich: 'ostrich', lamp: 'oillamp', camel: 'camel', pot: 'pot', scroll: 'scroll', toy: 'toyhorse',
-  chick: 'chick', ship: 'iceship', dino: 'cryo', huddle: 'emperor', power: 'turbine', sloth: 'sloth', frog: 'treefrog', macaw: 'macaw', jaguar: 'jaguar', seeds: 'bigtree' });
+  chick: 'chick', ship: 'iceship', dino: 'cryo', huddle: 'emperor', power: 'turbine', sloth: 'sloth', frog: 'treefrog', macaw: 'macaw', jaguar: 'jaguar', seeds: 'bigtree',
+  hedgehog: 'hedgehog', clock: 'clocktower', sheep: 'sheep', castle: 'castle', light: 'lighthouse', monkey: 'monkey', crane: 'crane', train: 'bullettrain', dog: 'shiba', kites: 'kitesup' });
 export const homeOf = (q) => list.find(({ steps }) => steps.some((step) => step.q === q)).id;
 
 const pick = (options, visit) => options[visit % options.length];
