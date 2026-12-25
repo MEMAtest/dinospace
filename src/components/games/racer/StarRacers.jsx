@@ -45,7 +45,7 @@ function Racers({ playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarra
     race.current = { deck: makeDeck({ level: v.level, big, missed: v.missed }), answers: [], hits: 0, passes: 0, retry: null, q: null };
     world.current.race({ track: v.track, kart: v.kart, driver, big, things: makeThings({ big }), calm: big ? 0.8 : v.level < 3 ? 0.6 : 0.7 });
     setView('race'); setAsked(null); setWon(null); setLane(1); setStars(0); setPlace(4); setHint(false); setLights(1); say(SAY.ready);
-    soon(700, () => { setLights(2); playSfx?.('tick'); }); soon(1400, () => { setLights(3); playSfx?.('tick'); }); soon(2100, () => { setLights(4); playSfx?.('launch'); world.current?.go(); }); soon(3000, () => setLights(0));
+    soon(700, () => { setLights(2); playSfx?.('countdown'); }); soon(1400, () => { setLights(3); playSfx?.('countdown'); }); soon(2100, () => { setLights(4); playSfx?.('launch'); world.current?.go(); }); soon(3000, () => setLights(0));
   };
   const steer = (n) => { setLane(n); setHint(false); world.current?.lane(n); if (n !== lane) playSfx?.('swish'); };
 
