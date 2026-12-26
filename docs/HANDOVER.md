@@ -112,6 +112,7 @@ A new game for both boys (`src/components/games/wildpark/`), id `wildpark`. It t
 - Amari gets sums as he does well (ten minus the fence, sharing food equally). Askia never gets a sum, counts to four at most, and Pip finishes a step if he does nothing.
 - On the map, touching a home tells a fact, and the round hut opens sixteen nature pages, which use Fact Finder's pictures (`src/data/factFinder.js` stays for these).
 - `parkPlan.js` jobs and save (`<id>_wild_park_v1`), `parkWords.js` every spoken line, `parkModels.js` models, `parkWorld.js` the 3D world, `WildPark.jsx` the screen. The map and home cameras are fitted to the screen shape, so every target stays on screen.
+- A finished job is saved at once (`bank`), before the cheering. The test handle on the canvas (`canvas.park`, also `canvas.quest`, `canvas.street`) must be deleted when the game closes, or the whole world stays in memory.
 
 ## v214: one smooth Rescue Street, and a clearer Time Teller
 
