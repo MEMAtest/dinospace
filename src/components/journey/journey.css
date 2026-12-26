@@ -1,6 +1,5 @@
 .jm{--sky1:#58b8ff;--sky2:#dff4ff;--hill:#86cf5f;--hill2:#a9dc86;--way:#ffe9b8;--edge:#c89a5b;position:relative;display:flex;flex-direction:column;width:100%;height:100dvh;min-height:420px;overflow:hidden;background:linear-gradient(var(--sky1),var(--sky2) 75%);color:#18304d;user-select:none;-webkit-user-select:none}
 .discovery-game-content .jm{height:calc(100dvh - 76px)}
-.jm[data-scene=space]{--sky1:#0b1440;--sky2:#3a3f8f;--way:#cdd6ff;--edge:#6b78cf}
 .jm[data-scene=dino]{--sky1:#ffae6b;--sky2:#ffeec4;--hill:#a3c257;--hill2:#c6d67f}
 .jm[data-scene=city]{--sky1:#7fb8ff;--sky2:#f0e9ff;--hill:#9cc98f;--hill2:#b9d8c5}
 .jm[data-scene=jungle]{--sky1:#5fcfc0;--sky2:#e6fbd6;--hill:#6dbd57;--hill2:#8fd07c}

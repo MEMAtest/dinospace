@@ -23,7 +23,6 @@ const PatternParade = lazyGame(() => import('./components/games/PatternParade.js
 const LetterTrace = lazyGame(() => import('./components/games/LetterTrace.jsx'));
 const SoundSafari = lazyGame(() => import('./components/games/SoundSafari.jsx'));
 const SpotDifference = lazyGame(() => import('./components/games/SpotDifference.jsx'));
-const AstronautAcademy = lazyGame(() => import('./components/games/AstronautAcademy.jsx'));
 const WordBuilder = lazyGame(() => import('./components/games/WordBuilder.jsx'));
 const ColorMixingLab = lazyGame(() => import('./components/games/ColorMixingLab.jsx'));
 const OddOneOut = lazyGame(() => import('./components/games/OddOneOut.jsx'));
@@ -54,8 +53,8 @@ const CodeCadetsGame = lazyGame(() => import('./rehearsal/DigitalSkillGame.jsx')
 const WritingDeskGame = lazyGame(() => import('./rehearsal/DigitalSkillGame.jsx').then(m=>({default:m.WritingDeskGame})));
 const ArtStudio = lazyGame(() => import('./components/games/ArtStudio.jsx'));
 const BuildTown = lazyGame(() => import('./components/games/town/BuildTown.jsx'));
+const SpaceExplorer = lazyGame(() => import('./components/games/space/SpaceExplorer.jsx'));
 const WildPark = lazyGame(() => import('./components/games/wildpark/WildPark.jsx'));
-const SolarSystem = lazyGame(() => import('./components/games/SolarSystem.jsx'));
 
 const icon = (Icon, tone, label, kind = 'default') => <GameIcon Icon={Icon} tone={tone} label={label} kind={kind} image={kind === 'letters' ? letterRocketArt : undefined} />;
 
@@ -67,7 +66,6 @@ const GAME_MENU_DEFINITIONS = [
   { id: 'hangman', icon: <GameIcon image={titleTrex} alt="Rex the complete T-Rex" label="Rex the dinosaur" kind="hangman" />, title: 'Dino Hangman', desc: 'Rescue dinosaur words!', color: 'bg-gradient-to-br from-fuchsia-500 via-purple-600 to-indigo-700', category: 'Words', badge: 'NEW' , component: DinoHangman },
   { id: 'dino', icon: <GameIcon image={titleTrike} alt="Trix the complete Triceratops" label="Trix the triceratops" kind="dino" />, title: 'Dino Detective', desc: 'Find hidden dinosaurs!', color: 'bg-gradient-to-br from-green-400 to-emerald-500', category: 'Discover' , component: DinoDetective },
   { id: 'jet', icon: icon(Rocket, 'text-sky-600', 'Rocket drawing shapes', 'jet'), title: 'Sky Shapes', desc: 'Draw with a jet!', color: 'bg-gradient-to-br from-sky-400 to-blue-500', category: 'Create' , component: JetSkyShapes },
-  { id: 'solar', icon: <GameIcon image="/models/solar-v1/saturn.png" alt="Saturn with its rings" label="The Solar System" kind="solar"/>, title: 'Solar System', desc: 'Visit the planets', color: 'bg-gradient-to-br from-indigo-500 to-violet-600', category: 'Discover' , component: SolarSystem },
   { id: 'german', icon: icon(CarFront, 'text-red-600', 'German garage car', 'german'), title: 'German Garage', desc: 'Explore colours, vehicles, parts and directions in German', color: 'bg-gradient-to-br from-red-400 to-rose-500', category: 'Words' , component: GermanGarage, ownsScreen: true },
   { id: 'letters', icon: icon(Rocket, 'text-teal-600', 'Letter launch rocket', 'letters'), title: 'Letter Launch', desc: 'Letters and sounds', color: 'bg-gradient-to-br from-teal-400 to-cyan-500', category: 'Words' , component: LetterLaunch },
   { id: 'memory', icon: icon(Brain, 'text-rose-600', 'Memory match brain', 'memory'), title: 'Memory Match', desc: 'Find the pairs', color: 'bg-gradient-to-br from-rose-400 to-pink-500', category: 'Quick Think' , component: MemoryMatch, ownsScreen: true },
@@ -75,8 +73,8 @@ const GAME_MENU_DEFINITIONS = [
   { id: 'spot', icon: icon(ScanSearch, 'text-indigo-700', 'Find the difference', 'spot'), title: 'Spot the Difference', desc: 'Find what changed', color: 'bg-gradient-to-br from-indigo-400 to-blue-600', category: 'Quick Think' , component: SpotDifference },
   { id: 'trace', icon: icon(PenLine, 'text-blue-700', 'Letter tracing pencil', 'trace'), title: 'Letter Trace', desc: 'Trace big and small letters', color: 'bg-gradient-to-br from-blue-400 to-indigo-500', category: 'Words' , component: LetterTrace },
   { id: 'phonics', icon: icon(AudioLines, 'text-emerald-700', 'Hear the sounds', 'phonics'), title: 'Sound Safari', desc: 'Match the sounds', color: 'bg-gradient-to-br from-emerald-400 to-green-600', category: 'Words' , component: SoundSafari },
-  { id: 'astronaut', icon: icon(Gamepad2, 'text-purple-700', 'Astronaut mission', 'astronaut'), title: 'Astronaut Academy', desc: 'Explore space heroes', color: 'bg-gradient-to-br from-purple-600 to-indigo-800', category: 'Discover' , component: AstronautAcademy },
   { id: 'buildtown', title: 'Build the Town', desc: 'Work the crane and build a town!', color: 'bg-gradient-to-br from-sky-400 to-amber-500', category: 'Maths', badge: 'NEW', component: BuildTown, little: true, ownsScreen: true },
+  { id: 'spaceexplorer', title: 'Space Explorer', desc: 'Fly your rocket, land and explore!', color: 'bg-gradient-to-br from-indigo-700 to-orange-500', category: 'Discover', badge: 'NEW', component: SpaceExplorer, little: true, ownsScreen: true },
   { id: 'wildpark', title: 'Wildlife Park', desc: 'Drive the truck and look after the animals!', color: 'bg-gradient-to-br from-lime-500 to-emerald-700', category: 'Discover', badge: 'NEW', component: WildPark, little: true, ownsScreen: true },
   { id: 'worldmap', icon: icon(Globe2, 'text-sky-700', 'World Quest world map', 'worldmap'), title: 'World Quest', desc: 'Fly off and help around the world!', color: 'bg-gradient-to-br from-sky-500 to-indigo-600', category: 'Discover', badge: 'NEW' , component: WorldQuest, ownsScreen: true },
   { id: 'words', icon: icon(Type, 'text-pink-700', 'Spelling letters', 'words'), title: 'Spelling Studio', desc: 'Learn sounds and spell!', color: 'bg-gradient-to-br from-pink-500 to-rose-600', category: 'Words' , component: WordBuilder },

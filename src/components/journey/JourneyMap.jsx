@@ -4,7 +4,7 @@ import { GameBackButton } from '../shared/Navigation.jsx';
 import { GUIDE_LINES, speakGuide } from '../../data/guideVoice.js';
 import './journey.css';
 
-const WALKER = { town: '/art/discovery-v2/pip.webp', jungle: '/art/rescue-animals-v2/animal-panda.webp', city: '/art/rescue-animals-v2/animal-kitten.webp', dino: '/art/rescue-animals-v2/animal-chick.webp', space: '/art/discovery-v2/pip.webp', studio: '/art/rescue-animals-v2/animal-bunny.webp' };
+const WALKER = { town: '/art/discovery-v2/pip.webp', jungle: '/art/rescue-animals-v2/animal-panda.webp', city: '/art/rescue-animals-v2/animal-kitten.webp', dino: '/art/rescue-animals-v2/animal-chick.webp', studio: '/art/rescue-animals-v2/animal-bunny.webp' };
 
 // Stops sit on a gentle wave: across a wide screen, down a tall one.
 const wide = (i, n) => ({ x: n < 4 ? 50 + (i - (n - 1) / 2) * 33 : 9 + (i * 82) / (n - 1), y: 50 + (i % 2 ? 17 : -13) });
@@ -16,8 +16,7 @@ const curve = (points) => points.reduce((d, p, i) => {
 }, '');
 
 const Scene = ({ kind }) => <svg className="jm-scene" viewBox="0 0 100 60" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-  {kind === 'space' ? <>{Array.from({ length: 46 }, (_, i) => <circle key={i} cx={(i * 37.7) % 100} cy={(i * 23.3) % 58} r={0.16 + (i % 4) * 0.09} fill="#fff" opacity={0.5 + (i % 3) * 0.2} />)}<circle cx="86" cy="11" r="7" fill="#f7b267" /><ellipse cx="86" cy="11" rx="12" ry="2.4" fill="none" stroke="#ffe0b5" strokeWidth="1.1" transform="rotate(-16 86 11)" /><circle cx="10" cy="50" r="13" fill="#4c67d6" opacity=".7" /></>
-    : <>
+  <>
       <circle cx="88" cy="9" r="5" fill="#ffe45c" />
       <g fill="#fff" opacity=".9"><ellipse cx="18" cy="9" rx="7" ry="2.2" /><ellipse cx="22" cy="7.4" rx="4" ry="2.4" /><ellipse cx="60" cy="6" rx="6" ry="1.8" /></g>
       {kind === 'dino' && <path d="M60 34 72 12h6l12 22Z" fill="#a0694a" />}
@@ -26,7 +25,7 @@ const Scene = ({ kind }) => <svg className="jm-scene" viewBox="0 0 100 60" prese
       {kind === 'city' && [[2, 18, 8], [12, 23, 7], [66, 20, 8], [76, 14, 9], [87, 22, 9]].map(([x, y, w], i) => <g key={x}><path d={`M${x} ${y}h${w}V44h-${w}Z`} fill={['#6f86c9', '#c98db0', '#7fb3c9', '#8d7fc9', '#c9a27f'][i]} />{[0, 1, 2, 3].map((r) => <path key={r} d={`M${x + 1.4} ${y + 2 + r * 4}h1.6v2h-1.6ZM${x + w - 3} ${y + 2 + r * 4}h1.6v2h-1.6Z`} fill="#ffe9a8" />)}</g>)}
       {['jungle', 'dino'].includes(kind) && [4, 14, 40, 52, 64, 94].map((x, i) => <g key={x}><path d={`M${x} 46v-7`} stroke="#8a5a34" strokeWidth="1.2" /><circle cx={x} cy={37 - (i % 2)} r={3.6} fill={i % 2 ? '#3f9b4a' : '#57b858'} /><circle cx={x + 2.4} cy="38.6" r="2.4" fill="#4aa84f" /></g>)}
       {kind === 'studio' && [['#ff5d7a', 8], ['#ffc928', 24], ['#4fc3ff', 58], ['#7ee081', 74], ['#c07bff', 92]].map(([c, x], i) => <path key={x} d={`M${x} ${20 + (i % 2) * 6}q5-6 9 0t2 7q-6 6-11 1t0-8Z`} fill={c} opacity=".85" />)}
-    </>}
+    </>
 </svg>;
 
 // Shows where the child has been and walks them to the next stop, which

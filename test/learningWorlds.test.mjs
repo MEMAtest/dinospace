@@ -8,7 +8,7 @@ const PLAYABLE_GAME_IDS = [
   'memory', 'pattern', 'spot', 'trace', 'phonics', 'addition', 'subtraction',
   'astronaut', 'worldmap', 'counting', 'words', 'storybooks', 'colormix', 'oddoneout', 'timeteller', 'numberline', 'chess',
   'jigsaws', 'shadowmatch', 'rocketbuilder', 'fuelup', 'trainbuilder', 'marblerun', 'shop', 'band', 'rescuestreet', 'firerescue', 'ladder',
-  'blockbuilder', 'codecadets', 'writingdesk', 'wildpark', 'buildtown', 'dinodiscovery', 'racer', 'tunes', 'magicwords',
+  'blockbuilder', 'codecadets', 'writingdesk', 'wildpark', 'buildtown', 'spaceexplorer', 'dinodiscovery', 'racer', 'tunes', 'magicwords',
 ];
 
 const EXPECTED_GAME_IDS = [

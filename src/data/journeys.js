@@ -8,7 +8,6 @@ export const JOURNEYS = Object.freeze([
   { id: 'wordrescue', title: 'Word Rescue', desc: 'Build words and free the dinosaurs', world: 'read-write', scene: 'jungle', parts: ['words', 'hangman'], little: [] },
   { id: 'eagleeyes', title: 'Eagle Eyes', desc: 'Look closely and crack the case', world: 'thinking', scene: 'city', parts: ['spot', 'oddoneout', 'shadowmatch'], little: [] },
   { id: 'dinopark', title: 'Dino Park', desc: 'Track them, find them, feed them', world: 'explore', scene: 'dino', parts: ['dino', 'dinodiscovery'], little: ['dino', 'dinodiscovery'] },
-  { id: 'spaceexplorer', title: 'Space Explorer', desc: 'Fly to a planet and do a spacewalk', world: 'explore', scene: 'space', parts: ['solar', 'astronaut'], little: [] },
   { id: 'artstudio', title: 'Art Studio', desc: 'Colour, mix paint and fly', world: 'creative', scene: 'studio', parts: ['colormix', 'jet'], little: ['colormix', 'jet'], direct: true },
 ].map(Object.freeze));
 
@@ -16,7 +15,8 @@ export const JOURNEYS = Object.freeze([
 // The two old jigsaw games are now one; their addresses, stars and favourites
 // still lead to it. Fact Finder's animals live in the Wildlife Park now, and
 // Build the Town took over from Number Town and its seven games.
-export const MERGED = Object.freeze({ dinojigsaw: 'jigsaws', puzzle: 'jigsaws', factfinder: 'wildpark', numbertown: 'buildtown', counting: 'buildtown', addition: 'buildtown', subtraction: 'buildtown', numberline: 'buildtown', make10: 'buildtown', math: 'buildtown', fuelup: 'buildtown' });
+// Space Explorer is one game now, in place of Solar System and Astronaut Academy.
+export const MERGED = Object.freeze({ dinojigsaw: 'jigsaws', puzzle: 'jigsaws', factfinder: 'wildpark', numbertown: 'buildtown', counting: 'buildtown', addition: 'buildtown', subtraction: 'buildtown', numberline: 'buildtown', make10: 'buildtown', math: 'buildtown', fuelup: 'buildtown', solar: 'spaceexplorer', astronaut: 'spaceexplorer' });
 const INSIDE = Object.freeze({ firerescue: 'rescuestreet', ladder: 'rescuestreet', ...MERGED });
 
 export const getJourney = (id) => JOURNEYS.find((journey) => journey.id === id) || null;

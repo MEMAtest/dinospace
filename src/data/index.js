@@ -1252,7 +1252,7 @@ export const DAILY_CHALLENGES = [
   { id: 'memory3', game: 'memory', event: 'level_completed', desc: 'Complete a Memory Match level', target: 1, emoji: '🧩' },
   { id: 'town1', game: 'buildtown', event: 'level_completed', desc: 'Finish a building in your town', target: 1, emoji: '🏗️' },
   { id: 'dino1', game: 'dino', event: 'level_completed', desc: 'Find every dino in one level', target: 1, emoji: '🦕' },
-  { id: 'astro3', game: 'astronaut', event: 'answer_correct', desc: 'Complete 3 astronaut questions', target: 3, emoji: '👨‍🚀' },
+  { id: 'space1', game: 'spaceexplorer', event: 'level_completed', desc: 'Fly to a planet and do a space job', target: 1, emoji: '👨‍🚀' },
   { id: 'pattern3', game: 'pattern', event: 'answer_correct', desc: 'Solve 3 patterns', target: 3, emoji: '🔷' },
   { id: 'puzzle1', game: 'jigsaws', event: 'level_completed', desc: 'Complete a jigsaw puzzle', target: 1, emoji: '🧩' },
   { id: 'letters3', game: 'letters', event: 'answer_correct', desc: 'Match 3 letters', target: 3, emoji: '🚀' },

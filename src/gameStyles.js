@@ -1,7 +1,6 @@
 // Every screen's styles, in the one order they were written to work in. Games
 // load their code when opened, but styles that overlap depend on this order, so
 // they stay together. New games keep their own scoped file and need no line here.
-import './components/games/solarFlight.css';
 import './components/home/mathTrail.css';
 import './components/shared/keepGoing.css';
 import './components/journey/journey.css';
@@ -20,8 +19,6 @@ import './components/shared/studio.css';
 import './components/games/letterLaunch.css';
 import './components/games/safariTrail.css';
 import './components/shared/adventure.css';
-import './components/games/spacewalk.css';
-import './components/games/astronautAcademy.css';
 import './components/games/wordTrail.css';
 import './components/games/splashLab.css';
 import './components/games/oddPictures.css';
@@ -52,5 +49,6 @@ import './components/games/worldquest/worldQuest.css';
 import './components/games/racer/starRacers.css';
 import './components/games/wildpark/wildPark.css';
 import './components/games/town/buildTown.css';
+import './components/games/space/spaceExplorer.css';
 import './components/games/magicwords/magicWords.css';
 import './components/games/tunes/pianoParty.css';

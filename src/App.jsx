@@ -1,5 +1,4 @@
 /* eslint-disable react-hooks/preserve-manual-memoization -- PlayerSession is memoised by hand and is not built with the React Compiler. */
-import './components/games/solarFlight.css';
 import './components/home/mathTrail.css';
 import DiscoveryHeader from './components/shared/DiscoveryHeader.jsx';
 import LetterLaunchBadgeCollection from './components/shared/LetterLaunchBadgeCollection.jsx';
@@ -53,15 +52,15 @@ import { gameReturnRoute } from './navigation.js';
 const SHELF = LEARNING_WORLDS.flatMap(({ gameIds }) => gameIds).map(getGame).filter(Boolean);
 const MAX_RECENT_GAMES = 4;
 // These games already provide Back at each step, including internal screens.
-const GAME_OWNED_BACK = new Set([...JOURNEYS.map(({ id }) => id), 'jigsaws', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'band', 'rescuestreet', 'firerescue', 'ladder', 'letters', 'words', 'storybooks', 'pattern', 'memory', 'timeteller', 'german', 'firstletters', 'bigtrace', 'worldmap', 'racer', 'tunes', 'magicwords', 'wildpark', 'buildtown']);
+const GAME_OWNED_BACK = new Set([...JOURNEYS.map(({ id }) => id), 'jigsaws', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'band', 'rescuestreet', 'firerescue', 'ladder', 'letters', 'words', 'storybooks', 'pattern', 'memory', 'timeteller', 'german', 'firstletters', 'bigtrace', 'worldmap', 'racer', 'tunes', 'magicwords', 'wildpark', 'buildtown', 'spaceexplorer']);
 // Askia's versions of these carry their own bar with Back, round and Options.
 const LITTLE_OWNED_BACK = new Set(['dino', 'shadowmatch', 'memory']);
-const SPOKEN_ARRIVALS = new Set(['astronaut', 'codecadets', 'chess', 'spot', 'writingdesk', 'solar']);
+const SPOKEN_ARRIVALS = new Set(['codecadets', 'chess', 'spot', 'writingdesk']);
 const SOUND_PREFERENCE_KEY = 'amari-sound-on';
 // Leaving a game straight after opening it (a mis-tap) needs no confirmation;
 // after this long, a "leave the game?" check protects the child's progress.
 const CONFIRM_LEAVE_AFTER_MS = 10000;
-const NO_CHALLENGE_TRACKER = new Set(['memory', 'words', 'jet', 'letters', 'jigsaws', 'spot', 'solar', 'storybooks', 'worldmap', 'trace', 'tictactoe', 'dino', 'timeteller', 'codecadets', 'writingdesk', 'astronaut', 'chess', 'colormix', 'artstudio', 'oddoneout', 'pattern', 'phonics', 'hangman', 'german']);
+const NO_CHALLENGE_TRACKER = new Set(['memory', 'words', 'jet', 'letters', 'jigsaws', 'spot', 'storybooks', 'worldmap', 'trace', 'tictactoe', 'dino', 'timeteller', 'codecadets', 'writingdesk', 'chess', 'colormix', 'artstudio', 'oddoneout', 'pattern', 'phonics', 'hangman', 'german']);
 const GrownUps = lazyGame(() => import('./components/grownups/GrownUps.jsx'));
 const ProgressDashboard = lazyGame(() => import('./components/games/ProgressDashboard.jsx'));
 const LittleDinoDetective = lazyGame(() => import('./components/little/games/LittleDinoDetective.jsx'));
@@ -248,7 +247,7 @@ const PlayerSession = ({
       rewardsRef.current = next;
       setRewards(next);
       // These lessons hold their own receipt and Retry action beside the result.
-      const lessonOwnsRetry = Boolean(rewardToken && ['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch', 'rescuestreet', 'trainbuilder', 'marblerun', 'shop', 'band', 'jigsaws', 'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'magicwords', 'wildpark', 'buildtown'].includes(gameIdAtCall));
+      const lessonOwnsRetry = Boolean(rewardToken && ['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch', 'rescuestreet', 'trainbuilder', 'marblerun', 'shop', 'band', 'jigsaws', 'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'magicwords', 'wildpark', 'buildtown', 'spaceexplorer'].includes(gameIdAtCall));
       setRewardSaveFailed(!next.persisted && !lessonOwnsRetry);
       const total = next.points;
       const earnedNow = next.persisted && STICKERS.findLast(sticker => next.earnedStickerIds.includes(sticker.id) && !savedStickerIds.includes(sticker.id));
@@ -478,7 +477,7 @@ const PlayerSession = ({
           completed={challengeCompleted}
           active={currentGame.id === todaysChallenge.game}
           onGo={() => launchGame(todaysChallenge.game, 'launch', { replace: true })}
-          placement={currentGame.id === 'memory' ? 'inline' : currentGame.id === 'solar' ? 'top-center' : 'bottom-right'}
+          placement={currentGame.id === 'memory' ? 'inline' : 'bottom-right'}
         />
       )}
       {newSticker ? <StickerReward key={newSticker.id} sticker={newSticker} little={little} />
@@ -533,8 +532,7 @@ export default function App() {
       navigate({ name: 'game', id: requestedGame }, { replace: true });
       return;
     }
-    const rehearsal = id === 'amari' && new URLSearchParams(window.location.search).get('journey') === 'discovery';
-    navigate(rehearsal ? { name: 'game', id: 'solar' } : { name: 'home' });
+    navigate({ name: 'home' });
   }, [navigate]);
 
   const switchPlayer = useCallback(() => {
