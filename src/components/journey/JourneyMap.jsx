@@ -30,8 +30,8 @@ const Scene = ({ kind }) => <svg className="jm-scene" viewBox="0 0 100 60" prese
     </>}
 </svg>;
 
-// Shows where the child has been and walks them to the next stop. It opens
-// that stop by itself unless they came here to choose.
+// Shows where the child has been and walks them to the next stop, which
+// glows until they tap it.
 export default function JourneyMap({ journey, stops, state, choosing, little, soundOn, onToggleSound, cancelNarration, onOpen, onBack, playSfx }) {
   const [portrait, setPortrait] = useState(() => window.innerHeight > window.innerWidth);
   const [walked, setWalked] = useState(!state.from);

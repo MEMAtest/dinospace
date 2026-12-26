@@ -3,7 +3,6 @@ import Cue from '../shared/Cue.jsx';
 import { useTileDrop } from './useTileDrop.js';
 import Refresh from '../shared/Refresh.jsx';
 import { storeBookmark } from '../../data/mathsBookmark.js';
-import MissionFlow from './MissionFlow.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Play, RotateCcw, Settings, Star, Volume2, VolumeX } from 'lucide-react';
 import { getPraise } from '../../utils.js';
@@ -641,7 +640,6 @@ const LetterLaunch = ({
         {saveError && <p className="focus-game-message" role="alert">{saveError}</p>}
         {chapterSaved && <h2 ref={finishHeadingRef} tabIndex={-1} className="ll-earned">{practice?'Practice complete!':chapter.badge+' saved!'}</h2>}
         <div className="focus-game-actions">
-          {held && !saving && !saveError && <MissionFlow locked next={nextMission} speechDone delay={2200}/>}
           {saveError ? <button ref={retryButtonRef} type="button" disabled={saving} onClick={retrySave} className="focus-game-button is-primary">{saving ? 'Saving…' : 'Retry save'}</button>
             : held ? <button ref={nextButtonRef} type="button" disabled={saving} onClick={nextMission} className="ll-primary">{saving ? 'Saving…' : chapterSaved ? (!practice && chapterIndex < 3 ? 'Next level' : 'Finish') : 'Next'}</button>
             : (canReplayPrompt || canHearTargetWord) && <button type="button" onClick={hear} className="ll-hear">{soundOn?null:<VolumeX/>}{soundOn ? <Cue kind="hear">Hear the clue again</Cue> : 'Turn sound on'}</button>}

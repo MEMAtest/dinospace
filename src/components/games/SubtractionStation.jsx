@@ -2,7 +2,6 @@ import Steps from '../shared/Steps.jsx';
 import Cue from '../shared/Cue.jsx';
 import './subtractionPlay.css';
 import { crossedToys,sweepToys } from './subtractionSweep.js';
-import MissionFlow from './MissionFlow.jsx';
 import useMathsBookmark from './useMathsBookmark.js';
 import { TakeStage } from './TrailStage.jsx';
 import { Welcome } from './NumberStage.jsx';
@@ -116,7 +115,6 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
   const [roundIndex, setRoundIndex] = useState(0);
   const [mistake, setMistake] = useState(false);
   const [hintUsed, setHintUsed] = useState(false);
-  const [speechDone, setSpeechDone] = useState(true);
   const [locked, setLocked] = useState(false);
   const [feedback, setFeedback] = useState('');
   const [completedResults, setCompletedResults] = useState([]);
@@ -327,10 +325,8 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
       skill: chapter.skill, item: question.id, response: value, expected: question.answer,
       correct: true, firstAttempt, independent: firstAttempt && !hintUsed, priorWrong: mistake, hints: hintUsed ? 1 : 0,
     });
-    setSpeechDone(!soundOn);
     speak?.(question.explanation, {
       premium: false, segments: arithmeticNarrationSegments(question, 'explanation'),
-      onPlaybackEnd: () => setSpeechDone(true),
     });
   };
 
@@ -512,8 +508,6 @@ export default function SubtractionStation({ onBack, playSfx = () => {}, soundOn
           {completionError ? <button ref={nextRef} type="button" data-subtraction-result-retry onClick={() => void finishChapter(pendingCompletionRef.current)} disabled={completionPending} className="focus-game-button is-primary">{completionPending ? 'Saving…' : 'Retry saving this result'}</button>
             : locked && <button data-keep-going="round" ref={nextRef} type="button" onClick={next} disabled={completionPending} className="focus-game-button is-primary">{completionPending ? 'Saving…' : roundIndex === 5 ? 'Finish chapter' : 'Next question'}</button>}
           {!completionError && !completionPending && <>
-            <MissionFlow key={roundIndex} locked={locked} last={roundIndex === 5} next={next}
-              speechDone={speechDone || !soundOn} />
             {soundOn && (!locked || roundIndex === 5) && <button type="button" className="focus-game-button" onClick={() => tell(speak, locked ? question.explanation : question.prompt, arithmeticNarrationSegments(question, locked ? 'explanation' : undefined))}>{locked ? <Cue kind="hear">Hear explanation</Cue> : <Cue kind="hear">Hear question</Cue>}</button>}
 
             <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>

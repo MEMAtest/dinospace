@@ -111,14 +111,9 @@ function Park({ playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarrati
     else if (event === 'spot') { playSfx?.('pop'); if (!detail) { bank(); setLocked(true); playSfx?.('splash'); soon(500, () => finish(SAY.clean)); } }
   }; });
 
-  // ---- a hand that shows him, and then helps ----------------------------------------------------------
+  // ---- a hand that shows him, and the question again. Nothing here ever plays for him. -------------------
   const active = ready && !broken && !locked && hut === null && (view === 'drive' || (view === 'job' && step && step.do !== 'well'));
-  useEffect(() => { if (!active) return undefined; const timer = setTimeout(() => { if (document.querySelector('[role="dialog"][aria-modal="true"]')) { setTouches((n) => n + 1); return; } if (hint) act.current.help?.(); setHint((n) => n + 1); }, hint ? (little ? 5000 : 9000) : view === 'drive' ? 3000 : 7000); return () => clearTimeout(timer); }, [active, hint, little, step, tally, touches, view]);
-  useEffect(() => { act.current.help = () => {
-    if (view === 'drive') { world.current.push(); return; } if (!little) return;
-    if (step.do === 'mend') { const [one] = world.current.targets(); if (one) mend(one.id); } else if (step.do === 'give') throwOne(); else if (step.do === 'ground') pickGround(ANIMALS[job.id].ground); else if (step.do === 'food') pickFood(ANIMALS[job.id].food); else if (step.do === 'count') pickNumber(job.n);
-    else if (step.do === 'wash') { const [one] = world.current.targets(); if (one) for (let i = 0; i < 14; i += 1) world.current.rub(one.x, one.y); }
-  }; });
+  useEffect(() => { if (!active || hint > 2) return undefined; const timer = setTimeout(() => { if (document.querySelector('[role="dialog"][aria-modal="true"]')) { setTouches((n) => n + 1); return; } if (hint === 1 && view === 'job') say(asked); setHint((n) => n + 1); }, hint ? (little ? 5000 : 9000) : view === 'drive' ? 3000 : 7000); return () => clearTimeout(timer); }, [active, asked, hint, little, say, step, tally, touches, view]);
   useEffect(() => {
     if (!ready) return undefined; const put = () => {
       const w = world.current; if (!w) return; const spot = view === 'park' ? w.marker(job.id) ?? w.targets().find(({ id }) => String(id).startsWith('empty')) : null;

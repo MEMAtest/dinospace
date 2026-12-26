@@ -14,7 +14,6 @@ import {
 import { mathsModel } from './mathsModel.js';
 import { crossedToys, sweepToys } from './subtractionSweep.js';
 import ToyStage from '../shared/ToyStage.jsx';
-import MissionFlow from './MissionFlow.jsx';
 import './makeTen.css';
 
 export default function MakeTen(props) {
@@ -27,7 +26,6 @@ function PlanetGame({ onPhaseChange, playerId, playSfx, soundOn, onToggleSound, 
   const [slots, setSlots] = useState(() => readPick(playerId, stored));
   const [failed, setFailed] = useState(!stored);
   const [wrong, setWrong] = useState(false);
-  const [speechDone, setSpeechDone] = useState(true);
   const [hint, setHint] = useState(false);
   const drag = useRef(null),
     selection = useRef(slots);
@@ -65,8 +63,7 @@ function PlanetGame({ onPhaseChange, playerId, playSfx, soundOn, onToggleSound, 
     drag.current = null;
     persist(result);
     if (soundOn) playSfx?.('success');
-    setSpeechDone(!soundOn || !speak);
-    if (soundOn) speak?.('10', { premium: false, segments: ['10'], onPlaybackEnd: () => setSpeechDone(true) });
+    if (soundOn) speak?.('10', { premium: false, segments: ['10'] });
   }
   function update(next, direct = true) {
     if (solved || finished || next === selection.current) return;
@@ -261,15 +258,6 @@ function PlanetGame({ onPhaseChange, playerId, playSfx, soundOn, onToggleSound, 
             <button data-keep-going="round" type="button" className="mt-go" disabled={failed} onClick={nextRound}>
               {finished ? 'Play again' : 'Next →'}
             </button>
-          )}
-          {!finished && !failed && solved && (
-            <MissionFlow
-              key={round}
-              locked={solved}
-              delay={950}
-              next={nextRound}
-              speechDone={speechDone || !soundOn}
-            />
           )}
         </div>
         {failed && (

@@ -2,7 +2,6 @@ import Steps from '../shared/Steps.jsx';
 import Cue from '../shared/Cue.jsx';
 import { Lightbulb, Volume2, Settings, ArrowRight } from 'lucide-react';
 import MonsterTray from './MonsterTray.jsx';
-import MissionFlow from './MissionFlow.jsx';
 import useMathsBookmark from './useMathsBookmark.js';
 import { Nursery } from './Clockwork.jsx';
 import { Welcome } from './NumberStage.jsx';
@@ -115,7 +114,6 @@ const MonsterMath = ({ cancelNarration = () => {}, onBack, playSfx = () => {}, s
   const [guidedSteps, setGuidedSteps] = useState(0);
   const [firstTryCount, setFirstTryCount] = useState(0);
   const [animationCount, setAnimationCount] = useState(0);
-  const [speechDone, setSpeechDone] = useState(true);
   const [animationDone, setAnimationDone] = useState(false);
   const [feedback, setFeedback] = useState('Choose an episode, then start your six-question run.');
   const [showHint, setShowHint] = useState(false);
@@ -406,8 +404,7 @@ const MonsterMath = ({ cancelNarration = () => {}, onBack, playSfx = () => {}, s
       correct: true, firstAttempt: independent, independent, hints: hadHint ? 1 : 0,
     });
     playSfx('success');
-    setSpeechDone(!soundOn);
-    speak(question.explanation, { onPlaybackEnd: () => setSpeechDone(true), premium: false, segments: monsterMathNarration.explanationSegments(question) });
+    speak(question.explanation, { premium: false, segments: monsterMathNarration.explanationSegments(question) });
     animateAnswer(question.answer);
   };
 
@@ -524,8 +521,6 @@ const MonsterMath = ({ cancelNarration = () => {}, onBack, playSfx = () => {}, s
             : locked && !completionPending && <button ref={nextRef} type="button" className="focus-game-button is-primary"
                 disabled={!animationDone} onClick={nextQuestion}>Next <ArrowRight aria-hidden="true" /></button>}
           {!completionPending && <>
-            <MissionFlow key={roundIndex} locked={locked} delay={950}
-              next={nextQuestion} speechDone={animationDone && (speechDone || !soundOn)} />
             {!locked && !hadHint && <button type="button" className="focus-game-button monster-hint" onClick={requestHint}>
               <Cue kind="hint">Hint</Cue>
             </button>}

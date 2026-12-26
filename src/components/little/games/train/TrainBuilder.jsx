@@ -52,7 +52,7 @@ const Railway = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarr
   const [touches, setTouches] = useState(0);
   const [junction, setJunction] = useState(null), [maps, setMaps] = useState(false);
   const setStep = useCallback((next) => { setGoing(false); setStop(null); setJunction(null); setView('board'); showStep(next); }, []);
-  const host = useRef(null), world = useRef(null), anchors = useRef([]), petButtons = useRef([]), pointButtons = useRef([]), lastTouch = useRef(0), goButton = useRef(null), tray = useRef(null);
+  const host = useRef(null), world = useRef(null), anchors = useRef([]), petButtons = useRef([]), pointButtons = useRef([]), goButton = useRef(null), tray = useRef(null);
   const reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
   const target = HOME_TARGET[big ? 'big' : 'little'];
   const everyoneHome = save.home >= target;
@@ -80,7 +80,6 @@ const Railway = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarr
   }, [store]);
   const touched = () => { setIdle(false); setTouches((n) => n + 1); };
 
-  useEffect(() => { lastTouch.current = performance.now(); }, [touches]);
   useEffect(() => { onPhaseChange?.('play'); }, [onPhaseChange]);
 
   // ---- the 3D world, made once --------------------------------------
@@ -298,12 +297,6 @@ const Railway = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarr
       if (!info || (asked.current.k === info.k && performance.now() - asked.current.at < 5000)) return;
       asked.current = { k: info.k, at: performance.now(), n: asked.current.n + 1 };
       if (told.current.ways < 2) { told.current.ways += 1; say(big && told.current.ways === 2 ? 'trainWayTicket' : 'trainWay'); }
-      // Left alone, the train works out a good way by itself.
-      if (performance.now() - lastTouch.current > 14000) {
-        const want = w()?.riders() ?? [], after = ({ list }) => Math.min(...want.map((to) => (list.includes(to) ? list.indexOf(to) : 9)), 9);
-        const best = big ? [...info.ways].sort((x, y) => after(x) - after(y))[0] : info.ways[asked.current.n % 2];
-        if (best.way !== info.on) { w()?.throwPoints(info.k, best.way); playSfx?.('clack'); }
-      }
     };
     act.current.board = ({ more }) => {
       playSfx?.('pop');
@@ -335,12 +328,6 @@ const Railway = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarr
     };
   }, [big, onCelebrate, onGameEvent, playSfx, say, store, target]);
   useEffect(() => () => clearTimeout(driveTimer.current), [step]);
-  // Nobody is left behind: if no one taps, the next animal hops on by itself.
-  useEffect(() => {
-    if (!stop?.canBoard) return undefined;
-    const timer = setTimeout(() => { const i = world.current?.waitingSpots().findIndex(Boolean) ?? -1; if (i >= 0) world.current.boardPet(i); }, 8000);
-    return () => clearTimeout(timer);
-  }, [stop, touches]);
 
   // ---- a helping hand ------------------------------------------------
   useEffect(() => {

@@ -45,7 +45,6 @@ function OwnRailway({ playerId, land, playSfx, soundOn, onToggleSound, cancelNar
   const [idle, setIdle] = useState(false);
   const [touches, setTouches] = useState(0);
   const [broken, setBroken] = useState(false);
-  const untouched = useRef(start.first && isEmpty(start.board));
 
   const sound = useRef(soundOn);
   useEffect(() => { sound.current = soundOn; }, [soundOn]);
@@ -53,7 +52,7 @@ function OwnRailway({ playerId, land, playSfx, soundOn, onToggleSound, cancelNar
   const say = useCallback((line) => speakGuide(line, { soundOn: sound.current }), []);
   // Instructions are spoken the first time only, so they never nag.
   const tell = useCallback((line) => { if (!said.current.has(line)) { said.current.add(line); say(line); } }, [say]);
-  const touched = useCallback(() => { untouched.current = false; setIdle(false); setTouches((n) => n + 1); }, []);
+  const touched = useCallback(() => { setIdle(false); setTouches((n) => n + 1); }, []);
 
   const snapshot = () => ({ board: board.current, trains: sim.current.trains.map(whereIs) });
   const persist = useCallback(() => {
@@ -299,11 +298,8 @@ function OwnRailway({ playerId, land, playSfx, soundOn, onToggleSound, cancelNar
   useEffect(() => {
     if (!blank) return undefined;
     const show = setTimeout(() => setIdle(true), 2600);
-    // A first visit which stays quiet is given something to watch.
-    const example = setTimeout(() => { if (untouched.current) { untouched.current = false; act.current.example?.(); } }, 10600);
-    return () => { clearTimeout(show); clearTimeout(example); };
+    return () => clearTimeout(show);
   }, [blank, touches]);
-  useEffect(() => { act.current.example = () => magic(PIECES[2]); });
   useEffect(() => { const timer = setTimeout(() => say(isEmpty(board.current) ? FREE.track : `${LAND_NAMES[land]}!`), 500); return () => clearTimeout(timer); }, [land, say]);
 
   const view = VIEWS[seated ? 0 : 2];

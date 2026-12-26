@@ -19,8 +19,6 @@ import './shop.css';
 import './togetherShop.css';
 
 const petArt = (pet) => `/art/rescue-animals-v2/animal-${pet}.webp`;
-// Left quite alone, the shop plays a little by itself and then waits.
-const REST = 14;
 const centreOf = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 
 const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange, onTogether }) => {
@@ -54,8 +52,8 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
   const store = useCallback((next) => { now.current = next; writeShop(playerId, next); setSave(next); }, [playerId]);
   const show = useCallback((next) => { play.current = next; setRound(next); }, []);
   const go = useCallback((next) => { stageNow.current = next; setStage(next); }, []);
-  const lonely = useRef(0), helped = useRef(false), awake = useRef(false);
-  const touched = () => { lonely.current = 0; awake.current = true; setNudge(0); setTouches((n) => n + 1); };
+  const awake = useRef(false);
+  const touched = () => { awake.current = true; setNudge(0); setTouches((n) => n + 1); };
   useEffect(() => { onPhaseChange?.('play'); }, [onPhaseChange]);
 
   // ---- the next customer -----------------------------------------------------
@@ -66,7 +64,6 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
     if (!w) return;
     if (dayDone(v, big)) { flow.current.evening(); return; }
     const customer = makeCustomer({ big, level: v.level, atLevel: v.atLevel, shop: v.shop, stock: v.stock[v.shop], day: v.day, served: v.served });
-    helped.current = false;
     show(newRound(customer)); go('enter'); setNudge(0); w.write('');
     playSfx?.('doorbell');
     if (few('open', 1) && !v.served) say(SAY.open);
@@ -80,9 +77,9 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
     w.openTill(); w.clearRack({ to: done.customer.kind === 'change' ? 'pet' : 'till' });
     w.mood('happy'); w.cheer();
     say(THANKS[v.served % THANKS.length]);
-    const after = banked(v, { total: earned(done), wrong: done.wrong, helped: helped.current }, big);
+    const after = banked(v, { total: earned(done), wrong: done.wrong }, big);
     store(after);
-    // A day the shop played all by itself earns no stars.
+    // A day nobody played earns no stars.
     if (dayDone(after, big) && awake.current) {
       awake.current = false;
       onCelebrate?.('The shop had a lovely day!', 2, 0, 'shop', { quiet: true, rewardToken: rewardClaimToken('shop', `day-${v.day}`) });
@@ -215,19 +212,13 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
   const right = working ? nextStep(round, GOODS[save.shop].slice(0, save.stock[save.shop])) : null;
   const fresh = save.served === 0 || (save.today === 0 && stage === 'pay' && save.served < 6);
   useEffect(() => {
-    if (!working) return undefined;
+    if (!working || nudge >= 3) return undefined; // The next thing glows; he is the one who gives it.
     const wait = !big ? (fresh ? 2600 : 5200) : fresh ? 4200 : 9000;
     const timer = setTimeout(() => {
-      if (nudge < 3) { setNudge(big && !fresh ? nudge + 1 : 3); return; }
-      // Nobody is playing: show how, one step at a time, then rest.
-      if (lonely.current >= REST) return;
-      lonely.current += 1; helped.current = true;
-      const todo = nextStep(play.current, GOODS[now.current.shop].slice(0, now.current.stock[now.current.shop]));
-      setTouches((n) => n + 1);
-      if (todo?.good) giveGood(todo.good); else if (todo?.coin) giveCoin(todo.coin, centreOf(coinButtons.current[todo.coin] ?? drawer.current));
-    }, nudge < 3 ? wait : 9000);
+      setNudge(big && !fresh ? nudge + 1 : 3);
+    }, wait);
     return () => clearTimeout(timer);
-  }, [big, fresh, giveCoin, giveGood, nudge, round, stage, touches, working]);
+  }, [big, fresh, nudge, round, stage, touches, working]);
   const shineGood = working && level >= 3 ? right?.good : null;
   const fadeGoods = working && stage === 'serve' && level >= 2;
   useEffect(() => {

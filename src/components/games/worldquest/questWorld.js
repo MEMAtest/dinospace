@@ -41,7 +41,7 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
   const make = (id) => bake(buildThing(k, id), solid, glow);
   const drop = (group) => { unbake(group); group.removeFromParent(); };
 
-  let mode = null, globe = null, place = null, scenery = null, ride = null, steer = false, goal = null, guide = true, close = null, rub = null, stage = null, darkness = 0, gentle = 0, tow = false;
+  let mode = null, globe = null, place = null, scenery = null, ride = null, steer = false, goal = null, guide = true, close = null, rub = null, stage = null, darkness = 0, gentle = 0;
   const actors = new Map(), watched = new Map(), flights = new Set(), trails = [], at3 = V(0, 0, 0), cam = { at: V(0, 0, 0), look: V(0, 0, 0), fresh: true };
   const sea = () => place === 'ocean', world = ([u, v], out = V(0, 0, 0)) => (sea() ? out.set(u, v, 0) : out.set(u, 0, v));
   const jobs = new Set(), after = (seconds, run) => { jobs.add({ left: reduced ? Math.min(0.1, seconds) : seconds, run }); };
@@ -108,7 +108,7 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
   function drive(now, dt) {
     const { half: [w, h] } = PLACES[place];
     if (ride.held && steer) ride.to = under(ride.held.x, ride.held.y);
-    const own = steer ? ride.to : null, to = ride.park ?? bend(own) ?? (steer && tow ? goal?.() ?? null : null), top = own || ride.park ? 8.4 : 5; let wx = 0, wy = 0;
+    const own = steer ? ride.to : null, to = ride.park ?? bend(own), top = own || ride.park ? 8.4 : 5; let wx = 0, wy = 0;
     if (to) { const dx = to[0] - ride.at[0], dy = to[1] - ride.at[1], far = Math.hypot(dx, dy); if (far > 0.35) { const go = top * Math.min(1, far / 2.2); wx = dx / far * go; wy = dy / far * go; } else if (!ride.held) ride.to = null; }
     const ease = Math.min(1, dt * 5.5); ride.v[0] = lerp(ride.v[0], wx, ease); ride.v[1] = lerp(ride.v[1], wy, ease); ride.at[0] += ride.v[0] * dt; ride.at[1] += ride.v[1] * dt; ride.speed = Math.hypot(...ride.v);
     ride.at[0] = clamp(ride.at[0], 1.5 - w, w - 1.5); if (sea()) ride.at[1] = clamp(ride.at[1], seaFloor(ride.at[0]) + 1.15, -0.55); else { ride.at[1] = clamp(ride.at[1], 1.5 - h, h - 1.5); for (const [x, y, r] of scenery.blocks) { const dx = ride.at[0] - x, dy = ride.at[1] - y, far = Math.hypot(dx, dy) || 1, min = r + 1; if (far < min) {
@@ -237,7 +237,7 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
   // ---- changing scenes ----------------------------------------------------------------------
   function clear() {
     [...actors.keys()].forEach(take); watched.clear(); clearTrails(); uncover(); flights.forEach(({ thing }) => thing.removeFromParent()); flights.clear(); jobs.clear(); if (ride) { drop(ride.body); ride.group.removeFromParent(); ride = null; }
-    scenery?.drop(); scenery = null; if (stage) { stage.list.forEach(({ body, group }) => { drop(body); group.removeFromParent(); }); stage.set.removeFromParent(); stage = null; } goal = null; close = null; steer = tow = false; pond.visible = false; water = wet = lampOn = darkness = power = 0; lamp.intensity = beam.intensity = 0; ring.visible = touchRing.visible = false; arrows.forEach((m) => { m.visible = false; }); if (globe) globe.group.visible = false; cam.fresh = true; scene.fog = null;
+    scenery?.drop(); scenery = null; if (stage) { stage.list.forEach(({ body, group }) => { drop(body); group.removeFromParent(); }); stage.set.removeFromParent(); stage = null; } goal = null; close = null; steer = pond.visible = false; water = wet = lampOn = darkness = power = 0; lamp.intensity = beam.intensity = 0; ring.visible = touchRing.visible = false; arrows.forEach((m) => { m.visible = false; }); if (globe) globe.group.visible = false; cam.fresh = true; scene.fog = null;
   }
   const sunny = (skyLight = 1.9, sunLight = 2.1) => { air.color.set('#ffffff'); air.groundColor.set('#b9b4e6'); air.intensity = skyLight; sun.color.set('#fff4d8'); sun.intensity = sunLight; };
   resize(); raf = requestAnimationFrame(tick);
@@ -255,7 +255,7 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
     face: (name, turn) => { const one = actors.get(name); if (one) one.face = turn; },
     sink: (name, by) => { const one = actors.get(name); if (one) one.sunk = by; },
     // Driving
-    steer: (on) => { steer = on; if (!on && ride) { ride.to = ride.held = null; } if (on && ride) ride.park = null; }, goal: (at) => { goal = at ? () => (typeof at === 'string' ? actors.get(at)?.at : at) : null; }, guide: (on) => { guide = on; }, gentle: (on) => { gentle = on; }, tow: (on) => { tow = on; },
+    steer: (on) => { steer = on; if (!on && ride) { ride.to = ride.held = null; } if (on && ride) ride.park = null; }, goal: (at) => { goal = at ? () => (typeof at === 'string' ? actors.get(at)?.at : at) : null; }, guide: (on) => { guide = on; }, gentle: (on) => { gentle = on; },
     push: (dx, dy) => { if (steer && ride) ride.to = [ride.at[0] + dx * 3, ride.at[1] + dy * 3]; },
     watch: (name, run, { r = 2.6, at = null } = {}) => { watched.set(name, { run, r, at }); }, unwatch: () => watched.clear(),
     park: (name) => { const one = actors.get(name); if (one && ride) ride.park = [clamp(one.at[0] - Math.max(2.4, one.span.x * 0.5 + 2.3), -25, 25), sea() ? one.at[1] + 0.5 : one.at[1] - 0.5]; },

@@ -476,17 +476,6 @@ const LittleGameShell = ({
     if (roundComplete?.focusNext && !optionsOpen) heldActionRef.current?.focus();
   }, [optionsOpen, roundComplete]);
 
-  // A three-year-old should not have to find and read a button to carry on.
-  // The picture stays up long enough to enjoy, then the next round begins.
-  const latestAdvance = useRef(null);
-  useEffect(() => { latestAdvance.current = advanceHeldRound; });
-  const flowsOn = !bigKid && manualNext && phase === 'play' && Boolean(roundComplete) && !optionsOpen;
-  useEffect(() => {
-    if (!flowsOn) return undefined;
-    const timer = setTimeout(() => latestAdvance.current?.(), 3200);
-    return () => clearTimeout(timer);
-  }, [flowsOn]);
-
   const newStickers = phase === 'done'
     ? STICKERS.filter((sticker) => sticker.points > startPoints && sticker.points <= points).slice(-1)
     : [];

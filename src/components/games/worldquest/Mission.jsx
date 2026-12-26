@@ -26,7 +26,7 @@ export default function Mission({ kind, id, world, ready, save, crew, pictures, 
   const step = made.steps[at], talk = kind.talk[id], { place } = made, { say, then, left, soon } = crew;
   const words = step?.do === 'ask' ? ASK[step.q] : null, line = step ? (words ? words[0] : talk.steps[at]) : '';
 
-  const auto = useRef(false), touched = useCallback(() => { if (auto.current) return; setTouches((n) => n + 1); setHelp(0); }, []);
+  const touched = useCallback(() => { setTouches((n) => n + 1); setHelp(0); }, []);
   const next = useCallback(() => { setOpen(false); setStop(false); setHelp(0); setState({}); setAt((n) => n + 1); }, []);
   // The step is finished: say so, then move on when the talking stops.
   const done = useCallback((text, pause = 500) => { setOpen(false); setHelp(0); playSfx?.('success'); if (text) say(text); soon(left() + pause, next); }, [left, next, playSfx, say, soon]);
@@ -172,31 +172,22 @@ export default function Mission({ kind, id, world, ready, save, crew, pictures, 
 
   // ---- help that grows: say it again, then show him ------------------------------------------
   const driving = step && ['find', 'gather', 'photo', 'lead'].includes(step.do);
-  // When a little one has stopped, Pip does the next small bit for him.
-  const nudge = useCallback(() => {
-    auto.current = true; const w = world();
-    if (step.do === 'rub') w.rubOne(); else if (step.do === 'pump') pump(); else if (step.do === 'pick') choose(step.right, {}); else if (step.do === 'tap' && live.current.left?.[0]) tapOne(live.current.left[0]);
-    auto.current = false;
-  }, [choose, pump, step, tapOne, world]);
-  const towing = Boolean(little && driving && open && help >= 2);
-  useEffect(() => { world()?.tow(towing); if (towing) say(kind.say.tow, { keep: false }); }, [kind, say, towing, world]);
   useEffect(() => {
-    if (!open || stop || ending || !step || (step.do === 'tap' && !state.ready)) return undefined;
-    const fresh = save.visits < 2, wait = little ? (help > 1 && !driving ? 2600 : 5600) : (fresh ? 6500 : 9500) + (help ? 4500 : 0);
-    const timer = setTimeout(() => { if (left() > 0) { setTouches((n) => n + 1); return; } if (help < 2) { setHelp(help + 1); if (driving) { world()?.guide(true); live.current.aim?.(); } if (help === 0) say(line, { keep: false }); else if (!driving && step.do !== 'rub' && step.do !== 'pump') score.current.helped = true; } else if (little && !driving) { nudge(); setTouches((n) => n + 1); } }, wait);
+    if (!open || stop || ending || !step || help >= 2 || (step.do === 'tap' && !state.ready)) return undefined;
+    const fresh = save.visits < 2, wait = little ? 5600 : (fresh ? 6500 : 9500) + (help ? 4500 : 0);
+    const timer = setTimeout(() => { if (left() > 0) { setTouches((n) => n + 1); return; } if (help < 2) { setHelp(help + 1); if (driving) { world()?.guide(true); live.current.aim?.(); } if (help === 0) say(line, { keep: false }); else if (!driving && step.do !== 'rub' && step.do !== 'pump') score.current.helped = true; } }, wait);
     return () => clearTimeout(timer);
-  }, [driving, ending, help, left, line, little, nudge, open, save.visits, say, state.ready, step, stop, touches, world]);
+  }, [driving, ending, help, left, line, little, open, save.visits, say, state.ready, step, stop, touches, world]);
   const lit = little || wrongs >= 2 || help >= 2, answer = step?.do === 'fit' ? step.shapes[state.got ?? 0] : step?.do === 'count' ? step.n : step?.do === 'order' ? step.items[state.placed?.length ?? 0] : step?.right;
   const hand = open && !stop && (help >= 1 ? (driving || step.do === 'rub' || step.do === 'tap' ? 'world' : step.do === 'pump' ? 'pump' : help >= 2 || little ? 'button' : null) : null);
 
-  // However he pokes at it, the step still gets done: after a while any touch
-  // drives the right way, and Pip joins in with the rest.
-  const nudging = useRef(null); useEffect(() => { nudging.current = nudge; });
+  // However he pokes at it, he still gets there: after a while any touch drives
+  // the right way. Nothing moves until he touches it.
   useEffect(() => {
-    if (!little || !open || stop || ending || (step?.do === 'tap' && !state.ready)) return undefined;
-    const w = world(); let every = null; const timer = setTimeout(() => { if (driving) w?.gentle(2); else every = setInterval(() => nudging.current(), 2600); }, 12000);
-    return () => { clearTimeout(timer); clearInterval(every); w?.gentle(1); };
-  }, [driving, ending, little, open, state.ready, step, stop, world]);
+    if (!little || !driving || !open || stop || ending) return undefined;
+    const w = world(), timer = setTimeout(() => w?.gentle(2), 12000);
+    return () => { clearTimeout(timer); w?.gentle(1); };
+  }, [driving, ending, little, open, step, stop, world]);
 
   // Two invisible marks follow things in the 3D picture, for the hand to use.
   useEffect(() => {

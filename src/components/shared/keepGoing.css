@@ -1,3 +1,5 @@
-[data-going]{position:relative;overflow:hidden;isolation:isolate}
-[data-going]::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#ffffff59;transform-origin:0 50%;animation:keep-going var(--going,4s) linear both}
-@keyframes keep-going{from{transform:scaleX(0)}}
+[data-going]{animation:keep-going 1.6s ease-in-out infinite}
+@keyframes keep-going{50%{filter:brightness(1.12) drop-shadow(0 0 10px #ffe14a)}}
+@media (prefers-reduced-motion:reduce){[data-going]{animation:none;filter:drop-shadow(0 0 8px #ffe14a)}}
+.focus-game-button[data-going]{min-height:58px;padding-inline:26px;background:#16a34a;color:#fff;font-size:clamp(18px,2.6vmin,24px)}
+.focus-game-button[data-going]::after{content:'➜';margin-left:.5em}

@@ -1,6 +1,5 @@
 import Cue from '../shared/Cue.jsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import MissionFlow from './MissionFlow.jsx';
 import { readHangmanBookmark, rescueKeys, SHIELDS as MAX_MISTAKES } from '../../data/hangmanBookmark.js';
 import { storeBookmark } from '../../data/mathsBookmark.js';
 import { learningPictureFor } from '../learning/pictureClues.js';
@@ -28,7 +27,6 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
   const taughtSounds = useMemo(() => getTaughtGraphemes(), []);
   const [draft] = useState(() => readHangmanBookmark(playerId, progress, taughtSounds));
   const [recentWords, setRecentWords] = useState(() => draft?.recent ?? progress.recentWordsByLevel[progress.currentLevel] ?? []);
-  const [speaking, setSpeaking] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [draftFailed, setDraftFailed] = useState(false);
   const [audioFailed, setAudioFailed] = useState(false);
@@ -58,7 +56,6 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
   const completionEventsRef = useRef(new Set());
   useEffect(() => { cancelNarrationRef.current = cancelNarration; }, [cancelNarration]);
   const stopWordAudio = useCallback(() => {
-    setSpeaking(false);
     const audio = audioRef.current;
     if (audio) { audio.onended = null; audio.pause?.(); audioRef.current = null; }
     cancelNarrationRef.current();
@@ -120,10 +117,9 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
     if (!soundOn || !wordAudio) return;
     const audio = new Audio(wordAudio);
     audioRef.current = audio;
-    setSpeaking(true);
     setAudioFailed(false);
-    audio.onended = () => { if (audioRef.current === audio) { setSpeaking(false); audioRef.current = null; } };
-    const fail = () => { if (audioRef.current === audio) { setSpeaking(false); setAudioFailed(true); audioRef.current = null; } };
+    audio.onended = () => { if (audioRef.current === audio) { audioRef.current = null; } };
+    const fail = () => { if (audioRef.current === audio) { setAudioFailed(true); audioRef.current = null; } };
     audio.onerror = fail;
     audio.play().catch(fail);
   }, [soundOn, stopWordAudio, wordAudio]);
@@ -326,7 +322,6 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
     { label: 'Back to Read & Write', action: onBack },
   ];
 
-  const advance = round.roundState === 'lost' ? retryWord : awaitingLevelFinish ? finishLevel : startNextWord;
   if (phase !== 'play' || optionsOpen || !practiceWords.length || practiceWords.length < level.target) return <div className="focus-game hangman-focus" data-board-focus="" data-hangman-level={level.id} data-hangman-phase={phase}>
     <main className="focus-game-body is-menu" tabIndex={phase === 'finish' ? -1 : undefined} ref={phase === 'finish' ? successRef : undefined}>
       <header className="focus-game-heading"><h1>{phase === 'finish' && !optionsOpen ? `${level.name} complete!` : 'Dino Hangman'}</h1></header>
@@ -405,7 +400,6 @@ const HangmanExperience = ({ onBack, onNextGame, onPhaseChange, playSfx = () => 
         {round.roundState === 'won' && (awaitingLevelFinish
           ? <button data-keep-going="round" type="button" className="focus-game-button is-primary" onClick={finishLevel}>{saveFailed ? 'Retry save level' : 'Finish level'}</button>
           : <button data-keep-going="round" type="button" className="focus-game-button is-primary" onClick={startNextWord}>Next word</button>)}
-        {isRoundOver && !saveFailed && <MissionFlow key={word.id} locked speechDone={!soundOn || !speaking} next={advance} delay={round.roundState === 'lost' ? 3200 : 2000} />}
         {!isRoundOver && round.hintsUsed < 1 && <button type="button" className="focus-game-button literacy-clue-button" onClick={revealHint}><Cue kind="hint">Hint</Cue></button>}
         <button type="button" className="focus-game-button" onClick={() => { stopWordAudio(); setOptionsOpen(true); }}><Cue kind="options">Options</Cue></button>
       </div>

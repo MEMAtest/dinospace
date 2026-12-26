@@ -1,7 +1,6 @@
 import Cue from '../shared/Cue.jsx';
 import { WordCell } from './WordCell.jsx';
 import { useTileDrop } from './useTileDrop.js';
-import MissionFlow from './MissionFlow.jsx';
 import Refresh from '../shared/Refresh.jsx';
 import { storeBookmark } from '../../data/mathsBookmark.js';
 import './wordTrail.css';
@@ -481,9 +480,7 @@ const WordBuilder = ({ playerId, replayCopy, onBack, playSfx, soundOn, onToggleS
               {mode !== 'missing' && typed.length > 0 && <button type="button" className="focus-game-button" onClick={handleUndo}><Cue kind="undo">Undo</Cue></button>}
               {canShowClue && typed.length === 0 && <button type="button" className="focus-game-button literacy-clue-button" onClick={showTeachingHint}><Cue kind="hint">Show a clue</Cue></button>}
             </>)}
-          {locked && !pendingSave && !sessionSaving && !sessionSaveError
-            ? <MissionFlow locked next={nextWord} speechDone delay={2300}/>
-            : <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>}
+          {!(locked && !pendingSave && !sessionSaving && !sessionSaveError) && <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>}
         </div>
       </>}
     </main>

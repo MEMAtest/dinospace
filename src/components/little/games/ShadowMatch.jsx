@@ -1,6 +1,5 @@
 import Cue from '../../shared/Cue.jsx';
 import {newShadows} from '../../../data/matchingSession.js';
-import MissionFlow from '../../games/MissionFlow.jsx';
 import './shadowPlay.css';
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw, Search } from 'lucide-react';
@@ -13,7 +12,7 @@ import { pointInRect } from '../littleKit.js';
 import { LITTLE_LINES } from '../../../data/littleGames.js';
 import { SHADOW_DINO_KINDS, SHADOW_DINO_NAMES, SHADOW_FACTS, SHADOW_FEATURES, shadowSpokenLine } from '../../../data/shadowMatchProgression.js';
 
-const ShadowRound = ({ target, shadows, last, paused, mirror, similar, complete, mistake, speak, playSfx, firstRound, onTarget }) => {
+const ShadowRound = ({ target, shadows, paused, mirror, similar, complete, mistake, speak, playSfx, firstRound, onTarget }) => {
   const count = shadows.length;
   const [matched, setMatched] = useState(false);
   const [missed,setMissed]=useState(null);
@@ -52,7 +51,6 @@ const ShadowRound = ({ target, shadows, last, paused, mirror, similar, complete,
     sayCreature();
     return true;
   };
-  const [replays,setReplays] = useState(0);
   const assisted = manualHint || usedTurn || hint.strongHint;
   const next = () => complete({ praise: false, delay: 0, firstAttempt: hint.mistakes === 0 && !assisted, independent: hint.mistakes === 0 && !assisted, hints: assisted || hint.strongHint ? 1 : 0, art: <Dino kind={target} className="mx-auto w-4/5" />, review: <div className="rounded-2xl bg-sky-50 p-3 text-left"><h3 className="font-black text-indigo-950">{SHADOW_DINO_NAMES[target]}</h3><p className="mt-1 text-sm font-bold text-indigo-950">{SHADOW_FACTS[target]}</p><button type="button" onClick={sayCreature} className="mt-2 min-h-12 rounded-full bg-white px-4 font-black text-sky-950"><Cue kind="hear">Hear the fact again</Cue></button></div> });
   const shadowAt = point => shadows.find(kind => pointInRect(point, shadowRefs.current[kind]?.getBoundingClientRect(), 0));
@@ -87,8 +85,7 @@ const ShadowRound = ({ target, shadows, last, paused, mirror, similar, complete,
             <Cue kind="hint">Show me a clue</Cue>
           </button>
         </> : <>
-          <button type="button" onClick={()=>{setReplays(n=>n+1);sayCreature()}}><Cue kind="hear">Hear again</Cue></button>
-          <MissionFlow key={replays} locked={!paused} last={last} next={next} speechDone delay={replays ? 7000 : 3200}/>
+          <button type="button" onClick={sayCreature}><Cue kind="hear">Hear again</Cue></button>
           <button type="button" className="shadow-next" onClick={next}>Next match →</button>
         </>}
       </div>
@@ -104,7 +101,7 @@ const ShadowRun = ({config,previous,round,shadowDraft,rememberShadow,...props})=
   const remember=()=>rememberShadow({boards,round,kinds:config.kinds});
   useEffect(()=>{remember()});
   return <ShadowRound key={round} {...props} target={target} shadows={choices}
-    mistake={()=>{props.mistake();remember()}} last={round===boards.length-1}
+    mistake={()=>{props.mistake();remember()}}
     mirror={Boolean(config.mirror)} similar={Boolean(config.similar)} firstRound={round===0}/>;
 };
 

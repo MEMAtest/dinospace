@@ -318,7 +318,6 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
   const [feedbackVoice, setFeedbackVoice] = useState('');
   const [locked, setLocked] = useState(false);
   const [newBand, setNewBand] = useState(null);
-  const [paused, setPaused] = useState(false);
   const [routeStep, setRouteStep] = useState(0);
   const [prediction, setPrediction] = useState('');
 
@@ -343,7 +342,6 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
     setFeedback('');
     setFeedbackVoice('');
     setLocked(false);
-    setPaused(false);
     setRouteStep(0);
     setPrediction('');
   }, []);
@@ -420,7 +418,6 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
       setFeedback(savedSession.feedback);
       setFeedbackVoice(savedSession.feedbackVoice);
       setLocked(savedSession.locked);
-      setPaused(false);
       setRouteStep(savedSession.routeStep);
       setPrediction(savedSession.prediction);
       setReadySessionKey(sessionKey);
@@ -548,28 +545,7 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
     onGameEvent?.(difficultyGameId, 'replay', { module: moduleId, difficulty, seed, round: 0 });
   };
 
-  // Pause the journey when the explanation is being heard, the tab is
-  // hidden or the child opens a menu. Revisiting the page starts a full hold.
-  const advanceRef = useRef(advance);
-  useEffect(() => { advanceRef.current = advance; });
-  useEffect(() => {
-    if (!locked || paused || queueComplete || persistenceIssue || panel ||
-      readySessionKey !== `${playerId || 'amari'}:${moduleId}:${difficulty}`) return;
-    let timer;
-    const schedule = () => {
-      clearTimeout(timer);
-      if (!document.hidden) timer = setTimeout(() => advanceRef.current(), 4200);
-    };
-    schedule();
-    document.addEventListener('visibilitychange', schedule);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener('visibilitychange', schedule);
-    };
-  }, [locked, paused, queueComplete, persistenceIssue, panel, readySessionKey, playerId, moduleId, difficulty, roundCursor]);
-
   const logAudioHint = useCallback((hintType) => {
-    if (locked) setPaused(true);
     onGameEvent?.(difficultyGameId, 'hint', {
       module: moduleId,
       difficulty,
@@ -577,7 +553,7 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
       round: roundCursor,
       hintType,
     });
-  }, [difficulty, difficultyGameId, moduleId, onGameEvent, queueSeed, roundCursor, locked]);
+  }, [difficulty, difficultyGameId, moduleId, onGameEvent, queueSeed, roundCursor]);
 
   const completeRound = (answerId, response) => {
     if (locked || persistenceIssue) return;
@@ -850,8 +826,7 @@ const CurriculumQuest = ({ onBack, backLabel = 'Back to Explore & Languages', on
                 text={locked ? round.explanation : feedbackVoice || round.prompt}
                 label={locked ? 'Hear fact' : feedbackVoice ? 'Hear clue' : 'Hear prompt'} soundOn auto />}
               {locked && <>
-                <button type="button" data-flow-hold aria-pressed={paused} onClick={() => setPaused(!paused)}>{paused ? 'Resume' : 'Pause'}</button>
-                <button type="button" data-quest-next onClick={advance}>Next →</button>
+                <button type="button" data-quest-next data-keep-going="round" onClick={advance}>Next →</button>
               </>}
             </div>}
           </section>}

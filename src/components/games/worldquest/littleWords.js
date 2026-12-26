@@ -7,7 +7,6 @@ export const LITTLE_SAY = Object.freeze({
   globe: 'Who shall we help? Tap a picture!',
   go: 'Off we go!',
   drive: 'Put your finger down, and drive!',
-  tow: 'Pip will help you drive!',
   stamp: 'A sticker for you!',
   book: 'Look at all your stickers!',
   two: 'You counted two!',

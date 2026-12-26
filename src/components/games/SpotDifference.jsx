@@ -1,6 +1,5 @@
 import Steps from '../shared/Steps.jsx';
 import Cue from '../shared/Cue.jsx';
-import MissionFlow from './MissionFlow.jsx';
 import {restoreRun} from '../../data/pictureRun.js';
 import {readSession} from '../../data/matchingSession.js';
 import {storeBookmark} from '../../data/mathsBookmark.js';
@@ -482,7 +481,6 @@ const SpotDifference = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, sp
         <h2 ref={resultHeadingRef} tabIndex={-1} className="text-xl font-black text-emerald-900">{phase === 'chapter-complete' ? `${chapter.name} complete!` : `${scene.title} pair complete!`}</h2>
         <img src={scene.image} className="picture-prize" alt={scene.alt} />
         <p className="pattern-focus-explanation">{scene.fact}</p>
-        <MissionFlow locked={phase==='scene-complete' && completionSaveState==='saved' && !claimError && !claimBusy} last={atLastPair} next={nextScene} speechDone delay={7000}/>
         {completionSaveState === 'saving' && <p role="status" className="focus-game-message">Saving this picture pair…</p>}
         {saveError && <p role="alert" className="focus-game-message">{saveError}</p>}
         {claimError && <p role="alert" className="focus-game-message">{claimError}</p>}

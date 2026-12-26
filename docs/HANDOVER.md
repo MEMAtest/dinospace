@@ -69,7 +69,7 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 ## Rules the next agent should keep
 
 - Children should not have to read to play. Say an instruction (add it to `GUIDE_LINES` or `src/data/spokenLines.js`, then run `VOICE_PROXY_URL=https://dinospace.netlify.app/api/voice npm run voice:offline`) and wrap its on-screen copy in `className="said"`. Tool buttons use `Cue`, progress uses `Steps`.
-- Play should not stop. Mark the forward button on a cover, round or chapter end with `data-keep-going`.
+- **Nothing ever plays itself.** When nobody touches the screen a hand may point and the voice may ask again, but the game never presses a button, drives or answers. A few games have no forward button; they bring the next question once he has answered this one. Mark the forward button on a cover, round or chapter end with `data-keep-going`: it glows so a child can find it without reading.
 
 - Overlapping games share one shelf picture and one map: see `src/data/journeys.js` (pure, tested in `test/journeys.test.mjs`) and `src/components/journey/`. Each stop keeps its own id, address, saves and rewards. A game joins a journey by being listed there; it must report `onPhaseChange('play')` and then a round-over phase so the map can walk on. `tileFor(id)` gives the picture a game lives behind. A game that claims stars must be in every list in `playerRewards.js`; the journeys test checks this.
 - Marble Run lives in `src/components/little/games/marble/`: `board.js`, `motion.js` (the whole roll is worked out before it is drawn), `walls.js` and `marbleStore.js` are pure and tested in `test/marbleRun.test.mjs`; `marbleModels.js` and `marbleWorld.js` draw it. Words and spoken lines are in `marbleWords.js`.
@@ -104,12 +104,21 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - **The train for two** (`games/train/TogetherTrain.jsx`, `PairPanels.jsx`, `pairPlan.js`): Together button in "My own". One loads passengers, the other drives; three deliveries, then swap. It plays on a copy in memory of the boys' own line (needs a train and two stations) or a ready-made loop, and saves nothing. A trip only counts once the train has really travelled (`arriving`).
 - `together/TogetherButton.jsx` and `together/Party.jsx` are shared by the Shop and the train.
 
+## v216: nothing plays itself
+
+The owner saw a game acting on its own. Several things did, and all are gone:
+
+- `KeepGoing.jsx` used to press the forward button after 2 to 5 seconds, in most games. Now that button only glows.
+- `MissionFlow.jsx` moved ten games to the next question two seconds after a right answer. It is deleted; every one of them already had a Next button. World Map's own four-second timer and the little games' three-second one went too.
+- The park's truck, World Quest's ride, Rescue Street's engine and ladder, the shop's till, the marble, the train's passengers and the free railway's example track all took a turn when nobody touched the screen. Now a hand points and the voice asks again.
+- To check: open a game, touch nothing for 20 seconds, and nothing but pointing, talking and scenery may change. `test/spokenLines.test.mjs` guards the main ones.
+
 ## v215: the Wildlife Park
 
 A new game for both boys (`src/components/games/wildpark/`), id `wildpark`. It takes over from Fact Finder, whose old address opens the park.
 
 - Go drives the truck round one 3D park to an animal. Three jobs make a day: build a home (right ground, then the missing fence pieces out of ten), feed, count, or wash. Twelve animals move in one by one; the ones he helped in World Quest come first.
-- Amari gets sums as he does well (ten minus the fence, sharing food equally). Askia never gets a sum, counts to four at most, and Pip finishes a step if he does nothing.
+- Amari gets sums as he does well (ten minus the fence, sharing food equally). Askia never gets a sum and counts to four at most.
 - On the map, touching a home tells a fact, and the round hut opens sixteen nature pages, which use Fact Finder's pictures (`src/data/factFinder.js` stays for these).
 - `parkPlan.js` jobs and save (`<id>_wild_park_v1`), `parkWords.js` every spoken line, `parkModels.js` models, `parkWorld.js` the 3D world, `WildPark.jsx` the screen. The map and home cameras are fitted to the screen shape, so every target stays on screen.
 - A finished job is saved at once (`bank`), before the cheering. The test handle on the canvas (`canvas.park`, also `canvas.quest`, `canvas.street`) must be deleted when the game closes, or the whole world stays in memory.
@@ -117,7 +126,7 @@ A new game for both boys (`src/components/games/wildpark/`), id `wildpark`. It t
 ## v214: one smooth Rescue Street, and a clearer Time Teller
 
 **Rescue Street** (`src/components/little/games/RescueStreet.jsx`, `little/games/rescue/`) is now one 3D street. The engine, its two drivers, the houses, the towers and the station are all built at once in `streetWorld.js`; stopping only eases the camera closer, so nothing is swapped and nothing shakes (the camera is held relative to the engine). `streetModels.js` holds the models, `streetWords.js` the new spoken lines. The plan and the save (`rescueStreetPlan.js`, `<id>_rescue_street_v1`) are unchanged. `FireRescue.jsx` and `LadderRescue.jsx` stay for their own addresses.
-- Drive: hold anywhere. Fire: touch or drag, the water finds the nearest fire. Ladder: touch a window; Askia is asked for an animal, Amari for a floor number. Askia is helped after a few seconds without a touch, so a street always finishes.
+- Drive: hold anywhere. Fire: touch or drag, the water finds the nearest fire. Ladder: touch a window; Askia is asked for an animal, Amari for a floor number. When Askia stops, the right window shines and a hand points.
 
 **Time Teller**: numbers sit outside the hands; the short hand is red and stops well inside, the long hand is blue and reaches the numbers (`time/Hands.jsx`). A five-question quiz follows each day and has its own button (`time/ClockQuiz.jsx`, `time/clockQuiz.js`).
 

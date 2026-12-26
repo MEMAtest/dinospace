@@ -293,7 +293,7 @@ const Wall = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
     };
   }, [onCelebrate, onGameEvent, playSfx, say, size, store, wall]);
 
-  // ---- a new wall, by itself ----------------------------------------
+  // ---- a new wall ------------------------------------------------
   const newWall = () => {
     touched(); playSfx?.('whoosh');
     setPast([]); setGoing(false); setGap(false); setGot(0); setRemoving(false); setPicked(big ? 'ramp' : null);
@@ -306,18 +306,13 @@ const Wall = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
     const timer = setTimeout(() => { const first = lines.current < 0; lines.current = save.wall; say(big || (first && !count(now.current.parts)) ? goalLine(wall, big) : ready ? SAY.ready : save.wall === 1 ? SAY.slide : SAY.again); }, 700);
     return () => clearTimeout(timer);
   }, [big, ready, save.wall, save.won, say, wall]);
-  // Once it works, say so. Left alone, the marble goes by itself.
+  // Once it works, say so.
   const wasReady = useRef(ready);
   useEffect(() => {
     if (ready && !wasReady.current && !save.won) { playSfx?.('success'); const timer = setTimeout(() => say(SAY.ready), 700); wasReady.current = true; return () => clearTimeout(timer); }
     wasReady.current = ready;
     return undefined;
   }, [playSfx, ready, save.won, say]);
-  useEffect(() => {
-    if (!ready || going || help || save.won || broken || carried) return undefined;
-    const timer = setTimeout(() => { if (document.visibilityState === 'visible') letMarbleGo(); }, 9000);
-    return () => clearTimeout(timer);
-  }, [broken, carried, going, help, letMarbleGo, ready, save.won, touches]);
 
   // ---- a helping hand ------------------------------------------------
   useEffect(() => {

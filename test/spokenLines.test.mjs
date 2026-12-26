@@ -4,7 +4,6 @@ import { readFileSync, statSync } from 'node:fs';
 import { SPOKEN_LINES } from '../src/data/spokenLines.js';
 import { getOfflineVoiceClip } from '../src/data/offlineVoice.js';
 import { clipsFor } from '../src/data/speakOut.js';
-import { keepGoingDelay } from '../src/components/shared/keepGoing.js';
 import { HOMES, newStreet, planStreet, readStreet, ridersAt, rollOn, writeStreet } from '../src/components/little/games/rescueStreetPlan.js';
 import { LESSONS, ROUTES } from '../src/rehearsal/pipAdventure.js';
 
@@ -32,8 +31,12 @@ test('Only the child’s own story uses the device voice directly', () => {
   }
 });
 
-test('Covers open sooner than rounds, and rounds sooner than chapters', () => {
-  assert.ok(keepGoingDelay('cover') < keepGoingDelay('round') && keepGoingDelay('round') < keepGoingDelay(''));
+test('Nothing plays itself: the way on glows, and only a finger presses it', () => {
+  const read = (file) => readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
+  assert.doesNotMatch(read('components/shared/KeepGoing.jsx'), /\.click\(|setTimeout/);
+  assert.doesNotMatch(read('components/games/wildpark/WildPark.jsx'), /act\.current\.help|\.push\(\)/);
+  assert.doesNotMatch(read('components/games/worldquest/Mission.jsx'), /nudge|\.tow\(/);
+  assert.doesNotMatch(read('components/little/games/RescueStreet.jsx'), /setTimeout\([^\n]*(\.help\(\)|rescue\()/);
 });
 
 test('Every rescue street alternates fire and ladder and can be finished', () => {

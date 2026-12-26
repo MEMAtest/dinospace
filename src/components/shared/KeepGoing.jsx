@@ -1,57 +1,24 @@
 import { useEffect } from 'react';
-import { keepGoingDelay } from './keepGoing.js';
 import './keepGoing.css';
 
-// Play should not stop for reading. A button marked data-keep-going presses
-// itself after a short pause: "cover" opens a game, "round" follows an answer,
-// and an unnamed one follows a finished chapter. Touching the screen first
-// hands control back to the child.
+// The way on is easy to see without reading: the button marked data-keep-going
+// glows. It never presses itself. Only a child's finger starts, answers or
+// moves on.
 export default function KeepGoing() {
   useEffect(() => {
-    let button = null, timer = null, touched = false, frame = null;
-    const stop = () => {
-      clearTimeout(timer);
-      timer = null;
-      button?.removeAttribute('data-going');
-    };
+    let button = null, frame = null;
     const look = () => {
       frame = null;
-      const next = document.querySelector('[data-keep-going]:not(:disabled)');
+      const found = document.querySelector('[data-keep-going]:not(:disabled)'), next = found?.offsetParent ? found : null;
       if (next === button) return;
-      stop();
+      button?.removeAttribute('data-going');
       button = next;
-      if (!next || !next.offsetParent) { button = null; return; }
-      const kind = next.dataset.keepGoing;
-      // A cover the child went back to on purpose waits for them.
-      if (kind === 'cover' && touched) return;
-      // This round already has its own timer and pause button.
-      if (kind === 'round' && document.querySelector('[data-flow-hold]')) return;
-      const wait = keepGoingDelay(kind);
-      next.style.setProperty('--going', `${wait}ms`);
-      next.setAttribute('data-going', '');
-      timer = setTimeout(() => {
-        const target = button;
-        stop();
-        if (target?.isConnected && !target.disabled && document.visibilityState === 'visible') target.click();
-      }, wait);
+      button?.setAttribute('data-going', '');
     };
     const watch = new MutationObserver(() => { frame ??= requestAnimationFrame(look); });
     watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'data-keep-going', 'hidden'] });
-    const touch = (event) => {
-      if (!event.isTrusted) return;
-      touched = true;
-      stop();
-    };
-    window.addEventListener('pointerdown', touch, true);
-    window.addEventListener('keydown', touch, true);
     look();
-    return () => {
-      watch.disconnect();
-      cancelAnimationFrame(frame);
-      stop();
-      window.removeEventListener('pointerdown', touch, true);
-      window.removeEventListener('keydown', touch, true);
-    };
+    return () => { watch.disconnect(); cancelAnimationFrame(frame); button?.removeAttribute('data-going'); };
   }, []);
   return null;
 }

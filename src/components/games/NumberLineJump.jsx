@@ -1,6 +1,5 @@
 import Steps from '../shared/Steps.jsx';
 import Cue from '../shared/Cue.jsx';
-import MissionFlow from './MissionFlow.jsx';
 import useMathsBookmark from './useMathsBookmark.js';
 import { Welcome } from './NumberStage.jsx';
 import { createArithmeticSeed } from '../../data/arithmeticAdventure.js';
@@ -41,7 +40,6 @@ export default function NumberLineJump({
   const [ri, setRi] = useState(0);
   const [mistake, setMistake] = useState(false);
   const [hintUsed, setHintUsed] = useState(false);
-  const [speechDone, setSpeechDone] = useState(true);
   const [locked, setLocked] = useState(false);
   const [first, setFirst] = useState(0);
   const [feedback, setFeedback] = useState('');
@@ -243,10 +241,8 @@ export default function NumberLineJump({
       independent: !mistake && !hintUsed,
       hints: hintUsed ? 1 : 0
     });
-    setSpeechDone(!soundOn);
     speak?.(q.explanation, {
       premium: false, segments: numberLineNarrationSegments(q, 'explanation'),
-      onPlaybackEnd: () => setSpeechDone(true),
     });
   };
   const hopTo = value => {
@@ -476,8 +472,6 @@ export default function NumberLineJump({
           {completionError ? <button ref={nextRef} type="button" data-numberline-result-retry onClick={() => void finishChapter(completionRef.current)} disabled={completionBusy} className="focus-game-button is-primary">{completionBusy ? 'Saving…' : 'Retry saving this result'}</button>
             : locked && <button data-keep-going="round" ref={nextRef} type="button" onClick={next} disabled={completionBusy} className="focus-game-button is-primary">{completionBusy ? 'Saving…' : ri === 5 ? 'Finish world' : 'Next mission'}</button>}
           {!completionError && !completionBusy && <>
-            <MissionFlow key={ri} locked={locked} last={ri === 5} next={next}
-              speechDone={speechDone || !soundOn} />
 
             {soundOn && !activeHop && (!locked || ri === 5) && <button type="button" className="focus-game-button" onClick={hearMission}>{locked ? <Cue kind="hear">Hear explanation</Cue> : 'Hear mission'}</button>}
             <button type="button" className="focus-game-button" onClick={() => setOptionsOpen(true)}><Cue kind="options">Options</Cue></button>

@@ -2,7 +2,6 @@ import Steps from '../shared/Steps.jsx';
 import Cue from '../shared/Cue.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
-import MissionFlow from './MissionFlow.jsx';
 import './safariTrail.css';
 import { readSafariBookmark } from '../../data/safariBookmark.js';
 import { storeBookmark } from '../../data/mathsBookmark.js';
@@ -51,7 +50,6 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
   const [rewardDrainPending, setRewardDrainPending] = useState(false);
   const [startPending, setStartPending] = useState(false);
   const [startError, setStartError] = useState('');
-  const [explaining, setExplaining] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const opened = useRef(false);
   const pointer = useRef(null);
@@ -151,7 +149,6 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
     if (soundOn) return;
     cancelNarrationRef.current();
     stopPhonemeAudio();
-    setExplaining(false);
     // Keep the visual disclosure for the rest of the unanswered round.
     if (round && feedback?.kind !== 'correct') setVisualPractice(true);
   }, [soundOn, round, feedback?.kind, stopPhonemeAudio]);
@@ -228,15 +225,14 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
     const phonemeClips = sounds.map((sound) => phonemeAudio[sound]);
     const sequence = chapter.id === 'segment' ? [wordClip, ...phonemeClips] : [...phonemeClips, wordClip];
     const playNext = (index) => {
-      if (index >= sequence.length) { setExplaining(false); return; }
+      if (index >= sequence.length) return;
       playClip(sequence[index], {
         onEnded: () => playNext(index + 1),
-        onFailure: () => { setExplaining(false); setAudioNote('Read the sounds above.'); },
+        onFailure: () => { setAudioNote('Read the sounds above.'); },
       });
     };
     cancelNarration();
     stopPhonemeAudio();
-    setExplaining(true);
     playNext(0);
   };
   const hasHeardTarget = () => chapter.id === 'segment'
@@ -288,7 +284,6 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
       setOptionsOpen(false);
       setAudioNote('');
       stopPhonemeAudio();
-      setExplaining(false);
       setActiveRun({ ...snapshot, playerId });
       setChapterIndex(index);
       setRoundIndex(bookmark?.round ?? 0);
@@ -314,7 +309,6 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
   const moveNext = () => {
     cancelNarration();
     stopPhonemeAudio();
-    setExplaining(false);
     pointer.current = null;
     if (roundIndex < 5) {
       setRoundIndex((index) => index + 1);
@@ -441,7 +435,7 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
     if (soundOn) playPhoneme(first);
   };
 
-  const openOptions = () => { stopPhonemeAudio(); setExplaining(false); setOptionsOpen(true); };
+  const openOptions = () => { stopPhonemeAudio(); setOptionsOpen(true); };
   const closeOptions = () => setOptionsOpen(false);
   const leave = () => { cancelNarration(); stopPhonemeAudio(); onBack?.(); };
   const backToChapters = () => {
@@ -597,7 +591,6 @@ const SoundSafari = ({ onBack, playSfx = () => {}, soundOn, onToggleSound, cance
           {completionError ? <button ref={nextRef} type="button" disabled={completionPending} onClick={retryChapterSave} className="focus-game-button is-primary">Retry saving this chapter</button>
             : correct ? <button data-keep-going="round" ref={nextRef} type="button" disabled={completionPending} onClick={moveNext} className="focus-game-button is-primary">{completionPending ? 'Saving…' : roundIndex === 5 ? 'Finish chapter' : 'Next challenge'}</button>
               : segment && <button type="button" disabled={selectedSounds.length !== round.word.phonemes.length} onClick={submitSegments} className="focus-game-button is-primary">Check sounds</button>}
-          {correct && !completionPending && !completionError && <MissionFlow key={round.id} locked next={moveNext} speechDone={!explaining} />}
           {correct && explanationAudioReady && !completionError && !completionPending && <button type="button" onClick={playExplanation} className="focus-game-button"><Cue kind="hear">Hear sounds and word</Cue></button>}
           {!correct && !completionError && !completionPending && <button type="button" onClick={openOptions} className="focus-game-button"><Cue kind="options">Options</Cue></button>}
         </div>

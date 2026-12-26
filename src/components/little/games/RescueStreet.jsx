@@ -62,11 +62,11 @@ function Street({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarra
     }
   }; });
 
-  // Show him, and then help him, when he has stopped.
+  // Show him when he has stopped. The engine never drives or rescues by itself.
   const busy = !ready || broken || !open || safe;
   useEffect(() => {
-    if (busy) return undefined; const wait = hint ? (big ? 9000 : 4500) : stop === 0 && !arrived ? 3200 : 6000;
-    const timer = setTimeout(() => { if (hint && !big) { world.current?.help(); if (arrived && home?.kind === 'ladder') { world.current?.shine(home.targetFloor - 1); if (hint > 1 && world.current?.state().mode === 'ladder') { act.current.rescue(home.targetFloor - 1); return; } } } setHint(hint + 1); }, wait); return () => clearTimeout(timer);
+    if (busy || hint > 2) return undefined; const wait = hint ? (big ? 9000 : 4500) : stop === 0 && !arrived ? 3200 : 6000;
+    const timer = setTimeout(() => { if (hint && !big && arrived && home?.kind === 'ladder') world.current?.shine(home.targetFloor - 1); setHint(hint + 1); }, wait); return () => clearTimeout(timer);
   }, [arrived, big, busy, hint, home, stop, touches]);
   useEffect(() => {
     if (busy || !hint) return undefined; const put = () => { const all = world.current?.targets() ?? [], right = arrived && home?.kind === 'ladder' ? all.find(({ id }) => id === home.targetFloor - 1) : all[0]; if (right && mark.current) { mark.current.style.left = `${right.x}px`; mark.current.style.top = `${right.y}px`; } };
@@ -75,7 +75,6 @@ function Street({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarra
 
   const spot = (event) => { const box = host.current.getBoundingClientRect(); return [event.clientX - box.left, event.clientY - box.top]; };
   const rescue = (floor) => { const ok = floor === home.targetFloor - 1; world.current.climb(floor, ok); playSfx?.('whoosh'); setHint(0); };
-  useEffect(() => { act.current.rescue = rescue; });
   const down = (event) => {
     if (!event.isPrimary || event.target.closest('button') || !world.current) return; event.currentTarget.setPointerCapture?.(event.pointerId); setTouches((n) => n + 1); setHint(0); const w = world.current, { mode } = w.state();
     if (mode === 'drive') { if (w.state().rolling < 0.5) playSfx?.('siren'); w.hold(true); } else if (mode === 'fire') { w.point(...spot(event)); playSfx?.('splash'); sprayed.current = true; } else if (mode === 'ladder') { const floor = w.floorAt(...spot(event)); if (floor !== null) rescue(floor); }

@@ -148,7 +148,7 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
     park(id) { const plot = plotOf(id) ?? plots.find((one) => !one.id) ?? plots[0]; facing = width >= height ? (plot.group.position.z > 0 ? Math.PI : 0) : plot.group.position.x > 0 ? -Math.PI / 2 : Math.PI / 2; clearJob(); mode = 'park'; here = null; busy = false; },
     drive(id) { clearJob(); const plot = plotOf(id); go.plot = plot; go.from = go.s; let to = plot.s + stop(); while (to < go.s + 26) to += road.long; go.to = to; if (go.to - go.s > 130) { go.s = go.to - 130; go.from = go.s; } go.speed = 0; go.want = 0; go.held = false; go.until = 0; stars.forEach(({ g }) => g.removeFromParent());
       stars = Array.from({ length: Math.min(8, Math.floor((go.to - go.s - 16) / 9)) }, (_, i) => { const s = go.s + 12 + i * 9, side = Math.sin(i * 1.1 + plot.i) * 1.5, p = road.spot(s, side), g = new Mesh(starShape, gold); g.position.set(p.x, 1, p.z); scene.add(g); return { s, side, g, gone: false }; }); mode = 'drive'; },
-    hold(down, x = null) { go.held = down; if (down) go.until = performance.now() + 700; if (x !== null) go.want = clamp(-(x / width - 0.5) * 5, -1.7, 1.7); }, push: () => { go.until = performance.now() + 7000; },
+    hold(down, x = null) { go.held = down; if (down) go.until = performance.now() + 700; if (x !== null) go.want = clamp(-(x / width - 0.5) * 5, -1.7, 1.7); },
     at(id) { here = plotOf(id); go.s = here.s + stop(); go.side = 0; mode = 'job'; },
     // A new home, a piece at a time.
     claim(id) { const plot = plotOf(id) ?? plots.find((one) => !one.id); if (plot.id !== id) { plot.id = id; floor(plot, 'bare'); panels(plot, 0); } return plot.i; },
