@@ -104,6 +104,15 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - **The train for two** (`games/train/TogetherTrain.jsx`, `PairPanels.jsx`, `pairPlan.js`): Together button in "My own". One loads passengers, the other drives; three deliveries, then swap. It plays on a copy in memory of the boys' own line (needs a train and two stations) or a ready-made loop, and saves nothing. A trip only counts once the train has really travelled (`arriving`).
 - `together/TogetherButton.jsx` and `together/Party.jsx` are shared by the Shop and the train.
 
+## v218: Space Explorer
+
+One 3D game (`src/components/games/space/`), id `spaceexplorer`, in place of Solar System and Astronaut Academy. The old addresses `solar` and `astronaut` open it.
+
+- **How it plays:** touch a planet, hold to steer the rocket through stars, hold to land softly, walk about, do one job (gather, mend, place lamps or drill), find three things that each say a fact, press the rocket to fly home. Nine places. After every place has been visited once, Amari gets a riddle ("Fly to the red planet!"); Askia always chooses freely.
+- **Code:** `spacePlan.js` rules and save (`<id>_space_explorer_v1`), `spaceWords.js` every line, `spaceWorld.js` joins sky, map, flight, ground, walker and camera (shared changing state is the object `S`), `SpaceExplorer.jsx` the screen. The canvas test handle is `canvas.space`.
+- **Code size:** `test/codeSize.test.mjs` fails a code file over 1,000 lines, or one with many statements crammed on a line. Its `TO_TIDY` list may only get shorter.
+- **Wildlife Park** opens homes on a whole tap and uses `useSteadyTaps`.
+
 ## v217: Build the Town
 
 One crane game for both boys (`src/components/games/town/`), id `buildtown`. It replaces Number Town and its seven games (Count the Stars, Addition Adventure, Subtraction Station, Number Line Jump, Make 10, Monster Math, Fuel Up); every old address opens it (`MERGED` in `journeys.js`). The old games' code, art and styles are gone, but `arithmeticProgress.js`, `timeLineProgress.js`, the collections and the reward ids stay, because old badges and stars are read from them.
