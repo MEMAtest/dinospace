@@ -52,5 +52,12 @@ const key = (id) => `${id || 'amari'}_build_town_v1`, whole = (v, low, high) => 
 const isBuilding = (v) => Boolean(v) && KINDS.includes(v.k) && ROOFS.includes(v.r) && FOLK.includes(v.w) && whole(v.n, 1, TOP);
 export const validTown = (v) => Boolean(v) && typeof v === 'object' && v.version === 1 && Array.isArray(v.towns) && v.towns.length > 0 && v.towns.every((town, i) => Array.isArray(town) && town.every(isBuilding) && (i === v.towns.length - 1 ? town.length < PLOTS : town.length === PLOTS))
   && (v.site === null || (KINDS.includes(v.site?.k) && whole(v.site.at, 1, STEPS - 1))) && whole(v.level, 0, 3) && whole(v.streak, -1, 1) && whole(v.wrong, 0, 9999);
-export function readTown(id, storage) { try { const v = JSON.parse((storage ?? globalThis.localStorage).getItem(key(id))); return validTown(v) ? v : newTown(); } catch { return newTown(); } }
+// A damaged save keeps every building that is still good.
+export function mendTown(v) {
+  if (validTown(v)) return v; if (!v || typeof v !== 'object' || !Array.isArray(v.towns)) return newTown();
+  const good = v.towns.flat().filter(isBuilding).map(({ k, n, r, w }) => ({ k, n, r, w })), towns = [[]]; good.forEach((one) => { towns.at(-1).push(one); if (towns.at(-1).length >= PLOTS) towns.push([]); });
+  const site = KINDS.includes(v.site?.k) && whole(v.site.at, 1, STEPS - 1) ? { k: v.site.k, at: v.site.at } : null, level = Number.isInteger(v.level) ? Math.min(3, Math.max(0, v.level)) : 0;
+  return { version: 1, towns, site, level, streak: 0, wrong: 0 };
+}
+export function readTown(id, storage) { try { return mendTown(JSON.parse((storage ?? globalThis.localStorage).getItem(key(id)))); } catch { return newTown(); } }
 export function writeTown(id, value, storage) { try { (storage ?? globalThis.localStorage).setItem(key(id), JSON.stringify(value)); return true; } catch { return false; } }

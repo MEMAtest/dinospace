@@ -10,4 +10,8 @@
 .bt-game .wp-count{right:auto;left:clamp(6px,2vmin,18px);top:calc(clamp(60px,13vmin,100px) + clamp(20px,5vmin,44px))}
 /* On a wide screen the choices stand down the right side, so the tower can be tall. */
 @media (min-aspect-ratio:4/5){.bt-game .wp-tray{inset:0 0 0 auto;flex-direction:column;justify-content:center;gap:clamp(8px,2vmin,20px);padding:8px 16px;background:linear-gradient(90deg,#0000,#0b1f3a44 60%)}.bt-game .wp-tray .wp-card{width:clamp(72px,calc((100dvh - 64px)/3.6),180px)}.bt-game .bt-sum{left:calc(50% - min(9vw,90px))}}
-@media (max-aspect-ratio:4/5){.bt-game .bt-sum{top:calc(clamp(60px,13vmin,100px) + 22px)}.bt-game[data-view=visit] .wp-fact{max-width:calc(100% - 20px)}.bt-game .bt-turn{top:auto;bottom:clamp(20px,5vmin,50px);translate:none}.bt-turn.is-right{right:auto;left:clamp(90px,24vmin,160px)}}
+@media (max-aspect-ratio:4/5){.bt-game .bt-sum{top:calc(clamp(60px,13vmin,100px) + 22px)}.bt-game[data-view=visit] .wp-fact{max-width:calc(100% - 20px)}.bt-game .bt-turn{top:auto;bottom:clamp(20px,5vmin,50px);translate:none}}
+/* With the sound off the words stand in a bottom corner, clear of the sum, the tower and the pallet. */
+@media (min-aspect-ratio:4/5){.bt-game .wp-ask em:not(.bt-pic){position:fixed;left:12px;bottom:12px;max-width:32vw}.bt-game:is([data-step=put],[data-step=take],[data-step=top],[data-step=lamps]) .wp-ask em:not(.bt-pic){left:auto;right:12px}}
+/* On an upright screen the count stands at the top right, clear of the sum. */
+@media (max-aspect-ratio:4/5){.bt-game .wp-count{left:auto;right:clamp(6px,2vmin,18px);top:clamp(6px,2vmin,18px)}}
