@@ -243,7 +243,7 @@ export default function Workshop({ game, save, store, starting, chosen, onChoose
   useEffect(() => {
     act.current.on = (event, detail) => {
       if (event === 'in') {
-        playSfx?.('honk');
+        playSfx?.('doorbell');
         tell([{ de: 'Hallo' }]);
         soon(1100, () => open(0));
       } else if (event === 'spot') {
@@ -298,7 +298,7 @@ export default function Workshop({ game, save, store, starting, chosen, onChoose
     stop();
     setLocked(true);
     setHint(0);
-    playSfx?.('honk');
+    playSfx?.('doorbell');
     world.current.away();
   };
   const choose = (car) => {
