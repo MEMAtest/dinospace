@@ -29,7 +29,7 @@ function Street({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarra
     const canvas = document.createElement('canvas'); canvas.className = 'rs-canvas'; canvas.setAttribute('aria-hidden', 'true'); host.current.prepend(canvas); let made = null;
     try { made = createStreetWorld(canvas, { reduced, on: (event, detail) => act.current.on?.(event, detail), onLost: () => setBroken(true) }); canvas.street = made; world.current = made; queueMicrotask(() => setReady(true)); }
     catch (error) { console.warn('Rescue Street needs 3D pictures', error); canvas.remove(); queueMicrotask(() => setBroken(true)); return undefined; }
-    return () => { world.current = null; made.dispose(); canvas.remove(); };
+    return () => { world.current = null; made.dispose(); delete canvas.street; canvas.remove(); };
   }, [reduced]);
 
   // What to do here, said once.

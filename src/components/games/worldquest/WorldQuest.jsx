@@ -52,7 +52,7 @@ function Quest({ kind, playerId, playSfx, soundOn, onToggleSound, cancelNarratio
       canvas.quest = made; world.current = made; openGlobe(readNow.current.last ? MISSIONS[readNow.current.last].pin : null);
       queueMicrotask(() => { if (!live) return; setReady(true); setView('globe'); setMission(null); ask(['pip', ...Object.values(RIDES), ...Object.values(KEEP)]); });
     } catch (error) { console.warn('World Quest needs 3D pictures', error); canvas.remove(); queueMicrotask(() => setBroken(true)); }
-    return () => { live = false; clearTimeout(taking.current); taking.current = null; stop(); world.current = null; made?.dispose(); canvas.remove(); };
+    return () => { live = false; clearTimeout(taking.current); taking.current = null; stop(); world.current = null; made?.dispose(); delete canvas.quest; canvas.remove(); };
   }, [KEEP, MISSIONS, ask, openGlobe, reduced, stop, worlds]);
 
   useEffect(() => keepVoices(kind.lines), [kind]);

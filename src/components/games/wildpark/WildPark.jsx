@@ -20,8 +20,8 @@ function Park({ playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarrati
   const little = !bigKid, reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []), helped = useMemo(() => (little ? {} : readQuest(playerId).done), [little, playerId]);
   const [save, setSave] = useState(() => readPark(playerId)), now = useRef(save), jobs = useMemo(() => planDay(save, helped, little), [helped, little, save]), job = jobs[save.at];
   const [view, setView] = useState('park'), [step, setStep] = useState(null), [ready, setReady] = useState(false), [broken, setBroken] = useState(false), [pictures, setPictures] = useState({}), [stars, setStars] = useState(0);
-  const [wrong, setWrong] = useState([]), [tally, setTally] = useState(0), [fact, setFact] = useState(null), [hint, setHint] = useState(0), [touches, setTouches] = useState(0), [hut, setHut] = useState(null), [locked, setLocked] = useState(false);
-  const host = useRef(null), world = useRef(null), act = useRef({}), mark = useRef(null), bubble = useRef(null), misses = useRef(0), { say, then, left, soon, stop } = useCrew(soundOn);
+  const [wrong, setWrong] = useState([]), [tally, setTally] = useState(0), [fact, setFact] = useState(null), [hint, setHint] = useState(0), [touches, setTouches] = useState(0), [hut, setHut] = useState(null), [asked, setAsked] = useState(''), [locked, setLocked] = useState(false);
+  const host = useRef(null), world = useRef(null), act = useRef({}), mark = useRef(null), bubble = useRef(null), misses = useRef(0), banked = useRef(null), finger = useRef(null), { say, then, left, soon, stop } = useCrew(soundOn);
   const store = useCallback((next) => { now.current = next; setSave(next); writePark(playerId, next); }, [playerId]);
 
   useEffect(() => { onPhaseChange?.('play'); }, [onPhaseChange]);
@@ -34,14 +34,14 @@ function Park({ playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarrati
       let list = null; const wanted = () => [...new Set([...act.current.first, ...FOOD_LIST.map((id) => FOOD_MODEL[id]), ...Object.values(GROUND_PIC), ...Object.keys(ANIMALS).map(face)])];
       const next = () => { list ??= wanted(); const id = list.shift(); if (!id) return; const url = made.snap(id); setPictures((all) => ({ ...all, [id]: url })); picks = setTimeout(next, 40); }; picks = setTimeout(next, 60);
     } catch (error) { console.warn('The Wildlife Park needs 3D pictures', error); made?.dispose(); canvas.remove(); queueMicrotask(() => setBroken(true)); return undefined; }
-    return () => { clearTimeout(picks); world.current = null; made.dispose(); canvas.remove(); };
+    return () => { clearTimeout(picks); world.current = null; made.dispose(); delete canvas.park; canvas.remove(); };
   }, [reduced]);
   useEffect(() => { if (!ready) return; const v = now.current, today = planDay(v, helped, little); world.current.fill(livingIn(v, today)); if (view === 'park') world.current.park(today[v.at].id); }, [helped, little, ready]); // eslint-disable-line react-hooks/exhaustive-deps
   const greeted = useRef(false);
   useEffect(() => { if (!ready || greeted.current) return; greeted.current = true; soon(500, () => { say(SAY.hello); then(SAY.tap); }); }, [ready, say, soon, then]);
 
   // ---- getting about ---------------------------------------------------------------------------
-  const toPark = useCallback(() => { stop(); setStep(null); setFact(null); setHut(null); setLocked(false); setHint(0); setView('park'); const w = world.current; w?.regroup(); w?.park(planDay(now.current, helped, little)[now.current.at].id); }, [helped, little, stop]);
+  const toPark = useCallback(() => { stop(); setStep(null); setFact(null); setHut(null); setLocked(false); setHint(0); setView('park'); setSave(now.current); const w = world.current, v = now.current, today = planDay(v, helped, little); w?.regroup(); w?.fill(livingIn(v, today)); w?.park(today[v.at].id); }, [helped, little, stop]);
   const depart = useCallback((the) => { const w = world.current; if (the.kind === 'home') w.claim(the.id); setFact(null); setStep(null); setLocked(false); setHint(0); setStars(0); setView('drive'); w.drive(the.id); playSfx?.('launch'); }, [playSfx]);
   const start = () => { stop(); playSfx?.('click'); depart(job); say(now.current.day === 1 && now.current.at === 0 ? SAY.go : SAY.next); };
   const visit = (id) => {
@@ -53,26 +53,30 @@ function Park({ playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarrati
   const another = () => { const at = (fact.at + 1) % FACT[fact.id].length; setFact({ ...fact, at }); playSfx?.('pop'); world.current.cheer(1.4); say(FACT[fact.id][at]); };
 
   // ---- each job, a step at a time ------------------------------------------------------------------
-  const open = useCallback((next, line) => { setWrong([]); setHint(0); setLocked(false); misses.current = 0; setStep(next); if (line) say(line); }, [say]);
+  const open = useCallback((next, line) => { setWrong([]); setHint(0); setLocked(false); misses.current = 0; setStep(next); if (line) { setAsked(line); say(line); } }, [say]);
   const building = useCallback((the, line) => { world.current.gaps(FENCE - the.gaps); setTally(the.choices ? 0 : FENCE - the.gaps); open({ do: 'mend' }, line ?? SAY.gaps); }, [open]);
   const begin = useCallback(() => {
     const the = planDay(now.current, helped, little)[now.current.at], w = world.current; setView('job'); setTally(0);
-    if (the.kind === 'home') { say(arriving(the.id)); if (ANIMALS[the.id].helped.some((m) => helped[m])) then(SAY.helped); setLocked(true); setStep({ do: 'ground' }); then(askGround(the.id), () => setLocked(false)); setWrong([]); misses.current = 0; }
+    if (the.kind === 'home') { setHint(0); setAsked(askGround(the.id)); say(arriving(the.id)); if (ANIMALS[the.id].helped.some((m) => helped[m])) then(SAY.helped); setLocked(true); setStep({ do: 'ground' }); then(askGround(the.id), () => setLocked(false)); setWrong([]); misses.current = 0; }
     if (the.kind === 'feed') open({ do: 'food' }, askFood(the.id));
     if (the.kind === 'count') { w.count(the.id, the.n); open({ do: 'count' }, askCount(the.id)); }
     if (the.kind === 'wash') { w.muddy(the.spots); open({ do: 'wash' }, askWash(the.id)); }
   }, [helped, little, open, say, then]);
-  const finish = useCallback((line) => {
-    const the = planDay(now.current, helped, little)[now.current.at], w = world.current; setStep({ do: 'well' }); setHint(0); playSfx?.('complete'); w.cheer(3); say(line);
+  // A finished job is kept at once, so leaving during the cheering never loses it.
+  const bank = useCallback(() => {
+    const v = now.current, today = planDay(v, helped, little), the = today[v.at], end = v.at + 1 >= JOBS, next = end ? finishDay(v, today) : { ...v, at: v.at + 1 }; now.current = next; writePark(playerId, next); banked.current = { the, end };
     onGameEvent?.('wildpark', 'answer_correct', { correct: true, item: `${the.kind}-${the.id}`, masteryEligible: false });
+    if (end) { onCelebrate?.('Super ranger!', 2, 0, 'wildpark', { quiet: true, rewardToken: rewardClaimToken('wildpark', `day-${v.day}`) }); onGameEvent?.('wildpark', 'level_completed'); }
+  }, [helped, little, onCelebrate, onGameEvent, playerId]);
+  const finish = useCallback((line) => {
+    const { the, end } = banked.current, w = world.current; setStep({ do: 'well' }); setHint(0); playSfx?.('complete'); w.cheer(3); say(line);
     const at = (now.current.day + now.current.at) % FACT[the.id].length; then(FACT[the.id][at], () => setFact({ id: the.id, at }));
     soon(left() + 700, () => {
-      setFact(null); w.regroup(); const v = now.current;
-      if (v.at + 1 < JOBS) { const next = { ...v, at: v.at + 1 }; store(next); depart(planDay(next, helped, little)[next.at]); say(SAY.next); return; }
-      const end = finishDay(v, planDay(v, helped, little)); store(end); w.park(the.id); setStep(null); setView('done'); soon(900, () => w.party()); soon(2200, () => w.party()); playSfx?.('levelup-big'); say(SAY.done);
-      onCelebrate?.('Super ranger!', 2, 0, 'wildpark', { quiet: true, rewardToken: rewardClaimToken('wildpark', `day-${v.day}`) }); onGameEvent?.('wildpark', 'level_completed');
+      setFact(null); w.regroup(); setSave(now.current);
+      if (!end) { depart(planDay(now.current, helped, little)[now.current.at]); say(SAY.next); return; }
+      w.park(the.id); setStep(null); setView('done'); soon(900, () => w.party()); soon(2200, () => w.party()); playSfx?.('levelup-big'); say(SAY.done);
     });
-  }, [depart, helped, left, little, onCelebrate, onGameEvent, playSfx, say, soon, store, then]);
+  }, [depart, helped, left, little, playSfx, say, soon, then]);
   const miss = (key, line) => {
     misses.current += 1; setWrong((all) => [...all, key]); playSfx?.('boing'); store({ ...now.current, wrong: Math.min(9999, now.current.wrong + 1) }); say(line); if (misses.current > 1) setHint(1);
     onGameEvent?.('wildpark', 'answer_incorrect', { correct: false, masteryEligible: false });
@@ -88,7 +92,7 @@ function Park({ playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarrati
       miss(n, SAY.another); return;
     }
     playSfx?.('success'); setLocked(true); say(SAY.right); setHint(0);
-    if (step.do === 'count') soon(700, () => finish(SAY.right)); else soon(1000, () => (step.do === 'fence' ? building(job, SAY.gaps) : open({ do: 'give' }, give(job.n))));
+    if (step.do === 'count') { bank(); soon(700, () => finish(SAY.right)); } else soon(1000, () => (step.do === 'fence' ? building(job, SAY.gaps) : open({ do: 'give' }, give(job.n))));
   };
   const pickFood = (id) => {
     if (locked) return; if (id !== ANIMALS[job.id].food) { miss(id, SAY.another); return; }
@@ -96,20 +100,20 @@ function Park({ playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarrati
   };
   const throwOne = () => {
     if (locked || tally >= job.n) return; const n = tally + 1; setTally(n); setHint(0); playSfx?.('whoosh'); world.current.throwFood(ANIMALS[job.id].food, tally); say(NUMBER[n]);
-    if (n === job.n) { setLocked(true); soon(1100, () => { world.current.eat(); playSfx?.('chime'); }); soon(2100, () => finish(SAY.yum)); }
+    if (n === job.n) { bank(); setLocked(true); soon(1100, () => { world.current.eat(); playSfx?.('chime'); }); soon(2100, () => finish(SAY.yum)); }
   };
   const mend = (i) => {
     const rest = world.current.mend(i); if (rest < 0) return; const n = job.choices ? job.gaps - rest : FENCE - rest; setTally(n); setHint(0); playSfx?.('pop'); say(NUMBER[n]);
-    if (!rest) { setLocked(true); soon(700, () => { world.current.arrive(); playSfx?.('levelup'); }); soon(1500, () => finish(SAY.built)); }
+    if (!rest) { bank(); setLocked(true); soon(700, () => { world.current.arrive(); playSfx?.('levelup'); }); soon(1500, () => finish(SAY.built)); }
   };
   useEffect(() => { act.current.first = [face(job.id), ...(job.foods ?? []).map((id) => FOOD_MODEL[id]), ...(job.grounds ?? []).map((id) => GROUND_PIC[id])]; act.current.on = (event, detail) => {
     if (event === 'star') { setStars((n) => n + 1); playSfx?.('chime'); } else if (event === 'arrive') { playSfx?.('success'); begin(); }
-    else if (event === 'spot') { playSfx?.('pop'); if (!detail) { setLocked(true); playSfx?.('splash'); soon(500, () => finish(SAY.clean)); } }
+    else if (event === 'spot') { playSfx?.('pop'); if (!detail) { bank(); setLocked(true); playSfx?.('splash'); soon(500, () => finish(SAY.clean)); } }
   }; });
 
   // ---- a hand that shows him, and then helps ----------------------------------------------------------
   const active = ready && !broken && !locked && hut === null && (view === 'drive' || (view === 'job' && step && step.do !== 'well'));
-  useEffect(() => { if (!active) return undefined; const timer = setTimeout(() => { if (hint) act.current.help?.(); setHint((n) => n + 1); }, hint ? (little ? 5000 : 9000) : view === 'drive' ? 3000 : 7000); return () => clearTimeout(timer); }, [active, hint, little, step, tally, touches, view]);
+  useEffect(() => { if (!active) return undefined; const timer = setTimeout(() => { if (document.querySelector('[role="dialog"][aria-modal="true"]')) { setTouches((n) => n + 1); return; } if (hint) act.current.help?.(); setHint((n) => n + 1); }, hint ? (little ? 5000 : 9000) : view === 'drive' ? 3000 : 7000); return () => clearTimeout(timer); }, [active, hint, little, step, tally, touches, view]);
   useEffect(() => { act.current.help = () => {
     if (view === 'drive') { world.current.push(); return; } if (!little) return;
     if (step.do === 'mend') { const [one] = world.current.targets(); if (one) mend(one.id); } else if (step.do === 'give') throwOne(); else if (step.do === 'ground') pickGround(ANIMALS[job.id].ground); else if (step.do === 'food') pickFood(ANIMALS[job.id].food); else if (step.do === 'count') pickNumber(job.n);
@@ -127,12 +131,12 @@ function Park({ playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarrati
   // ---- touching the park -----------------------------------------------------------------------------------
   const spotOf = (event) => { const box = host.current.getBoundingClientRect(); return [event.clientX - box.left, event.clientY - box.top]; };
   const down = (event) => {
-    if (!event.isPrimary || event.target.closest('button') || !world.current || hut !== null) return; const [x, y] = spotOf(event), w = world.current; event.currentTarget.setPointerCapture?.(event.pointerId); setTouches((n) => n + 1);
+    if (!event.isPrimary || event.target.closest('button') || !world.current || hut !== null) return; const [x, y] = spotOf(event), w = world.current; finger.current = event.pointerId; event.currentTarget.setPointerCapture?.(event.pointerId); setTouches((n) => n + 1);
     if (view === 'park') { const near = w.targets().map((one) => ({ ...one, far: Math.hypot(one.x - x, one.y - y) })).sort((a, b) => a.far - b.far)[0]; if (near && near.far < Math.max(56, host.current.clientWidth / 13)) visit(near.id); return; }
     setHint(0); if (view === 'drive') w.hold(true, x); else if (view === 'visit') another(); else if (step?.do === 'mend' && !locked) { const i = w.gapAt(x, y); if (i !== null) mend(i); } else if (step?.do === 'wash') { if (w.rub(x, y)) playSfx?.('swish'); } else if (step?.do === 'give') throwOne();
   };
-  const move = (event) => { if (!event.buttons || !world.current) return; const [x, y] = spotOf(event); if (view === 'drive') world.current.hold(true, x); else if (step?.do === 'wash') { if (hint) setHint(0); world.current.rub(x, y); } };
-  const up = () => { world.current?.hold(false); setTouches((n) => n + 1); };
+  const move = (event) => { if (!event.isPrimary || !event.buttons || !world.current) return; const [x, y] = spotOf(event); if (view === 'drive') world.current.hold(true, x); else if (step?.do === 'wash') { if (hint) setHint(0); world.current.rub(x, y); } };
+  const up = (event) => { if (event.pointerId !== finger.current) return; finger.current = null; world.current?.hold(false); setTouches((n) => n + 1); };
   useEffect(() => { const rest = () => world.current?.hold(false); window.addEventListener('blur', rest); return () => window.removeEventListener('blur', rest); }, []);
   const keys = (event) => { const w = world.current; if (!w || event.target.closest('button') || ![' ', 'Enter'].includes(event.key)) return; event.preventDefault(); if (view === 'drive') { w.hold(true); setHint(0); } else if (step?.do === 'mend' && !locked && !event.repeat) { const [one] = w.targets(); if (one) mend(one.id); } else if (step?.do === 'give' && !event.repeat) throwOne(); else if (step?.do === 'wash') { const [one] = w.targets(); if (one) w.rub(one.x, one.y); } };
 
@@ -140,6 +144,8 @@ function Park({ playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarrati
   const cards = step?.do === 'ground' ? job.grounds.map((id) => choice(id, GROUND_WORD[id], { ground: id, image: pictures[GROUND_PIC[id]] })) : step?.do === 'food' ? job.foods.map((id) => choice(id, FOOD_WORD[id], { image: pictures[FOOD_MODEL[id]] })) : ['fence', 'share', 'count'].includes(step?.do) ? job.choices.map((n) => choice(n, String(n))) : null;
   const pick = useCallback((name) => { setTouches((n) => n + 1); act.current.pick(name); }, []);
   useEffect(() => { act.current.pick = { ground: pickGround, food: pickFood }[step?.do] ?? pickNumber; });
+  // The 3D picture keeps clear of the buttons along the bottom.
+  useEffect(() => { if (!ready) return undefined; const box = host.current, size = () => { const { width, height } = box.getBoundingClientRect(), small = Math.min(width, height + 64), card = width / height < 0.9 ? Math.min(210, Math.max(92, width * 0.28)) : Math.min(180, Math.max(84, small * 0.23)); world.current?.under((card + Math.min(20, small * 0.02) * 2 + 8) / height); }, eye = new ResizeObserver(size); size(); eye.observe(box); return () => eye.disconnect(); }, [ready]);
   const page = NATURE.find(({ id }) => id === hut);
 
   return <div className="wp-game" data-board-focus="" data-view={view} data-step={step?.do} data-job={job.kind} data-day={save.day} data-at={save.at} data-locked={locked || undefined}>
@@ -156,8 +162,9 @@ function Park({ playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarrati
       {!broken && view === 'park' && hut === null && <>
         <button ref={bubble} type="button" className="wp-bubble" style={{ opacity: 0 }} onClick={start} aria-label={`Go to the ${NAME[job.id][1]}`}>{pictures[face(job.id)] && <img src={pictures[face(job.id)]} alt="" />}<i aria-hidden="true">{JOB_PIC[job.kind]}</i></button>
         <button type="button" className="wp-go" disabled={!ready} onClick={start} aria-label="Start the next job"><ArrowRight aria-hidden="true" /></button></>}
+      {view === 'job' && step && step.do !== 'well' && <button type="button" className="wp-ask" disabled={locked} onClick={() => { setTouches((n) => n + 1); say(asked); }} aria-label={`Hear it again: ${asked}`}><span className="wp-ear">{pictures[face(job.id)] && <img src={pictures[face(job.id)]} alt="" />}<Volume2 aria-hidden="true" /></span>{!soundOn && <em>{asked}</em>}</button>}
       {view === 'job' && cards && <div className="wp-tray" role="group" aria-label="Choose one" data-numbers={typeof rightKey === 'number' || undefined}>{cards.map(({ key, ...one }) => <Card key={key} {...one} pick={pick} />)}</div>}
-      {view === 'job' && step?.do === 'share' && <p className="wp-sum" aria-hidden="true">{ANIMALS[job.id].herd.map((_, i) => <span key={i}>{Array.from({ length: job.each }, (__, j) => <img key={j} src={pictures[FOOD_MODEL[ANIMALS[job.id].food]]} alt="" />)}</span>)}</p>}
+      {view === 'job' && step?.do === 'share' && <p className="wp-sum" aria-hidden="true" style={{ '--n': job.n }}>{ANIMALS[job.id].herd.map((_, i) => <span key={i}>{Array.from({ length: job.each }, (__, j) => <img key={j} src={pictures[FOOD_MODEL[ANIMALS[job.id].food]]} alt="" />)}</span>)}</p>}
       {view === 'job' && step?.do === 'fence' && <p className="wp-sum is-fence" aria-hidden="true"><b>{FENCE - job.gaps}</b> + <b className="is-gap">?</b> = <b>{FENCE}</b></p>}
       {view === 'job' && step?.do === 'give' && <><button type="button" className="wp-give" data-key="give" onClick={() => { setTouches((n) => n + 1); throwOne(); }} aria-label={`Give one. ${tally} of ${job.n}`}><img src={pictures[FOOD_MODEL[ANIMALS[job.id].food]]} alt="" /></button></>}
       {view === 'job' && step?.do === 'give' && <p className="wp-count" aria-hidden="true"><b>{tally}</b><span>{Array.from({ length: job.n }, (_, i) => <i key={i} data-on={i < tally || undefined} />)}</span></p>}

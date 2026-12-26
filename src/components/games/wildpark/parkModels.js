@@ -28,6 +28,7 @@ const DRESS = {
 export function dressHome(k, g, ground) {
   k.box(g, 12, 0.3, 9, GROUND_TOP[ground], 0, -0.02, 0.1, 0.12);
   for (const [id, x, z, size] of DRESS[ground] ?? []) { const one = buildThing(k, id); one.userData.wheels = undefined; one.position.set(x, 0.12, z); one.scale.setScalar(size); one.rotation.y = odd(x * 7 + z) * 5; g.add(one); }
+  if (ground !== 'bare') for (let i = 0; i < 12; i += 1) { const x = -5.7 + i * (11.4 / 11); if (Math.abs(x) > 1.6) k.egg(g, i % 2 ? '#4f9a44' : '#5cab4e', [x, 0.5, -4.55 + odd(i) * 0.16], [0.72, 0.62 + odd(i + 7) * 0.16, 0.5]); }
   if (ground === 'bare') { for (let i = 0; i < 5; i += 1) k.rock(g, 0.16 + odd(i) * 0.14, '#b9b0a0', odd(i + 3) * 9 - 4.5, 0.2, odd(i + 9) * 6 - 3); k.limb(g, '#8a5a34', [0, 0.1, 1], [0, 1.9, 1], 0.09); k.box(g, 2, 1.3, 0.16, '#ffcf2e', 0, 2.1, 1.05, 0.1); }
   if (ground === 'sea') for (const [x, z, w, d] of [[0, 4.1, 11.4, 0.5], [0, -2.9, 11.4, 0.4], [-5.6, 0.6, 0.4, 7], [5.6, 0.6, 0.4, 7]]) k.box(g, w, 0.62, d, '#e6eef8', x, 0.28, z, 0.12);
 }
