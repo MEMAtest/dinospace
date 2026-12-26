@@ -4,7 +4,6 @@
 import { playerStorageKey } from './players.js';
 
 export const JOURNEYS = Object.freeze([
-  { id: 'numbertown', title: 'Number Town', desc: 'Count, add, take away and hop', world: 'maths', scene: 'town', parts: ['counting', 'addition', 'subtraction', 'numberline', 'make10', 'math', 'fuelup'], little: ['counting', 'addition', 'subtraction', 'numberline', 'fuelup'] },
   { id: 'firstsounds', title: 'Sound Safari', desc: 'Hear it, find it, launch it', world: 'read-write', scene: 'jungle', parts: ['phonics', 'letters'], little: [] },
   { id: 'wordrescue', title: 'Word Rescue', desc: 'Build words and free the dinosaurs', world: 'read-write', scene: 'jungle', parts: ['words', 'hangman'], little: [] },
   { id: 'eagleeyes', title: 'Eagle Eyes', desc: 'Look closely and crack the case', world: 'thinking', scene: 'city', parts: ['spot', 'oddoneout', 'shadowmatch'], little: [] },
@@ -15,8 +14,9 @@ export const JOURNEYS = Object.freeze([
 
 // Rescue Street already plays both of these, so they have no picture of their own.
 // The two old jigsaw games are now one; their addresses, stars and favourites
-// still lead to it. Fact Finder's animals live in the Wildlife Park now.
-export const MERGED = Object.freeze({ dinojigsaw: 'jigsaws', puzzle: 'jigsaws', factfinder: 'wildpark' });
+// still lead to it. Fact Finder's animals live in the Wildlife Park now, and
+// Build the Town took over from Number Town and its seven games.
+export const MERGED = Object.freeze({ dinojigsaw: 'jigsaws', puzzle: 'jigsaws', factfinder: 'wildpark', numbertown: 'buildtown', counting: 'buildtown', addition: 'buildtown', subtraction: 'buildtown', numberline: 'buildtown', make10: 'buildtown', math: 'buildtown', fuelup: 'buildtown' });
 const INSIDE = Object.freeze({ firerescue: 'rescuestreet', ladder: 'rescuestreet', ...MERGED });
 
 export const getJourney = (id) => JOURNEYS.find((journey) => journey.id === id) || null;

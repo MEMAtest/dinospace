@@ -21,7 +21,7 @@ test('games behind one picture add up, and yesterday does not count', () => {
   addToPlayLog('amari', 'addition', { s: 30 }, store, noon);
   addToPlayLog('amari', 'counting', { s: 30 }, store, noon);
   addToPlayLog('amari', 'pattern', { s: 300 }, store, yesterday);
-  assert.deepEqual([...playedToday('amari', store, noon)], ['numbertown']);
+  assert.deepEqual([...playedToday('amari', store, noon)], ['buildtown']);
 });
 
 test('every island has a short name and a line to say', () => {

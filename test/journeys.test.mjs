@@ -17,7 +17,7 @@ test('each game belongs to one journey at most, and Askia only meets journeys wi
   assert.equal(tileFor('shadowmatch'), 'eagleeyes');
   assert.equal(tileFor('shadowmatch', true), 'shadowmatch');
   assert.equal(tileFor('ladder', true), 'rescuestreet');
-  assert.deepEqual(tilesFor(['addition', 'counting', 'chess']), ['numbertown', 'chess']);
+  assert.deepEqual(tilesFor(['addition', 'counting', 'chess']), ['buildtown', 'chess']);
   assert.equal(journeyOf('chess'), null);
   // The two old jigsaw games are one game now, not a journey.
   for (const id of ['dinojigsaw', 'puzzle', 'jigsaws']) assert.equal(tileFor(id), 'jigsaws');
@@ -44,21 +44,21 @@ test('finishing every stop, in any order, goes round once and starts again', () 
 });
 
 test('a journey remembers its place for each child and survives damage', () => {
-  const storage = memory(), town = getJourney('numbertown');
-  writeJourney('amari', town, { at: 'make10', done: ['counting'], laps: 2 }, storage);
-  writeJourney('amari', getJourney('dinopark'), { at: 'dinodiscovery', done: [], laps: 0 }, storage);
-  assert.deepEqual(readJourney('amari', town, false, { storage }), { at: 'make10', done: ['counting'], laps: 2 });
-  assert.equal(readJourney('askia', town, true, { storage }).at, 'counting');
-  assert.equal(readJourney('askia', town, true, { storage, start: 'numberline' }).at, 'numberline');
-  storage.setItem('amari_journeys_v1', '{"numbertown":{"at":"nope","done":["x","math"],"laps":-1}}');
-  assert.deepEqual(readJourney('amari', town, false, { storage }), { at: 'counting', done: ['math'], laps: 0 });
+  const storage = memory(), park = getJourney('dinopark');
+  writeJourney('amari', park, { at: 'dinodiscovery', done: ['dino'], laps: 2 }, storage);
+  writeJourney('amari', getJourney('eagleeyes'), { at: 'oddoneout', done: [], laps: 0 }, storage);
+  assert.deepEqual(readJourney('amari', park, false, { storage }), { at: 'dinodiscovery', done: ['dino'], laps: 2 });
+  assert.equal(readJourney('askia', park, true, { storage }).at, 'dino');
+  assert.equal(readJourney('askia', park, true, { storage, start: 'dinodiscovery' }).at, 'dinodiscovery');
+  storage.setItem('amari_journeys_v1', '{"dinopark":{"at":"nope","done":["x","dinodiscovery"],"laps":-1}}');
+  assert.deepEqual(readJourney('amari', park, false, { storage }), { at: 'dino', done: ['dinodiscovery'], laps: 0 });
   storage.setItem('amari_journeys_v1', 'oops');
-  assert.equal(readJourney('amari', town, false, { storage }).at, 'counting');
+  assert.equal(readJourney('amari', park, false, { storage }).at, 'dino');
 });
 
 test('back from a stop goes to the shelf its picture is on', () => {
   assert.deepEqual(parentRoute({ name: 'game', id: 'addition' }), { name: 'world', id: 'maths' });
-  assert.deepEqual(parentRoute({ name: 'game', id: 'numbertown' }), { name: 'world', id: 'maths' });
+  assert.deepEqual(parentRoute({ name: 'game', id: 'buildtown' }), { name: 'world', id: 'maths' });
   assert.deepEqual(parentRoute({ name: 'game', id: 'ladder' }), { name: 'world', id: 'maths' });
 });
 

@@ -19,7 +19,6 @@ import ErrorBoundary from './components/shared/ErrorBoundary.jsx';
 import JourneyMap from './components/journey/JourneyMap.jsx';
 import { JourneyContext } from './components/journey/journeyContext.js';
 import { JOURNEYS, MERGED, finishStop, getMap, isRoundOver, journeyOf, readJourney, stopsFor, tileFor, tilesFor, writeJourney } from './data/journeys.js';
-import { trailState } from './data/mathsTrail.js';
 import { CurriculumBadgeCollection } from './components/shared/CurriculumBadges.jsx';
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
@@ -54,18 +53,17 @@ import { gameReturnRoute } from './navigation.js';
 const SHELF = LEARNING_WORLDS.flatMap(({ gameIds }) => gameIds).map(getGame).filter(Boolean);
 const MAX_RECENT_GAMES = 4;
 // These games already provide Back at each step, including internal screens.
-const GAME_OWNED_BACK = new Set([...JOURNEYS.map(({ id }) => id), 'jigsaws', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'band', 'rescuestreet', 'firerescue', 'fuelup', 'ladder', 'letters', 'words', 'storybooks', 'pattern', 'memory', 'timeteller', 'german', 'firstletters', 'bigtrace', 'worldmap', 'racer', 'tunes', 'magicwords', 'wildpark']);
+const GAME_OWNED_BACK = new Set([...JOURNEYS.map(({ id }) => id), 'jigsaws', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'band', 'rescuestreet', 'firerescue', 'ladder', 'letters', 'words', 'storybooks', 'pattern', 'memory', 'timeteller', 'german', 'firstletters', 'bigtrace', 'worldmap', 'racer', 'tunes', 'magicwords', 'wildpark', 'buildtown']);
 // Askia's versions of these carry their own bar with Back, round and Options.
 const LITTLE_OWNED_BACK = new Set(['dino', 'shadowmatch', 'memory']);
-const SPOKEN_ARRIVALS = new Set(['make10', 'astronaut', 'codecadets', 'chess', 'spot', 'writingdesk', 'solar']);
+const SPOKEN_ARRIVALS = new Set(['astronaut', 'codecadets', 'chess', 'spot', 'writingdesk', 'solar']);
 const SOUND_PREFERENCE_KEY = 'amari-sound-on';
 // Leaving a game straight after opening it (a mis-tap) needs no confirmation;
 // after this long, a "leave the game?" check protects the child's progress.
 const CONFIRM_LEAVE_AFTER_MS = 10000;
-const NO_CHALLENGE_TRACKER = new Set(['make10', 'memory', 'words', 'jet', 'letters', 'math', 'jigsaws', 'spot', 'solar', 'storybooks', 'worldmap', 'counting', 'trace', 'tictactoe', 'dino', 'addition', 'subtraction', 'timeteller', 'numberline', 'codecadets', 'writingdesk', 'astronaut', 'chess', 'colormix', 'artstudio', 'oddoneout', 'pattern', 'phonics', 'hangman', 'german']);
+const NO_CHALLENGE_TRACKER = new Set(['memory', 'words', 'jet', 'letters', 'jigsaws', 'spot', 'solar', 'storybooks', 'worldmap', 'trace', 'tictactoe', 'dino', 'timeteller', 'codecadets', 'writingdesk', 'astronaut', 'chess', 'colormix', 'artstudio', 'oddoneout', 'pattern', 'phonics', 'hangman', 'german']);
 const GrownUps = lazyGame(() => import('./components/grownups/GrownUps.jsx'));
 const ProgressDashboard = lazyGame(() => import('./components/games/ProgressDashboard.jsx'));
-const AmariCountTheStars = lazyGame(() => import('./components/games/AmariCountTheStars.jsx'));
 const LittleDinoDetective = lazyGame(() => import('./components/little/games/LittleDinoDetective.jsx'));
 const AmariLetterTrace = lazyGame(() => import('./components/games/AmariLetterTrace.jsx'));
 
@@ -250,7 +248,7 @@ const PlayerSession = ({
       rewardsRef.current = next;
       setRewards(next);
       // These lessons hold their own receipt and Retry action beside the result.
-      const lessonOwnsRetry = Boolean(rewardToken && ['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch', 'rescuestreet', 'trainbuilder', 'marblerun', 'shop', 'band', 'jigsaws', 'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'magicwords', 'wildpark'].includes(gameIdAtCall));
+      const lessonOwnsRetry = Boolean(rewardToken && ['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch', 'rescuestreet', 'trainbuilder', 'marblerun', 'shop', 'band', 'jigsaws', 'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'magicwords', 'wildpark', 'buildtown'].includes(gameIdAtCall));
       setRewardSaveFailed(!next.persisted && !lessonOwnsRetry);
       const total = next.points;
       const earnedNow = next.persisted && STICKERS.findLast(sticker => next.earnedStickerIds.includes(sticker.id) && !savedStickerIds.includes(sticker.id));
@@ -318,15 +316,14 @@ const PlayerSession = ({
   let content;
 
   if (route.name === 'game' && mapOf) {
-    const saved = readJourney(player.id, mapOf, little, { start: mapOf.id === 'numbertown' ? trailState(player.id).current : undefined });
+    const saved = readJourney(player.id, mapOf, little);
     content = <JourneyMap key={`${mapOf.id}-${journeyVisit.choosing}`} journey={mapOf} stops={byIds(stopsFor(mapOf, little))} state={journeyVisit.state ?? saved} choosing={journeyVisit.choosing} little={little}
       cancelNarration={voice.cancel} playSfx={playSfx} onBack={exitGame} {...soundProps}
       onOpen={(id) => { writeJourney(player.id, mapOf, { ...saved, at: id }); setJourneyVisit({ choosing: false, state: null }); launchGame(id, 'launch', { replace: true }); }} />;
   } else if (route.name === 'game' && currentGame) {
     const GameComponent = little && currentGame.id === 'dino' ? LittleDinoDetective
-      : currentGame.id === 'counting' ? AmariCountTheStars
-        : !little && currentGame.id === 'trace' ? AmariLetterTrace
-          : currentGame.component;
+      : !little && currentGame.id === 'trace' ? AmariLetterTrace
+        : currentGame.component;
     const nextId = nextGameAfter(currentGame.id);
     const onNextGame = nextId && nextId !== currentGame.id ? () => launchGame(nextId, 'launch', { replace: true }) : undefined;
     const sessionRule = currentGame.little || ownsGameProgression(currentGame.id, little) ? null : GAME_SESSIONS[currentGame.id];
@@ -454,7 +451,7 @@ const PlayerSession = ({
     <nav className="game-back-bar shared-game-exit" aria-label="Game navigation">
       <GameBackButton onClick={exitGame} label={`Back to ${exitDestination === 'Home' ? 'home' : exitDestination}`} />
       <span className="exit-title">{journey && journey.title !== currentGame.title ? `${journey.title} · ${currentGame.title}` : currentGame.title}</span>
-      {(['addition','numberline','subtraction','math','make10','rocketbuilder','timeteller','worldmap','phonics','hangman','german','counting'].includes(currentGame.id)) && <Refresh/>}
+      {(['rocketbuilder','timeteller','worldmap','phonics','hangman','german'].includes(currentGame.id)) && <Refresh/>}
     </nav>
   ) : null;
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getJourney, tileFor } from '../src/data/journeys.js';
+import { tileFor } from '../src/data/journeys.js';
 import { BONUS_GAME_IDS, LEARNING_WORLDS, LITTLE_EXPLORER_GAME_IDS, LITTLE_MATHS_GAME_IDS, LITTLE_ONLY_GAME_IDS, PRACTICE_GAME_IDS } from '../src/data/learningWorlds.js';
 
 const PLAYABLE_GAME_IDS = [
@@ -8,11 +8,11 @@ const PLAYABLE_GAME_IDS = [
   'memory', 'pattern', 'spot', 'trace', 'phonics', 'addition', 'subtraction',
   'astronaut', 'worldmap', 'counting', 'words', 'storybooks', 'colormix', 'oddoneout', 'timeteller', 'numberline', 'chess',
   'jigsaws', 'shadowmatch', 'rocketbuilder', 'fuelup', 'trainbuilder', 'marblerun', 'shop', 'band', 'rescuestreet', 'firerescue', 'ladder',
-  'blockbuilder', 'codecadets', 'writingdesk', 'wildpark', 'dinodiscovery', 'racer', 'tunes', 'magicwords',
+  'blockbuilder', 'codecadets', 'writingdesk', 'wildpark', 'buildtown', 'dinodiscovery', 'racer', 'tunes', 'magicwords',
 ];
 
 const EXPECTED_GAME_IDS = [
-  'firstsounds', 'wordrescue', 'trace', 'magicwords', 'storybooks', 'numbertown', 'racer', 'shop', 'timeteller', 'rescuestreet', 'spaceexplorer', 'dinopark', 'german', 'worldmap', 'wildpark',
+  'firstsounds', 'wordrescue', 'trace', 'magicwords', 'storybooks', 'buildtown', 'racer', 'shop', 'timeteller', 'rescuestreet', 'spaceexplorer', 'dinopark', 'german', 'worldmap', 'wildpark',
   'codecadets', 'writingdesk', 'trainbuilder', 'blockbuilder', 'marblerun', 'band', 'tunes', 'rocketbuilder', 'artstudio', 'jigsaws', 'memory', 'eagleeyes', 'pattern', 'chess', 'tictactoe',
 ];
 
@@ -43,12 +43,11 @@ test('little explorer games all exist in a world and never include reading-heavy
   ['words', 'wordrescue', 'firstsounds', 'hangman', 'trace', 'math', 'chess', 'letters'].forEach((id) => assert.equal(LITTLE_EXPLORER_GAME_IDS.includes(id), false, id));
 });
 
-test('both maths homes give counting and the four chapter games an early route', () => {
+test('the old number games all lead to Build the Town, first on both maths shelves', () => {
   const starters = ['counting', 'addition', 'numberline', 'subtraction', 'timeteller'];
   assert.deepEqual(LITTLE_MATHS_GAME_IDS, starters);
-  assert.equal(LEARNING_WORLDS.find(({ id }) => id === 'maths').gameIds[0], 'numbertown');
-  const town = getJourney('numbertown');
-  assert.equal(town.parts[0], 'counting');
+  assert.equal(LEARNING_WORLDS.find(({ id }) => id === 'maths').gameIds[0], 'buildtown');
+  for (const id of ['counting', 'addition', 'subtraction', 'numberline', 'make10', 'math', 'fuelup', 'numbertown']) for (const little of [false, true]) assert.equal(tileFor(id, little), 'buildtown');
   assert.ok(starters.every(id => LITTLE_EXPLORER_GAME_IDS.includes(tileFor(id, true))));
 });
 

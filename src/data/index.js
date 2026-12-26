@@ -1009,7 +1009,7 @@ export const GAME_LABELS = {
   wildpark: 'Wildlife Park',
   tunes: 'Piano Party',
   magicwords: 'Magic Words',
-  numbertown: 'Number Town',
+  buildtown: 'Build the Town',
   firstsounds: 'Sound Safari',
   wordrescue: 'Word Rescue',
   eagleeyes: 'Eagle Eyes',
@@ -1250,13 +1250,10 @@ export const PLAYER_RANKS = [
 
 export const DAILY_CHALLENGES = [
   { id: 'memory3', game: 'memory', event: 'level_completed', desc: 'Complete a Memory Match level', target: 1, emoji: '🧩' },
-  { id: 'math5', game: 'math', event: 'answer_correct', desc: 'Solve 5 stunt jumps', target: 5, emoji: '🛻' },
-  { id: 'addition5', game: 'addition', event: 'answer_correct', desc: 'Answer 5 addition questions', target: 5, emoji: '➕' },
-  { id: 'sub5', game: 'subtraction', event: 'answer_correct', desc: 'Answer 5 subtraction questions', target: 5, emoji: '➖' },
+  { id: 'town1', game: 'buildtown', event: 'level_completed', desc: 'Finish a building in your town', target: 1, emoji: '🏗️' },
   { id: 'dino1', game: 'dino', event: 'level_completed', desc: 'Find every dino in one level', target: 1, emoji: '🦕' },
   { id: 'astro3', game: 'astronaut', event: 'answer_correct', desc: 'Complete 3 astronaut questions', target: 3, emoji: '👨‍🚀' },
   { id: 'pattern3', game: 'pattern', event: 'answer_correct', desc: 'Solve 3 patterns', target: 3, emoji: '🔷' },
-  { id: 'count5', game: 'counting', event: 'answer_correct', desc: 'Count 5 groups of stars', target: 5, emoji: '🔢' },
   { id: 'puzzle1', game: 'jigsaws', event: 'level_completed', desc: 'Complete a jigsaw puzzle', target: 1, emoji: '🧩' },
   { id: 'letters3', game: 'letters', event: 'answer_correct', desc: 'Match 3 letters', target: 3, emoji: '🚀' },
   { id: 'grid1', game: 'tictactoe', event: 'round_completed', desc: 'Finish a cosmic tic-tac-toe round', target: 1, emoji: '⭕' },
