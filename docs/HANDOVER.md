@@ -104,6 +104,15 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - **The train for two** (`games/train/TogetherTrain.jsx`, `PairPanels.jsx`, `pairPlan.js`): Together button in "My own". One loads passengers, the other drives; three deliveries, then swap. It plays on a copy in memory of the boys' own line (needs a train and two stations) or a ready-made loop, and saves nothing. A trip only counts once the train has really travelled (`arriving`).
 - `together/TogetherButton.jsx` and `together/Party.jsx` are shared by the Shop and the train.
 
+## v214: one smooth Rescue Street, and a clearer Time Teller
+
+**Rescue Street** (`src/components/little/games/RescueStreet.jsx`, `little/games/rescue/`) is now one 3D street. The engine, its two drivers, the houses, the towers and the station are all built at once in `streetWorld.js`; stopping only eases the camera closer, so nothing is swapped and nothing shakes (the camera is held relative to the engine). `streetModels.js` holds the models, `streetWords.js` the new spoken lines. The plan and the save (`rescueStreetPlan.js`, `<id>_rescue_street_v1`) are unchanged. `FireRescue.jsx` and `LadderRescue.jsx` stay for their own addresses.
+- Drive: hold anywhere. Fire: touch or drag, the water finds the nearest fire. Ladder: touch a window; Askia is asked for an animal, Amari for a floor number. Askia is helped after a few seconds without a touch, so a street always finishes.
+
+**Time Teller**: numbers sit outside the hands; the short hand is red and stops well inside, the long hand is blue and reaches the numbers (`time/Hands.jsx`). A five-question quiz follows each day and has its own button (`time/ClockQuiz.jsx`, `time/clockQuiz.js`).
+
+Agreed next, one release each: wildlife park for Amari (taking Fact Finder's animals), Build the Town (one game for all of Number Town), Space Explorer "fly, land, explore", German Garage "build it, then race it".
+
 ## v213 (26 December 2026)
 
 World Quest for Askia. The same world, rides and animals as Amari's, with his own small missions.

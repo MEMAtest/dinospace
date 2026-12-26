@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, CalendarDays, Hand, RotateCcw, Volume2 } from 'lucide-react';
+import { ArrowRight, CalendarDays, CircleHelp, Hand, RotateCcw, Volume2 } from 'lucide-react';
 import { createArithmeticSeed } from '../../data/arithmeticAdventure.js';
 import { TIME_CHAPTERS, createClockDay, formatClock, timeLabel } from '../../data/timeLineAdventure.js';
 import { TIME_TELLER_NARRATION } from '../../data/batch4Narration.js';
@@ -12,7 +12,11 @@ import Confetti, { Dots } from './older/Payoff.jsx';
 import HandHint from '../little/HandHint.jsx';
 import { useRoundHint } from '../little/useRoundHint.js';
 import DayClock from './time/DayClock.jsx';
+import ClockQuiz from './time/ClockQuiz.jsx';
+import { HandPicture } from './time/Hands.jsx';
+import { QUIZ_WORDS } from './time/clockQuiz.js';
 import DayScene from './time/DayScene.jsx';
+import { rewardClaimToken } from '../../data/playerRewards.js';
 import useTimeRewards from './time/useTimeRewards.js';
 import { ACTIVITIES, activityFor, clockOf, dayAt, isSlip, meansLine, setLine, turnDay } from './time/dayMaths.js';
 import { OCLOCK_WORDS, OLDER_WORDS } from './olderWords.js';
@@ -44,6 +48,10 @@ function TimePlay({ onBack, playSfx = noop, soundOn, onToggleSound, speak = noop
   const [choosing, setChoosing] = useState(false);
   const [slip, setSlip] = useState(false);
   const [asked, setAsked] = useState(false);
+  // The mini quiz comes after each day, or whenever he asks for it.
+  const [quiz, setQuiz] = useState(null);
+  const [meet, setMeet] = useState(null);
+  const met = useRef(false);
   const { showHint, mistake: missed, touch } = useRoundHint({ demo: true });
   const startRef = useRef(null);
   const completionRef = useRef(null);
@@ -79,18 +87,23 @@ function TimePlay({ onBack, playSfx = noop, soundOn, onToggleSound, speak = noop
   }, [say]);
 
   useEffect(() => () => { timers.current.forEach(clearTimeout); cancelNarration(); }, [cancelNarration]);
-  useEffect(() => { onPhaseChange?.(phase === 'done' ? 'finish' : phase === 'start' ? 'intro' : 'play'); }, [phase, onPhaseChange]);
+  useEffect(() => { onPhaseChange?.(phase === 'done' || quiz ? 'finish' : phase === 'start' ? 'intro' : 'play'); }, [phase, onPhaseChange, quiz]);
   useEffect(() => {
     if (phase !== 'start') return undefined;
     const timer = setTimeout(() => { void drain(); }, 0);
     return () => clearTimeout(timer);
   }, [drain, phase]);
-  const asking = phase === 'play' && q && !locked;
+  const asking = phase === 'play' && q && !locked && !quiz;
   useEffect(() => {
     if (!asking) return;
     onGameEvent?.('timeteller', 'question', { level: chapterIndex, round: ri, seed, difficulty: chapter.id });
     // The first time of a day says what to do before it says the time.
-    if (ri === 0) { say(OLDER_WORDS.turnClock); later(() => askTime(q), 1700); } else askTime(q);
+    if (ri === 0 && !met.current) {
+      met.current = true;
+      later(() => { setMeet('hour'); say(QUIZ_WORDS.short); }, 0);
+      if (!littleMode) later(() => { setMeet('minute'); say(QUIZ_WORDS.long); }, 2900);
+      later(() => { setMeet(null); askTime(q); }, littleMode ? 2900 : 5900);
+    } else if (ri === 0) { say(OLDER_WORDS.turnClock); later(() => askTime(q), 1700); } else askTime(q);
     // One question, asked once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asking, q, ri, seed]);
@@ -104,6 +117,7 @@ function TimePlay({ onBack, playSfx = noop, soundOn, onToggleSound, speak = noop
     setLocked(false);
     setAsked(false);
     setSlip(false);
+    setMeet(null);
     setDay(startDay(nextRun[round], littleMode, round));
   };
 
@@ -175,6 +189,7 @@ function TimePlay({ onBack, playSfx = noop, soundOn, onToggleSound, speak = noop
     setSaving(false);
     completionRef.current = null;
     setPhase('done');
+    setQuiz({ seed: createArithmeticSeed() });
     playSfx('complete');
   };
 
@@ -211,8 +226,21 @@ function TimePlay({ onBack, playSfx = noop, soundOn, onToggleSound, speak = noop
     }
   };
 
+  const openQuiz = () => {
+    timers.current.forEach(clearTimeout);
+    cancelNarration();
+    setMeet(null);
+    setQuiz({ seed: createArithmeticSeed() });
+  };
+  const sayTime = useCallback((target) => (target.minute === 0 ? say(OCLOCK_WORDS[target.hour]) : say(meansLine(target), [meansLine(target)])), [say]);
+  const quizDone = () => {
+    onCelebrate('Clock quiz!', 4, 0, 'timeteller', { quiet: true, rewardToken: rewardClaimToken('timeteller', `quiz-${quiz.seed}`) });
+    setQuiz(null);
+  };
+
   const turn = (nextTime) => {
     touch();
+    if (meet) { setMeet(null); timers.current.forEach(clearTimeout); }
     setSlip(false);
     setDay((now) => turnDay(now, nextTime));
     playSfx('tock');
@@ -268,14 +296,16 @@ function TimePlay({ onBack, playSfx = noop, soundOn, onToggleSound, speak = noop
     <DayScene day={day} little={littleMode} />
     <PlayBar onBack={leave} backLabel={backLabel} soundOn={soundOn} onToggleSound={onToggleSound}
       tools={<>
-        {phase === 'play' && <BarButton label="Show me" word="Help" onClick={help}><Hand aria-hidden="true" /></BarButton>}
-        {!littleMode && <BarButton label="Choose a day" word="Days" onClick={() => setChoosing(true)}><CalendarDays aria-hidden="true" /></BarButton>}
+        {phase === 'play' && !quiz && <BarButton label="Show me" word="Help" onClick={help}><Hand aria-hidden="true" /></BarButton>}
+        {run.length > 0 && !quiz && <BarButton label="Mini quiz" word="Quiz" onClick={openQuiz}><CircleHelp aria-hidden="true" /></BarButton>}
+        {!littleMode && !quiz && <BarButton label="Choose a day" word="Days" onClick={() => setChoosing(true)}><CalendarDays aria-hidden="true" /></BarButton>}
       </>}>
-      {run.length > 0 && <Dots total={run.length} done={phase === 'done' ? run.length : ri + Number(locked)} label={`Time ${ri + 1} of ${run.length}`} />}
+      {run.length > 0 && !quiz && <Dots total={run.length} done={phase === 'done' ? run.length : ri + Number(locked)} label={`Time ${ri + 1} of ${run.length}`} />}
     </PlayBar>
-    <div className="tt-main">
+    <div className="tt-main">{quiz ? <ClockQuiz key={quiz.seed} chapter={chapterIndex} little={littleMode} seed={quiz.seed} say={say} sayTime={sayTime} playSfx={playSfx} onDone={quizDone}
+      onAnswer={(item, answer, firstTry) => onGameEvent?.('timeteller', 'quiz_answer', { level: chapterIndex, item: item.ask, correct: answer === item.right, firstAttempt: firstTry })} /> : <>
       <div className="tt-face">
-        <DayClock key={q?.id} time={time} hoursOnly={littleMode} locked={!asking} onTurn={turn} onLet={letGo} />
+        <DayClock key={q?.id} time={time} hoursOnly={littleMode} locked={!asking} glow={meet ?? (asking && (showHint || asked) ? wrongHand : null)} onTurn={turn} onLet={letGo} />
       </div>
       <div className="tt-ask">
         {blocked ? <>
@@ -287,7 +317,10 @@ function TimePlay({ onBack, playSfx = noop, soundOn, onToggleSound, speak = noop
         </button> : q && <button type="button" className="tt-say" aria-label={`${timeLabel(q.target)}. Hear it again`} data-target={formatClock(q.target)} onClick={() => { touch(); askTime(q); }}>
           <span className="tt-do" aria-hidden="true">{ACTIVITIES[activityFor(dayAt(q.target, isNight(littleMode, ri)))].picture}</span>
           <strong>{timeLabel(q.target)}</strong>
-          <span className="tt-digits" aria-hidden="true"><em data-match={time.hour === q.target.hour || undefined}>{q.target.hour}</em>:<em data-match={time.minute === q.target.minute || undefined}>{String(q.target.minute).padStart(2, '0')}</em></span>
+          <span className="tt-digits" aria-hidden="true">
+            <em className="is-hour" data-match={time.hour === q.target.hour || undefined}><HandPicture hand="hour" />{q.target.hour}</em>
+            {!littleMode && <em className="is-minute" data-match={time.minute === q.target.minute || undefined}><HandPicture hand="minute" />{String(q.target.minute).padStart(2, '0')}</em>}
+          </span>
           <Volume2 aria-hidden="true" />
         </button>}
         {saveError && <>
@@ -295,10 +328,10 @@ function TimePlay({ onBack, playSfx = noop, soundOn, onToggleSound, speak = noop
           <button type="button" className="ob-next" aria-label="Retry saving this result" data-timeteller-result-retry="" disabled={saving} onClick={() => void finishChapter()}><RotateCcw aria-hidden="true" /></button>
         </>}
       </div>
-    </div>
-    {(locked || phase === 'done') && !saveError && <Confetti key={`${ri}-${phase}`} />}
+    </>}</div>
+    {!quiz && (locked || phase === 'done') && !saveError && <Confetti key={`${ri}-${phase}`} />}
     {choosing && <PictureRow label="Choose a day" items={items} onPick={start} onClose={() => setChoosing(false)} />}
-    <HandHint show={(showHint || asked) && asking && !choosing}
+    <HandHint show={(showHint || asked) && asking && !choosing && !meet}
       from={() => document.querySelector(`.tt-clock [data-hand="${wrongHand}"]`)} to={() => document.querySelector(`.tt-clock [data-hour="${goesTo}"]`)} />
   </main>;
 }

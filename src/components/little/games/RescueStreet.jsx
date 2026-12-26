@@ -1,231 +1,112 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import HandHint from '../HandHint.jsx';
-import { artUrl } from '../littleArt.js';
-import { FireRound } from './FireRescue.jsx';
-import { LadderRound } from './LadderRescue.jsx';
-import { GUIDE_LINES, speakGuide } from '../../../data/guideVoice.js';
-import { getOfflineVoiceClip } from '../../../data/offlineVoice.js';
+import { GUIDE_LINES } from '../../../data/guideVoice.js';
+import { keepVoices } from '../../../data/keepVoices.js';
+import { rescueDone, rescueFloorPrompt, rescuePrompt } from '../../../data/littleGames.js';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
-import { HOMES, lookOf, newStreet, planStreet, readStreet, ridersAt, rollOn, writeStreet } from './rescueStreetPlan.js';
+import { useCrew } from '../../games/worldquest/useCrew.js';
+import { HOMES, lookOf, newStreet, planStreet, readStreet, writeStreet } from './rescueStreetPlan.js';
+import { STREET_LINES, STREET_WORDS } from './rescue/streetWords.js';
+import { createStreetWorld } from './rescue/streetWorld.js';
 import './rescueStreet.css';
 
 const petArt = (id) => `/art/rescue-animals-v2/animal-${id}.webp`;
-const TRUCK = '/art/rescue-animals-v2/ladder-truck.webp';
-const FLAME = artUrl('rescue-flame');
-const TAP_ROLL_MS = 900;
+const NUMBERS = ['One!', 'Two!', 'Three!', 'Four!', 'Five!'];
 
-const shade = (colour) => `color-mix(in srgb, ${colour} 74%, #5b3b68)`;
-
-const House = ({ home, lit = false, small = false }) => {
-  const busy = new Map();
-  if (lit && home.kind === 'fire') home.fires.forEach(({ slot }) => busy.set(slot, FLAME));
-  if (lit && home.kind === 'ladder') busy.set(1, petArt(home.pet.id));
-  return <svg viewBox="0 0 300 330" className={`rs-house${small ? ' is-small' : ''}`} aria-hidden="true">
-    <ellipse cx="150" cy="322" rx="146" ry="9" fill="#17365a33" />
-    <rect x="218" y="22" width="30" height="62" rx="6" fill={shade(home.colour)} />
-    <path d="M12 118 150 12 288 118Z" fill={shade(home.colour)} stroke="#fff" strokeWidth="7" strokeLinejoin="round" />
-    <rect x="32" y="112" width="236" height="208" rx="10" fill={home.colour} stroke="#fff" strokeWidth="6" />
-    <circle cx="150" cy="76" r="18" fill="#9adcf7" stroke="#fff" strokeWidth="6" />
-    {Array.from({ length: 6 }, (_, slot) => {
-      const x = 52 + (slot % 3) * 70, y = slot < 3 ? 132 : 214;
-      if (slot === 4) return <g key={slot}><rect x={x} y={y} width="56" height="104" rx="14" fill="#8a4b2d" stroke="#fff" strokeWidth="5" /><circle cx={x + 44} cy={y + 56} r="5" fill="#ffd54a" /></g>;
-      return <g key={slot}>
-        <rect x={x} y={y} width="56" height="58" rx="9" fill={busy.has(slot) ? '#40306b' : '#8bdcff'} stroke="#fff" strokeWidth="5" />
-        {!busy.has(slot) && <path d={`M${x + 28} ${y + 3}v52M${x + 3} ${y + 29}h50`} stroke="#fff" strokeWidth="4" />}
-        {busy.has(slot) && <image href={busy.get(slot)} x={x - 4} y={y - 10} width="64" height="68" className={home.kind === 'fire' ? 'rs-flame' : 'rs-wave'} />}
-      </g>;
-    })}
-    {/* The door covers window five, so a fire there shows in the roof. */}
-    {busy.has(4) && <image href={busy.get(4)} x="118" y="42" width="64" height="64" className="rs-flame" />}
-  </svg>;
-};
-
-const Station = ({ pets = [] }) => <div className="rs-station">
-  <svg viewBox="0 0 420 320" aria-hidden="true">
-    <ellipse cx="210" cy="312" rx="205" ry="9" fill="#17365a33" />
-    <rect x="18" y="92" width="384" height="220" rx="12" fill="#e5483f" stroke="#fff" strokeWidth="7" />
-    <path d="M150 92V40q0-24 60-24t60 24v52Z" fill="#c9302c" stroke="#fff" strokeWidth="7" />
-    <circle cx="210" cy="62" r="22" fill="#ffd54a" stroke="#fff" strokeWidth="5" />
-    <path d="M210 50q13 13 6 23-13 5-13-7 2-8 7-16Z" fill="#e5483f" />
-    {[48, 226].map((x) => <g key={x}><path d={`M${x} 312V168q0-22 73-22t73 22v144Z`} fill="#fff3d9" stroke="#fff" strokeWidth="5" /><path d={`M${x + 6} 196h134M${x + 6} 228h134M${x + 6} 260h134M${x + 6} 292h134`} stroke="#e8c48d" strokeWidth="5" /></g>)}
-    <path d="M18 120h384" stroke="#fff" strokeWidth="8" />
-  </svg>
-  <div className="rs-party">{pets.map((pet, i) => <img key={i} src={petArt(pet.id)} alt="" style={{ animationDelay: `${i * 0.22}s` }} />)}</div>
-</div>;
-
-// The road between two rescues. Hold (or tap) anywhere and the truck drives.
-const Drive = ({ street, stop, homes, big, onArrive, playSfx }) => {
-  const field = useRef(null);
-  const truck = useRef(null);
-  const drive = useRef({ position: 0, speed: 0, held: false, until: 0, done: false });
-  const latest = useRef({ onArrive, playSfx });
-  useEffect(() => { latest.current = { onArrive, playSfx }; });
-  const [moving, setMoving] = useState(false);
-  const [idle, setIdle] = useState(false);
-  const last = stop === HOMES;
-  const pets = ridersAt(homes, stop);
-
-  useEffect(() => {
-    if (moving) return undefined;
-    const timer = setTimeout(() => setIdle(true), stop === 0 ? 1200 : 3500);
-    return () => clearTimeout(timer);
-  }, [moving, stop]);
-
-  useEffect(() => {
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    let frame, before = performance.now();
-    const step = (now) => {
-      const dt = Math.min(0.05, (now - before) / 1000);
-      before = now;
-      const d = drive.current;
-      const held = d.held || now < d.until;
-      d.speed = rollOn(d.speed, d.position, held, dt, reduced);
-      d.position = Math.min(1, d.position + d.speed * dt);
-      const el = field.current;
-      if (el) {
-        el.style.setProperty('--p', d.position.toFixed(4));
-        el.style.setProperty('--v', Math.min(1, d.speed / 0.46).toFixed(3));
-        el.dataset.position = d.position.toFixed(3);
-      }
-      if (d.position >= 1 && !d.done) {
-        d.done = true;
-        latest.current.playSfx?.('success');
-        setMoving(false);
-        latest.current.onArrive();
-        return;
-      }
-      frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    const release = () => { drive.current.held = false; };
-    window.addEventListener('blur', release);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('blur', release); };
-  }, []);
-
-  const go = () => {
-    const d = drive.current;
-    if (d.done) return;
-    d.held = true;
-    d.until = performance.now() + TAP_ROLL_MS;
-    setIdle(false);
-    if (!moving) latest.current.playSfx?.('siren');
-    setMoving(true);
-  };
-  const rest = () => { drive.current.held = false; };
-
-  return <div ref={field} className="rs-drive" data-look={lookOf(street)} data-moving={moving || undefined} data-stop={stop}
-    onPointerDown={(event) => { if (!event.isPrimary) return; event.currentTarget.setPointerCapture?.(event.pointerId); go(); }}
-    onPointerUp={rest} onPointerCancel={rest} onLostPointerCapture={rest} onContextMenu={(event) => event.preventDefault()}>
-    <div className="rs-sky" aria-hidden="true"><i /><b /><b /><b /></div>
-    <div className="rs-hills" aria-hidden="true" />
-    <div className="rs-row" aria-hidden="true">
-      {Array.from({ length: 5 }, (_, i) => <House key={i} small home={{ ...homes[(i + stop + 1) % HOMES], kind: 'calm' }} />)}
-    </div>
-    <div className="rs-trees" aria-hidden="true" />
-    <div className="rs-goal" aria-hidden="true">{last ? <Station /> : <House home={homes[stop]} lit />}</div>
-    <div className="rs-road" aria-hidden="true" />
-    <button ref={truck} type="button" className="rs-truck" aria-label={last ? 'Drive home to the fire station' : 'Drive to the next rescue'}
-      onKeyDown={(event) => { if ([' ', 'Enter', 'ArrowRight'].includes(event.key)) { event.preventDefault(); go(); } }}
-      onKeyUp={rest} onBlur={rest}>
-      <span className="rs-riders">{pets.map((pet, i) => <img key={i} src={petArt(pet.id)} alt="" />)}</span>
-      <img src={TRUCK} alt="" draggable={false} />
-      <i className="rs-light" />
-    </button>
-    <HandHint show={idle && !moving} from={() => truck.current} mode="hold" key={big ? 'big' : 'little'} />
-  </div>;
-};
-
-const Home = ({ street, homes, onNext }) => {
-  const pets = ridersAt(homes, HOMES);
-  const next = useRef(onNext);
-  useEffect(() => { next.current = onNext; });
-  useEffect(() => {
-    const timer = setTimeout(() => next.current(), 6500);
-    return () => clearTimeout(timer);
-  }, []);
-  return <button type="button" className="rs-drive rs-home" data-look={lookOf(street)} onClick={() => onNext()} aria-label="Everyone is safe! Drive to a new street">
-    <span className="rs-sky" aria-hidden="true"><i /><b /><b /><b /></span>
-    <span className="rs-hills" aria-hidden="true" />
-    <span className="rs-trees" aria-hidden="true" />
-    <span className="rs-road" aria-hidden="true" />
-    <Station pets={pets} />
-    <span className="rs-stars" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 7) * 0.31}s` }}>⭐</i>)}</span>
-    <span className="rs-onward" aria-hidden="true"><i>▶</i></span>
-  </button>;
-};
-
-const Street = ({ playerId, bigKid, speak, playSfx, soundOn, onToggleSound, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange }) => {
-  const big = Boolean(bigKid);
-  const [record, setRecord] = useState(() => readStreet(playerId, big));
-  const current = useRef(record);
-  const { street, stop, arrived } = record;
-  const homes = useMemo(() => planStreet(street, big), [street, big]);
-  const home = homes[stop];
-  const voice = useRef({ speak, soundOn });
-  useEffect(() => { voice.current = { speak, soundOn }; }, [speak, soundOn]);
-  const say = useCallback((line) => speakGuide(line, voice.current), []);
-  const speakLine = useCallback((text) => {
-    if (voice.current.soundOn === false || !getOfflineVoiceClip(text)) return;
-    voice.current.speak?.(text, { premium: false, segments: [text] });
-  }, []);
+function Street({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange }) {
+  const big = Boolean(bigKid), reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
+  const [record, setRecord] = useState(() => readStreet(playerId, big)), current = useRef(record), { street, stop, arrived } = record;
+  const homes = useMemo(() => planStreet(street, big), [street, big]), home = homes[stop];
+  const [broken, setBroken] = useState(false), [ready, setReady] = useState(false), [touches, setTouches] = useState(0), [hint, setHint] = useState(0), [safe, setSafe] = useState(false), [open, setOpen] = useState(false);
+  const host = useRef(null), world = useRef(null), act = useRef({}), mark = useRef(null), misses = useRef(0), sprayed = useRef(false), { say, then, left, soon, stop: hush } = useCrew(soundOn);
+  const store = useCallback((next) => { current.current = next; writeStreet(playerId, next); setRecord(next); }, [playerId]);
 
   useEffect(() => { onPhaseChange?.('play'); }, [onPhaseChange]);
-  const store = useCallback((next) => {
-    current.current = next;
-    writeStreet(playerId, next);
-    setRecord(next);
-  }, [playerId]);
-
-  const line = !arrived ? (stop === HOMES ? 'streetHome' : stop === 0 ? 'rescuestreet' : homes[stop].kind === 'fire' ? 'streetFire' : 'streetLadder') : stop === HOMES ? 'streetSafe' : null;
+  useEffect(() => keepVoices(STREET_LINES), []);
   useEffect(() => {
-    if (!line) return undefined;
-    const timer = setTimeout(() => say(GUIDE_LINES[line]), 450);
-    return () => clearTimeout(timer);
-  }, [line, say, street, stop]);
+    const canvas = document.createElement('canvas'); canvas.className = 'rs-canvas'; canvas.setAttribute('aria-hidden', 'true'); host.current.prepend(canvas); let made = null;
+    try { made = createStreetWorld(canvas, { reduced, on: (event, detail) => act.current.on?.(event, detail), onLost: () => setBroken(true) }); canvas.street = made; world.current = made; queueMicrotask(() => setReady(true)); }
+    catch (error) { console.warn('Rescue Street needs 3D pictures', error); canvas.remove(); queueMicrotask(() => setBroken(true)); return undefined; }
+    return () => { world.current = null; made.dispose(); canvas.remove(); };
+  }, [reduced]);
 
-  const remember = useCallback((kind, slot) => {
-    const now = current.current;
-    if (!now[kind].includes(slot)) store({ ...now, [kind]: [...now[kind], slot] });
-  }, [store]);
+  // What to do here, said once.
+  const greet = useCallback((now) => {
+    const here = planStreet(now.street, big)[now.stop]; misses.current = 0; setOpen(true);
+    if (!now.arrived) { say(GUIDE_LINES[now.stop === HOMES ? 'streetHome' : now.stop === 0 ? 'rescuestreet' : here.kind === 'fire' ? 'streetFire' : 'streetLadder']); return; }
+    if (!here) { setSafe(true); say(GUIDE_LINES.streetSafe); return; }
+    say(here.kind === 'fire' ? STREET_WORDS.spray : big ? rescueFloorPrompt(here.targetFloor) : rescuePrompt(here.pet));
+  }, [big, say]);
+  // A new street is laid out once; after that the engine simply drives along it.
+  useEffect(() => {
+    if (!ready) return; const now = current.current; world.current.begin({ street: now.street, name: lookOf(now.street), homes: planStreet(now.street, big), stop: now.stop, arrived: now.arrived, out: now.out, driver: big ? 'amari' : 'askia', little: !big });
+    if (now.arrived) world.current.act(); soon(400, () => greet(now));
+  }, [big, greet, ready, soon, street]);
 
-  const arrive = () => {
-    if (stop === HOMES) {
-      onCelebrate?.('Everyone is safe!', 2, 0, 'rescuestreet', { quiet: true, rewardToken: rewardClaimToken('rescuestreet', `street-${street}`) });
-      onGameEvent?.('rescuestreet', 'level_completed');
-      playSfx?.('levelup-big');
+  useEffect(() => { act.current.on = (event, detail) => {
+    const w = world.current, now = current.current; setHint(0);
+    if (event === 'arrive') {
+      playSfx?.('success'); setOpen(false); const next = { ...now, arrived: true }; store(next);
+      if (now.stop === HOMES) { onCelebrate?.('Everyone is safe!', 2, 0, 'rescuestreet', { quiet: true, rewardToken: rewardClaimToken('rescuestreet', `street-${now.street}`) }); onGameEvent?.('rescuestreet', 'level_completed'); playSfx?.('levelup-big'); }
+      soon(500, () => { w.act(); greet(next); });
+    } else if (event === 'out') {
+      playSfx?.('chime'); store({ ...now, out: [...now.out, detail.slot] });
+      if (detail.left) say(NUMBERS[detail.n - 1]); else { setOpen(false); say(STREET_WORDS.out); soon(700, () => w.welcome()); }
+    } else if (event === 'clear') w.welcome();
+    else if (event === 'there') playSfx?.('chime'); else if (event === 'no') { playSfx?.('boing'); say(STREET_WORDS.other); then(big ? rescueFloorPrompt(home.targetFloor) : rescuePrompt(home.pet)); misses.current += 1; if (misses.current > 1 || !big) w.shine(home.targetFloor - 1); }
+    else if (event === 'aboard') {
+      onGameEvent?.('rescuestreet', 'answer_correct', { correct: true, item: `${home.kind}-${now.stop + 1}`, masteryEligible: false }); playSfx?.('complete'); say(rescueDone(home.pet));
+      soon(Math.max(1500, left()), () => { const next = { ...newStreet(now.street), stop: now.stop + 1 }; store(next); w.next(next.stop); greet(next); });
     }
-    // Let the truck stop before the doors open.
-    setTimeout(() => store({ ...current.current, arrived: true }), 650);
-  };
-  const rescued = () => {
-    onGameEvent?.('rescuestreet', 'answer_correct', { correct: true, item: `${home.kind}-${stop + 1}`, masteryEligible: false });
-    playSfx?.('complete');
-    store({ ...newStreet(street), stop: stop + 1 });
-  };
+  }; });
 
-  return <div className="rs-game" data-board-focus="" data-little-game="rescuestreet" data-street={street} data-scene={arrived ? home?.kind ?? 'home' : 'drive'}>
+  // Show him, and then help him, when he has stopped.
+  const busy = !ready || broken || !open || safe;
+  useEffect(() => {
+    if (busy) return undefined; const wait = hint ? (big ? 9000 : 4500) : stop === 0 && !arrived ? 3200 : 6000;
+    const timer = setTimeout(() => { if (hint && !big) { world.current?.help(); if (arrived && home?.kind === 'ladder') { world.current?.shine(home.targetFloor - 1); if (hint > 1 && world.current?.state().mode === 'ladder') { act.current.rescue(home.targetFloor - 1); return; } } } setHint(hint + 1); }, wait); return () => clearTimeout(timer);
+  }, [arrived, big, busy, hint, home, stop, touches]);
+  useEffect(() => {
+    if (busy || !hint) return undefined; const put = () => { const all = world.current?.targets() ?? [], right = arrived && home?.kind === 'ladder' ? all.find(({ id }) => id === home.targetFloor - 1) : all[0]; if (right && mark.current) { mark.current.style.left = `${right.x}px`; mark.current.style.top = `${right.y}px`; } };
+    put(); const timer = setInterval(put, 120); return () => clearInterval(timer);
+  }, [arrived, busy, hint, home]);
+
+  const spot = (event) => { const box = host.current.getBoundingClientRect(); return [event.clientX - box.left, event.clientY - box.top]; };
+  const rescue = (floor) => { const ok = floor === home.targetFloor - 1; world.current.climb(floor, ok); playSfx?.('whoosh'); setHint(0); };
+  useEffect(() => { act.current.rescue = rescue; });
+  const down = (event) => {
+    if (!event.isPrimary || event.target.closest('button') || !world.current) return; event.currentTarget.setPointerCapture?.(event.pointerId); setTouches((n) => n + 1); setHint(0); const w = world.current, { mode } = w.state();
+    if (mode === 'drive') { if (w.state().rolling < 0.5) playSfx?.('siren'); w.hold(true); } else if (mode === 'fire') { w.point(...spot(event)); playSfx?.('splash'); sprayed.current = true; } else if (mode === 'ladder') { const floor = w.floorAt(...spot(event)); if (floor !== null) rescue(floor); }
+  };
+  const move = (event) => { if (event.buttons && world.current?.state().mode === 'fire') world.current.point(...spot(event)); };
+  const up = () => { world.current?.hold(false); world.current?.point(0, 0, false); setTouches((n) => n + 1); };
+  useEffect(() => { const rest = () => world.current?.hold(false); window.addEventListener('blur', rest); return () => window.removeEventListener('blur', rest); }, []);
+  const keys = (event) => {
+    const w = world.current; if (!w || event.target.closest('button')) return; const { mode } = w.state();
+    if (mode === 'drive' && [' ', 'Enter', 'ArrowRight'].includes(event.key)) { event.preventDefault(); w.hold(true); setHint(0); } else if (mode === 'fire' && [' ', 'Enter'].includes(event.key)) { event.preventDefault(); w.help(); } else if (mode === 'ladder' && /^[1-5]$/.test(event.key) && Number(event.key) <= home.animals.length) rescue(Number(event.key) - 1);
+  };
+  const onward = () => { hush(); setSafe(false); setOpen(false); playSfx?.('click'); store(newStreet(street + 1)); };
+
+  return <div className="rs-game" data-board-focus="" data-little-game="rescuestreet" data-street={street} data-scene={arrived ? home?.kind ?? 'home' : 'drive'} data-stop={stop}>
     <header className="little-focus-header game-back-bar">
       <GameBackButton onClick={onBack} label={big ? 'Back to Maths Missions' : 'Back to home'} />
       <h1 className="sr-only">Rescue Street</h1>
       <ol className="rs-map" aria-label={`Rescue ${Math.min(stop + 1, HOMES)} of ${HOMES}`}>
-        {homes.map(({ pet }, i) => <li key={i} data-state={i < stop ? 'safe' : i === stop ? 'now' : 'next'}>{i < stop ? <img src={petArt(pet.id)} alt="" /> : homes[i].kind === 'fire' ? '🔥' : '🪜'}</li>)}
+        {homes.map(({ kind, pet }, i) => <li key={i} data-state={i < stop ? 'safe' : i === stop ? 'now' : 'next'}>{i < stop ? <img src={petArt(pet.id)} alt="" /> : kind === 'fire' ? '🔥' : '🪜'}</li>)}
         <li data-state={stop === HOMES ? 'now' : 'next'}>🏠</li>
       </ol>
       <button type="button" className="rs-sound" onClick={() => { cancelNarration?.(); onToggleSound?.(); }} aria-label={soundOn ? 'Turn sound off' : 'Turn sound on'}>{soundOn ? <Volume2 /> : <VolumeX />}</button>
     </header>
-    <main className="rs-stage">
-      {!arrived && <Drive key={`${street}-${stop}`} street={street} stop={stop} homes={homes} big={big} onArrive={arrive} playSfx={playSfx} />}
-      {arrived && home?.kind === 'fire' && <FireRound key={`${street}-${stop}`} count={home.fires.length} targetSpots={home.fires} cats={home.cats} record={record} remember={remember}
-        houseColour={home.colour} pet={home.pet.id} complete={rescued} speak={speakLine} playSfx={playSfx} firstRound={street === 1 && stop === 0} paused={false} />}
-      {arrived && home?.kind === 'ladder' && <LadderRound key={`${street}-${stop}`} paused={false} animals={home.animals} targetFloor={home.targetFloor}
-        byFloorNumber={big && street > 1} complete={rescued} speak={speakLine} cancelNarration={cancelNarration} playSfx={playSfx} firstRound={false} />}
-      {arrived && !home && <Home street={street} homes={homes} onNext={() => { if (current.current.street === street) store(newStreet(street + 1)); }} />}
+    <main ref={host} className="rs-stage" tabIndex={0} aria-label={arrived ? (home?.kind === 'ladder' ? 'Touch the right window, or press its number' : home ? 'Spray the fires' : 'Everyone is safe') : 'Hold to drive'} onKeyDown={keys} onKeyUp={() => { world.current?.hold(false); world.current?.point(0, 0, false); }}
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(event) => event.preventDefault()}>
+      {broken && <p className="rs-broken" role="alert">The street cannot be drawn just now. Go back and try again.</p>}
+      <i ref={mark} className="rs-mark" aria-hidden="true" />
+      {safe && <button type="button" className="rs-onward" data-keep-going="" aria-label="Drive to a new street" onClick={onward}><ArrowRight aria-hidden="true" /></button>}
+      <HandHint show={!busy && hint > 0} from={() => mark.current} mode={arrived && home?.kind === 'ladder' ? 'tap' : 'hold'} />
     </main>
   </div>;
-};
-
-export default function RescueStreet(props) {
-  return <Street key={props.playerId} {...props} />;
 }
+
+export default function RescueStreet(props) { return <Street key={props.playerId} {...props} />; }

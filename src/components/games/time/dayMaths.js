@@ -49,10 +49,10 @@ export function activityFor(day) {
 export function pickHand(time, x, y, hoursOnly = false) {
   if (hoursOnly) return 'hour';
   const tip = (degrees, length) => Math.hypot(x - 100 - Math.sin((degrees * Math.PI) / 180) * length, y - 100 + Math.cos((degrees * Math.PI) / 180) * length);
-  const hour = tip(time.hour * 30 + time.minute / 2, 46);
-  const minute = tip(time.minute * 6, 82);
+  const hour = tip(time.hour * 30 + time.minute / 2, 42);
+  const minute = tip(time.minute * 6, 64);
   if (Math.min(hour, minute) < 24 && Math.abs(hour - minute) > 8) return hour < minute ? 'hour' : 'minute';
-  return Math.hypot(x - 100, y - 100) < 56 ? 'hour' : 'minute';
+  return Math.hypot(x - 100, y - 100) < 50 ? 'hour' : 'minute';
 }
 
 // The short hand creeps on between the numbers. A finger on the number itself,

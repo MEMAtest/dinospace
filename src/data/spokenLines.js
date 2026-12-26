@@ -11,7 +11,9 @@ import { SHOP_LINES } from '../components/little/games/shop/shopWords.js';
 import { LETTER_LINES } from '../components/little/games/letters/letterWords.js';
 import { TOGETHER_LINES } from '../components/little/together/togetherWords.js';
 import { STUDIO_LINES } from '../components/games/studioWords.js';
+import { STREET_LINES } from '../components/little/games/rescue/streetWords.js';
 import { OLDER_LINES } from '../components/games/olderWords.js';
+import { QUIZ_LINES } from '../components/games/time/clockQuiz.js';
 import { QUEST_LINES } from '../components/games/worldquest/questWords.js';
 import { LITTLE_LINES } from '../components/games/worldquest/littleWords.js';
 import { RACE_LINES } from '../components/games/racer/raceWords.js';
@@ -37,6 +39,8 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...JIGSAW_LINES,
   ...STUDIO_LINES,
   ...OLDER_LINES,
+  ...STREET_LINES,
+  ...QUIZ_LINES,
   ...BAND_LINES,
   ...BLOCK_LINES,
   ...LETTER_LINES,

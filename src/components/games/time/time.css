@@ -22,19 +22,32 @@
 .tt-ask{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(32vw,330px)}
 .tt-say{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:12px 8px;border-radius:28px;background:#fff;border:5px solid #fbbf24;box-shadow:0 8px 0 #0003}
 .tt-say strong{font:900 clamp(22px,4.6vmin,44px)/1.1 system-ui;text-align:center}
-.tt-say .tt-digits{font:900 clamp(20px,4vmin,36px)/1 ui-monospace,monospace;color:#64748b}
-.tt-digits em{font-style:normal}
-.tt-digits em[data-match]{color:#16a34a}
+.tt-say .tt-digits{display:flex;justify-content:center;gap:clamp(6px,1.2vmin,14px)}
+.tt-digits em{display:flex;align-items:center;gap:2px;padding:2px 12px 2px 6px;border-radius:16px;font:900 clamp(26px,5.4vmin,50px)/1 system-ui;color:#fff;border:4px solid transparent}
+.tt-digits .is-hour{background:#e11d48}.tt-digits .is-minute{background:#0284c7}
+.tt-digits em[data-match]{border-color:#22c55e;box-shadow:0 0 0 3px #bbf7d0}
+.tt .tt-digits .tt-hand{width:auto;height:clamp(38px,7.5vmin,68px)}
 .tt-say svg{width:clamp(30px,6vmin,52px);height:clamp(30px,6vmin,52px);color:#0284c7}
 .tt-say .tt-do{font-size:clamp(36px,8vmin,76px);line-height:1}
 .tt-main .ob-next{flex:none}
 .tt-veil-note{position:relative;text-align:center;padding:10px 16px;border-radius:18px;background:#fff;font-weight:850}
 .tt-mini{font-size:clamp(40px,9vmin,70px);line-height:1}
+[data-glow]{animation:tt-glow .8s ease-in-out infinite}
+.tt-quiz{display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2vmin,20px);width:min(38vw,430px)}
+.tt-asks{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:8px 14px;border-radius:24px;background:#fff;border:5px solid #fbbf24}
+.tt-asks strong{font:900 clamp(20px,4.2vmin,38px)/1.1 system-ui}.tt-asks svg{flex:none;width:clamp(26px,5vmin,44px);height:auto;color:#0284c7}
+.tt-picks{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,2vmin,18px);width:100%}
+.tt-picks button{display:grid;place-items:center;flex:1 1 40%;min-height:clamp(64px,15vmin,130px);padding:6px 10px;border-radius:24px;background:#fff;border:5px solid #93c5fd;box-shadow:0 6px 0 #0003;font:900 clamp(20px,4vmin,38px)/1.1 system-ui}
+.tt-picks b{font-size:clamp(48px,12vmin,110px);line-height:1}.tt-quiz[data-kind=read] .tt-picks button:has(span){flex-basis:100%;min-height:clamp(52px,11vmin,96px)}
+.tt-picks .tt-hand{width:auto;height:clamp(96px,26vmin,220px)}
+.tt-picks [data-wrong]{opacity:.35;animation:tt-wobble .4s}.tt-picks [data-right]{border-color:#22c55e;background:#dcfce7;animation:tt-hooray .6s}.tt-picks [data-shine]{border-color:#fbbf24;box-shadow:0 0 0 8px #fde68a}
+@keyframes tt-glow{50%{filter:drop-shadow(0 0 5px #facc15) drop-shadow(0 0 3px #facc15) brightness(1.250)}}
 @keyframes tt-hooray{40%{transform:scale(1.06)}}
 @keyframes tt-wobble{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
 @media (orientation:portrait){
   .tt-main{flex-direction:column-reverse;justify-content:flex-end;padding-top:14px;gap:clamp(12px,3vh,32px)}
   .tt-face{width:min(94vw,calc(100dvh - 400px))}
   .tt-ask{width:min(92vw,480px)}
+  .tt-quiz{width:min(94vw,560px)}.tt-main:has(.tt-quiz) .tt-face{width:min(80vw,calc(100dvh - 520px));min-width:200px}
 }
-@media (prefers-reduced-motion:reduce){.tt-orb,.tt-sky{transition:none}.tt .tt-clock,.tt-life span{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.tt-orb,.tt-sky{transition:none}.tt .tt-clock,.tt-life span,[data-glow]{animation:none!important}}
