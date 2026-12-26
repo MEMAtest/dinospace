@@ -104,6 +104,16 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - **The train for two** (`games/train/TogetherTrain.jsx`, `PairPanels.jsx`, `pairPlan.js`): Together button in "My own". One loads passengers, the other drives; three deliveries, then swap. It plays on a copy in memory of the boys' own line (needs a train and two stations) or a ready-made loop, and saves nothing. A trip only counts once the train has really travelled (`arriving`).
 - `together/TogetherButton.jsx` and `together/Party.jsx` are shared by the Shop and the train.
 
+## v217: Build the Town
+
+One crane game for both boys (`src/components/games/town/`), id `buildtown`. It replaces Number Town and its seven games (Count the Stars, Addition Adventure, Subtraction Station, Number Line Jump, Make 10, Monster Math, Fuel Up); every old address opens it (`MERGED` in `journeys.js`). The old games' code, art and styles are gone, but `arithmeticProgress.js`, `timeLineProgress.js`, the collections and the reward ids stay, because old badges and stars are read from them.
+
+- A building is five steps: choose a shop, put floors on, change it (take floors off, or take its animal up in the lift), light the windows at night, give it a roof. Eight buildings fill a town, then a new town with another look starts and the old ones can still be visited.
+- The tower is a number line: floors carry their numbers, five windows a floor, so two floors make ten. Amari has four levels (within 6, within 10, bonds of ten and take away, within 15 and counting in fives); two clean buildings go up a level, two hard ones go down. Askia gets no sums: glowing gaps show how many floors go on, four at most.
+- `townPlan.js` sums and save (`<id>_build_town_v1`), `townWords.js` every spoken line, `townModels.js` models, `townWorld.js` the 3D world, `BuildTown.jsx` the screen. A drag or a tap both work the crane; a drag let go near the pallet puts the floor back. It borrows the park's buttons (`wildPark.css`).
+- On wide screens the choices stand down the right side so the tower can be tall; `under(bottom, top, right)` tells the camera which parts of the screen the buttons need.
+- A finished step is saved at once. The canvas test handle is `canvas.town`.
+
 ## v216: nothing plays itself
 
 The owner saw a game acting on its own. Several things did, and all are gone:
@@ -130,7 +140,7 @@ A new game for both boys (`src/components/games/wildpark/`), id `wildpark`. It t
 
 **Time Teller**: numbers sit outside the hands; the short hand is red and stops well inside, the long hand is blue and reaches the numbers (`time/Hands.jsx`). A five-question quiz follows each day and has its own button (`time/ClockQuiz.jsx`, `time/clockQuiz.js`).
 
-Agreed next, one release each: Build the Town (one game for all of Number Town), Space Explorer "fly, land, explore", German Garage "build it, then race it".
+Agreed next, one release each: Build the Town (done, v217), Space Explorer "fly, land, explore", German Garage "build it, then race it".
 
 ## v213 (26 December 2026)
 
