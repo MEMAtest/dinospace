@@ -59,5 +59,6 @@ import './components/little/games/letters/firstSounds.css';
 import './components/little/games/letters/bigTrace.css';
 import './components/games/worldquest/worldQuest.css';
 import './components/games/racer/starRacers.css';
+import './components/games/wildpark/wildPark.css';
 import './components/games/magicwords/magicWords.css';
 import './components/games/tunes/pianoParty.css';

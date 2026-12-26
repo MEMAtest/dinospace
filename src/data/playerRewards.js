@@ -31,12 +31,12 @@ export const rewardClaimToken = (gameId, receiptId) => (
                             : gameId === 'timeteller' ? `dino:timeteller:${receiptId}`
                               : gameId === 'phonics' ? `dino:phonics:${receiptId}`
                                 : gameId === 'colormix' ? `dino:colormix:${receiptId}`
-                                  : ['shadowmatch', 'rescuestreet', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'band', 'jigsaws', 'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'magicwords'].includes(gameId) ? `dino:${gameId}:${receiptId}` : `${gameId}:${receiptId}`
+                                  : ['shadowmatch', 'rescuestreet', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'band', 'jigsaws', 'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'magicwords', 'wildpark'].includes(gameId) ? `dino:${gameId}:${receiptId}` : `${gameId}:${receiptId}`
 );
 const normalizeClaimToken = (key) => {
   const alias = key.match(/^(chess|dinojigsaw):/i);
   if (alias) return rewardClaimToken(alias[1].toLowerCase(), key.slice(alias[0].length));
-  const reserved = key.match(/^dino:(chess|jigsaw|german|curriculum|letters|puzzle|spot|jet|math|counting|addition|subtraction|numberline|timeteller|phonics|colormix|shadowmatch|rescuestreet|trainbuilder|blockbuilder|marblerun|shop|band|jigsaws|journey|firstletters|bigtrace|racer|tunes|magicwords):/i);
+  const reserved = key.match(/^dino:(chess|jigsaw|german|curriculum|letters|puzzle|spot|jet|math|counting|addition|subtraction|numberline|timeteller|phonics|colormix|shadowmatch|rescuestreet|trainbuilder|blockbuilder|marblerun|shop|band|jigsaws|journey|firstletters|bigtrace|racer|tunes|magicwords|wildpark):/i);
   if (reserved) return `dino:${reserved[1].toLowerCase()}:${key.slice(reserved[0].length)}`;
   return key;
 };
@@ -56,7 +56,7 @@ const claimGame = (key) => key.startsWith('dino:chess:') ? 'chess'
                           : key.startsWith('dino:timeteller:') ? 'timeteller'
                             : key.startsWith('dino:phonics:') ? 'phonics'
                               : key.startsWith('dino:colormix:') ? 'colormix'
-                                : key.startsWith('dino:shadowmatch:') ? 'shadowmatch' : key.startsWith('dino:rescuestreet:') ? 'rescuestreet' : key.startsWith('dino:trainbuilder:') ? 'trainbuilder' : key.startsWith('dino:blockbuilder:') ? 'blockbuilder' : key.startsWith('dino:marblerun:') ? 'marblerun' : key.startsWith('dino:shop:') ? 'shop' : key.startsWith('dino:band:') ? 'band' : key.startsWith('dino:jigsaws:') ? 'jigsaws' : key.startsWith('dino:journey:') ? 'journey' : key.startsWith('dino:firstletters:') ? 'firstletters' : key.startsWith('dino:bigtrace:') ? 'bigtrace' : key.startsWith('dino:racer:') ? 'racer' : key.startsWith('dino:tunes:') ? 'tunes' : key.startsWith('dino:magicwords:') ? 'magicwords' : key.split(':')[0];
+                                : key.startsWith('dino:shadowmatch:') ? 'shadowmatch' : key.startsWith('dino:rescuestreet:') ? 'rescuestreet' : key.startsWith('dino:trainbuilder:') ? 'trainbuilder' : key.startsWith('dino:blockbuilder:') ? 'blockbuilder' : key.startsWith('dino:marblerun:') ? 'marblerun' : key.startsWith('dino:shop:') ? 'shop' : key.startsWith('dino:band:') ? 'band' : key.startsWith('dino:jigsaws:') ? 'jigsaws' : key.startsWith('dino:journey:') ? 'journey' : key.startsWith('dino:firstletters:') ? 'firstletters' : key.startsWith('dino:bigtrace:') ? 'bigtrace' : key.startsWith('dino:racer:') ? 'racer' : key.startsWith('dino:tunes:') ? 'tunes' : key.startsWith('dino:magicwords:') ? 'magicwords' : key.startsWith('dino:wildpark:') ? 'wildpark' : key.split(':')[0];
 const read = (storage, key, fallback) => {
   try { return JSON.parse(storage?.getItem(key) ?? 'null') ?? fallback; } catch { return fallback; }
 };
@@ -106,7 +106,7 @@ const commitClaimedReward = (playerId, current, amount, gameId, storage, rewardT
   const failed = (error) => ({ ...before, persisted: false, awardedPoints: 0, recovered: false, error });
   if (typeof rewardToken !== 'string') return failed('Reward claim is invalid.');
   rewardToken = normalizeClaimToken(rewardToken);
-  if (!['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch', 'rescuestreet', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'band', 'jigsaws', 'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'magicwords'].includes(gameId) || claimGame(rewardToken) !== gameId || !validClaim(rewardToken, amount)) return failed('Reward claim is invalid.');
+  if (!['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch', 'rescuestreet', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'band', 'jigsaws', 'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'magicwords', 'wildpark'].includes(gameId) || claimGame(rewardToken) !== gameId || !validClaim(rewardToken, amount)) return failed('Reward claim is invalid.');
   if (!storage || typeof storage.getItem !== 'function' || typeof storage.setItem !== 'function') return failed('Reward storage is unavailable.');
   let canonical, canonicalRaw;
   try {

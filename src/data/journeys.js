@@ -15,8 +15,8 @@ export const JOURNEYS = Object.freeze([
 
 // Rescue Street already plays both of these, so they have no picture of their own.
 // The two old jigsaw games are now one; their addresses, stars and favourites
-// still lead to it.
-export const MERGED = Object.freeze({ dinojigsaw: 'jigsaws', puzzle: 'jigsaws' });
+// still lead to it. Fact Finder's animals live in the Wildlife Park now.
+export const MERGED = Object.freeze({ dinojigsaw: 'jigsaws', puzzle: 'jigsaws', factfinder: 'wildpark' });
 const INSIDE = Object.freeze({ firerescue: 'rescuestreet', ladder: 'rescuestreet', ...MERGED });
 
 export const getJourney = (id) => JOURNEYS.find((journey) => journey.id === id) || null;

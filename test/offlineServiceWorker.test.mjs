@@ -23,12 +23,12 @@ const pairArt = [
   '/art/catalog-v3/game-solar.webp', '/art/catalog-v3/game-firerescue.webp', '/art/catalog-v3/game-rescuestreet.webp', '/art/catalog-v3/game-trainbuilder.webp', '/art/catalog-v3/game-blockbuilder.webp', '/art/catalog-v3/game-firstletters.webp', '/art/catalog-v3/game-bigtrace.webp', ...['meadow','river','dino','moon'].map(id => `/art/blocks/world-${id}.webp`), '/art/catalog-v3/game-marblerun.webp', '/art/catalog-v3/game-shop.webp', '/art/catalog-v3/game-band.webp',
   ...['numbertown','firstsounds','wordrescue','eagleeyes','jigsaws','dinopark','spaceexplorer','artstudio'].map(id => `/art/catalog-v3/game-${id}.webp`),
   ...['meadow','dino','snow','beach','city','jungle','moon','candy'].map(id => `/art/train/map-${id}.webp`),
-  ...['racer','tunes','magicwords'].map(id => `/art/catalog-v3/game-${id}.webp`),
+  ...['racer','tunes','magicwords','wildpark'].map(id => `/art/catalog-v3/game-${id}.webp`),
   ...['meadow','dino','snow','candy','space'].map(id => `/art/racer/${id}.webp`),
   ...'alien amari apple askia ball bear bed bee bell bells blacksheep boat box bridge bunny bus cake camel car cat clownfish cow crab cup dinosaur dog doughnut drum duck egg elephant fox frog giraffe guitar hat heart hen house jet leaf lion melon moon mouse piano pig pip planet robot rocket sheep squid star sun tree turtle van volcano whale zebra'.split(' ').map(id => `/art/things/${id}.webp`),
   ...['bronto','ankylo','trike','stego','ptero','trex'].map(id => `/art/shadow-match-v1/${id}.webp`),
   ...['para','allo','dillo','carno','cory'].map(id => `/art/shadow-match-v2/${id}.webp`),  '/art/adventures/make-ten.webp', '/art/shadow-match-v2/spino.webp',
-  ...['addition','subtraction','timeteller','numberline','fuelup','math','german','worldmap','dino','factfinder','astronaut'].map(id => `/art/catalog-v3/game-${id}.webp`),
+  ...['addition','subtraction','timeteller','numberline','fuelup','math','german','worldmap','dino','astronaut'].map(id => `/art/catalog-v3/game-${id}.webp`),
   ...['mercury','venus','mars','jupiter','saturn','uranus','neptune','pluto'].map(id => `/models/solar-v1/${id}.glb`),
   ...['mercury','venus','earth','mars','jupiter','uranus','neptune','pluto'].map(id => `/models/solar-v1/${id}.png`),
 ];
@@ -196,7 +196,7 @@ const createWorker = ({ precacheAssets = [], networkRoutes = new Map() } = {}) =
 };
 
 test('service worker source keeps its shell and media caches separate', () => {
-  assert.match(workerSource, /const CACHE_NAME = 'amari-discovery-v214'/);
+  assert.match(workerSource, /const CACHE_NAME = 'amari-discovery-v215'/);
   assert.doesNotMatch(workerSource, /const CACHE_NAME = 'amari-discovery-v40'/);
   assert.match(workerSource, /const MEDIA_CACHE_NAME = 'amari-discovery-media-v1'/);
   assert.match(workerSource, /await cache\.addAll\(CORE_APP_SHELL\)/);
@@ -353,7 +353,7 @@ test('a temporary server error preserves and serves the good arcade shell', asyn
 
 test('an unrelated page or non-HTML response cannot replace the offline arcade', async () => {
   const worker = createWorker({ networkRoutes: new Map([['/', 'plain data']]) });
-  const cache = await worker.seedCache('amari-discovery-v214', [['/index.html', '<title>Arcade</title>']]);
+  const cache = await worker.seedCache('amari-discovery-v215', [['/index.html', '<title>Arcade</title>']]);
   const otherPage = await worker.dispatch('fetch', { request: navigationRequest('/robots.txt') });
   assert.equal(otherPage.responsePromise, undefined);
   const nonHtml = await worker.dispatch('fetch', { request: navigationRequest('/') });
@@ -483,11 +483,11 @@ test('fresh offline selectors keep illustrations even when another cover failed 
   ])});
   await (await worker.dispatch('install')).settle();
   assert.equal(worker.skipWaitingCalls, 1);
-  assert.equal(await worker.cachesByName.get('amari-discovery-v214').match(origin + covers[0]), undefined);
+  assert.equal(await worker.cachesByName.get('amari-discovery-v215').match(origin + covers[0]), undefined);
   const html = await worker.dispatch('fetch', { request: new Request(origin + covers[1]) });
   await html.responsePromise;
   await html.settle();
-  assert.equal(await worker.cachesByName.get('amari-discovery-v214').match(origin + covers[1]), undefined);
+  assert.equal(await worker.cachesByName.get('amari-discovery-v215').match(origin + covers[1]), undefined);
   worker.setOnline(false);
   const event = await worker.dispatch('fetch', {request:new Request(origin + covers[8])});
   assert.equal(await (await event.responsePromise).text(), 'paint');
@@ -501,7 +501,7 @@ test('first offline flight serves the hangar, rocket pieces and globe but reject
     } }),
   ])) });
   await (await worker.dispatch('install')).settle();
-  assert.equal(await worker.cachesByName.get('amari-discovery-v214').match(origin + flightArt[0]), undefined);
+  assert.equal(await worker.cachesByName.get('amari-discovery-v215').match(origin + flightArt[0]), undefined);
   worker.setOnline(false);
   for (const path of [...flightArt.slice(1), ...pairArt]) {
     const event = await worker.dispatch('fetch', { request: new Request(origin + path) });

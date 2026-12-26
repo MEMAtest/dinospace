@@ -1006,6 +1006,7 @@ export const GAME_LABELS = {
   shop: 'The Shop',
   band: 'The Band',
   racer: 'Star Racers',
+  wildpark: 'Wildlife Park',
   tunes: 'Piano Party',
   magicwords: 'Magic Words',
   numbertown: 'Number Town',

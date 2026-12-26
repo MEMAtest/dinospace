@@ -104,6 +104,15 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - **The train for two** (`games/train/TogetherTrain.jsx`, `PairPanels.jsx`, `pairPlan.js`): Together button in "My own". One loads passengers, the other drives; three deliveries, then swap. It plays on a copy in memory of the boys' own line (needs a train and two stations) or a ready-made loop, and saves nothing. A trip only counts once the train has really travelled (`arriving`).
 - `together/TogetherButton.jsx` and `together/Party.jsx` are shared by the Shop and the train.
 
+## v215: the Wildlife Park
+
+A new game for both boys (`src/components/games/wildpark/`), id `wildpark`. It takes over from Fact Finder, whose old address opens the park.
+
+- Go drives the truck round one 3D park to an animal. Three jobs make a day: build a home (right ground, then the missing fence pieces out of ten), feed, count, or wash. Twelve animals move in one by one; the ones he helped in World Quest come first.
+- Amari gets sums as he does well (ten minus the fence, sharing food equally). Askia never gets a sum, counts to four at most, and Pip finishes a step if he does nothing.
+- On the map, touching a home tells a fact, and the round hut opens sixteen nature pages, which use Fact Finder's pictures (`src/data/factFinder.js` stays for these).
+- `parkPlan.js` jobs and save (`<id>_wild_park_v1`), `parkWords.js` every spoken line, `parkModels.js` models, `parkWorld.js` the 3D world, `WildPark.jsx` the screen. The map and home cameras are fitted to the screen shape, so every target stays on screen.
+
 ## v214: one smooth Rescue Street, and a clearer Time Teller
 
 **Rescue Street** (`src/components/little/games/RescueStreet.jsx`, `little/games/rescue/`) is now one 3D street. The engine, its two drivers, the houses, the towers and the station are all built at once in `streetWorld.js`; stopping only eases the camera closer, so nothing is swapped and nothing shakes (the camera is held relative to the engine). `streetModels.js` holds the models, `streetWords.js` the new spoken lines. The plan and the save (`rescueStreetPlan.js`, `<id>_rescue_street_v1`) are unchanged. `FireRescue.jsx` and `LadderRescue.jsx` stay for their own addresses.
@@ -111,7 +120,7 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 
 **Time Teller**: numbers sit outside the hands; the short hand is red and stops well inside, the long hand is blue and reaches the numbers (`time/Hands.jsx`). A five-question quiz follows each day and has its own button (`time/ClockQuiz.jsx`, `time/clockQuiz.js`).
 
-Agreed next, one release each: wildlife park for Amari (taking Fact Finder's animals), Build the Town (one game for all of Number Town), Space Explorer "fly, land, explore", German Garage "build it, then race it".
+Agreed next, one release each: Build the Town (one game for all of Number Town), Space Explorer "fly, land, explore", German Garage "build it, then race it".
 
 ## v213 (26 December 2026)
 

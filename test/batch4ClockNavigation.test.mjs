@@ -3,20 +3,6 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { gameReturnRoute, nextRouteHistoryState, parseRoute, routeHash, startupNavigation } from '../src/navigation.js';
 
-test('Fact Finder links return to the library after a reload without changing direct catalog launches', () => {
-  const factFinder = { name: 'game', id: 'factfinder' };
-  for (const target of ['solar', 'dino', 'worldmap']) {
-    const game = { name: 'game', id: target, ...(target === 'worldmap' ? { module: 'nature-lab' } : {}) };
-    const state = nextRouteHistoryState(factFinder, game, { depth: 2 }, 3);
-    assert.deepEqual(gameReturnRoute(game, state), factFinder);
-    const restored = startupNavigation(routeHash(game), state, 'reload');
-    assert.deepEqual(gameReturnRoute(parseRoute(restored.hash), restored.state), factFinder);
-    const direct = nextRouteHistoryState({ name: 'world', id: 'explore' }, game, state, 2);
-    assert.deepEqual(gameReturnRoute(game, direct), { name: 'world', id: 'explore' });
-  }
-  assert.deepEqual(gameReturnRoute({ name: 'game', id: 'letters' }, { factFinderOrigin: true }), { name: 'world', id: 'read-write' });
-});
-
 test('related clock lessons retain their curriculum origin across reload and same-game replacement', () => {
   const curriculum = { name: 'game', id: 'worldmap', module: 'time-detectives' };
   const clock = { name: 'game', id: 'timeteller' };
@@ -76,13 +62,13 @@ test('shared maths links wait for player selection and retain their destination 
   assert.deepEqual(startupNavigation('#/', { depth: 0, requestedGame: 'unknown' }, 'reload'), { hash: '#/', state: { depth: 0 } });
 });
 
- test('Fact Finder nature routes round-trip and retain their ordinary Explore parent', () => {
+ test('nature routes round-trip and retain their ordinary Explore parent', () => {
   for (const module of ['continents', 'nature-lab']) {
     const route = { name: 'game', id: 'worldmap', module };
     assert.deepEqual(parseRoute(routeHash(route)), route);
     assert.deepEqual(startupNavigation(routeHash(route), { depth: 2 }, 'reload'), { hash: routeHash(route), state: { depth: 2 } });
   }
-  assert.equal(routeHash({ name: 'game', id: 'factfinder', module: 'nature-lab' }), '#/play/factfinder');
+  assert.equal(routeHash({ name: 'game', id: 'wildpark', module: 'nature-lab' }), '#/play/wildpark');
 });
 
 test('malformed link encoding recovers at Home or the player chooser', () => {

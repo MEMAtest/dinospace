@@ -54,7 +54,7 @@ import { gameReturnRoute } from './navigation.js';
 const SHELF = LEARNING_WORLDS.flatMap(({ gameIds }) => gameIds).map(getGame).filter(Boolean);
 const MAX_RECENT_GAMES = 4;
 // These games already provide Back at each step, including internal screens.
-const GAME_OWNED_BACK = new Set([...JOURNEYS.map(({ id }) => id), 'jigsaws', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'band', 'rescuestreet', 'firerescue', 'fuelup', 'ladder', 'letters', 'words', 'storybooks', 'pattern', 'memory', 'timeteller', 'german', 'firstletters', 'bigtrace', 'worldmap', 'racer', 'tunes', 'magicwords']);
+const GAME_OWNED_BACK = new Set([...JOURNEYS.map(({ id }) => id), 'jigsaws', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'band', 'rescuestreet', 'firerescue', 'fuelup', 'ladder', 'letters', 'words', 'storybooks', 'pattern', 'memory', 'timeteller', 'german', 'firstletters', 'bigtrace', 'worldmap', 'racer', 'tunes', 'magicwords', 'wildpark']);
 // Askia's versions of these carry their own bar with Back, round and Options.
 const LITTLE_OWNED_BACK = new Set(['dino', 'shadowmatch', 'memory']);
 const SPOKEN_ARRIVALS = new Set(['make10', 'astronaut', 'codecadets', 'chess', 'spot', 'writingdesk', 'solar']);
@@ -62,7 +62,7 @@ const SOUND_PREFERENCE_KEY = 'amari-sound-on';
 // Leaving a game straight after opening it (a mis-tap) needs no confirmation;
 // after this long, a "leave the game?" check protects the child's progress.
 const CONFIRM_LEAVE_AFTER_MS = 10000;
-const NO_CHALLENGE_TRACKER = new Set(['make10', 'factfinder', 'memory', 'words', 'jet', 'letters', 'math', 'jigsaws', 'spot', 'solar', 'storybooks', 'worldmap', 'counting', 'trace', 'tictactoe', 'dino', 'addition', 'subtraction', 'timeteller', 'numberline', 'codecadets', 'writingdesk', 'astronaut', 'chess', 'colormix', 'artstudio', 'oddoneout', 'pattern', 'phonics', 'hangman', 'german']);
+const NO_CHALLENGE_TRACKER = new Set(['make10', 'memory', 'words', 'jet', 'letters', 'math', 'jigsaws', 'spot', 'solar', 'storybooks', 'worldmap', 'counting', 'trace', 'tictactoe', 'dino', 'addition', 'subtraction', 'timeteller', 'numberline', 'codecadets', 'writingdesk', 'astronaut', 'chess', 'colormix', 'artstudio', 'oddoneout', 'pattern', 'phonics', 'hangman', 'german']);
 const GrownUps = lazyGame(() => import('./components/grownups/GrownUps.jsx'));
 const ProgressDashboard = lazyGame(() => import('./components/games/ProgressDashboard.jsx'));
 const AmariCountTheStars = lazyGame(() => import('./components/games/AmariCountTheStars.jsx'));
@@ -136,7 +136,7 @@ const PlayerSession = ({
   const inStudio = Boolean(journey?.direct);
   const [journeyVisit, setJourneyVisit] = useState({ choosing: false, state: null });
   const exitDestination = inStudio ? journey.title : gameParent?.id === 'worldmap' ? 'Time Detectives'
-    : gameParent?.id === 'factfinder' ? 'Fact Finder' : little ? 'Home' : gameWorld?.title || 'Home';
+    : little ? 'Home' : gameWorld?.title || 'Home';
   const exitGame = useCallback(() => back({ toParent: inStudio || !little, toHome: little && !inStudio }), [back, inStudio, little]);
 
   const save = useCallback((key, value) => saveSafe(playerStorageKey(player.id, key), value), [player.id]);
@@ -229,7 +229,7 @@ const PlayerSession = ({
     // their own phase as they appear.
     gamePhaseRef.current = null;
     setSessionPhase('intro');
-    if (gameId !== 'factfinder') setRecentGames((current) => [tileFor(gameId, little), ...current.filter((id) => tileFor(id, little) !== tileFor(gameId, little))].slice(0, MAX_RECENT_GAMES));
+    setRecentGames((current) => [tileFor(gameId, little), ...current.filter((id) => tileFor(id, little) !== tileFor(gameId, little))].slice(0, MAX_RECENT_GAMES));
     const curriculumModule = gameId === 'worldmap' && ['continents', 'time-detectives', 'nature-lab'].includes(module) ? module : undefined;
     navigate({ name: 'game', id: gameId, ...(curriculumModule ? { module: curriculumModule } : {}) }, { replace });
   }, [little, navigate, playSfx]);
@@ -250,7 +250,7 @@ const PlayerSession = ({
       rewardsRef.current = next;
       setRewards(next);
       // These lessons hold their own receipt and Retry action beside the result.
-      const lessonOwnsRetry = Boolean(rewardToken && ['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch', 'rescuestreet', 'trainbuilder', 'marblerun', 'shop', 'band', 'jigsaws', 'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'magicwords'].includes(gameIdAtCall));
+      const lessonOwnsRetry = Boolean(rewardToken && ['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch', 'rescuestreet', 'trainbuilder', 'marblerun', 'shop', 'band', 'jigsaws', 'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'magicwords', 'wildpark'].includes(gameIdAtCall));
       setRewardSaveFailed(!next.persisted && !lessonOwnsRetry);
       const total = next.points;
       const earnedNow = next.persisted && STICKERS.findLast(sticker => next.earnedStickerIds.includes(sticker.id) && !savedStickerIds.includes(sticker.id));
@@ -335,7 +335,6 @@ const PlayerSession = ({
       onBack: exitGame,
       ...(!little && currentGame.id === 'timeteller' && gameParent?.id === 'worldmap'
         ? { backLabel: 'Back to Time Detectives' } : {}),
-      ...(gameParent?.id === 'factfinder' ? { backLabel: 'Back to Fact Finder' } : {}),
       onLaunchGame: (gameId, options = {}) => launchGame(gameId, 'click', options),
       initialModule: route.id === 'worldmap' ? route.module : undefined,
       playSfx,
@@ -455,7 +454,7 @@ const PlayerSession = ({
     <nav className="game-back-bar shared-game-exit" aria-label="Game navigation">
       <GameBackButton onClick={exitGame} label={`Back to ${exitDestination === 'Home' ? 'home' : exitDestination}`} />
       <span className="exit-title">{journey && journey.title !== currentGame.title ? `${journey.title} · ${currentGame.title}` : currentGame.title}</span>
-      {(['addition','numberline','subtraction','math','make10','rocketbuilder','timeteller','worldmap','phonics','hangman','factfinder','german','counting'].includes(currentGame.id)) && <Refresh/>}
+      {(['addition','numberline','subtraction','math','make10','rocketbuilder','timeteller','worldmap','phonics','hangman','german','counting'].includes(currentGame.id)) && <Refresh/>}
     </nav>
   ) : null;
 

@@ -17,6 +17,7 @@ import { QUIZ_LINES } from '../components/games/time/clockQuiz.js';
 import { QUEST_LINES } from '../components/games/worldquest/questWords.js';
 import { LITTLE_LINES } from '../components/games/worldquest/littleWords.js';
 import { RACE_LINES } from '../components/games/racer/raceWords.js';
+import { PARK_LINES } from '../components/games/wildpark/parkWords.js';
 import { TUNE_LINES } from '../components/games/tunes/tunesWords.js';
 import { MAGIC_LINES } from '../components/games/magicwords/spellWords.js';
 import { DISCOVERY_CREATURES, DISCOVERY_HABITATS } from './dinosaurDiscovery.js';
@@ -46,7 +47,7 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...LETTER_LINES,
   ...QUEST_LINES,
   ...LITTLE_LINES,
-  ...RACE_LINES,
+  ...RACE_LINES, ...PARK_LINES,
   ...TUNE_LINES,
   ...MAGIC_LINES,
   ...JOURNEYS.map(({ title }) => `${title}!`),

@@ -8,11 +8,11 @@ const PLAYABLE_GAME_IDS = [
   'memory', 'pattern', 'spot', 'trace', 'phonics', 'addition', 'subtraction',
   'astronaut', 'worldmap', 'counting', 'words', 'storybooks', 'colormix', 'oddoneout', 'timeteller', 'numberline', 'chess',
   'jigsaws', 'shadowmatch', 'rocketbuilder', 'fuelup', 'trainbuilder', 'marblerun', 'shop', 'band', 'rescuestreet', 'firerescue', 'ladder',
-  'blockbuilder', 'codecadets', 'writingdesk', 'factfinder', 'dinodiscovery', 'racer', 'tunes', 'magicwords',
+  'blockbuilder', 'codecadets', 'writingdesk', 'wildpark', 'dinodiscovery', 'racer', 'tunes', 'magicwords',
 ];
 
 const EXPECTED_GAME_IDS = [
-  'firstsounds', 'wordrescue', 'trace', 'magicwords', 'storybooks', 'numbertown', 'racer', 'shop', 'timeteller', 'rescuestreet', 'spaceexplorer', 'dinopark', 'german', 'worldmap', 'factfinder',
+  'firstsounds', 'wordrescue', 'trace', 'magicwords', 'storybooks', 'numbertown', 'racer', 'shop', 'timeteller', 'rescuestreet', 'spaceexplorer', 'dinopark', 'german', 'worldmap', 'wildpark',
   'codecadets', 'writingdesk', 'trainbuilder', 'blockbuilder', 'marblerun', 'band', 'tunes', 'rocketbuilder', 'artstudio', 'jigsaws', 'memory', 'eagleeyes', 'pattern', 'chess', 'tictactoe',
 ];
 
@@ -40,7 +40,7 @@ test('little explorer games all exist in a world and never include reading-heavy
   LITTLE_ONLY_GAME_IDS.forEach((id) => assert.equal(mapped.has(id), false, id));
   LITTLE_EXPLORER_GAME_IDS.forEach((id) => assert.ok(mapped.has(tileFor(id)) || LITTLE_ONLY_GAME_IDS.includes(id), id));
   // World Quest is his too: he gets his own missions there, with nothing to read.
-  ['words', 'wordrescue', 'firstsounds', 'hangman', 'trace', 'math', 'chess', 'letters', 'factfinder'].forEach((id) => assert.equal(LITTLE_EXPLORER_GAME_IDS.includes(id), false, id));
+  ['words', 'wordrescue', 'firstsounds', 'hangman', 'trace', 'math', 'chess', 'letters'].forEach((id) => assert.equal(LITTLE_EXPLORER_GAME_IDS.includes(id), false, id));
 });
 
 test('both maths homes give counting and the four chapter games an early route', () => {
