@@ -3,6 +3,7 @@ import { ArrowRight, Check, Map as MapIcon, Volume2, VolumeX } from 'lucide-reac
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import HandHint from '../../little/HandHint.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
+import { useWholeTaps } from '../../shared/useWholeTaps.js';
 import { getFactFinderEntry } from '../../../data/factFinder.js';
 import { keepVoices } from '../../../data/keepVoices.js';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
@@ -555,9 +556,9 @@ function Park({
     } else if (step?.do === 'give') throwOne();
   };
   // The park and a visit answer a whole tap, so nothing new can appear under a finger that is still down.
-  const tap = (event) => {
-    if (event.target.closest('button') || !world.current || hut !== null) return;
-    const [x, y] = spotOf(event),
+  const tap = (clientX, clientY) => {
+    if (!world.current || hut !== null) return;
+    const [x, y] = spotOf({ clientX, clientY }),
       w = world.current;
     if (view === 'park') {
       const near = w
@@ -567,6 +568,7 @@ function Park({
       if (near && near.far < Math.max(56, host.current.clientWidth / 13)) visit(near.id);
     } else if (view === 'visit') another();
   };
+  const whole = useWholeTaps(`${view}-${hut === null}`, tap);
   const steady = useSteadyTaps(`${view}-${step?.do}-${hut === null}`);
   const move = (event) => {
     if (!event.isPrimary || !event.buttons || !world.current) return;
@@ -710,11 +712,19 @@ function Park({
         onKeyDown={keys}
         onKeyUp={() => world.current?.hold(false)}
         {...steady}
-        onClick={tap}
-        onPointerDown={down}
+        onPointerDown={(event) => {
+          whole.onPointerDown(event);
+          down(event);
+        }}
         onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
+        onPointerUp={(event) => {
+          whole.onPointerUp(event);
+          up(event);
+        }}
+        onPointerCancel={(event) => {
+          whole.onPointerCancel(event);
+          up(event);
+        }}
         onContextMenu={(event) => event.preventDefault()}
       >
         {broken && (

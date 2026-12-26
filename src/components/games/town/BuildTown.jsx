@@ -3,6 +3,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, DoorOpen, Map as MapI
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import HandHint from '../../little/HandHint.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
+import { useWholeTaps } from '../../shared/useWholeTaps.js';
 import { keepVoices } from '../../../data/keepVoices.js';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { useCrew } from '../worldquest/useCrew.js';
@@ -588,9 +589,9 @@ function Town({
       if (i !== null) lamp(i);
     }
   };
-  const tap = (event) => {
-    if (event.target.closest('button') || !world.current) return;
-    const [x, y] = spotOf(event),
+  const tap = (clientX, clientY) => {
+    if (!world.current) return;
+    const [x, y] = spotOf({ clientX, clientY }),
       w = world.current;
     if (view === 'visit') {
       playSfx?.('pop');
@@ -605,6 +606,7 @@ function Town({
       .sort((a, b) => a.far - b.far)[0];
     if (near && near.far < Math.max(52, host.current.clientWidth / 14)) look(near.i);
   };
+  const whole = useWholeTaps(`${view}`, tap);
   const steady = useSteadyTaps(`${view}-${step?.do}-${at}`);
   const move = (event) => {
     const f = finger.current;
@@ -756,11 +758,19 @@ function Town({
         aria-label={view === 'map' ? 'Your town' : 'The building site'}
         onKeyDown={keys}
         {...steady}
-        onClick={tap}
-        onPointerDown={down}
+        onPointerDown={(event) => {
+          whole.onPointerDown(event);
+          down(event);
+        }}
         onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
+        onPointerUp={(event) => {
+          whole.onPointerUp(event);
+          up(event);
+        }}
+        onPointerCancel={(event) => {
+          whole.onPointerCancel(event);
+          up(event);
+        }}
         onContextMenu={(event) => event.preventDefault()}
       >
         {broken && (
