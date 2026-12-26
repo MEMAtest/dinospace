@@ -11,116 +11,564 @@ import { GEMS, LONG, createSpaceWorld } from './spaceWorld.js';
 
 const JOB_PIC = { gather: '✋', fix: '🔧', place: '💡', drill: '💧' };
 
-function Space({ playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange }) {
-  const little = !bigKid, reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
-  const [log, setLog] = useState(() => readLog(playerId)), now = useRef(log), [trip, setTrip] = useState(null), [view, setView] = useState('map'), [step, setStep] = useState('pick'), [ready, setReady] = useState(false), [broken, setBroken] = useState(false);
-  const [asked, setAsked] = useState([SAY.pick]), [found, setFound] = useState([]), [tally, setTally] = useState(0), [locked, setLocked] = useState(false), [hint, setHint] = useState(0), [touches, setTouches] = useState(0);
-  const host = useRef(null), world = useRef(null), act = useRef({}), mark = useRef(null), bar = useRef(null), finger = useRef(null), misses = useRef(0), wanted = useRef(null), { say, then, left, soon, stop } = useCrew(soundOn);
-  const store = useCallback((next) => { now.current = next; setLog(next); writeLog(playerId, next); }, [playerId, setLog]);
-  const tell = useCallback((lines) => { say(lines[0]); lines.slice(1).forEach((line) => then(line)); }, [say, then]);
-  const open = useCallback((next, lines, quiet = false) => { setStep(next); setAsked(lines); setHint(0); setLocked(false); if (!quiet) tell(lines); }, [tell]);
+function Space({
+  playerId,
+  bigKid,
+  soundOn,
+  onToggleSound,
+  playSfx,
+  cancelNarration,
+  onBack,
+  onCelebrate,
+  onGameEvent,
+  onPhaseChange,
+}) {
+  const little = !bigKid,
+    reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
+  const [log, setLog] = useState(() => readLog(playerId)),
+    now = useRef(log),
+    [trip, setTrip] = useState(null),
+    [view, setView] = useState('map'),
+    [step, setStep] = useState('pick'),
+    [ready, setReady] = useState(false),
+    [broken, setBroken] = useState(false);
+  const [asked, setAsked] = useState([SAY.pick]),
+    [found, setFound] = useState([]),
+    [tally, setTally] = useState(0),
+    [locked, setLocked] = useState(false),
+    [hint, setHint] = useState(0),
+    [touches, setTouches] = useState(0);
+  const host = useRef(null),
+    world = useRef(null),
+    act = useRef({}),
+    mark = useRef(null),
+    bar = useRef(null),
+    finger = useRef(null),
+    misses = useRef(0),
+    wanted = useRef(null),
+    { say, then, left, soon, stop } = useCrew(soundOn);
+  const store = useCallback(
+    (next) => {
+      now.current = next;
+      setLog(next);
+      writeLog(playerId, next);
+    },
+    [playerId, setLog],
+  );
+  const tell = useCallback(
+    (lines) => {
+      say(lines[0]);
+      lines.slice(1).forEach((line) => then(line));
+    },
+    [say, then],
+  );
+  const open = useCallback(
+    (next, lines, quiet = false) => {
+      setStep(next);
+      setAsked(lines);
+      setHint(0);
+      setLocked(false);
+      if (!quiet) tell(lines);
+    },
+    [tell],
+  );
 
-  useEffect(() => { onPhaseChange?.('play'); }, [onPhaseChange]);
+  useEffect(() => {
+    onPhaseChange?.('play');
+  }, [onPhaseChange]);
   useEffect(() => keepVoices(SPACE_LINES), []);
   useEffect(() => {
-    const canvas = document.createElement('canvas'); canvas.className = 'wp-canvas'; canvas.setAttribute('aria-hidden', 'true'); host.current.prepend(canvas); let made = null;
-    try { made = createSpaceWorld(canvas, { reduced, who: playerId === 'askia' ? 'askia' : 'amari', on: (event, detail) => act.current.on?.(event, detail), onLost: () => setBroken(true) }); canvas.space = made; world.current = made; queueMicrotask(() => setReady(true)); }
-    catch (error) { console.warn('Space Explorer needs 3D pictures', error); made?.dispose(); canvas.remove(); queueMicrotask(() => setBroken(true)); return undefined; }
-    return () => { world.current = null; made.dispose(); delete canvas.space; canvas.remove(); };
+    const canvas = document.createElement('canvas');
+    canvas.className = 'wp-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    host.current.prepend(canvas);
+    let made = null;
+    try {
+      made = createSpaceWorld(canvas, {
+        reduced,
+        who: playerId === 'askia' ? 'askia' : 'amari',
+        on: (event, detail) => act.current.on?.(event, detail),
+        onLost: () => setBroken(true),
+      });
+      canvas.space = made;
+      world.current = made;
+      queueMicrotask(() => setReady(true));
+    } catch (error) {
+      console.warn('Space Explorer needs 3D pictures', error);
+      made?.dispose();
+      canvas.remove();
+      queueMicrotask(() => setBroken(true));
+      return undefined;
+    }
+    return () => {
+      world.current = null;
+      made.dispose();
+      delete canvas.space;
+      canvas.remove();
+    };
   }, [playerId, reduced]);
 
   // ---- the map: any planet he likes, and later a riddle -------------------------------------------------
-  const toMap = useCallback((lines = [], at = null) => {
-    stop(); misses.current = 0; const next = nextPlace(now.current), riddle = riddleNow(now.current, little); wanted.current = riddle ? next : null; world.current?.map(now.current.done, at); setTrip(null); setFound([]); setTally(0); setView('map');
-    const ask = [riddle ? CLUE[next] : SAY.pick]; open('pick', ask, true); tell([...lines, ...ask]);
-  }, [little, open, stop, tell]);
+  const toMap = useCallback(
+    (lines = [], at = null) => {
+      stop();
+      misses.current = 0;
+      const next = nextPlace(now.current),
+        riddle = riddleNow(now.current, little);
+      wanted.current = riddle ? next : null;
+      world.current?.map(now.current.done, at);
+      setTrip(null);
+      setFound([]);
+      setTally(0);
+      setView('map');
+      const ask = [riddle ? CLUE[next] : SAY.pick];
+      open('pick', ask, true);
+      tell([...lines, ...ask]);
+    },
+    [little, open, stop, tell],
+  );
   const greeted = useRef(false);
-  useEffect(() => { if (!ready || greeted.current) return; greeted.current = true; const next = nextPlace(now.current), riddle = riddleNow(now.current, little); wanted.current = riddle ? next : null; world.current.map(now.current.done, null); soon(500, () => { const ask = riddle ? CLUE[next] : SAY.pick; setAsked([ask]); say(SAY.hello); then(ask); }); }, [little, ready, say, soon, then]);
+  useEffect(() => {
+    if (!ready || greeted.current) return;
+    greeted.current = true;
+    const next = nextPlace(now.current),
+      riddle = riddleNow(now.current, little);
+    wanted.current = riddle ? next : null;
+    world.current.map(now.current.done, null);
+    soon(500, () => {
+      const ask = riddle ? CLUE[next] : SAY.pick;
+      setAsked([ask]);
+      say(SAY.hello);
+      then(ask);
+    });
+  }, [little, ready, say, soon, then]);
   const pick = (id) => {
     if (locked || !id) return;
-    if (wanted.current && id !== wanted.current) { misses.current += 1; playSfx?.('boing'); onGameEvent?.('spaceexplorer', 'answer_incorrect', { correct: false, masteryEligible: false }); tell([thatIs(id), CLUE[wanted.current]]); if (misses.current > 1) world.current.light(wanted.current); setHint(0); return; }
-    stop(); setLocked(true); setHint(0); playSfx?.('success'); world.current.light(id); setTrip(planTrip(now.current, id, little)); tell([flyTo(id), COUNTDOWN]);
-    soon(left() + 200, () => { playSfx?.('whoosh'); setView('fly'); world.current.fly(id); open('fly', [SAY.off]); });
+    if (wanted.current && id !== wanted.current) {
+      misses.current += 1;
+      playSfx?.('boing');
+      onGameEvent?.('spaceexplorer', 'answer_incorrect', { correct: false, masteryEligible: false });
+      tell([thatIs(id), CLUE[wanted.current]]);
+      if (misses.current > 1) world.current.light(wanted.current);
+      setHint(0);
+      return;
+    }
+    stop();
+    setLocked(true);
+    setHint(0);
+    playSfx?.('success');
+    world.current.light(id);
+    setTrip(planTrip(now.current, id, little));
+    tell([flyTo(id), COUNTDOWN]);
+    soon(left() + 200, () => {
+      playSfx?.('whoosh');
+      setView('fly');
+      world.current.fly(id);
+      open('fly', [SAY.off]);
+    });
   };
 
   // ---- on the ground -------------------------------------------------------------------------------------------
   const finish = () => {
-    const done = finishTrip(now.current, trip.id, found); store(done); onGameEvent?.('spaceexplorer', 'level_completed', { level: done.trips }); onCelebrate?.('Space explorer!', 2, 0, 'spaceexplorer', { quiet: true, rewardToken: rewardClaimToken('spaceexplorer', `trip-${done.trips}`) });
-    playSfx?.('levelup-big'); world.current.party(); world.current.joy(3); open('home', [DONE[trip.id], SAY.home]); setAsked([SAY.home]); world.current.home();
+    const done = finishTrip(now.current, trip.id, found);
+    store(done);
+    onGameEvent?.('spaceexplorer', 'level_completed', { level: done.trips });
+    onCelebrate?.('Space explorer!', 2, 0, 'spaceexplorer', {
+      quiet: true,
+      rewardToken: rewardClaimToken('spaceexplorer', `trip-${done.trips}`),
+    });
+    playSfx?.('levelup-big');
+    world.current.party();
+    world.current.joy(3);
+    open('home', [DONE[trip.id], SAY.home]);
+    setAsked([SAY.home]);
+    world.current.home();
   };
   const reach = (thing) => {
     const w = world.current;
-    if (thing.type === 'find') { w.found(thing.kind); playSfx?.('chime'); setFound((all) => (all.includes(thing.kind) ? all : [...all, thing.kind])); store(noteFind(now.current, trip.id, thing.kind)); say(FACT[trip.id][thing.kind]); w.gazeFor(Math.max(3.5, left() / 1000 + 0.4)); setHint(0); return; }
-    if (thing.type === 'rocket') { playSfx?.('doorbell'); open('go', [SAY.ready]); return; }
-    if (step !== 'job') return; const n = tally + 1; setHint(0);
-    if (thing.type === 'machine') { const rest = w.fit(); if (rest < 0) return; playSfx?.('clack'); setTally(n); if (rest) { setAsked([SAY.another]); tell([NUMBER[n - 1], SAY.another]); } else { w.run(); finish(); } return; }
-    if (trip.job === 'fix') { if (!w.carry(thing.i)) return; playSfx?.('pop'); setAsked([SAY.bring]); say(SAY.bring); return; }
-    if (trip.job === 'drill') { w.drill(); playSfx?.('clank'); open('drill', [SAY.hold]); return; }
-    if (!(trip.job === 'place' ? w.turnOn(thing.i) : w.take(thing.i))) return; playSfx?.('pop'); setTally(n); say(NUMBER[n - 1]); if (n >= trip.many) { setLocked(true); soon(left() + 200, finish); }
+    if (thing.type === 'find') {
+      w.found(thing.kind);
+      playSfx?.('chime');
+      setFound((all) => (all.includes(thing.kind) ? all : [...all, thing.kind]));
+      store(noteFind(now.current, trip.id, thing.kind));
+      say(FACT[trip.id][thing.kind]);
+      w.gazeFor(Math.max(3.5, left() / 1000 + 0.4));
+      setHint(0);
+      return;
+    }
+    if (thing.type === 'rocket') {
+      playSfx?.('doorbell');
+      open('go', [SAY.ready]);
+      return;
+    }
+    if (step !== 'job') return;
+    const n = tally + 1;
+    setHint(0);
+    if (thing.type === 'machine') {
+      const rest = w.fit();
+      if (rest < 0) return;
+      playSfx?.('clack');
+      setTally(n);
+      if (rest) {
+        setAsked([SAY.another]);
+        tell([NUMBER[n - 1], SAY.another]);
+      } else {
+        w.run();
+        finish();
+      }
+      return;
+    }
+    if (trip.job === 'fix') {
+      if (!w.carry(thing.i)) return;
+      playSfx?.('pop');
+      setAsked([SAY.bring]);
+      say(SAY.bring);
+      return;
+    }
+    if (trip.job === 'drill') {
+      w.drill();
+      playSfx?.('clank');
+      open('drill', [SAY.hold]);
+      return;
+    }
+    if (!(trip.job === 'place' ? w.turnOn(thing.i) : w.take(thing.i))) return;
+    playSfx?.('pop');
+    setTally(n);
+    say(NUMBER[n - 1]);
+    if (n >= trip.many) {
+      setLocked(true);
+      soon(left() + 200, finish);
+    }
   };
-  useEffect(() => { act.current.on = (event, detail) => {
-    if (event === 'gem') { playSfx?.('chime'); setTally(detail); }
-    else if (event === 'arrive') { world.current.hold(false); setTally(0); setView('land'); world.current.ground(trip); open('land', [SAY.land]); soon(1400, () => { if (finger.current) world.current?.hold(true); }); }
-    else if (event === 'down') { finger.current = null; world.current.hold(false); playSfx?.('clank'); setLocked(true); say(SAY.down); soon(1300, () => { world.current.out(); setView('walk'); open('job', [JOB[trip.id]], true); tell([LANDED[trip.id], JOB[trip.id]]); }); }
-    else if (event === 'near') reach(detail); else if (event === 'drilling') { if (bar.current) bar.current.style.width = `${detail * 100}%`; }
-    else if (event === 'water') { finger.current = null; world.current.hold(false); playSfx?.('splash'); finish(); }
-    else if (event === 'gone') { const { id } = trip, first = now.current.done[id] === 1; toMap(first && MAP.every((one) => now.current.done[one]) ? [SAY.all] : [first ? SAY.badge : SAY.back], id); }
-  }; });
-  const blast = () => { if (step !== 'go' || locked) return; stop(); setLocked(true); setHint(0); playSfx?.('whoosh'); setView('leave'); say(COUNTDOWN); soon(left(), () => world.current.leave()); };
+  useEffect(() => {
+    act.current.on = (event, detail) => {
+      if (event === 'gem') {
+        playSfx?.('chime');
+        setTally(detail);
+      } else if (event === 'arrive') {
+        world.current.hold(false);
+        setTally(0);
+        setView('land');
+        world.current.ground(trip);
+        open('land', [SAY.land]);
+        soon(1400, () => {
+          if (finger.current) world.current?.hold(true);
+        });
+      } else if (event === 'down') {
+        finger.current = null;
+        world.current.hold(false);
+        playSfx?.('clank');
+        setLocked(true);
+        say(SAY.down);
+        soon(1300, () => {
+          world.current.out();
+          setView('walk');
+          open('job', [JOB[trip.id]], true);
+          tell([LANDED[trip.id], JOB[trip.id]]);
+        });
+      } else if (event === 'near') reach(detail);
+      else if (event === 'drilling') {
+        if (bar.current) bar.current.style.width = `${detail * 100}%`;
+      } else if (event === 'water') {
+        finger.current = null;
+        world.current.hold(false);
+        playSfx?.('splash');
+        finish();
+      } else if (event === 'gone') {
+        const { id } = trip,
+          first = now.current.done[id] === 1;
+        toMap(first && MAP.every((one) => now.current.done[one]) ? [SAY.all] : [first ? SAY.badge : SAY.back], id);
+      }
+    };
+  });
+  const blast = () => {
+    if (step !== 'go' || locked) return;
+    stop();
+    setLocked(true);
+    setHint(0);
+    playSfx?.('whoosh');
+    setView('leave');
+    say(COUNTDOWN);
+    soon(left(), () => world.current.leave());
+  };
 
   // ---- a hand that shows him, and the question again. Nothing here ever plays for him. --------------------------
-  const active = ready && !broken && !locked && view !== 'leave', holding = ['fly', 'land', 'drill'].includes(step);
+  const active = ready && !broken && !locked && view !== 'leave',
+    holding = ['fly', 'land', 'drill'].includes(step);
   useEffect(() => {
-    if (!active || hint > 2) return undefined; const timer = setTimeout(() => { if (finger.current || document.querySelector('[role="dialog"][aria-modal="true"]')) { setTouches((n) => n + 1); return; } if (hint === 0 ? !holding : hint === 1) tell(asked); if (hint === 1 && view === 'map') world.current.light(wanted.current ?? nextPlace(now.current)); setHint((n) => n + 1); }, left() + (holding ? 3500 : little ? 6000 : 9000)); return () => clearTimeout(timer);
+    if (!active || hint > 2) return undefined;
+    const timer = setTimeout(
+      () => {
+        if (finger.current || document.querySelector('[role="dialog"][aria-modal="true"]')) {
+          setTouches((n) => n + 1);
+          return;
+        }
+        if (hint === 0 ? !holding : hint === 1) tell(asked);
+        if (hint === 1 && view === 'map') world.current.light(wanted.current ?? nextPlace(now.current));
+        setHint((n) => n + 1);
+      },
+      left() + (holding ? 3500 : little ? 6000 : 9000),
+    );
+    return () => clearTimeout(timer);
   }, [active, asked, hint, holding, left, little, step, tally, tell, touches, view]);
   useEffect(() => {
-    if (!ready) return undefined; const put = () => {
-      const w = world.current; if (!w || !mark.current) return; const box = host.current, spot = view === 'map' ? w.spot(wanted.current ?? nextPlace(now.current)) : view === 'walk' && !holding ? w.next() : { x: box.clientWidth / 2, y: box.clientHeight * 0.7 };
-      if (spot) { mark.current.style.left = `${spot.back ? box.clientWidth / 2 : Math.min(box.clientWidth - 60, Math.max(20, spot.x))}px`; mark.current.style.top = `${spot.back ? box.clientHeight * 0.86 : Math.min(box.clientHeight - 60, Math.max(20, spot.y))}px`; } if (view === 'fly' && bar.current) bar.current.style.width = `${w.state().s / LONG * 100}%`;
-    }; put(); const timer = setInterval(put, 100); return () => clearInterval(timer);
+    if (!ready) return undefined;
+    const put = () => {
+      const w = world.current;
+      if (!w || !mark.current) return;
+      const box = host.current,
+        spot =
+          view === 'map'
+            ? w.spot(wanted.current ?? nextPlace(now.current))
+            : view === 'walk' && !holding
+              ? w.next()
+              : { x: box.clientWidth / 2, y: box.clientHeight * 0.7 };
+      if (spot) {
+        mark.current.style.left = `${spot.back ? box.clientWidth / 2 : Math.min(box.clientWidth - 60, Math.max(20, spot.x))}px`;
+        mark.current.style.top = `${spot.back ? box.clientHeight * 0.86 : Math.min(box.clientHeight - 60, Math.max(20, spot.y))}px`;
+      }
+      if (view === 'fly' && bar.current) bar.current.style.width = `${(w.state().s / LONG) * 100}%`;
+    };
+    put();
+    const timer = setInterval(put, 100);
+    return () => clearInterval(timer);
   }, [holding, ready, view]);
   const pointing = active && hint > (holding ? 0 : 1);
 
   // ---- touching the picture -----------------------------------------------------------------------------------------
-  const spotOf = (event) => { const box = host.current.getBoundingClientRect(); return [event.clientX - box.left, event.clientY - box.top]; };
+  const spotOf = (event) => {
+    const box = host.current.getBoundingClientRect();
+    return [event.clientX - box.left, event.clientY - box.top];
+  };
   const down = (event) => {
-    if (!event.isPrimary || event.target.closest('button') || !world.current) return; const [x, y] = spotOf(event), w = world.current; setTouches((n) => n + 1);
-    if (view === 'map') { pick(w.pick(x, y)); return; } if (locked) return; event.currentTarget.setPointerCapture?.(event.pointerId); finger.current = { id: event.pointerId, x, y, t: performance.now() }; setHint(0);
-    if (holding) w.hold(true, x, y); else if (view === 'walk') w.walkTo(x, y);
+    if (!event.isPrimary || event.target.closest('button') || !world.current) return;
+    const [x, y] = spotOf(event),
+      w = world.current;
+    setTouches((n) => n + 1);
+    if (view === 'map') {
+      pick(w.pick(x, y));
+      return;
+    }
+    if (locked) return;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    finger.current = { id: event.pointerId, x, y, t: performance.now() };
+    setHint(0);
+    if (holding) w.hold(true, x, y);
+    else if (view === 'walk') w.walkTo(x, y);
   };
-  const move = (event) => { const f = finger.current; if (!f || f.id !== event.pointerId) return; [f.x, f.y] = spotOf(event); if (holding) world.current?.hold(true, f.x, f.y); };
-  const lift = useCallback(() => { const f = finger.current; if (!f) return; finger.current = null; world.current?.hold(false); if (f.led) world.current?.stop(); setTouches((n) => n + 1); }, []);
-  const up = (event) => { if (finger.current?.id === event.pointerId) lift(); };
+  const move = (event) => {
+    const f = finger.current;
+    if (!f || f.id !== event.pointerId) return;
+    [f.x, f.y] = spotOf(event);
+    if (holding) world.current?.hold(true, f.x, f.y);
+  };
+  const lift = useCallback(() => {
+    const f = finger.current;
+    if (!f) return;
+    finger.current = null;
+    world.current?.hold(false);
+    if (f.led) world.current?.stop();
+    setTouches((n) => n + 1);
+  }, []);
+  const up = (event) => {
+    if (finger.current?.id === event.pointerId) lift();
+  };
   // A finger that stays down leads him along, and he stops when it lifts.
-  useEffect(() => { if (view !== 'walk' || holding) return undefined; const timer = setInterval(() => { const f = finger.current; if (!f || performance.now() - f.t < 380) return; f.led = true; world.current?.keep(f.x, f.y); }, 120); return () => clearInterval(timer); }, [holding, view]);
-  useEffect(() => { const hide = () => { if (document.hidden) lift(); }; window.addEventListener('blur', lift); document.addEventListener('visibilitychange', hide); return () => { window.removeEventListener('blur', lift); document.removeEventListener('visibilitychange', hide); }; }, [lift]);
+  useEffect(() => {
+    if (view !== 'walk' || holding) return undefined;
+    const timer = setInterval(() => {
+      const f = finger.current;
+      if (!f || performance.now() - f.t < 380) return;
+      f.led = true;
+      world.current?.keep(f.x, f.y);
+    }, 120);
+    return () => clearInterval(timer);
+  }, [holding, view]);
+  useEffect(() => {
+    const hide = () => {
+      if (document.hidden) lift();
+    };
+    window.addEventListener('blur', lift);
+    document.addEventListener('visibilitychange', hide);
+    return () => {
+      window.removeEventListener('blur', lift);
+      document.removeEventListener('visibilitychange', hide);
+    };
+  }, [lift]);
   const keys = (event) => {
-    if (![' ', 'Enter'].includes(event.key) || event.target.closest('button') || !world.current) return; event.preventDefault(); if (event.repeat) return; setTouches((n) => n + 1); const w = world.current;
-    if (view === 'map') pick(wanted.current ?? nextPlace(now.current)); else if (locked) return; else if (holding) { finger.current = { id: 'key', t: performance.now() }; setHint(0); w.hold(true); } else if (step === 'go') blast(); else { const to = w.next(); if (to) w.walkTo(to.x, to.y); }
+    if (![' ', 'Enter'].includes(event.key) || event.target.closest('button') || !world.current) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    setTouches((n) => n + 1);
+    const w = world.current;
+    if (view === 'map') pick(wanted.current ?? nextPlace(now.current));
+    else if (locked) return;
+    else if (holding) {
+      finger.current = { id: 'key', t: performance.now() };
+      setHint(0);
+      w.hold(true);
+    } else if (step === 'go') blast();
+    else {
+      const to = w.next();
+      if (to) w.walkTo(to.x, to.y);
+    }
   };
-  const keyUp = (event) => { if ([' ', 'Enter'].includes(event.key) && finger.current?.id === 'key') lift(); };
+  const keyUp = (event) => {
+    if ([' ', 'Enter'].includes(event.key) && finger.current?.id === 'key') lift();
+  };
 
-  const at = view === 'map' ? 0 : view === 'fly' ? 1 : view === 'land' ? 2 : ['job', 'drill'].includes(step) ? 3 : 4, pics = ['🪐', '🚀', '🛬', trip ? JOB_PIC[trip.job] : '🔧', '🏠'], been = MAP.filter((id) => log.done[id]).length, face = trip && trip.id !== 'moon' ? `/models/solar-v1/${trip.id}.png` : null;
-  return <div className="wp-game sx-game" data-board-focus="" data-view={view} data-step={step} data-locked={locked || undefined} data-place={trip?.id}>
-    <header className="little-focus-header game-back-bar">
-      <GameBackButton onClick={view === 'map' ? onBack : () => { playSfx?.('tap'); toMap(); }} label={view === 'map' ? 'Back' : 'Back to the planets'} />
-      <h1 className="sr-only">Space Explorer</h1>
-      {view === 'map' ? <p className="bt-count sx-badges" aria-label={`${been} of ${MAP.length} space badges`}>{MAP.map((id, i) => <i key={id} data-on={i < been || undefined}>⭐</i>)}</p>
-        : <ol className="wp-jobs" aria-label={`Step ${at} of 4`}>{pics.slice(1).map((pic, i) => <li key={pic} data-state={i + 1 < at ? 'done' : i + 1 === at ? 'now' : 'next'}>{i + 1 < at ? <Check aria-hidden="true" /> : <em aria-hidden="true">{pic}</em>}</li>)}</ol>}
-      <button type="button" className="wp-sound" onClick={() => { cancelNarration?.(); onToggleSound?.(); }} aria-label={soundOn ? 'Turn sound off' : 'Turn sound on'}>{soundOn ? <Volume2 /> : <VolumeX />}</button>
-    </header>
-    <main ref={host} className="wp-stage" tabIndex={0} aria-label={view === 'map' ? 'The planets' : `A trip to ${trip ? NAME[trip.id] : 'space'}`} onKeyDown={keys} onKeyUp={keyUp} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(event) => event.preventDefault()}>
-      {broken && <p className="wp-broken" role="alert">Space cannot be drawn just now. Go back and try again.</p>}
-      <i ref={mark} className="wp-mark" aria-hidden="true" />
-      {active && <button type="button" className="wp-ask" onClick={() => { setTouches((n) => n + 1); tell(asked); }} aria-label={`Hear it again: ${asked.join(' ')}`}><span className="wp-ear">{view === 'map' ? <em className="bt-pic" aria-hidden="true">{asked[0] === SAY.pick ? '🚀' : '❓'}</em> : at > 2 ? <em className="bt-pic" aria-hidden="true">{pics[at]}</em> : face ? <img src={face} alt="" /> : <i className="sx-moon" />}<Volume2 aria-hidden="true" /></span>{!soundOn && <em>{asked.join(' ')}</em>}</button>}
-      {view === 'fly' && <p className="sx-way" aria-hidden="true"><span><i ref={bar} /></span>{face ? <img src={face} alt="" /> : <i className="sx-moon" />}</p>}
-      {view === 'fly' && <p className="wp-count sx-got" aria-label={`${tally} of ${GEMS} stars`}><b>⭐ {tally}</b></p>}
-      {step === 'drill' && <p className="sx-way" aria-hidden="true"><span><i ref={bar} /></span><em>💧</em></p>}
-      {view === 'walk' && <p className="sx-finds" aria-label={`${found.length} of ${FINDS} things found`}>{Array.from({ length: FINDS }, (_, i) => <i key={i} data-on={i < found.length || undefined}>⭐</i>)}</p>}
-      {view === 'walk' && step === 'job' && tally > 0 && <p className="wp-count sx-tally" aria-hidden="true"><b key={tally}>{tally}</b></p>}
-      {step === 'go' && view === 'walk' && <button type="button" className="wp-go sx-blast" data-keep-going="" onClick={blast} aria-label="Fly home"><span aria-hidden="true">🚀</span></button>}
-      <HandHint show={pointing} mode={holding ? 'hold' : 'tap'} from={() => (step === 'go' ? host.current?.querySelector('.sx-blast') : mark.current)} />
-    </main>
-  </div>;
+  const at = view === 'map' ? 0 : view === 'fly' ? 1 : view === 'land' ? 2 : ['job', 'drill'].includes(step) ? 3 : 4,
+    pics = ['🪐', '🚀', '🛬', trip ? JOB_PIC[trip.job] : '🔧', '🏠'],
+    been = MAP.filter((id) => log.done[id]).length,
+    face = trip && trip.id !== 'moon' ? `/models/solar-v1/${trip.id}.png` : null;
+  return (
+    <div
+      className="wp-game sx-game"
+      data-board-focus=""
+      data-view={view}
+      data-step={step}
+      data-locked={locked || undefined}
+      data-place={trip?.id}
+    >
+      <header className="little-focus-header game-back-bar">
+        <GameBackButton
+          onClick={
+            view === 'map'
+              ? onBack
+              : () => {
+                  playSfx?.('tap');
+                  toMap();
+                }
+          }
+          label={view === 'map' ? 'Back' : 'Back to the planets'}
+        />
+        <h1 className="sr-only">Space Explorer</h1>
+        {view === 'map' ? (
+          <p className="bt-count sx-badges" aria-label={`${been} of ${MAP.length} space badges`}>
+            {MAP.map((id, i) => (
+              <i key={id} data-on={i < been || undefined}>
+                ⭐
+              </i>
+            ))}
+          </p>
+        ) : (
+          <ol className="wp-jobs" aria-label={`Step ${at} of 4`}>
+            {pics.slice(1).map((pic, i) => (
+              <li key={pic} data-state={i + 1 < at ? 'done' : i + 1 === at ? 'now' : 'next'}>
+                {i + 1 < at ? <Check aria-hidden="true" /> : <em aria-hidden="true">{pic}</em>}
+              </li>
+            ))}
+          </ol>
+        )}
+        <button
+          type="button"
+          className="wp-sound"
+          onClick={() => {
+            cancelNarration?.();
+            onToggleSound?.();
+          }}
+          aria-label={soundOn ? 'Turn sound off' : 'Turn sound on'}
+        >
+          {soundOn ? <Volume2 /> : <VolumeX />}
+        </button>
+      </header>
+      <main
+        ref={host}
+        className="wp-stage"
+        tabIndex={0}
+        aria-label={view === 'map' ? 'The planets' : `A trip to ${trip ? NAME[trip.id] : 'space'}`}
+        onKeyDown={keys}
+        onKeyUp={keyUp}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+        onContextMenu={(event) => event.preventDefault()}
+      >
+        {broken && (
+          <p className="wp-broken" role="alert">
+            Space cannot be drawn just now. Go back and try again.
+          </p>
+        )}
+        <i ref={mark} className="wp-mark" aria-hidden="true" />
+        {active && (
+          <button
+            type="button"
+            className="wp-ask"
+            onClick={() => {
+              setTouches((n) => n + 1);
+              tell(asked);
+            }}
+            aria-label={`Hear it again: ${asked.join(' ')}`}
+          >
+            <span className="wp-ear">
+              {view === 'map' ? (
+                <em className="bt-pic" aria-hidden="true">
+                  {asked[0] === SAY.pick ? '🚀' : '❓'}
+                </em>
+              ) : at > 2 ? (
+                <em className="bt-pic" aria-hidden="true">
+                  {pics[at]}
+                </em>
+              ) : face ? (
+                <img src={face} alt="" />
+              ) : (
+                <i className="sx-moon" />
+              )}
+              <Volume2 aria-hidden="true" />
+            </span>
+            {!soundOn && <em>{asked.join(' ')}</em>}
+          </button>
+        )}
+        {view === 'fly' && (
+          <p className="sx-way" aria-hidden="true">
+            <span>
+              <i ref={bar} />
+            </span>
+            {face ? <img src={face} alt="" /> : <i className="sx-moon" />}
+          </p>
+        )}
+        {view === 'fly' && (
+          <p className="wp-count sx-got" aria-label={`${tally} of ${GEMS} stars`}>
+            <b>⭐ {tally}</b>
+          </p>
+        )}
+        {step === 'drill' && (
+          <p className="sx-way" aria-hidden="true">
+            <span>
+              <i ref={bar} />
+            </span>
+            <em>💧</em>
+          </p>
+        )}
+        {view === 'walk' && (
+          <p className="sx-finds" aria-label={`${found.length} of ${FINDS} things found`}>
+            {Array.from({ length: FINDS }, (_, i) => (
+              <i key={i} data-on={i < found.length || undefined}>
+                ⭐
+              </i>
+            ))}
+          </p>
+        )}
+        {view === 'walk' && step === 'job' && tally > 0 && (
+          <p className="wp-count sx-tally" aria-hidden="true">
+            <b key={tally}>{tally}</b>
+          </p>
+        )}
+        {step === 'go' && view === 'walk' && (
+          <button type="button" className="wp-go sx-blast" data-keep-going="" onClick={blast} aria-label="Fly home">
+            <span aria-hidden="true">🚀</span>
+          </button>
+        )}
+        <HandHint
+          show={pointing}
+          mode={holding ? 'hold' : 'tap'}
+          from={() => (step === 'go' ? host.current?.querySelector('.sx-blast') : mark.current)}
+        />
+      </main>
+    </div>
+  );
 }
-export default function SpaceExplorer(props) { return <Space key={props.playerId} {...props} />; }
+export default function SpaceExplorer(props) {
+  return <Space key={props.playerId} {...props} />;
+}
