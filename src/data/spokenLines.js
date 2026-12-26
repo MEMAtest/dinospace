@@ -13,6 +13,7 @@ import { TOGETHER_LINES } from '../components/little/together/togetherWords.js';
 import { STUDIO_LINES } from '../components/games/studioWords.js';
 import { OLDER_LINES } from '../components/games/olderWords.js';
 import { QUEST_LINES } from '../components/games/worldquest/questWords.js';
+import { LITTLE_LINES } from '../components/games/worldquest/littleWords.js';
 import { RACE_LINES } from '../components/games/racer/raceWords.js';
 import { TUNE_LINES } from '../components/games/tunes/tunesWords.js';
 import { MAGIC_LINES } from '../components/games/magicwords/spellWords.js';
@@ -40,6 +41,7 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...BLOCK_LINES,
   ...LETTER_LINES,
   ...QUEST_LINES,
+  ...LITTLE_LINES,
   ...RACE_LINES,
   ...TUNE_LINES,
   ...MAGIC_LINES,

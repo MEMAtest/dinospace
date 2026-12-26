@@ -39,7 +39,8 @@ test('little explorer games all exist in a world and never include reading-heavy
   // His own games stay off the older child's shelves.
   LITTLE_ONLY_GAME_IDS.forEach((id) => assert.equal(mapped.has(id), false, id));
   LITTLE_EXPLORER_GAME_IDS.forEach((id) => assert.ok(mapped.has(tileFor(id)) || LITTLE_ONLY_GAME_IDS.includes(id), id));
-  ['words', 'wordrescue', 'firstsounds', 'hangman', 'trace', 'math', 'worldmap', 'chess', 'letters', 'factfinder'].forEach((id) => assert.equal(LITTLE_EXPLORER_GAME_IDS.includes(id), false, id));
+  // World Quest is his too: he gets his own missions there, with nothing to read.
+  ['words', 'wordrescue', 'firstsounds', 'hangman', 'trace', 'math', 'chess', 'letters', 'factfinder'].forEach((id) => assert.equal(LITTLE_EXPLORER_GAME_IDS.includes(id), false, id));
 });
 
 test('both maths homes give counting and the four chapter games an early route', () => {

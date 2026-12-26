@@ -104,6 +104,18 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - **The train for two** (`games/train/TogetherTrain.jsx`, `PairPanels.jsx`, `pairPlan.js`): Together button in "My own". One loads passengers, the other drives; three deliveries, then swap. It plays on a copy in memory of the boys' own line (needs a train and two stations) or a ready-made loop, and saves nothing. A trip only counts once the train has really travelled (`arriving`).
 - `together/TogetherButton.jsx` and `together/Party.jsx` are shared by the Shop and the train.
 
+## v213 (26 December 2026)
+
+World Quest for Askia. The same world, rides and animals as Amari's, with his own small missions.
+
+- 21 missions, three in each of the seven places, two or three steps each. Nothing to read, one choice at a time, and he counts to three at most. Words, plans and saves: `littleWords.js`, `littlePlan.js`, `littleStore.js` (`askia_little_quest_v1`).
+- `questKinds.js` holds the two ways to play, `BIG` (Amari) and `SMALL` (Askia). `WorldQuest.jsx` and `Mission.jsx` take a `kind` and never import missions directly. `littleMode` picks it, and he never sees the quiz.
+- Helped driving in `questWorld.js`: `gentle(1)` bends his steering towards the goal, `gentle(2)` (after 12 seconds on a step) makes any touch drive the right way, and `tow(true)` drives for him when he stops. In other steps Pip does the next small bit. A mission always finishes, even with no touches at all.
+- `tap` step: animals line up, he taps each one, and a big number stays on it.
+- `LittleBook.jsx`: his sticker book. A shadow starts that mission; a sticker tells him a fact.
+- World Quest is now first in his Dino World.
+- 182 new recorded lines.
+
 ## v212 (25 December 2026)
 
 World Quest goes to the UK and Japan: seven places, 35 missions.

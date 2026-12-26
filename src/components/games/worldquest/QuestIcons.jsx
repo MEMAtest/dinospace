@@ -8,6 +8,7 @@ const P = {
   globe: <><circle cx="32" cy="32" r="25" fill="#2fa8ea" /><path d="M14 20q10-10 18-3t-4 12-3 12-9-6-2-15ZM38 34q9-4 14 2-2 11-11 15-6-9-3-17ZM42 13q6 3 8 8-6 3-9-1Z" fill="#6cc24a" /></>,
   next: <path d="M16 32h30M34 18l14 14-14 14" stroke="#fff" strokeWidth="9" />,
   hear: <><path d="M8 25h11l14-12v38L19 39H8Z" fill="currentColor" /><path d="M42 24q7 8 0 16" stroke="currentColor" strokeWidth="6" /></>,
+  stickers: <><rect x="8" y="5" width="48" height="54" rx="8" fill="#8a5cf0" /><path d="M8 13a8 8 0 0 1 8-8h3v54h-3a8 8 0 0 1-8-8Z" fill="#6d3fd4" /><path d="m38 17 4.700 9.600 10.500 1.500-7.600 7.400 1.800 10.500-9.400-5-9.400 5 1.800-10.500-7.600-7.400 10.500-1.500Z" fill="#ffd23c" stroke="#fff" strokeWidth="3" /></>,
   lock: <><path d="M20 30V20a12 12 0 0 1 24 0v10" stroke="#8fa0bd" strokeWidth="7" /><rect x="12" y="28" width="40" height="29" rx="7" fill="#8fa0bd" /></>,
 };
 export const Icon = ({ id }) => <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">{P[id]}</svg>;

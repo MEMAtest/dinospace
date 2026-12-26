@@ -48,11 +48,12 @@ function eye(k, parent, e, home) {
 
 export const ANIMAL_IDS = Object.freeze(Object.keys(ANIMALS));
 // Fills `g` with the animal. It stands or swims as the old models did, facing +x.
+// A sloth's hands rest in its lap, so it only waves them a little.
 export function buildAnimal(k, g, id) {
   const one = ANIMALS[id], { about } = one, shape = k.shape(`animal-${id}`, () => unpack(one)), parts = [];
   about.bones.forEach((b, i) => {
     if (!i) { parts.push(g); return; }
-    const home = about.bones[b.up].at, part = k.part(g, b.at.map((v, a) => v - home[a]), b.swing ?? null); Object.assign(part.userData, { leg: b.leg, arm: b.arm, knee: b.knee }); if (b.up) parts[b.up].add(part); parts.push(part);
+    const home = about.bones[b.up].at, part = k.part(g, b.at.map((v, a) => v - home[a]), b.swing ?? null); Object.assign(part.userData, { leg: b.leg, arm: id === 'sloth' && b.arm ? b.arm * 0.3 : b.arm, knee: b.knee }); if (b.up) parts[b.up].add(part); parts.push(part);
   });
   g.updateMatrixWorld(true);
   const mesh = new SkinnedMesh(shape, coat(k, one.coat)); mesh.castShadow = mesh.receiveShadow = true; mesh.userData.blink = true; g.add(mesh); mesh.updateMatrixWorld(true); mesh.bind(new Skeleton(parts), mesh.matrixWorld);

@@ -41,7 +41,7 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
   const make = (id) => bake(buildThing(k, id), solid, glow);
   const drop = (group) => { unbake(group); group.removeFromParent(); };
 
-  let mode = null, globe = null, place = null, scenery = null, ride = null, steer = false, goal = null, guide = true, close = null, rub = null, stage = null, darkness = 0;
+  let mode = null, globe = null, place = null, scenery = null, ride = null, steer = false, goal = null, guide = true, close = null, rub = null, stage = null, darkness = 0, gentle = 0, tow = false;
   const actors = new Map(), watched = new Map(), flights = new Set(), trails = [], at3 = V(0, 0, 0), cam = { at: V(0, 0, 0), look: V(0, 0, 0), fresh: true };
   const sea = () => place === 'ocean', world = ([u, v], out = V(0, 0, 0)) => (sea() ? out.set(u, v, 0) : out.set(u, 0, v));
   const jobs = new Set(), after = (seconds, run) => { jobs.add({ left: reduced ? Math.min(0.1, seconds) : seconds, run }); };
@@ -97,11 +97,19 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
   // ---- the crew's ride --------------------------------------------------------
   function newRide() { if (ride) drop(ride.body); const { ride: id, start } = PLACES[place], body = make(id), group = new Group(); group.add(body); scene.add(group); ride = { id, group, body, at: [...start], v: [0, 0], to: null, held: null, dir: [1, 0], turn: 0, speed: 0, drop: 1, park: null }; }
   const behind = (gap) => [ride.at[0] - ride.dir[0] * gap, ride.at[1] - ride.dir[1] * gap - (sea() ? 0.2 : 0)];
+  // For small hands: a finger that is roughly right goes to the right place.
+  // At 2 he has been trying for a while, and any touch at all will do.
+  function bend(to) {
+    const spot = gentle && !ride.park && to ? goal?.() : null; if (!spot) return to;
+    const ax = to[0] - ride.at[0], ay = to[1] - ride.at[1], gx = spot[0] - ride.at[0], gy = spot[1] - ride.at[1], a = Math.hypot(ax, ay), g = Math.hypot(gx, gy);
+    if (gentle > 1) return spot; if (a < 0.6 || g < 0.6 || (ax * gx + ay * gy) / a / g < 0.3) return to;
+    const x = ax / a * 0.35 + gx / g * 0.65, y = ay / a * 0.35 + gy / g * 0.65, far = Math.hypot(x, y); return [ride.at[0] + x / far * a, ride.at[1] + y / far * a];
+  }
   function drive(now, dt) {
     const { half: [w, h] } = PLACES[place];
     if (ride.held && steer) ride.to = under(ride.held.x, ride.held.y);
-    const to = ride.park ?? (steer ? ride.to : null); let wx = 0, wy = 0;
-    if (to) { const dx = to[0] - ride.at[0], dy = to[1] - ride.at[1], far = Math.hypot(dx, dy); if (far > 0.35) { const go = 8.4 * Math.min(1, far / 2.2); wx = dx / far * go; wy = dy / far * go; } else if (!ride.held) ride.to = null; }
+    const own = steer ? ride.to : null, to = ride.park ?? bend(own) ?? (steer && tow ? goal?.() ?? null : null), top = own || ride.park ? 8.4 : 5; let wx = 0, wy = 0;
+    if (to) { const dx = to[0] - ride.at[0], dy = to[1] - ride.at[1], far = Math.hypot(dx, dy); if (far > 0.35) { const go = top * Math.min(1, far / 2.2); wx = dx / far * go; wy = dy / far * go; } else if (!ride.held) ride.to = null; }
     const ease = Math.min(1, dt * 5.5); ride.v[0] = lerp(ride.v[0], wx, ease); ride.v[1] = lerp(ride.v[1], wy, ease); ride.at[0] += ride.v[0] * dt; ride.at[1] += ride.v[1] * dt; ride.speed = Math.hypot(...ride.v);
     ride.at[0] = clamp(ride.at[0], 1.5 - w, w - 1.5); if (sea()) ride.at[1] = clamp(ride.at[1], seaFloor(ride.at[0]) + 1.15, -0.55); else { ride.at[1] = clamp(ride.at[1], 1.5 - h, h - 1.5); for (const [x, y, r] of scenery.blocks) { const dx = ride.at[0] - x, dy = ride.at[1] - y, far = Math.hypot(dx, dy) || 1, min = r + 1; if (far < min) {
       // Slides round a tree, on whichever side is nearer to where he is going.
@@ -139,8 +147,11 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
   function rubAt(x, y) {
     if (!rub) return; const box = canvas.getBoundingClientRect(), px = x - box.left, py = y - box.top;
     // Only the nearest few under the finger, so it takes a real rub.
-    const hit = rub.list.filter((bit) => !bit.v).map((bit) => { const p = project(bit.group.position), edge = project(at3.copy(bit.group.position).add(V(bit.r, 0, 0)).clone()); return { bit, far: Math.hypot(p.x - px, p.y - py), size: Math.max(30, Math.abs(edge.x - p.x) * 0.95) }; }).filter(({ far, size }) => far < size).sort((a, b) => a.far - b.far).slice(0, 1);
-    for (const { bit } of hit) { bit.v = V((Math.random() - 0.5) * 5, 3 + Math.random() * 2.5, 2 + Math.random() * 2); burst(bit.group.position, 5, { colours: [BIT[rub.kind], '#ffffff'], speed: 2, life: 0.6 }); const left = rub.list.filter((one) => !one.v).length; rub.onBit?.(left, rub.total); }
+    const hit = rub.list.filter((bit) => !bit.v).map((bit) => { const p = project(bit.group.position), edge = project(at3.copy(bit.group.position).add(V(bit.r, 0, 0)).clone()); return { bit, far: Math.hypot(p.x - px, p.y - py), size: Math.max(gentle ? 52 : 30, Math.abs(edge.x - p.x) * (gentle ? 1.25 : 0.95)) }; }).filter(({ far, size }) => far < size).sort((a, b) => a.far - b.far).slice(0, 1);
+    for (const { bit } of hit) off(bit);
+  }
+  function off(bit) {
+    bit.v = V((Math.random() - 0.5) * 5, 3 + Math.random() * 2.5, 2 + Math.random() * 2); burst(bit.group.position, 5, { colours: [BIT[rub.kind], '#ffffff'], speed: 2, life: 0.6 }); const left = rub.list.filter((one) => !one.v).length; rub.onBit?.(left, rub.total);
   }
   const uncover = () => { rub?.list.forEach(({ group }) => group.removeFromParent()); rub = null; };
 
@@ -164,7 +175,7 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
   function look(dt) {
     const want = V(0, 0, 0), see = V(0, 0, 0); let ease = 4.2;
     if (mode === 'globe') { const w = width / height, fit = Math.max(1, 1.12 / w); want.set(0, 0.6, 18.6 * fit * (1 + inset / height * 0.55)); see.set(0, 0, 0); } else if (mode === 'party') { want.set(0, 302.1, 10.6 * Math.max(1, 1.5 / (width / height))); see.set(0, 301.35, 0); } else if (close) {
-      const one = close.name === 'ride' ? null : actors.get(close.name), mid = one ? middle(one) : ride.group.position.clone(), big = close.big ?? Math.max(1.25, one ? Math.max(one.span.x, one.span.y * 1.15, one.span.z) * 0.62 : 1.6), s = big * tall() * 1.02;
+      const one = close.name === 'ride' ? null : actors.get(close.name), mid = close.at ? world(close.at).add(V(0, 0.7, 0)) : one ? middle(one) : ride.group.position.clone(), big = close.big ?? Math.max(1.25, one ? Math.max(one.span.x, one.span.y * 1.15, one.span.z) * 0.62 : 1.6), s = big * tall() * 1.02;
       if (sea()) want.set(mid.x - 0.2 * s, mid.y + 0.7 * s, 4.7 * s); else want.set(mid.x, mid.y + 2.5 * s, mid.z + 4.4 * s); see.copy(mid); ease = 3.4;
     } else if (sea()) { const [x, y] = ride.at, s = tall(); want.set(clamp(x, -19, 19), Math.min(y + 1.4, 1.2), 17.5 * s); see.set(clamp(x, -19, 19), Math.min(y - 0.3, -2.4), 0); } else { const [x, y] = ride.at, s = tall(); want.set(clamp(x, -19, 19), 6.9 * s, clamp(y, -7, 8) + 13.2 * s); see.set(clamp(x, -19, 19), 1.4, clamp(y, -7, 8) - 3.4); }
     if (cam.fresh) { cam.at.copy(want); cam.look.copy(see); cam.fresh = false; } else { const e = 1 - Math.exp(-ease * dt); cam.at.lerp(want, e); cam.look.lerp(see, e); }
@@ -207,7 +218,7 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
   let hand = null, listener = null; const poke = (kind, ...rest) => { if (kind === 'pin') onPoke?.(kind, ...rest); else listener?.(kind, ...rest); };
   const down = (event) => {
     if (event.button || hand) return; hand = { id: event.pointerId, x: event.clientX, y: event.clientY, sx: event.clientX, sy: event.clientY, far: 0 }; try { canvas.setPointerCapture(event.pointerId); } catch { /* the finger already left */ }
-    poke('touch');
+    poke('touch', event.clientX, event.clientY);
     if (mode === 'globe') globe.grab(true); else if (mode === 'place') { if (rub) rubAt(event.clientX, event.clientY); else if (steer) { ride.held = { x: event.clientX, y: event.clientY }; ride.park = null; } }
   };
   const move = (event) => {
@@ -226,7 +237,7 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
   // ---- changing scenes ----------------------------------------------------------------------
   function clear() {
     [...actors.keys()].forEach(take); watched.clear(); clearTrails(); uncover(); flights.forEach(({ thing }) => thing.removeFromParent()); flights.clear(); jobs.clear(); if (ride) { drop(ride.body); ride.group.removeFromParent(); ride = null; }
-    scenery?.drop(); scenery = null; if (stage) { stage.list.forEach(({ body, group }) => { drop(body); group.removeFromParent(); }); stage.set.removeFromParent(); stage = null; } goal = null; close = null; steer = false; pond.visible = false; water = wet = lampOn = darkness = power = 0; lamp.intensity = beam.intensity = 0; ring.visible = touchRing.visible = false; arrows.forEach((m) => { m.visible = false; }); if (globe) globe.group.visible = false; cam.fresh = true; scene.fog = null;
+    scenery?.drop(); scenery = null; if (stage) { stage.list.forEach(({ body, group }) => { drop(body); group.removeFromParent(); }); stage.set.removeFromParent(); stage = null; } goal = null; close = null; steer = tow = false; pond.visible = false; water = wet = lampOn = darkness = power = 0; lamp.intensity = beam.intensity = 0; ring.visible = touchRing.visible = false; arrows.forEach((m) => { m.visible = false; }); if (globe) globe.group.visible = false; cam.fresh = true; scene.fog = null;
   }
   const sunny = (skyLight = 1.9, sunLight = 2.1) => { air.color.set('#ffffff'); air.groundColor.set('#b9b4e6'); air.intensity = skyLight; sun.color.set('#fff4d8'); sun.intensity = sunLight; };
   resize(); raf = requestAnimationFrame(tick);
@@ -244,14 +255,14 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
     face: (name, turn) => { const one = actors.get(name); if (one) one.face = turn; },
     sink: (name, by) => { const one = actors.get(name); if (one) one.sunk = by; },
     // Driving
-    steer: (on) => { steer = on; if (!on && ride) { ride.to = ride.held = null; } if (on && ride) ride.park = null; }, goal: (at) => { goal = at ? () => (typeof at === 'string' ? actors.get(at)?.at : at) : null; }, guide: (on) => { guide = on; },
+    steer: (on) => { steer = on; if (!on && ride) { ride.to = ride.held = null; } if (on && ride) ride.park = null; }, goal: (at) => { goal = at ? () => (typeof at === 'string' ? actors.get(at)?.at : at) : null; }, guide: (on) => { guide = on; }, gentle: (on) => { gentle = on; }, tow: (on) => { tow = on; },
     push: (dx, dy) => { if (steer && ride) ride.to = [ride.at[0] + dx * 3, ride.at[1] + dy * 3]; },
     watch: (name, run, { r = 2.6, at = null } = {}) => { watched.set(name, { run, r, at }); }, unwatch: () => watched.clear(),
     park: (name) => { const one = actors.get(name); if (one && ride) ride.park = [clamp(one.at[0] - Math.max(2.4, one.span.x * 0.5 + 2.3), -25, 25), sea() ? one.at[1] + 0.5 : one.at[1] - 0.5]; },
     follow: (name, gap = 3.6) => { const one = actors.get(name); if (one) one.way = { follow: true, gap }; }, walk: (name, to, done, speed) => { const one = actors.get(name); if (one) one.way = { to, done, speed }; },
     distance: (name, to) => { const one = name === 'ride' ? ride : actors.get(name); return one ? Math.hypot(one.at[0] - to[0], one.at[1] - to[1]) : 99; },
     where: (name) => { const one = name === 'ride' ? ride : actors.get(name); return one ? [...one.at] : null; }, trail, clearTrails,
-    closeUp: (name, big) => { close = name ? { name, big } : null; }, cover, uncover,
+    closeUp: (name, big, at) => { close = name ? { name, big, at } : null; }, cover, uncover,
     // Something from the tray flies to whoever wanted it.
     give(id, name, from, done) { const one = actors.get(name); if (!one) { done?.(); return; } const thing = make(id), box = canvas.getBoundingClientRect(); aim(from.x || box.left + width / 2, from.y || box.bottom); thing.position.copy(ray.ray.at(4, V(0, 0, 0))); thing.scale.setScalar(0.5); scene.add(thing); const face = V(Math.cos(one.body.rotation.y), 0, -Math.sin(one.body.rotation.y)); fly(thing, () => middle(one).add(face.clone().multiplyScalar(one.span.x * 0.42)).add(V(0, one.span.y * 0.22, 0.5)), { seconds: 0.7, size: 0.7, done: () => { drop(thing); one.joy = 1; burst(middle(one), 16); done?.(); } }); },
     // Something on the ground hops into the ride.
@@ -272,8 +283,8 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
     snap: (id) => { frozen = true; const url = snapThing(renderer, k, id, { ratio }); frozen = false; resize(); return url; },
     setInset: (n) => { if (n !== inset) { inset = n; resize(); } },
     spot(name) { if (mode !== 'place') return null; const one = name === 'ride' ? { group: ride.group, mid: V(0, 0.6, 0) } : actors.get(name); return one ? project(at3.copy(one.group.position).add(one.mid).clone()) : null; },
-    spotAt: (at) => (mode === 'place' ? project(world(at)) : null),
-    nextBit: () => { const bit = rub?.list.find((one) => !one.v); return bit ? project(bit.group.position) : null; }, bits: () => (rub?.list ?? []).filter((one) => !one.v).map((one) => project(one.group.position)),
+    box: () => canvas.getBoundingClientRect(), spotAt: (at) => (mode === 'place' ? project(world(at)) : null),
+    rubOne: () => { const bit = rub?.list.find((one) => !one.v); if (bit) off(bit); }, nextBit: () => { const bit = rub?.list.find((one) => !one.v); return bit ? project(bit.group.position) : null; }, bits: () => (rub?.list ?? []).filter((one) => !one.v).map((one) => project(one.group.position)),
     pin: (id) => { if (mode !== 'globe') return null; const p = globe.pins[id].group.getWorldPosition(V(0, 0, 0)); return { ...project(p), facing: p.normalize().dot(camera.position.clone().normalize()) }; },
     state: () => ({ mode, place, ride: ride && { at: [...ride.at], speed: ride.speed, drop: ride.drop }, actors: [...actors.values()].map(({ name, id, at }) => ({ name, id, at: [...at] })), steer, goal: goal?.() ?? null, watched: [...watched.keys()], rub: rub ? rub.list.filter((one) => !one.v).length : null, close: close?.name ?? null, water, power, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, ratio }),
     dispose() { alive = false; cancelAnimationFrame(raf); watcher.disconnect(); clear(); globe?.drop(); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', up); canvas.removeEventListener('webglcontextlost', lost); owned.forEach((thing) => thing.dispose()); bits.dispose(); k.dispose(); renderer.dispose(); },

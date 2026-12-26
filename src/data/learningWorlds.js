@@ -15,7 +15,7 @@ export const LITTLE_MATHS_GAME_IDS = Object.freeze(['counting', ...MATHS_LESSON_
 // little-explorer games come first, then the gentlest existing games (which
 // run on their starter level for this profile).
 export const LITTLE_EXPLORER_GAME_IDS = Object.freeze([
-  'dinopark', 'jigsaws', 'shadowmatch', 'trainbuilder', 'blockbuilder', 'racer', 'marblerun', 'rocketbuilder', 'rescuestreet', 'numbertown', 'shop', 'timeteller',
+  'worldmap', 'dinopark', 'jigsaws', 'shadowmatch', 'trainbuilder', 'blockbuilder', 'racer', 'marblerun', 'rocketbuilder', 'rescuestreet', 'numbertown', 'shop', 'timeteller',
   'firstletters', 'bigtrace', 'magicwords', 'storybooks', 'tunes', 'band', 'memory', 'pattern', 'artstudio',
 ]);
 // His alone: these have no picture on the older child's shelves.
