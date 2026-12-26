@@ -19,6 +19,7 @@ import { LITTLE_LINES } from '../components/games/worldquest/littleWords.js';
 import { RACE_LINES } from '../components/games/racer/raceWords.js';
 import { PARK_LINES } from '../components/games/wildpark/parkWords.js';
 import { SPACE_LINES } from '../components/games/space/spaceWords.js';
+import { GARAGE_LINES } from '../components/games/garage/garageWords.js';
 import { TOWN_LINES } from '../components/games/town/townWords.js';
 import { TUNE_LINES } from '../components/games/tunes/tunesWords.js';
 import { MAGIC_LINES } from '../components/games/magicwords/spellWords.js';
@@ -49,7 +50,7 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...LETTER_LINES,
   ...QUEST_LINES,
   ...LITTLE_LINES,
-  ...RACE_LINES, ...PARK_LINES, ...TOWN_LINES, ...SPACE_LINES,
+  ...RACE_LINES, ...PARK_LINES, ...TOWN_LINES, ...SPACE_LINES, ...GARAGE_LINES,
   ...TUNE_LINES,
   ...MAGIC_LINES,
   ...JOURNEYS.map(({ title }) => `${title}!`),

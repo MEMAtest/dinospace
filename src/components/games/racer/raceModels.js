@@ -1,4 +1,4 @@
-import { CanvasTexture, Group, SRGBColorSpace } from 'three';
+import { Group } from 'three';
 import { starShape } from '../../little/games/train/trainModels.js';
 import { INK, TAU } from '../worldquest/questKit.js';
 import { buildKid, buildPip } from '../worldquest/crewModels.js';
@@ -635,10 +635,4 @@ export function signFace(show, value, px = 192) {
   }
   return c;
 }
-export const signMap = (show, value) => {
-  const map = new CanvasTexture(signFace(show, value));
-  map.colorSpace = SRGBColorSpace;
-  map.anisotropy = 4;
-  return map;
-};
 export const roadStar = (k) => k.shape('roadstar', starShape);

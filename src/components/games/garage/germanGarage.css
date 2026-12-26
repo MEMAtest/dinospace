@@ -1,0 +1,190 @@
+/* Built on the Wildlife Park's buttons and cards (wildPark.css), Build the Town's
+   side tray (buildTown.css) and the Star Racers race (starRacers.css). */
+.gg-game {
+  --ink: #24305c;
+  background: #ffe9b8;
+}
+.gg-gap {
+  flex: 1;
+}
+.gg-game .wp-jobs {
+  gap: clamp(3px, 1.2vw, 18px);
+}
+.gg-game .wp-jobs li {
+  width: clamp(33px, 8vmin, 62px);
+}
+.gg-game .wp-jobs em {
+  font: normal clamp(18px, 4.2vmin, 32px)/1 system-ui;
+}
+.gg-game .gg-card {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 24%;
+  overflow: visible;
+}
+.gg-game .gg-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 7px #0004);
+}
+.gg-game .gg-card[data-wrong] {
+  opacity: 0.35;
+}
+.gg-game .gg-card[data-glow],
+.gg-game .gg-card[data-right] {
+  box-shadow: 0 0 0 clamp(6px, 1.4vmin, 11px) #2fe06a;
+}
+.gg-game .gg-card[data-glow] {
+  animation: sr-beat 0.8s infinite;
+}
+.gg-game .gg-count {
+  right: auto;
+  left: clamp(8px, 2vmin, 18px);
+  top: calc(clamp(60px, 13vmin, 100px) + clamp(20px, 5vmin, 44px));
+}
+/* His cars, and the two big buttons */
+.gg-dock {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.4vw, 30px);
+  padding: clamp(8px, 2vmin, 20px);
+  pointer-events: none;
+  z-index: 3;
+}
+.gg-dock > * {
+  pointer-events: auto;
+}
+.gg-cars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(4px, 0.9vmin, 9px);
+  padding: clamp(6px, 1.2vmin, 12px);
+  border-radius: 26px;
+  background: #ffffffd9;
+  box-shadow: 0 6px 18px #0003;
+}
+.gg-game .gg-car {
+  width: clamp(56px, 12vmin, 104px);
+  aspect-ratio: 1.15;
+  padding: 2px;
+  border-radius: 18px;
+  background: #eaf4ff;
+  border: 4px solid transparent;
+}
+.gg-car img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  scale: 1.3;
+}
+.gg-game .gg-car[aria-pressed='true'] {
+  border-color: #22c55e;
+  background: #dcffe6;
+}
+.gg-go {
+  display: flex;
+  gap: clamp(12px, 2.4vw, 30px);
+}
+.gg-game .gg-go .wp-go,
+.gg-track .gg-next .wp-go {
+  position: static;
+  translate: none;
+}
+.wp-go.gg-build,
+.wp-go.gg-race {
+  display: grid;
+  place-items: center;
+  width: clamp(92px, 22vmin, 168px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: clamp(5px, 1vmin, 9px) solid #fff;
+  color: #fff;
+  animation: sr-beat 1.5s infinite;
+}
+.wp-go.gg-build {
+  background: #22c55e;
+  box-shadow:
+    0 7px 0 #15803d,
+    0 13px 24px #0004;
+}
+.wp-go.gg-race {
+  background: #f97316;
+  box-shadow:
+    0 7px 0 #c2410c,
+    0 13px 24px #0004;
+}
+.wp-go.gg-build svg,
+.wp-go.gg-race svg {
+  width: 52%;
+  height: 52%;
+}
+.gg-game .gg-only {
+  position: absolute;
+  right: clamp(14px, 4vw, 50px);
+  bottom: clamp(16px, 5vmin, 46px);
+  z-index: 3;
+}
+.gg-track .gg-next {
+  gap: clamp(16px, 4vw, 44px);
+}
+.sr-game .gg-word {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+.gg-word svg {
+  width: 0.8em;
+  height: 0.8em;
+}
+@media (max-aspect-ratio: 4/5) {
+  .gg-dock {
+    flex-direction: column-reverse;
+  }
+  .gg-game .gg-only {
+    right: auto;
+    left: 50%;
+    translate: -50%;
+  }
+}
+@media (min-aspect-ratio: 4/5) {
+  .gg-track .gg-next {
+    justify-content: flex-end;
+    padding-right: clamp(14px, 4vw, 50px);
+  }
+  .gg-game .wp-tray {
+    inset: 0 0 0 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(8px, 2.4vmin, 22px);
+    padding: 8px clamp(14px, 2.6vw, 34px);
+    background: none;
+  }
+  .gg-game .wp-tray .wp-card {
+    width: clamp(76px, 24vmin, 190px);
+  }
+  .gg-game .wp-ask em:not(.bt-pic) {
+    position: fixed;
+    left: 12px;
+    bottom: 12px;
+    max-width: 34vw;
+  }
+}
+@media (max-height: 460px) {
+  .gg-cars {
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .gg-game .gg-car {
+    width: clamp(48px, 7vw, 66px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gg-game * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

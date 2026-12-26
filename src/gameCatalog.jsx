@@ -35,7 +35,7 @@ import { ArtIcon, GameIcon } from './components/shared/GameIcons.jsx';
 // quickly on a small tablet. The service worker keeps every one for offline play.
 const DinoDetective = lazyGame(() => import('./components/games/DinoDetective.jsx'));
 const JetSkyShapes = lazyGame(() => import('./components/games/JetSkyShapes.jsx'));
-const GermanGarage = lazyGame(() => import('./components/games/GermanGarage.jsx'));
+const GermanGarage = lazyGame(() => import('./components/games/garage/GermanGarage.jsx'));
 const LetterLaunch = lazyGame(() => import('./components/games/LetterLaunch.jsx'));
 const MemoryMatch = lazyGame(() => import('./components/games/MemoryMatch.jsx'));
 const PatternParade = lazyGame(() => import('./components/games/PatternParade.jsx'));
@@ -142,7 +142,7 @@ const GAME_MENU_DEFINITIONS = [
     id: 'german',
     icon: icon(CarFront, 'text-red-600', 'German garage car', 'german'),
     title: 'German Garage',
-    desc: 'Explore colours, vehicles, parts and directions in German',
+    desc: 'Build a car in German, then race it!',
     color: 'bg-gradient-to-br from-red-400 to-rose-500',
     category: 'Words',
     component: GermanGarage,

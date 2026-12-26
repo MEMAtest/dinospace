@@ -50,5 +50,6 @@ import './components/games/racer/starRacers.css';
 import './components/games/wildpark/wildPark.css';
 import './components/games/town/buildTown.css';
 import './components/games/space/spaceExplorer.css';
+import './components/games/garage/germanGarage.css';
 import './components/games/magicwords/magicWords.css';
 import './components/games/tunes/pianoParty.css';
