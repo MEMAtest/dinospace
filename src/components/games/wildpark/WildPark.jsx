@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Map as MapIcon, Volume2, VolumeX } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import HandHint from '../../little/HandHint.jsx';
+import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
 import { getFactFinderEntry } from '../../../data/factFinder.js';
 import { keepVoices } from '../../../data/keepVoices.js';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
@@ -544,17 +545,8 @@ function Park({
     finger.current = event.pointerId;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     setTouches((n) => n + 1);
-    if (view === 'park') {
-      const near = w
-        .targets()
-        .map((one) => ({ ...one, far: Math.hypot(one.x - x, one.y - y) }))
-        .sort((a, b) => a.far - b.far)[0];
-      if (near && near.far < Math.max(56, host.current.clientWidth / 13)) visit(near.id);
-      return;
-    }
     setHint(0);
     if (view === 'drive') w.hold(true, x);
-    else if (view === 'visit') another();
     else if (step?.do === 'mend' && !locked) {
       const i = w.gapAt(x, y);
       if (i !== null) mend(i);
@@ -562,6 +554,20 @@ function Park({
       if (w.rub(x, y)) playSfx?.('swish');
     } else if (step?.do === 'give') throwOne();
   };
+  // The park and a visit answer a whole tap, so nothing new can appear under a finger that is still down.
+  const tap = (event) => {
+    if (event.target.closest('button') || !world.current || hut !== null) return;
+    const [x, y] = spotOf(event),
+      w = world.current;
+    if (view === 'park') {
+      const near = w
+        .targets()
+        .map((one) => ({ ...one, far: Math.hypot(one.x - x, one.y - y) }))
+        .sort((a, b) => a.far - b.far)[0];
+      if (near && near.far < Math.max(56, host.current.clientWidth / 13)) visit(near.id);
+    } else if (view === 'visit') another();
+  };
+  const steady = useSteadyTaps(`${view}-${step?.do}-${hut === null}`);
   const move = (event) => {
     if (!event.isPrimary || !event.buttons || !world.current) return;
     const [x, y] = spotOf(event);
@@ -703,6 +709,8 @@ function Park({
         aria-label={view === 'drive' ? 'Hold to drive' : 'The Wildlife Park'}
         onKeyDown={keys}
         onKeyUp={() => world.current?.hold(false)}
+        {...steady}
+        onClick={tap}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}

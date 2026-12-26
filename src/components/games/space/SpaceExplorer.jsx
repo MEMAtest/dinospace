@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Volume2, VolumeX } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import HandHint from '../../little/HandHint.jsx';
+import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
 import { keepVoices } from '../../../data/keepVoices.js';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { useCrew } from '../worldquest/useCrew.js';
@@ -345,17 +346,18 @@ function Space({
     const [x, y] = spotOf(event),
       w = world.current;
     setTouches((n) => n + 1);
-    if (view === 'map') {
-      pick(w.pick(x, y));
-      return;
-    }
-    if (locked) return;
+    if (view === 'map' || locked) return;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     finger.current = { id: event.pointerId, x, y, t: performance.now() };
     setHint(0);
     if (holding) w.hold(true, x, y);
     else if (view === 'walk') w.walkTo(x, y);
   };
+  // The map answers a whole tap, so nothing new can appear under a finger that is still down.
+  const tap = (event) => {
+    if (view === 'map' && world.current && !event.target.closest('button')) pick(world.current.pick(...spotOf(event)));
+  };
+  const steady = useSteadyTaps(`${view}-${step}`);
   const move = (event) => {
     const f = finger.current;
     if (!f || f.id !== event.pointerId) return;
@@ -479,6 +481,8 @@ function Space({
         aria-label={view === 'map' ? 'The planets' : `A trip to ${trip ? NAME[trip.id] : 'space'}`}
         onKeyDown={keys}
         onKeyUp={keyUp}
+        {...steady}
+        onClick={tap}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
