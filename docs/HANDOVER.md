@@ -113,6 +113,8 @@ One crane game for both boys (`src/components/games/town/`), id `buildtown`. It 
 - `townPlan.js` sums and save (`<id>_build_town_v1`), `townWords.js` every spoken line, `townModels.js` models, `townWorld.js` the 3D world, `BuildTown.jsx` the screen. A drag or a tap both work the crane; a drag let go near the pallet puts the floor back. It borrows the park's buttons (`wildPark.css`).
 - On wide screens the choices stand down the right side so the tower can be tall; `under(bottom, top, right)` tells the camera which parts of the screen the buttons need.
 - A finished step is saved at once. The canvas test handle is `canvas.town`.
+- **No accidental presses:** `src/components/shared/useSteadyTaps.js`. A press counts only if the button was there when the finger came down, and not in the first 600 ms of a new screen. Use it in every new game; pictures that open something should answer a whole tap, not finger-down.
+- **Saves mend:** `mendTown` keeps every good building when one part of a save is damaged.
 
 ## v216: nothing plays itself
 
