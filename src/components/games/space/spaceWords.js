@@ -111,6 +111,7 @@ export const SAY = Object.freeze({
   hello: 'Hello, space explorer! The rocket is ready.',
   pick: 'Where shall we fly? Touch a planet!',
   off: 'Hold the screen to fly!',
+  earth: 'That is the Earth. That is our home!',
   steer: 'Fly through the stars!',
   land: 'Hold the screen to land softly.',
   down: 'Touch down!',

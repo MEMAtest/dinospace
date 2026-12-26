@@ -3,6 +3,7 @@ import { Check, Volume2, VolumeX } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import HandHint from '../../little/HandHint.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
+import { useWholeTaps } from '../../shared/useWholeTaps.js';
 import { keepVoices } from '../../../data/keepVoices.js';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { useCrew } from '../worldquest/useCrew.js';
@@ -143,10 +144,18 @@ function Space({
       then(ask);
     });
   }, [little, ready, say, soon, then]);
-  const pick = (id) => {
-    if (locked || !id) return;
+  const pick = (touched) => {
+    if (locked || !touched) return;
+    if (touched === 'earth' && wanted.current) {
+      playSfx?.('boing');
+      tell([SAY.earth, CLUE[wanted.current]]);
+      setHint(0);
+      return;
+    }
+    const id = touched === 'earth' ? 'moon' : touched;
     if (wanted.current && id !== wanted.current) {
       misses.current += 1;
+      world.current.no(id);
       playSfx?.('boing');
       onGameEvent?.('spaceexplorer', 'answer_incorrect', { correct: false, masteryEligible: false });
       tell([thatIs(id), CLUE[wanted.current]]);
@@ -184,6 +193,7 @@ function Space({
     open('home', [DONE[trip.id], SAY.home]);
     setAsked([SAY.home]);
     world.current.home();
+    soon(left() + 300, () => world.current?.beside());
   };
   const reach = (thing) => {
     const w = world.current;
@@ -325,8 +335,9 @@ function Space({
               ? w.next()
               : { x: box.clientWidth / 2, y: box.clientHeight * 0.7 };
       if (spot) {
-        mark.current.style.left = `${spot.back ? box.clientWidth / 2 : Math.min(box.clientWidth - 60, Math.max(20, spot.x))}px`;
-        mark.current.style.top = `${spot.back ? box.clientHeight * 0.86 : Math.min(box.clientHeight - 60, Math.max(20, spot.y))}px`;
+        const at = spot.hand ?? spot;
+        mark.current.style.left = `${Math.min(box.clientWidth - 20, Math.max(20, at.x))}px`;
+        mark.current.style.top = `${Math.min(box.clientHeight - 20, Math.max(20, at.y))}px`;
       }
       if (view === 'fly' && bar.current) bar.current.style.width = `${(w.state().s / LONG) * 100}%`;
     };
@@ -342,21 +353,22 @@ function Space({
     return [event.clientX - box.left, event.clientY - box.top];
   };
   const down = (event) => {
+    if (view === 'map') wholeTap.onPointerDown(event);
     if (!event.isPrimary || event.target.closest('button') || !world.current) return;
     const [x, y] = spotOf(event),
       w = world.current;
     setTouches((n) => n + 1);
     if (view === 'map' || locked) return;
     event.currentTarget.setPointerCapture?.(event.pointerId);
-    finger.current = { id: event.pointerId, x, y, t: performance.now() };
+    finger.current = { id: event.pointerId, x, y, t: event.timeStamp };
     setHint(0);
     if (holding) w.hold(true, x, y);
     else if (view === 'walk') w.walkTo(x, y);
   };
   // The map answers a whole tap, so nothing new can appear under a finger that is still down.
-  const tap = (event) => {
-    if (view === 'map' && world.current && !event.target.closest('button')) pick(world.current.pick(...spotOf(event)));
-  };
+  const wholeTap = useWholeTaps(view, (clientX, clientY) => {
+    if (view === 'map' && world.current) pick(world.current.pick(...spotOf({ clientX, clientY })));
+  });
   const steady = useSteadyTaps(`${view}-${step}`);
   const move = (event) => {
     const f = finger.current;
@@ -373,6 +385,8 @@ function Space({
     setTouches((n) => n + 1);
   }, []);
   const up = (event) => {
+    if (event.type === 'pointerup') wholeTap.onPointerUp(event);
+    else wholeTap.onPointerCancel(event);
     if (finger.current?.id === event.pointerId) lift();
   };
   // A finger that stays down leads him along, and he stops when it lifts.
@@ -421,6 +435,7 @@ function Space({
 
   const at = view === 'map' ? 0 : view === 'fly' ? 1 : view === 'land' ? 2 : ['job', 'drill'].includes(step) ? 3 : 4,
     pics = ['🪐', '🚀', '🛬', trip ? JOB_PIC[trip.job] : '🔧', '🏠'],
+    home = view === 'map' && !locked, // once the countdown has begun, Back stops the trip
     been = MAP.filter((id) => log.done[id]).length,
     face = trip && trip.id !== 'moon' ? `/models/solar-v1/${trip.id}.png` : null;
   return (
@@ -431,18 +446,19 @@ function Space({
       data-step={step}
       data-locked={locked || undefined}
       data-place={trip?.id}
+      {...steady}
     >
       <header className="little-focus-header game-back-bar">
         <GameBackButton
           onClick={
-            view === 'map'
+            home
               ? onBack
               : () => {
                   playSfx?.('tap');
                   toMap();
                 }
           }
-          label={view === 'map' ? 'Back' : 'Back to the planets'}
+          label={home ? 'Back' : 'Back to the planets'}
         />
         <h1 className="sr-only">Space Explorer</h1>
         {view === 'map' ? (
@@ -481,8 +497,6 @@ function Space({
         aria-label={view === 'map' ? 'The planets' : `A trip to ${trip ? NAME[trip.id] : 'space'}`}
         onKeyDown={keys}
         onKeyUp={keyUp}
-        {...steady}
-        onClick={tap}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -545,7 +559,7 @@ function Space({
             <em>💧</em>
           </p>
         )}
-        {view === 'walk' && (
+        {view === 'walk' && step !== 'drill' && (
           <p className="sx-finds" aria-label={`${found.length} of ${FINDS} things found`}>
             {Array.from({ length: FINDS }, (_, i) => (
               <i key={i} data-on={i < found.length || undefined}>

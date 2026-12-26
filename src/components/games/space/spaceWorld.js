@@ -161,6 +161,15 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
   show();
   raf = requestAnimationFrame(tick);
 
+  // Where the pointing hand goes: on the thing, or at the edge nearest to it when it is out of view.
+  const handAt = (one) => {
+    const p = eye.thingSpot(one);
+    if (p.back) return { x: S.width / 2, y: S.height * 0.86, away: true };
+    const x = Math.min(S.width - 60, Math.max(20, p.x)),
+      y = Math.min(S.height - 60, Math.max(20, p.y));
+    return { x, y, away: x !== p.x || y !== p.y };
+  };
+
   // ---- what the screen may ask for
   return {
     // The map.
@@ -194,6 +203,7 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
       go.held = false;
       Object.assign(walk, { x: 2.4, z: 3.8, yaw: 0.6, cam: 0.6, goal: null, moving: 0, hop: 0, joy: 0 });
       S.gaze = 0;
+      S.facing = false;
       show();
     },
     out() {
@@ -217,10 +227,22 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
         .filter((p) => !p.back)
         .map((p) => ({ ...p, far: Math.hypot(p.x - x, p.y - y) }))
         .sort((a, b) => a.far - b.far)[0];
-      if (near && near.far < Math.max(54, S.width / 16)) {
-        walk.goal = { thing: near.t };
-        near.t.near = false;
-        return near.t.type;
+      // Anywhere on the rocket counts, and so does the edge of the screen where the hand points to something out of view.
+      const next = walker.wanted(),
+        at = next && handAt(next),
+        ship = S.things.find((t) => t.type === 'rocket' && t.on),
+        thing =
+          near && near.far < Math.max(54, S.width / 16)
+            ? near.t
+            : ship && eye.onRocket(x, y)
+              ? ship
+              : at?.away && Math.hypot(at.x - x, at.y - y) < 70
+                ? next
+                : null;
+      if (thing) {
+        walk.goal = { thing };
+        thing.near = false;
+        return thing.type;
       }
       walk.goal = eye.heading(eye.groundAt(x, y));
       return 'ground';
@@ -250,11 +272,19 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
     gazeFor(t) {
       if (S.gaze > 0) S.gaze = t;
     },
+    // Time to go home: he turns to look at the rocket, so it is always on the screen.
     home() {
       const one = S.things.find((t) => t.type === 'rocket');
       one.on = true;
       one.near = Math.hypot(walk.x, walk.z) < REACH.rocket;
+      S.facing = true;
     },
+    // He finished right beside the rocket, so he need not walk to it.
+    beside() {
+      const one = S.things.find((t) => t.type === 'rocket');
+      if (one) one.near = false;
+    },
+    no: (id) => map.no(id),
     joy(t = 2) {
       walk.joy = t;
     },
@@ -270,7 +300,7 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
     // For the pointing hand and the tests.
     next() {
       const one = walker.wanted();
-      return one ? { type: one.type, i: one.i, ...eye.thingSpot(one) } : null;
+      return one ? { type: one.type, i: one.i, ...eye.thingSpot(one), hand: handAt(one) } : null;
     },
     me: () => eye.project(walker.astro.position),
     things: () => S.things.map((t) => ({ type: t.type, i: t.i, kind: t.kind, on: t.on, x: t.x, z: t.z, at: eye.thingSpot(t) })),

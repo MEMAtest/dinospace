@@ -103,3 +103,28 @@
 .sx-way .sx-moon {
   width: clamp(34px, 7.6vmin, 60px);
 }
+/* With the sound off the words are written: low on a wide screen, under the top row on a tall one. */
+.sx-game:not([data-view='map']) .wp-ask em:not(.bt-pic) {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  max-width: 26vw;
+}
+@media (max-aspect-ratio: 4/5) {
+  .sx-game:not([data-view='map']) .wp-ask em:not(.bt-pic) {
+    position: absolute;
+    top: calc(100% + 8px);
+    bottom: auto;
+    left: 0;
+    width: max-content;
+    max-width: 68vw;
+  }
+}
+@media (max-width: 380px) {
+  .sx-game .sx-badges {
+    gap: 0;
+  }
+  .sx-game .sx-badges i {
+    font-size: 14px;
+  }
+}

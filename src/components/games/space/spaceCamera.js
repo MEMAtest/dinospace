@@ -34,7 +34,11 @@ export function makeCamera({ S, camera, reduced, go, walk, tools, map, walker })
       wantL.set(0, 3 + S.drop * 0.85, 0);
       return S.mode === 'land' ? 'land' : 'leave';
     }
-    walk.cam = turnTo(walk.cam, walk.yaw, Math.min(1, dt * 0.9 * walk.moving));
+    if (walk.goal) S.facing = false;
+    // From the side while he drills, so the drill can be seen.
+    if (S.mode === 'drill') walk.cam = turnTo(walk.cam, walk.yaw + 1.1, Math.min(1, dt * 2.2));
+    else if (S.facing) walk.cam = turnTo(walk.cam, Math.atan2(-walk.z, -walk.x), Math.min(1, dt * 2.2));
+    else walk.cam = turnTo(walk.cam, walk.yaw, Math.min(1, dt * 0.9 * walk.moving));
     if (S.gaze > 0) {
       S.gaze -= dt;
       if (S.skyThing) {
@@ -134,7 +138,17 @@ export function makeCamera({ S, camera, reduced, go, walk, tools, map, walker })
     return r > FIELD - 0.5 ? { x: (p.x * (FIELD - 0.5)) / r, z: (p.z * (FIELD - 0.5)) / r } : { x: p.x, z: p.z };
   };
   const thingSpot = (one) => project(v4.set(one.x, one.y + (one.type === 'rocket' ? 2.4 : 1), one.z));
+  // Is his finger on the rocket, from its feet to its nose?
+  const onRocket = (x, y) => {
+    const foot = project(v4.set(0, 0.3, 0)),
+      nose = project(v4.set(0, 5.4, 0));
+    if (foot.back || nose.back) return false;
+    const tall = Math.abs(foot.y - nose.y),
+      wide = Math.max(44, tall * 0.34);
+    return Math.abs(x - (foot.x + nose.x) / 2) < wide && y > nose.y - 24 && y < foot.y + 24;
+  };
   return {
+    onRocket,
     lookAt,
     project,
     groundAt,

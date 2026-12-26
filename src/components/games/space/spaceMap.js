@@ -85,8 +85,10 @@ export function makeMap({ S, scene, camera, reduced, tools, sky, ship }) {
       s.globe.children[0].rotation.y += dt * 0.18;
       const big = id === S.lit ? 1.12 + (reduced ? 0 : Math.sin(S.clock * 4) * 0.05) : 1;
       s.g.scale.setScalar(lerp(s.g.scale.x, s.size * big, Math.min(1, dt * 7)));
+      s.globe.position.x = (id === 'moon' ? 0.62 : 0) + (shaking?.id === id ? Math.sin(shaking.t * 26) * 0.3 * shaking.t : 0);
       s.badge.rotation.y = reduced ? 0 : Math.sin(S.clock * 1.6 + s.g.position.x) * 0.6;
     });
+    if (shaking && (shaking.t -= dt) <= 0) shaking = null;
     halo.visible = Boolean(S.lit);
     if (S.lit) {
       const s = spots.get(S.lit);
@@ -100,8 +102,20 @@ export function makeMap({ S, scene, camera, reduced, tools, sky, ship }) {
     rocket.rotation.set(0, reduced ? 0 : Math.sin(S.clock) * 0.3, -0.35);
     burn(0.22, dt);
   }
-  // The planet nearest his finger, if it is close enough.
+  // The wrong planet shakes its head.
+  let shaking = null;
+  const no = (id) => {
+    shaking = { id, t: 0.7 };
+  };
+  // The planet nearest his finger, if it is close enough. The Earth stands behind the Moon and is not a place to fly to.
   function pick(x, y, project) {
+    const moon = spots.get('moon'),
+      off = (part, r) => {
+        const p = project(part.getWorldPosition(v3)),
+          edge = project(v4.copy(v3).add({ x: moon.g.scale.x * r, y: 0, z: 0 }));
+        return Math.hypot(p.x - x, p.y - y) - Math.abs(edge.x - p.x);
+      };
+    if (off(moon.g.children[1], 0.92) < 0 && off(moon.globe, 0.52) > 12) return 'earth';
     let best = null;
     spots.forEach((s, id) => {
       const p = project(s.g.position),
@@ -119,5 +133,5 @@ export function makeMap({ S, scene, camera, reduced, tools, sky, ship }) {
       spots.get(id).badge.visible = Boolean(done[id]);
     });
   };
-  return { chart, lay, tick, pick, open, at: (id) => spots.get(id).g.position, dispose: () => paths.dispose() };
+  return { chart, lay, tick, pick, no, open, at: (id) => spots.get(id).g.position, dispose: () => paths.dispose() };
 }

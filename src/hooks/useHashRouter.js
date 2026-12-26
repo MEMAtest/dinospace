@@ -50,6 +50,22 @@ export const useHashRouter = () => {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  // The second tap of a double tap must not press whatever the new screen has put there.
+  const openedAsRef = useRef(route);
+  useEffect(() => {
+    if (openedAsRef.current === route) return undefined;
+    openedAsRef.current = null;
+    const opened = performance.now();
+    const guard = (event) => {
+      if (!event.isTrusted || event.detail === 0 || performance.now() - opened > 450) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    window.addEventListener('click', guard, true);
+    const timer = setTimeout(() => window.removeEventListener('click', guard, true), 500);
+    return () => { clearTimeout(timer); window.removeEventListener('click', guard, true); };
+  }, [route]);
+
   const navigate = useCallback((next, { replace = false } = {}) => {
     const hash = routeHash(next);
     if (!replace && hash === routeHash(routeRef.current)) return;
