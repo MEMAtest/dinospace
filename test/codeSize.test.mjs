@@ -15,9 +15,6 @@ const MADE = new Set([
 // Older files that still need tidying. Take a name off when its file is done; never add one.
 const TO_TIDY = new Set([
   'components/games/StorybookStudio.jsx',
-  'components/games/town/BuildTown.jsx',
-  'components/games/town/townModels.js',
-  'components/games/town/townWorld.js',
   'components/games/wildpark/parkWorld.js',
   'components/games/worldquest/Mission.jsx',
   'components/games/worldquest/questWorld.js',
