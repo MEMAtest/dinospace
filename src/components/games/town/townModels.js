@@ -33,7 +33,7 @@ export function buildBase(k, g, kind) {
   const [wall, , trim] = COLOURS[kind], z = DEEP / 2 + 0.15; k.box(g, WIDE + 0.7, 0.16, DEEP + 1.5, '#e9e2d2', 0, 0.08, 0.3, 0.04); k.box(g, WIDE + 0.3, BASE - 0.1, DEEP + 0.3, wall, 0, BASE / 2, 0, 0.06);
   k.box(g, 1, 1.42, 0.12, WHITE, -1.45, 0.86, z, 0.04); k.box(g, 0.78, 1.28, 0.12, trim, -1.45, 0.8, z + 0.04, 0.04); k.ball(g, 0.07, GOLD, -1.2, 0.8, z + 0.13); k.box(g, 2.3, 1.05, 0.12, WHITE, 0.72, 0.86, z, 0.04); k.pane(g, 2.08, 0.84, 0.06, k.paint('#c9efff', true), 0.72, 0.86, z + 0.06);
   for (let i = 0; i < 8; i += 1) { const a = k.box(g, (WIDE + 0.2) / 8, 0.1, 0.9, i % 2 ? WHITE : trim, -WIDE / 2 + (i + 0.35) * (WIDE + 0.2) / 8, 1.56, z + 0.36, 0.03); a.rotation.x = 0.42; }
-  const sign = new Group(); SIGN[kind](k, sign); sign.position.set(0.72, 1.66, z + 0.5); sign.scale.setScalar(1.35); g.add(sign); for (const x of [-2.3, 2.3]) { k.ball(g, 0.3, '#4fb04a', x, 0.36, z + 0.3); k.ball(g, 0.1, '#ff6fa3', x + 0.12, 0.58, z + 0.48); }
+  const sign = new Group(); SIGN[kind](k, sign); sign.position.set(0.72, 0.42, z + 0.42); g.add(sign); for (const x of [-2.3, 2.3]) { k.ball(g, 0.3, '#4fb04a', x, 0.36, z + 0.3); k.ball(g, 0.1, '#ff6fa3', x + 0.12, 0.58, z + 0.48); }
   return g;
 }
 const tree = (k, g, x, z, s, top = '#4fb04a') => { k.drum(g, 0.07 * s, 0.09 * s, 0.6 * s, '#8a5a34', x, 0.3 * s, z, 8); k.ball(g, 0.42 * s, top, x, 0.85 * s, z); };

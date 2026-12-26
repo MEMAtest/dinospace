@@ -70,7 +70,7 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', on 
   const topY = () => floorY(site.floors.length), pileY = (n = site.pile.length) => PAD_TOP + n * HIGH, carry = () => Math.max(topY(), pileY()) + 1.3;
   const addFloor = (n) => { const one = part(`${site.kind}${n % 2}`, (g) => buildFloor(k, g, site.kind, n)); one.userData.n = n; return one; };
   function settle() {
-    site.floors.forEach((one, i) => { one.position.set(0, floorY(i), 0); one.rotation.set(0, 0, 0); if (one.parent !== tower) tower.add(one); if (!one.userData.plate) { const p = plate(i + 1); p.position.set(-WIDE / 2 - 0.12, 0.68, DEEP / 2 + 0.16); one.add(p); one.userData.plate = p; } });
+    site.floors.forEach((one, i) => { one.position.set(0, floorY(i), 0); one.rotation.set(0, 0, 0); if (one.parent !== tower) tower.add(one); if (!one.userData.plate) { const p = plate(i + 1); p.position.set(-WIDE / 2 - 0.12, 0.68, DEEP / 2 + 0.16); one.add(p); one.userData.plate = p; } one.userData.plate.scale.setScalar(site.floors.length > 7 ? 1.2 : 1); });
     site.pile.forEach((one, i) => { one.position.set(PAD, one.userData.roof ? PAD_TOP : pileY(i), 0); one.rotation.set(0, 0, 0); if (one.parent !== rig) rig.add(one); if (one.userData.plate) { one.userData.plate.removeFromParent(); one.userData.plate = null; } });
   }
   function clearSite() { [...site.floors, ...site.pile, site.base, site.roof, load?.g].forEach((one) => one?.removeFromParent()); gone(site.rider); Object.assign(site, { floors: [], pile: [], base: null, roof: null, rider: null, ride: null, job: null, rows: 0 }); site.lit.clear(); load = null; finger = null; ghosts.forEach((m) => { m.visible = false; }); panes.visible = cabin.visible = false; rails.forEach((m) => { m.visible = false; }); }

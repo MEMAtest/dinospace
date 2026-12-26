@@ -136,7 +136,7 @@ function Town({ playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarrati
   // The 3D picture keeps clear of the buttons along the bottom and the numbers along the top.
   useEffect(() => {
     if (!ready) return undefined; const box = host.current, size = () => {
-      const { width, height } = box.getBoundingClientRect(), small = Math.min(width, height + 64), tall = width / height < 0.9, top = (Math.min(78, small * 0.094) + 34) / height;
+      const { width, height } = box.getBoundingClientRect(), small = Math.min(width, height + 64), tall = width / height < 0.9, top = (Math.min(78, small * 0.094) + 34 + (tall ? Math.min(100, Math.max(60, small * 0.13)) + 10 : 0)) / height;
       if (view === 'visit') { world.current?.under((Math.min(104, small * 0.13) + 60) / height); return; } if (view === 'map') { world.current?.under(tall ? 0.18 : 0.1); return; } if (!tray) { world.current?.under(0.03, top); return; }
       if (tall) world.current?.under((Math.min(210, Math.max(92, width * 0.28)) + Math.min(20, small * 0.02) * 2 + 8) / height, top); else world.current?.under(0.03, top, (Math.min(180, height / 3.6) + 40) / width);
     }, eye = new ResizeObserver(size); size(); eye.observe(box); return () => eye.disconnect();
