@@ -104,6 +104,16 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - **The train for two** (`games/train/TogetherTrain.jsx`, `PairPanels.jsx`, `pairPlan.js`): Together button in "My own". One loads passengers, the other drives; three deliveries, then swap. It plays on a copy in memory of the boys' own line (needs a train and two stations) or a ready-made loop, and saves nothing. A trip only counts once the train has really travelled (`arriving`).
 - `together/TogetherButton.jsx` and `together/Party.jsx` are shared by the Shop and the train.
 
+## v219: German Garage
+
+One game (`src/components/games/garage/`), id still `german`, now open to Askia too. It replaces the old quiz.
+
+- **How it plays:** a muddy car rolls in. Rub it clean, then listen: "Blau!" and spray the right paint, put on four wheels, stick on the number and shape, choose the animal who rides along. Then race that car: the same German words come back as gates. Eight cars are kept.
+- **A word he has never met is shown, not tested:** the right card glows and its meaning is said once. Words he knows come back without help.
+- **Code:** `garagePlan.js` rules and save (`<id>_german_cars_v1`), `garageWords.js` lines, `useGarageVoice.js` mixes our recordings with the reviewed German ones in `public/audio/de/` (never a device voice), `Workshop.jsx` and `garageWorld.js` the building, `GarageRace.jsx` the race. Test handles: `canvas.garage`, `canvas.race`.
+- **The race engine is shared with Star Racers** (`racer/raceWorld.js`, `raceRoad.js`). Pass `make` and `face` to race other cars or show other signs.
+- **A car never picks a gate by itself.** If nobody has touched the game since the last gate, it stops before the next one, asks again and points. This covers Star Racers too.
+
 ## v218: Space Explorer
 
 One 3D game (`src/components/games/space/`), id `spaceexplorer`, in place of Solar System and Astronaut Academy. The old addresses `solar` and `astronaut` open it.

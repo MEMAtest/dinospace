@@ -19,7 +19,7 @@ export const TOGETHER = Object.freeze({
   memory: 'Put five things on a tray, hide one, and ask what is gone.',
   spot: 'Move one thing in the room while he shuts his eyes.',
   oddoneout: 'Put out three fruits and a sock. Which one does not belong?',
-  german: 'Name car colours in German on a walk: rot, blau, grün.',
+  german: 'Name car colours in German on a walk: Rot, Blau, Grün.',
   worldmap: 'Look at an old family photo. What is different now?',
   jigsaws: 'Do a real jigsaw together. Find the corners first.',
   dino: 'Take turns giving clues about an animal.',

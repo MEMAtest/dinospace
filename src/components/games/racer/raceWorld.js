@@ -26,6 +26,7 @@ import { LANE } from './racePlan.js';
 import { RIDERS, buildKart, signFace } from './raceModels.js';
 import { CHUNK, FINISH, clamp, lerp, makeRoad, smooth } from './raceRoad.js';
 
+const WAIT = 13; // how far before a gate an untouched car stops
 export const ASK = 66; // how far before a gate its question is asked
 export { FINISH };
 
@@ -183,6 +184,14 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
       want *= 0.7;
     }
     me.speed = lerp(me.speed, want, Math.min(1, dt * (run.turbo > 0 ? 3.4 : 2.2)));
+    // The car never picks a gate by itself: nobody has touched the game since the last one, so it stops and waits.
+    if (gate?.q && !run.touched && ahead < WAIT + 14) {
+      me.speed = Math.min(me.speed, Math.max(0, (ahead - WAIT) * 1.6));
+      if (me.speed < 0.6 && gate.waiting !== true) {
+        gate.waiting = true;
+        on('wait', R.road.gates.indexOf(gate));
+      }
+    }
     const was = me.s;
     me.s += me.speed * dt;
     const to = (run.lane - 1) * LANE,
@@ -256,6 +265,7 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
       }
       if (me.s >= gate.s) {
         gate.done = true;
+        run.touched = false;
         const lane = clamp(Math.round(me.side / LANE) + 1, 0, 2);
         on('gate', { i: R.road.gates.indexOf(gate), lane });
       }
@@ -531,7 +541,18 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
           for (let i = 0; i < 5; i += 1)
             addThing({ kind: 'star', s: one.s + 7 + i * 2.6, lane: 1 }, 1.7 + Math.sin((i / 4) * Math.PI) * 1.1);
       });
-      run = { lane: 1, going: false, turbo: 0, bump: 0, cruise: big ? 17 : 14.5, calm, stopping: false, over: 0, onRamp: false };
+      run = {
+        lane: 1,
+        going: false,
+        turbo: 0,
+        bump: 0,
+        cruise: big ? 17 : 14.5,
+        calm,
+        stopping: false,
+        over: 0,
+        onRamp: false,
+        touched: false,
+      };
       rivals.forEach((one) => {
         one.wait = one.gap;
         one.gap = one.off;
@@ -548,7 +569,9 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
       on('go');
     },
     lane: (n) => {
-      if (run && mode === 'race' && !run.stopping) run.lane = clamp(n, 0, 2);
+      if (!run || mode !== 'race' || run.stopping) return;
+      run.lane = clamp(n, 0, 2);
+      run.touched = run.going;
     },
     laneNow: () => run?.lane ?? 1,
     ask(i, q) {

@@ -220,7 +220,13 @@ export default function GarageRace({ game, save, store, car, pictures, onGarage 
       if (!r) return;
       if (event === 'ask') gateAsk(detail, r);
       else if (event === 'gate') gatePassed(detail, r);
-      else if (event === 'star') {
+      else if (event === 'wait') {
+        const { gate } = r;
+        tell([{ de: gate.word }, { de: gate.word }]);
+        soon(2500, () => {
+          if (race.current?.gate === gate) setHint(true);
+        });
+      } else if (event === 'star') {
         setStars((n) => n + 1);
         playSfx?.('chime');
       } else if (SOUND[event]) playSfx?.(SOUND[event]);
@@ -326,6 +332,7 @@ export default function GarageRace({ game, save, store, car, pictures, onGarage 
               onClick={() => tell([{ de: asked.word }])}
             >
               <Volume2 aria-hidden="true" /> {asked.word}
+              {!soundOn && <small>{factsOf(asked.word).en}</small>}
             </button>
             <div className="sr-cards" role="group" aria-label={asked.word}>
               {asked.faces.map((face, i) => (

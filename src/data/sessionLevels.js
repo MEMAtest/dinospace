@@ -21,7 +21,7 @@ export const SESSION_LEVELS = Object.freeze({
     { name: 'Blend a word', description: 'Put three taught sounds together to build a word.', band: 'challenge', target: 8 },
   ],
   phonics: three(['Listen for sounds', 'Sound families', 'Blend the sounds'], ['Match simple sounds.', 'Explore more sound matches.', 'Listen for blended sounds.']),
-  german: three(['Colour painter', 'Vehicle workshop', 'Direction driver'], ['Match German colour words to the paint and garage.', 'Learn vehicle names and parts in German.', 'Follow short German directions with English meanings.']),
+  german: three(['New garage', 'Busy garage', 'Race team'], ['Build a car with German colours and numbers.', 'Add German shapes and animals.', 'Race through the gates you hear in German.']),
   colormix: three(['First colour mixes', 'More colours', 'Colour challenge'], ['Mix familiar colours.', 'Explore more colour pairs.', 'Solve the trickier mixes.']),
   pattern: three(['Simple repeats', 'New pattern rules', 'Pattern detective'], ['Find a repeating pattern.', 'Compare more pattern rules.', 'Solve the advanced pattern.']),
   words: [

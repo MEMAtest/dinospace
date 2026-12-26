@@ -137,6 +137,10 @@
   align-items: center;
   gap: 0.35em;
 }
+.gg-word small {
+  font-size: 0.62em;
+  opacity: 0.85;
+}
 .gg-word svg {
   width: 0.8em;
   height: 0.8em;
@@ -172,6 +176,20 @@
     left: 12px;
     bottom: 12px;
     max-width: 34vw;
+  }
+  .gg-game[data-step='wheels'] .wp-ask em:not(.bt-pic) {
+    max-width: 20vw;
+  }
+}
+@media (max-width: 380px) {
+  .gg-game .wp-jobs {
+    gap: 2px;
+  }
+  .gg-game .wp-jobs li {
+    width: 29px;
+  }
+  .gg-game .wp-jobs em {
+    font-size: 16px;
   }
 }
 @media (max-height: 460px) {

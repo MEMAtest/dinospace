@@ -32,6 +32,7 @@ const lerp = (a, b, t) => a + (b - a) * t,
   Z = new Vector3(0, 0, 1),
   PARTY = ['#ffd23c', '#ff7ab0', '#6de0ff', '#8dff9e', '#ffffff'],
   KID = [-2.5, 0, 0.9],
+  KID_TALL = [-0.55, 0, -1.75], // behind the car, where a tall screen can see him
   UP = 0.75; // how high the lift goes
 const wheelSpot = (i) => [-0.55 + (i % 2) * 1.02, 0.22, i < 2 ? 2 : 2.98]; // two and two, so they fit an upright screen
 
@@ -75,7 +76,7 @@ export function createGarageWorld(canvas, { reduced = false, driver = 'amari', o
     trolley = make(buildTrolley(k)),
     lift = make(buildLift(k)),
     kid = make(buildKid(k, driver));
-  kid.position.set(...KID);
+  kid.position.set(...(width / height < 0.8 ? KID_TALL : KID));
   kid.scale.setScalar(1.15);
   kid.rotation.y = -0.6;
   scene.add(room, trolley, lift, kid);
@@ -327,6 +328,7 @@ export function createGarageWorld(canvas, { reduced = false, driver = 'amari', o
     height = Math.max(1, Math.round(box?.height ?? 1));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
+    if (kid.visible && !flights.some(({ obj }) => obj === kid)) kid.position.set(...(camera.aspect < 0.8 ? KID_TALL : KID));
     look();
   };
   const watcher = new ResizeObserver(resize);
@@ -345,7 +347,7 @@ export function createGarageWorld(canvas, { reduced = false, driver = 'amari', o
     layAway();
     Object.assign(S, { up: 0, wantUp: 0, x: 0, busy: 0, shake: 0, talk: 0 });
     kid.visible = true;
-    kid.position.set(...KID);
+    kid.position.set(...(width / height < 0.8 ? KID_TALL : KID));
   };
   function layAway() {
     row.forEach((one) => one?.removeFromParent());
@@ -359,6 +361,7 @@ export function createGarageWorld(canvas, { reduced = false, driver = 'amari', o
       S.onTrolley = false;
       trolley.position.x = -12;
       S.spec = spec;
+      kid.visible = !spec; // otherwise he is sitting in the car
       S.hop = 0.4;
       fit();
     },
