@@ -1,13 +1,13 @@
 // Bump the app shell cache when compiled application assets change. Media has
 // its own stable cache so an app upgrade does not discard clips already used.
-const CACHE_NAME = 'amari-discovery-v228';
+const CACHE_NAME = 'amari-discovery-v229';
 const MEDIA_CACHE_NAME = 'amari-discovery-media-v1';
 const PRECACHE_ASSETS = []; // __PRECACHE_ASSETS__
 // The illustrated selectors use public URLs outside the compiled assets.
 // Keep their small set of covers available on first offline use.
 const STUDIO_COVERS = [
   'spot', 'pattern', 'memory', 'oddoneout', 'shadowmatch', 'chess', 'tictactoe',
-  'jet', 'colormix', 'rocketbuilder', 'writingdesk', 'puzzle', 'trace', 'letters', 'words', 'hangman', 'storybooks',
+  'jet', 'colormix', 'writingdesk', 'puzzle', 'trace', 'letters', 'words', 'hangman', 'storybooks',
 ].map(id => `/art/catalog-v3/game-${id}.webp`);
 // 3D characters and things used by Music Party and Magic Words.
 const THINGS = 'alien amari apple askia ball bear bed bee bell bells blacksheep boat box bridge bunny bus cake camel car cat clownfish cow crab cup dinosaur dog doughnut drum duck egg elephant fox frog giraffe guitar hat heart hen house jet leaf lion melon moon mouse piano pig pip planet robot rocket sheep squid star sun tree turtle van volcano whale zebra'.split(' ');
@@ -19,7 +19,6 @@ const FLIGHT_ART = [
   '/models/solar-v1/saturn.png',
   ...['creative', 'explore', 'maths', 'read-write', 'thinking'].map(id => `/art/catalog-v3/world-${id}.webp`),
   ...['codecadets', 'dinojigsaw'].map(id => `/art/catalog-v3/game-${id}.webp`),
-  ...['body', 'fins', 'flame', 'nose', 'window'].map(id => `/art/rocket-parts-v2/rocket-${id}.webp`),
   '/models/solar-v3/earth.glb', '/models/solar-v3/earth.png',
 ];
 const RESCUE_SOLAR_ART = [

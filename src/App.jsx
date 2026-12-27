@@ -449,7 +449,7 @@ const PlayerSession = ({
     <nav className="game-back-bar shared-game-exit" aria-label="Game navigation">
       <GameBackButton onClick={exitGame} label={`Back to ${exitDestination === 'Home' ? 'home' : exitDestination}`} />
       <span className="exit-title">{journey && journey.title !== currentGame.title ? `${journey.title} · ${currentGame.title}` : currentGame.title}</span>
-      {(['rocketbuilder','timeteller','worldmap','phonics','hangman','german'].includes(currentGame.id)) && <Refresh/>}
+      {(['timeteller','worldmap','phonics','hangman','german'].includes(currentGame.id)) && <Refresh/>}
     </nav>
   ) : null;
 

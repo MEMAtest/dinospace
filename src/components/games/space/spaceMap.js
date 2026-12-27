@@ -16,7 +16,7 @@ const BIG = {
 
 // The map of the planets, where every trip begins.
 export function makeMap({ S, scene, camera, reduced, tools, sky, ship }) {
-  const { own, star, gold, ringMat, m4, q0, v3, v4 } = tools,
+  const { k, make, own, star, gold, ringMat, m4, q0, v3, v4 } = tools,
     { globe } = sky,
     { rocket, burn } = ship;
   const chart = new Group(),
@@ -24,6 +24,14 @@ export function makeMap({ S, scene, camera, reduced, tools, sky, ship }) {
   scene.add(chart);
   const sunny = globe('sun');
   chart.add(sunny);
+  // A present waits on every planet he has not been to: a new part for his rocket.
+  const present = make((g) => {
+    k.box(g, 1, 0.8, 1, '#a066f0', 0, 0, 0, 0.08);
+    k.box(g, 0.24, 0.84, 1.04, '#ffd23c', 0, 0, 0, 0.03);
+    k.box(g, 1.04, 0.84, 0.24, '#ffd23c', 0, 0, 0, 0.03);
+    k.box(g, 1.14, 0.24, 1.14, '#8b4fe0', 0, 0.46, 0, 0.06);
+    for (const s of [-1, 1]) k.hoop(g, 0.2, 0.08, '#ffd23c', s * 0.2, 0.74, 0).rotation.z = s * 0.5;
+  });
   for (const id of MAP) {
     const g = new Group(),
       globe1 = globe(id === 'moon' ? 'moon' : id),
@@ -37,10 +45,11 @@ export function makeMap({ S, scene, camera, reduced, tools, sky, ship }) {
       globe1.position.set(0.62, -0.42, 0.5);
       g.add(home);
     }
+    const gift = present.clone();
     badge.visible = false;
-    g.add(badge);
+    g.add(badge, gift);
     chart.add(g);
-    spots.set(id, { g, globe: globe1, badge, size: 1 });
+    spots.set(id, { g, globe: globe1, badge, gift, size: 1 });
   }
   const paths = new InstancedMesh(own(new SphereGeometry(0.09, 6, 5)), own(new MeshBasicMaterial({ color: '#8f9bff' })), 90);
   paths.frustumCulled = false;
@@ -63,6 +72,9 @@ export function makeMap({ S, scene, camera, reduced, tools, sky, ship }) {
       s.g.scale.setScalar(s.size);
       s.badge.scale.setScalar((0.42 * Math.max(1, (step * 0.3) / s.size)) / star.boundingSphere.radius);
       s.badge.position.set(id === 'saturn' ? 0.9 : 0.8, 0.95, 1.4);
+      s.gift.position.copy(s.badge.position);
+      s.gift.scale.setScalar(0.36 * Math.max(1, (step * 0.3) / s.size));
+      s.gift.rotation.set(0.3, -0.5, 0);
     });
     sunny.position.set(tall ? 0 : -W - H * 0.16, tall ? H * 1.32 : 0, -6);
     sunny.scale.setScalar(tall ? H * 0.5 : H * 0.42);
@@ -131,6 +143,7 @@ export function makeMap({ S, scene, camera, reduced, tools, sky, ship }) {
     S.laid = '';
     MAP.forEach((id) => {
       spots.get(id).badge.visible = Boolean(done[id]);
+      spots.get(id).gift.visible = !done[id];
     });
   };
   return { chart, lay, tick, pick, no, open, at: (id) => spots.get(id).g.position, dispose: () => paths.dispose() };

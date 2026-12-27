@@ -24,8 +24,6 @@ import './components/games/chessGame.css';
 import './components/games/CurriculumQuest.css';
 import './components/games/storybookShelf.css';
 import './components/games/storyIdea.css';
-import './components/little/games/orbitTrip.css';
-import './components/little/games/rocketWorkshop.css';
 import './components/little/games/fuelFlight.css';
 import './components/little/games/fireRescue.css';
 import './components/little/games/ladderVillage.css';

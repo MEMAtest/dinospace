@@ -7,9 +7,12 @@ import { useWholeTaps } from '../../shared/useWholeTaps.js';
 import { keepVoices } from '../../../data/keepVoices.js';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { useCrew } from '../worldquest/useCrew.js';
+import { nextKind } from './rocketParts.js';
+import RocketYard from './RocketYard.jsx';
 import { FINDS, MAP, finishTrip, nextPlace, noteFind, planTrip, readLog, riddleNow, writeLog } from './spacePlan.js';
-import { CLUE, COUNTDOWN, DONE, FACT, JOB, LANDED, NAME, NUMBER, SAY, SPACE_LINES, flyTo, thatIs } from './spaceWords.js';
+import { CLUE, COUNTDOWN, DONE, FACT, JOB, LANDED, NAME, NUMBER, SAY, SPACE_LINES, YARD, flyTo, thatIs } from './spaceWords.js';
 import { GEMS, LONG, createSpaceWorld } from './spaceWorld.js';
+import { useYard } from './useYard.js';
 
 const JOB_PIC = { gather: '✋', fix: '🔧', place: '💡', drill: '💧' };
 
@@ -75,6 +78,9 @@ function Space({
     [tell],
   );
 
+  const shed = useYard({ playerId, firstLog: log, world, open, tell, soon, playSfx }),
+    { enter: enterYard } = shed;
+
   useEffect(() => {
     onPhaseChange?.('play');
   }, [onPhaseChange]);
@@ -129,10 +135,29 @@ function Space({
     },
     [little, open, stop, tell],
   );
-  const greeted = useRef(false);
+  const toYard = useCallback(
+    (lines = []) => {
+      stop();
+      setTrip(null);
+      setTally(0);
+      setView('yard');
+      enterYard(now.current, lines);
+    },
+    [enterYard, stop],
+  );
+  const greeted = useRef(false),
+    startsInYard = useRef(null);
+  useEffect(() => {
+    startsInYard.current ??= shed.startsHere(now.current);
+  });
   useEffect(() => {
     if (!ready || greeted.current) return;
     greeted.current = true;
+    world.current.wear(shed.design());
+    if (startsInYard.current) {
+      soon(300, () => toYard([YARD.hello]));
+      return;
+    }
     const next = nextPlace(now.current),
       riddle = riddleNow(now.current, little);
     wanted.current = riddle ? next : null;
@@ -143,7 +168,7 @@ function Space({
       say(SAY.hello);
       then(ask);
     });
-  }, [little, ready, say, soon, then]);
+  }, [little, ready, say, shed, soon, then, toYard]);
   const pick = (touched) => {
     if (locked || !touched) return;
     if (touched === 'earth' && wanted.current) {
@@ -170,11 +195,11 @@ function Space({
     world.current.light(id);
     setTrip(planTrip(now.current, id, little));
     tell([flyTo(id), COUNTDOWN]);
+    setView('launch');
+    world.current.launch(shed.design());
     soon(left() + 200, () => {
       playSfx?.('whoosh');
-      setView('fly');
-      world.current.fly(id);
-      open('fly', [SAY.off]);
+      world.current.lift();
     });
   };
 
@@ -253,7 +278,11 @@ function Space({
   };
   useEffect(() => {
     act.current.on = (event, detail) => {
-      if (event === 'gem') {
+      if (event === 'up') {
+        setView('fly');
+        world.current.fly(trip.id);
+        open('fly', [SAY.off]);
+      } else if (event === 'gem') {
         playSfx?.('chime');
         setTally(detail);
       } else if (event === 'arrive') {
@@ -288,7 +317,9 @@ function Space({
       } else if (event === 'gone') {
         const { id } = trip,
           first = now.current.done[id] === 1;
-        toMap(first && MAP.every((one) => now.current.done[one]) ? [SAY.all] : [first ? SAY.badge : SAY.back], id);
+        const lines = first && MAP.every((one) => now.current.done[one]) ? [SAY.all] : [first ? SAY.badge : SAY.back];
+        if (shed.waits(now.current)) toYard(lines);
+        else toMap(lines, id);
       }
     };
   });
@@ -304,7 +335,7 @@ function Space({
   };
 
   // ---- a hand that shows him, and the question again. Nothing here ever plays for him. --------------------------
-  const active = ready && !broken && !locked && view !== 'leave',
+  const active = ready && !broken && !locked && view !== 'leave' && view !== 'launch',
     holding = ['fly', 'land', 'drill'].includes(step);
   useEffect(() => {
     if (!active || hint > 2) return undefined;
@@ -331,9 +362,11 @@ function Space({
         spot =
           view === 'map'
             ? w.spot(wanted.current ?? nextPlace(now.current))
-            : view === 'walk' && !holding
-              ? w.next()
-              : { x: box.clientWidth / 2, y: box.clientHeight * 0.7 };
+            : view === 'yard'
+              ? w.giftAt()
+              : view === 'walk' && !holding
+                ? w.next()
+                : { x: box.clientWidth / 2, y: box.clientHeight * 0.7 };
       if (spot) {
         const at = spot.hand ?? spot;
         mark.current.style.left = `${Math.min(box.clientWidth - 20, Math.max(20, at.x))}px`;
@@ -347,13 +380,15 @@ function Space({
   }, [holding, ready, view]);
   const pointing = active && hint > (holding ? 0 : 1);
 
+  const pictureOf = useCallback((kind, id, design) => world.current.pictureOf(kind, id, design), []);
+
   // ---- touching the picture -----------------------------------------------------------------------------------------
   const spotOf = (event) => {
     const box = host.current.getBoundingClientRect();
     return [event.clientX - box.left, event.clientY - box.top];
   };
   const down = (event) => {
-    if (view === 'map') wholeTap.onPointerDown(event);
+    if (view === 'map' || view === 'yard') wholeTap.onPointerDown(event);
     if (!event.isPrimary || event.target.closest('button') || !world.current) return;
     const [x, y] = spotOf(event),
       w = world.current;
@@ -362,19 +397,27 @@ function Space({
     event.currentTarget.setPointerCapture?.(event.pointerId);
     finger.current = { id: event.pointerId, x, y, t: event.timeStamp };
     setHint(0);
+    if (view === 'yard') return;
     if (holding) w.hold(true, x, y);
     else if (view === 'walk') w.walkTo(x, y);
   };
   // The map answers a whole tap, so nothing new can appear under a finger that is still down.
   const wholeTap = useWholeTaps(view, (clientX, clientY) => {
+    if (view === 'yard') {
+      const at = world.current?.giftAt(),
+        [x, y] = spotOf({ clientX, clientY });
+      if (at && Math.hypot(at.x - x, at.y - y) < 90) shed.unwrap();
+    }
     if (view === 'map' && world.current) pick(world.current.pick(...spotOf({ clientX, clientY })));
   });
   const home = view === 'map' && !locked; // once the countdown has begun, Back stops the trip
-  const steady = useSteadyTaps(`${view}-${step}-${home}`);
+  const steady = useSteadyTaps(`${view}-${step}-${home}-${shed.kind}-${Boolean(shed.gift)}`);
   const move = (event) => {
     const f = finger.current;
     if (!f || f.id !== event.pointerId) return;
+    const was = f.x;
     [f.x, f.y] = spotOf(event);
+    if (view === 'yard') world.current?.spin((f.x - was) * 0.012);
     if (holding) world.current?.hold(true, f.x, f.y);
   };
   const lift = useCallback(() => {
@@ -420,6 +463,7 @@ function Space({
     const w = world.current;
     if (view === 'map') pick(wanted.current ?? nextPlace(now.current));
     else if (locked) return;
+    else if (view === 'yard') shed.unwrap();
     else if (holding) {
       finger.current = { id: 'key', t: performance.now() };
       setHint(0);
@@ -434,7 +478,17 @@ function Space({
     if ([' ', 'Enter'].includes(event.key) && finger.current?.id === 'key') lift();
   };
 
-  const at = view === 'map' ? 0 : view === 'fly' ? 1 : view === 'land' ? 2 : ['job', 'drill'].includes(step) ? 3 : 4,
+  const inYard = view === 'yard',
+    at =
+      view === 'map' || inYard
+        ? 0
+        : view === 'fly' || view === 'launch'
+          ? 1
+          : view === 'land'
+            ? 2
+            : ['job', 'drill'].includes(step)
+              ? 3
+              : 4,
     pics = ['🪐', '🚀', '🛬', trip ? JOB_PIC[trip.job] : '🔧', '🏠'],
     been = MAP.filter((id) => log.done[id]).length,
     face = trip && trip.id !== 'moon' ? `/models/solar-v1/${trip.id}.png` : null;
@@ -451,17 +505,17 @@ function Space({
       <header className="little-focus-header game-back-bar">
         <GameBackButton
           onClick={
-            home
+            home || (inYard && !shed.ready)
               ? onBack
               : () => {
                   playSfx?.('tap');
                   toMap();
                 }
           }
-          label={home ? 'Back' : 'Back to the planets'}
+          label={home || (inYard && !shed.ready) ? 'Back' : 'Back to the planets'}
         />
         <h1 className="sr-only">Space Explorer</h1>
-        {view === 'map' ? (
+        {at === 0 ? (
           <p className="bt-count sx-badges" aria-label={`${been} of ${MAP.length} space badges`}>
             {MAP.map((id, i) => (
               <i key={id} data-on={i < been || undefined}>
@@ -494,7 +548,7 @@ function Space({
         ref={host}
         className="wp-stage"
         tabIndex={0}
-        aria-label={view === 'map' ? 'The planets' : `A trip to ${trip ? NAME[trip.id] : 'space'}`}
+        aria-label={inYard ? 'Your rocket' : view === 'map' ? 'The planets' : `A trip to ${trip ? NAME[trip.id] : 'space'}`}
         onKeyDown={keys}
         onKeyUp={keyUp}
         onPointerDown={down}
@@ -520,9 +574,13 @@ function Space({
             aria-label={`Hear it again: ${asked.join(' ')}`}
           >
             <span className="wp-ear">
-              {view === 'map' ? (
+              {inYard ? (
                 <em className="bt-pic" aria-hidden="true">
-                  {asked[0] === SAY.pick ? '🚀' : '❓'}
+                  {shed.gift ? '🎁' : '🔧'}
+                </em>
+              ) : view === 'map' ? (
+                <em className="bt-pic" aria-hidden="true">
+                  {asked[0] === SAY.pick ? '🪐' : '❓'}
                 </em>
               ) : at > 2 ? (
                 <em className="bt-pic" aria-hidden="true">
@@ -536,6 +594,37 @@ function Space({
               <Volume2 aria-hidden="true" />
             </span>
             {!soundOn && <em>{asked.join(' ')}</em>}
+          </button>
+        )}
+        {inYard && !shed.gift && ready && (
+          <div ref={shed.trayRef} className="ry-place">
+            <RocketYard
+              yard={shed.yard}
+              kind={shed.kind}
+              onKind={shed.look}
+              onPut={shed.put}
+              pictureOf={pictureOf}
+              locked={locked}
+              ready={shed.ready}
+              onGo={() => {
+                playSfx?.('success');
+                toMap();
+              }}
+            />
+          </div>
+        )}
+        {home && ready && (
+          <button
+            type="button"
+            className="ry-open"
+            onClick={() => {
+              playSfx?.('tap');
+              toYard();
+            }}
+            aria-label="Change my rocket"
+          >
+            <span aria-hidden="true">🚀</span>
+            <em aria-hidden="true">🔧</em>
           </button>
         )}
         {view === 'fly' && (
@@ -581,7 +670,13 @@ function Space({
         <HandHint
           show={pointing}
           mode={holding ? 'hold' : 'tap'}
-          from={() => (step === 'go' ? host.current?.querySelector('.sx-blast') : mark.current)}
+          from={() =>
+            step === 'go'
+              ? host.current?.querySelector('.sx-blast')
+              : inYard && !shed.gift
+                ? host.current?.querySelector(nextKind(shed.yard.design) ? '.ry-part' : '.ry-go')
+                : mark.current
+          }
         />
       </main>
     </div>

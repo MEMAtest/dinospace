@@ -1,3 +1,4 @@
+import { KINDS, PARTS } from './rocketParts.js';
 import { MAP, PLACES } from './spacePlan.js';
 
 // Everything said in Space Explorer. Short, spoken and true (NASA Solar System Exploration).
@@ -125,12 +126,30 @@ export const SAY = Object.freeze({
   back: 'Well done, space explorer!',
   all: 'You have been to every place in the Solar System!',
 });
+// The rocket yard.
+export const PICK = Object.freeze({
+  body: 'Pick a rocket!',
+  nose: 'Now pick a nose!',
+  wings: 'Now pick some wings!',
+  engine: 'Now pick an engine!',
+  paint: 'Pick a colour!',
+  badge: 'Pick a picture for your rocket!',
+});
+export const YARD = Object.freeze({
+  hello: 'Let’s build your own rocket!',
+  ready: 'Your rocket is ready! Press the green button.',
+  gift: 'Look, a present! Touch it!',
+  open: 'A new part for your rocket!',
+});
 export const COUNTDOWN = 'Three, two, one, blast off!';
 export const SPACE_LINES = Object.freeze([
   ...new Set([
     ...COUNT,
     ...Object.values(SAY),
     COUNTDOWN,
+    ...Object.values(PICK),
+    ...Object.values(YARD),
+    ...KINDS.flatMap((kind) => PARTS[kind].map(({ say }) => say)),
     ...MAP.flatMap((id) => [
       CLUE[id],
       flyTo(id),

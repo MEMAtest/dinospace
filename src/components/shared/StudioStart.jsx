@@ -4,7 +4,7 @@ import './studio.css';
 
 const modes = [['Play', Gamepad2], ['Learn', BookOpen]];
 const creativeGames = {
-  jet: 'Sky Shapes', colormix: 'Colour Mixing Lab', rocketbuilder: 'Rocket Builder',
+  jet: 'Sky Shapes', colormix: 'Colour Mixing Lab',
   writingdesk: 'My Writing Desk', puzzle: 'Puzzle Studio', trace: 'Letter Trace', pattern: 'Pattern Parade',
 };
 const art = id => `/art/catalog-v3/game-${id}.webp`;

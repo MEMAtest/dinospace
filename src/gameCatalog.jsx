@@ -25,7 +25,7 @@ import {
   Type,
 } from 'lucide-react';
 import { Dino } from './components/little/DinoArt.jsx';
-import { FireTruck, Flame, FuelUpIcon, RocketBlueprint } from './components/little/VehicleArt.jsx';
+import { FireTruck, Flame, FuelUpIcon } from './components/little/VehicleArt.jsx';
 import { JOURNEYS, MERGED } from './data/journeys.js';
 import { ArtIcon, GameIcon } from './components/shared/GameIcons.jsx';
 
@@ -46,7 +46,6 @@ const TicTacToe = lazyGame(() => import('./components/games/TicTacToe.jsx'));
 const WorldQuest = lazyGame(() => import('./components/games/worldquest/WorldQuest.jsx'));
 const StorybookStudio = lazyGame(() => import('./components/games/StorybookStudio.jsx'));
 const Jigsaws = lazyGame(() => import('./components/little/games/jigsaw/Jigsaws.jsx'));
-const RocketBuilder = lazyGame(() => import('./components/little/games/RocketBuilder.jsx'));
 const FireRescue = lazyGame(() => import('./components/little/games/FireRescue.jsx'));
 const RescueStreet = lazyGame(() => import('./components/little/games/RescueStreet.jsx'));
 const TrainBuilder = lazyGame(() => import('./components/little/games/train/TrainBuilder.jsx'));
@@ -184,7 +183,7 @@ const GAME_MENU_DEFINITIONS = [
   {
     id: 'spaceexplorer',
     title: 'Space Explorer',
-    desc: 'Fly your rocket, land and explore!',
+    desc: 'Build your rocket, fly it and explore!',
     color: 'bg-gradient-to-br from-indigo-700 to-orange-500',
     category: 'Discover',
     badge: 'NEW',
@@ -294,20 +293,6 @@ const LITTLE_GAME_DEFINITIONS = [
     color: 'bg-gradient-to-br from-emerald-400 to-teal-700',
     category: 'Dino puzzles',
     component: Jigsaws,
-    little: true,
-  },
-  {
-    id: 'rocketbuilder',
-    icon: (
-      <ArtIcon gameId="rocketbuilder" label="Half-built rocket">
-        <RocketBlueprint colour="#ef4444" />
-      </ArtIcon>
-    ),
-    title: 'Rocket Builder',
-    desc: 'Build it, then blast off!',
-    color: 'bg-gradient-to-br from-indigo-600 to-sky-500',
-    category: 'Rockets',
-    component: RocketBuilder,
     little: true,
   },
   {

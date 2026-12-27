@@ -5,12 +5,17 @@ import { makeCamera } from './spaceCamera.js';
 import { makeFlight, makeShip } from './spaceFlight.js';
 import { makeGround } from './spaceGround.js';
 import { makeMap } from './spaceMap.js';
+import { snapPart } from './rocketPictures.js';
 import { LOOK } from './spaceModels.js';
 import { makeSky } from './spaceSky.js';
+import { makeYard } from './spaceYard.js';
 import { lerp, makeTools } from './spaceTools.js';
 import { REACH, makeWalker } from './spaceWalker.js';
 
 export { GEMS, LONG } from './spaceFlight.js';
+
+// The parts of a trip that are not on the ground of a planet.
+const AWAY = new Set(['map', 'fly', 'yard', 'launch']);
 
 // Joins the parts of Space Explorer: tools, sky, map, flight, ground, astronaut and camera.
 // Everything that changes and is shared lives in S, so each part can be read by itself.
@@ -32,6 +37,7 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
     lens: 42,
     lit: null,
     parked: null,
+    under: { bottom: 0, right: 0 },
     laid: '',
     width: 1,
     height: 1,
@@ -46,9 +52,10 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
     slow = 0;
 
   // ---- the picture and its lights
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false }),
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true }),
     light = isLightDevice();
   renderer.setPixelRatio(S.ratio);
+  renderer.setClearColor('#000000', 1);
   renderer.shadowMap.enabled = !light;
   renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene(),
@@ -70,8 +77,9 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
   shared.sky = makeSky(shared);
   shared.ship = makeShip(shared);
   shared.map = makeMap(shared);
+  shared.yard = makeYard(shared);
   shared.walker = makeWalker(shared);
-  const { sky, ship, map, walker } = shared,
+  const { sky, ship, map, yard, walker } = shared,
     { rocket, burn } = ship,
     { v4, burst } = tools,
     trip = makeFlight(shared),
@@ -80,12 +88,14 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
 
   // Shows only the part of the world he is in.
   const show = () => {
-    const landed = !['map', 'fly'].includes(S.mode);
+    const landed = !AWAY.has(S.mode),
+      home = S.mode === 'yard' || S.mode === 'launch';
+    yard.yard.visible = home;
     map.chart.visible = S.mode === 'map';
     trip.lane.visible = S.mode === 'fly';
     ground.land.visible = landed;
     sky.setSky(landed ? S.place : null);
-    renderer.shadowMap.enabled = !light && landed && S.ratio > 0.8;
+    renderer.shadowMap.enabled = !light && (landed || home) && S.ratio > 0.8;
   };
   const tick = (now) => {
     if (!S.alive) return;
@@ -109,12 +119,15 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
       }
     }
     const c = S.place && LOOK[S.place],
-      landed = !['map', 'fly'].includes(S.mode),
+      landed = !AWAY.has(S.mode),
       dim = landed && S.place === 'uranus' ? 0.49 + S.lamps * 0.17 : 1;
     sun.intensity = lerp(sun.intensity, 2.5 * dim, Math.min(1, dt * 3));
     air.intensity = lerp(air.intensity, (landed && c.stars ? 1.15 : 1.5) * dim, Math.min(1, dt * 3));
     sun.color.set(landed ? c.light : '#fff6e0');
-    if (landed) {
+    if (S.mode === 'yard' || S.mode === 'launch') {
+      sun.target.position.set(0, 2, 0);
+      sun.position.set(-12, 20, 22);
+    } else if (landed) {
       sun.target.position.set(walk.x, 0, walk.z);
       sun.position.set(walk.x + 14, 26, walk.z + 17);
     } else {
@@ -122,9 +135,9 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
       sun.position.set(-26, 12, 34);
     }
     sun.target.updateMatrixWorld();
-    if (S.mode === 'map') {
-      map.tick(dt);
-    } else if (S.mode === 'fly') trip.flight(dt);
+    if (S.mode === 'map') map.tick(dt);
+    else if (S.mode === 'yard' || S.mode === 'launch') yard.tick(dt);
+    else if (S.mode === 'fly') trip.flight(dt);
     else {
       rocket.scale.setScalar(1);
       if (S.mode === 'land' || S.mode === 'leave') trip.landing(dt);
@@ -188,6 +201,36 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
     },
     pick: (x, y) => map.pick(x, y, eye.project),
     spot: (id) => eye.project(map.at(id)),
+    // The rocket yard, and taking off from it.
+    yard(design, gift) {
+      S.mode = 'yard';
+      go.held = false;
+      ground.clear();
+      S.place = S.plan = null;
+      eye.cut();
+      yard.enter(design, gift);
+      show();
+    },
+    wear: ship.wear,
+    fitPart: yard.fit,
+    openGift: yard.open,
+    spin: yard.spin,
+    giftAt() {
+      const p = yard.giftAt();
+      return p && eye.project(p);
+    },
+    room(under) {
+      S.under = under;
+    },
+    launch(design) {
+      S.mode = 'launch';
+      yard.enter(design, false);
+      yard.ready();
+      eye.cut();
+      show();
+    },
+    lift: yard.lift,
+    pictureOf: (kind, id, design) => snapPart(renderer, tools.k, S.ratio, kind, id, design),
     // The flight.
     fly(id) {
       S.mode = 'fly';
@@ -331,6 +374,7 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
       fitted: S.machine?.parts.length ?? 0,
       deep: S.things.find((t) => t.bit)?.deep ?? 0,
       lit: S.lit,
+      yard: yard.state(),
       settled: eye.settled(),
       real: sky.loaded(),
       ratio: S.ratio,

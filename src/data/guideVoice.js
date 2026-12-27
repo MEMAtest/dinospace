@@ -3,9 +3,6 @@ import { speakOut, stopSpeaking } from './speakOut.js';
 // Short spoken starts, so a child who cannot read is never left with a silent
 // screen. Every line here is recorded; see src/data/spokenLines.js.
 export const GUIDE_LINES = Object.freeze({
-  rocketbuilder: 'Let’s build a rocket! Tap a part to put it on.',
-  rocketready: 'Your rocket is ready. Press the big button to launch!',
-  dinodiscovery: 'Tap the ground and the dinosaur will walk there. Can you find some food?',
   colormix: 'Let’s paint! Pick a colour and draw. Mix two colours to make a new one.',
   storybooks: 'Story time! Tap a picture to choose a book.',
   journeyNext: 'Well done! Let’s go to the next place.',

@@ -128,3 +128,138 @@
     font-size: 14px;
   }
 }
+/* The rocket yard: the tray stands on the right of a wide screen and at the foot of a tall one. */
+.ry-place {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: clamp(230px, 34vw, 440px);
+  z-index: 3;
+}
+.ry-tray {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.6vmin, 14px);
+  padding: clamp(6px, 1.6vmin, 14px);
+  background: #ffffffe6;
+  border-radius: 28px 0 0 28px;
+}
+.ry-kinds {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: clamp(2px, 0.8vmin, 8px);
+}
+.ry-kinds button {
+  min-width: 0;
+  min-height: 46px;
+  border-radius: 16px;
+  border: 3px solid #0000;
+  background: #a9c1f2;
+  font: normal clamp(20px, 4vmin, 32px)/1 system-ui;
+}
+.ry-kinds button {
+  display: grid;
+  place-items: center;
+  padding: 2px;
+}
+.ry-kinds img {
+  width: clamp(28px, 5.4vmin, 44px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  pointer-events: none;
+}
+.ry-kinds button[data-done] {
+  background: #8fd9a5;
+}
+.ry-kinds button[aria-pressed='true'] {
+  border-color: #f59e0b;
+  background: #ffd873;
+}
+.ry-kinds button:disabled {
+  opacity: 0.35;
+}
+.ry-parts {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(0, 24vh);
+  align-content: center;
+  gap: clamp(6px, 1.6vmin, 14px);
+}
+.ry-part {
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 4px solid #7f9fe0;
+  border-radius: 22px;
+  background: linear-gradient(#c3d6fb, #93b3ee);
+  touch-action: none;
+}
+.ry-part img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  pointer-events: none;
+}
+.ry-part[aria-pressed='true'] {
+  border-color: #22c55e;
+  background: linear-gradient(#b5ecc4, #7fd39a);
+}
+.ry-part:active {
+  scale: 0.95;
+}
+.ry-go {
+  flex: none;
+  height: clamp(58px, 15vmin, 104px);
+  border-radius: 26px;
+  background: #22c55e;
+  box-shadow: 0 6px 0 #15803d;
+  font: normal clamp(34px, 9vmin, 62px)/1 system-ui;
+}
+.ry-go:active {
+  translate: 0 4px;
+  box-shadow: 0 2px 0 #15803d;
+}
+.ry-open {
+  position: absolute;
+  right: clamp(8px, 2vmin, 18px);
+  bottom: clamp(8px, 2vmin, 18px);
+  width: clamp(60px, 13vmin, 96px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  border: 4px solid #ffd23c;
+  z-index: 3;
+  font: normal clamp(28px, 6.6vmin, 50px)/1 system-ui;
+}
+.ry-open em {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  font: normal 0.62em/1 system-ui;
+}
+@media (max-aspect-ratio: 1/1) {
+  .ry-place {
+    inset: auto 0 0;
+    width: auto;
+  }
+  .ry-tray {
+    height: auto;
+    border-radius: 28px 28px 0 0;
+  }
+  .ry-parts {
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: clamp(70px, 19vw, 150px);
+  }
+}
+/* A low, wide phone: three across, so that the pictures stay big. */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .ry-parts {
+    grid-template-columns: repeat(3, 1fr);
+    grid-auto-rows: minmax(0, 30vh);
+  }
+}

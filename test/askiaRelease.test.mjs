@@ -7,7 +7,6 @@ import { readRound, saveRound } from '../src/data/roundBookmark.js';
 import { GUIDE_LINES, speakGuide } from '../src/data/guideVoice.js';
 import { LITTLE_WORLDS } from '../src/data/littleWorlds.js';
 import { LITTLE_EXPLORER_GAME_IDS } from '../src/data/learningWorlds.js';
-import { HANGAR_SIZE, parkRocket, readHangar, readyToFly } from '../src/components/little/games/rocketWorkshop.js';
 
 const memoryStorage = () => {
   const values = new Map();
@@ -71,20 +70,6 @@ test('A round bookmark belongs to one child, one game and one level', () => {
   assert.equal(readRound('askia', 'fuelup', 0, 3, store), null);
   store.setItem('askia_little_fuelup_round_v1', '{broken');
   assert.equal(readRound('askia', 'fuelup', 0, 3, store), null);
-});
-
-test('A rocket flies once its four main parts are on, and the shelf keeps the newest', () => {
-  assert.equal(readyToFly([0, 0, 0, null, null, null]), false);
-  assert.equal(readyToFly([0, 0, 0, 0, null, null]), true);
-  const store = memoryStorage();
-  for (let body = 0; body < 5; body += 1) parkRocket('askia', [body, 0, 0, 0, null, null], store);
-  parkRocket('askia', [0, 1, 0, 0, null, null], store);
-  parkRocket('askia', [4, 0, 0, 0, null, null], store);
-  const shelf = readHangar('askia', store);
-  assert.equal(shelf.length, HANGAR_SIZE);
-  assert.deepEqual(shelf[0], [4, 0, 0, 0, null, null]);
-  assert.equal(new Set(shelf.map(String)).size, HANGAR_SIZE);
-  assert.deepEqual(readHangar('amari', store), []);
 });
 
 test('Every spoken start is silent with sound off', () => {

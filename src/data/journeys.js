@@ -12,12 +12,12 @@ export const JOURNEYS = Object.freeze([
 // The two old jigsaw games are now one; their addresses, stars and favourites
 // still lead to it. Fact Finder's animals live in the Wildlife Park now, and
 // Build the Town took over from Number Town and its seven games.
-// Space Explorer is one game now, in place of Solar System and Astronaut Academy.
+// Space Explorer is one game now, in place of Solar System, Astronaut Academy and Rocket Builder.
 // The Band and Piano Party are one Music Party. The Writing Desk is on the shelf inside Story Movies.
 // Dino Rescue is the one reading game: Sound Safari, Letter Launch, Spelling Studio, Dino Hangman and First Sounds lead to it.
 // Dino Park is one game too: Dino Detective, Dinosaur Discovery and Shadow Match lead to it.
 export const MERGED = Object.freeze({
-  dino: 'dinopark', dinodiscovery: 'dinopark', shadowmatch: 'dinopark',
+  rocketbuilder: 'spaceexplorer', dino: 'dinopark', dinodiscovery: 'dinopark', shadowmatch: 'dinopark',
   firstsounds: 'dinorescue', wordrescue: 'dinorescue', phonics: 'dinorescue', letters: 'dinorescue', words: 'dinorescue', hangman: 'dinorescue', firstletters: 'dinorescue',
   writingdesk: 'storymaker', dinojigsaw: 'jigsaws', puzzle: 'jigsaws', factfinder: 'wildpark', numbertown: 'buildtown', counting: 'buildtown', addition: 'buildtown', subtraction: 'buildtown', numberline: 'buildtown', make10: 'buildtown', math: 'buildtown', fuelup: 'buildtown', solar: 'spaceexplorer', astronaut: 'spaceexplorer', band: 'tunes',
 });

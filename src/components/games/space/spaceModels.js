@@ -128,68 +128,6 @@ export function buildAstro(k, who) {
   c.rotation.x = Math.PI / 2;
   return g;
 }
-const leg = (k, g, a, size = 1) => {
-  const [c, s] = [Math.cos(a), Math.sin(a)];
-  k.limb(g, GREY, [c * 0.7 * size, 1.5 * size, s * 0.7 * size], [c * 1.75 * size, 0.24, s * 1.75 * size], 0.09);
-  k.drum(g, 0.36, 0.42, 0.14, DARK, c * 1.75 * size, 0.1, s * 1.75 * size, 16);
-};
-// The rocket stands on three legs with its feet at y = 0 and its nose up.
-export function buildRocket(k, g, who) {
-  const c = who === 'askia' ? '#22b5a4' : '#ff7a2e';
-  k.turned(
-    g,
-    'spacerocket',
-    WHITE,
-    [
-      [0, 1],
-      [0.86, 1.02],
-      [1.12, 1.9],
-      [1.16, 3],
-      [0.98, 4.3],
-      [0.62, 5.3],
-      [0, 6],
-    ],
-    32,
-  );
-  k.turned(
-    g,
-    'spacenose',
-    c,
-    [
-      [0.9, 4.55],
-      [0.63, 5.32],
-      [0.3, 5.86],
-      [0, 6.12],
-    ],
-    32,
-  );
-  k.turned(
-    g,
-    'spaceband',
-    c,
-    [
-      [1.13, 1.9],
-      [1.19, 2.05],
-      [1.19, 2.25],
-      [1.16, 2.4],
-    ],
-    32,
-  );
-  const w = k.hoop(g, 0.46, 0.1, c, 0, 3.4, 1.08);
-  w.rotation.x = -0.06;
-  k.ball(g, 0.42, '#9fe4ff', 0, 3.4, 0.98).scale.z = 0.36;
-  k.box(g, 0.8, 1.15, 0.1, GREY, 0, 1.75, 1.08, 0.05).rotation.x = 0.14;
-  k.ball(g, 0.06, GOLD, 0.24, 1.72, 1.18);
-  for (let i = 0; i < 3; i += 1) {
-    const a = (i / 3) * TAU + Math.PI / 6 + 0.52,
-      f = k.box(g, 1.1, 1.5, 0.16, c, Math.cos(a) * 1.35, 1.75, Math.sin(a) * 1.35, 0.06);
-    f.rotation.y = -a;
-    f.rotation.z = 0;
-  }
-  k.drum(g, 0.5, 0.74, 0.5, DARK, 0, 0.82, 0, 22);
-  for (let i = 0; i < 3; i += 1) leg(k, g, (i / 3) * TAU + Math.PI / 6 + 0.52 + TAU / 6);
-  return g;
-}
 const rock = (k, g, c, x, y, z, s) => {
   const m = k.ball(g, s, c, x, y, z);
   m.scale.set(1.15, 0.78, 0.95);

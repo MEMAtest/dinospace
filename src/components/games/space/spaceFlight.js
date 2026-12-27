@@ -1,33 +1,56 @@
 import { AdditiveBlending, BoxGeometry, CylinderGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial } from 'three';
 import { TAU } from '../worldquest/questKit.js';
-import { LOOK, buildRocket } from './spaceModels.js';
+import { bake, unbake } from '../../little/games/train/trainModels.js';
+import { FIRES, buildRocket, wide } from './rocketBuild.js';
+import { LOOK } from './spaceModels.js';
 import { clamp, lerp, odd } from './spaceTools.js';
 
 export const LONG = 330,
   GEMS = 15;
 const FIRE = ['#ffd23c', '#ff8a2e', '#ffffff'];
 
-// The rocket and its flame. Every part of the trip uses the same one.
-export function makeShip({ S, scene, reduced, who, tools }) {
-  const { k, own, make } = tools;
+// His rocket and its fire. Every part of the trip uses the same one, and `wear` makes it again with other parts.
+export function makeShip({ S, scene, reduced, tools }) {
+  const { k, own, solid, glow } = tools;
   const rocket = new Group(),
-    hull = make((g) => buildRocket(k, g, who)),
-    flame = new Group();
-  for (const [r, h, c] of [
-    [0.52, 2.6, '#ff8a2e'],
-    [0.34, 1.9, '#ffe27a'],
-    [0.16, 1.2, '#ffffff'],
-  ]) {
-    const f = new Mesh(
-      own(new CylinderGeometry(r, 0.02, h, 16)),
-      own(new MeshBasicMaterial({ color: c, transparent: true, opacity: 0.92 })),
-    );
-    f.position.y = -h / 2;
-    flame.add(f);
-  }
+    hull = new Group(),
+    flame = new Group(),
+    shapes = [
+      [0.52, 2.6],
+      [0.34, 1.9],
+      [0.16, 1.2],
+    ].map(([r, h]) => own(new CylinderGeometry(r, 0.02, h, 16))),
+    paints = new Map();
+  const paint = (c) => {
+    if (!paints.has(c)) paints.set(c, own(new MeshBasicMaterial({ color: c, transparent: true, opacity: 0.92 })));
+    return paints.get(c);
+  };
   flame.position.y = 0.72;
   rocket.add(hull, flame);
   scene.add(rocket);
+  let worn = null,
+    fans = [];
+  const wear = (design) => {
+    if (worn) {
+      unbake(worn);
+      worn.removeFromParent();
+    }
+    const shape = buildRocket(k, new Group(), design);
+    fans = (shape.userData.wheels ?? []).filter((one) => one.userData.fan);
+    worn = bake(shape, solid, glow);
+    hull.add(worn);
+    flame.clear();
+    const { at, colours } = FIRES[design.engine] ?? FIRES.one,
+      side = design.wings === 'boosters' ? wide(design.body, 2.3) + 0.36 : 0,
+      all = side ? [...at, [-side, 0, 0.5, 0.25], [side, 0, 0.5, 0.25]] : at;
+    for (const [x, z, w, up = 0] of all)
+      colours.forEach((c, i) => {
+        const f = new Mesh(shapes[i], paint(c));
+        f.scale.set(w, 1, w);
+        f.position.set(x, up - [1.3, 0.95, 0.6][i], z);
+        flame.add(f);
+      });
+  };
   let fire = 0;
   const burn = (want, dt) => {
     fire = lerp(fire, want, Math.min(1, dt * 7));
@@ -35,7 +58,9 @@ export function makeShip({ S, scene, reduced, who, tools }) {
     flame.scale.set(1, fire * (0.86 + (reduced ? 0.1 : Math.sin(S.clock * 43) * 0.14)), 1);
   };
 
-  return { rocket, hull, flame, burn };
+  // A windmill nose turns with the wind of the flight.
+  const spin = (by) => fans.forEach((one) => (one.rotation.y += by));
+  return { rocket, hull, flame, burn, wear, spin };
 }
 
 // Flying there, landing and taking off. It only ever moves while he holds the screen.
@@ -84,6 +109,7 @@ export function makeFlight({ S, scene, reduced, on, go, tools, sky, ship }) {
       go.y = lerp(go.y, go.ty, Math.min(1, dt * 3));
     }
     burn(0.18 + go.speed / 30, dt);
+    ship.spin(dt * go.speed * 0.5);
     rocket.position.set(go.x, go.y + (reduced ? 0 : Math.sin(S.clock * 1.7) * 0.1), 0);
     rocket.rotation.set(-Math.PI / 2 + (go.ty - go.y) * (go.held ? 0.07 : 0), 0, (go.x - go.tx) * (go.held ? 0.09 : 0));
     rocket.scale.setScalar(0.82);

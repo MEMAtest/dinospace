@@ -21,6 +21,19 @@ export function makeCamera({ S, camera, reduced, go, walk, tools, map, walker })
       S.lens = 42;
       return 'map';
     }
+    if (S.mode === 'yard' || S.mode === 'launch') {
+      // The whole rocket fits in what the tray leaves free.
+      const { bottom, right } = S.mode === 'yard' ? S.under : { bottom: 0, right: 0 },
+        free = { w: 1 - right / S.width, h: 1 - bottom / S.height },
+        span = Math.max(7.6 / free.h, 8.4 / free.w / camera.aspect),
+        off = { x: (right / S.width / 2) * span * camera.aspect, y: (bottom / S.height / 2) * span },
+        far = span / 2 / Math.tan((19 / 180) * Math.PI);
+      S.lens = 38;
+      wantP.set(off.x, 3.1 - off.y + far * 0.12, far);
+      wantL.set(off.x, 3.1 - off.y, 0);
+      if (S.mode === 'launch') wantL.y += Math.min(9, S.high ?? 0) * 0.6;
+      return S.mode;
+    }
     if (S.mode === 'fly') {
       wantP.set(go.x * 0.62, go.y * 0.55 + 5.4, tall ? 20 : 15);
       wantL.set(go.x * 0.8, go.y * 0.8 + 1, -16);
@@ -86,7 +99,7 @@ export function makeCamera({ S, camera, reduced, go, walk, tools, map, walker })
     if (key !== view.key) {
       view.p0.copy(view.p);
       view.l0.copy(view.l);
-      const cut = !view.key || ['map', 'fly', 'land', 'drill'].includes(key);
+      const cut = !view.key || ['map', 'fly', 'land', 'drill', 'yard', 'launch'].includes(key);
       view.t = cut ? 1 : 0;
       view.key = key;
       if (cut) {
@@ -105,7 +118,7 @@ export function makeCamera({ S, camera, reduced, go, walk, tools, map, walker })
       view.l.lerp(wantL, e);
     }
     if (Math.abs(camera.fov - S.lens) > 0.05) {
-      camera.fov = lerp(camera.fov, S.lens, key === 'map' ? 1 : Math.min(1, dt * 4));
+      camera.fov = lerp(camera.fov, S.lens, ['map', 'yard', 'launch'].includes(key) ? 1 : Math.min(1, dt * 4));
       camera.updateProjectionMatrix();
     }
     camera.position.copy(view.p);

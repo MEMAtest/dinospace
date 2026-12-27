@@ -45,7 +45,8 @@ export function makeTools(scene, reduced) {
   const solid = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.03 })),
     glow = own(new MeshBasicMaterial({ vertexColors: true }));
   const make = (build) => {
-    const one = bake(build(new Group()) ?? new Group(), solid, glow);
+    const shape = new Group(),
+      one = bake(build(shape) ?? shape, solid, glow);
     baked.push(one);
     return one;
   };
