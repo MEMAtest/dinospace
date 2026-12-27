@@ -71,6 +71,7 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - Amari spells one key word on each page (pale letters until he has written that word twice) and has a page of his own to type anything; words the set knows (`knows` in `storyPlan.js`) come alive. Askia only picks pictures and has fewer of them.
 - `storyPlan.js` = words, pages, saves (pure, tested in `test/storyMovies.test.mjs`); `useStory.js` = what happens when; `storyWorld.js` directs, `storyActor.js` moves one star, `storySets.js` the places, `storyModels.js` the extra characters; `useNarrator.js` joins recorded pieces and lights up each word.
 - To add a word: put it in the list in `storyPlan.js`, add its picture `public/art/story/<slot>-<id>.webp` (heroes also need one per colour), a model or set, then run the voice script. Offline art lists are in `public/sw.js` and its test.
+- **Releasing:** the app now has over 15,000 files, so `vercel deploy` needs `--archive=tgz` or it is refused.
 - The old Writing Desk is behind the shelf (Amari only) with all its saved work; `#/play/writingdesk` opens Story Movies.
 
 ## v224: Music Party and the German word hunt
