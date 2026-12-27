@@ -48,4 +48,4 @@ export const GUIDE_LINES = Object.freeze({
 
 export const stopGuide = stopSpeaking;
 
-export const speakGuide = (line, { soundOn = true } = {}) => (soundOn && line ? speakOut(line) : 'silent');
+export const speakGuide = (line, { soundOn = true, ...told } = {}) => (soundOn && line ? speakOut(line, told) : 'silent');

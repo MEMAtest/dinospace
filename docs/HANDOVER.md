@@ -66,6 +66,10 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## v226: the storyteller waits
+- Found in a live rehearsal: in Story Movies each recorded piece began just before the last one ended (up to 0.3 s), and the end of his own typed sentence, read by the device voice, was guessed. `useNarrator.js` now goes on only when a piece has really ended, with time limits so a film can never stick.
+- `speakOut(line, { onStart, onAt, onEnd })` reports on the device voice.
+
 ## v225: Story Movies
 - **Story Movies** (id `storymaker`, `src/components/games/story/`) is the story writing game, for both boys. He writes a story one sentence at a time, every word he picks happens on a 3D film set, the full stop is the "Action!" button, and at the end the whole story plays as a film and goes on his shelf (30 films, `<id>_story_movies_v1`).
 - Amari spells one key word on each page (pale letters until he has written that word twice) and has a page of his own to type anything; words the set knows (`knows` in `storyPlan.js`) come alive. Askia only picks pictures and has fewer of them.

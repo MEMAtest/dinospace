@@ -27,6 +27,7 @@ export function useNarrator(soundOn) {
   const turn = useRef(0),
     jobs = useRef([]),
     player = useRef(null),
+    moveOn = useRef(null),
     loud = useRef(soundOn);
   const hush = useCallback(() => {
     turn.current += 1;
@@ -34,6 +35,7 @@ export function useNarrator(soundOn) {
     jobs.current = [];
     player.current?.pause();
     player.current = null;
+    moveOn.current = null;
     stopGuide();
     setAt(-1);
   }, []);
@@ -42,56 +44,88 @@ export function useNarrator(soundOn) {
     if (!soundOn) {
       player.current?.pause();
       stopGuide();
+      moveOn.current?.();
     }
   }, [soundOn]);
   useEffect(() => hush, [hush]);
 
-  // Calls `onWord` as each word begins, and `onEnd` when it is over.
+  // Calls `onWord` as each word begins, and `onEnd` when it is over. Every piece waits until
+  // the one before it has really ended, so the storyteller never talks over themselves.
   const read = useCallback(
     async (pageId, story, { onWord, onEnd } = {}) => {
       hush();
       const mine = turn.current,
-        later = (seconds, run) =>
-          jobs.current.push(
-            setTimeout(() => {
-              if (mine === turn.current) run();
-            }, seconds * 1000),
-          );
+        live = () => mine === turn.current,
+        later = (seconds, run) => jobs.current.push(setTimeout(() => live() && run(), seconds * 1000));
       const pieces = piecesOf(pageId, story),
         clips = pieces.map((text) => getOfflineVoiceClip(text, 'en-US')),
         whole = clips.every(Boolean),
         long = whole ? await Promise.all(clips.map(lengthOf)) : [];
-      if (mine !== turn.current) return;
-      let time = 0,
-        count = 0;
-      pieces.forEach((text, i) => {
-        const takes = long[i] ? Math.max(0.35, long[i] - 0.12) : guess(text),
-          list = wordsIn(text),
-          size = list.reduce((n, word) => n + word.length + 2, 0);
-        let gone = 0;
-        later(time, () => {
-          if (!loud.current) return;
-          if (whole) {
-            const audio = new Audio(clips[i]);
-            player.current = audio;
-            audio.play().catch(() => {});
-          } else speakGuide(text, { soundOn: true });
-        });
-        for (const word of list) {
-          const here = count;
-          later(time + takes * 0.94 * (gone / size), () => {
-            setAt(here);
-            onWord?.(here);
+      if (!live()) return;
+      const tell = (i, first) => {
+        if (i === pieces.length) {
+          later(0.25, () => {
+            setAt(-1);
+            onEnd?.();
           });
-          gone += word.length + 2;
-          count += 1;
+          return;
         }
-        time += takes;
-      });
-      later(time + 0.25, () => {
-        setAt(-1);
-        onEnd?.();
-      });
+        const text = pieces[i],
+          list = wordsIn(text),
+          takes = long[i] || guess(text);
+        let reached = -1,
+          started = false,
+          over = false;
+        // Lights a word, and any the voice skipped on the way to it.
+        const reach = (n) => {
+          while (reached < n) {
+            reached += 1;
+            setAt(first + reached);
+            onWord?.(first + reached);
+          }
+        };
+        const begin = () => {
+          if (started || !live()) return;
+          started = true;
+          const size = list.reduce((n, word) => n + word.length + 2, 0);
+          let gone = 0;
+          list.forEach((word, n) => {
+            later(takes * 0.94 * (gone / size), () => !over && reach(n));
+            gone += word.length + 2;
+          });
+        };
+        const next = () => {
+          if (over || !live()) return;
+          reach(list.length - 1);
+          over = true;
+          player.current?.pause();
+          tell(i + 1, first + list.length);
+        };
+        moveOn.current = next;
+        const inSilence = () => {
+          begin();
+          later(takes, next);
+        };
+        if (!loud.current) inSilence();
+        else if (whole) {
+          const audio = new Audio(clips[i]);
+          player.current = audio;
+          audio.onplaying = begin;
+          audio.onended = next;
+          audio.play().catch(() => live() && inSilence());
+          // Should a recording never start, or never say that it ended, the film goes on.
+          later(1.2, begin);
+          later(takes + 2.5, next);
+        } else {
+          const how = speakGuide(text, { onStart: begin, onAt: (at) => reach(wordsIn(text.slice(0, at)).length), onEnd: next });
+          if (how !== 'device') inSilence();
+          else {
+            later(1.5, begin);
+            later(takes * 2.5 + 4, next);
+          }
+        }
+      };
+      tell(0, 0);
     },
     [hush],
   );

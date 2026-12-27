@@ -4,6 +4,7 @@ import { getOfflineVoiceClip } from './offlineVoice.js';
 // clips always win: the whole line first, then sentence by sentence. The
 // device voice is only for a line that has no recording at all.
 let player = null;
+let spoken = null; // held on to, or some browsers forget to say that it ended
 let turn = 0;
 
 const device = () => (typeof window !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined' ? window.speechSynthesis : null);
@@ -20,10 +21,13 @@ export const stopSpeaking = () => {
   turn += 1;
   player?.pause();
   player = null;
+  spoken = null;
   device()?.cancel();
 };
 
-export const speakOut = (line) => {
+// The device voice tells `onStart`, `onAt` (which letter it has reached) and `onEnd`;
+// after a stop it tells nobody.
+export const speakOut = (line, { onStart, onAt, onEnd } = {}) => {
   if (!line) return 'silent';
   stopSpeaking();
   const clips = clipsFor(line);
@@ -43,6 +47,13 @@ export const speakOut = (line) => {
   const utterance = new SpeechSynthesisUtterance(line);
   utterance.lang = 'en-GB';
   utterance.rate = 0.88;
-  speech.speak(utterance);
+  const mine = turn;
+  const tell = (run) => (event) => mine === turn && run?.(event);
+  utterance.onstart = tell(onStart);
+  utterance.onboundary = tell((event) => event.name !== 'sentence' && onAt?.(event.charIndex));
+  utterance.onend = tell(onEnd);
+  utterance.onerror = tell(onEnd);
+  spoken = utterance;
+  speech.speak(spoken);
   return 'device';
 };
