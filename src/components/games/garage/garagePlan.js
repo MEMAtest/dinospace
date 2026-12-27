@@ -61,7 +61,7 @@ export const KINDS = Object.freeze({
   },
   place: {
     Haus: { en: 'a house', pic: '🏠' },
-    Park: { en: 'a park', pic: '🏞️' },
+    Park: { en: 'a park', pic: '⛲' },
     Zoo: { en: 'a zoo', pic: '🦓' },
     Schule: { en: 'a school', pic: '🏫' },
     Strand: { en: 'the beach', pic: '🏖️' },

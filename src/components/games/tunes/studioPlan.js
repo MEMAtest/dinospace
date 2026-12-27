@@ -100,13 +100,13 @@ export const songAt = (song, step) =>
 // A press a little early or late still counts; one just before the end belongs to the start.
 export function boxFor(at, from) {
   const step = Math.round(at - from);
-  return step >= 0 && step <= STEPS ? (step + STEPS) % STEPS : null;
+  return step >= 0 && step <= STEPS ? (from + step) % STEPS : null;
 }
-// Recording starts when the song next comes round, with time to count him in.
+// Recording starts on the next strong beat that leaves time to count him in. It goes
+// once round from there, so he never waits for the song to come back to the start.
+const STRONG = 4;
 export function recordFrom(at) {
-  if (at === null) return STEPS;
-  const next = (Math.floor(at / STEPS) + 1) * STEPS;
-  return next - at >= COUNT_IN - 1 ? next : next + STEPS;
+  return at === null ? STEPS : Math.ceil((at + COUNT_IN - 1) / STRONG) * STRONG;
 }
 
 // ---- copy the band --------------------------------------------------------------------------------
@@ -172,7 +172,7 @@ export function mendMusic(v, big) {
   return {
     version: 1,
     songs,
-    now: songs[v.now] ? v.now : null,
+    now: Object.keys(songs).includes(v.now) ? v.now : null,
     level: whole(v.level, 0, levelsFor(big).length - 1) ? v.level : 0,
     streak: whole(v.streak, 0, 1) ? v.streak : 0,
     rounds: whole(v.rounds, 0, 1e9) ? v.rounds : 0,

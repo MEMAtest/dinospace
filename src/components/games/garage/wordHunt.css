@@ -37,7 +37,10 @@
   filter: blur(7px) brightness(1.08);
   opacity: 0.75;
 }
-.gh-main > * {
+.gh-kinds,
+.gh-ask,
+.gh-cards,
+.gh-won {
   position: relative;
 }
 .gh-kinds {
@@ -107,7 +110,7 @@
 }
 .gh-game .gh-card,
 .gh-won li button {
-  --card: min(27vw, 52dvh, 320px);
+  --card: min(27vw, 52dvh, 100dvh - 175px, 320px);
   position: relative;
   width: var(--card);
   height: var(--card);
@@ -118,7 +121,7 @@
   animation: gh-pop 0.4s backwards;
 }
 .gh-cards[data-count='6'] .gh-card {
-  --card: min(27vw, 28dvh, 260px);
+  --card: min(27vw, 28dvh, (100dvh - 175px) / 2, 260px);
 }
 .gh-card img,
 .gh-won img {

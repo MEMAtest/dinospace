@@ -72,6 +72,17 @@ export function useLesson({ big, sound, world, voice, hit, onWhole, onShown }) {
       job(long + 2.8, leave);
     });
   };
+  // The page was hidden while the band played it back: it does not carry on without him.
+  const rest = useCallback(() => {
+    if (!show.current.length) return;
+    quiet();
+    live.current = newPlay();
+    setPlay(live.current);
+    setShowing(false);
+    setSlipped(false);
+    world.current?.queue([]);
+    setSongId(null);
+  }, [quiet, world]);
   const strike = (key) => {
     if (!song || showing) return;
     const next = press(live.current, key, notes, big);
@@ -92,5 +103,5 @@ export function useLesson({ big, sound, world, voice, hit, onWhole, onShown }) {
     onWhole(songId);
     playBack();
   };
-  return { songId, song, notes, at: play.at, want, showing, slipped, choose, leave, strike };
+  return { songId, song, notes, at: play.at, want, showing, slipped, choose, leave, rest, strike };
 }

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createClock } from './clock.js';
 import { FIRST, STEP, STEPS, addNotes, beatAt, boxFor, canJoin, isEmpty, pitchOf, recordFrom, songAt } from './studioPlan.js';
 
-const AWAY = Object.freeze({ on: false, step: 0, count: 0, recording: false });
+const AWAY = Object.freeze({ on: false, step: 0, count: 0, recording: false, armed: false });
 // The band that goes round and round. `keep` saves the song each time it changes.
 export function useStudio({ first, sound, world, keep, onAdded, onNothing }) {
   const [song, setSong] = useState(first),
@@ -72,8 +72,12 @@ export function useStudio({ first, sound, world, keep, onAdded, onNothing }) {
             step: step % STEPS,
             count: waiting && step >= take.from - 8 ? Math.ceil((take.from - step) / 2) : 0,
             recording: Boolean(take && !waiting),
+            armed: Boolean(take),
           });
-          if (take && step >= take.from + STEPS) finish();
+          if (take && step >= take.from + STEPS) {
+            finish();
+            setNow((was) => ({ ...was, recording: false, armed: false }));
+          }
         },
       }),
       job = setInterval(clock.tick, 30),
@@ -91,13 +95,27 @@ export function useStudio({ first, sound, world, keep, onAdded, onNothing }) {
     };
   }, [finish, sound, world]);
 
-  const stop = useCallback(() => {
+  // Whatever he has played so far is his: ending early keeps it.
+  const enough = useCallback(() => {
+    if (live.current.take?.notes.length) finish();
+    live.current.take = null;
+    setNow((was) => ({ ...was, count: 0, recording: false, armed: false }));
+  }, [finish]);
+  const halt = useCallback(() => {
     live.current.take = null;
     timer.current?.stop();
     sound.current?.hush();
     world.current?.dance(null);
     setNow(AWAY);
   }, [sound, world]);
+  const stop = useCallback(() => {
+    enough();
+    halt();
+  }, [enough, halt]);
+  // An empty song has nothing to play on with.
+  const settle = useCallback(() => {
+    if (isEmpty(live.current.song)) halt();
+  }, [halt]);
   const begin = useCallback(
     (step) => {
       sound.current?.wake();
@@ -114,6 +132,7 @@ export function useStudio({ first, sound, world, keep, onAdded, onNothing }) {
       const at = timer.current?.busy() ? timer.current.at() : null;
       live.current.take = { sound: who, from: recordFrom(at), notes: [] };
       if (at === null) begin(FIRST);
+      setNow((was) => ({ ...was, armed: true }));
       return true;
     },
     [begin],
@@ -127,11 +146,11 @@ export function useStudio({ first, sound, world, keep, onAdded, onNothing }) {
   }, []);
   const open = useCallback(
     (next) => {
-      stop();
+      halt();
       setPast([]);
       show(next);
     },
-    [show, stop],
+    [halt, show],
   );
   const undo = useCallback(() => {
     const was = past.at(-1);
@@ -149,12 +168,14 @@ export function useStudio({ first, sound, world, keep, onAdded, onNothing }) {
       play,
       press,
       record,
+      enough,
+      settle,
       stop,
       undo,
       canUndo: past.length > 0,
       empty: isEmpty(song),
       take: () => live.current.take,
     }),
-    [change, now, open, past.length, play, press, record, song, stop, undo],
+    [change, enough, now, open, past.length, play, press, record, settle, song, stop, undo],
   );
 }
