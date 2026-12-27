@@ -35,10 +35,8 @@ export function makeCamera({ S, camera, reduced, go, walk, tools, map, walker })
       return S.mode === 'land' ? 'land' : 'leave';
     }
     if (walk.goal) S.facing = false;
-    // From the side while he drills, so the drill can be seen.
-    if (S.mode === 'drill') walk.cam = turnTo(walk.cam, walk.yaw + 1.1, Math.min(1, dt * 2.2));
-    else if (S.facing) walk.cam = turnTo(walk.cam, Math.atan2(-walk.z, -walk.x), Math.min(1, dt * 2.2));
-    else walk.cam = turnTo(walk.cam, walk.yaw, Math.min(1, dt * 0.9 * walk.moving));
+    if (S.facing) walk.cam = turnTo(walk.cam, Math.atan2(-walk.z, -walk.x), Math.min(1, dt * 2.2));
+    else if (S.mode !== 'drill') walk.cam = turnTo(walk.cam, walk.yaw, Math.min(1, dt * 0.9 * walk.moving));
     if (S.gaze > 0) {
       S.gaze -= dt;
       if (S.skyThing) {
@@ -81,14 +79,14 @@ export function makeCamera({ S, camera, reduced, go, walk, tools, map, walker })
       s = Math.sin(walk.cam + dodge.by);
     wantP.set(walk.x - c * far, tall0(walk.x, walk.z) + (tall ? 6.4 : 5), walk.z - s * far);
     wantL.set(walk.x + c * 3.4, tall0(walk.x, walk.z) + 1.4, walk.z + s * 3.4);
-    return 'walk';
+    return S.mode === 'drill' ? 'drill' : 'walk';
   }
   function lookAt(dt) {
     const key = aim(dt);
     if (key !== view.key) {
       view.p0.copy(view.p);
       view.l0.copy(view.l);
-      const cut = !view.key || ['map', 'fly', 'land'].includes(key);
+      const cut = !view.key || ['map', 'fly', 'land', 'drill'].includes(key);
       view.t = cut ? 1 : 0;
       view.key = key;
       if (cut) {

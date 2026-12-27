@@ -164,9 +164,9 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
   // Where the pointing hand goes: on the thing, or at the edge nearest to it when it is out of view.
   const handAt = (one) => {
     const p = eye.thingSpot(one);
-    if (p.back) return { x: S.width / 2, y: S.height * 0.86, away: true };
-    const x = Math.min(S.width - 60, Math.max(20, p.x)),
-      y = Math.min(S.height - 60, Math.max(20, p.y));
+    if (p.back) return { x: S.width / 2, y: Math.min(S.height - 92, S.height * 0.86), away: true };
+    const x = Math.min(S.width - 60, Math.max(28, p.x)),
+      y = Math.min(S.height - 92, Math.max(20, p.y));
     return { x, y, away: x !== p.x || y !== p.y };
   };
 
@@ -268,6 +268,10 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
       go.held = false;
       const one = S.things.find((t) => t.bit);
       walk.yaw = Math.atan2(one.z - walk.z, one.x - walk.x);
+      // Seen from the side, so the drill shows: the side that is further from the rocket.
+      const off = (a) => Math.hypot(walk.x - Math.cos(a) * 9, walk.z - Math.sin(a) * 9),
+        sides = [walk.yaw + 1.1, walk.yaw - 1.1];
+      walk.cam = off(sides[0]) > off(sides[1]) ? sides[0] : sides[1];
     },
     gazeFor(t) {
       if (S.gaze > 0) S.gaze = t;

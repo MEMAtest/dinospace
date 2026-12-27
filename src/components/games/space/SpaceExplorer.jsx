@@ -369,7 +369,8 @@ function Space({
   const wholeTap = useWholeTaps(view, (clientX, clientY) => {
     if (view === 'map' && world.current) pick(world.current.pick(...spotOf({ clientX, clientY })));
   });
-  const steady = useSteadyTaps(`${view}-${step}`);
+  const home = view === 'map' && !locked; // once the countdown has begun, Back stops the trip
+  const steady = useSteadyTaps(`${view}-${step}-${home}`);
   const move = (event) => {
     const f = finger.current;
     if (!f || f.id !== event.pointerId) return;
@@ -435,7 +436,6 @@ function Space({
 
   const at = view === 'map' ? 0 : view === 'fly' ? 1 : view === 'land' ? 2 : ['job', 'drill'].includes(step) ? 3 : 4,
     pics = ['🪐', '🚀', '🛬', trip ? JOB_PIC[trip.job] : '🔧', '🏠'],
-    home = view === 'map' && !locked, // once the countdown has begun, Back stops the trip
     been = MAP.filter((id) => log.done[id]).length,
     face = trip && trip.id !== 'moon' ? `/models/solar-v1/${trip.id}.png` : null;
   return (

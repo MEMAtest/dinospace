@@ -19,10 +19,10 @@ export const CLUE = Object.freeze({
   mars: 'Fly to the red planet!',
   mercury: 'Fly to the planet closest to the Sun!',
   venus: 'Fly to the hottest planet of all!',
-  jupiter: 'Fly to the biggest planet of all!',
+  jupiter: 'Fly to the biggest planet! It is round and stripy.',
   saturn: 'Fly to the planet with the big bright rings!',
-  uranus: 'Fly to the planet that rolls on its side!',
-  neptune: 'Fly to the windy blue planet, very far away!',
+  uranus: 'Fly to the pale blue planet!',
+  neptune: 'Fly to the dark blue planet!',
   pluto: 'Fly to the tiny world with a big heart on it!',
 });
 export const flyTo = (id) => `Let’s fly to ${NAME[id]}!`;

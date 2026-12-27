@@ -499,6 +499,10 @@
   font-style: normal;
   color: var(--ink);
 }
+/* The words are only there to read: a tap on them goes to the picture behind. */
+.wp-ask em:not(.bt-pic) {
+  pointer-events: none;
+}
 .wp-ask:active .wp-ear {
   scale: 0.94;
 }

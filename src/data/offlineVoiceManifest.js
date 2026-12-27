@@ -13349,5 +13349,8 @@ export const OFFLINE_VOICE_MANIFEST = {
   "94feb454": "/audio/en/94feb454-matilda.mp3",
   "f8f84a15": "/audio/en/f8f84a15-matilda.mp3",
   "b70f8719": "/audio/en/b70f8719-matilda.mp3",
-  "60f35715": "/audio/en/60f35715-matilda.mp3"
+  "60f35715": "/audio/en/60f35715-matilda.mp3",
+  "c1901714": "/audio/en/c1901714-matilda.mp3",
+  "c4a293dc": "/audio/en/c4a293dc-matilda.mp3",
+  "9d7b010e": "/audio/en/9d7b010e-matilda.mp3"
 };

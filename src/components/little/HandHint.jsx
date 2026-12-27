@@ -35,7 +35,9 @@ const HandHint = ({ show, from, to, mode = 'drag', onShown }) => {
       const b = mode === 'drag' ? targets.current.to?.() : null;
       const rb = b?.getBoundingClientRect();
       const x = ra.left + ra.width / 2;
-      const y = ra.top + ra.height / 2;
+      // The whole hand stays on the screen, with its fingertip still on the thing.
+      const y = mode === 'drag' ? ra.top + ra.height / 2
+        : Math.max(ra.top + 8, Math.min(ra.top + ra.height / 2, window.innerHeight - 88));
       const next = { x, y, dx: rb ? rb.left + rb.width / 2 - x : 0, dy: rb ? rb.top + rb.height / 2 - y : 0 };
       setPos((current) => (current && Math.abs(current.x - next.x) < 2 && Math.abs(current.y - next.y) < 2
         && Math.abs(current.dx - next.dx) < 2 && Math.abs(current.dy - next.dy) < 2 ? current : next));
