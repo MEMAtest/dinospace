@@ -66,7 +66,7 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
-### v223: chess lessons
+## v223: chess lessons
 - Tapping a chess lesson stopped with "C is not defined", only in the built app: esbuild loses a name when a chained `?.()` is a parameter's default value. Keep such code in the function body. `test/builtNames.test.mjs` rewrites every file the way the build does and looks for lost names.
 - Piece Lessons opens on the pieces (`chessPieces.css`): tap one to hear how it moves, then Move it!, Puzzles, More or Back to Chess.
 
