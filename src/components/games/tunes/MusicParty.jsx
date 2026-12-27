@@ -255,6 +255,8 @@ function Party({
     if (making) studio.press(key);
   };
   const go = (next) => {
+    // Anything he was recording is kept before the band packs up.
+    studio.stop();
     hushVoice();
     playSfx?.('tap');
     sound.current?.wake();
@@ -265,6 +267,10 @@ function Party({
     if (next === 'learn') say(SAY.learn);
     if (next === 'make') say(SAY.make);
     if (next === 'copy') say(SAY.copy);
+  };
+  const leave = () => {
+    studio.stop();
+    onBack?.();
   };
   const learn = (id) => {
     hushVoice();
@@ -331,7 +337,7 @@ function Party({
   return (
     <div ref={root} className="mp-game" data-board-focus="" data-mode={mode}>
       <header className="little-focus-header game-back-bar mp-head">
-        <GameBackButton onClick={songId ? lesson.leave : onBack} label={songId ? 'Back to the songs' : 'Back'} />
+        <GameBackButton onClick={songId ? lesson.leave : leave} label={songId ? 'Back to the songs' : 'Back'} />
         <h1 className="sr-only">Music Party</h1>
         {songId ? (
           <div className="mp-bar" role="img" aria-label={`${at} of ${lesson.notes.length} notes`}>

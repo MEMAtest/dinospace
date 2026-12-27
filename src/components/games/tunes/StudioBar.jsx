@@ -1,4 +1,5 @@
 import { Library, Play, Square, Undo2 } from 'lucide-react';
+import { useQuickTap } from '../../shared/useQuickTap.js';
 import { COLOURS } from './tunesPlan.js';
 import { STEPS, beatOf, isOff } from './studioPlan.js';
 import { SOUND_WORD } from './tunesWords.js';
@@ -22,7 +23,9 @@ export function BeatButton({ beat, onClick }) {
 // Everything he needs to make a song, and the light that runs along it.
 export function StudioBar({ studio, voice, onBeat, onRecord, onGo, onShelf, onUndo }) {
   const { song, now, canUndo, empty } = studio,
-    notes = song.parts[voice] ?? [];
+    notes = song.parts[voice] ?? [],
+    goTap = useQuickTap(onGo),
+    recordTap = useQuickTap(onRecord);
   return (
     <div className="mp-studio">
       <div className="mp-tools">
@@ -33,7 +36,7 @@ export function StudioBar({ studio, voice, onBeat, onRecord, onGo, onShelf, onUn
           data-tell="go"
           data-on={now.on || undefined}
           aria-label={now.on ? 'Stop' : 'Play my song'}
-          onClick={onGo}
+          {...goTap}
         >
           {now.on ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
           <b aria-hidden="true">{now.on ? 'Stop' : 'Go'}</b>
@@ -46,7 +49,7 @@ export function StudioBar({ studio, voice, onBeat, onRecord, onGo, onShelf, onUn
           data-ready={(now.armed && !now.recording) || undefined}
           data-first={(empty && !now.on) || undefined}
           aria-label={now.armed ? 'Finish recording' : `Record the ${SOUND_WORD[voice].toLowerCase()}`}
-          onClick={onRecord}
+          {...recordTap}
         >
           <i aria-hidden="true">{now.count || ''}</i>
         </button>
