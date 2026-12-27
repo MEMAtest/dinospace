@@ -1,0 +1,56 @@
+// Everything Dino Park says. Every line is recorded.
+import { DINO_NAME, camper } from '../dinorescue/rescueWords.js';
+import { FOODS, ORDER, PARK, SKELETONS } from './parkList.js';
+
+const an = (id) => (/^[AEIOU]/.test(DINO_NAME[id]) ? 'an' : 'a');
+export const lost = (id) => `Somebody is lost! It is ${an(id)} ${DINO_NAME[id]}. Follow these footprints!`;
+export const shadowOf = (id) => `Find the shadow of the ${DINO_NAME[id]}!`;
+export const found = (id) => `You found the ${DINO_NAME[id]}!`;
+export const factOf = (id) => PARK[id].fact;
+export const hello = camper;
+export const rideOn = (id) => `Hop on! Let’s ride the ${DINO_NAME[id]}!`;
+export const hungry = (id) => `The ${DINO_NAME[id]} is hungry!`;
+export const digFor = (id) => `Let’s dig up ${an(id)} ${DINO_NAME[id]}!`;
+const NAMES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+export const count = (n) => `${NAMES[n][0].toUpperCase()}${NAMES[n].slice(1)}!`;
+export const bring = (food, n) =>
+  `Bring ${NAMES[n]} ${{ plants: n === 1 ? 'leaf' : 'leaves', meat: n === 1 ? 'piece of meat' : 'pieces of meat', fish: 'fish' }[food]}.`;
+export const iWant = (n) => `What do I eat? I want ${NAMES[n]}!`;
+export const wants = (have, want) => `There are ${NAMES[have]} already. I want ${NAMES[want]}. How many more?`;
+
+export const SAY = Object.freeze({
+  hello: 'Welcome to Dino Park! Press the green arrow.',
+  back: 'There is more to do in the park! Press the green arrow.',
+  touch: 'Touch the ground to ride there!',
+  which: 'Which way? Look for the same footprints.',
+  frog: 'Ribbit! No dinosaur here. Those are not the right footprints!',
+  yuck: 'Yuck! I don’t eat that!',
+  more: 'Yum! A few more, please.',
+  full: 'Yum yum! I’m full now.',
+  over: 'Yum yum! That was too many for me!',
+  bones: 'Which bone fits in the shadow?',
+  notit: 'That doesn’t fit. Try another one!',
+  dance: 'You did it! Look at the bones dance!',
+  day: 'What a great day in Dino Park! Well done!',
+});
+export const TELL = Object.freeze({
+  ask: { word: 'Again', line: 'Tap this to hear it again.' },
+  cards: { word: 'Choose', line: 'Tap the one that you think is right.' },
+  go: { word: 'Go', line: 'Tap this to start the next job.' },
+  help: { word: 'Help', line: 'What does everything do? Tap a picture and I will tell you.' },
+  sound: { word: 'Sound', line: 'This turns the sound on and off.' },
+});
+export const PARK_LINES = Object.freeze([
+  ...new Set([
+    ...Object.values(SAY),
+    ...ORDER.flatMap((id) => [lost(id), shadowOf(id), found(id), factOf(id), hello(id), rideOn(id), hungry(id)]),
+    ...SKELETONS.map(digFor),
+    ...NAMES.slice(1).map((_, i) => count(i + 1)),
+    ...NAMES.slice(1).map((_, i) => iWant(i + 1)),
+    ...FOODS.flatMap((food) => NAMES.slice(1).map((_, i) => bring(food, i + 1))),
+    ...Array.from({ length: 5 }, (_, i) => i + 6).flatMap((want) =>
+      Array.from({ length: want - 4 }, (_, i) => wants(i + 2, want)),
+    ),
+    ...Object.values(TELL).map(({ line }) => line),
+  ]),
+]);

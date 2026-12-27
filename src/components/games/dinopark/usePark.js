@@ -1,0 +1,340 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { rewardClaimToken } from '../../../data/playerRewards.js';
+import { readRescue } from '../dinorescue/rescuePlan.js';
+import { FORKS, JOBS, finishJob, livesHere, readPark, serve, startDay, writePark } from './parkDays.js';
+import { BONES, PARK } from './parkList.js';
+import { SAY, bring, count, digFor, factOf, found, hello, hungry, iWant, lost, rideOn, shadowOf, wants } from './parkSay.js';
+
+const GAME = 'dinopark';
+
+// A day in the park: which job he is on, what he has chosen, and what happens next.
+export function usePark({ playerId, little, world, ready, talk, playSfx, onCelebrate, onGameEvent }) {
+  const [rescued] = useState(() => readRescue(playerId)),
+    [save, setSave] = useState(() => readPark(playerId)),
+    now = useRef(save),
+    [view, setView] = useState('home'),
+    [locked, setLocked] = useState(false),
+    [wrong, setWrong] = useState([]),
+    [slips, setSlips] = useState(0),
+    missedSoFar = useRef(0),
+    [meal, setMeal] = useState({ have: 0, held: 0, told: false }),
+    eaten = useRef(0),
+    told = useRef(false),
+    [step, setStep] = useState(0),
+    [way, setWay] = useState(0),
+    [pictures, setPictures] = useState({}),
+    drawn = useRef({}),
+    live = useRef(0);
+  const { say, then, soon, stop: hush } = talk;
+  const store = useCallback(
+    (next) => {
+      now.current = next;
+      setSave(next);
+      writePark(playerId, next);
+    },
+    [playerId],
+  );
+  const job = view === 'home' ? null : (save.jobs?.[save.at] ?? null);
+  const draw = useCallback(
+    (ids) => {
+      const fresh = ids.filter((id) => !drawn.current[id]);
+      fresh.forEach((id) => {
+        drawn.current[id] = world.current.snap(id);
+      });
+      if (fresh.length) setPictures({ ...drawn.current });
+    },
+    [world],
+  );
+  const everybody = useCallback(() => livesHere(now.current, rescued.saved), [rescued]);
+  // Everybody at home, but not the one who is lost just now.
+  const gather = useCallback(() => {
+    const { jobs, at, ride, day } = now.current,
+      gone = jobs?.[at]?.do === 'find' ? jobs[at].dino : null;
+    world.current?.home(
+      everybody().filter((id) => id !== gone),
+      rescued.eggs,
+      ride,
+      day - 1,
+    );
+  }, [everybody, rescued, world]);
+  const reset = useCallback(() => {
+    live.current += 1;
+    missedSoFar.current = 0;
+    setLocked(false);
+    setWrong([]);
+    setSlips(0);
+    setStep(0);
+    setWay(0);
+  }, []);
+  const toHome = useCallback(() => {
+    hush();
+    reset();
+    gather();
+    setView('home');
+  }, [gather, hush, reset]);
+
+  const miss = useCallback(
+    (key) => {
+      missedSoFar.current += 1;
+      setSlips((n) => n + 1);
+      if (key) setWrong((all) => [...all, key]);
+      onGameEvent?.(GAME, 'answer_incorrect', { correct: false, masteryEligible: false });
+    },
+    [onGameEvent],
+  );
+  // The job counts from this moment, even if he leaves before the party.
+  const finish = useCallback(
+    (...lines) => {
+      const { day, at, jobs } = now.current,
+        one = jobs[at],
+        mine = live.current,
+        fresh = one.do === 'find' && !everybody().includes(one.dino);
+      setLocked(true);
+      onGameEvent?.(GAME, 'answer_correct', {
+        correct: true,
+        item: `${one.do}-${one.dino}`,
+        firstAttempt: !missedSoFar.current,
+        masteryEligible: false,
+      });
+      store(finishJob(now.current, missedSoFar.current));
+      const over = at + 1 >= JOBS;
+      onCelebrate?.(over ? 'Park ranger!' : 'Well done!', 1, 0, GAME, {
+        quiet: true,
+        rewardToken: rewardClaimToken(GAME, `day-${day}-${at}`),
+      });
+      say(
+        ...lines,
+        { wait: 0.7 },
+        {
+          run: () => {
+            if (mine !== live.current) return;
+            toHome();
+            if (fresh) world.current.welcome(one.dino);
+            if (!over) return;
+            playSfx?.('levelup-big');
+            say(SAY.day);
+            for (const ms of [400, 1400, 2500]) soon(ms, () => world.current?.party());
+            world.current.cheer(3);
+            onGameEvent?.(GAME, 'level_completed');
+          },
+        },
+      );
+    },
+    [everybody, onCelebrate, onGameEvent, playSfx, say, soon, store, toHome, world],
+  );
+
+  // ---- setting off --------------------------------------------------------------------------------
+  const asking = useCallback(
+    (one, have = eaten.current) => {
+      if (one.do === 'find') return [lost(one.dino)];
+      if (one.do === 'dig') return [digFor(one.dino)];
+      const { food } = PARK[one.dino],
+        more = one.want - have;
+      if (little || told.current) return [hungry(one.dino), bring(food, more)];
+      if (one.have && have === one.have) return [hungry(one.dino), wants(have, one.want)];
+      return [hungry(one.dino), iWant(more)];
+    },
+    [little],
+  );
+  const start = useCallback(() => {
+    hush();
+    reset();
+    if (!now.current.jobs) store(startDay(now.current, everybody(), { little }));
+    const { jobs, at, day, ride } = now.current,
+      one = jobs[at],
+      w = world.current;
+    gather();
+    // He never rides the one that is hungry or lost.
+    if (one.dino === ride && one.do !== 'dig')
+      w.home(
+        [],
+        [],
+        everybody().find((id) => id !== ride),
+        day - 1,
+      );
+    draw([`dino:${one.dino}`]);
+    if (one.do === 'find') w.find({ forks: one.forks, right: PARK[one.dino].print });
+    if (one.do === 'feed') {
+      eaten.current = one.have;
+      told.current = false;
+      setMeal({ have: one.have, held: 0, told: little });
+      draw([`food:${PARK[one.dino].food}`]);
+      w.feed(one, little ? one.want : 99);
+    }
+    if (one.do === 'dig') {
+      const names = one.steps.map(({ bone }) => bone);
+      w.bones(
+        one,
+        BONES.filter((bone) => !names.includes(bone)),
+      );
+      draw([...new Set(one.steps.flatMap(({ cards }) => cards))].map((id) => `bone:${id.replace('-', ':')}`));
+    }
+    setView('ride');
+    playSfx?.('launch');
+    say(...asking(one));
+    if (day === 1) then(SAY.touch);
+  }, [asking, draw, everybody, gather, hush, little, playSfx, reset, say, store, then, world]);
+
+  const ask = useCallback(() => {
+    if (!job) return;
+    if (view === 'shadows') say(shadowOf(job.dino));
+    else if (view === 'dig') say(SAY.bones);
+    else if (job.do === 'find' && way > 0) say(SAY.which);
+    else say(...asking(job));
+  }, [asking, job, say, view, way]);
+
+  // ---- what happens out in the park -----------------------------------------------------------------
+  const event = useCallback(
+    async (name, detail) => {
+      const { jobs, at } = now.current,
+        one = jobs?.[at],
+        w = world.current,
+        mine = live.current;
+      if (!one) return;
+      if (name === 'wrong') {
+        miss();
+        playSfx?.('boing');
+        say(SAY.frog);
+      }
+      if (name === 'way') {
+        setWay(detail);
+        setSlips(0);
+        playSfx?.('success');
+        if (detail < FORKS) say(SAY.which);
+        else {
+          w.shadows(one.shadows);
+          setView('shadows');
+          say(shadowOf(one.dino));
+        }
+      }
+      if (name === 'pick') {
+        setMeal((m) => ({ ...m, held: detail }));
+        playSfx?.(`bell${Math.min(7, detail - 1)}`);
+        say(count(detail));
+      }
+      if (name === 'eat') {
+        eaten.current += 1;
+        setMeal((m) => ({ ...m, have: m.have + 1, held: Math.max(0, m.held - 1) }));
+        playSfx?.('pop');
+      }
+      if (name === 'give') {
+        const result = serve(detail, { want: one.want, have: eaten.current, dino: one.dino });
+        await w.serve(result, detail.food);
+        if (mine !== live.current) return;
+        setMeal((m) => ({ ...m, held: 0 }));
+        if (result.yuck) {
+          miss();
+          told.current = true;
+          setMeal((m) => ({ ...m, told: true }));
+          playSfx?.('oops');
+          say(SAY.yuck, bring(PARK[one.dino].food, one.want - eaten.current));
+        } else if (result.done) {
+          if (result.left) miss();
+          playSfx?.('success');
+          finish(result.left ? SAY.over : SAY.full);
+        } else say(SAY.more);
+      }
+      if (name === 'dig') {
+        setView('dig');
+        w.nextBone(one.steps[0].bone);
+        say(SAY.bones);
+      }
+    },
+    [finish, miss, playSfx, say, world],
+  );
+  const choose = useCallback(
+    (id) => {
+      if (locked || !job || wrong.includes(id)) return;
+      const w = world.current,
+        mine = live.current;
+      if (view === 'shadows') {
+        const right = id === job.dino;
+        w.reveal(id, right);
+        playSfx?.(right ? 'roar' : 'oops');
+        if (right) finish(found(id), factOf(id));
+        else {
+          miss(id);
+          say(hello(id), shadowOf(job.dino));
+        }
+        return;
+      }
+      const { bone } = job.steps[step];
+      if (id !== `${job.dino}-${bone}`) {
+        miss(id);
+        playSfx?.('oops');
+        say(SAY.notit);
+        return;
+      }
+      w.place(bone);
+      playSfx?.(`bell${step + 1}`);
+      setWrong([]);
+      setSlips(0);
+      const next = job.steps[step + 1];
+      if (next) {
+        setLocked(true);
+        soon(620, () => {
+          if (mine !== live.current) return;
+          setStep(step + 1);
+          setLocked(false);
+          w.nextBone(next.bone);
+        });
+        return;
+      }
+      setLocked(true);
+      soon(900, () => {
+        if (mine !== live.current) return;
+        w.dance();
+        playSfx?.('levelup-big');
+        finish(SAY.dance, { wait: 1.6 });
+      });
+    },
+    [finish, job, locked, miss, playSfx, say, soon, step, view, world, wrong],
+  );
+  // At home: whoever he taps is the one he rides.
+  const pick = useCallback(
+    (key) => {
+      if (key.startsWith('egg-')) {
+        say(hello(key.slice(4)));
+        return;
+      }
+      store({ ...now.current, ride: key });
+      gather();
+      say(rideOn(key));
+    },
+    [gather, say, store],
+  );
+
+  const greeted = useRef(false);
+  useEffect(() => {
+    if (!ready || greeted.current) return;
+    greeted.current = true;
+    gather();
+    soon(500, () => say(now.current.day === 1 && now.current.at === 0 ? SAY.hello : SAY.back));
+  }, [gather, ready, say, soon]);
+
+  const rightKey = useMemo(() => {
+    if (!job) return null;
+    if (view === 'shadows') return job.dino;
+    return view === 'dig' ? `${job.dino}-${job.steps[step].bone}` : null;
+  }, [job, step, view]);
+  return {
+    save,
+    view,
+    job,
+    locked,
+    wrong,
+    slips,
+    meal,
+    step,
+    way,
+    pictures,
+    rightKey,
+    here: livesHere(save, rescued.saved).length + rescued.eggs.length,
+    start,
+    toHome,
+    ask,
+    event,
+    choose,
+    pick,
+  };
+}

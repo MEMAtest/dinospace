@@ -1,0 +1,52 @@
+/* Dino Park shares its buttons with Dino Rescue (dinoRescue.css). */
+.dp-print {
+  width: clamp(44px, 11.5vmin, 92px) !important;
+  height: clamp(54px, 14vmin, 112px) !important;
+  fill: #5c4326;
+}
+.dp-game .dr-ask .dp-have {
+  color: #15803d;
+}
+.dp-game .dr-ask .dp-to {
+  color: #94a3b8;
+}
+.dp-dots {
+  display: grid;
+  grid-auto-flow: column;
+  gap: clamp(4px, 1vmin, 9px);
+}
+.dp-dots[data-many] {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(5, auto);
+}
+.dp-dots i {
+  width: clamp(20px, 4.6vmin, 38px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: clamp(3px, 0.6vmin, 5px) solid #94a3b8;
+  background: #fff;
+}
+.dp-dots i[data-in='held'] {
+  background: #facc15;
+  border-color: #ca8a04;
+}
+.dp-dots i[data-in='eaten'] {
+  background: #22c55e;
+  border-color: #15803d;
+}
+.dp-game .dp-bone {
+  touch-action: none;
+  background: #6f5233;
+}
+.dp-game .dr-ask {
+  touch-action: manipulation;
+}
+/* Out in the park the question stands at the side, so it never hides the way. */
+.dp-game[data-view='ride'] .dr-ask {
+  left: clamp(8px, 1.6vmin, 16px);
+  translate: none;
+}
+.dp-game .dr-ask img {
+  width: clamp(72px, 18vmin, 148px);
+  margin: clamp(-26px, -3vmin, -12px) -6px;
+}

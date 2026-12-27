@@ -1,0 +1,450 @@
+import { CircleGeometry, ConeGeometry, Group, Mesh, MeshBasicMaterial, Plane, Raycaster, Vector2, Vector3 } from 'three';
+import { bake } from '../../little/games/train/trainModels.js';
+import { buildKid } from '../worldquest/crewModels.js';
+import { snapThing } from '../worldquest/questModels.js';
+import { createDino, DINO_SIZE } from '../dinos/dinoActor.js';
+import { disc, landOf, plant } from '../dinos/jungle.js';
+import { clamp, createStage, fitView, odd } from '../dinos/stage.js';
+import { DEEP, WIDE, makeCamp } from '../dinorescue/rescueCamp.js';
+import { buildBone } from './parkBones.js';
+import { makeDig } from './parkDig.js';
+import { buildFood } from './parkFood.js';
+import { makeFeast } from './parkFeast.js';
+import { dinoPicture, makeTrail } from './parkTrail.js';
+
+// Where he sits on each of them: how far forward, and how high.
+const SEAT = Object.freeze({
+  trex: [-0.1, 1.72],
+  babyrex: [-0.1, 1.68],
+  spino: [0.62, 1.98],
+  raptor: [-0.05, 1.28],
+  pachy: [-0.05, 1.38],
+  para: [-0.15, 1.66],
+  trike: [-0.05, 1.58],
+  stego: [0.56, 1.58],
+  ankylo: [-0.05, 1.3],
+  brachio: [0, 1.93],
+  ptero: [-0.05, 1.2],
+});
+const START = [22, 3],
+  FIRST = [22, -14],
+  HUNGRY = [34, 15],
+  PATCHES = [
+    [16, 13],
+    [34, -1],
+    [52, 13],
+  ],
+  SITE = [60, -1],
+  EDGE = [-14, 71, -56, 32],
+  SKY = ['day', 'sunset', 'day', 'night'],
+  PACE = 9.5;
+
+export function createParkWorld(canvas, { reduced = false, who = 'amari', on = () => {}, onLost } = {}) {
+  const stage = createStage(canvas, { reduced, onLost, tick, reach: 24 }),
+    { k, solid, glow, scene, burst, own, camera } = stage;
+
+  // ---- the land ---------------------------------------------------------------------------------
+  disc(stage, '#69bb55', 0, -0.06, 0, 320);
+  for (let i = 0; i < 40; i += 1)
+    disc(
+      stage,
+      ['#5fb150', '#76c560', '#58a94f', '#80cc66'][i % 4],
+      -20 + odd(i) * 100,
+      -0.05 + i * 0.0006,
+      -66 + odd(i + 40) * 112,
+      6 + odd(i + 3) * 9,
+      5 + odd(i + 5) * 7,
+    );
+  disc(stage, '#a5d977', 0, -0.015, 0, WIDE + 3, DEEP + 3);
+  const smoke = landOf(stage, { volcano: [-30, -150] }),
+    camp = makeCamp(stage, new Vector3(0, 0, 0), 0, { fence: false }),
+    trail = makeTrail(stage, START, FIRST),
+    feast = makeFeast(stage, PATCHES, HUNGRY),
+    dig = makeDig(stage, SITE);
+  {
+    // Where he can ride, nothing tall may stand in the way or hide him.
+    const open = [
+        [0, 0, 16],
+        [START[0], START[1], 8],
+        ...[-14, -27, -30, -40, -48, -56].flatMap((z) => [-6, 8, 22, 36, 50].map((x) => [x, z, 8])),
+        ...PATCHES.map(([x, z]) => [x, z, 9]),
+        [HUNGRY[0], HUNGRY[1], 12],
+        [SITE[0], SITE[1], 13],
+        [38, -4, 10],
+      ],
+      list = [],
+      tall = (x, z) => !open.some(([a, b, r]) => Math.abs(a - x) < r + 3 && z > b - r - 2 && z < b + r + 17),
+      low = (x, z) =>
+        ![[0, 0, 15], ...PATCHES.map(([a, b]) => [a, b, 9]), [...HUNGRY, 5], [...SITE, 11], [...START, 4]].some(
+          ([a, b, r]) => Math.hypot(a - x, b - z) < r,
+        ) &&
+        !(z < -10 && z > -44 && odd(x * 3 + z) > 0.35) &&
+        !(z <= -44 && z > -60);
+    const many = stage.light ? 0.6 : 1;
+    for (let i = 0; i < 330 * many; i += 1) {
+      const x = -52 + odd(i + 7) * 164,
+        z = -100 + odd(i + 300) * 168;
+      // Big trees only where he cannot ride: a thin palm never hides him for long.
+      const inside = x > EDGE[0] - 6 && x < EDGE[1] + 6 && z > EDGE[2] - 5 && z < EDGE[3] + 26;
+      if (tall(x, z) && !(inside && i % 8)) list.push([inside || (i % 5) % 3 ? 'palm' : 'giant', x, z, 0.85 + odd(i) * 0.5, i]);
+    }
+    for (let i = 0; i < 210 * many; i += 1) {
+      const x = -18 + odd(i + 90) * 94,
+        z = -62 + odd(i + 500) * 108;
+      if (low(x, z))
+        list.push([['fern', 'leaves', 'bloom', 'rock', 'fern', 'mushroom', 'bloom'][i % 7], x, z, 0.8 + odd(i + 4) * 0.5, i]);
+    }
+    plant(stage, list);
+  }
+
+  // ---- the one he rides ---------------------------------------------------------------------------
+  const rider = bake(buildKid(k, who, true), solid, glow),
+    under = new Mesh(
+      own(new CircleGeometry(1, 26)),
+      own(new MeshBasicMaterial({ color: '#1c2a18', transparent: true, opacity: 0.25, depthWrite: false })),
+    );
+  under.rotation.x = -Math.PI / 2;
+  scene.add(under);
+  let mount = null,
+    finger = null, // where his finger is on the screen
+    steer = null, // and on the ground
+    mode = 'home', // home, ride, shadows, dig
+    task = null, // find, feed or dig
+    busy = false,
+    back = false, // he took a wrong way and must ride back
+    pointer = null;
+  function saddle(id) {
+    if (mount?.id === id) return;
+    const was = mount;
+    mount = createDino(stage, id, { size: Math.max(0.92, 1.25 / DINO_SIZE[id]), seed: 1 });
+    const [x, y] = SEAT[id];
+    rider.position.set(x, y - 0.02, 0);
+    rider.scale.setScalar(1.25 / mount.big);
+    mount.body.add(rider);
+    scene.add(mount.body);
+    [mount.x, mount.z, mount.turn] = was ? [was.x, was.z, was.turn] : [4, 9.5, -0.6];
+    mount.face = null;
+    was?.leave();
+  }
+  const guide = new Group(),
+    yellow = own(new MeshBasicMaterial({ color: '#ffd21f' })),
+    white = own(new MeshBasicMaterial({ color: '#ffffff' })),
+    tip = own(new ConeGeometry(1, 1.7, 3));
+  for (const [m, s, y] of [
+    [white, 1.28, 0],
+    [yellow, 0.95, 0.06],
+  ]) {
+    const one = new Mesh(tip, m);
+    one.rotation.set(Math.PI / 2, 0, 0);
+    one.scale.set(s, s, 0.12);
+    one.position.y = y;
+    guide.add(one);
+  }
+  scene.add(guide);
+  const hit = new Raycaster(),
+    ground = new Plane(new Vector3(0, 1, 0), 0),
+    on2 = new Vector2(),
+    where = new Vector3();
+  const far = ([x, z]) => Math.hypot(x - mount.x, z - mount.z);
+  function goal() {
+    if (mode !== 'ride' || busy) return null;
+    if (pointer) return far(pointer) > 7 ? pointer : null;
+    if (task === 'dig') return SITE;
+    if (task === 'find') {
+      const at = trail.at();
+      return far(at) > (back ? 6 : 21) ? at : null;
+    }
+    return feast.carried() >= feast.need() && far(HUNGRY) > 7 ? HUNGRY : null;
+  }
+
+  // The picture moves under a finger that is held still, so its place is worked out again each time.
+  function follow() {
+    on2.set((finger[0] / stage.size.width) * 2 - 1, 1 - (finger[1] / stage.size.height) * 2);
+    hit.setFromCamera(on2, camera);
+    if (hit.ray.intersectPlane(ground, where) && where.distanceTo(camera.position) < 90) steer = where.clone();
+  }
+  function ride(dt, clock) {
+    if (finger && mode === 'ride') follow();
+    const p = mode === 'ride' && !busy ? steer : null;
+    if (p) {
+      const dx = p.x - mount.x,
+        dz = p.z - mount.z,
+        long = Math.hypot(dx, dz);
+      if (long > 0.9) {
+        mount.to = [clamp(p.x, EDGE[0], EDGE[1]), clamp(p.z, EDGE[2], EDGE[3])];
+        mount.speed = Math.min(PACE, 2.5 + long * 1.4);
+        mount.onArrive = null;
+      } else mount.to = null;
+    }
+    mount.tick(dt, clock);
+    if (mount.fast > 5 && !reduced && Math.random() < dt * 14)
+      burst(new Vector3(mount.x, 0.25, mount.z), 1, {
+        colours: ['#e8dcae', '#c9e7a6'],
+        speed: 1.2,
+        fall: -0.4,
+        life: 0.7,
+        size: 1.8,
+      });
+    under.position.set(mount.x, 0.05, mount.z);
+    under.scale.set(1.7 * mount.big, 1 * mount.big, 1);
+    under.rotation.z = mount.turn;
+    if (mode !== 'ride' || busy) return;
+    if (task === 'find') {
+      const leg = trail.reached(mount.x, mount.z);
+      if (leg && leg.right) {
+        back = false;
+        const next = trail.right(leg, clock);
+        burst(new Vector3(leg.to[0], 1, leg.to[1]), 18, { speed: 5 });
+        on('way', next);
+      } else if (leg) {
+        back = true;
+        trail.wrong(leg, clock);
+        on('wrong', leg.kind);
+      }
+    }
+    if (task === 'feed') {
+      const n = feast.pick(mount, clock);
+      if (n) on('pick', n);
+      if (feast.carried() && far(HUNGRY) < 6.2 && feast.apart(clock)) {
+        busy = true;
+        // He stops at its side, where both of them can be seen.
+        mount.to = [HUNGRY[0] + (mount.x < HUNGRY[0] ? -5.4 : 5.4), HUNGRY[1] + 1.6];
+        mount.speed = 7;
+        on('give', { food: feast.kind(), n: feast.carried() });
+      }
+    }
+    if (task === 'dig' && far(SITE) < 9.5) {
+      mode = 'dig';
+      finger = steer = null;
+      mount.to = [SITE[0] - 10.5, SITE[1] + 5.5];
+      mount.speed = 5;
+      on('dig');
+    }
+  }
+
+  // ---- looking ----------------------------------------------------------------------------------------
+  const wantP = new Vector3(),
+    wantL = new Vector3(),
+    fits = new Map();
+  let free = { bottom: 0.03, top: 0.03 };
+  function fitted(key, make) {
+    const aspect = stage.size.width / stage.size.height,
+      id = `${key}|${aspect.toFixed(3)}|${free.bottom.toFixed(3)}|${free.top.toFixed(3)}`;
+    if (fits.get(key)?.id !== id) fits.set(key, { id, view: fitView({ aspect, free, ...make(aspect) }) });
+    return fits.get(key).view;
+  }
+  function aim() {
+    const aspect = stage.size.width / stage.size.height;
+    let view = null;
+    if (mode === 'home')
+      view = fitted('home', () => ({
+        points: [camp.wide(-WIDE, 0, 6), camp.wide(WIDE, 0, 6), camp.wide(4, 0, 12), camp.wide(-9, 6, -6), camp.wide(9, 5.4, -6)],
+        mid: camp.wide(0, 1.5, 0),
+        way: 0,
+        lean: aspect < 0.9 ? 0.5 : 0.36,
+      }));
+    if (mode === 'shadows') {
+      const at = trail.at();
+      view = fitted(`shadows${at}${trail.boxes().length}`, () => ({
+        points: trail.corners(),
+        mid: new Vector3(at[0], 2.2, at[1] - 9),
+        way: 0,
+        lean: 0.16,
+      }));
+    }
+    if (mode === 'dig')
+      view = fitted(dig.standing() ? 'dance' : 'dig', () => ({
+        points: dig.corners(),
+        mid: new Vector3(SITE[0], dig.standing() ? 3 : 0, SITE[1]),
+        way: 0,
+        lean: dig.standing() ? 0.22 : 1.02,
+      }));
+    if (view) {
+      wantP.copy(view.p);
+      wantL.copy(view.l);
+      return mode === 'dig' ? `dig${dig.standing()}` : mode;
+    }
+    const tall = aspect < 0.8 ? 1.32 : aspect > 1.9 ? 0.82 : 1;
+    wantL.set(mount.x, 1.4, mount.z - 3.2);
+    wantP.set(mount.x, 14.5 * tall, mount.z + 16.5 * tall);
+    return 'ride';
+  }
+  function tick(dt, clock) {
+    if (!mount) return;
+    ride(dt, clock);
+    camp.tick(dt, clock, mode === 'home' || (mount.x < 34 && mount.z > -26));
+    trail.tick(dt, clock);
+    feast.tick(dt, clock, mount, SEAT[mount.id]);
+    dig.tick(dt, clock);
+    const to = goal();
+    guide.visible = Boolean(to);
+    if (to) {
+      const a = Math.atan2(to[0] - mount.x, to[1] - mount.z),
+        r = 4.6 + (reduced ? 0 : Math.sin(clock * 5) * 0.4);
+      guide.position.set(mount.x + Math.sin(a) * r, 0.5, mount.z + Math.cos(a) * r);
+      guide.rotation.y = a;
+    }
+    if (!reduced && Math.random() < dt * 3)
+      burst(smoke, 1, { colours: ['#d9d3d0', '#b9b3b3'], speed: 2, fall: -3.2, life: 4, size: 26 });
+    stage.look(aim(), wantP, wantL, dt, { seconds: 1.3 });
+    stage.shine(mode === 'home' ? camp.wide(0, 0, 0) : mode === 'dig' ? dig.mid() : wantL.clone().setY(0));
+  }
+  return {
+    // At home with everybody. `look` changes the sky from day to day.
+    home(friends, eggs, id, look = 0) {
+      stage.sky(SKY[look % SKY.length]);
+      camp.fill(
+        friends.filter((one) => one !== id),
+        eggs,
+      );
+      saddle(id);
+      trail.clear();
+      feast.clear();
+      dig.clear();
+      mode = 'home';
+      task = null;
+      busy = back = false;
+      finger = steer = pointer = null;
+      [mount.x, mount.z, mount.turn, mount.to] = [4, 10.5, -0.7, null];
+      mount.face = -0.7;
+    },
+    cheer: (t) => {
+      camp.cheer(t);
+      mount.joy = t;
+    },
+    welcome: (id) => camp.welcome(id),
+    // Off to the next job.
+    find({ forks, right }) {
+      task = 'find';
+      mode = 'ride';
+      [mount.x, mount.z, mount.turn, mount.face] = [START[0], START[1], Math.PI / 2, null];
+      trail.begin({ forks, right }, stage.clock());
+    },
+    feed(job, cap) {
+      task = 'feed';
+      mode = 'ride';
+      [mount.x, mount.z, mount.turn, mount.face] = [HUNGRY[0] + 1, HUNGRY[1] + 8.5, Math.PI / 2, null];
+      feast.begin(job, cap);
+    },
+    bones(job, placed) {
+      task = 'dig';
+      mode = 'ride';
+      [mount.x, mount.z, mount.turn, mount.face] = [SITE[0] - 22, SITE[1] + 6, 0.2, null];
+      dig.begin(job.dino, placed);
+      for (const key of [...fits.keys()]) if (key.startsWith('d')) fits.delete(key);
+    },
+    // His finger on the picture, and off it again. The one he rides stops where he let go.
+    touch(x, y) {
+      finger = [x, y];
+      if (mode !== 'ride' || busy) return;
+      follow();
+      // Even the quickest tap counts.
+      if (steer) mount.to = [clamp(steer.x, EDGE[0], EDGE[1]), clamp(steer.z, EDGE[2], EDGE[3])];
+    },
+    lift() {
+      finger = steer = null;
+    },
+    key(dx, dz) {
+      steer = dx || dz ? new Vector3(mount.x + dx * 6, 0, mount.z + dz * 6) : null;
+      if (!steer) mount.to = null;
+    },
+    // Shows him where to go, when he has waited long or tried twice.
+    point(what) {
+      pointer = !what ? null : what === 'way' ? trail.rightEnd() : feast.placeOf(what);
+    },
+    shadows(list) {
+      finger = steer = null;
+      const spots = trail.shadows(list);
+      mode = 'shadows';
+      mount.to = [spots[0][0] - 6.5, spots[0][1] + 4];
+      mount.speed = 6;
+      for (const key of [...fits.keys()]) if (key.startsWith('shadows')) fits.delete(key);
+    },
+    reveal: (id, right) => trail.reveal(id, right),
+    boxes() {
+      if (mode !== 'shadows') return [];
+      return trail.boxes().map(({ id, points }) => {
+        const at = points.map(stage.project),
+          x = Math.min(...at.map((p) => p.x)),
+          y = Math.min(...at.map((p) => p.y));
+        return { id, x, y, w: Math.max(...at.map((p) => p.x)) - x, h: Math.max(...at.map((p) => p.y)) - y };
+      });
+    },
+    async serve(result, food) {
+      await feast.serve(result, food, (n) => on('eat', n));
+      busy = false;
+    },
+    nextBone: (bone) => dig.next(bone),
+    place: (bone) => dig.place(bone),
+    dance: () => dig.dance(),
+    // Which dinosaur at home was touched.
+    pet(x, y) {
+      const near = camp
+        .herd()
+        .map((one) => {
+          const p = stage.project(one.body.getWorldPosition(new Vector3()).add(new Vector3(0, one.big * 1.2, 0)));
+          return { one, far: Math.hypot(p.x - x, p.y - y) };
+        })
+        .sort((a, b) => a.far - b.far)[0];
+      if (!near || near.far > Math.max(64, stage.size.width / 13)) return null;
+      near.one.joy = 1.6;
+      near.one.roar = 1.3;
+      return near.one.key;
+    },
+    mountAt: () => stage.project(new Vector3(mount.x, 1.6 * (DINO_SIZE[mount.id] ?? 1), mount.z)),
+    // A place on the screen that leads the right way, for the hand that shows him.
+    ahead() {
+      const to = goal() ?? (task === 'find' && mode === 'ride' ? trail.at() : null);
+      if (!to || !mount) return null;
+      const long = far(to) || 1,
+        s = Math.min(1, 7 / long);
+      return stage.project(new Vector3(mount.x + (to[0] - mount.x) * s, 0, mount.z + (to[1] - mount.z) * s));
+    },
+    settled: stage.settled,
+    under(bottom, top) {
+      free = { bottom: clamp(bottom, 0.03, 0.56), top: clamp(top, 0.02, 0.3) };
+    },
+    party() {
+      for (let i = 0; i < 6; i += 1)
+        burst(new Vector3(wantL.x + (Math.random() - 0.5) * 16, 9, wantL.z + 2), 20, { speed: 9, life: 2.2, size: 2.2, fall: 6 });
+    },
+    snap(id) {
+      const [kind, a, b] = id.split(':'),
+        build = () => {
+          const g = new Group();
+          if (kind === 'dino') g.add(dinoPicture(k, a));
+          else if (kind === 'food') g.add(buildFood(k, a));
+          else g.add(buildBone(k, a, b));
+          if (kind !== 'dino') bake(g, solid, glow);
+          if (kind === 'bone') g.rotation.y = 0.62;
+          return g;
+        },
+        url = snapThing(stage.renderer, k, id, { ratio: stage.ratio(), px: 300, build });
+      stage.renderer.setClearColor('#000000', 1);
+      return url;
+    },
+    state: () => ({
+      mode,
+      task,
+      busy,
+      x: mount?.x,
+      z: mount?.z,
+      goal: mount && goal(),
+      at: trail.at(),
+      carried: feast.carried(),
+      patches: feast.places(),
+      hungry: HUNGRY,
+      site: SITE,
+      ratio: stage.ratio(),
+      herd: camp.herd().map(({ key }) => key),
+      info: { ...stage.renderer.info.render },
+    }),
+    spot: (x, z) => stage.project(new Vector3(x, 0, z)),
+    dispose() {
+      mount?.leave();
+      trail.clear();
+      feast.clear();
+      stage.dispose();
+    },
+  };
+}
