@@ -251,7 +251,7 @@ export function createMagicWorld(canvas, { reduced = false, onLost } = {}) {
       wag: spot,
     };
     one.scale = arrive ? 0 : one.size;
-    if (hue) recolour(one.body, TINTS[hue]);
+    if (hue) recolour(one.body, TINTS[hue], one.id);
     made.push(one);
     return one;
   }
@@ -536,7 +536,7 @@ export function createMagicWorld(canvas, { reduced = false, onLost } = {}) {
       if (kind === 'act') act(last, id);
       if (kind === 'size') last.size = id === 'big' ? 1.6 : 0.5;
       if (kind === 'tint') {
-        recolour(last.body, TINTS[id]);
+        recolour(last.body, TINTS[id], last.id);
         act(last, 'spin');
       }
     },

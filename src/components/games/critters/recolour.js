@@ -1,10 +1,15 @@
 import { Color } from 'three';
 
+// Everybody keeps their pink cheeks, noses and ears.
+const ROSY = ['#ff8fab', '#ff9fb8', '#ff7fa8', '#ff6f91', '#c9705a'].map((shade) => new Color(shade));
+const rosy = (c) => ROSY.some((one) => Math.abs(c.r - one.r) + Math.abs(c.g - one.g) + Math.abs(c.b - one.b) < 0.01);
+// How light a part must be to take the paint: a brown bear is dark all over.
+const lightest = (id) => (id === 'bear' ? 0.09 : 0.24);
+
 // Turns a finished model another colour. Eyes and other dark parts stay as they are.
-// `from` is how light a part must be to take the paint: a brown bear needs it lower.
-export function recolour(body, colour, from = 0.24) {
+export function recolour(body, colour, id) {
   const want = new Color(colour).getHSL({}),
-    cheek = new Color('#ff8fab'),
+    from = lightest(id),
     c = new Color(),
     hsl = {};
   body.traverse((node) => {
@@ -17,8 +22,7 @@ export function recolour(body, colour, from = 0.24) {
     if (!shade) return;
     for (let i = 0; i < shade.count; i += 1) {
       c.fromArray(shade.array, i * 3);
-      // Everybody keeps their pink cheeks.
-      if (Math.abs(c.r - cheek.r) + Math.abs(c.g - cheek.g) + Math.abs(c.b - cheek.b) < 0.03) continue;
+      if (rosy(c)) continue;
       c.getHSL(hsl);
       // Fur is darker than the toy animals, so only its eyes and nose count as dark.
       const teal = hsl.h > 0.42 && hsl.h < 0.56 && hsl.s > 0.3 && hsl.l > 0.09;
