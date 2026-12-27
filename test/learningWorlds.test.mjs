@@ -12,7 +12,7 @@ const PLAYABLE_GAME_IDS = [
 ];
 
 const EXPECTED_GAME_IDS = [
-  'dinorescue', 'trace', 'magicwords', 'storybooks', 'buildtown', 'racer', 'shop', 'timeteller', 'rescuestreet', 'spaceexplorer', 'dinopark', 'german', 'worldmap', 'wildpark',
+  'dinorescue', 'bigtrace', 'magicwords', 'storybooks', 'buildtown', 'racer', 'shop', 'timeteller', 'rescuestreet', 'spaceexplorer', 'dinopark', 'german', 'worldmap', 'wildpark',
   'codecadets', 'storymaker', 'trainbuilder', 'blockbuilder', 'marblerun', 'tunes', 'artstudio', 'jigsaws', 'memory', 'eagleeyes', 'pattern', 'sudoku', 'chess', 'tictactoe',
 ];
 

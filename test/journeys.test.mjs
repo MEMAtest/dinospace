@@ -11,8 +11,10 @@ test('each game belongs to one journey at most, and Askia only meets journeys wi
   const parts = JOURNEYS.flatMap((journey) => journey.parts);
   assert.equal(new Set(parts).size, parts.length);
   for (const journey of JOURNEYS) {
-    assert.ok(journey.parts.length >= 2 && !journey.parts.includes(journey.id));
-    assert.ok(journey.little.length !== 1 && journey.little.every((id) => journey.parts.includes(id)));
+    // A direct one opens its own screen, so one more game behind it is enough.
+    const least = journey.direct ? 1 : 2;
+    assert.ok(journey.parts.length >= least && !journey.parts.includes(journey.id));
+    assert.ok((!journey.little.length || journey.little.length >= least) && journey.little.every((id) => journey.parts.includes(id)));
   }
   assert.equal(tileFor('oddoneout'), 'eagleeyes');
   // The three old dinosaur games are one game now, for both boys.
@@ -30,7 +32,7 @@ test('each game belongs to one journey at most, and Askia only meets journeys wi
 test('finishing every stop, in any order, goes round once and starts again', () => {
   for (const journey of JOURNEYS) for (const little of [false, true]) {
     const stops = stopsFor(journey, little);
-    if (!stops.length) continue;
+    if (stops.length < 2) continue;
     for (const order of [stops, [...stops].reverse()]) {
       let state = { at: stops[0], done: [], laps: 0 };
       order.forEach((id, i) => {
@@ -48,7 +50,7 @@ test('finishing every stop, in any order, goes round once and starts again', () 
 test('a journey remembers its place for each child and survives damage', () => {
   const storage = memory(), eyes = getJourney('eagleeyes');
   writeJourney('amari', eyes, { at: 'oddoneout', done: ['spot'], laps: 2 }, storage);
-  writeJourney('amari', getJourney('artstudio'), { at: 'jet', done: [], laps: 0 }, storage);
+  writeJourney('amari', getJourney('artstudio'), { at: 'colormix', done: [], laps: 0 }, storage);
   assert.deepEqual(readJourney('amari', eyes, false, { storage }), { at: 'oddoneout', done: ['spot'], laps: 2 });
   assert.equal(readJourney('askia', eyes, false, { storage }).at, 'spot');
   assert.equal(readJourney('askia', eyes, false, { storage, start: 'oddoneout' }).at, 'oddoneout');

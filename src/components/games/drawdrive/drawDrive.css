@@ -306,3 +306,15 @@
     animation: none;
   }
 }
+/* With the sound off, what would have been said is written above the picture. */
+.dd-words {
+  margin: 0;
+  padding: 4px 12px;
+  min-height: calc(1.25em + 8px);
+  font-size: clamp(17px, 3.6vmin, 28px);
+  line-height: 1.25;
+  font-weight: 800;
+  text-align: center;
+  color: #1e2a4a;
+  background: #fffef6;
+}

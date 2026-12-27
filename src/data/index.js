@@ -968,6 +968,7 @@ export const GAME_LABELS = {
   solar: 'Solar System',
   dino: 'Dino Detective',
   jet: 'Sky Shapes',
+  bigtrace: 'Draw and Drive',
   german: 'German Garage',
   make10: 'Make 10',
   math: 'Monster Math',

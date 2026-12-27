@@ -1,19 +1,5 @@
-// Every line the two letter games say. Lines already recorded for other games
+// The words behind the letter pictures. Lines already recorded for other games
 // are spelled exactly as they were recorded; only LETTER_LINES are new.
-export const SAY = Object.freeze({
-  same: 'Which one starts the same?',
-  shelf: 'Tap a letter.',
-  road: 'Drive along the road!',
-  rocket: 'Fly the rocket!',
-  steps: 'Follow the footprints!',
-  circle: 'Go round the circle.',
-  cross: 'Draw a cross.',
-  square: 'Draw a square.',
-  triangle: 'Draw a triangle.',
-});
-
-export const PRAISE = Object.freeze(['Well done!', 'Great job!', 'Super!', 'Brilliant!']);
-
 // Picture names. The first list has clips already.
 export const KNOWN = Object.freeze({
   sun: 'sun!', ant: 'ant', pig: 'pig!', insect: 'insect', nose: 'nose', moon: 'moon', dog: 'dog', goat: 'goat',
@@ -27,4 +13,4 @@ export const NEW_WORDS = Object.freeze({
   zebra: 'Zebra.', zip: 'Zip.', queen: 'Queen.', question: 'Question.',
 });
 
-export const LETTER_LINES = Object.freeze([...Object.values(SAY), ...Object.values(NEW_WORDS)]);
+export const LETTER_LINES = Object.freeze(Object.values(NEW_WORDS));

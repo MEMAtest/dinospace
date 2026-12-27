@@ -65,7 +65,13 @@ export default function DrawBook({ playerId, little, save, item, pictures, onPic
             key={one.id}
             type="button"
             aria-pressed={one.id === item.id}
-            aria-label={one.kind === 'word' ? one.word : one.line.replace('!', '')}
+            aria-label={
+              one.kind === 'word'
+                ? shownWord(one)
+                : one.kind === 'letter' || one.kind === 'number'
+                  ? one.id
+                  : one.line.replace('!', '')
+            }
             data-kind={one.kind}
             onClick={() => onPick(one.id)}
           >

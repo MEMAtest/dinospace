@@ -212,6 +212,7 @@ function Game(props) {
           {soundOn ? <Volume2 /> : <VolumeX />}
         </button>
       </header>
+      {!soundOn && <p className="dd-words">{talk.words}</p>}
       <main
         ref={host}
         className="dd-stage"

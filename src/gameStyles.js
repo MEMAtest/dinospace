@@ -13,7 +13,6 @@ import './components/home/stickerAlbum.css';
 import './components/shared/cue.css';
 import './components/shared/focusMenu.css';
 import './components/little/littleFlow.css';
-import './components/games/skyFlight.css';
 import './components/shared/studio.css';
 import './components/shared/adventure.css';
 import './components/games/wordTrail.css';
