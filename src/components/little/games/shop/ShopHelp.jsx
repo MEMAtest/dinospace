@@ -41,7 +41,7 @@ export default function ShopHelp({ root, say, onClose, tell = TELL }) {
   // Beside a big part there may be no room above or below: then sit on its edge.
   const gap = at && Math.max(12, Math.min(low ? tall - at.y + 24 : at.y + at.h + 24, tall - 190));
   return <div ref={box} className="sh-help" role="dialog" aria-label="What each thing does" tabIndex={-1} onClick={press}
-    onKeyDown={(event) => { if (event.key === 'Escape' || event.key === 'Enter') onClose(); if (event.key === 'ArrowRight') step(1); if (event.key === 'ArrowLeft') step(-1); }}>
+    onKeyDown={(event) => { if (event.key === 'Tab') event.preventDefault(); if (event.key === 'Escape' || event.key === 'Enter') onClose(); if (event.key === 'ArrowRight') step(1); if (event.key === 'ArrowLeft') step(-1); }}>
     {at && <>
       <i className="sh-ring" style={{ left: at.x - 8, top: at.y - 8, width: at.w + 16, height: at.h + 16 }} />
       <p key={at.id} className="sh-tell" data-low={low || undefined} aria-live="polite" style={{ '--x': `${at.x + at.w / 2}px`, ...(low ? { bottom: gap } : { top: gap }) }}>
