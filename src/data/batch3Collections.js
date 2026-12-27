@@ -24,19 +24,20 @@ export const getBatch3Collections = (playerId, storage) => {
       })),
     },
     {
-      id: 'trace', title: 'Letter Trace chapters',
-      entries: LETTER_TRACE_LEVELS.map((level, index) => ({
-        id: level.id, name: level.title, art: 'trace', variant: index,
-        earned: (trace.completedLevels || []).includes(index),
-      })),
-    },
-    {
       id: 'tictactoe', title: 'Cosmic tactic badges',
       entries: COSMIC_CHAPTERS.map((chapter, index) => ({
         id: chapter.id, name: chapter.title, art: 'tactic', variant: index,
         earned: (cosmic.badges || []).includes(chapter.id)
           && (cosmic.completedByChapter || [])[index] === COSMIC_BOARDS_PER_CHAPTER,
       })),
+    },
+    // From the old Letter Trace: only what a child already has.
+    {
+      id: 'trace', title: 'Letter Trace chapters',
+      entries: LETTER_TRACE_LEVELS.map((level, index) => ({
+        id: level.id, name: level.title, art: 'trace', variant: index,
+        earned: (trace.completedLevels || []).includes(index),
+      })).filter(({ earned }) => earned),
     },
     // From the old Dino Detective: only what a child already has, because nothing more can be found there.
     {

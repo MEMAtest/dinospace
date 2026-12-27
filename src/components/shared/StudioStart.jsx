@@ -4,26 +4,9 @@ import './studio.css';
 
 const modes = [['Play', Gamepad2], ['Learn', BookOpen]];
 const creativeGames = {
-  jet: 'Sky Shapes', colormix: 'Colour Mixing Lab',
-  writingdesk: 'My Writing Desk', puzzle: 'Puzzle Studio', trace: 'Letter Trace', pattern: 'Pattern Parade',
+  colormix: 'Colour Mixing Lab', bigtrace: 'Draw and Drive', storymaker: 'Story Movies', jigsaws: 'Jigsaws', pattern: 'Pattern Parade',
 };
 const art = id => `/art/catalog-v3/game-${id}.webp`;
-function FirstFlight() {
-  const [step, setStep] = useState(0);
-  return <div className="studio-sample">
-    <p role="status">{step === 3 ? 'Three sides make a triangle!' : 'Tap the green dot.'}</p>
-    <div className="studio-flight">
-      <svg viewBox="0 0 200 120" aria-hidden="true">
-        <path d="M25 90L100 25L175 90Z" fill={step === 3 ? '#e6f5ff' : 'none'} stroke="#aaa6cf" strokeWidth="5" strokeDasharray="6 5"/>
-        <path d="M25 90L100 25L175 90Z" pathLength="3" strokeDasharray={step+' 3'} fill="none" stroke="#148563" strokeWidth="6" />
-      </svg>
-      {['left','top','right'].map((side,i) => <button key={side} disabled={step!==i}
-        onClick={() => setStep(i+1)}>{step>i ? <Check/> : i+1}</button>)}
-    </div>
-    {step===3 && <button onClick={() => setStep(0)}>Try again</button>}
-  </div>;
-}
-
 function FirstMix() {
   const [paint, setPaint] = useState([]);
   return <div className="studio-sample studio-first-mix">
@@ -39,8 +22,8 @@ function FirstMix() {
 export default function StudioStart({ id, onFree, disabled, playLabel,  description, levels, selected, onSelect, onPlay, onOptions, onLaunchGame, children }) {
   const [mode, setMode] = useState('Play');
   const title = creativeGames[id];
-  const tabs = [...modes, [id === 'jet' ? 'Free draw' : 'Free paint', Paintbrush]];
-  const learnText = id === 'jet' ? 'Join the dots to draw a triangle.' : 'Mix two colours in the bowl.';
+  const tabs = [...modes, ['Free paint', Paintbrush]];
+  const learnText = 'Mix two colours in the bowl.';
   const playing = mode === 'Play';
   return <main className="studio-start" data-board-focus="">
     <section>
@@ -57,7 +40,7 @@ export default function StudioStart({ id, onFree, disabled, playLabel,  descript
               aria-pressed={i === selected} disabled={locked} onClick={() => onSelect(i)}>{i+1}{locked ? <Lock/> : done ? <Check/> : null}</button>)}
           </div>
           <span>{levels[selected].title}</span>
-        </div> : id === 'jet' ? <FirstFlight/> : <FirstMix/>}
+        </div> : <FirstMix/>}
         {children}
         <div className="studio-actions">
           <button data-keep-going="cover" type="button" className="studio-go" disabled={disabled} onClick={onPlay}><Play fill="currentColor" aria-hidden="true"/> {playLabel || 'Start game'}</button>

@@ -61,10 +61,9 @@ const SOUND_PREFERENCE_KEY = 'amari-sound-on';
 // Leaving a game straight after opening it (a mis-tap) needs no confirmation;
 // after this long, a "leave the game?" check protects the child's progress.
 const CONFIRM_LEAVE_AFTER_MS = 10000;
-const NO_CHALLENGE_TRACKER = new Set(['dinorescue', 'dinopark', 'memory', 'jet', 'jigsaws', 'spot', 'storybooks', 'worldmap', 'trace', 'tictactoe', 'timeteller', 'codecadets', 'storymaker', 'chess', 'colormix', 'artstudio', 'oddoneout', 'pattern', 'german']);
+const NO_CHALLENGE_TRACKER = new Set(['dinorescue', 'dinopark', 'memory', 'bigtrace', 'jigsaws', 'spot', 'storybooks', 'worldmap', 'tictactoe', 'timeteller', 'codecadets', 'storymaker', 'chess', 'colormix', 'artstudio', 'oddoneout', 'pattern', 'german']);
 const GrownUps = lazyGame(() => import('./components/grownups/GrownUps.jsx'));
 const ProgressDashboard = lazyGame(() => import('./components/games/ProgressDashboard.jsx'));
-const AmariLetterTrace = lazyGame(() => import('./components/games/AmariLetterTrace.jsx'));
 
 const clock = () => Date.now();
 const byIds = (ids) => ids.map(getGame).filter(Boolean);
@@ -320,8 +319,7 @@ const PlayerSession = ({
       cancelNarration={voice.cancel} playSfx={playSfx} onBack={exitGame} {...soundProps}
       onOpen={(id) => { writeJourney(player.id, mapOf, { ...saved, at: id }); setJourneyVisit({ choosing: false, state: null }); launchGame(id, 'launch', { replace: true }); }} />;
   } else if (route.name === 'game' && currentGame) {
-    const GameComponent = !little && currentGame.id === 'trace' ? AmariLetterTrace
-        : currentGame.component;
+    const GameComponent = currentGame.component;
     const nextId = nextGameAfter(currentGame.id);
     const onNextGame = nextId && nextId !== currentGame.id ? () => launchGame(nextId, 'launch', { replace: true }) : undefined;
     const sessionRule = currentGame.little || ownsGameProgression(currentGame.id, little) ? null : GAME_SESSIONS[currentGame.id];
@@ -460,7 +458,7 @@ const PlayerSession = ({
     <JourneyContext.Provider value={mapDoor}>
       {currentGame && <KeepGoing key={currentGame.id} />}
       {rewardSaveFailed && <aside role="alert" className="relative z-40 border-b-2 border-amber-400 bg-amber-50 p-4 text-center font-bold text-amber-950">Your reward is here, but this browser could not save it. Keep this page open and free some browser storage, then <button type="button" className="min-h-12 rounded-xl border-2 border-amber-700 px-4 underline" onClick={() => { const next = commitPlayerReward(player.id, rewardsRef.current, 0); rewardsRef.current = next; setRewards(next); setRewardSaveFailed(!next.persisted); }}>Try saving again</button></aside>}
-      {route.name === 'game' && currentGame && !currentGame.ownsScreen && (!little || currentGame.id === 'jet' || LITTLE_MATHS_GAME_IDS.includes(currentGame.id)) ? <div className="discovery-game-surface" data-discovery-game={currentGame.id}
+      {route.name === 'game' && currentGame && !currentGame.ownsScreen && (!little || LITTLE_MATHS_GAME_IDS.includes(currentGame.id)) ? <div className="discovery-game-surface" data-discovery-game={currentGame.id}
         data-discovery-world={gameWorld?.id}
         data-shared-game-exit={gameExitBar ? '' : undefined}
         style={{ '--discovery-game-art': `url("${currentGame.catalogueArt ?? `/art/catalog-v3/game-${currentGame.id}.webp`}")` }}>

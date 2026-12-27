@@ -1,0 +1,308 @@
+.dd-game {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  background: #8fd2ff;
+  color: #24305c;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.dd-game button {
+  touch-action: manipulation;
+}
+.dd-game button:focus-visible,
+.dd-stage:focus-visible {
+  outline: 5px solid #facc15;
+  outline-offset: -3px;
+}
+.dd-game .little-focus-header {
+  max-width: none;
+  gap: clamp(6px, 1.2vw, 16px);
+}
+.dd-stars {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 auto;
+  padding: 0 14px;
+  height: 48px;
+  border-radius: 99px;
+  background: #fff;
+  font-size: clamp(20px, 3.6vmin, 28px);
+}
+.dd-round {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #cfdcf5;
+}
+.dd-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  outline: none;
+}
+.dd-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.dd-mark {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  pointer-events: none;
+}
+.dd-game .dd-ask,
+.dd-game .dd-open,
+.dd-game .dd-side {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  height: clamp(62px, 14vmin, 112px);
+  min-width: clamp(62px, 14vmin, 112px);
+  border-radius: 28%;
+  background: #fffef6;
+  border: clamp(4px, 0.8vmin, 7px) solid #facc15;
+  box-shadow: 0 5px 14px #0003;
+  z-index: 3;
+}
+.dd-game .dd-ask {
+  left: clamp(8px, 1.6vmin, 16px);
+  top: clamp(8px, 1.6vmin, 16px);
+}
+.dd-ask b {
+  font-size: clamp(38px, 9.4vmin, 76px);
+  line-height: 0.95;
+  font-weight: 900;
+  padding-bottom: 0.12em;
+}
+.dd-ask[data-word] {
+  padding: 0 clamp(8px, 2vmin, 18px);
+  border-radius: 22px;
+}
+.dd-ask[data-word] b {
+  font-size: clamp(26px, 6vmin, 50px);
+}
+.dd-ask span {
+  font-size: clamp(30px, 7vmin, 56px);
+}
+.dd-ask svg {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #2f7df0;
+  color: #fff;
+}
+.dd-game .dd-open {
+  right: clamp(8px, 1.6vmin, 16px);
+  top: clamp(8px, 1.6vmin, 16px);
+  border-color: #fff;
+}
+.dd-open i {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  width: 58%;
+  aspect-ratio: 1;
+}
+.dd-open u {
+  border-radius: 28%;
+  background: #ff5d6c;
+}
+.dd-open u:nth-child(2) {
+  background: #ffc52e;
+}
+.dd-open u:nth-child(3) {
+  background: #22c55e;
+}
+.dd-open u:nth-child(4) {
+  background: #2f7df0;
+}
+.dd-game .dd-side {
+  left: clamp(10px, 2vmin, 22px);
+  bottom: clamp(10px, 2.4vmin, 26px);
+  border-color: #cfdcf5;
+}
+.dd-side svg {
+  width: 56%;
+  height: 56%;
+  stroke-width: 3;
+}
+.dd-game .dd-go {
+  position: absolute;
+  right: clamp(12px, 2.4vmin, 30px);
+  bottom: clamp(14px, 3vmin, 34px);
+  display: grid;
+  place-items: center;
+  width: clamp(82px, 19vmin, 150px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #22c55e;
+  border: clamp(5px, 1.1vmin, 9px) solid #fff;
+  color: #fff;
+  box-shadow:
+    0 7px 0 #15803d,
+    0 12px 24px #0004;
+  animation: dd-beat 1.4s ease-in-out infinite;
+  z-index: 3;
+}
+.dd-go svg {
+  width: 62%;
+  height: 62%;
+  stroke-width: 3.5;
+}
+.dd-game button:active {
+  scale: 0.95;
+}
+.dd-broken {
+  position: absolute;
+  inset: 30% 10% auto;
+  padding: 20px;
+  border-radius: 20px;
+  background: #fff;
+  text-align: center;
+  font-size: 22px;
+}
+@keyframes dd-beat {
+  50% {
+    scale: 1.06;
+  }
+}
+.dd-book {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.4vmin, 14px);
+  padding: clamp(6px, 1.4vmin, 14px);
+  background: #eaf3ff;
+  z-index: 5;
+}
+.dd-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(4px, 1vmin, 10px);
+}
+.dd-tabs button {
+  flex: 1 1 0;
+  min-width: 48px;
+  height: clamp(50px, 11vmin, 84px);
+  border-radius: 18px;
+  background: #fff;
+  border: 4px solid #cfdcf5;
+  font-size: clamp(24px, 5.6vmin, 44px);
+  font-weight: 900;
+  line-height: 1;
+}
+@media (max-width: 520px) {
+  .dd-tabs button {
+    flex: 1 1 22%;
+  }
+}
+.dd-tabs button[data-word] {
+  font-size: clamp(18px, 4.2vmin, 34px);
+}
+.dd-tabs button[aria-pressed='true'] {
+  background: #fff3b0;
+  border-color: #facc15;
+}
+.dd-tabs .dd-close {
+  display: grid;
+  place-items: center;
+  width: clamp(50px, 11vmin, 84px);
+  background: #ff5d6c;
+  border-color: #fff;
+  color: #fff;
+}
+.dd-close svg {
+  width: 60%;
+  height: 60%;
+  stroke-width: 4;
+}
+.dd-page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(82px, 19vmin, 168px), 1fr));
+  gap: clamp(7px, 1.6vmin, 16px);
+  align-content: start;
+}
+.dd-page button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 6%;
+  border-radius: 24px;
+  background: #fff;
+  border: 4px solid #cfdcf5;
+  touch-action: pan-y;
+}
+.dd-page button[aria-pressed='true'] {
+  background: #d9f7e2;
+  border-color: #22c55e;
+}
+.dd-page svg {
+  width: 88%;
+  height: 88%;
+  fill: none;
+  stroke: #2f7df0;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dd-page button[data-kind='shape'] svg {
+  stroke: #ff5d8f;
+}
+.dd-page b {
+  font-size: clamp(44px, 11vmin, 96px);
+  font-weight: 900;
+  line-height: 1;
+  padding-bottom: 0.14em;
+}
+.dd-page button[data-kind='word'] b {
+  font-size: clamp(23px, 5.4vmin, 46px);
+}
+.dd-page i {
+  position: absolute;
+  right: 4px;
+  top: 2px;
+  font: normal clamp(16px, 3.4vmin, 28px)/1 system-ui;
+}
+.dd-page img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.dd-page .dd-own {
+  background: #fff3b0;
+  border-color: #facc15;
+}
+.dd-own span {
+  font-size: clamp(44px, 11vmin, 96px);
+  line-height: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-go {
+    animation: none;
+  }
+}

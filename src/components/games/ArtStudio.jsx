@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Box, Rocket, Trash2, Undo2 } from 'lucide-react';
+import { ArrowLeft, Box, Trash2, Undo2 } from 'lucide-react';
 import DrawingPaper from './DrawingPaper.jsx';
 import { Sample, Tap, Thumb } from './StudioBits.jsx';
 import { CLEAN_LINE, HELLO_LINE, MATERIAL_LINES, PAINTS, SIZES, STAMP_LINE } from './studioWords.js';
@@ -13,7 +13,7 @@ import { speakGuide, stopGuide } from '../../data/guideVoice.js';
 // The 3D view and its libraries load only when a child asks for them.
 const ColouringRelief = lazy(() => import('./ColouringRelief.jsx'));
 
-// Undo still works after a visit to paint mixing or the jet.
+// Undo still works after a visit to paint mixing.
 const kept = new Map();
 const SAVE_AFTER_MS = 300;
 
@@ -163,9 +163,6 @@ export default function ArtStudio({ playerId = 'amari', littleMode, onBack, onLa
         </Tap>)}
       </div>
       <div className="studio-group">
-        <button type="button" aria-label="Fly the jet" onClick={() => { flush(); onLaunchGame?.('jet', { replace: true }); }}>
-          <Rocket aria-hidden="true"/><span>Jet</span>
-        </button>
         <Tap className="studio-3d" aria-label="3D picture" disabled={!picture} {...pressed(show3d)} onTap={() => setRelief((on) => !on)}>
           <Box aria-hidden="true"/><span>3D</span>
         </Tap>

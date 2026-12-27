@@ -5,7 +5,7 @@ import { playerStorageKey } from './players.js';
 
 export const JOURNEYS = Object.freeze([
   { id: 'eagleeyes', title: 'Eagle Eyes', desc: 'Look closely and crack the case', world: 'thinking', scene: 'city', parts: ['spot', 'oddoneout'], little: [] },
-  { id: 'artstudio', title: 'Art Studio', desc: 'Colour, mix paint and fly', world: 'creative', scene: 'studio', parts: ['colormix', 'jet'], little: ['colormix', 'jet'], direct: true },
+  { id: 'artstudio', title: 'Art Studio', desc: 'Colour and mix paint', world: 'creative', scene: 'studio', parts: ['colormix'], little: ['colormix'], direct: true },
 ].map(Object.freeze));
 
 // Rescue Street already plays both of these, so they have no picture of their own.
@@ -15,9 +15,10 @@ export const JOURNEYS = Object.freeze([
 // Space Explorer is one game now, in place of Solar System, Astronaut Academy and Rocket Builder.
 // The Band and Piano Party are one Music Party. The Writing Desk is on the shelf inside Story Movies.
 // Dino Rescue is the one reading game: Sound Safari, Letter Launch, Spelling Studio, Dino Hangman and First Sounds lead to it.
+// Draw and Drive (bigtrace) is the one tracing game, in place of Letter Trace, Big Tracing and Sky Shapes.
 // Dino Park is one game too: Dino Detective, Dinosaur Discovery and Shadow Match lead to it.
 export const MERGED = Object.freeze({
-  rocketbuilder: 'spaceexplorer', dino: 'dinopark', dinodiscovery: 'dinopark', shadowmatch: 'dinopark',
+  trace: 'bigtrace', jet: 'bigtrace', rocketbuilder: 'spaceexplorer', dino: 'dinopark', dinodiscovery: 'dinopark', shadowmatch: 'dinopark',
   firstsounds: 'dinorescue', wordrescue: 'dinorescue', phonics: 'dinorescue', letters: 'dinorescue', words: 'dinorescue', hangman: 'dinorescue', firstletters: 'dinorescue',
   writingdesk: 'storymaker', dinojigsaw: 'jigsaws', puzzle: 'jigsaws', factfinder: 'wildpark', numbertown: 'buildtown', counting: 'buildtown', addition: 'buildtown', subtraction: 'buildtown', numberline: 'buildtown', make10: 'buildtown', math: 'buildtown', fuelup: 'buildtown', solar: 'spaceexplorer', astronaut: 'spaceexplorer', band: 'tunes',
 });

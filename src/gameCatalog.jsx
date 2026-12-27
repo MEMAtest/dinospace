@@ -31,11 +31,9 @@ import { ArtIcon, GameIcon } from './components/shared/GameIcons.jsx';
 
 // Each game is its own file, fetched when it is opened, so the app itself opens
 // quickly on a small tablet. The service worker keeps every one for offline play.
-const JetSkyShapes = lazyGame(() => import('./components/games/JetSkyShapes.jsx'));
 const GermanGarage = lazyGame(() => import('./components/games/garage/GermanGarage.jsx'));
 const MemoryMatch = lazyGame(() => import('./components/games/MemoryMatch.jsx'));
 const PatternParade = lazyGame(() => import('./components/games/PatternParade.jsx'));
-const LetterTrace = lazyGame(() => import('./components/games/LetterTrace.jsx'));
 const SpotDifference = lazyGame(() => import('./components/games/SpotDifference.jsx'));
 const ColorMixingLab = lazyGame(() => import('./components/games/ColorMixingLab.jsx'));
 const OddOneOut = lazyGame(() => import('./components/games/OddOneOut.jsx'));
@@ -55,7 +53,7 @@ const StarRacers = lazyGame(() => import('./components/games/racer/StarRacers.js
 const MagicWords = lazyGame(() => import('./components/games/magicwords/MagicWords.jsx'));
 const MusicParty = lazyGame(() => import('./components/games/tunes/MusicParty.jsx'));
 const TheShop = lazyGame(() => import('./components/little/games/shop/TheShop.jsx'));
-const BigTrace = lazyGame(() => import('./components/little/games/letters/BigTrace.jsx'));
+const DrawDrive = lazyGame(() => import('./components/games/drawdrive/DrawDrive.jsx'));
 const LadderRescue = lazyGame(() => import('./components/little/games/LadderRescue.jsx'));
 const CodeCadetsGame = lazyGame(() => import('./rehearsal/DigitalSkillGame.jsx').then((m) => ({ default: m.CodeCadetsGame })));
 const StoryMovies = lazyGame(() => import('./components/games/story/StoryMovies.jsx'));
@@ -113,15 +111,6 @@ const GAME_MENU_DEFINITIONS = [
     component: TicTacToe,
   },
   {
-    id: 'jet',
-    icon: icon(Rocket, 'text-sky-600', 'Rocket drawing shapes', 'jet'),
-    title: 'Sky Shapes',
-    desc: 'Draw with a jet!',
-    color: 'bg-gradient-to-br from-sky-400 to-blue-500',
-    category: 'Create',
-    component: JetSkyShapes,
-  },
-  {
     id: 'german',
     icon: icon(CarFront, 'text-red-600', 'German garage car', 'german'),
     title: 'German Garage',
@@ -159,15 +148,6 @@ const GAME_MENU_DEFINITIONS = [
     color: 'bg-gradient-to-br from-indigo-400 to-blue-600',
     category: 'Quick Think',
     component: SpotDifference,
-  },
-  {
-    id: 'trace',
-    icon: icon(PenLine, 'text-blue-700', 'Letter tracing pencil', 'trace'),
-    title: 'Letter Trace',
-    desc: 'Trace big and small letters',
-    color: 'bg-gradient-to-br from-blue-400 to-indigo-500',
-    category: 'Words',
-    component: LetterTrace,
   },
   {
     id: 'buildtown',
@@ -367,11 +347,11 @@ const LITTLE_GAME_DEFINITIONS = [
   },
   {
     id: 'bigtrace',
-    title: 'Big Tracing',
-    desc: 'Trace roads, shapes and letters',
+    title: 'Draw and Drive',
+    desc: 'Draw a road, then drive on it!',
     color: 'bg-gradient-to-br from-sky-400 to-blue-600',
     category: 'Words',
-    component: BigTrace,
+    component: DrawDrive,
     little: true,
     ownsScreen: true,
   },

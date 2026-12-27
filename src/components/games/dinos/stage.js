@@ -72,6 +72,14 @@ export function createStage(canvas, { reduced = false, onLost, tick, reach = 20 
   scene.fog = new Fog('#cfeee0', 70, 230);
   scene.add(air, sun, sun.target);
 
+  // The light of a place: the air above and below, and the sun.
+  function light3([above, below, much], [colour, strong]) {
+    air.color.set(above);
+    air.groundColor.set(below);
+    air.intensity = much;
+    sun.color.set(colour);
+    sun.intensity = strong;
+  }
   const skies = new Map();
   function sky(name) {
     const one = SKIES[name];
@@ -92,11 +100,7 @@ export function createStage(canvas, { reduced = false, onLost, tick, reach = 20 
     }
     scene.background = skies.get(name);
     scene.fog.color.set(one.fog);
-    air.color.set(one.air[0]);
-    air.groundColor.set(one.air[1]);
-    air.intensity = one.air[2];
-    sun.color.set(one.sun[0]);
-    sun.intensity = one.sun[1];
+    light3(one.air, one.sun);
   }
   sky('day');
 
@@ -217,6 +221,7 @@ export function createStage(canvas, { reduced = false, onLost, tick, reach = 20 
     size,
     burst,
     sky,
+    light3,
     look,
     settled: () => view.t >= 1,
     ratio: () => ratio,

@@ -33,7 +33,7 @@ import './components/little/games/train/free.css';
 import './components/little/games/marble/marbleRun.css';
 import './components/little/games/shop/shop.css';
 import './components/little/games/blocks/blockBuilder.css';
-import './components/little/games/letters/bigTrace.css';
+import './components/games/drawdrive/drawDrive.css';
 import './components/games/worldquest/worldQuest.css';
 import './components/games/racer/starRacers.css';
 import './components/games/wildpark/wildPark.css';
