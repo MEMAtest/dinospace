@@ -1307,11 +1307,9 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
             </select></label>}
             <button type="button" className="focus-game-button is-primary" onClick={closeOptions}>Show stories</button>
           </div> : <>
-            <nav className="book-choices" aria-label="Story activities">
+            {(inMyStories || customRecords.length > 0 || picturePages > 0) && <nav className="book-choices" aria-label="Story activities">
               <button type="button" onClick={() => showShelf(inMyStories ? 'all' : 'my-stories')} disabled={!inMyStories && libraryStorageState !== 'available'}><BookOpen/>{inMyStories ? 'All stories' : 'My stories'}</button>
-              <button type="button" onClick={() => { cancelNarration?.(); setDrawing(true); }} disabled={!readerAccess.verified}><Palette/>Make a picture story</button>
-              <button type="button" onClick={beginCreation} disabled={creatorBusy || customRecords.length >= LIBRARY_LIMIT || libraryStorageState !== 'available' || !readerAccess.verified}>{grownUp ? <WandSparkles/> : <Lock/>}Create a story</button>
-            </nav>
+            </nav>}
             {showPictureBook &&
               <button type="button" className="saved-picture-story" onClick={() => setDrawing(true)}>
                 <img alt="" src="/art/discovery-v2/pip.webp"/>
@@ -1351,7 +1349,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
                 </div>;
               })}
             </section>
-            {!visibleBooks.length && !showPictureBook && <p className="focus-game-message">{inMyStories ? 'Your shelf is waiting! Tap Create a story to start your first book.' : 'No stories match these filters.'}</p>}
+            {!visibleBooks.length && !showPictureBook && <p className="focus-game-message">{inMyStories ? 'Your own stories will wait for you here.' : 'No stories match these filters.'}</p>}
             <p role="status" aria-label="Story library inventory" className={askia ? 'said' : 'focus-game-message stories-focus-inventory'}>
               <strong>{bundledBooks.length}</strong> included · {libraryStorageState === 'available' ? <><strong>{customRecords.length + Number(picturePages > 0)}</strong> saved on this browser</> : libraryStorageState === 'loading' ? 'checking saved stories' : 'saved stories could not be read'}
             </p>

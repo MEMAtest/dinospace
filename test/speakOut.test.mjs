@@ -28,3 +28,31 @@ test('the device voice says when it starts, where it is and when it ends, and no
   delete globalThis.window;
   delete globalThis.SpeechSynthesisUtterance;
 });
+
+test('a recorded line also says when it ends, or that it could not play', async () => {
+  const clips = [],
+    told = [];
+  class Clip {
+    constructor(src) {
+      this.src = src;
+      clips.push(this);
+    }
+    addEventListener(name, run) {
+      (this.on ||= {})[name] = run;
+    }
+    play() {
+      return Promise.resolve();
+    }
+    pause() {}
+  }
+  globalThis.Audio = Clip;
+  globalThis.window = { Audio: Clip, speechSynthesis: { speak() {}, cancel() {} } };
+  speakOut('Yes!', { onEnd: () => told.push('one') });
+  await Promise.resolve();
+  const end = (clip) => (clip.onended ?? clip.on?.ended)?.({});
+  assert.equal(clips.length, 1);
+  end(clips[0]);
+  assert.deepEqual(told, ['one']);
+  delete globalThis.window;
+  delete globalThis.Audio;
+});

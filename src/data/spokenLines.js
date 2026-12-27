@@ -22,6 +22,7 @@ import { GARAGE_LINES } from '../components/games/garage/garageWords.js';
 import { TOWN_LINES } from '../components/games/town/townWords.js';
 import { TUNE_LINES } from '../components/games/tunes/tunesWords.js';
 import { STORY_LINES } from '../components/games/story/storyWords.js';
+import { RESCUE_LINES } from '../components/games/dinorescue/rescueWords.js';
 import { MAGIC_LINES } from '../components/games/magicwords/spellWords.js';
 import { DISCOVERY_CREATURES, DISCOVERY_HABITATS } from './dinosaurDiscovery.js';
 import { expeditionFor } from './expedition.js';
@@ -45,7 +46,6 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...OLDER_LINES,
   ...STREET_LINES,
   ...QUIZ_LINES,
-  
   ...BLOCK_LINES,
   ...LETTER_LINES,
   ...QUEST_LINES,
@@ -54,6 +54,7 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...TUNE_LINES,
   ...STORY_LINES,
   ...MAGIC_LINES,
+  ...RESCUE_LINES,
   ...JOURNEYS.map(({ title }) => `${title}!`),
   ...LITTLE_WORLDS.map(({ title }) => title),
   ...LEARNING_WORLDS.map(({ say }) => say),

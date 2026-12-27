@@ -26,7 +26,6 @@ import {
 } from 'lucide-react';
 import { Dino } from './components/little/DinoArt.jsx';
 import { FireTruck, Flame, FuelUpIcon, RocketBlueprint } from './components/little/VehicleArt.jsx';
-import titleTrex from './assets/dinos/title-trex.png';
 import titleTrike from './assets/dinos/title-trike.png';
 import { JOURNEYS, MERGED } from './data/journeys.js';
 import { ArtIcon, GameIcon } from './components/shared/GameIcons.jsx';
@@ -36,13 +35,10 @@ import { ArtIcon, GameIcon } from './components/shared/GameIcons.jsx';
 const DinoDetective = lazyGame(() => import('./components/games/DinoDetective.jsx'));
 const JetSkyShapes = lazyGame(() => import('./components/games/JetSkyShapes.jsx'));
 const GermanGarage = lazyGame(() => import('./components/games/garage/GermanGarage.jsx'));
-const LetterLaunch = lazyGame(() => import('./components/games/LetterLaunch.jsx'));
 const MemoryMatch = lazyGame(() => import('./components/games/MemoryMatch.jsx'));
 const PatternParade = lazyGame(() => import('./components/games/PatternParade.jsx'));
 const LetterTrace = lazyGame(() => import('./components/games/LetterTrace.jsx'));
-const SoundSafari = lazyGame(() => import('./components/games/SoundSafari.jsx'));
 const SpotDifference = lazyGame(() => import('./components/games/SpotDifference.jsx'));
-const WordBuilder = lazyGame(() => import('./components/games/WordBuilder.jsx'));
 const ColorMixingLab = lazyGame(() => import('./components/games/ColorMixingLab.jsx'));
 const OddOneOut = lazyGame(() => import('./components/games/OddOneOut.jsx'));
 const TimeTeller = lazyGame(() => import('./components/games/TimeTeller.jsx'));
@@ -50,7 +46,6 @@ const ChessExplorers = lazyGame(() => import('./components/games/ChessExplorers.
 const SudokuStudio = lazyGame(() => import('./components/games/SudokuStudio.jsx'));
 const TicTacToe = lazyGame(() => import('./components/games/TicTacToe.jsx'));
 const WorldQuest = lazyGame(() => import('./components/games/worldquest/WorldQuest.jsx'));
-const DinoHangman = lazyGame(() => import('./components/games/Hangman.jsx'));
 const StorybookStudio = lazyGame(() => import('./components/games/StorybookStudio.jsx'));
 const Jigsaws = lazyGame(() => import('./components/little/games/jigsaw/Jigsaws.jsx'));
 const ShadowMatch = lazyGame(() => import('./components/little/games/ShadowMatch.jsx'));
@@ -65,7 +60,6 @@ const StarRacers = lazyGame(() => import('./components/games/racer/StarRacers.js
 const MagicWords = lazyGame(() => import('./components/games/magicwords/MagicWords.jsx'));
 const MusicParty = lazyGame(() => import('./components/games/tunes/MusicParty.jsx'));
 const TheShop = lazyGame(() => import('./components/little/games/shop/TheShop.jsx'));
-const FirstSounds = lazyGame(() => import('./components/little/games/letters/FirstSounds.jsx'));
 const BigTrace = lazyGame(() => import('./components/little/games/letters/BigTrace.jsx'));
 const LadderRescue = lazyGame(() => import('./components/little/games/LadderRescue.jsx'));
 const CodeCadetsGame = lazyGame(() => import('./rehearsal/DigitalSkillGame.jsx').then((m) => ({ default: m.CodeCadetsGame })));
@@ -73,6 +67,7 @@ const StoryMovies = lazyGame(() => import('./components/games/story/StoryMovies.
 const ArtStudio = lazyGame(() => import('./components/games/ArtStudio.jsx'));
 const BuildTown = lazyGame(() => import('./components/games/town/BuildTown.jsx'));
 const SpaceExplorer = lazyGame(() => import('./components/games/space/SpaceExplorer.jsx'));
+const DinoRescue = lazyGame(() => import('./components/games/dinorescue/DinoRescue.jsx'));
 const WildPark = lazyGame(() => import('./components/games/wildpark/WildPark.jsx'));
 
 const icon = (Icon, tone, label, kind = 'default') => (
@@ -80,6 +75,17 @@ const icon = (Icon, tone, label, kind = 'default') => (
 );
 
 const GAME_MENU_DEFINITIONS = [
+  {
+    id: 'dinorescue',
+    icon: icon(Type, 'text-emerald-600', 'Dino Rescue'),
+    title: 'Dino Rescue',
+    desc: 'Read, spell and set the dinosaurs free!',
+    color: 'bg-gradient-to-br from-emerald-500 to-lime-500',
+    category: 'Words',
+    badge: 'NEW',
+    component: DinoRescue,
+    ownsScreen: true,
+  },
   {
     id: 'codecadets',
     icon: <GameIcon image="/art/discovery-v2/pip.webp" alt="Pip the rover" label="Code Cadets" />,
@@ -111,16 +117,6 @@ const GAME_MENU_DEFINITIONS = [
     component: TicTacToe,
   },
   {
-    id: 'hangman',
-    icon: <GameIcon image={titleTrex} alt="Rex the complete T-Rex" label="Rex the dinosaur" kind="hangman" />,
-    title: 'Dino Hangman',
-    desc: 'Rescue dinosaur words!',
-    color: 'bg-gradient-to-br from-fuchsia-500 via-purple-600 to-indigo-700',
-    category: 'Words',
-    badge: 'NEW',
-    component: DinoHangman,
-  },
-  {
     id: 'dino',
     icon: <GameIcon image={titleTrike} alt="Trix the complete Triceratops" label="Trix the triceratops" kind="dino" />,
     title: 'Dino Detective',
@@ -147,15 +143,6 @@ const GAME_MENU_DEFINITIONS = [
     category: 'Words',
     component: GermanGarage,
     ownsScreen: true,
-  },
-  {
-    id: 'letters',
-    icon: icon(Rocket, 'text-teal-600', 'Letter launch rocket', 'letters'),
-    title: 'Letter Launch',
-    desc: 'Letters and sounds',
-    color: 'bg-gradient-to-br from-teal-400 to-cyan-500',
-    category: 'Words',
-    component: LetterLaunch,
   },
   {
     id: 'memory',
@@ -194,15 +181,6 @@ const GAME_MENU_DEFINITIONS = [
     color: 'bg-gradient-to-br from-blue-400 to-indigo-500',
     category: 'Words',
     component: LetterTrace,
-  },
-  {
-    id: 'phonics',
-    icon: icon(AudioLines, 'text-emerald-700', 'Hear the sounds', 'phonics'),
-    title: 'Sound Safari',
-    desc: 'Match the sounds',
-    color: 'bg-gradient-to-br from-emerald-400 to-green-600',
-    category: 'Words',
-    component: SoundSafari,
   },
   {
     id: 'buildtown',
@@ -247,15 +225,6 @@ const GAME_MENU_DEFINITIONS = [
     badge: 'NEW',
     component: WorldQuest,
     ownsScreen: true,
-  },
-  {
-    id: 'words',
-    icon: icon(Type, 'text-pink-700', 'Spelling letters', 'words'),
-    title: 'Spelling Studio',
-    desc: 'Learn sounds and spell!',
-    color: 'bg-gradient-to-br from-pink-500 to-rose-600',
-    category: 'Words',
-    component: WordBuilder,
   },
   {
     id: 'storybooks',
@@ -433,16 +402,6 @@ const LITTLE_GAME_DEFINITIONS = [
     category: 'Create',
     badge: 'NEW',
     component: MusicParty,
-    little: true,
-    ownsScreen: true,
-  },
-  {
-    id: 'firstletters',
-    title: 'First Sounds',
-    desc: 'Hear a letter, find its picture',
-    color: 'bg-gradient-to-br from-rose-400 to-red-600',
-    category: 'Words',
-    component: FirstSounds,
     little: true,
     ownsScreen: true,
   },

@@ -87,3 +87,26 @@ test('resume the word hunt only after tracing every stroke in the third chapter'
   assert.equal(restorePaper({ ...ready, completed: count - 1 }, progress), null);
   assert.equal(restorePaper({ ...ready, wordStep: false }, progress), null);
 });
+
+test('round letters are true curves with no corners', () => {
+  const turn = (a, b, c) => {
+    const one = Math.atan2(b.y - a.y, b.x - a.x),
+      two = Math.atan2(c.y - b.y, c.x - b.x);
+    return Math.abs(Math.atan2(Math.sin(two - one), Math.cos(two - one)));
+  };
+  for (const ch of 'COSUcos') {
+    const [path] = paperStrokes(ch, 800, 800);
+    for (let i = 1; i < path.length - 1; i += 1) assert.ok(turn(path[i - 1], path[i], path[i + 1]) < 0.42, `${ch} has a corner at ${i}`);
+  }
+  // Every round part, on a paper of any shape, is drawn in short steps.
+  for (const ch of 'BDGJPQRabdefghjmnpqrtu') assert.ok(Math.max(...paperStrokes(ch, 800, 800).map((path) => path.length)) >= 8, ch);
+});
+
+test('a shaky finger may wobble back a little, and still cannot go backwards', () => {
+  const [path] = paperStrokes('C', 600, 600),
+    reach = traceToleranceForSize(600, 600, 0);
+  const near = advanceTraceSegment(path, path[10], { x: path[10].x + 4, y: path[10].y - 5 }, 10, reach);
+  assert.equal(near.accepted, true);
+  assert.equal(near.cursor, 10);
+  assert.equal(advanceTraceSegment(path, path[10], path[5], 10, reach).accepted, false);
+});

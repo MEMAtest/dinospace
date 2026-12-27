@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { LETTERS, SHELF, getLetter, soundClip, soundsAlike } from '../src/components/little/games/letters/letterData.js';
-import { ROUND_LETTERS, choiceCount, choicesFor, emptySounds, meet, planSet, readSounds, soundsKey, writeSounds } from '../src/components/little/games/letters/firstSounds.js';
+import { LETTERS, SHELF, soundClip } from '../src/components/little/games/letters/letterData.js';
 import { ITEMS, advance, emptyTrace, finishTrace, fitStrokes, nextItem, reached, readTrace, sample, traceKey, writeTrace } from '../src/components/little/games/letters/bigTrace.js';
 import { LETTER_LINES } from '../src/components/little/games/letters/letterWords.js';
 import { commitPlayerReward, rewardClaimToken } from '../src/data/playerRewards.js';
@@ -26,41 +25,6 @@ test('only real recordings are used for pure sounds; every other letter has a se
 test('new spoken lines stay within budget', () => {
   assert.ok(LETTER_LINES.length <= 45 && LETTER_LINES.join('').length <= 1000);
   assert.equal(new Set(LETTER_LINES).size, LETTER_LINES.length);
-});
-
-test('a set is five different letters and every letter is met in the end', () => {
-  let save = emptySounds();
-  assert.deepEqual(planSet(save, 3), ['s', 'a', 't', 'p', 'i']);
-  for (let set = 0; set < 30; set += 1) {
-    const letters = planSet(save, set * 13 + 1);
-    assert.equal(new Set(letters).size, ROUND_LETTERS);
-    for (const letter of letters) save = meet(save, letter);
-  }
-  assert.equal(Object.keys(save.met).length, LETTERS.length);
-});
-
-test('two pictures at first, then three, never two with the same first sound', () => {
-  assert.equal(choiceCount(emptySounds()), 2);
-  assert.equal(choiceCount({ ...emptySounds(), sets: 2 }), 3);
-  for (const { letter } of LETTERS) for (let seed = 1; seed < 60; seed += 1) {
-    const choices = choicesFor(letter, 3, seed);
-    assert.equal(choices.length, 3);
-    assert.ok(choices.includes(letter));
-    assert.ok(choices.every((other) => other === letter || !soundsAlike(other, letter)));
-    assert.ok(choices.every(getLetter));
-  }
-});
-
-test('met letters are saved per child and damage falls back safely', () => {
-  const storage = memory();
-  writeSounds('askia', meet(emptySounds(), 's'), storage);
-  assert.equal(soundsKey('askia'), 'askia_firstletters_v1');
-  assert.deepEqual(readSounds('askia', storage).met, { s: 1 });
-  assert.deepEqual(readSounds('amari', storage), emptySounds());
-  storage.setItem(soundsKey('askia'), '{"v":1,"sets":-2,"met":{"s":"x","zz":3}}');
-  assert.deepEqual(readSounds('askia', storage), { v: 1, sets: 0, met: { s: 0 } });
-  storage.setItem(soundsKey('askia'), 'nope');
-  assert.deepEqual(readSounds('askia', storage), emptySounds());
 });
 
 test('tracing starts with lines, then shapes, then his name', () => {
@@ -96,7 +60,7 @@ test('traced pictures and stars are saved', () => {
   assert.deepEqual(readTrace('askia', storage), { v: 1, at: 'a', done: { a: 1 } });
   storage.setItem(traceKey('askia'), '{"v":1,"at":"??","done":{"a":-1,"nope":2}}');
   assert.deepEqual(readTrace('askia', storage), emptyTrace());
-  for (const id of ['firstletters', 'bigtrace']) {
+  for (const id of ['dinorescue', 'bigtrace']) {
     const first = commitPlayerReward('askia', {}, 2, id, storage, { rewardToken: rewardClaimToken(id, `one-${id}`) });
     assert.equal(first.persisted, true, id);
     assert.ok(first.gamesPlayed[id] === 1);

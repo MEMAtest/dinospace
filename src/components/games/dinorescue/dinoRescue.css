@@ -1,0 +1,348 @@
+.dr-game {
+  --ink: #1f3b2c;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  background: #69bb55;
+  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overflow: hidden;
+}
+.dr-game button {
+  touch-action: manipulation;
+}
+.dr-game button:focus-visible,
+.dr-stage:focus-visible {
+  outline: 5px solid #facc15;
+  outline-offset: -3px;
+}
+.dr-game .little-focus-header {
+  max-width: none;
+  gap: clamp(6px, 1.2vw, 16px);
+}
+.dr-steps {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: clamp(4px, 1.4vw, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dr-steps li {
+  display: grid;
+  place-items: center;
+  width: clamp(32px, 7.4vmin, 54px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px #0003;
+}
+.dr-steps i {
+  font: normal clamp(17px, 4vmin, 30px)/1 system-ui;
+}
+.dr-steps svg {
+  width: 62%;
+  height: 62%;
+  stroke-width: 3.4;
+}
+.dr-steps li[data-state='now'] {
+  background: #fff3b0;
+  box-shadow: 0 0 0 4px #facc15;
+}
+.dr-steps li[data-state='done'] {
+  background: #22c55e;
+  color: #fff;
+}
+.dr-stars,
+.dr-found {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 0 12px;
+  height: 48px;
+  border-radius: 99px;
+  background: #fff;
+  font-size: clamp(20px, 3.6vmin, 28px);
+}
+.dr-found {
+  margin-inline: auto;
+}
+.dr-stars {
+  position: absolute;
+  top: clamp(8px, 1.6vmin, 16px);
+  right: clamp(8px, 1.6vmin, 16px);
+  z-index: 3;
+  pointer-events: none;
+}
+.dr-round {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #cfe5d2;
+  color: var(--ink);
+  font-size: 26px;
+}
+.dr-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  outline: none;
+}
+.dr-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.dr-mark {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  pointer-events: none;
+}
+.dr-game .dr-go {
+  position: absolute;
+  right: clamp(14px, 3vw, 44px);
+  bottom: clamp(14px, 4vmin, 44px);
+  display: grid;
+  place-items: center;
+  width: clamp(96px, 22vmin, 170px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #22c55e;
+  border: clamp(5px, 1.1vmin, 9px) solid #fff;
+  color: #fff;
+  box-shadow:
+    0 8px 0 #15803d,
+    0 14px 26px #0004;
+  animation: dr-beat 1.4s ease-in-out infinite;
+  z-index: 3;
+}
+.dr-go svg {
+  width: 62%;
+  height: 62%;
+  stroke-width: 3.5;
+}
+.dr-game .dr-ask {
+  position: absolute;
+  top: clamp(6px, 1.6vmin, 16px);
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vmin, 18px);
+  max-width: calc(100% - 16px);
+  min-height: clamp(56px, 13vmin, 104px);
+  padding: 4px clamp(12px, 2.6vmin, 24px);
+  border-radius: 28px;
+  background: #fffef6;
+  border: clamp(4px, 0.8vmin, 7px) solid #facc15;
+  color: #24305c;
+  box-shadow: 0 6px 16px #0004;
+  z-index: 3;
+}
+.dr-ask b {
+  font-size: clamp(46px, 12vmin, 94px);
+  line-height: 0.95;
+  font-weight: 900;
+  padding-bottom: 0.1em;
+}
+.dr-ask img {
+  width: clamp(50px, 12.5vmin, 100px);
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.dr-ask span {
+  font-size: clamp(38px, 10vmin, 84px);
+  line-height: 1.1;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.dr-ask[data-long] span {
+  font-size: clamp(27px, 7vmin, 58px);
+}
+.dr-ask svg {
+  flex: none;
+  width: clamp(30px, 6vmin, 46px);
+  height: clamp(30px, 6vmin, 46px);
+  color: #15803d;
+}
+.dr-ways button {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: 0 solid #0000;
+  border-radius: 24px;
+  z-index: 2;
+}
+.dr-ways button:active {
+  background: #fff3;
+}
+.dr-ways button[data-right] {
+  box-shadow:
+    0 0 0 8px #facc15,
+    0 0 34px 10px #facc15aa;
+  animation: dr-glow 1s ease-in-out infinite;
+}
+.dr-tray {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(8px, 2vw, 24px);
+  padding: clamp(10px, 2.2vmin, 22px) 8px;
+  background: linear-gradient(#0000, #0b3a1e66 40%);
+  z-index: 3;
+}
+.dr-game .dr-plank,
+.dr-game .dr-key {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #4a2a12;
+  font-weight: 900;
+  line-height: 1;
+}
+.dr-game .dr-plank {
+  width: min(clamp(62px, 17vmin, 132px), calc((100vw - 16px) / var(--n) - clamp(8px, 2vw, 24px)));
+  height: clamp(74px, 19vmin, 146px);
+  padding: 0 0 0.12em;
+  border-radius: 18px;
+  background: linear-gradient(90deg, #d99a52, #e8b26c 30%, #dca057 62%, #cf8f48);
+  border: 4px solid #a8692e;
+  box-shadow:
+    0 7px 0 #7f4c1e,
+    0 11px 18px #0004;
+  font-size: min(clamp(38px, 10.5vmin, 80px), calc((100vw - 16px) / var(--n) * 0.52));
+  touch-action: none;
+}
+.dr-plank[data-used] {
+  visibility: hidden;
+}
+.dr-game .dr-key {
+  width: min(clamp(92px, 25vmin, 190px), 30vw);
+  aspect-ratio: 1;
+  padding: 5px;
+  border-radius: 26%;
+  background: #fff;
+  border: clamp(5px, 1vmin, 8px) solid #ffc52e;
+  box-shadow:
+    0 7px 0 #b97f0a,
+    0 11px 20px #0004;
+}
+.dr-key img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.dr-key b {
+  font-size: clamp(56px, 15vmin, 116px);
+  padding-bottom: 0.1em;
+}
+.dr-plank:active,
+.dr-key:active,
+.dr-go:active,
+.dr-ask:active {
+  scale: 0.95;
+}
+.dr-game [data-off] {
+  animation: dr-no 0.4s;
+}
+.dr-game .dr-key[data-off] {
+  opacity: 0.4;
+}
+.dr-game .dr-plank[data-right],
+.dr-game .dr-key[data-right] {
+  border-color: #22c55e;
+  box-shadow:
+    0 0 0 6px #facc15,
+    0 0 26px 8px #facc15aa;
+  animation: dr-beat 0.9s ease-in-out infinite;
+}
+.dr-broken {
+  position: absolute;
+  inset: 30% 10% auto;
+  padding: 24px;
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+  font-size: 22px;
+  z-index: 4;
+}
+@keyframes dr-beat {
+  50% {
+    scale: 1.06;
+  }
+}
+@keyframes dr-glow {
+  50% {
+    background: #facc1533;
+  }
+}
+@keyframes dr-no {
+  25% {
+    transform: translateX(-9px);
+  }
+  75% {
+    transform: translateX(9px);
+  }
+}
+/* A phone on its side: the question stands at the left, so the picture has the whole height. */
+@media (max-height: 470px) and (orientation: landscape) {
+  .dr-game .dr-ask {
+    left: 10px;
+    translate: none;
+    max-width: 38vw;
+  }
+  .dr-ask[data-long] {
+    flex-wrap: wrap;
+  }
+  .dr-ask[data-long] span {
+    font-size: 27px;
+  }
+}
+@media (max-width: 480px) {
+  .dr-game .little-focus-header {
+    gap: 5px;
+  }
+  .dr-round,
+  .dr-stars,
+  .dr-found {
+    height: 44px;
+  }
+  .dr-round {
+    width: 44px;
+  }
+  .dr-stars {
+    padding: 0 7px;
+  }
+  .dr-steps {
+    gap: 3px;
+  }
+  .dr-steps li {
+    width: 28px;
+  }
+  .dr-steps i {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dr-game * {
+    animation: none !important;
+  }
+}

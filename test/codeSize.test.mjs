@@ -11,6 +11,7 @@ const WIDEST = 120; // average characters on a line
 const MADE = new Set([
   'data/offlineVoiceManifest.js',
   'components/games/worldquest/animalData.js',
+  'components/games/dinos/dinoData.js',
 ]);
 // Older files that still need tidying. Take a name off when its file is done; never add one.
 const TO_TIDY = new Set([

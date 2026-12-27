@@ -18,15 +18,15 @@ const FLIGHT_ART = [
   '/art/adventures/hangar.webp',
   '/models/solar-v1/saturn.png',
   ...['creative', 'explore', 'maths', 'read-write', 'thinking'].map(id => `/art/catalog-v3/world-${id}.webp`),
-  ...['codecadets', 'dinojigsaw', 'phonics'].map(id => `/art/catalog-v3/game-${id}.webp`),
+  ...['codecadets', 'dinojigsaw'].map(id => `/art/catalog-v3/game-${id}.webp`),
   ...['body', 'fins', 'flame', 'nose', 'window'].map(id => `/art/rocket-parts-v2/rocket-${id}.webp`),
   '/models/solar-v3/earth.glb', '/models/solar-v3/earth.png',
 ];
 const RESCUE_SOLAR_ART = [
   '/art/catalog-v3/game-ladder.webp', '/art/rescue-animals-v2/ladder-truck.webp',
   ...['kitten','bunny','puppy','chick','panda'].map(id => `/art/rescue-animals-v2/animal-${id}.webp`),
-  '/art/catalog-v3/game-firerescue.webp', '/art/catalog-v3/game-rescuestreet.webp', '/art/catalog-v3/game-trainbuilder.webp', '/art/catalog-v3/game-blockbuilder.webp', '/art/catalog-v3/game-firstletters.webp', '/art/catalog-v3/game-bigtrace.webp', ...['meadow','river','dino','moon'].map(id => `/art/blocks/world-${id}.webp`), '/art/catalog-v3/game-marblerun.webp', '/art/catalog-v3/game-shop.webp',
-  ...['buildtown','firstsounds','wordrescue','eagleeyes','jigsaws','dinopark','spaceexplorer','artstudio'].map(id => `/art/catalog-v3/game-${id}.webp`),
+  '/art/catalog-v3/game-firerescue.webp', '/art/catalog-v3/game-rescuestreet.webp', '/art/catalog-v3/game-trainbuilder.webp', '/art/catalog-v3/game-blockbuilder.webp', '/art/catalog-v3/game-bigtrace.webp', ...['meadow','river','dino','moon'].map(id => `/art/blocks/world-${id}.webp`), '/art/catalog-v3/game-marblerun.webp', '/art/catalog-v3/game-shop.webp',
+  ...['buildtown','dinorescue','eagleeyes','jigsaws','dinopark','spaceexplorer','artstudio'].map(id => `/art/catalog-v3/game-${id}.webp`),
   ...['meadow','dino','snow','beach','city','jungle','moon','candy'].map(id => `/art/train/map-${id}.webp`),
   ...['racer','tunes','storymaker','magicwords','wildpark'].map(id => `/art/catalog-v3/game-${id}.webp`),
   ...['meadow','dino','snow','candy','space'].map(id => `/art/racer/${id}.webp`),

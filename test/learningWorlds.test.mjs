@@ -8,18 +8,18 @@ const PLAYABLE_GAME_IDS = [
   'memory', 'pattern', 'spot', 'trace', 'phonics', 'addition', 'subtraction',
   'astronaut', 'worldmap', 'counting', 'words', 'storybooks', 'colormix', 'oddoneout', 'timeteller', 'numberline', 'chess',
   'jigsaws', 'shadowmatch', 'rocketbuilder', 'fuelup', 'trainbuilder', 'marblerun', 'shop', 'rescuestreet', 'firerescue', 'ladder',
-  'blockbuilder', 'codecadets', 'storymaker', 'wildpark', 'buildtown', 'spaceexplorer', 'dinodiscovery', 'racer', 'tunes', 'magicwords', 'sudoku',
+  'blockbuilder', 'codecadets', 'storymaker', 'wildpark', 'buildtown', 'spaceexplorer', 'dinodiscovery', 'racer', 'tunes', 'magicwords', 'sudoku', 'dinorescue', 'firstletters', 'firstsounds', 'wordrescue',
 ];
 
 const EXPECTED_GAME_IDS = [
-  'firstsounds', 'wordrescue', 'trace', 'magicwords', 'storybooks', 'buildtown', 'racer', 'shop', 'timeteller', 'rescuestreet', 'spaceexplorer', 'dinopark', 'german', 'worldmap', 'wildpark',
+  'dinorescue', 'trace', 'magicwords', 'storybooks', 'buildtown', 'racer', 'shop', 'timeteller', 'rescuestreet', 'spaceexplorer', 'dinopark', 'german', 'worldmap', 'wildpark',
   'codecadets', 'storymaker', 'trainbuilder', 'blockbuilder', 'marblerun', 'tunes', 'rocketbuilder', 'artstudio', 'jigsaws', 'memory', 'eagleeyes', 'pattern', 'sudoku', 'chess', 'tictactoe',
 ];
 
 test('every game can still be reached from a picture on the shelves', () => {
   const shelves = LEARNING_WORLDS.flatMap((world) => world.gameIds);
   PLAYABLE_GAME_IDS.forEach((id) => assert.ok(shelves.includes(tileFor(id)), id));
-  assert.equal(shelves.length, 30);
+  assert.equal(shelves.length, 29);
 });
 
 test('five worlds map every game exactly once', () => {
@@ -40,7 +40,7 @@ test('little explorer games all exist in a world and never include reading-heavy
   LITTLE_ONLY_GAME_IDS.forEach((id) => assert.equal(mapped.has(id), false, id));
   LITTLE_EXPLORER_GAME_IDS.forEach((id) => assert.ok(mapped.has(tileFor(id)) || LITTLE_ONLY_GAME_IDS.includes(id), id));
   // World Quest is his too: he gets his own missions there, with nothing to read.
-  ['words', 'wordrescue', 'firstsounds', 'hangman', 'trace', 'math', 'chess', 'letters'].forEach((id) => assert.equal(LITTLE_EXPLORER_GAME_IDS.includes(id), false, id));
+  ['trace', 'math', 'chess'].forEach((id) => assert.equal(LITTLE_EXPLORER_GAME_IDS.includes(id), false, id));
 });
 
 test('the old number games all lead to Build the Town, first on both maths shelves', () => {

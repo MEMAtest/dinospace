@@ -1,7 +1,6 @@
 import { mkdir, open, rename, rm, stat, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { CURRICULUM_VOICE_CORPUS, getMissingCurriculumVoiceAssets } from '../src/data/curriculumVoice.js';
-import { LETTER_LAUNCH_PROMPT_CORPUS } from '../src/data/letterLaunch.js';
 import { STORYBOOK_LEARNING_VOICE_CORPUS } from '../src/data/storybookLearning.js';
 import { BATCH2_VOICE_CORPUS_BY_GAME } from '../src/data/batch2Narration.js';
 import { OFFLINE_VOICE_MANIFEST as sourceManifest } from '../src/data/offlineVoiceManifest.js';
@@ -37,7 +36,6 @@ const corpora = {
   batch2SkyShapes: BATCH2_VOICE_CORPUS_BY_GAME.skyShapes.map((text) => voiceItem(text)),
   batch2MonsterMath: BATCH2_VOICE_CORPUS_BY_GAME.monsterMath.map((text) => voiceItem(text)),
   storybook: STORYBOOK_LEARNING_VOICE_CORPUS.map(({ text, key }) => ({ text, key, path: `/audio/en/${key}-matilda.mp3` })),
-  letterLaunch: LETTER_LAUNCH_PROMPT_CORPUS.map((text) => voiceItem(text)),
   curriculum: CURRICULUM_VOICE_CORPUS.map(({ text, key }) => ({ text, key, path: `/audio/en/${key}-matilda.mp3` })),
   retries: extraRetryLines.map((text) => voiceItem(text)),
 };
@@ -50,7 +48,6 @@ const selectedCorpora = batch2Only ? {
   batch2MonsterMath: corpora.batch2MonsterMath,
 } : storybookOnly ? { storybook: corpora.storybook } : {
   storybook: corpora.storybook,
-  letterLaunch: corpora.letterLaunch,
   curriculum: corpora.curriculum,
   retries: corpora.retries,
 };

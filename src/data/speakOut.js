@@ -25,8 +25,8 @@ export const stopSpeaking = () => {
   device()?.cancel();
 };
 
-// The device voice tells `onStart`, `onAt` (which letter it has reached) and `onEnd`;
-// after a stop it tells nobody.
+// Tells `onEnd` when the line is over, or could not be played. The device voice also tells
+// `onStart` and `onAt` (which letter it has reached). After a stop it tells nobody.
 export const speakOut = (line, { onStart, onAt, onEnd } = {}) => {
   if (!line) return 'silent';
   stopSpeaking();
@@ -34,10 +34,14 @@ export const speakOut = (line, { onStart, onAt, onEnd } = {}) => {
   if (clips && typeof Audio !== 'undefined') {
     const mine = turn;
     const play = (index) => {
-      if (mine !== turn || index >= clips.length) return;
+      if (mine !== turn) return;
+      if (index >= clips.length) {
+        onEnd?.();
+        return;
+      }
       player = new Audio(clips[index]);
       player.onended = () => play(index + 1);
-      player.play().catch(() => {});
+      player.play().catch(() => mine === turn && onEnd?.());
     };
     play(0);
     return 'recorded';

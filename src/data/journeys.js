@@ -4,8 +4,6 @@
 import { playerStorageKey } from './players.js';
 
 export const JOURNEYS = Object.freeze([
-  { id: 'firstsounds', title: 'Sound Safari', desc: 'Hear it, find it, launch it', world: 'read-write', scene: 'jungle', parts: ['phonics', 'letters'], little: [] },
-  { id: 'wordrescue', title: 'Word Rescue', desc: 'Build words and free the dinosaurs', world: 'read-write', scene: 'jungle', parts: ['words', 'hangman'], little: [] },
   { id: 'eagleeyes', title: 'Eagle Eyes', desc: 'Look closely and crack the case', world: 'thinking', scene: 'city', parts: ['spot', 'oddoneout', 'shadowmatch'], little: [] },
   { id: 'dinopark', title: 'Dino Park', desc: 'Track them, find them, feed them', world: 'explore', scene: 'dino', parts: ['dino', 'dinodiscovery'], little: ['dino', 'dinodiscovery'] },
   { id: 'artstudio', title: 'Art Studio', desc: 'Colour, mix paint and fly', world: 'creative', scene: 'studio', parts: ['colormix', 'jet'], little: ['colormix', 'jet'], direct: true },
@@ -17,7 +15,11 @@ export const JOURNEYS = Object.freeze([
 // Build the Town took over from Number Town and its seven games.
 // Space Explorer is one game now, in place of Solar System and Astronaut Academy.
 // The Band and Piano Party are one Music Party. The Writing Desk is on the shelf inside Story Movies.
-export const MERGED = Object.freeze({ writingdesk: 'storymaker', dinojigsaw: 'jigsaws', puzzle: 'jigsaws', factfinder: 'wildpark', numbertown: 'buildtown', counting: 'buildtown', addition: 'buildtown', subtraction: 'buildtown', numberline: 'buildtown', make10: 'buildtown', math: 'buildtown', fuelup: 'buildtown', solar: 'spaceexplorer', astronaut: 'spaceexplorer', band: 'tunes' });
+// Dino Rescue is the one reading game: Sound Safari, Letter Launch, Spelling Studio, Dino Hangman and First Sounds lead to it.
+export const MERGED = Object.freeze({
+  firstsounds: 'dinorescue', wordrescue: 'dinorescue', phonics: 'dinorescue', letters: 'dinorescue', words: 'dinorescue', hangman: 'dinorescue', firstletters: 'dinorescue',
+  writingdesk: 'storymaker', dinojigsaw: 'jigsaws', puzzle: 'jigsaws', factfinder: 'wildpark', numbertown: 'buildtown', counting: 'buildtown', addition: 'buildtown', subtraction: 'buildtown', numberline: 'buildtown', make10: 'buildtown', math: 'buildtown', fuelup: 'buildtown', solar: 'spaceexplorer', astronaut: 'spaceexplorer', band: 'tunes',
+});
 const INSIDE = Object.freeze({ firerescue: 'rescuestreet', ladder: 'rescuestreet', ...MERGED });
 
 export const getJourney = (id) => JOURNEYS.find((journey) => journey.id === id) || null;

@@ -11,6 +11,7 @@ export const TOGETHER = Object.freeze({
   phonics: 'Play I spy with sounds: “something that starts with sss”.',
   letters: 'Pick a sound and find three things at home that start with it.',
   firstletters: 'Pick a sound and find three things at home that start with it.',
+  dinorescue: 'Play I spy with sounds: “something that starts with sss”.',
   words: 'Make cat, then change one letter: hat, sat, mat.',
   hangman: 'Say a word in slow sounds, c-a-t, and let him guess it.',
   trace: 'Write big letters with a wet paintbrush outside.',
@@ -26,8 +27,8 @@ export const TOGETHER = Object.freeze({
   chess: 'Set up a real board and play with only the pawns.',
 });
 const IDEAS = Object.freeze({
-  amari: ['shop', 'timeteller', 'words', 'jigsaws', 'numberline', 'memory', 'phonics', 'pattern'],
-  askia: ['counting', 'firstletters', 'pattern', 'bigtrace', 'memory', 'shop', 'jigsaws'],
+  amari: ['shop', 'timeteller', 'dinorescue', 'jigsaws', 'numberline', 'memory', 'words', 'pattern'],
+  askia: ['counting', 'dinorescue', 'pattern', 'bigtrace', 'memory', 'shop', 'jigsaws'],
 });
 // What he finds tricky comes first. Otherwise a different idea each day.
 export function tryTogether(childId, tricky = [], day = 0) {

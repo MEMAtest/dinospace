@@ -161,7 +161,10 @@ export const advanceTraceSegment = (points, from, to, cursor = 0, tolerance = 30
     const nearest = projectForward(point, progress);
     furthestDistance = nearest.distance;
     if (nearest.distance > tolerance) { accepted = false; break; }
-    if (nearest.coordinate + 0.025 < progress) { accepted = false; break; }
+    // A small wobble back is only a shaky finger. Going back along the line is not.
+    const at = Math.min(lastIndex - 1, Math.floor(nearest.coordinate));
+    const reach = Math.hypot(points[at + 1].x - points[at].x, points[at + 1].y - points[at].y) || 1;
+    if ((progress - nearest.coordinate) * reach > Math.max(0.025 * reach, tolerance * 0.35)) { accepted = false; break; }
     progress = Math.max(progress, nearest.coordinate);
   }
   // Browser pointer coordinates are fractional CSS pixels, while the final

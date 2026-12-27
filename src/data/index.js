@@ -1011,8 +1011,7 @@ export const GAME_LABELS = {
   storymaker: 'Story Movies',
   magicwords: 'Magic Words',
   buildtown: 'Build the Town',
-  firstsounds: 'Sound Safari',
-  wordrescue: 'Word Rescue',
+  dinorescue: 'Dino Rescue',
   eagleeyes: 'Eagle Eyes',
   jigsaws: 'Jigsaws',
   dinopark: 'Dino Park',
@@ -1256,7 +1255,7 @@ export const DAILY_CHALLENGES = [
   { id: 'space1', game: 'spaceexplorer', event: 'level_completed', desc: 'Fly to a planet and do a space job', target: 1, emoji: '👨‍🚀' },
   { id: 'pattern3', game: 'pattern', event: 'answer_correct', desc: 'Solve 3 patterns', target: 3, emoji: '🔷' },
   { id: 'puzzle1', game: 'jigsaws', event: 'level_completed', desc: 'Complete a jigsaw puzzle', target: 1, emoji: '🧩' },
-  { id: 'letters3', game: 'letters', event: 'answer_correct', desc: 'Match 3 letters', target: 3, emoji: '🚀' },
+  { id: 'rescue1', game: 'dinorescue', event: 'level_completed', desc: 'Rescue a dinosaur', target: 1, emoji: '🦕' },
   { id: 'grid1', game: 'tictactoe', event: 'round_completed', desc: 'Finish a cosmic tic-tac-toe round', target: 1, emoji: '⭕' },
 ];
 
