@@ -23,6 +23,7 @@ import {
 import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { sharpness } from '../../shared/graphics.js';
 import { TAU, questKit } from '../worldquest/questKit.js';
+import { recolour } from '../critters/recolour.js';
 import { buildAny } from '../critters/things.js';
 import { artOf, TINTS } from './magicPlan.js';
 
@@ -226,22 +227,6 @@ export function createMagicWorld(canvas, { reduced = false, onLost } = {}) {
     squeeze = 1,
     partyLeft = 0;
   const blockShape = own(new BoxGeometry(0.9, 0.9, 0.9));
-  function recolour(one, id) {
-    const want = new Color(TINTS[id]).getHSL({}),
-      c = new Color(),
-      hsl = {};
-    one.body.traverse((node) => {
-      const shade = node.userData.baked && node.geometry.attributes.color;
-      if (!shade) return;
-      for (let i = 0; i < shade.count; i += 1) {
-        c.fromArray(shade.array, i * 3).getHSL(hsl);
-        if (hsl.l < 0.24) continue;
-        c.setHSL(want.h, want.s, clamp(hsl.s < 0.25 && hsl.l > 0.85 ? 0.9 : want.l + (hsl.l - 0.55) * 0.45, 0.28, 0.92));
-        c.toArray(shade.array, i * 3);
-      }
-      shade.needsUpdate = true;
-    });
-  }
   function make({ id, spot, tint: hue, size }, arrive) {
     const body = bake(buildAny(k, artOf(id)), solid, glow),
       group = new Group(),
@@ -266,7 +251,7 @@ export function createMagicWorld(canvas, { reduced = false, onLost } = {}) {
       wag: spot,
     };
     one.scale = arrive ? 0 : one.size;
-    if (hue) recolour(one, hue);
+    if (hue) recolour(one.body, TINTS[hue]);
     made.push(one);
     return one;
   }
@@ -551,7 +536,7 @@ export function createMagicWorld(canvas, { reduced = false, onLost } = {}) {
       if (kind === 'act') act(last, id);
       if (kind === 'size') last.size = id === 'big' ? 1.6 : 0.5;
       if (kind === 'tint') {
-        recolour(last, id);
+        recolour(last.body, TINTS[id]);
         act(last, 'spin');
       }
     },
