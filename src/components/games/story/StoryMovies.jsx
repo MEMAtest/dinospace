@@ -158,7 +158,7 @@ function Studio(props) {
                   onClick={() => s.open(id)}
                 >
                   {pic ? (
-                    <img src={pictureOf(FRAME[id], pic)} alt="" draggable={false} />
+                    <img src={pictureOf(FRAME[id], pic, story.colour)} alt="" draggable={false} />
                   ) : (
                     <b>{id === 'own' ? 'abc' : steps.indexOf(id) + 1}</b>
                   )}
@@ -247,7 +247,7 @@ function Studio(props) {
           <Letters keys={spell.keys} want={shine} dim={spell.slips === 1} wrong={s.wrong} onKey={s.type} />
         )}
         {writing && !own && !spell && slot && (
-          <Tiles key={slot} slot={slot} list={choicesFor(slot, big, story)} now={story[slot]} onPick={s.pick} />
+          <Tiles key={slot} slot={slot} list={choicesFor(slot, big, story)} now={story[slot]} hero={story.hero} onPick={s.pick} />
         )}
         {own && <OwnPage text={story.own ?? ''} parts={ownWords(story.own ?? '')} onKey={s.type} onSkip={s.skipOwn} />}
         {mode === 'ready' && (
@@ -288,14 +288,21 @@ function Studio(props) {
   );
 }
 
-// The old writing desk stays open to him, with everything he wrote there.
+// The old writing desk stays open to him, with everything he wrote there. Its Back is the
+// app's own, so unsaved writing is still asked about.
 export default function StoryMovies(props) {
   const [desk, setDesk] = useState(false);
   if (desk)
     return (
-      <Suspense fallback={null}>
-        <WritingDesk {...props} onBack={() => setDesk(false)} />
-      </Suspense>
+      <div className="sm-room">
+        <nav className="game-back-bar shared-game-exit" aria-label="Game navigation">
+          <GameBackButton onClick={props.onBack} />
+          <span className="exit-title">My Writing Desk</span>
+        </nav>
+        <Suspense fallback={null}>
+          <WritingDesk {...props} />
+        </Suspense>
+      </div>
     );
   return <Studio key={props.playerId} {...props} onDesk={() => setDesk(true)} />;
 }

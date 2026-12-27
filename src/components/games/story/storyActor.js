@@ -62,10 +62,11 @@ export function createActor(k, { id, tint, size, solid, glow, at = [0, 0, 0] }) 
     one.size = (SCALE[next] ?? 1) * sizeOf(id);
   };
   setSize(size);
-  if (tint) recolour(body, TINTS[tint]);
+  const from = id === 'bear' ? 0.09 : undefined;
+  if (tint) recolour(body, TINTS[tint], from);
   // Side: -1 looks to the left, 1 to the right, 0 at him.
   one.setSize = setSize;
-  one.paint = (next) => next && recolour(body, TINTS[next]);
+  one.paint = (next) => next && recolour(body, TINTS[next], from);
   one.go = (to, speed = 3.4) => {
     one.goal = [...to];
     one.speed = speed;

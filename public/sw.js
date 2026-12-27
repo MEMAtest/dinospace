@@ -1,6 +1,6 @@
 // Bump the app shell cache when compiled application assets change. Media has
 // its own stable cache so an app upgrade does not discard clips already used.
-const CACHE_NAME = 'amari-discovery-v224';
+const CACHE_NAME = 'amari-discovery-v225';
 const MEDIA_CACHE_NAME = 'amari-discovery-media-v1';
 const PRECACHE_ASSETS = []; // __PRECACHE_ASSETS__
 // The illustrated selectors use public URLs outside the compiled assets.
@@ -32,6 +32,7 @@ const RESCUE_SOLAR_ART = [
   ...['meadow','dino','snow','candy','space'].map(id => `/art/racer/${id}.webp`),
   ...THINGS.map(id => `/art/things/${id}.webp`),
   ...Object.entries({ hero: 'dragon dinosaur cat dog lion robot alien bunny bear frog pig fox mouse elephant amari askia', size: 'big tiny', place: 'castle sea moon jungle snow city farm volcano', verb: 'fly jump dance spin run swim sing hide', feel: 'happy sad cross hungry sleepy scared', trouble: 'monster storm ghost snowball bee giant', ending: 'cake danced friends home ran slept' }).flatMap(([slot, ids]) => ids.split(' ').map(id => `/art/story/${slot}-${id}.webp`)),
+  ...'dragon dinosaur cat dog lion robot alien bunny bear frog pig fox mouse elephant amari askia'.split(' ').flatMap(id => ['red','blue','green','pink','gold'].map(colour => `/art/story/hero-${id}-${colour}.webp`)),
   ...['piano','guitar','xylophone','drums','trumpet','violin','flute','harp','bells','steel','cat','robot'].map(id => `/art/instruments/${id}.webp`),
   ...['bronto','ankylo','trike','stego','ptero','trex'].map(id => `/art/shadow-match-v1/${id}.webp`),
   ...['para','allo','dillo','carno','cory'].map(id => `/art/shadow-match-v2/${id}.webp`), '/art/shadow-match-v2/spino.webp',

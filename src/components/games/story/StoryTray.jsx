@@ -11,12 +11,13 @@ const SHORT = {
   ran: 'ran away',
   slept: 'fell asleep',
 };
-export function Tiles({ slot, list, now, onPick }) {
+export function Tiles({ slot, list, now, hero, onPick }) {
   return (
     <div
       className="sm-tiles"
       data-slot={slot}
       data-many={list.length > 8 || undefined}
+      data-few={list.length < 7 || undefined}
       data-tell="tray"
       role="group"
       aria-label="Pictures"
@@ -30,11 +31,12 @@ export function Tiles({ slot, list, now, onPick }) {
           aria-current={now === id || undefined}
           onClick={() => onPick(id)}
         >
-          {slot === 'colour' ? (
-            <i style={{ background: TINTS[id] }} aria-hidden="true" />
-          ) : (
-            <img src={pictureOf(slot, id)} alt="" draggable={false} />
-          )}
+          <img
+            src={slot === 'colour' ? pictureOf('hero', hero, id) : pictureOf(slot, id)}
+            style={slot === 'colour' ? { background: `${TINTS[id]}40` } : undefined}
+            alt=""
+            draggable={false}
+          />
           <b>{slot === 'ending' ? SHORT[id] : wordOf(id)}</b>
         </button>
       ))}

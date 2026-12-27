@@ -12,8 +12,10 @@ export default function StoryWordsLine({ pageId, story, slot, typed, lit = -1, w
     },
     { count: 0, list: [] },
   ).list;
+  // Once it is written, the full stop sits right after the last word.
+  const dot = !onStop && !/[!?]$/.test(parts.at(-1)?.text ?? '');
   return (
-    <p className="sm-line" data-tell="words" data-own={pageId === 'own' || undefined}>
+    <p className="sm-line" data-tell="words" data-own={pageId === 'own' || undefined} data-dot={dot || undefined}>
       {parts.map((one, i) => {
         const lights = wordsIn(one.text).map((word, j) => (
           <span key={j} data-lit={lit === one.from + j || undefined}>
@@ -56,11 +58,6 @@ export default function StoryWordsLine({ pageId, story, slot, typed, lit = -1, w
         );
       })}
       {writing && <i className="sm-caret" aria-hidden="true" />}
-      {!onStop && !/[!?]$/.test(parts.at(-1)?.text ?? '') && (
-        <b className="sm-dot" aria-hidden="true">
-          .
-        </b>
-      )}
       {onStop && (
         <button
           type="button"

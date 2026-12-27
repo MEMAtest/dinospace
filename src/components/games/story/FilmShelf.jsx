@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { NotebookPen, Pencil, Play, Plus, Trash2, X } from 'lucide-react';
+import { trapTab } from '../../shared/trapTab.js';
 import { pictureOf, shelfOf, titleOf } from './storyPlan.js';
 
 const Still = ({ story }) => (
   <span className="sm-still" style={story.place ? { backgroundImage: `url(${pictureOf('place', story.place)})` } : undefined}>
-    <img src={pictureOf('hero', story.hero)} alt="" draggable={false} />
+    <img src={pictureOf('hero', story.hero, story.colour)} alt="" draggable={false} />
   </span>
 );
 // Every film he made. The bin wants two taps.
@@ -16,7 +17,10 @@ export default function FilmShelf({ save, onNew, onCarryOn, onOpen, onBin, onArm
       role="dialog"
       aria-modal="true"
       aria-label="My films"
-      onKeyDown={(event) => event.key === 'Escape' && onClose()}
+      onKeyDown={(event) => {
+        trapTab(event);
+        if (event.key === 'Escape') onClose();
+      }}
       onClick={(event) => event.target === event.currentTarget && onClose()}
     >
       <button type="button" className="sm-close" autoFocus aria-label="Close" onClick={onClose}>

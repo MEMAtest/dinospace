@@ -259,10 +259,10 @@ export function useStory({ playerId, big, world, crew, narrator, playSfx, letter
   // When he comes in: the page he was on, and one question.
   const begun = useRef(false);
   useEffect(() => {
-    if (begun.current) return;
-    begun.current = true;
     const { page, ...story } = now.current.save.draft;
     world.current?.ready(page, story);
+    if (begun.current) return;
+    begun.current = true;
     soon(400, () => {
       if (!story.hero) say(SAY.hello);
       greet(page, story, story.hero ? say : then);

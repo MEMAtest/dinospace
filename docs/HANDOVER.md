@@ -66,6 +66,13 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## v225: Story Movies
+- **Story Movies** (id `storymaker`, `src/components/games/story/`) is the story writing game, for both boys. He writes a story one sentence at a time, every word he picks happens on a 3D film set, the full stop is the "Action!" button, and at the end the whole story plays as a film and goes on his shelf (30 films, `<id>_story_movies_v1`).
+- Amari spells one key word on each page (pale letters until he has written that word twice) and has a page of his own to type anything; words the set knows (`knows` in `storyPlan.js`) come alive. Askia only picks pictures and has fewer of them.
+- `storyPlan.js` = words, pages, saves (pure, tested in `test/storyMovies.test.mjs`); `useStory.js` = what happens when; `storyWorld.js` directs, `storyActor.js` moves one star, `storySets.js` the places, `storyModels.js` the extra characters; `useNarrator.js` joins recorded pieces and lights up each word.
+- To add a word: put it in the list in `storyPlan.js`, add its picture `public/art/story/<slot>-<id>.webp` (heroes also need one per colour), a model or set, then run the voice script. Offline art lists are in `public/sw.js` and its test.
+- The old Writing Desk is behind the shelf (Amari only) with all its saved work; `#/play/writingdesk` opens Story Movies.
+
 ## v224: Music Party and the German word hunt
 - **Music Party** (id `tunes`, `src/components/games/tunes/`) is The Band and Piano Party in one. Four tabs: Play, Learn (ten public-domain tunes), Copy (listen, then play it back) and Make (a 16-step loop he records himself). Twelve instruments, six beats. `studioPlan.js` holds the pure rules (songs, beats, copy rounds, saves), `useStudio.js` the loop and recording, `useLesson.js` and `useCopy.js` the other two modes, `instruments.js`/`drumVoices.js`/`synth.js` make every sound, so there are no music files.
 - Songs save to `<id>_music_v1`. The old `<id>_band_v1` is read once and never changed. `#/play/band` opens Music Party.

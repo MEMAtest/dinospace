@@ -10,6 +10,10 @@
 .sm-game .sm-shelf { background: #f3e8ff; border-color: #a855f7; color: #6b21a8; }
 .sm-game button:active { scale: 0.95; }
 
+/* The old writing desk, with a bar of its own */
+.sm-room { display: flex; flex-direction: column; min-height: 100dvh; }
+.sm-room > .studio-shell { flex: 1; }
+
 /* The strip of film: one little picture for each page */
 .sm-strip { flex: 1; min-width: 0; display: flex; justify-content: center; gap: clamp(3px, 0.6vw, 8px); margin: 0; padding: 0; list-style: none; }
 .sm-strip li { flex: 0 1 clamp(26px, 8.4vmin, 66px); min-width: 0; }
@@ -52,14 +56,14 @@
 .sm-typed b[data-next] { border-color: #f59e0b; background: #fff3c4; }
 .sm-typed b[data-on] { background: #22c55e; border-color: #178c42; color: #fff; animation: sm-pop 0.3s; }
 .sm-magic { color: #7c3aed; text-shadow: 0 0 12px #e9d5ff; animation: sm-pop 0.35s; }
-.sm-dot { margin-left: -0.35em; }
+.sm-line[data-dot] > span:last-child > span:last-child::after { content: '.'; }
 .sm-caret { width: 5px; height: 1.1em; border-radius: 3px; background: #8b5cf6; animation: sm-blink 1s infinite; }
 /* The full stop is the button that starts the film */
 .sm-game .sm-stop { position: relative; display: grid; place-items: center; flex: none; width: clamp(56px, 10.4vmin, 86px); aspect-ratio: 1; border-radius: 50%; border: 5px solid #fff; background: #c9c2dc; color: #fff; box-shadow: 0 5px 0 #a39abf; }
 .sm-stop svg { width: 56%; height: 56%; }
 .sm-stop > i { display: none; }
 .sm-game .sm-stop[data-ready] { background: #ef4444; box-shadow: 0 5px 0 #a81e1e, 0 0 24px 6px #ff9a9a; animation: sm-beat 0.9s infinite; }
-.sm-game .sm-stop:not([data-ready]) { width: clamp(30px, 5vmin, 44px); border-width: 3px; }
+.sm-game .sm-stop:not([data-ready]) { width: 26px; height: 26px; min-width: 0; min-height: 0; border: 0; box-shadow: none; }
 .sm-game .sm-stop:not([data-ready]) svg { display: none; }
 
 /* Pictures */
@@ -67,11 +71,11 @@
 .sm-game .sm-tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 4px 6px; min-width: 0; border-radius: 18px; border: 4px solid #e3d6b4; border-bottom-width: 7px; background: #fff; overflow: hidden; }
 .sm-game .sm-tile[aria-current] { border-color: #22c55e; background: #e9fbe9; }
 .sm-tile img, .sm-tile i { width: 100%; height: clamp(58px, 13.5dvh, 132px); object-fit: contain; border-radius: 12px; pointer-events: none; }
-.sm-tiles:not([data-slot='hero'], [data-slot='friend'], [data-slot='trouble']) .sm-tile img { object-fit: cover; object-position: center 62%; }
+.sm-tiles:not([data-slot='hero'], [data-slot='friend'], [data-slot='trouble'], [data-slot='colour']) .sm-tile img { object-fit: cover; object-position: center 62%; }
 .sm-tiles[data-slot='feel'] .sm-tile img { object-position: center 8%; }
 /* Pictures that need their whole height */
-.sm-tiles:is([data-slot='feel'], [data-slot='verb'], [data-slot='ending'], [data-slot='place'], [data-slot='size']) { grid-template-columns: repeat(auto-fit, minmax(80px, clamp(100px, 15.5dvh, 168px))); }
-.sm-tiles:is([data-slot='feel'], [data-slot='verb'], [data-slot='ending'], [data-slot='place'], [data-slot='size']) .sm-tile img { height: clamp(70px, 15dvh, 148px); }
+.sm-tiles:is([data-slot='feel'], [data-slot='verb'], [data-slot='ending'], [data-slot='place'], [data-slot='size']) { grid-template-columns: repeat(auto-fit, minmax(84px, clamp(108px, 18.5dvh, 176px))); }
+.sm-tiles:is([data-slot='feel'], [data-slot='verb'], [data-slot='ending'], [data-slot='place'], [data-slot='size']) .sm-tile img { height: clamp(76px, 17dvh, 158px); }
 .sm-tile i { display: block; border: 3px solid #fff; }
 .sm-tile b { font-size: clamp(16px, 2.9vmin, 24px); font-weight: 800; line-height: 1.1; }
 .sm-tiles[data-many] { grid-template-columns: repeat(8, 1fr); gap: clamp(4px, 0.7vw, 10px); }
@@ -118,7 +122,7 @@
 .sm-game .sm-bin { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 16px; border: 3px solid #fff; background: #ffe1e4; color: #b3243a; }
 .sm-mine[data-armed] .sm-bin { background: #ef4444; color: #fff; animation: sm-beat 0.7s infinite; }
 
-@media (max-width: 700px) {
+@media (max-width: 700px) and (min-height: 481px) {
   .sm-game .little-focus-header { flex-wrap: wrap; justify-content: space-between; }
   .sm-strip { order: 5; flex: 1 0 100%; }
   .sm-game .sm-strip button { height: 40px; }
@@ -126,6 +130,9 @@
   .sm-tiles[data-slot='colour'] { grid-template-columns: repeat(5, 1fr); }
   .sm-tiles[data-slot='size'] { grid-template-columns: repeat(2, 1fr); }
   .sm-tiles[data-slot='trouble'], .sm-tiles[data-slot='ending'], .sm-tiles[data-slot='feel'] { grid-template-columns: repeat(3, 1fr); }
+  .sm-tiles:is([data-slot='feel'], [data-slot='verb'], [data-slot='ending'], [data-slot='place']) { grid-template-columns: repeat(4, 1fr); }
+  .sm-tiles[data-few]:not([data-slot='colour'], [data-slot='size']) { grid-template-columns: repeat(3, 1fr); }
+  .sm-game .sm-tiles[data-few] .sm-tile img { height: clamp(60px, 10dvh, 100px); }
   .sm-tiles[data-many] { grid-template-columns: repeat(5, 1fr); }
   .sm-tile img, .sm-tile i { height: clamp(52px, 9.4dvh, 90px); }
   .sm-tiles[data-many] .sm-tile img { height: clamp(40px, 6dvh, 56px); }
@@ -137,15 +144,17 @@
   .sm-game { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 43fr) minmax(0, 57fr); }
   .sm-game .little-focus-header { grid-column: 1 / -1; min-height: 0; }
   .sm-desk { border-top: 0; border-left: 5px solid #ffcf2e; justify-content: center; padding: 6px 8px; gap: 6px; min-height: 0; }
-  .sm-line { font-size: 21px; min-height: 46px; gap: 4px 6px; }
+  .sm-line { font-size: 20px; min-height: 46px; gap: 3px 6px; flex: none; }
+  .sm-game .little-focus-header { padding-top: 4px; padding-bottom: 4px; }
   .sm-game .sm-chip { min-height: 42px; min-width: 56px; border-radius: 12px; border-bottom-width: 4px; }
   .sm-tiles, .sm-tiles[data-many] { grid-template-columns: repeat(6, 1fr); gap: 4px; }
-  .sm-tiles:not([data-many]) { grid-template-columns: repeat(4, 1fr); }
-  .sm-tiles[data-slot='trouble'], .sm-tiles[data-slot='ending'], .sm-tiles[data-slot='feel'] { grid-template-columns: repeat(3, 1fr); }
+  .sm-game .sm-tiles:not([data-many]) { grid-template-columns: repeat(4, 1fr); }
+  .sm-game .sm-tiles[data-few] { grid-template-columns: repeat(3, 1fr); }
+  .sm-game .sm-tiles .sm-tile img { height: 58px; }
   .sm-game .sm-tile { border-width: 2px; border-bottom-width: 4px; border-radius: 12px; padding: 1px 2px 3px; }
   .sm-tile img, .sm-tile i { height: 62px; }
-  .sm-tiles[data-many] .sm-tile img { height: 42px; }
-  .sm-tile b { font-size: 14px; }
+  .sm-game .sm-tiles[data-many] .sm-tile img { height: 42px; }
+  .sm-tile b { font-size: 13px; }
   .sm-game .sm-keys button { flex: 0 0 calc(20% - 8px); height: 62px; font-size: 34px; }
   .sm-game .sm-board button { height: 44px; font-size: 22px; }
 }

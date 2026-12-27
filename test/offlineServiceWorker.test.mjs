@@ -27,6 +27,7 @@ const pairArt = [
   ...['meadow','dino','snow','candy','space'].map(id => `/art/racer/${id}.webp`),
   ...'alien amari apple askia ball bear bed bee bell bells blacksheep boat box bridge bunny bus cake camel car cat clownfish cow crab cup dinosaur dog doughnut drum duck egg elephant fox frog giraffe guitar hat heart hen house jet leaf lion melon moon mouse piano pig pip planet robot rocket sheep squid star sun tree turtle van volcano whale zebra'.split(' ').map(id => `/art/things/${id}.webp`),
   ...Object.entries({ hero: 'dragon dinosaur cat dog lion robot alien bunny bear frog pig fox mouse elephant amari askia', size: 'big tiny', place: 'castle sea moon jungle snow city farm volcano', verb: 'fly jump dance spin run swim sing hide', feel: 'happy sad cross hungry sleepy scared', trouble: 'monster storm ghost snowball bee giant', ending: 'cake danced friends home ran slept' }).flatMap(([slot, ids]) => ids.split(' ').map(id => `/art/story/${slot}-${id}.webp`)),
+  ...'dragon dinosaur cat dog lion robot alien bunny bear frog pig fox mouse elephant amari askia'.split(' ').flatMap(id => ['red','blue','green','pink','gold'].map(colour => `/art/story/hero-${id}-${colour}.webp`)),
   ...['piano','guitar','xylophone','drums','trumpet','violin','flute','harp','bells','steel','cat','robot'].map(id => `/art/instruments/${id}.webp`),
   ...['bronto','ankylo','trike','stego','ptero','trex'].map(id => `/art/shadow-match-v1/${id}.webp`),
   ...['para','allo','dillo','carno','cory'].map(id => `/art/shadow-match-v2/${id}.webp`), '/art/shadow-match-v2/spino.webp',
@@ -198,7 +199,7 @@ const createWorker = ({ precacheAssets = [], networkRoutes = new Map() } = {}) =
 };
 
 test('service worker source keeps its shell and media caches separate', () => {
-  assert.match(workerSource, /const CACHE_NAME = 'amari-discovery-v224'/);
+  assert.match(workerSource, /const CACHE_NAME = 'amari-discovery-v225'/);
   assert.doesNotMatch(workerSource, /const CACHE_NAME = 'amari-discovery-v40'/);
   assert.match(workerSource, /const MEDIA_CACHE_NAME = 'amari-discovery-media-v1'/);
   assert.match(workerSource, /await cache\.addAll\(CORE_APP_SHELL\)/);
@@ -355,7 +356,7 @@ test('a temporary server error preserves and serves the good arcade shell', asyn
 
 test('an unrelated page or non-HTML response cannot replace the offline arcade', async () => {
   const worker = createWorker({ networkRoutes: new Map([['/', 'plain data']]) });
-  const cache = await worker.seedCache('amari-discovery-v224', [['/index.html', '<title>Arcade</title>']]);
+  const cache = await worker.seedCache('amari-discovery-v225', [['/index.html', '<title>Arcade</title>']]);
   const otherPage = await worker.dispatch('fetch', { request: navigationRequest('/robots.txt') });
   assert.equal(otherPage.responsePromise, undefined);
   const nonHtml = await worker.dispatch('fetch', { request: navigationRequest('/') });
@@ -485,11 +486,11 @@ test('fresh offline selectors keep illustrations even when another cover failed 
   ])});
   await (await worker.dispatch('install')).settle();
   assert.equal(worker.skipWaitingCalls, 1);
-  assert.equal(await worker.cachesByName.get('amari-discovery-v224').match(origin + covers[0]), undefined);
+  assert.equal(await worker.cachesByName.get('amari-discovery-v225').match(origin + covers[0]), undefined);
   const html = await worker.dispatch('fetch', { request: new Request(origin + covers[1]) });
   await html.responsePromise;
   await html.settle();
-  assert.equal(await worker.cachesByName.get('amari-discovery-v224').match(origin + covers[1]), undefined);
+  assert.equal(await worker.cachesByName.get('amari-discovery-v225').match(origin + covers[1]), undefined);
   worker.setOnline(false);
   const event = await worker.dispatch('fetch', {request:new Request(origin + covers[8])});
   assert.equal(await (await event.responsePromise).text(), 'paint');
@@ -503,7 +504,7 @@ test('first offline flight serves the hangar, rocket pieces and globe but reject
     } }),
   ])) });
   await (await worker.dispatch('install')).settle();
-  assert.equal(await worker.cachesByName.get('amari-discovery-v224').match(origin + flightArt[0]), undefined);
+  assert.equal(await worker.cachesByName.get('amari-discovery-v225').match(origin + flightArt[0]), undefined);
   worker.setOnline(false);
   for (const path of [...flightArt.slice(1), ...pairArt]) {
     const event = await worker.dispatch('fetch', { request: new Request(origin + path) });
