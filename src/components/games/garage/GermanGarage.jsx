@@ -4,6 +4,7 @@ import { getGermanAudioPath } from '../../../data/germanAudio.js';
 import { ALL_WORDS, readGarage, writeGarage } from './garagePlan.js';
 import { GARAGE_LINES } from './garageWords.js';
 import GarageRace from './GarageRace.jsx';
+import WordHunt from './WordHunt.jsx';
 import Workshop from './Workshop.jsx';
 
 // Build it, then race it: the garage and the race share one save, and one set of pictures.
@@ -11,6 +12,7 @@ function Garage(props) {
   const { playerId, onPhaseChange } = props,
     [save, setSave] = useState(() => readGarage(playerId)),
     [racing, setRacing] = useState(false),
+    [hunting, setHunting] = useState(false),
     [building, setBuilding] = useState(false),
     [chosen, setChosen] = useState(null),
     [pictures, setPictures] = useState(null);
@@ -24,9 +26,21 @@ function Garage(props) {
   useEffect(() => {
     onPhaseChange?.('play');
   }, [onPhaseChange]);
-  useEffect(() => keepVoices(GARAGE_LINES, [...ALL_WORDS, 'Hallo', 'Ja', 'Danke'].map(getGermanAudioPath)), []);
+  useEffect(() => keepVoices(GARAGE_LINES, [...ALL_WORDS, 'Hallo', 'Ja', 'Danke', 'Super', 'Toll'].map(getGermanAudioPath)), []);
   const car = chosen ?? save.cars.at(-1) ?? null,
     shared = { game: props, save, store, pictures };
+  if (hunting)
+    return (
+      <WordHunt
+        {...shared}
+        car={car}
+        onHome={(race) => {
+          setHunting(false);
+          setBuilding(false);
+          setRacing(race);
+        }}
+      />
+    );
   return racing && car ? (
     <GarageRace
       {...shared}
@@ -43,6 +57,7 @@ function Garage(props) {
       chosen={car}
       onChoose={setChosen}
       onPictures={setPictures}
+      onHunt={() => setHunting(true)}
       onRace={() => setRacing(true)}
     />
   );

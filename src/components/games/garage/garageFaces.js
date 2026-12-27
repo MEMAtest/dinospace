@@ -108,6 +108,11 @@ export function wordFace(word, pictures, px = 192) {
     p.fillStyle = INK;
     p.textAlign = 'center';
     p.textBaseline = 'middle';
+    if (facts.pic) {
+      p.font = `${px * 0.62}px system-ui, sans-serif`;
+      p.fillText(facts.pic, m, m * 1.08);
+      return c;
+    }
     p.font = `900 ${px * (facts.n > 9 ? 0.56 : 0.68)}px ui-rounded, "Arial Rounded MT Bold", system-ui, sans-serif`;
     p.fillText(facts.n, m, m * 1.05);
   }

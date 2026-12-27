@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { getGermanAudioPath } from '../src/data/germanAudio.js';
 import {
-  ALL_WORDS, ASKED, COUNTING, GATES, KEEP, KINDS, SHAPES, STEPS, cardsFor, choices, finishCar, finishRace, gateFor, isCar, isNew, kindOf, learn, makeDeck, mendGarage, newGarage, passedBy, planCar, poolOf, readGarage, writeGarage,
+  ALL_WORDS, ASKED, HUNTS, finishHunt, huntCards, huntDeck, huntSize, COUNTING, GATES, KEEP, KINDS, SHAPES, STEPS, cardsFor, choices, finishCar, finishRace, gateFor, isCar, isNew, kindOf, learn, makeDeck, mendGarage, newGarage, passedBy, planCar, poolOf, readGarage, writeGarage,
 } from '../src/components/games/garage/garagePlan.js';
 
 const seeded = (n) => () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
@@ -26,7 +26,7 @@ test('cars ask for words he has met or is ready to meet, and every word comes up
       for (const kind of ASKED) { assert.ok(poolOf(kind, save.made, little).includes(car[kind])); assert.notEqual(car[kind], before?.[kind]); seen.add(car[kind]); }
       save = build(save, little, random); assert.equal(save.made, i + 1); assert.ok(save.cars.length <= KEEP);
     }
-    assert.equal(seen.size, ALL_WORDS.length - 3);
+    assert.equal(seen.size, ASKED.flatMap((kind) => Object.keys(KINDS[kind])).length);
 
   }
   assert.ok(isNew(newGarage(), 'Rot')); assert.equal(isNew({ ...newGarage(), words: { Rot: 1 } }, 'Rot'), false);
@@ -61,11 +61,26 @@ test('each boy keeps his own cars, and a damaged save keeps the good ones', () =
   for (const bad of ['{', 'null', '[]', '7']) assert.deepEqual(readGarage('amari', box({ amari_german_cars_v1: bad })).cars, []);
   const mended = mendGarage({ ...save, cars: [{ body: 'x' }, ...save.cars, null], words: { ...save.words, Quatsch: 2, Rot: 99 }, job: { car: save.job.car, at: 77 }, races: 'x', track: 'moon' });
   assert.deepEqual(mended.cars, save.cars); assert.equal(mended.words.Quatsch, undefined); assert.equal(mended.job, null); assert.equal(mended.track, 'meadow'); assert.equal(mended.races, 0);
-  assert.equal(Object.keys(KINDS).length, 5);
+  assert.equal(Object.keys(KINDS).length, 8);
 });
 
 test('every English line in the garage is recorded', async () => {
   const { GARAGE_LINES } = await import('../src/components/games/garage/garageWords.js');
   const { getOfflineVoiceClip } = await import('../src/data/offlineVoice.js');
   for (const line of GARAGE_LINES) { const clip = getOfflineVoiceClip(line, 'en-US'); assert.ok(clip && existsSync(`public${clip}`), line); }
+});
+
+test('the word hunt shows new words a few at a time, and always has the right picture', () => {
+  for (const little of [true, false]) for (const kind of HUNTS) {
+    let save = newGarage();
+    for (let n = 0; n < 12; n += 1) {
+      const deck = huntDeck(save, kind, little), { finds, cards } = huntSize(little);
+      assert.equal(deck.length, finds);
+      assert.ok(new Set(deck.filter((word) => isNew(save, word))).size <= (little ? 2 : 3));
+      for (const word of deck) { const list = huntCards(word, little); assert.equal(new Set(list).size, cards); assert.ok(list.includes(word) && list.every((one) => kindOf(one) === kind)); }
+      save = mendGarage(finishHunt(save, deck.map((word) => [word, true])));
+      assert.equal(save.hunts, n + 1);
+    }
+    assert.ok(Object.keys(KINDS[kind]).every((word) => save.words[word] === 4), `${kind} all learned`);
+  }
 });

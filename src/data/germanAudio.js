@@ -11,6 +11,7 @@ export const GERMAN_AUDIO_SLUGS = Object.freeze({
   Kopf: 'kopf', Hand: 'hand', Fuß: 'fuss', Auge: 'auge', Nase: 'nase', Ohr: 'ohr', Mund: 'mund', Arm: 'arm',
   Hallo: 'hallo', Tschüss: 'tschuess', Danke: 'danke', Bitte: 'bitte', Ja: 'ja', Nein: 'nein',
   Rad: 'rad', Tür: 'tuer', Lenkrad: 'lenkrad', Licht: 'licht', Sitz: 'sitz', Reifen: 'reifen',
+  Haus: 'haus', Schule: 'schule', Park: 'park', Bahnhof: 'bahnhof', Strand: 'strand', Zoo: 'zoo', Wald: 'wald', Feuerwehr: 'feuerwehr', Super: 'super', Toll: 'toll',
   Links: 'links', Rechts: 'rechts', Geradeaus: 'geradeaus', Halt: 'halt', Langsam: 'langsam', Zurück: 'zurueck',
 });
 

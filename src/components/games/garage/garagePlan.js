@@ -42,6 +42,33 @@ export const KINDS = Object.freeze({
     Kuh: { en: 'a cow' },
     Pferd: { en: 'a horse' },
   },
+  // Met in the word hunt. Once he knows them they turn up in his races too.
+  ride: {
+    Auto: { en: 'a car', pic: '🚗' },
+    Bus: { en: 'a bus', pic: '🚌' },
+    Rakete: { en: 'a rocket', pic: '🚀' },
+    Zug: { en: 'a train', pic: '🚂' },
+    Flugzeug: { en: 'a plane', pic: '✈️' },
+    Fahrrad: { en: 'a bicycle', pic: '🚲' },
+  },
+  food: {
+    Banane: { en: 'a banana', pic: '🍌' },
+    Pizza: { en: 'a pizza', pic: '🍕' },
+    Apfel: { en: 'an apple', pic: '🍎' },
+    Eis: { en: 'an ice cream', pic: '🍦' },
+    Brot: { en: 'bread', pic: '🍞' },
+    Käse: { en: 'cheese', pic: '🧀' },
+  },
+  place: {
+    Haus: { en: 'a house', pic: '🏠' },
+    Park: { en: 'a park', pic: '🏞️' },
+    Zoo: { en: 'a zoo', pic: '🦓' },
+    Schule: { en: 'a school', pic: '🏫' },
+    Strand: { en: 'the beach', pic: '🏖️' },
+    Wald: { en: 'a forest', pic: '🌲' },
+    Bahnhof: { en: 'a train station', pic: '🚉' },
+    Feuerwehr: { en: 'the fire station', pic: '🚒' },
+  },
   // Only in the race: the left lane, the middle and the right lane.
   way: { Links: { en: 'left' }, Geradeaus: { en: 'straight on' }, Rechts: { en: 'right' } },
 });
@@ -117,6 +144,38 @@ export function choices(word, count, random = Math.random) {
 // Three things to choose from, or two while a little one is just starting.
 export const cardsFor = (save, little) => (little && save.made < 2 ? 2 : 3);
 
+// ---- the word hunt -----------------------------------------------------------------------
+export const HUNTS = Object.freeze(['friend', 'ride', 'food', 'place']);
+export const huntSize = (little) => (little ? { finds: 4, cards: 3 } : { finds: 6, cards: 6 });
+// The words he knows least come first, but at most two new ones at a time.
+export function huntDeck(save, kind, little, random = Math.random) {
+  const { finds } = huntSize(little),
+    words = Object.keys(KINDS[kind]),
+    fresh = words.filter((word) => isNew(save, word)).slice(0, little ? 2 : 3),
+    met = mix(
+      words.filter((word) => !isNew(save, word)),
+      random,
+    ).sort((a, b) => save.words[a] - save.words[b]);
+  const chosen = [...fresh, ...met].slice(0, finds),
+    deck = [...chosen];
+  // With few words so far, they come round again.
+  for (let i = 0; deck.length < finds; i += 1) deck.push(chosen[i % chosen.length]);
+  return deck;
+}
+export function huntCards(word, little, random = Math.random) {
+  const others = mix(
+    Object.keys(KINDS[kindOf(word)]).filter((other) => other !== word),
+    random,
+  );
+  return mix([word, ...others.slice(0, huntSize(little).cards - 1)], random);
+}
+export const nextHunt = (save) => HUNTS[(save.hunts ?? 0) % HUNTS.length];
+export const finishHunt = (save, answers) => ({
+  ...save,
+  words: answers.reduce((words, [word, ok]) => learn(words, word, ok), save.words),
+  hunts: (save.hunts ?? 0) + 1,
+});
+
 // ---- the race ---------------------------------------------------------------------------
 export const GATES = 6;
 // The four words of his car, then two he has met before (the hardest first).
@@ -153,7 +212,17 @@ export const KEEP = 8; // cars in his garage
 export const STEPS = Object.freeze(['wash', 'colour', 'wheels', 'number', 'shape', 'friend']);
 const key = (id) => `${id || 'amari'}_german_cars_v1`;
 const whole = (v, low, high) => Number.isInteger(v) && v >= low && v <= high;
-export const newGarage = () => ({ version: 1, cars: [], words: {}, made: 0, races: 0, wins: 0, track: 'meadow', job: null });
+export const newGarage = () => ({
+  version: 1,
+  cars: [],
+  words: {},
+  made: 0,
+  hunts: 0,
+  races: 0,
+  wins: 0,
+  track: 'meadow',
+  job: null,
+});
 export const isCar = (v) =>
   Boolean(v) && typeof v === 'object' && SHAPES.includes(v.body) && ASKED.every((kind) => kindOf(v[kind]) === kind);
 const tidyCar = ({ body, colour, number, shape, friend }) => ({ body, colour, number, shape, friend });
@@ -170,6 +239,7 @@ export function mendGarage(v) {
     cars,
     words,
     made,
+    hunts: whole(v.hunts, 0, 999999) ? v.hunts : 0,
     races,
     wins: whole(v.wins, 0, races) ? v.wins : 0,
     track: TRACKS.includes(v.track) ? v.track : 'meadow',

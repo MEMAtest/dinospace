@@ -7,8 +7,9 @@ import { GERMAN_AUDIO_SLUGS, getGermanAudioPath } from '../src/data/germanAudio.
 const allGermanTerms = Object.values(GERMAN_MODE_ITEMS).flat();
 
 test('every German Garage term has one local audio asset', () => {
-  const terms = [...new Set(allGermanTerms.map(({ name }) => name))];
-  assert.equal(terms.length, 72);
+  const HUNT_WORDS = ['Haus', 'Schule', 'Park', 'Bahnhof', 'Strand', 'Zoo', 'Wald', 'Feuerwehr', 'Super', 'Toll'];
+  const terms = [...new Set([...allGermanTerms.map(({ name }) => name), ...HUNT_WORDS])];
+  assert.equal(terms.length, 82);
   for (const term of terms) {
     const path = getGermanAudioPath(term);
     assert.ok(path, `Missing German audio mapping for ${term}`);

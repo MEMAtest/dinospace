@@ -1,0 +1,219 @@
+.gh-game {
+  background: linear-gradient(#7fd0ff, #c9f0ff 55%, #a5e27a 55%, #6cc04a);
+}
+.gh-game .gg-gap,
+.gh-stars {
+  flex: 1;
+}
+.gh-stars {
+  display: flex;
+  justify-content: center;
+  gap: clamp(3px, 1vw, 12px);
+  font-size: clamp(26px, 6vmin, 46px);
+  line-height: 1;
+  color: #d5dcec;
+}
+.gh-stars li[data-on] {
+  color: #ffb91f;
+  animation: gh-pop 0.45s;
+}
+.gh-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2.4vmin, 24px);
+  padding: clamp(8px, 2vmin, 22px);
+  overflow: hidden;
+}
+.gh-main::before {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  background: var(--scene, none) center / cover;
+  filter: blur(7px) brightness(1.08);
+  opacity: 0.75;
+}
+.gh-main > * {
+  position: relative;
+}
+.gh-kinds {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(10px, 2.6vmin, 26px);
+  width: min(100%, 940px);
+  height: min(100%, 620px);
+}
+.gh-game .gh-kind {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 6px;
+  border: clamp(5px, 1vmin, 9px) solid #fff;
+  border-radius: 34px;
+  background: #ffd766;
+  box-shadow: 0 7px 0 #0002;
+}
+.gh-game .gh-kind[data-kind='ride'] {
+  background: #8ecbff;
+}
+.gh-game .gh-kind[data-kind='food'] {
+  background: #ffa9c4;
+}
+.gh-game .gh-kind[data-kind='place'] {
+  background: #a5e27a;
+}
+.gh-game .gh-kind[data-next] {
+  border-color: #ff9d1c;
+  animation: sr-beat 1.5s infinite;
+}
+.gh-kind img {
+  flex: 0 1 31%;
+  min-width: 0;
+  max-height: 86%;
+  object-fit: contain;
+}
+.gh-game .gh-ask {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.18em 0.8em 0.18em 0.5em;
+  border: 4px solid #2f86ff;
+  border-radius: 99px;
+  background: #fff;
+  color: #24305c;
+  font-size: clamp(24px, 6.4vmin, 52px);
+  box-shadow: 0 5px 14px #0003;
+}
+.gh-ask svg {
+  width: 1.1em;
+  height: 1.1em;
+  color: #2f86ff;
+}
+.gh-ask small {
+  font-size: 0.5em;
+  opacity: 0.8;
+}
+.gh-cards {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: center;
+  gap: clamp(8px, 2vmin, 20px);
+}
+.gh-game .gh-card,
+.gh-won li button {
+  --card: min(27vw, 52dvh, 320px);
+  position: relative;
+  width: var(--card);
+  height: var(--card);
+  padding: 0;
+  border: 0;
+  border-radius: 24%;
+  background: none;
+  animation: gh-pop 0.4s backwards;
+}
+.gh-cards[data-count='6'] .gh-card {
+  --card: min(27vw, 28dvh, 260px);
+}
+.gh-card img,
+.gh-won img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 7px #0004);
+}
+.gh-card b,
+.gh-won b {
+  position: absolute;
+  inset: auto 0 -2px;
+  width: fit-content;
+  margin: auto;
+  padding: 0 0.5em;
+  border-radius: 99px;
+  background: #24305c;
+  color: #fff;
+  font-size: clamp(16px, 3.4vmin, 28px);
+}
+.gh-card b:empty {
+  display: none;
+}
+.gh-game .gh-card[data-wrong] {
+  opacity: 0.5;
+}
+.gh-game .gh-card[data-glow],
+.gh-game .gh-card[data-right] {
+  box-shadow: 0 0 0 clamp(6px, 1.4vmin, 11px) #2fe06a;
+}
+.gh-game .gh-card[data-right] {
+  animation: gh-jump 0.7s 2;
+}
+.gh-won {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 3vmin, 30px);
+}
+.gh-won ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(8px, 2vmin, 20px);
+}
+.gh-won li button {
+  --card: min(25vw, 27dvh, 200px);
+  animation: gh-jump 0.7s calc(var(--i) * 0.12s) 3;
+}
+.wp-go.gg-hunt {
+  display: grid;
+  place-items: center;
+  width: clamp(92px, 22vmin, 168px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: clamp(5px, 1vmin, 9px) solid #fff;
+  color: #fff;
+  background: #2f86ff;
+  box-shadow:
+    0 7px 0 #1d5fc4,
+    0 13px 24px #0004;
+}
+.wp-go.gg-hunt svg {
+  width: 52%;
+  height: 52%;
+}
+.gh-won .wp-go {
+  width: clamp(76px, 17vmin, 130px);
+}
+@keyframes gh-pop {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+@keyframes gh-jump {
+  40% {
+    translate: 0 -9%;
+    rotate: -3deg;
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .gh-cards {
+    grid-template-columns: repeat(2, auto);
+  }
+  .gh-game .gh-card,
+  .gh-cards[data-count='6'] .gh-card {
+    --card: min(43vw, 23dvh, 320px);
+  }
+  .gh-kinds {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-aspect-ratio: 4/5) and (max-width: 420px) {
+  .gg-game .gg-go .wp-go {
+    width: clamp(80px, 25vw, 110px);
+  }
+}
