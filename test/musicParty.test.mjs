@@ -29,6 +29,7 @@ import {
   afterCopy,
   beatAt,
   boxFor,
+  mendMusic,
   canJoin,
   copyPress,
   copyRound,
@@ -173,18 +174,23 @@ test('every beat has sounds that exist, and a picture', () => {
   }
   assert.deepEqual(beatAt(null, 0), []);
 });
-test('recording waits for the song to come round, with time to get ready', () => {
+test('recording starts on the next strong beat, with time to get ready', () => {
   assert.equal(recordFrom(null) - FIRST, COUNT_IN);
   for (let at = STEPS; at < STEPS * 4; at += 0.3) {
     const from = recordFrom(at);
-    assert.equal(from % STEPS, 0);
-    assert.ok(from - at >= COUNT_IN - 1 && from - at < STEPS + COUNT_IN);
+    assert.equal(from % 4, 0);
+    // He is never left wondering: the red light comes within three seconds or so.
+    assert.ok(from - at >= COUNT_IN - 1 && from - at < COUNT_IN + 4);
   }
   assert.equal(boxFor(31.6, 32), 0);
   assert.equal(boxFor(30.9, 32), null);
   assert.equal(boxFor(35.4, 32), 3);
   assert.equal(boxFor(47.7, 32), 0, 'a little early for the next time round');
   assert.equal(boxFor(49, 32), null);
+  // Starting part of the way round, a note still lands where he heard it.
+  assert.equal(boxFor(40.2, 40), 8);
+  assert.equal(boxFor(49.1, 40), 1);
+  assert.equal(boxFor(56.2, 40), 8);
 });
 test('layers: added, undone, rested, and never more than the stage holds', () => {
   let song = addNotes(newSong(), 'drums', [
@@ -378,4 +384,7 @@ test('the string and the safety cap stay inside their limits', () => {
 test('the praise is recorded too, and lines are short', () => {
   PRAISE.forEach((line) => assert.ok(getOfflineVoiceClip(line, 'en-US'), line));
   assert.ok(TUNE_LINES.every((line) => line.length <= 72));
+});
+test('a damaged save never names a song that is not there', () => {
+  for (const now of ['__proto__', 'toString', 'nope', 7]) assert.equal(mendMusic({ songs: {}, now }, true).now, null);
 });

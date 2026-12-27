@@ -66,6 +66,13 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## v224: Music Party and the German word hunt
+- **Music Party** (id `tunes`, `src/components/games/tunes/`) is The Band and Piano Party in one. Four tabs: Play, Learn (ten public-domain tunes), Copy (listen, then play it back) and Make (a 16-step loop he records himself). Twelve instruments, six beats. `studioPlan.js` holds the pure rules (songs, beats, copy rounds, saves), `useStudio.js` the loop and recording, `useLesson.js` and `useCopy.js` the other two modes, `instruments.js`/`drumVoices.js`/`synth.js` make every sound, so there are no music files.
+- Songs save to `<id>_music_v1`. The old `<id>_band_v1` is read once and never changed. `#/play/band` opens Music Party.
+- Recording starts on the next strong beat after a count of four. Pressing red again, or Stop, keeps what he has played.
+- **German Garage** has a word hunt (`WordHunt.jsx`): he hears a German word and finds its picture; animals, things that go, food and places. A new word is always shown to him first.
+- `trapTab` keeps the Tab key inside an open sheet. Never make every child of a stage `position:relative`: it drags the hand pointer into the layout.
+
 ## v223: chess lessons
 - Tapping a chess lesson stopped with "C is not defined", only in the built app: esbuild loses a name when a chained `?.()` is a parameter's default value. Keep such code in the function body. `test/builtNames.test.mjs` rewrites every file the way the build does and looks for lost names.
 - Piece Lessons opens on the pieces (`chessPieces.css`): tap one to hear how it moves, then Move it!, Puzzles, More or Back to Chess.
@@ -80,7 +87,6 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - The Shop lives in `src/components/little/games/shop/`: `money.js` (whole pence only), `shopPlan.js` (shops, levels, customers, hints) and `shopStore.js` are pure and tested in `test/shop.test.mjs`; `shopGoods.js`, `shopModels.js` and `shopWorld.js` draw it. Words and spoken lines are in `shopWords.js`; prices are never read out whole, so no new recordings are needed for new prices. Money is real British coins and £5 and £10 notes; change is taught by counting up from the price.
 - Train Builder lives in `src/components/little/games/train/`: `track.js` (grid, routing, the line), `trips.js` (passengers) and `trainStore.js` (save) are pure and tested; `trainModels.js` and `trainWorld.js` draw it; `TrainBuilder.jsx` is the screen. New lands go in `LANDS` plus `LOOKS`; new parts go in `trainStore.js` plus `trainModels.js`. `network.js` holds branches, points, routing and which station each way leads to (pure, tested in `test/trainNetwork.test.mjs`). A new land also needs a name in `LAND_NAMES`, a picture in `public/art/train/` and both offline lists. Every button needs an entry in `trainWords.js` (one-word label, plus one spoken line saying what it does and why) and a `data-tell`, so the question-mark tour can explain it.
 - Train Builder opens on a chooser. "My own" is free building: `freeTrack.js` (drawing, things, ready-made pieces), `freeSim.js` (trains) and `freeStore.js` (one save per land and child) are pure and tested in `test/trainFree.test.mjs`; `freeWorld.js` draws it and `FreeRailway.jsx` is the screen. A new thing goes in `THINGS` and `freeThings.js`.
-- The Band lives in `src/components/little/games/band/`: `bandPlan.js`, `song.js` and `bandStore.js` are pure and tested in `test/band.test.mjs`; `synth.js` makes every sound, so there are no music files.
 - Jigsaws lives in `src/components/little/games/jigsaw/` and replaced Dino Jigsaw and Puzzle Pop. The old ids `dinojigsaw` and `puzzle` still open it (`MERGED` in `journeys.js`), and their old stars still count. `jigsawShape.js` (cutting, layout, snapping) and `jigsawStore.js` are pure and tested. A new picture is one line in `pictures.js`.
 - Art Studio is `src/components/games/ArtStudio.jsx` with `StudioBits.jsx`, `studioPaper.js` and `DrawingPaper.jsx`. It opens on the paper. It is a `direct` journey: no map, and paint mixing and the jet open from buttons inside it.
 - Every game is fetched when it is opened (`src/lazyGame.js`): register it in `gameCatalog.jsx` with `lazyGame`, and add its stylesheet to `src/gameStyles.js`, which keeps all the styles in one fixed order. Without that, a screen's look would depend on which game was opened first.
@@ -240,7 +246,7 @@ World Quest has two new places: **Antarctica** (Snow Cruiser) and the **rainfore
 Two releases had split: the live one (v206, v208) and a different "v207" on `main` (last commit `6220ea33`). v209 brings them together. It was not a file merge: the good ideas from `main` were rebuilt simply, and `main` was then joined with `git merge -s ours`, so its history is kept but its files are not. To see an old screen, use `git show 6220ea33:<path>`.
 
 - **Star Racers** (`src/components/games/racer/`): a 3D kart race. Drive through the gate with the right answer. Questions cover counting, adding, shapes and words, by level and by child. `racePlan.js` is pure and tested.
-- **Piano Party** (`src/components/games/tunes/`): ten public-domain tunes on eight coloured keys, five sounds. Askia gets only the keys each tune needs and is helped after three wrong taps.
+- **Music Party** (`src/components/games/tunes/`): see v224.
 - **Magic Words** (`src/components/games/magicwords/`): spell a word and it appears; spells such as "big", "blue", "fly" and "snow" change it. Amari can also type any word he likes.
 - **Block Builder**: arch, dome and spinner pieces, four new pictures to copy, tap to drive, helicopters hover, and Askia's "Build" where any tap adds the next block.
 - **Solar System**: meteor shower and calmer turning. It no longer counts as finished when it opens; only a finished mission moves on to the next stop.

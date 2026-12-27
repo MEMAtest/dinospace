@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Plus, Trash2, VolumeX, X } from 'lucide-react';
+import { trapTab } from '../../shared/trapTab.js';
 import { SOUNDS, TUNE_SOUNDS } from './tunesPlan.js';
 import { BEATS, shelfOf } from './studioPlan.js';
 import { SOUND_WORD } from './tunesWords.js';
@@ -14,7 +15,10 @@ function Sheet({ label, onClose, children }) {
       role="dialog"
       aria-modal="true"
       aria-label={label}
-      onKeyDown={(event) => event.key === 'Escape' && onClose()}
+      onKeyDown={(event) => {
+        trapTab(event);
+        if (event.key === 'Escape') onClose();
+      }}
       onClick={(event) => event.target === event.currentTarget && onClose()}
     >
       <button type="button" className="mp-close" autoFocus aria-label="Close" onClick={onClose}>

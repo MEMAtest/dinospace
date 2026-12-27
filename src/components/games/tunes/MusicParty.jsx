@@ -25,6 +25,7 @@ import {
 import { PRAISE, SAY, SOUND_WORD, TABS, TELL, TUNE_LINES, beatLine, songLine, soundLine } from './tunesWords.js';
 import { createMusicSound } from './sound.js';
 import { createPartyWorld } from './partyWorld.js';
+import { stopGuide } from '../../../data/guideVoice.js';
 import { useStudio } from './useStudio.js';
 import { useLesson } from './useLesson.js';
 import { useCopy } from './useCopy.js';
@@ -120,13 +121,15 @@ function Party({
       setSave(next);
       writeTunes(playerId, next);
       onGameEvent?.('tunes', 'level_completed');
+      onCelebrate?.('What a song!', 2, 0, 'tunes', {
+        quiet: true,
+        rewardToken: rewardClaimToken('tunes', `${id}-${next.played[id] ?? 1}`),
+      });
       soon(900, () => say(SAY.listen));
     },
-    onShown: (id) => {
+    onShown: () => {
       playSfx?.('complete');
       say(SAY.done);
-      const times = readTunes(playerId).played[id] ?? 1;
-      onCelebrate?.('What a song!', 2, 0, 'tunes', { quiet: true, rewardToken: rewardClaimToken('tunes', `${id}-${times}`) });
     },
   });
   const copy = useCopy({
@@ -175,16 +178,20 @@ function Party({
   useEffect(() => {
     sound.current?.setOn(soundOn);
   }, [soundOn]);
-  const stopBand = studio.stop;
+  const stopBand = studio.stop,
+    restLesson = lesson.rest;
   useEffect(() => {
     const hide = () => {
       if (!document.hidden) return;
       stopBand();
+      restLesson();
+      hushVoice();
+      stopGuide();
       sound.current?.sleep();
     };
     document.addEventListener('visibilitychange', hide);
     return () => document.removeEventListener('visibilitychange', hide);
-  }, [stopBand]);
+  }, [hushVoice, restLesson, stopBand]);
   useEffect(() => {
     const canvas = document.createElement('canvas');
     canvas.className = 'mp-canvas';
@@ -289,8 +296,11 @@ function Party({
     } else if (!making) studio.stop();
   };
   const record = () => {
+    // Pressing the red button again means he has finished. The band plays on, with him in it.
     if (studio.take()) {
-      studio.stop();
+      hushVoice();
+      studio.enough();
+      studio.settle();
       return;
     }
     hushVoice();
@@ -316,7 +326,7 @@ function Party({
   const getRoot = useCallback(() => root.current, []),
     suggest = nextSong(save),
     close = () => setOpen(null),
-    busy = lesson.showing || studio.now.recording || studio.now.count > 0;
+    busy = lesson.showing || studio.now.armed;
 
   return (
     <div ref={root} className="mp-game" data-board-focus="" data-mode={mode}>

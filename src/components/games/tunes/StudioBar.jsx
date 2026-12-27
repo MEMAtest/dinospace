@@ -43,9 +43,9 @@ export function StudioBar({ studio, voice, onBeat, onRecord, onGo, onShelf, onUn
           className="mp-record"
           data-tell="record"
           data-on={now.recording || undefined}
-          data-ready={now.count > 0 || undefined}
+          data-ready={(now.armed && !now.recording) || undefined}
           data-first={(empty && !now.on) || undefined}
-          aria-label={now.recording ? 'Recording' : `Record the ${SOUND_WORD[voice].toLowerCase()}`}
+          aria-label={now.armed ? 'Finish recording' : `Record the ${SOUND_WORD[voice].toLowerCase()}`}
           onClick={onRecord}
         >
           <i aria-hidden="true">{now.count || ''}</i>
@@ -54,7 +54,7 @@ export function StudioBar({ studio, voice, onBeat, onRecord, onGo, onShelf, onUn
           type="button"
           className="mp-tool"
           data-tell="undo"
-          disabled={!canUndo || now.recording || now.count > 0}
+          disabled={!canUndo || now.armed}
           aria-label="Undo"
           onClick={onUndo}
         >
