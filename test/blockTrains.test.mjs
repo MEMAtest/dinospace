@@ -121,7 +121,7 @@ test('a red light holds the train until it is pressed again', () => {
   assert.deepEqual(wires(blocks).get(12), [11]);
   life.press(12);
   go(6);
-  assert.ok(Math.abs(at() - 3) < 0.05, `${at()}`);
+  assert.ok(Math.abs(at() - 2) < 0.05, `${at()}`);
   life.press(12);
   go(1.5);
   assert.ok(at() > 4);
@@ -175,14 +175,24 @@ test('copied track is never left hanging in the air', () => {
 });
 
 test('a car with no road drives about, and a still house dances', () => {
-  for (const r of [0, 1, 2, 3]) {
-    const life = createLife([b('car', 4, 0, 4, r), b('duck', 4, 1, 4)], 10);
-    const [car] = life.vehicles();
-    for (let t = 0; t < 3; t += 0.02) life.step(0.02);
-    const one = life.seat(car);
-    life.step(0.02);
-    const two = life.seat(car), way = Math.atan2(two.z - one.z, two.x - one.x);
-    assert.ok(Math.abs(Math.atan2(Math.sin(way - two.angle), Math.cos(way - two.angle))) < 0.2, 'he looks where he is going');
+  const wheels = [[2, 3], [2, 4], [5, 3], [5, 4]].map(([x, z]) => b('wheel', x, 0, z)), body = [2, 3, 4, 5].flatMap((x) => [3, 4].map((z) => b('block', x, 1, z)));
+  const cars = [...[0, 1, 2, 3].map((r) => [b('car', 4, 0, 4, r), b('duck', 4, 1, 4), b('tree', 6, 0, 6)]), [...line('road', [[2, 2]]), b('bus', 2, 0, 2)], [...wheels, ...body, b('block', 3, 0, 3), b('block', 4, 0, 4)]];
+  for (const blocks of cars) {
+    const life = createLife(blocks, 10), [car] = life.vehicles(), went = [];
+    let facing = 0, moving = 0;
+    for (let t = 0; t < 25; t += 0.02) {
+      const x = car.pose.dx, z = car.pose.dz;
+      life.step(0.02);
+      const go = Math.hypot(car.pose.dx - x, car.pose.dz - z);
+      if (go < 0.02) continue;
+      moving += 1;
+      const way = Math.atan2(car.pose.dz - z, car.pose.dx - x) - life.seat(car).angle;
+      if (Math.cos(way) > 0.8) facing += 1;
+      went.push(Math.hypot(car.pose.dx, car.pose.dz));
+      const at = [car.box.cx + car.pose.dx, car.box.cz + car.pose.dz];
+      assert.ok(at.every((v) => v > 0.4 && v < 9.6), `stays on the board ${at}`);
+    }
+    assert.ok(Math.max(...went) > 1.5 && facing / moving > 0.8, `drives nose first ${facing}/${moving}`);
   }
   assert.deepEqual(createLife([b('block', 1, 0, 1)], 10).acts, ['dance']);
   assert.equal(createLife([b('water', 1, 0, 1), b('boat', 1, 0, 1)], 10).vehicles().length, 0, 'nowhere to go');

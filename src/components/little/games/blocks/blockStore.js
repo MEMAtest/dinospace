@@ -67,9 +67,12 @@ export function without(save, id) {
 export const withCopy = (save, id, blocks) => ({ copies: { ...save.copies, [id]: blocks } });
 export function withFinished(save, id, blocks, at = Date.now()) {
   const copies = { ...save.copies },
-    name = `copy-${id}`;
+    same = JSON.stringify(blocks);
   delete copies[id];
-  if (save.items[name] || !hasRoom(save)) return { copies };
+  if (!hasRoom(save) || Object.values(save.items).some((item) => JSON.stringify(item.blocks) === same)) return { copies };
+  // One he has changed since is his; the new one goes beside it.
+  let name = `copy-${id}`;
+  for (let n = 2; save.items[name]; n += 1) name = `copy-${id}-${n}`;
   return { copies, items: { ...save.items, [name]: { world: 'meadow', at, blocks } } };
 }
 

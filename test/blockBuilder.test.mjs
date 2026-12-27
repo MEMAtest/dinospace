@@ -4,7 +4,7 @@ import { COLOUR, GRID, MAX_BUILDS, MAX_HEIGHT, PIECE, PIECES, SHELVES, WORLDS } 
 import { canPlace, compare, groups, paintAt, pick, place, removeAt, turnFor } from '../src/components/little/games/blocks/blockLogic.js';
 import { centred, CHALLENGES, STARTS } from '../src/components/little/games/blocks/blockPlans.js';
 import { currentBlocks, firstKey, hasRoom, newSave, onShelf, readSave, storageKey, unpack, withBlocks, withCopy, withFinished, withNew, withOpen, without, writeSave } from '../src/components/little/games/blocks/blockStore.js';
-import { drive, extent, fly, wanderer } from '../src/components/little/games/blocks/blockLife.js';
+import { extent, fly, wanderer } from '../src/components/little/games/blocks/blockLife.js';
 import { BLOCK_LINES } from '../src/components/little/games/blocks/blockWords.js';
 import { existsSync } from 'node:fs';
 
@@ -76,10 +76,8 @@ test('pictures get harder, and a copy counts anywhere and either way round', () 
 });
 
 test('motion stays finite and wanderers stay on the board', () => {
-  const blocks = [b('wheel', 2, 0, 2), b('block', 3, 0, 2)];
-  const box = extent(blocks, [0, 1]);
   for (let t = 0; t < 20; t += 0.5) {
-    for (const v of [...Object.values(drive(t, box, 8)), fly(t).dy]) assert.ok(Number.isFinite(v));
+    assert.ok(Number.isFinite(fly(t).dy));
     assert.ok(fly(t).dy >= -0.1);
   }
   const roam = wanderer(extent([b('dino', 0, 0, 0)], [0]), new Set(['1,0']), 8, () => 0.99);
@@ -119,6 +117,10 @@ test('a picture he is part-way through is kept, and a finished one joins his she
   assert.equal(save.copies.hut.length, 1);
   save = { ...save, ...withFinished(save, 'hut', save.copies.hut) };
   assert.deepEqual([Object.keys(save.copies), onShelf(save).map((item) => item.id)], [[], ['copy-hut']]);
+  const again = [b('dome', 1, 0, 1)];
+  save = { ...save, ...withFinished(save, 'hut', again) };
+  save = { ...save, ...withFinished(save, 'hut', again) };
+  assert.equal(onShelf(save).length, 2, 'a new one beside the one he changed, and only once');
 });
 
 test('builds from before the shelf move across, and the old save is left alone', () => {
@@ -142,8 +144,8 @@ test('catalogue, art and the line budget', () => {
 });
 
 test('a car or plane points the way it is going', async () => {
-  const { drive, guided, headingTurn, hover } = await import('../src/components/little/games/blocks/blockLife.js');
-  for (const box of [{ cx: 5, cz: 5, wide: 4, deep: 2 }, { cx: 5, cz: 5, wide: 2, deep: 4 }]) for (const move of [drive, hover]) for (let t = 4; t < 14; t += 0.9) {
+  const { guided, headingTurn, hover } = await import('../src/components/little/games/blocks/blockLife.js');
+  for (const box of [{ cx: 5, cz: 5, wide: 4, deep: 2 }, { cx: 5, cz: 5, wide: 2, deep: 4 }]) for (const move of [hover]) for (let t = 4; t < 14; t += 0.9) {
     const a = move(t, box, 10), b = move(t + 0.01, box, 10), way = Math.atan2(b.dz - a.dz, b.dx - a.dx), nose = headingTurn(box, Math.cos(way), Math.sin(way));
     assert.ok(Math.abs(Math.atan2(Math.sin(nose - a.turn), Math.cos(nose - a.turn))) < 0.1, `${move.name} ${t}`);
   }

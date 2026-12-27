@@ -160,7 +160,6 @@ export function createBlockWorld(
   const lookAgain = () => {
     view.watch(blocks, {
       flying: Boolean(life?.groups.some((g) => g.act === 'fly' || g.act === 'hover')),
-      road: set.road.visible,
     });
     need();
   };
@@ -232,8 +231,8 @@ export function createBlockWorld(
     const [gx, gz] = groundAt(x, y);
     const near = (g) => Math.hypot(g.box.cx + g.pose.dx - gx, g.box.cz + g.pose.dz - gz);
     if (first || !led) led = movers.reduce((best, g) => (near(g) < near(best) ? g : best));
-    life.lead(led, gx, gz);
-    flag.position.set(clamp(gx - half, -life.far, life.far), 0.1, clamp(gz - half, -life.far, life.far));
+    const [fx, fz] = life.lead(led, gx, gz);
+    flag.position.set(clamp(fx - half, -life.far, life.far), 0.1, clamp(fz - half, -life.far, life.far));
     flag.visible = true;
     return true;
   }
@@ -305,7 +304,6 @@ export function createBlockWorld(
     life = null;
     led = null;
     flag.visible = false;
-    set.road.visible = false;
     refill = true;
     lookAgain();
   };
@@ -404,7 +402,6 @@ export function createBlockWorld(
       drawn = drawnOf(blocks, true);
       life = createLife(blocks, size, { onStation: () => riding?.act === 'ride' && onStation?.(), onCouple });
       movers = new Set(blocks.map((_, i) => i).filter((i) => life.motion(i)));
-      set.road.visible = life.cars > 0;
       refill = true;
       lookAgain();
       return { acts: life.acts, rides: life.vehicles().length, buttons: blocks.filter((b) => b.k === 'switch').length };

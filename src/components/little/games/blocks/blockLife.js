@@ -18,7 +18,8 @@ export function extent(blocks, list) {
   return { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, wide: x1 - x0, deep: z1 - z0 };
 }
 
-export const roadRadius = (size) => size * 0.5 + 1.6;
+// How far from the middle of the board something may fly.
+export const flyRadius = (size) => size * 0.5 + 2.5;
 
 // How far round its nose already is: its longer side, or the way it was put down (r).
 export const noseOf = (box) => (box.deep > box.wide ? Math.PI / 2 : 0) + ((box.r ?? 0) * Math.PI) / 2;
@@ -27,18 +28,6 @@ export const noseOf = (box) => (box.deep > box.wide ? Math.PI / 2 : 0) + ((box.r
 export function headingTurn(box, dx, dz) {
   const turn = Math.atan2(-dz, dx) + noseOf(box);
   return Math.atan2(Math.sin(turn), Math.cos(turn));
-}
-
-// Out from where it was built onto the ring road, then round and round.
-export function drive(t, box, size, n = 0) {
-  const R = roadRadius(size);
-  const from = Math.atan2(box.cz - size / 2 || 1, box.cx - size / 2 || 0.001);
-  const out = ease(t / 1.4);
-  const a = from + Math.max(0, t - 1.4) * 0.55 + n * 0.5;
-  const x = size / 2 + Math.cos(a) * R,
-    z = size / 2 + Math.sin(a) * R;
-  const turn = headingTurn(box, -Math.sin(a), Math.cos(a));
-  return { dx: (x - box.cx) * out, dy: Math.abs(Math.sin(t * 9)) * 0.05, dz: (z - box.cz) * out, turn: turn * out };
 }
 
 export function fly(t, n = 0) {
@@ -123,8 +112,9 @@ export function guided(box, size, from, { high = 0, speed = 3.6, blocked = () =>
     turn = from.turn,
     goal = null,
     moving = 0,
-    side = 0;
-  const far = roadRadius(size) + 0.9;
+    side = 0,
+    pace = speed;
+  const far = flyRadius(size);
   return {
     to(gx, gz) {
       const r = Math.hypot(gx - size / 2, gz - size / 2) || 1,
@@ -137,7 +127,7 @@ export function guided(box, size, from, { high = 0, speed = 3.6, blocked = () =>
       moving += ((gap > 0.25 ? 1 : 0) - moving) * Math.min(1, dt * 6);
       if (gap > 0.12) {
         const want = Math.atan2(goal.z - z, goal.x - x),
-          go = Math.min(gap, speed * dt * Math.max(0.25, moving));
+          go = Math.min(gap, pace * dt * Math.max(0.25, moving));
         // Straight there; if something stands in the way, slide round one side of it.
         const ways = side ? [0, side * 0.5, side, side * 1.5, side * 2, side * 2.6] : [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2];
         const open = ways.find((w) =>
@@ -161,6 +151,9 @@ export function guided(box, size, from, { high = 0, speed = 3.6, blocked = () =>
         flame: high > 0,
         moving,
       };
+    },
+    hurry(on) {
+      pace = on ? speed : speed * 0.6;
     },
     at: () => ({ x, z }),
   };

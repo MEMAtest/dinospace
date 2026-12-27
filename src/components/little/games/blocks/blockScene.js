@@ -2,7 +2,6 @@
 import * as THREE from 'three';
 import { isLightDevice, shadowSize } from '../../../shared/graphics.js';
 import { WORLD } from './blockCatalog.js';
-import { roadRadius } from './blockLife.js';
 
 const NIGHT = '#141a3a';
 const TREES = { dino: '#4f9d4a', moon: '#8f9ab3' };
@@ -26,10 +25,10 @@ export function createScene(size) {
   sun.shadow.normalBias = 0.03;
   scene.add(hemi, sun);
 
-  // The board, its studs and the road round it.
+  // The board and its studs.
   const board = new THREE.Group();
   const paint = () => keep(new THREE.MeshLambertMaterial());
-  const [plateMat, studMat, rimMat, roadMat, landMat, hillMat, treeMat] = Array.from({ length: 7 }, paint);
+  const [plateMat, studMat, rimMat, landMat, hillMat, treeMat] = Array.from({ length: 6 }, paint);
   const cloudMat = keep(new THREE.MeshBasicMaterial({ fog: false }));
   const plate = new THREE.Mesh(keep(new THREE.BoxGeometry(size, 0.3, size)), plateMat);
   plate.position.y = -0.15;
@@ -40,12 +39,7 @@ export function createScene(size) {
   const spot = new THREE.Matrix4();
   for (let i = 0; i < size * size; i += 1)
     studs.setMatrixAt(i, spot.makeTranslation((i % size) + 0.5 - half, 0.02, Math.floor(i / size) + 0.5 - half));
-  const road = new THREE.Mesh(keep(new THREE.RingGeometry(roadRadius(size) - 0.7, roadRadius(size) + 0.7, 64)), roadMat);
-  road.rotation.x = -Math.PI / 2;
-  road.position.y = -0.4;
-  road.receiveShadow = true;
-  road.visible = false;
-  board.add(plate, rim, studs, road);
+  board.add(plate, rim, studs);
 
   // Only for the driver's seat: ground as far as he can see, hills and a sky.
   const outside = new THREE.Group();
@@ -112,7 +106,6 @@ export function createScene(size) {
     plateMat.color.set(world.plate);
     studMat.color.set(world.stud);
     rimMat.color.set(world.rim);
-    roadMat.color.set(world.road);
     landMat.color.set(world.plate);
     hillMat.color.set(world.stud).multiplyScalar(0.86);
     treeMat.color.set(TREES[world.id] ?? '#2f9e52');
@@ -128,7 +121,6 @@ export function createScene(size) {
   return {
     scene,
     board,
-    road,
     shadows,
     keep,
     setWorld(id) {

@@ -113,10 +113,10 @@ export const PIECES = Object.freeze([
 export const PIECE = Object.freeze(Object.fromEntries(PIECES.map((p) => [p.id, p])));
 
 export const WORLDS = Object.freeze([
-  { id: 'meadow', word: 'Meadow', plate: '#7fc862', stud: '#8fd872', rim: '#8d6e4e', road: '#5b6472', sky: '#a9dcff' },
-  { id: 'river', word: 'River', plate: '#66c3a0', stud: '#78d4b0', rim: '#2f7d8c', road: '#8a7a63', sky: '#b8ecf5' },
-  { id: 'dino', word: 'Island', plate: '#e4c176', stud: '#f0d28c', rim: '#8a5a2c', road: '#6f5136', sky: '#ffe0b0' },
-  { id: 'moon', word: 'Moon', plate: '#bcc6d8', stud: '#ced7e6', rim: '#5b6685', road: '#3c4566', sky: '#1d2450' },
+  { id: 'meadow', word: 'Meadow', plate: '#7fc862', stud: '#8fd872', rim: '#8d6e4e', sky: '#a9dcff' },
+  { id: 'river', word: 'River', plate: '#66c3a0', stud: '#78d4b0', rim: '#2f7d8c', sky: '#b8ecf5' },
+  { id: 'dino', word: 'Island', plate: '#e4c176', stud: '#f0d28c', rim: '#8a5a2c', sky: '#ffe0b0' },
+  { id: 'moon', word: 'Moon', plate: '#bcc6d8', stud: '#ced7e6', rim: '#5b6685', sky: '#1d2450' },
 ]);
 export const WORLD = Object.freeze(Object.fromEntries(WORLDS.map((w) => [w.id, w])));
 export const worldArt = (id) => `/art/blocks/world-${id}.webp`;

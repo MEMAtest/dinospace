@@ -1,7 +1,7 @@
 // "Go!": everything on the board comes alive. Trains, cars and boats travel, rockets fly,
 // friends walk about, and buttons, doors, lamps and lights can be pressed.
 import { PIECE } from './blockCatalog.js';
-import { drive, extent, fly, guided, hover, noseOf, roadRadius, wanderer } from './blockLife.js';
+import { extent, fly, flyRadius, guided, hover, noseOf, wanderer } from './blockLife.js';
 import { groups } from './blockLogic.js';
 import { createRides, loadOn } from './blockRides.js';
 import { wires } from './blockSwitch.js';
@@ -35,16 +35,18 @@ export function createLife(blocks, size, { onStation, onCouple } = {}) {
     if (b.k === 'switch' || PIECE[b.k].works)
       state.set(i, { on: b.k === 'door' && !wired.has(i), amount: 0, touched: wired.has(i) });
   });
-  const isRed = (flat) => {
+  const redBy = (flat) => {
     const f = blocks[flat];
-    return blocks.some(
+    return blocks.find(
       (b, i) =>
         b.k === 'signal' && state.get(i).on && b.y === f.y && WAYS.some(([dx, dz]) => b.x + dx === f.x && b.z + dz === f.z),
     );
   };
+  const isRed = (flat) => Boolean(redBy(flat));
 
   const rides = createRides(blocks, { closed: isRed, onStation, onCouple });
-  for (const car of [...rides.trains.flatMap((train) => train.cars), ...rides.parked]) {
+  const onWay = (train) => train.kind !== 'road' || rides.canGo(train);
+  for (const car of [...rides.trains.filter(onWay).flatMap((train) => train.cars), ...rides.parked]) {
     const b = blocks[car.i];
     add(car.list, 'ride', null, { car, pose: car.pose, box: { cx: b.x + 0.5, cz: b.z + 0.5, wide: 1, deep: 1, y: b.y, r: b.r } });
   }
@@ -53,27 +55,18 @@ export function createLife(blocks, size, { onStation, onCouple } = {}) {
     const mine = new Set(skip);
     return new Set(blocks.filter((b, i) => b.y === 0 && !PIECE[b.k].friend && !mine.has(i)).map((b) => `${b.x},${b.z}`));
   };
-  let cars = 0,
-    rockets = 0,
+  let rockets = 0,
     spinners = 0;
-  // A car with no road drives about on its own wheels.
+  // A car with no road, or with only one square of it, drives about on the board.
   blocks.forEach((b, i) => {
     if (PIECE[b.k].rides !== 'road' || b.y > 0 || actors.has(i)) return;
-    const n = cars,
-      mine = loadOn(blocks, i);
-    cars += 1;
-    add(mine, 'drive', (box) => (s) => drive(s, box, size, n), {
-      box: { cx: b.x + 0.5, cz: b.z + 0.5, wide: 1, deep: 1, r: b.r },
-      kind: b.k,
-    });
+    add(loadOn(blocks, i), 'drive', null, { box: { cx: b.x + 0.5, cz: b.z + 0.5, wide: 1, deep: 1, r: b.r }, kind: b.k });
   });
   for (const found of groups(blocks)) {
     const indexes = found.list.filter((i) => !actors.has(i));
     if (!indexes.length) continue;
     if (found.act === 'drive') {
-      const n = cars;
-      cars += 1;
-      add(indexes, 'drive', (box) => (s) => drive(s, box, size, n));
+      add(indexes, 'drive');
     } else if (found.act === 'fly') {
       const n = rockets,
         waits = indexes.some((i) => blocks[i].k === 'jet' && wired.has(i));
@@ -102,11 +95,69 @@ export function createLife(blocks, size, { onStation, onCouple } = {}) {
     add(all, 'dance', () => (s) => ({ dy: Math.abs(Math.sin(s * 5)) * 0.35, turn: Math.sin(s * 2.5) * 0.12 }));
   }
 
+  // Steering for one built car, plane or helicopter, round whatever stands in its way.
+  function wheelOf(group) {
+    if (group.guide) return group.guide;
+    const mine = new Set(group.list),
+      wall = new Set();
+    blocks.forEach((b, i) => {
+      if (!mine.has(i) && !PIECE[b.k].friend && !PIECE[b.k].flat && !actors.has(i) && b.y <= 1) wall.add(`${b.x},${b.z}`);
+    });
+    const wide = Math.min(group.box.wide, group.box.deep) / 2 - 0.2;
+    const corners = [
+      [-wide, 0],
+      [wide, 0],
+      [0, -wide],
+      [0, wide],
+      [0, 0],
+    ];
+    const middle = (g) => [g.box.cx + g.pose.dx, g.box.cz + g.pose.dz];
+    const others = list.filter((g) => g !== group && (g.act === 'drive' || g.act === 'ride'));
+    const inTheWay = (x, z) =>
+      others.some((g) => {
+        const [ox, oz] = middle(g),
+          [mx, mz] = middle(group);
+        const next = Math.hypot(ox - x, oz - z);
+        return (
+          next < (Math.max(g.box.wide, g.box.deep) + Math.max(group.box.wide, group.box.deep)) / 2 &&
+          next < Math.hypot(ox - mx, oz - mz)
+        );
+      });
+    const onGround = group.act === 'drive';
+    const blocked = onGround
+      ? (x, z) => corners.some(([dx, dz]) => wall.has(`${Math.floor(x + dx)},${Math.floor(z + dz)}`)) || inTheWay(x, z)
+      : undefined;
+    group.wall = wall;
+    group.guide = guided(group.box, size, group.pose, { blocked, high: onGround ? 0 : 3, speed: onGround ? 3.8 : 4.6 });
+    return group.guide;
+  }
+  const margin = (group) => Math.min(size / 2, Math.max(group.box.wide, group.box.deep) / 2);
+  // Left to itself, a car drives from one free place on the board to another.
+  function roam(group, dt) {
+    const guide = wheelOf(group);
+    group.still = group.pose.moving > 0.15 ? 0 : (group.still ?? 1) + dt;
+    if (group.still < 0.7 || clock < (group.sent ?? 0)) return;
+    group.still = 0;
+    const { x, z } = guide.at(),
+      edge = margin(group);
+    group.stuck = group.from && Math.hypot(group.from.x - x, group.from.z - z) < 0.3 ? (group.stuck ?? 0) + 1 : 0;
+    group.from = { x, z };
+    for (let i = 0; i < 20; i += 1) {
+      const gx = edge + Math.random() * (size - 2 * edge),
+        gz = edge + Math.random() * (size - 2 * edge);
+      if (Math.hypot(gx - x, gz - z) < 2.5 || group.wall.has(`${Math.floor(gx)},${Math.floor(gz)}`)) continue;
+      guide.hurry(false);
+      guide.to(gx, gz);
+      return;
+    }
+  }
+  // Nowhere to go at all: it rocks on the spot, so he can see that it is trying.
+  const rock = (i) => ({ dy: Math.abs(Math.sin(clock * 5 + i)) * 0.14, turn: Math.sin(clock * 2.5 + i) * 0.16 });
+
   let clock = 0;
   const life = {
     groups: list,
     actors,
-    cars,
     get clock() {
       return clock;
     },
@@ -116,10 +167,15 @@ export function createLife(blocks, size, { onStation, onCouple } = {}) {
       clock += dt;
       rides.step(dt);
       for (const group of list) {
-        if (group.act === 'ride') continue;
+        if (group.act === 'ride') {
+          if (group.car.train && !life.goes(group)) Object.assign(group.pose, rock(group.car.i));
+          continue;
+        }
+        if (group.act === 'drive') roam(group, dt);
         if (group.guide) {
           Object.assign(group.pose, group.guide.step(dt, clock));
           group.rolled = (group.rolled ?? 0) - dt * 9 * group.pose.moving;
+          if (group.stuck > 1) group.pose.dy += rock(group.list[0]).dy;
         } else if (group.move) Object.assign(group.pose, group.move(clock));
       }
       for (const one of state.values()) {
@@ -196,16 +252,23 @@ export function createLife(blocks, size, { onStation, onCouple } = {}) {
         const angle = front.angle === null ? (b.r * Math.PI) / 2 : front.angle - (front.flip ?? 0);
         // With something piled on top, he sits at the very front of it.
         const [along, up] = front !== group.car || front.list.length > 1 ? [0.5, 1.15] : (SEATS[b.k] ?? [0, 1.2]);
+        // Held at a red light, he looks across at it.
+        const light = train.held === undefined ? undefined : redBy(train.held);
+        const at = light && Math.atan2(light.z - b.z - front.pose.dz, light.x - b.x - front.pose.dx);
+        const glance = light ? Math.atan2(Math.sin(at - angle), Math.cos(at - angle)) * 0.7 : 0;
         return {
           x: b.x + 0.5 + front.pose.dx + Math.cos(angle) * along,
           y: b.y + front.pose.dy + up,
           z: b.z + 0.5 + front.pose.dz + Math.sin(angle) * along,
-          angle,
+          angle: angle + glance,
         };
       }
       const angle = -(pose.turn - noseOf(box));
-      const top = Math.max(...group.list.map((i) => blocks[i].y + (PIECE[blocks[i].k].tall ?? 1)));
-      const [along, up] = group.kind ? (group.list.length > 1 ? [0.5, 1.15] : SEATS[group.kind]) : [0, top + 0.35];
+      // In what he built, he sits right at the front, so nothing is in the way.
+      const top = Math.max(...group.list.map((i) => blocks[i].y + (PIECE[blocks[i].k].tall ?? 1))),
+        low = Math.min(...group.list.map((i) => blocks[i].y));
+      const front = [Math.max(box.wide, box.deep) / 2 + 0.15, low + Math.max(1, (top - low) * 0.6)];
+      const [along, up] = group.kind ? (group.list.length > 1 ? [0.5, 1.15] : SEATS[group.kind]) : front;
       return {
         x: box.cx + pose.dx + Math.cos(angle) * along,
         y: up + pose.dy,
@@ -216,29 +279,16 @@ export function createLife(blocks, size, { onStation, onCouple } = {}) {
 
     // Sends a built car or plane to a place on the ground.
     lead(group, gx, gz) {
-      if (!group.guide) {
-        const mine = new Set(group.list);
-        const wall = new Set();
-        blocks.forEach((b, i) => {
-          if (!mine.has(i) && !PIECE[b.k].friend && !PIECE[b.k].flat && !actors.has(i) && b.y <= 1) wall.add(`${b.x},${b.z}`);
-        });
-        const wide = Math.min(group.box.wide, group.box.deep) / 2 - 0.2;
-        const corners = [
-          [-wide, 0],
-          [wide, 0],
-          [0, -wide],
-          [0, wide],
-          [0, 0],
-        ];
-        const onGround = group.act === 'drive';
-        const blocked = onGround
-          ? (x, z) => corners.some(([dx, dz]) => wall.has(`${Math.floor(x + dx)},${Math.floor(z + dz)}`))
-          : undefined;
-        group.guide = guided(group.box, size, group.pose, { blocked, high: onGround ? 0 : 3, speed: onGround ? 3.8 : 4.6 });
-      }
-      group.guide.to(gx, gz);
+      const guide = wheelOf(group),
+        edge = margin(group);
+      const inside = (v) => (group.act === 'drive' ? clamp(v, edge, size - edge) : v);
+      group.sent = clock + 7; // it stays a while where he sent it
+      group.stuck = 0;
+      guide.hurry(true);
+      guide.to(inside(gx), inside(gz));
+      return [inside(gx), inside(gz)];
     },
-    far: clamp(roadRadius(size) + 0.9, 0, 99),
+    far: flyRadius(size),
   };
   return life;
 }

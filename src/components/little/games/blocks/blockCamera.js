@@ -1,7 +1,6 @@
 // Where the board is seen from: all of it, closer in with two fingers, or from a driver's seat.
 import * as THREE from 'three';
 import { tall } from './blockLogic.js';
-import { roadRadius } from './blockLife.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const NEAREST = 0.4;
@@ -68,18 +67,12 @@ export function createView(camera, size, reduced) {
 
   return {
     // What must stay on screen: the board, everything on it, and room to fly.
-    watch(blocks, { flying = false, road = false } = {}) {
+    watch(blocks, { flying = false } = {}) {
       const top = blocks.reduce((high, b) => Math.max(high, b.y + tall(b.k)), 1) + (flying ? 3.2 : 0);
       points = [];
       for (const x of [-half, half]) for (const z of [-half, half]) points.push(new THREE.Vector3(x, 0, z));
       for (const b of blocks)
         points.push(new THREE.Vector3(b.x + 0.5 - half, b.y + tall(b.k) + (flying ? 3.2 : 0), b.z + 0.5 - half));
-      if (road) {
-        for (let i = 0; i < 8; i += 1) {
-          const a = (i * Math.PI) / 4;
-          points.push(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)).multiplyScalar(roadRadius(size) + 0.5));
-        }
-      }
       middle = top / 2;
     },
     // One step toward where it should be. Says whether it is still moving.

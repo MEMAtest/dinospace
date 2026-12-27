@@ -20,7 +20,7 @@ export function loadOn(blocks, i, used = occupied(blocks)) {
   }
 }
 
-// `closed(i)` says a light by flat piece i is red; `random` picks a way at a junction.
+// `closed(i)` says a light beside flat piece i is red; `random` picks a way at a junction.
 export function createRides(blocks, { closed = () => false, onStation, onCouple, random = Math.random } = {}) {
   const used = occupied(blocks);
   const net = new Map(); // flat piece -> the pieces it leads to
@@ -222,7 +222,10 @@ export function createRides(blocks, { closed = () => false, onStation, onCouple,
             onStation?.();
             break;
           }
-          if (closed(cell)) {
+          train.held = undefined;
+          // It stops one square before a red light, where the light can be seen.
+          if (train.next && closed(train.trail[j + 1])) {
+            train.held = train.trail[j + 1];
             train.wait = 0.2;
             break;
           }
