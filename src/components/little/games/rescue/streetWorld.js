@@ -219,7 +219,7 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
   let body = null,
     cannon = null,
     ladder = null,
-    slide = null,
+    slides = [],
     lamps = [],
     riders = [];
   const blob = own(new CircleGeometry(1, 30)),
@@ -236,9 +236,17 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
     cannon.position.set(...NOZZLE);
     engine.add(cannon);
     ladder = bake(buildLadder(k, '#dfe6f5'), solid, glow);
-    slide = bake(buildLadder(k, '#ffcf2e', LADDER, 0.44), solid, glow);
-    slide.position.y = 0.1;
-    ladder.add(slide);
+    // Three more lengths, each a little narrower, slide out of one another as far as they are needed.
+    slides = [
+      ['#ffcf2e', 0.5],
+      ['#dfe6f5', 0.39],
+      ['#ffcf2e', 0.28],
+    ].map(([colour, wide], i) => {
+      const one = bake(buildLadder(k, colour, LADDER, wide), solid, glow);
+      one.position.y = 0.07 * (i + 1);
+      ladder.add(one);
+      return one;
+    });
     ladder.position.set(...PIVOT);
     ladder.quaternion.setFromAxisAngle(new Vector3(0, 1, 0), Math.PI);
     engine.add(ladder);
@@ -580,8 +588,10 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
       });
     }
   }
-  const REST = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI),
-    X = new Vector3(1, 0, 0);
+  const UP = new Vector3(0, 1, 0),
+    REST = new Quaternion().setFromAxisAngle(UP, Math.PI),
+    tilt = new Quaternion(),
+    ACROSS = new Vector3(0, 0, 1);
   function lift(dt) {
     if (!climb) return;
     climb.t += dt;
@@ -592,15 +602,21 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
         .add(new Vector3(0, -0.72, 0.62))
         .sub(foot),
       far = way.length(),
-      aimed = new Quaternion().setFromUnitVectors(X, way.clone().normalize()),
+      round = Math.atan2(-way.z, way.x),
+      steep = Math.asin(clamp(way.y / far, -1, 1)),
       one = here().pets[floor],
       t = climb.t;
     const up = smooth(clamp(t / 0.9, 0, 1)),
       out = smooth(clamp((t - 0.7) / 0.7, 0, 1)),
       back = smooth(clamp((t - climb.back) / 0.9, 0, 1)),
       open = up * (1 - back);
-    ladder.quaternion.slerpQuaternions(REST, aimed, open);
-    slide.position.x = Math.max(0, far - LADDER) * out * (1 - back);
+    // It lifts and swings round like a real one, so its rungs stay level.
+    const lifted = steep * open + Math.sin(open * Math.PI) * 0.35;
+    ladder.quaternion.setFromAxisAngle(UP, lerp(Math.PI, round, open)).multiply(tilt.setFromAxisAngle(ACROSS, lifted));
+    const longer = (Math.max(0, far - LADDER) / slides.length) * out * (1 - back);
+    slides.forEach((one, i) => {
+      one.position.x = longer * (i + 1);
+    });
     if (t > 1.45 && !climb.there) {
       climb.there = true;
       if (ok) {
@@ -634,7 +650,9 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
     }
     if (t > climb.back + 0.95) {
       ladder.quaternion.copy(REST);
-      slide.position.x = 0;
+      slides.forEach((one) => {
+        one.position.x = 0;
+      });
       climb = null;
       if (!ok) mode = 'ladder';
     }
@@ -856,7 +874,9 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
       dress(driver);
       build({ n, name, homes, stop, out });
       ladder.quaternion.copy(REST);
-      slide.position.x = 0;
+      slides.forEach((one) => {
+        one.position.x = 0;
+      });
       climb = hop = null;
       party = 0;
       spraying = false;
