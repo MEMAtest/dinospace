@@ -132,9 +132,15 @@ export default function Workshop({ game, save, store, starting, chosen, onChoose
     if (!ready || greeted.current) return;
     greeted.current = true;
     // He pressed the spanner at the end of a race, so the next car comes straight in.
-    if (starting) begin.current();
+    // A moment later, when `build` knows the garage is ready.
+    if (starting) soon(30, () => begin.current());
     else soon(400, () => ask([now.current.cars.length ? SAY.home : SAY.hello]));
   }, [ask, ready, soon, starting]);
+
+  // A button that has just gone takes the keyboard with it, so the garage gets it back.
+  useEffect(() => {
+    if (document.activeElement === document.body) host.current?.focus({ preventScroll: true });
+  }, [step, view]);
 
   // ---- one job after another -------------------------------------------------------------------------
   const open = (at) => {
