@@ -115,6 +115,8 @@ Everything is in `src/components/little/games/blocks/`. Files with no pictures i
 - **Picking** (`blockPick.js`), **buttons** (`blockSwitch.js`), **what happens on Go** (`blockLive.js`), **the driver's seat** (`seat()` there, camera in `blockCamera.js`).
 - **Saves** (`blockStore.js`): `<id>_blocks_v2`, a shelf of up to 24 builds. The older `<id>_blocks_v1` is read once and never changed. Boards grew by two squares; old builds are moved to the middle.
 - Test handle: `canvas.blockStats()`.
+- **A car with no road** drives about on the board (`roam()` in `blockLive.js`); there is no ring road any more.
+- **Main was overwritten again** (`0c0bd42b`, an old v220 without the newer games) and joined with `merge -s ours`. Always fetch and look before a release.
 
 ## v221: two versions of v220 combined, and a ladder that reaches
 
