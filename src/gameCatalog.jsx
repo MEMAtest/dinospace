@@ -47,6 +47,7 @@ const ColorMixingLab = lazyGame(() => import('./components/games/ColorMixingLab.
 const OddOneOut = lazyGame(() => import('./components/games/OddOneOut.jsx'));
 const TimeTeller = lazyGame(() => import('./components/games/TimeTeller.jsx'));
 const ChessExplorers = lazyGame(() => import('./components/games/ChessExplorers.jsx'));
+const SudokuStudio = lazyGame(() => import('./components/games/SudokuStudio.jsx'));
 const TicTacToe = lazyGame(() => import('./components/games/TicTacToe.jsx'));
 const WorldQuest = lazyGame(() => import('./components/games/worldquest/WorldQuest.jsx'));
 const DinoHangman = lazyGame(() => import('./components/games/Hangman.jsx'));
@@ -299,10 +300,20 @@ const GAME_MENU_DEFINITIONS = [
     id: 'chess',
     icon: icon(Crown, 'text-amber-700', 'Chess crown', 'chess'),
     title: 'Chess Explorers',
-    desc: 'Play against the computer',
+    desc: 'Play the computer or a friend!',
     color: 'bg-gradient-to-br from-amber-600 to-yellow-800',
     category: 'Quick Think',
     component: ChessExplorers,
+  },
+  {
+    id: 'sudoku',
+    title: 'Picture Sudoku',
+    desc: 'One of each in every row!',
+    color: 'bg-gradient-to-br from-indigo-500 via-violet-600 to-purple-700',
+    category: 'Quick Think',
+    badge: 'NEW',
+    component: SudokuStudio,
+    little: true,
   },
 ];
 

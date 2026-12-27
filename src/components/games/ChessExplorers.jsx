@@ -8,12 +8,13 @@ import { getOfflineVoiceClip } from '../../data/offlineVoice.js';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import { makeLearningEvent } from '../../data/literacy.js';
 import ChessGame, { PieceMark } from './ChessGame.jsx';
+import QuickChess from './QuickChess.jsx';
 
 const PIECE_TYPE = { pawn: 'p', knight: 'n', bishop: 'b', rook: 'r', queen: 'q', king: 'k' };
 const LessonPiece = ({ type, side = 'white', size = 'h-10 w-10' }) => <span className={`inline-flex ${size} items-center justify-center`} aria-hidden="true"><PieceMark piece={{ color: side === 'white' ? 'w' : 'b', type: PIECE_TYPE[type] }} /></span>;
 
 export default function ChessExplorers({ onBack = () => {}, playSfx = () => {}, soundOn, onToggleSound, cancelNarration = () => {}, onCelebrate = () => {}, onGameEvent, onPhaseChange, playerId = 'amari' }) {
-  const [mode, setMode] = useState('menu');
+  const [mode, setMode] = useState('quick');
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [carryOn, setCarryOn] = useState(false);
   const [progress, setProgress] = useState(() => readChessProgress(playerId));
@@ -112,6 +113,7 @@ export default function ChessExplorers({ onBack = () => {}, playSfx = () => {}, 
   const header = (title, back = backMenu) => <header className="flex items-center justify-between gap-2 py-3"><button type="button" className="game-icon-button" onClick={back} aria-label="Back to chapters"><ArrowLeft /></button><h1 className="text-xl sm:text-2xl font-black text-amber-900 text-center">{title}</h1><div aria-hidden="true" className="w-12" /></header>;
   const audioButton = (lines) => { const available = lines.every((line) => getOfflineVoiceClip(line, 'en-US')); const label = lines.length > 1 ? 'Replay recorded piece prompt and rule' : 'Replay recorded piece rule'; return <button type="button" className="min-h-12 rounded-full border-2 border-amber-400 bg-white px-4 py-2 font-bold text-amber-900" onClick={() => replay(lines)} disabled={!soundOn || !available} aria-label={!soundOn ? 'Narration muted' : available ? label : 'Recorded guidance unavailable'}>{!soundOn ? 'Narration muted' : available ? lines.length > 1 ? '🔊 Replay recorded prompt & rule' : '🔊 Replay recorded rule' : 'Recorded guidance unavailable'}</button>; };
 
+  if (mode === 'quick') return <QuickChess onBack={onBack} onOpenLessons={() => setMode('menu')} playSfx={playSfx} soundOn={soundOn} onToggleSound={toggleSound} onCelebrate={onCelebrate} onPhaseChange={onPhaseChange} />;
   if (mode === 'full-game') return <ChessGame resumeOnOpen={carryOn} playerId={playerId} onBack={() => { stopVoice(); setMode('menu'); }} onPhaseChange={onPhaseChange} onCelebrate={onCelebrate} playSfx={playSfx} soundOn={soundOn} onToggleSound={toggleSound} />;
 
   const piecePicker = <label className="my-3 flex items-center justify-center gap-2 font-bold">Piece

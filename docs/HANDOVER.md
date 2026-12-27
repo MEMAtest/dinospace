@@ -104,7 +104,11 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - **The train for two** (`games/train/TogetherTrain.jsx`, `PairPanels.jsx`, `pairPlan.js`): Together button in "My own". One loads passengers, the other drives; three deliveries, then swap. It plays on a copy in memory of the boys' own line (needs a train and two stations) or a ready-made loop, and saves nothing. A trip only counts once the train has really travelled (`arriving`).
 - `together/TogetherButton.jsx` and `together/Party.jsx` are shared by the Shop and the train.
 
-## v220: a ladder that reaches
+## v221: two versions of v220 combined, and a ladder that reaches
+
+- **Two chats released at once.** Another chat's "Release v220" (`d0364f0e`, branch `feat/block-builder`) was built on v206 and removed every game made since. It was joined with `merge -s ours`: its history is kept, our games stay, and its new ones were added by hand. Its garage redesign is not in use: the owner chose "Build it, then race it".
+- **New from it:** Picture Sudoku (`SudokuStudio.jsx`, `sudokuEngine.js`), Chess and Tic-Tac-Toe that open straight into a game (`QuickChess.jsx`, `QuickTicTacToe.jsx`). Askia gets the picture puzzles only. The piece lessons and tactics puzzles are one button away.
+- **Before any release:** `git fetch`, then look at `git log HEAD..origin/main`. New work must start from `main`, never from an older branch.
 
 - **Rescue Street ladder:** four lengths slide out of one another, sharing the distance equally, so there is no gap at any floor. It lifts and swings round (`lift()` in `streetWorld.js`), which keeps the rungs level. If a tower ever gets a fifth floor, add a length to `slides`.
 

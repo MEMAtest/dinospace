@@ -7,6 +7,7 @@ import {readSession} from '../../data/matchingSession.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Lightbulb } from 'lucide-react';
 import rocketMark from '../../assets/little/fuel-rocket.webp';
+import QuickTicTacToe from './QuickTicTacToe.jsx';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import {
   applyTicMove,
@@ -42,7 +43,7 @@ const getSeed = () => {
   return Math.floor(Math.random() * 0xffffffff) >>> 0;
 };
 
-const TicTacToe = ({
+const TacticsTicTacToe = ({
   onBack,
   playSfx = () => {},
   soundOn = false,
@@ -501,4 +502,8 @@ const TicTacToe = ({
   </div>;
 };
 
-export default TicTacToe;
+// It opens straight into a game. The puzzles are one button away.
+export default function TicTacToe(props) {
+  const [puzzles, setPuzzles] = useState(false);
+  return puzzles ? <TacticsTicTacToe {...props} onBack={() => setPuzzles(false)} /> : <QuickTicTacToe {...props} onOpenTactics={() => setPuzzles(true)} />;
+}
