@@ -85,7 +85,7 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - Don't put randomness in render. Use `useState` initialisers or `seededShuffle` (`src/components/little/littleKit.js`); the React hooks lint (v7) is strict about this.
 - New little games go through `LittleGameShell` and `LITTLE_LEVELS`, and get an entry in `LITTLE_EXPLORER_GAME_IDS` and `gameCatalog.jsx`.
 - Don't change Amari's `amari_*` storage keys. They hold real progress.
-- Block Builder lives in `src/components/little/games/blocks/`: `blockLogic.js`, `blockPlans.js` and `blockStore.js` are pure and tested in `test/blockBuilder.test.mjs`; `blockWorld.js`, `blockCrowd.js` and `blockLife.js` draw it. One build per world and child.
+- Block Builder lives in `src/components/little/games/blocks/`: see the v222 section below.
 - In "My own" railway, `freeRiders.js` is the passengers, `freeCross.js` bridges, tunnels and level crossings, `freeCamera.js` the driver's seat. Pure parts are tested in `test/trainFreeLife.test.mjs`, which also loads real v201 saves.
 - Grown-ups is `src/components/grownups/`. "Save a copy" (`familySave.js`, `familyFile.js`) picks up every localStorage key by itself; only keys listed in `STAYS_HERE` are left out. A save that holds several creations goes in `HOLDS_MANY`. The weekly page reads `playLog.js`, filled by `PlayTimer.jsx`, which also runs rest time (`playTime.js`). There is no online copy and no code to type: the owner asked for it to stay that simple.
 
@@ -103,6 +103,18 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 
 - **The train for two** (`games/train/TogetherTrain.jsx`, `PairPanels.jsx`, `pairPlan.js`): Together button in "My own". One loads passengers, the other drives; three deliveries, then swap. It plays on a copy in memory of the boys' own line (needs a train and two stations) or a ready-made loop, and saves nothing. A trip only counts once the train has really travelled (`arriving`).
 - `together/TogetherButton.jsx` and `together/Party.jsx` are shared by the Shop and the train.
+
+## v222: Block Builder opened up
+
+Everything is in `src/components/little/games/blocks/`. Files with no pictures in them are pure and tested in `test/blockBuilder.test.mjs` and `test/blockTrains.test.mjs`.
+
+- **Pieces:** 57, on five shelves, in `blockCatalog.js`. The flags there (`flat`, `rides`, `bed`, `loose`, `works`...) decide how a piece behaves, so a new one needs a line there and its shapes in `blockParts.js`, `blockVehicles.js` or `blockFriends.js`.
+- **Track, road and water** (`blockTracks.js`): flat pieces have a layer of their own, so a train stands in the same square as its track. `l` on a block says which sides it is joined on; the bend, junction or slope is worked out from that, never stored.
+- **Trains, cars and boats** (`blockRides.js`): each follows a trail of squares and stops only in the middle of one. Parked wagons are picked up. Loads go along.
+- **Fingers** (`blockFingers.js`, then `blockHand.js`): what a finger does with each tool. The first piece of a line is put down on the first move or on lifting, so two fingers never leave a stray one.
+- **Picking** (`blockPick.js`), **buttons** (`blockSwitch.js`), **what happens on Go** (`blockLive.js`), **the driver's seat** (`seat()` there, camera in `blockCamera.js`).
+- **Saves** (`blockStore.js`): `<id>_blocks_v2`, a shelf of up to 24 builds. The older `<id>_blocks_v1` is read once and never changed. Boards grew by two squares; old builds are moved to the middle.
+- Test handle: `canvas.blockStats()`.
 
 ## v221: two versions of v220 combined, and a ladder that reaches
 
