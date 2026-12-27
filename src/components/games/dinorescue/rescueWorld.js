@@ -386,10 +386,10 @@ export function createRescueWorld(canvas, { reduced = false, who = 'amari', on =
   const wantP = new Vector3(),
     wantL = new Vector3(),
     fits = new Map();
-  let free = { bottom: 0.25, top: 0.12 };
+  let free = { bottom: 0.25, top: 0.12, left: 0.015 };
   function fitted(key, make) {
     const aspect = stage.size.width / stage.size.height,
-      id = `${key}|${aspect.toFixed(3)}|${free.bottom.toFixed(3)}|${free.top.toFixed(3)}`;
+      id = `${key}|${aspect.toFixed(3)}|${free.bottom.toFixed(3)}|${free.top.toFixed(3)}|${free.left.toFixed(3)}`;
     if (!fits.has(key) || fits.get(key).id !== id) fits.set(key, { id, view: fitView({ aspect, free, ...make(aspect) }) });
     return fits.get(key).view;
   }
@@ -465,7 +465,12 @@ export function createRescueWorld(canvas, { reduced = false, who = 'amari', on =
     foam.forEach((m) => {
       m.position.z = ((m.userData.z + clock * 3.4) % 60) - 36;
     });
-    Object.values(forks).forEach((one) => one.tick(dt));
+    // The arches behind him are not drawn while the camera goes through them.
+    Object.entries(forks).forEach(([i, one]) => {
+      const eye = go.s - 11 - stops[i];
+      one.show(!(mode === 'drive' && eye > -13 && eye < 6 && here !== Number(i)));
+      one.tick(dt);
+    });
     bridge.tick(dt, clock, happy);
     cage.tick(dt, clock);
     const nearCamp = mode === 'camp' || go.s < 34 || go.s > L - 60;
@@ -564,8 +569,8 @@ export function createRescueWorld(canvas, { reduced = false, who = 'amari', on =
       if (x !== null) go.want = clamp((x / stage.size.width - 0.5) * 5.6, -1.9, 1.9);
     },
     // How much of the screen the buttons take: bottom and top, 0 to 1.
-    under(bottom, top) {
-      free = { bottom: clamp(bottom, 0.03, 0.56), top: clamp(top, 0.02, 0.3) };
+    under(bottom, top, left = 0.015) {
+      free = { bottom: clamp(bottom, 0.03, 0.56), top: clamp(top, 0.02, 0.3), left: clamp(left, 0.015, 0.4) };
     },
     signs(i, cards) {
       forks[i].set(cards);

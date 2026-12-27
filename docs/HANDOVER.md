@@ -66,6 +66,14 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## v227: Dino Rescue
+- **Dino Rescue** (id `dinorescue`, `src/components/games/dinorescue/`) is the one reading game, for both boys. It replaces Sound Safari, Letter Launch, Spelling Studio, Dino Hangman, First Sounds and Word Rescue; their addresses, stars and favourites lead to it (`MERGED` in `journeys.js`) and their old saves are never touched.
+- He holds a finger on the road to drive a jeep through a 3D jungle: choose the way (first sounds, rhymes or words on signs), build a word to mend the bridge, choose the way again, then read the lock and free the dinosaur. It runs home beside him and lives in his camp. After all eleven, eggs hatch into babies.
+- Askia has single sounds and two choices; Amari goes from three-letter words to whole sentences (`level` 0 to 3, up after two easy rescues, down after two hard ones).
+- `rescueList.js` = every word and how it splits into sounds; `rescuePlan.js` = what each rescue asks and the save `<id>_dino_rescue_v1` (pure, `test/dinoRescue.test.mjs`); `useRescue.js` = what happens when; `rescueWorld.js`, `rescueStops.js`, `rescueCamp.js` = the 3D world.
+- **`src/components/games/dinos/`** is shared by every dinosaur world: `dinoData.js` (made by `npm run animals dinos`, never by hand), `dinoActor.js` (walk, roar, eat, jump), `jungle.js`, `stage.js` (camera, light, sparks) and `useTalk.js` (says one thing after another; a `{ run }` in the line always happens, even when something else is said first).
+- Letter Trace: round letters are true curves, and a small wobble of the finger is allowed. Storybooks keeps its books and any stories already made; making new ones is Story Movies.
+
 ## v226: the storyteller waits
 - Found in a live rehearsal: in Story Movies each recorded piece began just before the last one ended (up to 0.3 s), and the end of his own typed sentence, read by the device voice, was guessed. `useNarrator.js` now goes on only when a piece has really ended, with time limits so a film can never stick.
 - `speakOut(line, { onStart, onAt, onEnd })` reports on the device voice.

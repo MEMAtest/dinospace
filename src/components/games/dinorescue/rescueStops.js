@@ -112,6 +112,9 @@ export function makeForks(stage, track) {
     return {
       s,
       group,
+      show(on) {
+        group.visible = on;
+      },
       clear() {
         used = [];
         ways.forEach((way) => {

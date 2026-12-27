@@ -255,10 +255,10 @@ export function createStage(canvas, { reduced = false, onLost, tick, reach = 20 
 const scout = new PerspectiveCamera(),
   spare = new Vector3();
 export function fitView({ points, mid, way, lean, fov = 42, aspect, free = {}, from = 8, to = 120 }) {
-  const { bottom = 0.03, top = 0.04, right = 0.02 } = free,
+  const { bottom = 0.03, top = 0.04, right = 0.02, left = 0.015 } = free,
     low0 = -1 + bottom * 2,
     high0 = 1 - top * 2,
-    left0 = -0.97,
+    left0 = -1 + left * 2,
     right0 = 1 - right * 2,
     p = new Vector3(),
     look = new Vector3().copy(mid),

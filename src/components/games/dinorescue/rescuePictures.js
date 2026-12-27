@@ -44,6 +44,14 @@ const OWN = {
       k.egg(g, c, [x, top + 0.06, z], [0.4, 0.54, 0.4]);
     return g;
   },
+  // Seen from a little above, so its wings show.
+  jet(k) {
+    const g = new Group(),
+      m = buildAny(k, 'jet');
+    m.rotation.set(0.85, 0, 0.3);
+    g.add(m);
+    return g;
+  },
   moon(k) {
     const g = new Group(),
       m = buildAny(k, 'moon');

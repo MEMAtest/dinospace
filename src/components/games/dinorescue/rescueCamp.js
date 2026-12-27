@@ -23,7 +23,7 @@ const PLACES = Object.freeze({
 const eggSpot = (i) => [-7.6 + (i % 6) * 2.3 + (i > 5 ? 1.1 : 0), 4.6 + (i > 5 ? 2.1 : 0)];
 
 // The clearing where the rescued dinosaurs live.
-export function makeCamp(stage, at, turn) {
+export function makeCamp(stage, at, turn, { fence = true } = {}) {
   const { k, solid, glow, scene } = stage,
     group = new Group();
   group.position.copy(at);
@@ -43,7 +43,7 @@ export function makeCamp(stage, at, turn) {
     tent.position.set(x, 0, z);
     dress.add(tent);
   }
-  for (let i = 0; i < 15; i += 1) {
+  for (let i = 0; fence && i < 15; i += 1) {
     const x = -14.5 + i * 2.07;
     k.drum(dress, 0.15, 0.18, 1.5, '#a06a3e', x, 0.75, -9.4 - Math.sin((i / 14) * Math.PI) * 1.4, 8);
   }
@@ -63,18 +63,19 @@ export function makeCamp(stage, at, turn) {
       [-11.4 + odd(i) * 2.4, 0.15 + odd(i + 9) * 0.55, 4.4 + odd(i + 4) * 1.8],
       [1.3, 0.34, 0.8],
     );
-  k.hose(
-    dress,
-    '#c9a26a',
-    [
-      [-14.5, 1.15, -9.4],
-      [0, 1.15, -10.8],
-      [14.5, 1.15, -9.4],
-    ],
-    [0.1, 0.1],
-    6,
-    20,
-  );
+  if (fence)
+    k.hose(
+      dress,
+      '#c9a26a',
+      [
+        [-14.5, 1.15, -9.4],
+        [0, 1.15, -10.8],
+        [14.5, 1.15, -9.4],
+      ],
+      [0.1, 0.1],
+      6,
+      20,
+    );
   bake(dress, solid, glow);
   group.add(dress);
   group.updateMatrixWorld(true);

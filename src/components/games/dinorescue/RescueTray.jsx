@@ -17,7 +17,14 @@ export function Planks({ keys, typed, slips, glow, locked, press }) {
     if (event.type === 'pointerup' && start.y - event.clientY > LIFT) press(i);
   };
   return (
-    <div className="dr-tray dr-planks" role="group" aria-label="Letters" data-tell="planks" style={{ '--n': keys.length }}>
+    <div
+      className="dr-tray dr-planks"
+      role="group"
+      aria-label="Letters"
+      data-tell="planks"
+      data-many={keys.length > 6 || undefined}
+      style={{ '--n': keys.length, '--half': Math.ceil(keys.length / 2) }}
+    >
       {keys.map((text, i) => {
         const used = typed.includes(i);
         return (

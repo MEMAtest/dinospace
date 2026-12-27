@@ -151,9 +151,11 @@ function Rescue(props) {
         const { top, height } = box.getBoundingClientRect(),
           tray = box.querySelector('.dr-tray')?.getBoundingClientRect(),
           card = box.querySelector('.dr-ask')?.getBoundingClientRect();
+        // On a phone on its side the question stands at the left, and the ways keep clear of it.
         world.current?.under(
           tray ? (top + height - tray.top + 6) / height : 0.03,
           card && card.left > 40 ? (card.bottom - top + 4) / height : 0.03,
+          card && card.left <= 40 && height < 420 ? (card.right + 4) / box.clientWidth : 0.015,
         );
       },
       eye = new ResizeObserver(size);
@@ -209,6 +211,10 @@ function Rescue(props) {
     setTouches((n) => n + 1);
     run(value);
   };
+  // With a keyboard the arrow button is gone now, so the picture itself listens.
+  useEffect(() => {
+    if (view === 'drive' && document.activeElement === document.body) host.current?.focus({ preventScroll: true });
+  }, [view]);
   const getRoot = useCallback(() => root.current, []);
   const steps = save.job ? save.job.stops.map((one) => STEP_PIC[one.do]) : little ? LITTLE_STEPS : BIG_STEPS;
 
@@ -249,6 +255,7 @@ function Rescue(props) {
           type="button"
           className="dr-round"
           data-tell="help"
+          disabled={locked && view === 'stop'}
           onClick={() => setHelp(true)}
           aria-label="What does each thing do?"
         >

@@ -108,7 +108,7 @@ export function useRescue({ playerId, little, world, ready, talk, playSfx, onCel
     [playSfx, prepare, world],
   );
   const home = useCallback(() => {
-    const { job: done, done: count } = now.current,
+    const { job: done } = now.current,
       next = finishRescue(now.current),
       w = world.current,
       key = `${done.egg ? 'egg-' : ''}${done.dino}`;
@@ -125,9 +125,7 @@ export function useRescue({ playerId, little, world, ready, talk, playSfx, onCel
     if (done.egg) then(SAY.done);
     for (const ms of [500, 1500, 2700]) soon(ms, () => w.party());
     soon(1800, () => w.cheer(2.6));
-    onCelebrate?.('Dino hero!', 2, 0, GAME, { quiet: true, rewardToken: rewardClaimToken(GAME, `rescue-${count}`) });
-    onGameEvent?.(GAME, 'level_completed');
-  }, [onCelebrate, onGameEvent, playSfx, say, soon, store, then, world]);
+  }, [playSfx, say, soon, store, then, world]);
 
   // ---- the camp ---------------------------------------------------------------------------------
   const toCamp = useCallback(() => {
@@ -222,6 +220,9 @@ export function useRescue({ playerId, little, world, ready, talk, playSfx, onCel
         if (mine === live.current) depart(here + 1);
         return;
       }
+      // The rescue counts from the moment the cage opens, even if he leaves before the party.
+      onCelebrate?.('Dino hero!', 2, 0, GAME, { quiet: true, rewardToken: rewardClaimToken(GAME, `rescue-${now.current.done}`) });
+      onGameEvent?.(GAME, 'level_completed');
       await w.free();
       if (mine !== live.current) return;
       playSfx?.('roar');
@@ -233,7 +234,7 @@ export function useRescue({ playerId, little, world, ready, talk, playSfx, onCel
         },
       });
     },
-    [at, bank, depart, locked, missed, playSfx, say, slips, stop, then, world, wrong],
+    [at, bank, depart, locked, missed, onCelebrate, onGameEvent, playSfx, say, slips, stop, then, world, wrong],
   );
   const press = useCallback(
     (index) => {

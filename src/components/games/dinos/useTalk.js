@@ -72,9 +72,11 @@ export function useTalk(soundOn) {
   }, []);
   const say = useCallback(
     (...items) => {
+      // Something new is said at once. What was waiting to happen still happens, after it.
+      const jobsLeft = queue.current.filter((item) => item.run);
       queue.current = [];
       drop();
-      then(...items);
+      then(...items, ...jobsLeft);
     },
     [drop, then],
   );

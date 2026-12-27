@@ -341,6 +341,18 @@
     font-size: 15px;
   }
 }
+/* Many letters on a phone held upright stand in two rows, so each one is big enough for a finger. */
+@media (max-width: 600px) {
+  .dr-planks[data-many] {
+    flex-wrap: wrap;
+    padding-inline: calc((100vw - var(--half) * 74px) / 2);
+  }
+  .dr-game .dr-planks[data-many] .dr-plank {
+    width: 62px;
+    height: 62px;
+    font-size: 34px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .dr-game * {
     animation: none !important;
