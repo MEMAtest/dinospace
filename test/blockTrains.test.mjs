@@ -167,6 +167,27 @@ test('picked blocks move, turn, copy, paint and go together', () => {
   assert.deepEqual(forms(railway.blocks), before);
 });
 
+test('copied track is never left hanging in the air', () => {
+  const big = line('track', [[0, 0], [11, 0], [11, 11], [0, 11], [0, 0]]), all = big.map((_, i) => i);
+  assert.equal(copied(big, all, 12), null);
+  assert.equal(moved(big, all, 1, 0, 12), null);
+  assert.ok(copied(loop(), loop().map((_, i) => i), 12).blocks.every((o) => o.y === 0));
+});
+
+test('a car with no road drives about, and a still house dances', () => {
+  for (const r of [0, 1, 2, 3]) {
+    const life = createLife([b('car', 4, 0, 4, r), b('duck', 4, 1, 4)], 10);
+    const [car] = life.vehicles();
+    for (let t = 0; t < 3; t += 0.02) life.step(0.02);
+    const one = life.seat(car);
+    life.step(0.02);
+    const two = life.seat(car), way = Math.atan2(two.z - one.z, two.x - one.x);
+    assert.ok(Math.abs(Math.atan2(Math.sin(way - two.angle), Math.cos(way - two.angle))) < 0.2, 'he looks where he is going');
+  }
+  assert.deepEqual(createLife([b('block', 1, 0, 1)], 10).acts, ['dance']);
+  assert.equal(createLife([b('water', 1, 0, 1), b('boat', 1, 0, 1)], 10).vehicles().length, 0, 'nowhere to go');
+});
+
 test('turning a train on its track turns it right round', () => {
   const blocks = [...line('track', [[0, 0], [5, 0]]), b('engine', 2, 0, 0)];
   assert.equal(spun(blocks, 6, 12)[6].r, 2);

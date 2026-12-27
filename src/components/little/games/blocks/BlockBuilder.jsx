@@ -9,6 +9,7 @@ import {
   Moon,
   RotateCcw,
   RotateCw,
+  Shrink,
   SkipForward,
   Star,
   Sun,
@@ -60,7 +61,9 @@ export default function BlockBuilder({
   const [picks, setPicks] = useState(NONE);
   const [alive, setAlive] = useState(null); // what is moving, after Go
   const [riding, setRiding] = useState(false);
+  const [close, setClose] = useState(false); // zoomed in so far that some of the board is out of sight
   const [open, setOpen] = useState(null);
+  const [full, setFull] = useState(false);
   const [thumbs, setThumbs] = useState({});
   const [undoable, setUndoable] = useState(0);
   const [touched, setTouched] = useState(false);
@@ -129,8 +132,10 @@ export default function BlockBuilder({
   useEffect(() => () => clearTimeout(waking.current), []);
 
   const setBlocks = (next) => {
-    if (copying) setCopying({ ...copying, blocks: next });
-    else store(shelfOf.withBlocks(saved.current, next));
+    if (copying) {
+      setCopying({ ...copying, blocks: next });
+      store(shelfOf.withCopy(saved.current, copying.id, next));
+    } else store(shelfOf.withBlocks(saved.current, next));
   };
   const wake = () => {
     const found = world.current?.live(true) ?? { acts: [], rides: 0, buttons: 0 };
@@ -139,14 +144,20 @@ export default function BlockBuilder({
       found.buttons && SAY.button,
       found.rides && (found.acts.some((a) => a === 'ride' || a === 'drive') ? SAY.ride : SAY.steer),
     ];
+    // A train on the grass, or a boat on dry land, says what it needs.
+    const lost = ['track', 'water'].find(
+      (net) => blocks.some((b) => PIECE[b.k].rides === net) && !blocks.some((b) => b.k === net),
+    );
+    if (lost) lines.push(SAY.needs[lost]);
     if (!lines.some((line) => tell(line)) && found.acts.length) tell(SAY.alive);
     return found.acts;
   };
-  const win = (state) => {
+  const win = (state, built) => {
     playSfx?.('complete');
     say(SAY.copied);
     clearTimeout(waking.current);
     waking.current = setTimeout(wake, 1900);
+    store(shelfOf.withFinished(saved.current, state.id, built));
     if (saved.current.done.includes(state.id)) return;
     store({ done: [...saved.current.done, state.id] });
     const rewardToken = rewardClaimToken('blockbuilder', `copy-${state.id}`);
@@ -168,7 +179,7 @@ export default function BlockBuilder({
     setTouched(true);
     if (byHand && next[at]) setHand({ k: next[at].k, r: next[at].r });
     setBlocks(next);
-    if (copying && compare(copying.target, next, size).done) win(copying);
+    if (copying && compare(copying.target, next, size).done) win(copying, next);
   };
 
   useEffect(() => {
@@ -192,6 +203,7 @@ export default function BlockBuilder({
       horn: (kind) => playSfx?.(kind === 'track' ? 'whistle' : 'boing'),
       station: () => playSfx?.('chime'),
       couple: () => playSfx?.('clank'),
+      close: (on) => setClose(on),
     };
   });
 
@@ -214,7 +226,7 @@ export default function BlockBuilder({
   useEffect(() => {
     world.current?.setBlocks(blocks, dropIn.current);
     dropIn.current = false;
-    if (nextOne) world.current?.preview(nextOne);
+    world.current?.preview(nextOne);
     // Only a new block, not every redraw, moves the glow on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blocks, together]);
@@ -262,6 +274,7 @@ export default function BlockBuilder({
         id === 'turn' ? turned(blocks, picks, size) : id === 'off' ? removed(blocks, picks) : painted(blocks, picks, colour);
       playSfx?.(!next ? 'oops' : id === 'turn' ? 'swish' : id === 'off' ? 'pop' : 'chime');
       if (next) change(next.blocks, { picks: next.picks });
+      else if (id === 'turn') world.current?.refuse(picks);
       return;
     }
     // Turn starts with the block he has just put down.
@@ -282,6 +295,7 @@ export default function BlockBuilder({
     const next = make();
     playSfx?.(next ? noise : 'oops');
     if (next) change(next.blocks, { picks: next.picks });
+    else world.current?.refuse(picks);
   };
   const undo = () => {
     const before = history.current[context]?.pop();
@@ -297,6 +311,7 @@ export default function BlockBuilder({
   // ---- Go! ------------------------------------------------------------------
   const toggleGo = () => {
     choosePicks(NONE);
+    if (tool === 'pick') setTool('add');
     if (going) {
       rest();
       playSfx?.('tap');
@@ -345,6 +360,7 @@ export default function BlockBuilder({
       );
       setThumbs(Object.fromEntries(list.map(([id], i) => [id, urls[i]])));
     }
+    setFull(false);
     setOpen(which);
     say(which === 'worlds' ? SAY.worlds : SAY.choose);
   };
@@ -353,6 +369,7 @@ export default function BlockBuilder({
     setHand(null);
     last.current = -1;
     choosePicks(NONE);
+    world.current?.seeAll();
   };
   // A ready-made he has not touched is not worth a place on his shelf.
   const tidied = () => {
@@ -366,6 +383,7 @@ export default function BlockBuilder({
     if (!shelfOf.hasRoom(from)) {
       playSfx?.('oops');
       say(SAY.full);
+      setFull(true);
       return;
     }
     setOpen(null);
@@ -387,7 +405,10 @@ export default function BlockBuilder({
     history.current.copy = [];
     setUndoable(0);
     const target = centred(challenge.blocks, size);
-    setCopying({ id: challenge.id, target, blocks: NONE, picture: thumbs[challenge.id] });
+    // He carries on where he left off, unless that picture is already finished.
+    const begun = saved.current.copies[challenge.id] ?? NONE;
+    const blocksNow = compare(target, begun, size).done ? NONE : begun;
+    setCopying({ id: challenge.id, target, blocks: blocksNow, picture: thumbs[challenge.id] });
     fresh();
     setPiece(target[0].k);
     const first = target.find((b) => !PIECE[b.k].fixed);
@@ -488,6 +509,19 @@ export default function BlockBuilder({
           </>
         )}
         <span className="bk-spot" />
+        {close && !riding && (
+          <button
+            type="button"
+            className="bk-turn is-all"
+            aria-label="See the whole board"
+            onClick={() => {
+              world.current?.seeAll();
+              playSfx?.('swish');
+            }}
+          >
+            <Shrink aria-hidden="true" />
+          </button>
+        )}
         {picks.length > 0 && !going && (
           <PickBar
             onWhole={() => {
@@ -557,7 +591,7 @@ export default function BlockBuilder({
       />
 
       <BlockPickers
-        {...{ open, thumbs, save }}
+        {...{ open, full, thumbs, save }}
         onClose={() => setOpen(null)}
         onStart={(s) => begin(centred(s.make(), size), true)}
         onEmpty={() => begin(NONE, false)}
@@ -571,6 +605,7 @@ export default function BlockBuilder({
         }}
         onBin={(id) => {
           playSfx?.('whoosh');
+          setFull(false);
           store(shelfOf.without(saved.current, id));
         }}
         onWorld={(id) => goTo(tidied(), { world: id })}

@@ -3,7 +3,7 @@ import test from 'node:test';
 import { COLOUR, GRID, MAX_BUILDS, MAX_HEIGHT, PIECE, PIECES, SHELVES, WORLDS } from '../src/components/little/games/blocks/blockCatalog.js';
 import { canPlace, compare, groups, paintAt, pick, place, removeAt, turnFor } from '../src/components/little/games/blocks/blockLogic.js';
 import { centred, CHALLENGES, STARTS } from '../src/components/little/games/blocks/blockPlans.js';
-import { currentBlocks, firstKey, hasRoom, newSave, onShelf, readSave, storageKey, unpack, withBlocks, withNew, withOpen, without, writeSave } from '../src/components/little/games/blocks/blockStore.js';
+import { currentBlocks, firstKey, hasRoom, newSave, onShelf, readSave, storageKey, unpack, withBlocks, withCopy, withFinished, withNew, withOpen, without, writeSave } from '../src/components/little/games/blocks/blockStore.js';
 import { drive, extent, fly, wanderer } from '../src/components/little/games/blocks/blockLife.js';
 import { BLOCK_LINES } from '../src/components/little/games/blocks/blockWords.js';
 import { existsSync } from 'node:fs';
@@ -109,6 +109,16 @@ test('each child keeps a shelf of builds, and damage is dropped safely', () => {
   storage.setItem('askia_blocks_v2', '{broken');
   assert.deepEqual(readSave('askia', 10, storage), newSave());
   assert.equal(unpack([['block', 0, 0, 0, 'red', 0], ['block', 0, 0, 0, 'red', 0], ['__proto__', 1, 0, 0, 'red', 0], ['block', 99, 0, 0, 'red', 0], ['track', 3, 0, 3, 'brown', 0, 99], 7], 8).length, 2);
+});
+
+test('a picture he is part-way through is kept, and a finished one joins his shelf', () => {
+  const storage = memory();
+  let save = { ...newSave(), ...withCopy(newSave(), 'hut', [b('block', 1, 0, 1)]) };
+  writeSave('askia', save, storage);
+  save = readSave('askia', GRID.little, storage);
+  assert.equal(save.copies.hut.length, 1);
+  save = { ...save, ...withFinished(save, 'hut', save.copies.hut) };
+  assert.deepEqual([Object.keys(save.copies), onShelf(save).map((item) => item.id)], [[], ['copy-hut']]);
 });
 
 test('builds from before the shelf move across, and the old save is left alone', () => {

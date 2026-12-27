@@ -1,18 +1,20 @@
 // "Go!": everything on the board comes alive. Trains, cars and boats travel, rockets fly,
 // friends walk about, and buttons, doors, lamps and lights can be pressed.
 import { PIECE } from './blockCatalog.js';
-import { drive, extent, fly, guided, hover, roadRadius, wanderer } from './blockLife.js';
+import { drive, extent, fly, guided, hover, noseOf, roadRadius, wanderer } from './blockLife.js';
 import { groups } from './blockLogic.js';
-import { createRides } from './blockRides.js';
+import { createRides, loadOn } from './blockRides.js';
 import { wires } from './blockSwitch.js';
 import { WAYS } from './blockTracks.js';
 
 const FLIGHT = 9; // seconds
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // Where the driver's eyes are: along the ride, and above the ground.
-const SEATS = { engine: [-0.42, 1.45], car: [-0.3, 1.15], bus: [0, 1.25], lorry: [0.1, 1.2], boat: [-0.35, 1.2] };
+const SEATS = { engine: [-0.42, 1.36], car: [-0.3, 1.15], bus: [0, 1.25], lorry: [0.1, 1.2], boat: [-0.35, 1.2] };
 export const PRESSABLE = new Set(['switch', 'door', 'lamp', 'signal']);
 export const RIDEABLE = new Set(['ride', 'drive', 'fly', 'hover']);
+
+const leadOf = (train) => train.cars.find((c) => c.engine) ?? train.cars[0];
 
 export function createLife(blocks, size, { onStation, onCouple } = {}) {
   const actors = new Map(),
@@ -54,6 +56,17 @@ export function createLife(blocks, size, { onStation, onCouple } = {}) {
   let cars = 0,
     rockets = 0,
     spinners = 0;
+  // A car with no road drives about on its own wheels.
+  blocks.forEach((b, i) => {
+    if (PIECE[b.k].rides !== 'road' || b.y > 0 || actors.has(i)) return;
+    const n = cars,
+      mine = loadOn(blocks, i);
+    cars += 1;
+    add(mine, 'drive', (box) => (s) => drive(s, box, size, n), {
+      box: { cx: b.x + 0.5, cz: b.z + 0.5, wide: 1, deep: 1, r: b.r },
+      kind: b.k,
+    });
+  });
   for (const found of groups(blocks)) {
     const indexes = found.list.filter((i) => !actors.has(i));
     if (!indexes.length) continue;
@@ -82,6 +95,12 @@ export function createLife(blocks, size, { onStation, onCouple } = {}) {
     if (b.y === 0) add([i], 'walk', (box) => wanderer(box, ground(), size, Math.random, b.r));
     else add([i], 'hop', () => (s) => ({ dy: Math.abs(Math.sin(s * 4 + i)) * 0.3, turn: Math.sin(s * 1.3 + i) * 0.8 }));
   });
+
+  // Nothing that can move or be pressed? Then the whole build does a happy little dance.
+  if (!list.length && !blocks.some((b) => PRESSABLE.has(b.k))) {
+    const all = blocks.map((_, i) => i);
+    add(all, 'dance', () => (s) => ({ dy: Math.abs(Math.sin(s * 5)) * 0.35, turn: Math.sin(s * 2.5) * 0.12 }));
+  }
 
   let clock = 0;
   const life = {
@@ -143,7 +162,8 @@ export function createLife(blocks, size, { onStation, onCouple } = {}) {
       if (actor?.act === 'ride') {
         out.roll = actor.car.rolled;
         if (b.k === 'engine') out.puff = (actor.car.train?.moving ?? 0) > 0.3 ? clock + 0.01 : 0;
-      } else if (actor?.act === 'drive' && b.k === 'wheel') out.roll = actor.guide ? (actor.rolled ?? 0) : -clock * 7;
+      } else if (actor?.act === 'drive' && (b.k === 'wheel' || PIECE[b.k].rides))
+        out.roll = actor.guide ? (actor.rolled ?? 0) : -clock * 7;
       if (b.k === 'door') out.door = one.amount * 1.5;
       else if (b.k === 'lamp') out.lit = one.touched ? one.on : undefined;
       else if (b.k === 'signal') out.red = one.on;
@@ -158,31 +178,40 @@ export function createLife(blocks, size, { onStation, onCouple } = {}) {
       return out;
     },
 
+    goes: (g) => g.act !== 'ride' || Boolean(g.car.train && rides.canGo(g.car.train)),
+
     // Things he can get into: the front of each train, every car, boat, rocket and spinner.
     vehicles() {
-      const leads = ({ i, train }) => i === (train?.cars.find((c) => blocks[c.i].k === 'engine') ?? train?.cars[0])?.i;
-      return list.filter((g) => RIDEABLE.has(g.act) && (g.act !== 'ride' || leads(g.car)));
+      return list.filter((g) => RIDEABLE.has(g.act) && (g.act !== 'ride' || (life.goes(g) && g.car.i === leadOf(g.car.train).i)));
     },
 
     // The driver's seat: where his eyes are, and which way he looks (as an angle from +x to +z).
     seat(group) {
       const { box, pose } = group;
       if (group.act === 'ride') {
-        const b = blocks[group.car.i],
-          angle = group.car.angle ?? (b.r * Math.PI) / 2;
-        const [back, up] = SEATS[b.k] ?? [0, 1.2];
-        // Above whatever is loaded on it.
-        const high = Math.max(up, 0.75 + (group.list.length - 1) * 0.8);
+        // With wagons pushed in front, he moves up to the first of them.
+        const { train } = group.car,
+          front = train.dir > 0 ? train.cars[0] : group.car,
+          b = blocks[front.i];
+        const angle = front.angle === null ? (b.r * Math.PI) / 2 : front.angle - (front.flip ?? 0);
+        // With something piled on top, he sits at the very front of it.
+        const [along, up] = front !== group.car || front.list.length > 1 ? [0.5, 1.15] : (SEATS[b.k] ?? [0, 1.2]);
         return {
-          x: box.cx + pose.dx + Math.cos(angle) * back,
-          y: b.y + pose.dy + high,
-          z: box.cz + pose.dz + Math.sin(angle) * back,
+          x: b.x + 0.5 + front.pose.dx + Math.cos(angle) * along,
+          y: b.y + front.pose.dy + up,
+          z: b.z + 0.5 + front.pose.dz + Math.sin(angle) * along,
           angle,
         };
       }
-      const angle = -(pose.turn - (box.deep > box.wide ? Math.PI / 2 : 0));
+      const angle = -(pose.turn - noseOf(box));
       const top = Math.max(...group.list.map((i) => blocks[i].y + (PIECE[blocks[i].k].tall ?? 1)));
-      return { x: box.cx + pose.dx, y: top + pose.dy + 0.35, z: box.cz + pose.dz, angle };
+      const [along, up] = group.kind ? (group.list.length > 1 ? [0.5, 1.15] : SEATS[group.kind]) : [0, top + 0.35];
+      return {
+        x: box.cx + pose.dx + Math.cos(angle) * along,
+        y: up + pose.dy,
+        z: box.cz + pose.dz + Math.sin(angle) * along,
+        angle,
+      };
     },
 
     // Sends a built car or plane to a place on the ground.

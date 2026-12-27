@@ -20,9 +20,12 @@ export function extent(blocks, list) {
 
 export const roadRadius = (size) => size * 0.5 + 1.6;
 
+// How far round its nose already is: its longer side, or the way it was put down (r).
+export const noseOf = (box) => (box.deep > box.wide ? Math.PI / 2 : 0) + ((box.r ?? 0) * Math.PI) / 2;
+
 // Which way to turn something so its nose (its longer side) points along (dx, dz).
 export function headingTurn(box, dx, dz) {
-  const turn = Math.atan2(-dz, dx) + (box.deep > box.wide ? Math.PI / 2 : 0);
+  const turn = Math.atan2(-dz, dx) + noseOf(box);
   return Math.atan2(Math.sin(turn), Math.cos(turn));
 }
 

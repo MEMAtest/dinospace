@@ -7,7 +7,7 @@ export const storageKey = (playerId) => playerStorageKey(playerId, 'blocks_v2');
 // The save before there was a shelf. It is only ever read.
 export const firstKey = (playerId) => playerStorageKey(playerId, 'blocks_v1');
 
-export const newSave = () => ({ world: 'meadow', night: false, items: {}, now: {}, done: [], cheered: false });
+export const newSave = () => ({ world: 'meadow', night: false, items: {}, now: {}, copies: {}, done: [], cheered: false });
 
 const pack = (blocks) => blocks.map((b) => [b.k, b.x, b.y, b.z, b.c, b.r, ...(b.l === undefined ? [] : [b.l])]);
 const isJoins = (l) => Number.isInteger(l) && l >= 0 && l < 16;
@@ -63,6 +63,16 @@ export function without(save, id) {
   return { items, now };
 }
 
+// A picture he is copying is kept as he goes. Once finished it joins his shelf.
+export const withCopy = (save, id, blocks) => ({ copies: { ...save.copies, [id]: blocks } });
+export function withFinished(save, id, blocks, at = Date.now()) {
+  const copies = { ...save.copies },
+    name = `copy-${id}`;
+  delete copies[id];
+  if (save.items[name] || !hasRoom(save)) return { copies };
+  return { copies, items: { ...save.items, [name]: { world: 'meadow', at, blocks } } };
+}
+
 // ---- reading and writing -----------------------------------------------------
 function common(raw, save) {
   if (Object.hasOwn(WORLD, raw.world)) save.world = raw.world;
@@ -103,6 +113,10 @@ export function readSave(playerId, size, storage) {
     const blocks = unpack(item.blocks, size);
     if (blocks.length) save.items[id] = { world: item.world, at: Number.isFinite(item.at) ? item.at : 0, blocks };
   }
+  for (const [id, list] of Object.entries(raw.copies ?? {}).slice(0, 40)) {
+    const blocks = unpack(list, size);
+    if (/^[a-z0-9-]{1,40}$/.test(id) && blocks.length) save.copies[id] = blocks;
+  }
   for (const { id } of WORLDS)
     if (typeof raw.now?.[id] === 'string' && /^[a-z0-9-]{1,40}$/.test(raw.now[id])) save.now[id] = raw.now[id];
   return save;
@@ -110,8 +124,9 @@ export function readSave(playerId, size, storage) {
 
 export function writeSave(playerId, save, storage) {
   const items = Object.fromEntries(Object.entries(save.items).map(([id, item]) => [id, { ...item, blocks: pack(item.blocks) }]));
+  const copies = Object.fromEntries(Object.entries(save.copies).map(([id, blocks]) => [id, pack(blocks)]));
   try {
-    (storage ?? globalThis.localStorage).setItem(storageKey(playerId), JSON.stringify({ v: 2, ...save, items }));
+    (storage ?? globalThis.localStorage).setItem(storageKey(playerId), JSON.stringify({ v: 2, ...save, items, copies }));
     return true;
   } catch {
     return false;

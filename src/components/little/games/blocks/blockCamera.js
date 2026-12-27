@@ -124,6 +124,11 @@ export function createView(camera, size, reduced) {
       focus.x = clamp(focus.x, -room, room);
       focus.z = clamp(focus.z, -room, room);
     },
+    isClose: () => zoom < 0.88,
+    seeAll() {
+      zoom = 1;
+      focus.x = focus.z = 0;
+    },
     forget() {
       reach = 0;
     },
@@ -138,8 +143,8 @@ export function createView(camera, size, reduced) {
       const k = Math.min(1, dt * 5);
       seated.angle += Math.atan2(Math.sin(seat.angle - seated.angle), Math.cos(seat.angle - seated.angle)) * k;
       seated.y += (seat.y - seated.y) * Math.min(1, dt * 9);
-      seated.x = seat.x;
-      seated.z = seat.z;
+      seated.x += (seat.x - seated.x) * Math.min(1, dt * 16);
+      seated.z += (seat.z - seated.z) * Math.min(1, dt * 16);
       const [x, y, z] = [seated.x - half, seated.y, seated.z - half];
       camera.position.set(x, y, z);
       camera.lookAt(x + Math.cos(seated.angle) * 4, y - 1, z + Math.sin(seated.angle) * 4);

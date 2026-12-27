@@ -28,13 +28,23 @@ function settle(rest, list, size) {
     const own = new Set(set.map((b) => `${b.x},${b.y},${b.z}`));
     return set.some((b) => b.y === 0 || (used.has(`${b.x},${b.y - 1},${b.z}`) && !own.has(`${b.x},${b.y - 1},${b.z}`)));
   };
+  // Track and road must have something under every piece; they are never left in the air.
+  const held = (set, dy) => {
+    if (!dy) return true;
+    const own = occupied(set);
+    return set.every((b) => {
+      if (!PIECE[b.k].flat || b.y === 0) return true;
+      const below = `${b.x},${b.y - 1},${b.z}`;
+      return used.has(below) || own.has(below);
+    });
+  };
   if (roomFor(rest, list, size) && rests(list)) return list;
   const low = Math.min(...list.map((b) => b.y)),
     high = Math.max(...list.map((b) => b.y + tall(b.k)));
   let found = null;
   for (let dy = MAX_HEIGHT - high; dy >= -low; dy -= 1) {
     const set = at(dy);
-    if (roomFor(rest, set, size)) found = set;
+    if (roomFor(rest, set, size) && held(set, dy)) found = set;
     else if (found) break;
   }
   return found;

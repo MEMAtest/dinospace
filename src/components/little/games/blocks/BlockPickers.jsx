@@ -4,9 +4,11 @@ import { WORLDS, worldArt } from './blockCatalog.js';
 import { CHALLENGES, STARTS } from './blockPlans.js';
 import { currentId, onShelf } from './blockStore.js';
 
-const Sheet = ({ label, onClose, children }) => (
+const Sheet = ({ label, full, onClose, children }) => (
   <div
+    ref={(el) => full && el?.scrollTo({ top: 0, behavior: 'smooth' })}
     className="bk-sheet"
+    data-full={full || undefined}
     role="dialog"
     aria-modal="true"
     aria-label={label}
@@ -64,11 +66,24 @@ function MyShelf({ thumbs, save, onOpen, onBin, onArm }) {
   ));
 }
 
-export default function BlockPickers({ open, thumbs, save, onStart, onEmpty, onOpen, onBin, onArm, onWorld, onCopy, onClose }) {
+export default function BlockPickers({
+  open,
+  full,
+  thumbs,
+  save,
+  onStart,
+  onEmpty,
+  onOpen,
+  onBin,
+  onArm,
+  onWorld,
+  onCopy,
+  onClose,
+}) {
   if (!open) return null;
   if (open === 'start') {
     return (
-      <Sheet label="My builds" onClose={onClose}>
+      <Sheet label="My builds" full={full} onClose={onClose}>
         <Card word="New" label="Start something new" className="is-new" onClick={onEmpty}>
           <span className="bk-plus">
             <Plus aria-hidden="true" />

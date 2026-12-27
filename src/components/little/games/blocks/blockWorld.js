@@ -22,7 +22,7 @@ const STEERED = new Set(['drive', 'fly', 'hover']);
 // onHorn(act)           he tapped the screen from the driver's seat
 export function createBlockWorld(
   canvas,
-  { size, reduced = false, onFinger, onDrop, onPress, onRide, onHorn, onStation, onCouple, onLost },
+  { size, reduced = false, onFinger, onDrop, onPress, onRide, onHorn, onStation, onCouple, onClose, onLost },
 ) {
   const half = size / 2;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -41,7 +41,8 @@ export function createBlockWorld(
   const ghost = createCrowd(scene, { ghost: true });
   const picked = createGlow(scene, half, '#ffe600', 0.5),
     marked = createGlow(scene, half, '#ff3b30', 0.5),
-    flash = createGlow(scene, half, '#ffffff', 0.65);
+    flash = createGlow(scene, half, '#ffffff', 0.65),
+    refused = createGlow(scene, half, '#ff3b30', 0.7);
   const halos = createHalos(scene, keep);
   // Shows where he has sent his car.
   const flag = new THREE.Mesh(
@@ -60,6 +61,7 @@ export function createBlockWorld(
     riding = null,
     led = null,
     flashing = 0,
+    refusing = 0,
     falling = new Map();
   let refill = true,
     dirty = true,
@@ -119,6 +121,7 @@ export function createBlockWorld(
     if (refill || life || falling.size) lights();
     refill = false;
     flash.show(flashing > t);
+    refused.show(refusing > t);
     renderer.render(scene, camera);
   }
   function loop() {
@@ -142,7 +145,7 @@ export function createBlockWorld(
       landed = refill = true;
       onDrop?.(falling.size);
     }
-    if (turning || life || falling.size || landed || dirty || flashing > t) {
+    if (turning || life || falling.size || landed || dirty || flashing > t || refusing > t) {
       dirty = false;
       frame = requestAnimationFrame(loop);
     }
@@ -207,7 +210,7 @@ export function createBlockWorld(
       near = Infinity;
     blocks.forEach((b, i) => {
       const actor = life.actors.get(i);
-      const canRide = !riding && actor && RIDEABLE.has(actor.act) && (actor.act !== 'ride' || actor.car.train);
+      const canRide = !riding && actor && RIDEABLE.has(actor.act) && life.goes(actor);
       if (!PRESSABLE.has(b.k) && !canRide) return;
       spot.set(...middleOf(i));
       const away = spot.distanceTo(camera.position);
@@ -258,6 +261,12 @@ export function createBlockWorld(
     }
     need();
   }
+  let close = false;
+  const closeUp = () => {
+    if (view.isClose() === close) return;
+    close = !close;
+    onClose?.(close);
+  };
   const stopWatching = watchFingers(canvas, {
     one: (phase, x, y) => (life ? play : build)(phase, x, y),
     two(next, last) {
@@ -267,6 +276,7 @@ export function createBlockWorld(
         x: clamp(gx - half, -half, half),
         z: clamp(gz - half, -half, half),
       });
+      closeUp();
       need();
     },
   });
@@ -427,6 +437,17 @@ export function createBlockWorld(
       view.turn(by);
       need();
     },
+    seeAll() {
+      view.seeAll();
+      closeUp();
+      need();
+    },
+    // No room: they blink red.
+    refuse(list) {
+      refused.fill(list.map((i) => blocks[i]).filter(Boolean));
+      refusing = now() + 0.6;
+      need();
+    },
     pictures,
     dispose() {
       disposed = true;
@@ -435,7 +456,7 @@ export function createBlockWorld(
       stopWatching();
       document.removeEventListener('visibilitychange', wake);
       canvas.removeEventListener('webglcontextlost', lost);
-      [still, moving, ghost, picked, marked, flash, set].forEach((thing) => thing.dispose());
+      [still, moving, ghost, picked, marked, flash, refused, set].forEach((thing) => thing.dispose());
       renderer.dispose();
     },
   };

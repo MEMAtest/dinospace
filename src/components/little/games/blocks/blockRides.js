@@ -64,6 +64,7 @@ export function createRides(blocks, { closed = () => false, onStation, onCouple,
   };
   const carOf = (i) => ({
     i,
+    engine: blocks[i].k === 'engine',
     list: loadOn(blocks, i, used),
     pose: { dx: 0, dy: 0, dz: 0, turn: 0, tilt: 0 },
     rolled: 0,
@@ -289,5 +290,6 @@ export function createRides(blocks, { closed = () => false, onStation, onCouple,
       });
     }
   }
-  return { trains, parked, step };
+  const canGo = (train) => train.cars.some((car) => net.get(under.get(car.i)).some((j) => j !== undefined));
+  return { trains, parked, step, canGo, onNet: (i) => under.has(i) };
 }
