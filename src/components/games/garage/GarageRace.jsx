@@ -250,6 +250,13 @@ export default function GarageRace({ game, save, store, car, pictures, onGarage 
     };
   });
 
+  // The cards of a gate he has already passed do nothing, so they cannot answer the next one.
+  const choose = (i) => {
+    if (asked?.ok === undefined) steer(i);
+  };
+  useEffect(() => {
+    root.current?.focus({ preventScroll: true });
+  }, []);
   const touch = (event) => {
     if (view !== 'race' || event.target.closest('button') || (event.type === 'pointermove' && !event.buttons)) return;
     const box = host.current.getBoundingClientRect(),
@@ -262,7 +269,7 @@ export default function GarageRace({ game, save, store, car, pictures, onGarage 
     event.preventDefault();
     steer(Math.max(0, Math.min(2, lane + move)));
   };
-  const steady = useSteadyTaps(view);
+  const steady = useSteadyTaps(view, 600, true);
   const leave = (build) => {
     stop();
     playSfx?.('tap');
@@ -275,7 +282,12 @@ export default function GarageRace({ game, save, store, car, pictures, onGarage 
       data-board-focus=""
       data-view={view}
       onKeyDown={keys}
-      onPointerDownCapture={() => hum.current?.wake()}
+      tabIndex={-1}
+      {...steady}
+      onPointerDownCapture={(event) => {
+        hum.current?.wake();
+        steady.onPointerDownCapture(event);
+      }}
     >
       <header className="little-focus-header game-back-bar">
         <GameBackButton onClick={() => leave(false)} label="Back to your cars" />
@@ -310,7 +322,7 @@ export default function GarageRace({ game, save, store, car, pictures, onGarage 
           {soundOn ? <Volume2 /> : <VolumeX />}
         </button>
       </header>
-      <main className="sr-stage" ref={host} onPointerDown={touch} onPointerMove={touch} {...steady}>
+      <main className="sr-stage" ref={host} onPointerDown={touch} onPointerMove={touch}>
         {broken && (
           <p className="sr-broken" role="alert">
             The race cannot be drawn just now. Go back and try again.
@@ -347,9 +359,9 @@ export default function GarageRace({ game, save, store, car, pictures, onGarage 
                   aria-pressed={lane === i}
                   onPointerDown={(event) => {
                     event.stopPropagation();
-                    steer(i);
+                    choose(i);
                   }}
-                  onClick={() => steer(i)}
+                  onClick={() => choose(i)}
                 >
                   <img src={face} alt="" draggable={false} />
                 </button>

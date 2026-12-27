@@ -169,7 +169,8 @@ const DECALS = {
 export const numberSpot = (kind) => DECALS[kind].side;
 export const stickerSpot = (kind) => DECALS[kind].side.map((v, i) => (i ? v : v + 0.31));
 
-export const SEATS = Object.freeze({ driver: [-0.24, 0.3, -0.31], friend: [-0.24, 0.3, 0.31] });
+// The friend sits a little further back, so the driver's face can always be seen.
+export const SEATS = Object.freeze({ friend: [-0.46, 0.33], driver: [-0.02, -0.33] });
 export const seatY = (kind) => REST[kind].low + 0.22;
 
 // `spec` says how far the car has got: which parts are painted, how many wheels it has, and so on.
@@ -207,13 +208,13 @@ export function buildCar(k, spec) {
   if (friend) {
     const one = buildFriend(k, friend);
     one.scale.setScalar(0.76);
-    one.position.set(-0.22, y, 0.33);
+    one.position.set(SEATS.friend[0], y, SEATS.friend[1]);
     g.add(one);
   }
   if (driver) {
     const kid = buildKid(k, driver, true);
     kid.scale.setScalar(0.82);
-    kid.position.set(-0.22, y, -0.33);
+    kid.position.set(SEATS.driver[0], y, SEATS.driver[1]);
     g.add(kid);
   }
   return g;

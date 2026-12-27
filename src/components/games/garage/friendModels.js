@@ -46,12 +46,12 @@ const MAKE = {
     water.material = k.shape('fishbowl', () => {
       const glass = k.paint('#a6e4ff', true).clone();
       glass.transparent = true;
-      glass.opacity = 0.34;
+      glass.opacity = 0.2;
       glass.depthWrite = false;
       return glass;
     });
     k.hoop(g, 0.27, 0.035, '#ffffff', 0, 0.94, 0).rotation.x = Math.PI / 2;
-    k.egg(g, '#ff8a1f', [0, 0.56, 0], [0.56, 0.42, 0.26]);
+    k.egg(g, '#ff6a0d', [0, 0.56, 0], [0.62, 0.48, 0.3]);
     for (const x of [-0.05, 0.13]) k.egg(g, '#ffffff', [x, 0.56, 0], [0.07, 0.42, 0.28]);
     k.egg(g, '#ff8a1f', [-0.32, 0.56, 0], [0.16, 0.36, 0.08]);
     k.egg(g, '#ff8a1f', [0.02, 0.8, 0], [0.3, 0.16, 0.06]);

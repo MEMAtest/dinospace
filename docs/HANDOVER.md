@@ -112,6 +112,7 @@ One game (`src/components/games/garage/`), id still `german`, now open to Askia 
 - **A word he has never met is shown, not tested:** the right card glows and its meaning is said once. Words he knows come back without help.
 - **Code:** `garagePlan.js` rules and save (`<id>_german_cars_v1`), `garageWords.js` lines, `useGarageVoice.js` mixes our recordings with the reviewed German ones in `public/audio/de/` (never a device voice), `Workshop.jsx` and `garageWorld.js` the building, `GarageRace.jsx` the race. Test handles: `canvas.garage`, `canvas.race`.
 - **The race engine is shared with Star Racers** (`racer/raceWorld.js`, `raceRoad.js`). Pass `make` and `face` to race other cars or show other signs.
+- **Small hands, everywhere:** `useSecondFinger.js` (used once, in `App`) sends the click browsers leave out when another finger is resting on the screen. `useWholeTaps.js` is for taps on a 3D picture: small slides and a resting thumb are fine. `useHashRouter` ignores clicks for 450 ms after a change of screen.
 - **A car never picks a gate by itself.** If nobody has touched the game since the last gate, it stops before the next one, asks again and points. This covers Star Racers too.
 
 ## v218: Space Explorer

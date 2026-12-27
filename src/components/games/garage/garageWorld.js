@@ -22,7 +22,18 @@ import { isLightDevice, sharpness } from '../../shared/graphics.js';
 import { TAU, questKit } from '../worldquest/questKit.js';
 import { buildKid } from '../worldquest/crewModels.js';
 import { snapThing } from '../worldquest/questModels.js';
-import { HUBS, PARTS_TO_PAINT, buildCar, buildWheel, numberSpot, partSpots, seatY, stickerSpot, wheelSize } from './carModels.js';
+import {
+  HUBS,
+  PARTS_TO_PAINT,
+  SEATS,
+  buildCar,
+  buildWheel,
+  numberSpot,
+  partSpots,
+  seatY,
+  stickerSpot,
+  wheelSize,
+} from './carModels.js';
 import { buildFriend } from './friendModels.js';
 import { buildLift, buildRoom, buildTrolley } from './garageRoom.js';
 import { factsOf } from './garagePlan.js';
@@ -32,9 +43,9 @@ const lerp = (a, b, t) => a + (b - a) * t,
   Z = new Vector3(0, 0, 1),
   PARTY = ['#ffd23c', '#ff7ab0', '#6de0ff', '#8dff9e', '#ffffff'],
   KID = [-2.5, 0, 0.9],
-  KID_TALL = [-0.55, 0, -1.75], // behind the car, where a tall screen can see him
+  KID_TALL = [0.95, 0, -2], // behind the front of the car, where a tall screen can see him
   UP = 0.75; // how high the lift goes
-const wheelSpot = (i) => [-0.55 + (i % 2) * 1.02, 0.22, i < 2 ? 2 : 2.98]; // two and two, so they fit an upright screen
+const wheelSpot = (i, tall) => [(tall ? -0.12 : -0.55) + (i % 2) * 1.02, 0.22, i < 2 ? 2 : 2.98]; // two and two, so they fit an upright screen
 
 // The workshop where he builds the car. Nothing here happens unless he does it.
 export function createGarageWorld(canvas, { reduced = false, driver = 'amari', on = () => {}, onLost } = {}) {
@@ -76,7 +87,7 @@ export function createGarageWorld(canvas, { reduced = false, driver = 'amari', o
     trolley = make(buildTrolley(k)),
     lift = make(buildLift(k)),
     kid = make(buildKid(k, driver));
-  kid.position.set(...(width / height < 0.8 ? KID_TALL : KID));
+  kid.position.set(...(width / height < 0.86 ? KID_TALL : KID));
   kid.scale.setScalar(1.15);
   kid.rotation.y = -0.6;
   scene.add(room, trolley, lift, kid);
@@ -207,7 +218,7 @@ export function createGarageWorld(canvas, { reduced = false, driver = 'amari', o
       if (i < from) return null;
       const one = buildWheel(k, S.spec.body);
       one.rotation.x = -Math.PI / 2;
-      one.position.set(...wheelSpot(i));
+      one.position.set(...wheelSpot(i, width / height < 0.86));
       scene.add(one);
       return one;
     });
@@ -238,7 +249,7 @@ export function createGarageWorld(canvas, { reduced = false, driver = 'amari', o
   };
   function look() {
     const aspect = width / height,
-      tall = aspect < 0.8,
+      tall = aspect < 0.86,
       far = 8.4,
       need = tall ? 3.9 : 4.6;
     camera.fov = Math.max(tall ? 40 : 30, (Math.atan(need / 2 / far / aspect) * 360) / Math.PI);
@@ -247,7 +258,7 @@ export function createGarageWorld(canvas, { reduced = false, driver = 'amari', o
     // The car moves over when the cards need room.
     const t = S.trayNow;
     // On the first screen the car stands above the row of cars and buttons.
-    const above = S.mode === 'home' ? height * (tall ? 0.1 : 0.13) : 0;
+    const above = S.mode === 'home' ? height * (tall ? 0.16 : height < 360 ? 0.18 : 0.13) : 0;
     camera.setViewOffset(width, height, tall ? 0 : width * 0.09 * t, above + (tall ? height * 0.09 * t : 0), width, height);
   }
   const tick = (now) => {
@@ -328,7 +339,7 @@ export function createGarageWorld(canvas, { reduced = false, driver = 'amari', o
     height = Math.max(1, Math.round(box?.height ?? 1));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    if (kid.visible && !flights.some(({ obj }) => obj === kid)) kid.position.set(...(camera.aspect < 0.8 ? KID_TALL : KID));
+    if (kid.visible && !flights.some(({ obj }) => obj === kid)) kid.position.set(...(camera.aspect < 0.86 ? KID_TALL : KID));
     look();
   };
   const watcher = new ResizeObserver(resize);
@@ -347,7 +358,7 @@ export function createGarageWorld(canvas, { reduced = false, driver = 'amari', o
     layAway();
     Object.assign(S, { up: 0, wantUp: 0, x: 0, busy: 0, shake: 0, talk: 0 });
     kid.visible = true;
-    kid.position.set(...(width / height < 0.8 ? KID_TALL : KID));
+    kid.position.set(...(width / height < 0.86 ? KID_TALL : KID));
   };
   function layAway() {
     row.forEach((one) => one?.removeFromParent());
@@ -476,20 +487,23 @@ export function createGarageWorld(canvas, { reduced = false, driver = 'amari', o
     // His friend jumps in, and then he does.
     friend(word) {
       const one = make(buildFriend(k, word)),
-        seat = (z) => () => place([-0.22, seatY(S.spec.body), z]);
+        seat =
+          ([x, z]) =>
+          () =>
+            place([x, seatY(S.spec.body), z]);
       one.position.set(4.6, 0, 2);
       scene.add(one);
       const gone = () => {
         unbake(one);
         one.removeFromParent();
       };
-      fly(one, seat(0.33), 0.9, () => {
+      fly(one, seat(SEATS.friend), 0.9, () => {
         gone();
         S.spec = { ...S.spec, friend: word };
         fit();
         S.hop = 0.3;
         burst(place([-0.2, 1.4, 0.3]), 16);
-        fly(kid, seat(-0.33), 0.8, () => {
+        fly(kid, seat(SEATS.driver), 0.8, () => {
           kid.visible = false;
           S.spec = { ...S.spec, driver };
           fit();

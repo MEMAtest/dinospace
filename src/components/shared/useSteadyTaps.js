@@ -4,8 +4,9 @@ import { useLayoutEffect, useRef } from 'react';
 // under a finger that is already tapping, or under the second tap of a double tap.
 // A press only counts when the button was there when the finger came down, and
 // not in the first moments of a new screen.
-export function useSteadyTaps(scene, settle = 600) {
-  const since = useRef(-Infinity), pressed = useRef(null), first = useRef(true);
+// `fresh` guards the very first moments too, for a screen that replaces another inside one game.
+export function useSteadyTaps(scene, settle = 600, fresh = false) {
+  const since = useRef(-Infinity), pressed = useRef(null), first = useRef(!fresh);
   useLayoutEffect(() => { if (first.current) { first.current = false; return; } since.current = performance.now(); }, [scene]);
   return {
     onPointerDownCapture: (event) => { pressed.current = event.target.closest('button'); },

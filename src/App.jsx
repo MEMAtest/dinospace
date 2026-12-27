@@ -26,6 +26,7 @@ import { STICKERS } from './data/index.js';
 import { createBursts, createConfetti, getPraise, getTodaysChallenge, loadSaved, saveSafe } from './utils.js';
 import { useSfx, useVoice, useInstallPrompt } from './hooks.js';
 import { useHashRouter } from './hooks/useHashRouter.js';
+import { useSecondFinger } from './components/shared/useSecondFinger.js';
 import { ForcedDifficultyContext } from './hooks/useGameDifficulty.js';
 import {
   CelebrationOverlay, DailyChallengeTracker, InstallAppPrompt, VoiceSettings,
@@ -490,6 +491,7 @@ const PlayerSession = ({
 
 export default function App() {
   const { route, navigate, back, backToStart, setLeaveGuard } = useHashRouter();
+  useSecondFinger();
   const [soundOn, setSoundOn] = useState(() => loadSaved(SOUND_PREFERENCE_KEY, true) !== false);
   const [playerId, setPlayerId] = useState(() => loadSaved(ACTIVE_PLAYER_KEY, null));
   const [grownUpsUnlocked, setGrownUpsUnlocked] = useState(false);

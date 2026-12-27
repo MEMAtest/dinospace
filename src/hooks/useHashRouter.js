@@ -57,7 +57,7 @@ export const useHashRouter = () => {
     openedAsRef.current = null;
     const opened = performance.now();
     const guard = (event) => {
-      if (!event.isTrusted || event.detail === 0 || performance.now() - opened > 450) return;
+      if (event.detail === 0 || performance.now() - opened > 450) return;
       event.preventDefault();
       event.stopPropagation();
     };

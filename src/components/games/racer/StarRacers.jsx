@@ -467,9 +467,9 @@ function Racers({
                   aria-pressed={lane === i}
                   onPointerDown={(event) => {
                     event.stopPropagation();
-                    steer(i);
+                    if (asked.ok === undefined) steer(i);
                   }}
-                  onClick={() => steer(i)}
+                  onClick={() => asked.ok === undefined && steer(i)}
                 >
                   <img src={face} alt="" draggable={false} />
                 </button>

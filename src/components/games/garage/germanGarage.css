@@ -4,6 +4,9 @@
   --ink: #24305c;
   background: #ffe9b8;
 }
+.gg-track:focus {
+  outline: none;
+}
 .gg-gap {
   flex: 1;
 }
@@ -61,7 +64,7 @@
 }
 .gg-cars {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(var(--across, 4), 1fr);
   gap: clamp(4px, 0.9vmin, 9px);
   padding: clamp(6px, 1.2vmin, 12px);
   border-radius: 26px;
@@ -69,7 +72,7 @@
   box-shadow: 0 6px 18px #0003;
 }
 .gg-game .gg-car {
-  width: clamp(56px, 12vmin, 104px);
+  width: clamp(70px, 12vmin, 104px);
   aspect-ratio: 1.15;
   padding: 2px;
   border-radius: 18px;
@@ -171,7 +174,7 @@
   .gg-game .wp-tray .wp-card {
     width: clamp(76px, 24vmin, 190px);
   }
-  .gg-game .wp-ask em:not(.bt-pic) {
+  .gg-game:not([data-view='home']) .wp-ask em:not(.bt-pic) {
     position: fixed;
     left: 12px;
     bottom: 12px;
@@ -193,11 +196,8 @@
   }
 }
 @media (max-height: 460px) {
-  .gg-cars {
-    grid-template-columns: repeat(8, 1fr);
-  }
   .gg-game .gg-car {
-    width: clamp(48px, 7vw, 66px);
+    width: 71px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -3,6 +3,7 @@ import { Check, Flag, Volume2, VolumeX, Wrench } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import HandHint from '../../little/HandHint.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
+import { useWholeTaps } from '../../shared/useWholeTaps.js';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { COUNTING, KINDS, STEPS, cardsFor, choices, factsOf, finishCar, isNew, kindOf, learn, planCar } from './garagePlan.js';
 import { SAY, meaning } from './garageWords.js';
@@ -161,7 +162,7 @@ export default function Workshop({ game, save, store, starting, chosen, onChoose
     }
   };
   const build = () => {
-    if (!world.current || !ready) return;
+    if (!world.current || !ready || locked) return;
     stop();
     playSfx?.('click');
     const job = now.current.job ?? { car: planCar(now.current, little), at: 0 };
@@ -302,6 +303,7 @@ export default function Workshop({ game, save, store, starting, chosen, onChoose
     world.current.away();
   };
   const choose = (car) => {
+    if (locked) return; // the car is already driving off to the race
     playSfx?.('tap');
     onChoose(car);
     world.current.home({ ...car, driver });
@@ -342,14 +344,7 @@ export default function Workshop({ game, save, store, starting, chosen, onChoose
 
   // ---- touching the car ---------------------------------------------------------------------------------------
   const rub = (event) => {
-    if (
-      !event.isPrimary ||
-      locked ||
-      !rubbing ||
-      event.target.closest('button') ||
-      (event.type === 'pointermove' && !event.buttons)
-    )
-      return;
+    if (locked || !rubbing || event.target.closest('button') || (event.type === 'pointermove' && !event.buttons)) return;
     const box = host.current.getBoundingClientRect(),
       x = event.clientX - box.left,
       y = event.clientY - box.top;
@@ -359,11 +354,11 @@ export default function Workshop({ game, save, store, starting, chosen, onChoose
     }
     if (step === 'wash' ? world.current.rub(x, y) : world.current.paint(x, y)) setHint(0);
   };
-  const tap = (event) => {
-    if (event.target.closest('button') || locked || step !== 'wheels') return;
+  const wholeTap = useWholeTaps(`${view}-${step}`, () => {
+    if (locked || step !== 'wheels') return;
     setTouches((n) => n + 1);
     if (world.current.wheel()) playSfx?.('whoosh');
-  };
+  });
   const keys = (event) => {
     if (![' ', 'Enter'].includes(event.key) || event.target.closest('button') || locked || !world.current) return;
     event.preventDefault();
@@ -374,13 +369,20 @@ export default function Workshop({ game, save, store, starting, chosen, onChoose
     else if (step === 'spray') world.current.paint(x, y);
     else if (step === 'wheels') world.current.wheel();
   };
-  const steady = useSteadyTaps(`${view}-${step}`);
+  const steady = useSteadyTaps(`${view}-${step}`, 600, true);
 
   const at = step === 'spray' ? 1 : step === 'ready' ? STEPS.length : STEPS.indexOf(step),
     current = chosen ?? save.cars.at(-1),
     right = save.job?.car[step];
   return (
-    <div className="wp-game gg-game" data-board-focus="" data-view={view} data-step={step} data-locked={locked || undefined}>
+    <div
+      className="wp-game gg-game"
+      data-board-focus=""
+      data-view={view}
+      data-step={step}
+      data-locked={locked || undefined}
+      {...steady}
+    >
       <header className="little-focus-header game-back-bar">
         <GameBackButton onClick={view === 'home' ? onBack : home} label={view === 'home' ? 'Back' : 'Back to your cars'} />
         <h1 className="sr-only">German Garage</h1>
@@ -413,10 +415,13 @@ export default function Workshop({ game, save, store, starting, chosen, onChoose
         tabIndex={0}
         aria-label="The garage"
         onKeyDown={keys}
-        {...steady}
-        onClick={tap}
-        onPointerDown={rub}
+        onPointerDown={(event) => {
+          wholeTap.onPointerDown(event);
+          rub(event);
+        }}
         onPointerMove={rub}
+        onPointerUp={wholeTap.onPointerUp}
+        onPointerCancel={wholeTap.onPointerCancel}
         onContextMenu={(event) => event.preventDefault()}
       >
         {broken && (
@@ -436,9 +441,13 @@ export default function Workshop({ game, save, store, starting, chosen, onChoose
             aria-label={`Hear it again: ${asked.map(said).join(' ')}`}
           >
             <span className="wp-ear">
-              <em className="bt-pic" aria-hidden="true">
-                {view === 'home' ? '🔧' : (PICS[at] ?? '🏁')}
-              </em>
+              {step === 'spray' ? (
+                <img src={wordFace(save.job.car.colour, {}, 120).toDataURL()} alt="" />
+              ) : (
+                <em className="bt-pic" aria-hidden="true">
+                  {view === 'home' ? '🔧' : (PICS[at] ?? '🏁')}
+                </em>
+              )}
               <Volume2 aria-hidden="true" />
             </span>
             {!soundOn && <em>{asked.map(said).join(' ')}</em>}
@@ -472,13 +481,14 @@ export default function Workshop({ game, save, store, starting, chosen, onChoose
         {view === 'home' && ready && (
           <div className="gg-dock">
             {save.cars.length > 0 && (
-              <div className="gg-cars" role="group" aria-label="Your cars">
+              <div className="gg-cars" role="group" aria-label="Your cars" style={{ '--across': Math.min(4, save.cars.length) }}>
                 {save.cars.map((car, i) => (
                   <button
                     key={`${i}-${carKey(car)}`}
                     type="button"
                     className="gg-car"
                     aria-label={`${factsOf(car.colour).en} car, number ${factsOf(car.number).n}`}
+                    disabled={locked}
                     aria-pressed={current && carKey(car) === carKey(current)}
                     onClick={() => choose(car)}
                   >

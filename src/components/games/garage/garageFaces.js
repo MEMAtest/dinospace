@@ -90,7 +90,7 @@ export function wordFace(word, pictures, px = 192) {
     m = px / 2;
   c.width = c.height = px;
   const p = c.getContext('2d');
-  p.fillStyle = '#ffffff';
+  p.fillStyle = kind === 'friend' ? '#cdeccf' : '#ffffff'; // green behind the animals, because some are white
   p.strokeStyle = INK;
   p.lineWidth = px * 0.045;
   p.beginPath();
@@ -101,7 +101,9 @@ export function wordFace(word, pictures, px = 192) {
   else if (kind === 'shape') drawShape(p, facts.shape, m, m, px * 0.32);
   else if (kind === 'way') arrow(p, m, px * 0.32, { Links: -Math.PI / 2, Geradeaus: 0, Rechts: Math.PI / 2 }[word]);
   else if (kind === 'friend') {
-    if (pictures[word]) p.drawImage(pictures[word], px * 0.09, px * 0.09, px * 0.82, px * 0.82);
+    // The fish bowl is small, so it comes closer.
+    const edge = word === 'Fisch' ? 0.02 : 0.09;
+    if (pictures[word]) p.drawImage(pictures[word], px * edge, px * edge, px * (1 - edge * 2), px * (1 - edge * 2));
   } else {
     p.fillStyle = INK;
     p.textAlign = 'center';
