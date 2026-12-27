@@ -1,89 +1,157 @@
 // Draws any number of blocks as a few instanced meshes, one per simple shape.
 import * as THREE from 'three';
-import { colourOf, partsOf, SHAPES } from './blockParts.js';
+import { colourOf, partsOf } from './blockParts.js';
+import { BRIGHT, CLEAR, SHAPES } from './blockShapes.js';
 
-const Y = new THREE.Vector3(0, 1, 0);
-const Z = new THREE.Vector3(0, 0, 1);
+const X = new THREE.Vector3(1, 0, 0),
+  Y = new THREE.Vector3(0, 1, 0),
+  Z = new THREE.Vector3(0, 0, 1);
+const UNLIT = new THREE.Color('#5b5470'),
+  PALE = new THREE.Color('#e8f7ff');
 
-export function createCrowd(parent, { ghost = false, shadows = false, capacity = 1 } = {}) {
-  const limits = { box: 4200, glow: 420, flame: 420, drum: 1800, cone: 900, ball: 3600, wedge: 420, bridge: 420, dome: 420 };
+export function createCrowd(parent, { ghost = false, shadows = false } = {}) {
   const meshes = {};
-  const geometries = [], materials = [];
-  for (const [name, make] of Object.entries(SHAPES)) {
-    const geometry = make();
-    const see = ghost ? { transparent: true, opacity: 0.55, depthWrite: false } : {};
-    const material = name === 'glow' || name === 'flame' ? new THREE.MeshBasicMaterial(see) : new THREE.MeshLambertMaterial(see);
-    const mesh = new THREE.InstancedMesh(geometry, material, Math.max(4, Math.ceil(limits[name] * capacity)));
+  const geometries = [],
+    materials = [];
+  const look = (name) => {
+    if (ghost) return { transparent: true, opacity: 0.6, depthWrite: false };
+    return CLEAR.has(name) ? { transparent: true, opacity: 0.42, depthWrite: false } : {};
+  };
+  const makeMesh = (geometry, material, name, size) => {
+    const mesh = new THREE.InstancedMesh(geometry, material, size);
     mesh.count = 0;
     mesh.frustumCulled = false;
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    mesh.castShadow = shadows && !ghost && name !== 'flame';
+    mesh.castShadow = shadows && !ghost && !BRIGHT.has(name) && !CLEAR.has(name);
     mesh.receiveShadow = shadows && !ghost;
+    parent.add(mesh);
+    return mesh;
+  };
+  for (const [name, make] of Object.entries(SHAPES)) {
+    const geometry = make();
+    const material = BRIGHT.has(name) ? new THREE.MeshBasicMaterial(look(name)) : new THREE.MeshLambertMaterial(look(name));
     geometries.push(geometry);
     materials.push(material);
-    meshes[name] = mesh;
-    parent.add(mesh);
+    meshes[name] = makeMesh(geometry, material, name, 32);
+  }
+  // Room for more, when he builds more.
+  const grow = (name, size) => {
+    const old = meshes[name];
+    meshes[name] = makeMesh(old.geometry, old.material, name, Math.ceil(size * 1.5));
+    parent.remove(old);
+    old.dispose();
+  };
+
+  const blockMatrix = new THREE.Matrix4(),
+    partMatrix = new THREE.Matrix4(),
+    groupMatrix = new THREE.Matrix4(),
+    spare = new THREE.Matrix4();
+  const position = new THREE.Vector3(),
+    scale = new THREE.Vector3(),
+    turn = new THREE.Quaternion(),
+    spin = new THREE.Quaternion();
+  const colour = new THREE.Color();
+
+  // Where the whole block is: on its own square, or carried along by its group.
+  function placeBlock(block, m, half) {
+    const quarter = m?.quarter ?? block.r;
+    turn.setFromAxisAngle(Y, (-quarter * Math.PI) / 2);
+    position.set(
+      block.x + 0.5 - half + (block.ox ?? 0),
+      block.y - (block.sink ?? 0) + (m?.drop ?? 0),
+      block.z + 0.5 - half + (block.oz ?? 0),
+    );
+    blockMatrix.compose(position, turn, scale.setScalar(block.size ?? 1));
+    if (block.tilt) blockMatrix.multiply(spare.makeRotationZ(block.tilt));
+    if (!m?.pose) return;
+    const { cx, cz, y = 0 } = m.box;
+    groupMatrix.makeTranslation(cx - half + m.pose.dx, y + m.pose.dy, cz - half + m.pose.dz);
+    groupMatrix.multiply(spare.makeRotationY(m.pose.turn));
+    if (m.pose.tilt) {
+      const nose = ((m.box.r ?? 0) * Math.PI) / 2;
+      groupMatrix
+        .multiply(spare.makeRotationY(-nose))
+        .multiply(spare.makeRotationZ(m.pose.tilt))
+        .multiply(spare.makeRotationY(nose));
+    }
+    groupMatrix.multiply(spare.makeTranslation(half - cx, -y, half - cz));
+    blockMatrix.premultiply(groupMatrix);
   }
 
-  const blockMatrix = new THREE.Matrix4(), partMatrix = new THREE.Matrix4(), groupMatrix = new THREE.Matrix4(), back = new THREE.Matrix4();
-  const position = new THREE.Vector3(), scale = new THREE.Vector3(), turn = new THREE.Quaternion(), spin = new THREE.Quaternion();
-  const colour = new THREE.Color();
-  const ONE = new THREE.Vector3(1, 1, 1);
+  // How one part of it moves. Returns false when it cannot be seen just now.
+  function placePart(part, m, i) {
+    const [, px, py, pz, w, h, d, , how, quarter] = part;
+    if ((how === 'flame' && !m?.flame) || (how === 'puff' && !m?.puff)) return false;
+    position.set(px, py, pz);
+    scale.set(w, h, d);
+    turn.identity();
+    if (how === 'wheel') {
+      // Wheels lie on their side, so the axle runs across the car.
+      spin.setFromAxisAngle(Z, m?.roll ?? 0);
+      if (part[0] === 'drum') turn.setFromAxisAngle(X, Math.PI / 2);
+      turn.premultiply(spin);
+    } else if (how === 'lie') turn.setFromAxisAngle(Z, Math.PI / 2);
+    else if (how === 'dial') turn.setFromAxisAngle(X, Math.PI / 2);
+    else if (how === 'slope') turn.setFromAxisAngle(Z, Math.PI / 4);
+    else if (how === 'door' && m?.door) {
+      turn.setFromAxisAngle(Y, -m.door);
+      position.x = -0.33 + (px + 0.33) * Math.cos(m.door) - (pz - 0.36) * Math.sin(m.door);
+      position.z = 0.36 + (px + 0.33) * Math.sin(m.door) + (pz - 0.36) * Math.cos(m.door);
+    } else if (how === 'spin' && m?.spin) turn.setFromAxisAngle(Y, m.spin);
+    else if (how === 'sway' && m?.sway) position.x += m.sway * (py - 0.4);
+    else if (how === 'wave' && m?.wave) {
+      turn.setFromAxisAngle(Z, m.wave);
+      position.y += Math.abs(m.wave) * 0.1;
+    } else if (how === 'cap' && m?.press) position.y -= 0.12 * m.press;
+    else if (how === 'flame') scale.y *= 1 + 0.25 * Math.sin(m.flame * 40);
+    else if (how === 'flicker' && m?.flicker) scale.y *= 1 + 0.18 * Math.sin(m.flicker * 17 + i + px);
+    else if (how === 'puff') {
+      const u = (m.puff * 1.3 + (py > 1.2 ? 0.5 : 0)) % 1;
+      position.set(px - u * 0.5, 1 + u * 0.75, pz);
+      scale.multiplyScalar(0.35 + u * 0.8);
+    }
+    partMatrix.compose(position, turn, scale);
+    if (quarter) partMatrix.premultiply(spare.makeRotationY((-quarter * Math.PI) / 2));
+    partMatrix.premultiply(blockMatrix);
+    return true;
+  }
 
-  // `motion(i)` says how block i is moving: { pose, box, scale, drop, door, roll, sway, wave, flame, quarter }.
-  function fill(blocks, half, { motion, night = false, recolour = true } = {}) {
+  function paint(part, block, m, night) {
+    colour.set(colourOf(part, block));
+    const how = part[8];
+    if (how === 'lit') {
+      if (m?.lit === false) colour.copy(UNLIT);
+      else if (night || m?.lit) colour.set('#fff3a6');
+    } else if (how === 'pane') {
+      if (night) colour.set('#ffd75e');
+      else if (block.k === 'window') colour.lerp(PALE, 0.45);
+    } else if (how === 'red' && m?.red !== true) colour.multiplyScalar(0.3);
+    else if (how === 'green' && m?.red === true) colour.multiplyScalar(0.3);
+    else if (how === 'screen' && m?.screen) colour.setHSL((m.screen * 0.15) % 1, 0.75, 0.62);
+  }
+
+  // `motion(i)` says how block i is moving; `only(i)` leaves some of them out.
+  function fill(blocks, half, { motion, night = false, only } = {}) {
     const counts = {};
+    blocks.forEach((block, i) => {
+      if (only && !only(i)) return;
+      for (const [shape] of partsOf(block.k)) counts[shape] = (counts[shape] ?? 0) + 1;
+    });
+    for (const name in counts) if (counts[name] > meshes[name].instanceMatrix.count) grow(name, counts[name]);
     for (const name in meshes) counts[name] = 0;
     blocks.forEach((block, i) => {
+      if (only && !only(i)) return;
       const m = motion?.(i);
       if (m?.hidden) return;
-      const quarter = m?.quarter ?? block.r;
-      turn.setFromAxisAngle(Y, -quarter * Math.PI / 2);
-      position.set(block.x + 0.5 - half, block.y + (m?.drop ?? 0), block.z + 0.5 - half);
-      blockMatrix.compose(position, turn, ONE);
-      if (m?.pose) {
-        const { cx, cz } = m.box;
-        groupMatrix.makeTranslation(cx - half + m.pose.dx, m.pose.dy, cz - half + m.pose.dz);
-        groupMatrix.multiply(partMatrix.makeRotationY(m.pose.turn));
-        groupMatrix.multiply(back.makeTranslation(half - cx, 0, half - cz));
-        blockMatrix.premultiply(groupMatrix);
-      }
+      placeBlock(block, m, half);
       for (const part of partsOf(block.k)) {
-        const [shape, px, py, pz, w, h, d, , extra] = part;
-        if (extra === 'flame' && !m?.flame) continue;
-        const mesh = meshes[shape];
-        const n = counts[shape];
-        if (n >= mesh.instanceMatrix.count) continue;
-        position.set(px, py, pz);
-        scale.set(w, h, d);
-        if (shape === 'drum' && extra === 'wheel') {
-          // Wheels lie on their side, so the axle runs across the car.
-          spin.setFromAxisAngle(Z, m?.roll ?? 0);
-          turn.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
-          turn.premultiply(spin);
-        } else turn.identity();
-        if (extra === 'wheel' && shape === 'box') turn.setFromAxisAngle(Z, m?.roll ?? 0);
-        if (extra === 'door' && m?.door) {
-          turn.setFromAxisAngle(Y, -m.door);
-          position.x = -0.33 + (px + 0.33) * Math.cos(m.door) - (pz - 0.36) * Math.sin(m.door);
-          position.z = 0.36 + (px + 0.33) * Math.sin(m.door) + (pz - 0.36) * Math.cos(m.door);
-        }
-        if (extra === 'spin' && m?.spin) turn.setFromAxisAngle(Y, m.spin);
-        if (extra === 'sway' && m?.sway) position.x += m.sway * (py - 0.8);
-        if (extra === 'wave' && m?.wave) { turn.setFromAxisAngle(Z, m.wave); position.y += Math.abs(m.wave) * 0.12; }
-        if (extra === 'flame') scale.y *= 1 + 0.25 * Math.sin(m.flame * 40);
-        partMatrix.compose(position, turn, scale);
-        partMatrix.premultiply(blockMatrix);
+        if (!placePart(part, m, i)) continue;
+        const mesh = meshes[part[0]],
+          n = counts[part[0]];
         mesh.setMatrixAt(n, partMatrix);
-        if (recolour) {
-          colour.set(colourOf(part, block));
-          if (shape === 'glow') {
-            if (night) colour.set(block.k === 'lamp' ? '#fff3a6' : '#ffd75e');
-            else if (block.k === 'window') colour.lerp(new THREE.Color('#e8f7ff'), 0.45);
-          }
-          mesh.setColorAt(n, colour);
-        }
-        counts[shape] = n + 1;
+        paint(part, block, m, night);
+        mesh.setColorAt(n, colour);
+        counts[part[0]] = n + 1;
       }
     });
     for (const name in meshes) {
@@ -91,14 +159,17 @@ export function createCrowd(parent, { ghost = false, shadows = false, capacity =
       mesh.count = counts[name];
       mesh.visible = counts[name] > 0;
       mesh.instanceMatrix.needsUpdate = true;
-      if (recolour && mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     }
   }
 
   return {
     fill,
     dispose() {
-      Object.values(meshes).forEach((mesh) => { parent.remove(mesh); mesh.dispose(); });
+      Object.values(meshes).forEach((mesh) => {
+        parent.remove(mesh);
+        mesh.dispose();
+      });
       geometries.forEach((g) => g.dispose());
       materials.forEach((m) => m.dispose());
     },

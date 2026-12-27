@@ -1,68 +1,220 @@
-// Every piece is a handful of simple shapes. All shapes of a kind are drawn
-// together as one instanced mesh, so hundreds of blocks cost a few draw calls.
-import * as THREE from 'three';
+// What each piece looks like, as a list of simple shapes:
+// [shape, x, y, z, width, height, depth, colour ('' = the block's own), how it moves]
+// Buildings, furniture and the outdoors are here; blockVehicles.js and blockFriends.js have the rest.
 import { COLOUR } from './blockCatalog.js';
+import { FRIENDS } from './blockFriends.js';
+import { DARK, GLASS, GOLD, WHITE, WOOD } from './blockPaint.js';
+import { VEHICLES } from './blockVehicles.js';
 
-const wedge = () => {
-  const shape = new THREE.Shape();
-  shape.moveTo(-0.5, -0.5); shape.lineTo(0.5, -0.5); shape.lineTo(0.5, 0.5); shape.closePath();
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false });
-  geo.translate(0, 0, -0.5);
-  return geo;
-};
+const LEAF = '#2f9e52';
+const each = (list, make) => list.flatMap(make);
 
-// A block with a round way through it.
-const bridge = () => {
-  const shape = new THREE.Shape();
-  shape.moveTo(-0.5, -0.5); shape.lineTo(-0.36, -0.5); shape.absarc(0, -0.5, 0.36, Math.PI, 0, true); shape.lineTo(0.5, -0.5); shape.lineTo(0.5, 0.5); shape.lineTo(-0.5, 0.5); shape.closePath();
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false, curveSegments: 14 });
-  geo.translate(0, 0, -0.5);
-  return geo;
-};
-// Half a ball, stretched to fill its box.
-const dome = () => { const geo = new THREE.SphereGeometry(0.5, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2); geo.scale(1, 2, 1); geo.translate(0, -0.5, 0); return geo; };
-
-// Each shape fits a 1 x 1 x 1 box centred on its own middle.
-export const SHAPES = {
-  box: () => new THREE.BoxGeometry(1, 1, 1),
-  glow: () => new THREE.BoxGeometry(1, 1, 1),
-  flame: () => new THREE.ConeGeometry(0.5, 1, 8),
-  drum: () => new THREE.CylinderGeometry(0.5, 0.5, 1, 12),
-  cone: () => new THREE.CylinderGeometry(0.22, 0.5, 1, 12),
-  ball: () => new THREE.SphereGeometry(0.5, 10, 8),
-  wedge,
-  bridge,
-  dome,
-};
-
-const DARK = '#283247', WHITE = '#ffffff', GOLD = '#facc15', SKIN = '#f2b27e', WOOD = '#8a5326';
-// [shape, x, y, z, width, height, depth, colour ('' = the block's own), extra]
-const PARTS = {
+const BUILDINGS = {
   block: [['box', 0, 0.48, 0, 0.96, 0.96, 0.96, '']],
   roof: [['wedge', 0, 0.48, 0, 0.98, 0.96, 0.98, '']],
+  spike: [['spike', 0, 0.48, 0, 0.97, 0.96, 0.97, '']],
   arch: [['bridge', 0, 0.48, 0, 0.98, 0.96, 0.96, '']],
-  dome: [['box', 0, 0.08, 0, 0.96, 0.16, 0.96, ''], ['dome', 0, 0.53, 0, 0.94, 0.78, 0.94, '']],
-  window: [['box', 0, 0.09, 0, 0.96, 0.18, 0.96, ''], ['box', 0, 0.87, 0, 0.96, 0.18, 0.96, ''], ['box', -0.39, 0.48, 0, 0.18, 0.6, 0.96, ''], ['box', 0.39, 0.48, 0, 0.18, 0.6, 0.96, ''],
-    ['glow', 0, 0.48, 0, 0.62, 0.62, 0.86, ''], ['box', 0, 0.48, 0, 0.07, 0.6, 0.9, WHITE], ['box', 0, 0.48, 0, 0.62, 0.07, 0.9, WHITE]],
-  door: [['box', 0, 1.9, 0, 0.96, 0.18, 0.96, ''], ['box', -0.4, 0.9, 0, 0.16, 1.82, 0.96, ''], ['box', 0.4, 0.9, 0, 0.16, 1.82, 0.96, ''],
-    ['box', 0, 0.9, 0.36, 0.66, 1.8, 0.16, WOOD, 'door'], ['ball', 0.18, 0.9, 0.47, 0.14, 0.14, 0.14, GOLD, 'door']],
-  wheel: [['drum', 0, 0.5, 0, 0.98, 0.62, 0.98, DARK, 'wheel'], ['drum', 0, 0.5, 0, 0.46, 0.72, 0.46, '', 'wheel'], ['box', 0, 0.5, 0, 0.7, 0.12, 0.76, GOLD, 'wheel']],
-  face: [['box', 0, 0.48, 0, 0.96, 0.96, 0.96, ''], ...[-0.21, 0.21].flatMap((x) => [['ball', x, 0.62, 0.47, 0.32, 0.36, 0.16, WHITE], ['ball', x, 0.6, 0.54, 0.16, 0.18, 0.1, DARK]]),
-    ['box', 0, 0.26, 0.49, 0.44, 0.09, 0.04, DARK]],
-  lamp: [['drum', 0, 0.08, 0, 0.6, 0.16, 0.6, DARK], ['drum', 0, 0.34, 0, 0.16, 0.44, 0.16, DARK], ['glow', 0, 0.72, 0, 0.6, 0.5, 0.6, ''], ['cone', 0, 1.02, 0, 0.5, 0.14, 0.5, '#f59e0b']],
-  jet: [['cone', 0, 0.55, 0, 0.98, 0.8, 0.98, ''], ['drum', 0, 0.92, 0, 0.7, 0.12, 0.7, '#e0474c'], ['drum', 0, 0.12, 0, 0.6, 0.14, 0.6, DARK],
-    ['flame', 0, -0.55, 0, 0.7, 1.2, 0.7, '#ff9f1c', 'flame']],
-  prop: [['drum', 0, 0.24, 0, 0.5, 0.48, 0.5, ''], ['drum', 0, 0.56, 0, 0.14, 0.24, 0.14, DARK], ['box', 0, 0.68, 0, 1.9, 0.06, 0.26, '#ef4444', 'spin'], ['box', 0, 0.68, 0, 0.26, 0.06, 1.9, '#3b82f6', 'spin'], ['ball', 0, 0.74, 0, 0.26, 0.2, 0.26, GOLD]],
-  tree: [['drum', 0, 0.45, 0, 0.3, 0.9, 0.3, WOOD], ['ball', 0, 1.2, 0, 0.98, 0.9, 0.98, '', 'sway'], ['ball', 0, 1.65, 0, 0.66, 0.66, 0.66, '', 'sway']],
-  dino: [['box', -0.14, 0.11, 0.05, 0.18, 0.22, 0.24, ''], ['box', 0.14, 0.11, 0.05, 0.18, 0.22, 0.24, ''], ['ball', 0, 0.38, -0.04, 0.6, 0.48, 0.7, ''],
-    ['box', 0, 0.34, -0.42, 0.18, 0.16, 0.3, ''], ['ball', 0, 0.72, 0.22, 0.52, 0.46, 0.52, ''], ['ball', -0.14, 0.8, 0.42, 0.15, 0.15, 0.12, WHITE], ['ball', 0.14, 0.8, 0.42, 0.15, 0.15, 0.12, WHITE],
-    ['ball', -0.14, 0.8, 0.48, 0.07, 0.07, 0.05, DARK], ['ball', 0.14, 0.8, 0.48, 0.07, 0.07, 0.05, DARK], ['cone', 0, 0.68, -0.12, 0.2, 0.22, 0.2, GOLD]],
-  person: [['box', -0.11, 0.15, 0, 0.18, 0.3, 0.22, DARK], ['box', 0.11, 0.15, 0, 0.18, 0.3, 0.22, DARK], ['box', 0, 0.47, 0, 0.44, 0.36, 0.28, ''],
-    ['box', -0.29, 0.47, 0, 0.12, 0.32, 0.16, ''], ['box', 0.29, 0.47, 0, 0.12, 0.32, 0.16, '', 'wave'], ['drum', 0, 0.82, 0, 0.4, 0.32, 0.4, SKIN], ['ball', 0, 0.98, -0.02, 0.46, 0.2, 0.46, WOOD],
-    ['ball', -0.08, 0.84, 0.19, 0.08, 0.08, 0.06, DARK], ['ball', 0.08, 0.84, 0.19, 0.08, 0.08, 0.06, DARK]],
+  dome: [
+    ['box', 0, 0.08, 0, 0.96, 0.16, 0.96, ''],
+    ['dome', 0, 0.53, 0, 0.94, 0.78, 0.94, ''],
+  ],
+  round: [
+    ['drum', 0, 0.48, 0, 0.82, 0.96, 0.82, ''],
+    ['drum', 0, 0.06, 0, 0.96, 0.12, 0.96, ''],
+    ['drum', 0, 0.9, 0, 0.96, 0.12, 0.96, ''],
+  ],
+  stairs: [
+    ['box', 0, 0.12, 0, 0.96, 0.24, 0.96, ''],
+    ['box', 0.12, 0.36, 0, 0.72, 0.24, 0.96, ''],
+    ['box', 0.24, 0.6, 0, 0.48, 0.24, 0.96, ''],
+    ['box', 0.36, 0.84, 0, 0.24, 0.24, 0.96, ''],
+  ],
+  window: [
+    ['box', 0, 0.09, 0, 0.96, 0.18, 0.96, ''],
+    ['box', 0, 0.87, 0, 0.96, 0.18, 0.96, ''],
+    ['box', -0.39, 0.48, 0, 0.18, 0.6, 0.96, ''],
+    ['box', 0.39, 0.48, 0, 0.18, 0.6, 0.96, ''],
+    ['glow', 0, 0.48, 0, 0.62, 0.62, 0.86, '', 'pane'],
+    ['box', 0, 0.48, 0, 0.07, 0.6, 0.9, WHITE],
+    ['box', 0, 0.48, 0, 0.62, 0.07, 0.9, WHITE],
+  ],
+  glass: [
+    ['glass', 0, 0.48, 0, 0.94, 0.94, 0.94, GLASS],
+    ...each([-0.46, 0.46], (x) => each([-0.46, 0.46], (z) => [['box', x, 0.48, z, 0.06, 0.96, 0.06, WHITE]])),
+  ],
+  door: [
+    ['box', 0, 1.9, 0, 0.96, 0.18, 0.96, ''],
+    ['box', -0.4, 0.9, 0, 0.16, 1.82, 0.96, ''],
+    ['box', 0.4, 0.9, 0, 0.16, 1.82, 0.96, ''],
+    ['box', 0, 0.9, 0.36, 0.66, 1.8, 0.16, WOOD, 'door'],
+    ['ball', 0.18, 0.9, 0.47, 0.14, 0.14, 0.14, GOLD, 'door'],
+  ],
+  fence: [
+    ...each([-0.36, 0, 0.36], (x) => [
+      ['box', x, 0.32, 0, 0.14, 0.64, 0.1, ''],
+      ['spike', x, 0.7, 0, 0.14, 0.12, 0.1, ''],
+    ]),
+    ['box', 0, 0.22, 0, 1, 0.09, 0.07, ''],
+    ['box', 0, 0.46, 0, 1, 0.09, 0.07, ''],
+  ],
+  flag: [
+    ['drum', 0, 0.05, 0, 0.4, 0.1, 0.4, DARK],
+    ['drum', 0, 0.95, 0, 0.09, 1.86, 0.09, WHITE],
+    ['ball', 0, 1.9, 0, 0.16, 0.16, 0.16, GOLD],
+    ['box', 0.33, 1.6, 0, 0.6, 0.42, 0.05, '', 'wave'],
+  ],
+  switch: [
+    ['box', 0, 0.22, 0, 0.84, 0.44, 0.84, '#64748b'],
+    ['box', 0, 0.46, 0, 0.72, 0.06, 0.72, WHITE],
+    ['drum', 0, 0.6, 0, 0.52, 0.26, 0.52, '', 'cap'],
+  ],
 };
 
-// The faces of blocks, doors and windows look toward +z; a turned roof faces
-// its high side the quarter turn says.
+const HOME = {
+  lamp: [
+    ['drum', 0, 0.08, 0, 0.6, 0.16, 0.6, DARK],
+    ['drum', 0, 0.34, 0, 0.16, 0.44, 0.16, DARK],
+    ['glow', 0, 0.72, 0, 0.6, 0.5, 0.6, '', 'lit'],
+    ['cone', 0, 1.02, 0, 0.5, 0.14, 0.5, '#f59e0b'],
+  ],
+  bed: [
+    ['box', 0, 0.16, 0, 0.96, 0.2, 0.7, WOOD],
+    ['box', -0.44, 0.4, 0, 0.08, 0.64, 0.76, WOOD],
+    ['box', 0.02, 0.32, 0, 0.88, 0.14, 0.66, WHITE],
+    ['box', 0.16, 0.36, 0, 0.62, 0.14, 0.7, ''],
+    ['ball', -0.28, 0.44, 0, 0.24, 0.16, 0.5, WHITE],
+  ],
+  chair: [
+    ...each([-0.22, 0.22], (x) => each([-0.22, 0.22], (z) => [['box', x, 0.17, z, 0.09, 0.34, 0.09, WOOD]])),
+    ['box', 0, 0.38, 0, 0.58, 0.1, 0.58, ''],
+    ['box', 0, 0.68, -0.25, 0.58, 0.56, 0.09, ''],
+  ],
+  table: [
+    ...each([-0.34, 0.34], (x) => each([-0.34, 0.34], (z) => [['box', x, 0.26, z, 0.1, 0.52, 0.1, WOOD]])),
+    ['box', 0, 0.56, 0, 0.94, 0.09, 0.94, ''],
+  ],
+  tv: [
+    ['box', 0, 0.14, 0, 0.8, 0.28, 0.4, WOOD],
+    ['box', 0, 0.6, 0, 0.94, 0.6, 0.12, DARK],
+    ['glow', 0, 0.6, 0.065, 0.82, 0.48, 0.02, '#5cc8ff', 'screen'],
+  ],
+  bath: [
+    ['box', 0, 0.12, 0, 0.94, 0.16, 0.62, WHITE],
+    ...each([-0.28, 0.28], (z) => [['box', 0, 0.3, z, 0.94, 0.3, 0.08, WHITE]]),
+    ...each([-0.44, 0.44], (x) => [['box', x, 0.3, 0, 0.08, 0.3, 0.62, WHITE]]),
+    ['box', 0, 0.32, 0, 0.82, 0.12, 0.5, GLASS],
+    ['drum', 0.44, 0.54, 0, 0.07, 0.24, 0.07, '#94a3b8'],
+    ...each(
+      [
+        [-0.2, 0.08],
+        [0.02, -0.1],
+        [0.2, 0.06],
+      ],
+      ([x, z]) => [['ball', x, 0.4, z, 0.16, 0.14, 0.16, WHITE]],
+    ),
+  ],
+  books: [
+    ['box', 0, 0.48, -0.06, 0.94, 0.96, 0.3, WOOD],
+    ...each([0.26, 0.7], (y, n) =>
+      each(['#ef4444', '#facc15', '#3b82f6', '#22c55e', '#a855f7'], (c, i) => [
+        ['box', -0.32 + i * 0.16, y, 0.05, 0.12, 0.3 - ((i + n) % 3) * 0.04, 0.2, c],
+      ]),
+    ),
+  ],
+  slide: [
+    ['wedge', 0.04, 0.44, 0, 0.8, 0.8, 0.34, ''],
+    ['box', 0.42, 0.44, 0, 0.14, 0.88, 0.4, WHITE],
+    ...each([-0.2, 0.2], (z) => [['box', 0.02, 0.52, z, 1.1, 0.12, 0.06, GOLD, 'slope']]),
+  ],
+  gift: [
+    ['box', 0, 0.36, 0, 0.74, 0.72, 0.74, ''],
+    ['box', 0, 0.36, 0, 0.16, 0.74, 0.76, WHITE],
+    ['box', 0, 0.36, 0, 0.76, 0.74, 0.16, WHITE],
+    ...each([-0.13, 0.13], (x) => [['ball', x, 0.8, 0, 0.26, 0.18, 0.14, WHITE]]),
+  ],
+};
+
+const OUTSIDE = {
+  tree: [
+    ['drum', 0, 0.45, 0, 0.3, 0.9, 0.3, WOOD],
+    ['ball', 0, 1.2, 0, 0.98, 0.9, 0.98, '', 'sway'],
+    ['ball', 0, 1.65, 0, 0.66, 0.66, 0.66, '', 'sway'],
+  ],
+  pine: [
+    ['drum', 0, 0.2, 0, 0.22, 0.4, 0.22, WOOD],
+    ['tip', 0, 0.7, 0, 0.96, 0.8, 0.96, LEAF, 'sway'],
+    ['tip', 0, 1.15, 0, 0.74, 0.74, 0.74, LEAF, 'sway'],
+    ['tip', 0, 1.58, 0, 0.5, 0.66, 0.5, '', 'sway'],
+  ],
+  palm: [
+    ['drum', 0, 0.75, 0, 0.18, 1.5, 0.18, '#b7793c'],
+    ...each([0, 1, 2, 3, 4, 5], (i) => {
+      const a = (i * Math.PI) / 3;
+      return [
+        ['ball', Math.cos(a) * 0.26, 1.58, Math.sin(a) * 0.26, 0.46, 0.14, 0.46, i % 2 ? LEAF : '', 'sway'],
+        ['ball', Math.cos(a) * 0.44, 1.46, Math.sin(a) * 0.44, 0.24, 0.14, 0.24, i % 2 ? LEAF : '', 'sway'],
+      ];
+    }),
+    ['ball', 0.1, 1.44, 0.08, 0.16, 0.16, 0.16, WOOD],
+    ['ball', -0.1, 1.42, 0.04, 0.16, 0.16, 0.16, WOOD],
+  ],
+  bush: [
+    ['ball', -0.16, 0.26, 0.04, 0.6, 0.54, 0.62, ''],
+    ['ball', 0.2, 0.3, -0.06, 0.58, 0.62, 0.58, LEAF],
+    ['ball', 0.02, 0.24, 0.24, 0.44, 0.42, 0.4, ''],
+    ...each(
+      [
+        [-0.2, 0.46, 0.2],
+        [0.24, 0.52, 0.16],
+        [0.06, 0.34, 0.42],
+      ],
+      ([x, y, z]) => [['ball', x, y, z, 0.1, 0.1, 0.1, '#ef4444']],
+    ),
+  ],
+  flower: [
+    ['drum', 0, 0.26, 0, 0.07, 0.52, 0.07, LEAF],
+    ['ball', 0.14, 0.18, 0, 0.26, 0.08, 0.14, LEAF],
+    ...each([0, 1, 2, 3, 4], (i) => {
+      const a = (i * Math.PI * 2) / 5;
+      return [['ball', Math.cos(a) * 0.19, 0.6, Math.sin(a) * 0.19, 0.27, 0.12, 0.27, '', 'sway']];
+    }),
+    ['ball', 0, 0.64, 0, 0.2, 0.16, 0.2, GOLD, 'sway'],
+  ],
+  mushroom: [
+    ['drum', 0, 0.2, 0, 0.28, 0.4, 0.28, WHITE],
+    ['dome', 0, 0.54, 0, 0.84, 0.4, 0.84, ''],
+    ...each(
+      [
+        [0.18, 0.16],
+        [-0.2, 0.1],
+        [0.02, -0.24],
+      ],
+      ([x, z]) => [['ball', x, 0.64, z, 0.17, 0.12, 0.17, WHITE]],
+    ),
+  ],
+  rock: [
+    ['ball', -0.1, 0.2, 0, 0.74, 0.56, 0.7, ''],
+    ['ball', 0.24, 0.14, 0.14, 0.46, 0.4, 0.44, '#7b8aa0'],
+    ['ball', 0.06, 0.36, -0.1, 0.42, 0.34, 0.4, '#aebccd'],
+  ],
+  snowman: [
+    ['ball', 0, 0.26, 0, 0.68, 0.58, 0.68, WHITE],
+    ['ball', 0, 0.68, 0, 0.46, 0.44, 0.46, WHITE],
+    ...each([-0.08, 0.08], (x) => [['ball', x, 0.74, 0.2, 0.07, 0.07, 0.06, DARK]]),
+    ['ball', 0, 0.68, 0.28, 0.07, 0.07, 0.2, '#f97316'],
+    ['drum', 0, 0.9, 0, 0.44, 0.04, 0.44, DARK],
+    ['drum', 0, 0.99, 0, 0.28, 0.2, 0.28, DARK],
+    ...each([0.24, 0.38], (y) => [['ball', 0, y, 0.33, 0.07, 0.07, 0.05, DARK]]),
+  ],
+  campfire: [
+    ['drum', 0, 0.09, 0, 0.16, 0.8, 0.16, WOOD, 'lie'],
+    ['box', 0, 0.09, 0, 0.16, 0.16, 0.8, WOOD],
+    ['flame', 0, 0.42, 0, 0.44, 0.7, 0.44, '#ff9f1c', 'flicker'],
+    ['flame', 0, 0.32, 0, 0.24, 0.42, 0.24, '#ffe066', 'flicker'],
+  ],
+};
+
+const PARTS = { ...BUILDINGS, ...HOME, ...OUTSIDE, ...VEHICLES, ...FRIENDS };
+
 export const partsOf = (kind) => PARTS[kind] ?? PARTS.block;
 export const colourOf = (part, block) => part[7] || COLOUR[block.c];

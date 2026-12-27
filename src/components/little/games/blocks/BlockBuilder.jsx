@@ -1,156 +1,203 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Blocks, Copy, Eraser, Globe2, House, Lightbulb, Moon, Paintbrush, Play, RotateCcw, RotateCw, Square, Star, Sun, Undo2, Volume2, VolumeX,
+  Blocks,
+  Copy,
+  Globe2,
+  House,
+  Lightbulb,
+  LogOut,
+  Moon,
+  RotateCcw,
+  RotateCw,
+  SkipForward,
+  Star,
+  Sun,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { GameBackButton } from '../../../shared/Navigation.jsx';
 import HandHint from '../../HandHint.jsx';
 import { stopGuide } from '../../../../data/guideVoice.js';
 import { rewardClaimToken } from '../../../../data/playerRewards.js';
 import { COLOURS, GRID, PIECE, PIECES, worldArt } from './blockCatalog.js';
-import { canPlace, compare, paintAt, place, removeAt, turnFor } from './blockLogic.js';
+import { LINES } from './blockHand.js';
+import { compare } from './blockLogic.js';
+import { copied, painted, removed, spun, turned, whole } from './blockPick.js';
 import { centred, CHALLENGES, STARTS } from './blockPlans.js';
-import { readSave, writeSave } from './blockStore.js';
+import * as shelfOf from './blockStore.js';
 import { SAY } from './blockWords.js';
-import { createBlockWorld } from './blockWorld.js';
 import BlockPickers from './BlockPickers.jsx';
+import BlockShelf from './BlockShelf.jsx';
+import { PickBar, SideTools, SteeringWheel, Tool } from './BlockTools.jsx';
+import { iconOf, useBlockWorld, useIcons } from './useBlockWorld.js';
 
 const NONE = [];
-const UNDOS = 40;
-const Tool = ({ icon, word, label, className = '', ...rest }) => {
-  const Icon = icon;
-  return (
-  <button type="button" className={`bk-tool ${className}`} aria-label={label ?? word} {...rest}>
-    <Icon aria-hidden="true" /><b aria-hidden="true">{word}</b>
-  </button>
-  );
-};
+const UNDOS = 60;
 
-export default function BlockBuilder({ playerId, bigKid, playSfx, speak, soundOn, onToggleSound, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange }) {
+export default function BlockBuilder({
+  playerId,
+  bigKid,
+  playSfx,
+  speak,
+  soundOn,
+  onToggleSound,
+  cancelNarration,
+  onBack,
+  onCelebrate,
+  onGameEvent,
+  onPhaseChange,
+}) {
   const big = Boolean(bigKid);
   const size = big ? GRID.big : GRID.little;
-  const [save, setSave] = useState(() => readSave(playerId, size));
+  const [save, setSave] = useState(() => shelfOf.readSave(playerId, size));
   const saved = useRef(save);
-  const [copying, setCopying] = useState(null); // { id, target, blocks }
+  const [copying, setCopying] = useState(null); // { id, target, blocks, picture }
   const [tool, setTool] = useState('add');
+  const [shelf, setShelf] = useState('build');
   const [piece, setPiece] = useState('block');
   const [colour, setColour] = useState('red');
-  const [going, setGoing] = useState(false);
+  const [hand, setHand] = useState(null); // { k, r }: he turned this piece, so the next one goes the same way
+  const [picks, setPicks] = useState(NONE);
+  const [alive, setAlive] = useState(null); // what is moving, after Go
+  const [riding, setRiding] = useState(false);
   const [open, setOpen] = useState(null);
-  const [icons, setIcons] = useState({});
   const [thumbs, setThumbs] = useState({});
   const [undoable, setUndoable] = useState(0);
-  const [broken, setBroken] = useState(false);
   const [touched, setTouched] = useState(false);
-  const host = useRef(null), world = useRef(null), history = useRef({}), build = useRef(false), aimSpot = useRef(null);
-  const told = useRef(new Set()), alive = useRef(null);
-  useEffect(() => () => clearTimeout(alive.current), []);
+  const root = useRef(null),
+    host = useRef(null),
+    act = useRef({});
+  const history = useRef({}),
+    dropIn = useRef(false),
+    last = useRef(-1),
+    told = useRef(new Set()),
+    waking = useRef(null);
+  const { world, broken } = useBlockWorld(host, act, size);
 
-  const blocks = copying ? copying.blocks : save.builds[save.world] ?? NONE;
-  const context = copying ? 'copy' : save.world;
-  const result = copying ? compare(copying.target, copying.blocks, size) : null;
+  const blocks = copying ? copying.blocks : (shelfOf.currentBlocks(save) ?? NONE);
+  const context = copying ? 'copy' : shelfOf.currentId(save);
+  const result = useMemo(() => (copying ? compare(copying.target, copying.blocks, size) : null), [copying, size]);
   const done = Boolean(result?.done);
-  const fixed = PIECE[piece].fixed;
+  const going = Boolean(alive);
+  // Building together: the next block glows, and a tap anywhere adds it.
+  const together = Boolean(copying) && !big;
+  const nextOne = together && !done ? result.missing[0] : null;
 
   const sound = useRef(soundOn);
-  useEffect(() => { sound.current = soundOn; }, [soundOn]);
-  const say = useCallback((line) => { if (sound.current) speak?.(line); }, [speak]);
+  useEffect(() => {
+    sound.current = soundOn;
+  }, [soundOn]);
+  const say = useCallback(
+    (line) => {
+      if (sound.current) speak?.(line);
+    },
+    [speak],
+  );
   // How a tool works is said once, so it never nags.
-  const tell = (line) => { if (!told.current.has(line)) { told.current.add(line); say(line); } };
+  const tell = (line) => {
+    if (!line || told.current.has(line)) return false;
+    told.current.add(line);
+    say(line);
+    return true;
+  };
 
-  const store = useCallback((change) => {
-    const next = { ...saved.current, ...change };
-    saved.current = next;
-    writeSave(playerId, next);
-    setSave(next);
-  }, [playerId]);
+  const store = useCallback(
+    (change) => {
+      const next = { ...saved.current, ...change };
+      saved.current = next;
+      shelfOf.writeSave(playerId, next);
+      setSave(next);
+    },
+    [playerId],
+  );
+
+  // The board as it is this instant: fingers can be quicker than the screen.
+  const board = useRef({ blocks, picks });
+  useEffect(() => {
+    board.current = { blocks, picks };
+  }, [blocks, picks]);
+  const choosePicks = (list) => {
+    board.current.picks = list;
+    setPicks(list);
+  };
+
+  const rest = () => {
+    clearTimeout(waking.current);
+    world.current?.live(false);
+    setAlive(null);
+  };
+  useEffect(() => () => clearTimeout(waking.current), []);
 
   const setBlocks = (next) => {
     if (copying) setCopying({ ...copying, blocks: next });
-    else store({ builds: { ...saved.current.builds, [saved.current.world]: next } });
+    else store(shelfOf.withBlocks(saved.current, next));
   };
-
+  const wake = () => {
+    const found = world.current?.live(true) ?? { acts: [], rides: 0, buttons: 0 };
+    setAlive(found);
+    const lines = [
+      found.buttons && SAY.button,
+      found.rides && (found.acts.some((a) => a === 'ride' || a === 'drive') ? SAY.ride : SAY.steer),
+    ];
+    if (!lines.some((line) => tell(line)) && found.acts.length) tell(SAY.alive);
+    return found.acts;
+  };
   const win = (state) => {
     playSfx?.('complete');
     say(SAY.copied);
-    // What he has built comes alive by itself.
-    clearTimeout(alive.current);
-    alive.current = setTimeout(() => { if (world.current) { const acts = world.current.live(true); setGoing(true); if (acts.some((one) => ['drive', 'fly', 'hover'].includes(one))) tell(SAY.steer); } }, 1900);
-    if (!saved.current.done.includes(state.id)) {
-      store({ done: [...saved.current.done, state.id] });
-      onCelebrate?.('You copied it!', 3, 0, 'blockbuilder', { quiet: true, rewardToken: rewardClaimToken('blockbuilder', `copy-${state.id}`) });
-      onGameEvent?.('blockbuilder', 'level_completed');
-    }
+    clearTimeout(waking.current);
+    waking.current = setTimeout(wake, 1900);
+    if (saved.current.done.includes(state.id)) return;
+    store({ done: [...saved.current.done, state.id] });
+    const rewardToken = rewardClaimToken('blockbuilder', `copy-${state.id}`);
+    onCelebrate?.('You copied it!', 3, 0, 'blockbuilder', { quiet: true, rewardToken });
+    onGameEvent?.('blockbuilder', 'level_completed');
   };
 
-  // Every change can be undone, and is saved at once.
-  const change = (next) => {
-    const stack = history.current[context] ?? [];
-    history.current[context] = [...stack.slice(1 - UNDOS), blocks];
-    setUndoable(history.current[context].length);
-    setGoing(false);
+  // Every change can be undone, and is saved at once. A line drawn in one go is one change.
+  const change = (next, { same = false, last: at = -1, picks: after = NONE, turned: byHand = false } = {}) => {
+    if (!same) {
+      const stack = history.current[context] ?? [];
+      history.current[context] = [...stack.slice(1 - UNDOS), board.current.blocks];
+      setUndoable(history.current[context].length);
+    }
+    last.current = at;
+    board.current = { blocks: next, picks: after };
+    setPicks(after);
+    setAlive(null);
     setTouched(true);
+    if (byHand && next[at]) setHand({ k: next[at].k, r: next[at].r });
     setBlocks(next);
     if (copying && compare(copying.target, next, size).done) win(copying);
   };
 
-  const candidate = (hit) => {
-    const [x, y, z] = hit.cell;
-    return { k: piece, x, y, z, c: fixed ?? colour, r: turnFor(blocks, piece, x, y, z, size) };
-  };
-
-  // Building together: the next block glows, and a tap anywhere adds it.
-  const together = Boolean(copying) && !big, nextOne = together && !done ? result.missing[0] : null;
-  const act = useRef({});
   useEffect(() => {
     act.current = {
-      aim(hit) {
-        aimSpot.current = hit;
-        if (nextOne && !going) return { block: nextOne };
-        if (!hit || going || done) return null;
-        if (tool !== 'add') return { mark: hit.index };
-        const block = candidate(hit);
-        return canPlace(blocks, block, size) ? { block } : null;
+      now: () => ({ ...board.current, size, tool, piece, colour, hand, next: nextOne, locked: done }),
+      change,
+      picks: choosePicks,
+      sound: (name) => playSfx?.(name),
+      touched: () => setTouched(true),
+      drop: (left) => {
+        if (left % 4 === 0) playSfx?.(left ? 'tap' : 'sparkle');
       },
-      tap(hit) {
-        setTouched(true);
-        if (nextOne && !going) { playSfx?.('clack'); change([...blocks, nextOne]); return; }
-        if (going || done) { playSfx?.('boing'); return; }
-        const next = tool === 'add' ? place(blocks, candidate(hit), size)
-          : tool === 'off' ? removeAt(blocks, hit.index) : paintAt(blocks, hit.index, colour);
-        if (!next) { if (tool === 'add') playSfx?.('oops'); return; }
-        playSfx?.(tool === 'add' ? 'clack' : tool === 'off' ? 'pop' : 'chime');
-        change(next);
+      press: ({ kind, list }) => {
+        const jet = kind === 'switch' && list.some((i) => board.current.blocks[i].k === 'jet');
+        playSfx?.(jet ? 'launch' : kind === 'switch' ? 'clank' : kind === 'door' ? 'doorbell' : 'tock');
       },
-      drop(left) { if (left % 4 === 0) playSfx?.(left ? 'tap' : 'sparkle'); },
+      ride: (inside) => {
+        setRiding(inside);
+        if (inside) playSfx?.('whistle');
+      },
+      horn: (kind) => playSfx?.(kind === 'track' ? 'whistle' : 'boing'),
+      station: () => playSfx?.('chime'),
+      couple: () => playSfx?.('clank'),
     };
   });
 
   useEffect(() => {
     onPhaseChange?.('play');
-    const canvas = document.createElement('canvas');
-    canvas.className = 'bk-canvas';
-    canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'Your blocks. Tap to add one.');
-    host.current.prepend(canvas);
-    let made = null;
-    try {
-      made = createBlockWorld(canvas, {
-        size,
-        reduced: Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches),
-        onAim: (hit) => act.current.aim?.(hit),
-        onTap: (hit) => act.current.tap?.(hit),
-        onDrop: (left) => act.current.drop?.(left),
-        onLost: () => setBroken(true),
-      });
-      world.current = made;
-    } catch (error) {
-      console.warn('Block Builder needs 3D pictures', error);
-      canvas.remove();
-      queueMicrotask(() => setBroken(true));
-    }
-    return () => { world.current = null; made?.dispose(); canvas.remove(); stopGuide(); };
-  }, [size, onPhaseChange]);
-
+  }, [onPhaseChange]);
   const greeted = useRef(false);
   useEffect(() => {
     if (greeted.current) return;
@@ -158,80 +205,205 @@ export default function BlockBuilder({ playerId, bigKid, playSfx, speak, soundOn
     if (!blocks.length) say(SAY.start);
   }, [blocks.length, say]);
 
-  useEffect(() => { world.current?.setWorld(save.world); }, [save.world]);
-  useEffect(() => { world.current?.setNight(save.night); }, [save.night]);
   useEffect(() => {
-    world.current?.setBlocks(blocks, build.current);
-    build.current = false;
+    world.current?.setWorld(save.world);
+  }, [world, save.world]);
+  useEffect(() => {
+    world.current?.setNight(save.night);
+  }, [world, save.night]);
+  useEffect(() => {
+    world.current?.setBlocks(blocks, dropIn.current);
+    dropIn.current = false;
     if (nextOne) world.current?.preview(nextOne);
     // Only a new block, not every redraw, moves the glow on.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [blocks, together]);
-
-  // Little pictures of each piece, in the colour now chosen.
   useEffect(() => {
-    if (!world.current) return;
-    setIcons(Object.fromEntries(PIECES.map((p) => [p.id, world.current.picture([{ k: p.id, x: 0, y: 0, z: 0, c: p.fixed ?? colour, r: 0 }], 96)])));
-  }, [colour, size]);
+    world.current?.setPicks(picks);
+  }, [world, picks, blocks]);
 
+  const shownPieces = useMemo(
+    () => (copying ? PIECES.filter((p) => copying.target.some((b) => b.k === p.id)) : PIECES.filter((p) => p.shelf === shelf)),
+    [copying, shelf],
+  );
+  const shownColours = copying ? COLOURS.filter((c) => copying.target.some((b) => b.c === c.id && !PIECE[b.k].fixed)) : COLOURS;
+  const icons = useIcons(world, shownPieces, colour, hand);
+
+  // ---- the shelf of pieces and the tools ------------------------------------
+  const choose = (id) => {
+    rest();
+    choosePicks(NONE);
+    last.current = -1;
+    setPiece(id);
+    setHand(null);
+    setTool('add');
+    playSfx?.('tap');
+    const { rides } = PIECE[id];
+    if (rides && !blocks.some((b) => b.k === rides)) tell(SAY.needs[rides]);
+    else if (LINES.has(id)) tell(SAY.line);
+  };
+  const chooseColour = (id) => {
+    rest();
+    setColour(id);
+    const next = painted(blocks, picks, id);
+    if (next) {
+      playSfx?.('chime');
+      change(next.blocks, { picks });
+      return;
+    }
+    playSfx?.('tap');
+    if (tool === 'off' || tool === 'turn') setTool('add');
+  };
+  const chooseTool = (id) => {
+    rest();
+    // With blocks picked, the tool works on all of them at once.
+    if (picks.length && id !== 'pick') {
+      const next =
+        id === 'turn' ? turned(blocks, picks, size) : id === 'off' ? removed(blocks, picks) : painted(blocks, picks, colour);
+      playSfx?.(!next ? 'oops' : id === 'turn' ? 'swish' : id === 'off' ? 'pop' : 'chime');
+      if (next) change(next.blocks, { picks: next.picks });
+      return;
+    }
+    // Turn starts with the block he has just put down.
+    if (id === 'turn' && blocks[last.current]) {
+      const next = spun(blocks, last.current, size);
+      playSfx?.(next ? 'swish' : 'oops');
+      if (next) change(next, { last: last.current, turned: true });
+      setTool('turn');
+      return;
+    }
+    playSfx?.('tap');
+    choosePicks(NONE);
+    const next = tool === id ? 'add' : id;
+    setTool(next);
+    if (next !== 'add') tell(SAY[next]);
+  };
+  const withPicks = (make, noise) => () => {
+    const next = make();
+    playSfx?.(next ? noise : 'oops');
+    if (next) change(next.blocks, { picks: next.picks });
+  };
+  const undo = () => {
+    const before = history.current[context]?.pop();
+    if (!before) return;
+    setUndoable(history.current[context].length);
+    rest();
+    last.current = -1;
+    choosePicks(NONE);
+    playSfx?.('swish');
+    setBlocks(before);
+  };
+
+  // ---- Go! ------------------------------------------------------------------
+  const toggleGo = () => {
+    choosePicks(NONE);
+    if (going) {
+      rest();
+      playSfx?.('tap');
+      return;
+    }
+    if (!blocks.length) {
+      playSfx?.('oops');
+      say(SAY.start);
+      return;
+    }
+    const acts = wake();
+    playSfx?.(
+      acts.includes('ride') || acts.includes('drive')
+        ? 'whistle'
+        : acts.includes('fly') || acts.includes('hover')
+          ? 'launch'
+          : 'sparkle',
+    );
+    if (!copying && blocks.length >= 8 && !save.cheered) {
+      store({ cheered: true });
+      onCelebrate?.('It’s alive!', 2, 0, 'blockbuilder', {
+        quiet: true,
+        rewardToken: rewardClaimToken('blockbuilder', 'first-go'),
+      });
+      onGameEvent?.('blockbuilder', 'level_completed');
+    }
+  };
+
+  // ---- his builds, worlds and pictures --------------------------------------
   const openPicker = (which) => {
-    setGoing(false);
-    world.current?.live(false);
+    rest();
+    choosePicks(NONE);
     playSfx?.('tap');
     if (world.current && which !== 'worlds') {
-      const list = which === 'start' ? STARTS.map((s) => [s.id, s.make().filter((b) => b.y > 0 || !['tree', 'dino', 'person', 'lamp'].includes(b.k))]) : CHALLENGES.map((c) => [c.id, c.blocks]);
-      const kept = which === 'start' ? save.kept[save.world] : null;
-      if (kept) list.push(['kept', kept]);
-      setThumbs({ ...Object.fromEntries(list.map(([id, items]) => [id, world.current.picture(items, 220)])) });
+      const ground = new Set(['tree', 'pine', 'dino', 'person', 'lamp']);
+      const list =
+        which === 'copy'
+          ? CHALLENGES.map((c) => [c.id, c.blocks])
+          : [
+              ...STARTS.map((s) => [s.id, s.make().filter((b) => b.y > 0 || !ground.has(b.k))]),
+              ...shelfOf.onShelf(save).map((item) => [item.id, item.blocks]),
+            ];
+      const urls = world.current.pictures(
+        list.map(([, items]) => items),
+        220,
+      );
+      setThumbs(Object.fromEntries(list.map(([id], i) => [id, urls[i]])));
     }
     setOpen(which);
     say(which === 'worlds' ? SAY.worlds : SAY.choose);
   };
-
-  // A ready-made build (or the one before it) replaces the board; the old one is
-  // kept so it can be brought back.
-  const replace = (next, animate) => {
-    setOpen(null);
-    // An untouched ready-made is not worth keeping over the child's own build.
-    const own = blocks.length && !STARTS.some((s) => JSON.stringify(centred(s.make(), size)) === JSON.stringify(blocks));
-    if (own) store({ kept: { ...saved.current.kept, [save.world]: blocks } });
-    build.current = animate;
+  const fresh = () => {
     setTool('add');
-    change(next);
+    setHand(null);
+    last.current = -1;
+    choosePicks(NONE);
   };
-
-  const undo = () => {
-    const last = history.current[context]?.pop();
-    if (!last) return;
-    setUndoable(history.current[context].length);
-    setGoing(false);
-    playSfx?.('swish');
-    setBlocks(last);
+  // A ready-made he has not touched is not worth a place on his shelf.
+  const tidied = () => {
+    const now = shelfOf.currentBlocks(saved.current);
+    const plain = now && STARTS.some((s) => JSON.stringify(centred(s.make(), size)) === JSON.stringify(now));
+    return plain ? { ...saved.current, ...shelfOf.without(saved.current, shelfOf.currentId(saved.current)) } : saved.current;
   };
-
+  // Something new goes beside what he had; nothing he made is ever replaced.
+  const begin = (next, animate) => {
+    const from = tidied();
+    if (!shelfOf.hasRoom(from)) {
+      playSfx?.('oops');
+      say(SAY.full);
+      return;
+    }
+    setOpen(null);
+    fresh();
+    dropIn.current = animate;
+    store({ ...from, ...shelfOf.withNew(from, next) });
+    setUndoable(0);
+    playSfx?.(animate ? 'pop' : 'whoosh');
+  };
+  const goTo = (from, more) => {
+    setOpen(null);
+    fresh();
+    store({ ...from, ...more });
+    setUndoable(history.current[shelfOf.currentId(saved.current)]?.length ?? 0);
+    playSfx?.('pop');
+  };
   const startCopy = (challenge) => {
     setOpen(null);
     history.current.copy = [];
     setUndoable(0);
     const target = centred(challenge.blocks, size);
     setCopying({ id: challenge.id, target, blocks: NONE, picture: thumbs[challenge.id] });
-    setTool('add');
+    fresh();
     setPiece(target[0].k);
-    setColour(target[0].c === 'white' && PIECE[target[0].k].fixed ? colour : target[0].c);
+    const first = target.find((b) => !PIECE[b.k].fixed);
+    if (first) setColour(first.c);
     say(big ? SAY.copy : SAY.together);
   };
   const leaveCopy = () => {
-    clearTimeout(alive.current);
+    rest();
     setCopying(null);
-    setGoing(false);
-    setTool('add');
-    setUndoable(history.current[save.world]?.length ?? 0);
+    fresh();
+    setUndoable(history.current[shelfOf.currentId(saved.current)]?.length ?? 0);
   };
-
   // The bulb shows the next block to add, or the one that does not belong.
   const hint = () => {
     if (!result || done) return;
-    setGoing(false);
+    rest();
     say(SAY.hint);
     playSfx?.('sparkle');
     if (result.extra.length) {
@@ -242,109 +414,169 @@ export default function BlockBuilder({ playerId, bigKid, playSfx, speak, soundOn
     const next = result.missing[0];
     setTool('add');
     setPiece(next.k);
+    setHand(null);
     if (!PIECE[next.k].fixed) setColour(next.c);
     world.current?.preview(next);
   };
-
-  const toggleGo = () => {
-    if (going) {
-      world.current?.live(false);
-      setGoing(false);
-      playSfx?.('tap');
-      return;
-    }
-    if (!blocks.length) { playSfx?.('oops'); say(SAY.start); return; }
-    const acts = world.current?.live(true) ?? [];
-    setGoing(true);
-    playSfx?.(acts.includes('fly') || acts.includes('hover') ? 'launch' : acts.includes('drive') ? 'whistle' : 'sparkle');
-    if (acts.some((one) => ['drive', 'fly', 'hover'].includes(one))) say(SAY.steer);
-    else if (acts.length) say(SAY.alive);
-    if (!copying && blocks.length >= 8 && !save.cheered) {
-      store({ cheered: true });
-      onCelebrate?.('It’s alive!', 2, 0, 'blockbuilder', { quiet: true, rewardToken: rewardClaimToken('blockbuilder', 'first-go') });
-      onGameEvent?.('blockbuilder', 'level_completed');
-    }
-  };
-
-  const choose = (nextPiece) => { setPiece(nextPiece); setTool('add'); setGoing(false); world.current?.live(false); playSfx?.('tap'); };
-  const paintWith = (id) => { setColour(id); setTool((t) => (t === 'off' ? 'add' : t)); setGoing(false); world.current?.live(false); playSfx?.('tap'); };
-  const pickTool = (next) => {
-    setGoing(false);
-    world.current?.live(false);
+  const turnView = (by) => () => {
+    world.current?.turn(by * (Math.PI / 4));
     playSfx?.('tap');
-    const value = tool === next ? 'add' : next;
-    setTool(value);
-    if (value !== 'add') tell(value === 'off' ? SAY.off : SAY.paint);
   };
-
-  const rootRef = useRef(null);
-  const shelfPieces = copying ? PIECES.filter((p) => copying.target.some((b) => b.k === p.id)) : PIECES;
-  const shelfColours = copying ? COLOURS.filter((c) => copying.target.some((b) => b.c === c.id && !PIECE[b.k].fixed)) : COLOURS;
 
   return (
-    <div ref={rootRef} className={`bk ${big ? '' : 'bk-little'}`} data-together={together || undefined}>
-      <div className="bk-back">
-        <GameBackButton label="Back" onClick={() => { if (copying) { leaveCopy(); return; } cancelNarration?.(); stopGuide(); onBack?.(); }} />
-      </div>
-      <button type="button" className="bk-sound" aria-label={soundOn ? 'Mute sound' : 'Turn sound on'} onClick={onToggleSound}>
-        {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
-      </button>
+    <div
+      ref={root}
+      className={`bk ${big ? '' : 'bk-little'}`}
+      data-together={together || undefined}
+      data-copying={Boolean(copying) || undefined}
+      data-riding={riding || undefined}
+    >
+      <header className="bk-top">
+        <GameBackButton
+          label="Back"
+          onClick={() => {
+            if (copying) {
+              leaveCopy();
+              return;
+            }
+            cancelNarration?.();
+            stopGuide();
+            onBack?.();
+          }}
+        />
+        <nav className="bk-places" aria-label="Builds and places">
+          {!copying && <Tool icon={House} word="Mine" label="My builds" onClick={() => openPicker('start')} />}
+          {!copying && <Tool icon={Globe2} word="World" onClick={() => openPicker('worlds')} />}
+          <Tool
+            icon={big ? Copy : Blocks}
+            word={big ? 'Pictures' : 'Build'}
+            label={big ? 'Copy a picture' : 'Build a picture together'}
+            aria-pressed={Boolean(copying)}
+            onClick={() => (copying ? leaveCopy() : openPicker('copy'))}
+          />
+          <Tool
+            icon={save.night ? Sun : Moon}
+            word={save.night ? 'Day' : 'Night'}
+            onClick={() => {
+              store({ night: !save.night });
+              playSfx?.('chime');
+              say(save.night ? SAY.day : SAY.night);
+            }}
+          />
+        </nav>
+        <button type="button" className="bk-sound" aria-label={soundOn ? 'Mute sound' : 'Turn sound on'} onClick={onToggleSound}>
+          {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
+        </button>
+      </header>
 
-      <nav className="bk-left" aria-label="Start and places">
-        {!copying && <Tool icon={House} word="Start" label="Ready-made builds" onClick={() => openPicker('start')} />}
-        {!copying && <Tool icon={Globe2} word="World" onClick={() => openPicker('worlds')} />}
-        <Tool icon={big ? Copy : Blocks} word={big ? 'Copy' : 'Build'} label={big ? 'Copy a picture' : 'Build a picture together'} aria-pressed={Boolean(copying)} onClick={() => (copying ? leaveCopy() : openPicker('copy'))} />
-        <Tool icon={save.night ? Sun : Moon} word={save.night ? 'Day' : 'Night'} onClick={() => { store({ night: !save.night }); playSfx?.('chime'); say(save.night ? SAY.day : SAY.night); }} />
-      </nav>
-
-      <main ref={host} className="bk-stage" data-night={save.night || undefined} data-off={tool === 'off' || undefined} style={{ backgroundImage: `url(${worldArt(copying ? 'meadow' : save.world)})` }}>
+      <main
+        ref={host}
+        className="bk-stage"
+        data-night={save.night || undefined}
+        data-tool={tool}
+        style={{ backgroundImage: `url(${worldArt(copying ? 'meadow' : save.world)})` }}
+      >
         {broken && <p className="bk-broken">The blocks cannot be drawn just now. Go back and try again.</p>}
-        <button type="button" className="bk-turn is-left" aria-label="Turn the view left" onClick={() => { world.current?.turn(-Math.PI / 4); playSfx?.('tap'); }}><RotateCcw aria-hidden="true" /></button>
-        <button type="button" className="bk-turn is-right" aria-label="Turn the view right" onClick={() => { world.current?.turn(Math.PI / 4); playSfx?.('tap'); }}><RotateCw aria-hidden="true" /></button>
+        {!riding && (
+          <>
+            <button type="button" className="bk-turn is-left" aria-label="Turn the view left" onClick={turnView(-1)}>
+              <RotateCcw aria-hidden="true" />
+            </button>
+            <button type="button" className="bk-turn is-right" aria-label="Turn the view right" onClick={turnView(1)}>
+              <RotateCw aria-hidden="true" />
+            </button>
+          </>
+        )}
         <span className="bk-spot" />
-        {copying && (
+        {picks.length > 0 && !going && (
+          <PickBar
+            onWhole={() => {
+              playSfx?.('sparkle');
+              choosePicks(whole(blocks, picks));
+            }}
+            onCopy={withPicks(() => copied(blocks, picks, size), 'pop')}
+            onDone={() => {
+              playSfx?.('tap');
+              choosePicks(NONE);
+              setTool('add');
+            }}
+          />
+        )}
+        {alive?.rides > 0 && !riding && (
+          <button type="button" className="bk-ride" aria-label="Ride inside" onClick={() => world.current?.ride()}>
+            <SteeringWheel />
+            <b aria-hidden="true">Ride</b>
+          </button>
+        )}
+        {riding && (
+          <div className="bk-inside">
+            <Tool icon={LogOut} word="Out" label="Get out" onClick={() => world.current?.ride(null)} />
+            {alive?.rides > 1 && (
+              <Tool icon={SkipForward} word="Next" label="Ride in the next one" onClick={() => world.current?.ride()} />
+            )}
+          </div>
+        )}
+        {copying && !riding && (
           <div className="bk-target" data-done={done || undefined}>
             <img src={copying.picture} alt="The picture to copy" draggable={false} />
             <span className="bk-pips" aria-label={`${result.found} of ${result.total} blocks right`}>
-              {copying.target.map((_, i) => <i key={i} data-on={i < result.found || undefined} />)}
+              {copying.target.map((_, i) => (
+                <i key={i} data-on={i < result.found || undefined} />
+              ))}
             </span>
-            {done
-              ? <button type="button" className="bk-next" aria-label="More pictures" onClick={() => openPicker('copy')}><Star aria-hidden="true" /><b aria-hidden="true">More</b></button>
-              : big && <button type="button" className="bk-hint" aria-label="Show me the next block" onClick={hint}><Lightbulb aria-hidden="true" /></button>}
+            {done ? (
+              <button type="button" className="bk-next" aria-label="More pictures" onClick={() => openPicker('copy')}>
+                <Star aria-hidden="true" />
+                <b aria-hidden="true">More</b>
+              </button>
+            ) : (
+              big && (
+                <button type="button" className="bk-hint" aria-label="Show me the next block" onClick={hint}>
+                  <Lightbulb aria-hidden="true" />
+                </button>
+              )
+            )}
           </div>
         )}
       </main>
 
-      <nav className="bk-right" aria-label="Tools">
-        <Tool icon={Undo2} word="Undo" disabled={!undoable} onClick={undo} />
-        <Tool icon={Paintbrush} word="Paint" aria-pressed={tool === 'paint'} onClick={() => pickTool('paint')} />
-        <Tool icon={Eraser} word="Off" label="Take a block off" className="bk-off" aria-pressed={tool === 'off'} onClick={() => pickTool('off')} />
-        <Tool icon={going ? Square : Play} word={going ? 'Stop' : 'Go'} label={going ? 'Stop' : 'Bring it to life'} className="bk-go" aria-pressed={going} onClick={toggleGo} />
-      </nav>
+      <SideTools {...{ tool, going, undoable }} onUndo={undo} onTool={chooseTool} onGo={toggleGo} />
+      <BlockShelf
+        tabs={!copying}
+        pieces={shownPieces}
+        colours={shownColours}
+        iconOf={iconOf(colour, hand)}
+        piece={tool === 'add' ? piece : null}
+        {...{ shelf, icons, colour }}
+        onShelf={(id) => {
+          setShelf(id);
+          playSfx?.('tap');
+        }}
+        onPiece={choose}
+        onColour={chooseColour}
+      />
 
-      <div className="bk-shelf">
-        <div className="bk-pieces" role="group" aria-label="Pieces">
-          {shelfPieces.map((p) => (
-            <button key={p.id} type="button" className="bk-piece" aria-label={p.word} aria-pressed={tool === 'add' && piece === p.id} onClick={() => choose(p.id)}>
-              {icons[p.id] && <img src={icons[p.id]} alt="" draggable={false} />}
-              <b aria-hidden="true">{p.word}</b>
-            </button>
-          ))}
-        </div>
-        <div className="bk-colours" role="group" aria-label="Colours">
-          {shelfColours.map((c) => (
-            <button key={c.id} type="button" className="bk-colour" aria-label={c.id} aria-pressed={colour === c.id} onClick={() => paintWith(c.id)}><i style={{ background: c.hex }} /></button>
-          ))}
-        </div>
-      </div>
-
-      <BlockPickers open={open} thumbs={thumbs} save={save} hasBlocks={blocks.length > 0} onClose={() => setOpen(null)}
-        onStart={(s) => { replace(centred(s.make(), size), true); playSfx?.('pop'); }}
-        onEmpty={() => { replace(NONE, false); playSfx?.('whoosh'); }}
-        onOld={() => { replace(save.kept[save.world], false); playSfx?.('pop'); }}
-        onWorld={(id) => { setOpen(null); store({ world: id }); setUndoable(history.current[id]?.length ?? 0); playSfx?.('pop'); }}
-        onCopy={startCopy} />
-      <HandHint show={!touched && !blocks.length && !open} mode="tap" from={() => rootRef.current?.querySelector('.bk-spot')} />
+      <BlockPickers
+        {...{ open, thumbs, save }}
+        onClose={() => setOpen(null)}
+        onStart={(s) => begin(centred(s.make(), size), true)}
+        onEmpty={() => begin(NONE, false)}
+        onOpen={(id) => {
+          const from = id === shelfOf.currentId(saved.current) ? saved.current : tidied();
+          goTo(from, shelfOf.withOpen(from, id));
+        }}
+        onArm={() => {
+          playSfx?.('tap');
+          say(SAY.bin);
+        }}
+        onBin={(id) => {
+          playSfx?.('whoosh');
+          store(shelfOf.without(saved.current, id));
+        }}
+        onWorld={(id) => goTo(tidied(), { world: id })}
+        onCopy={startCopy}
+      />
+      <HandHint show={!touched && !blocks.length && !open} mode="tap" from={() => root.current?.querySelector('.bk-spot')} />
     </div>
   );
 }

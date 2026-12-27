@@ -1,0 +1,44 @@
+// How a list of blocks is drawn: track in its right shape, and loads sitting on their wagons.
+import { PIECE } from './blockCatalog.js';
+import { flatKey, occupied, sinks } from './blockLogic.js';
+import { formOf } from './blockTracks.js';
+
+// Things are drawn a little smaller on a lorry than on the ground, so they fit.
+const LOADS = {
+  wagon: { size: 0.8, along: 0 },
+  lorry: { size: 0.66, along: -0.16 },
+  boat: { size: 0.52, along: 0.12 },
+  car: { size: 0.6, along: -0.05 },
+};
+
+// Something waiting on a slope stands on it. Once it moves, blockRides.js takes care of that.
+function onSlope(blocks, i, used) {
+  const b = blocks[i],
+    flat = used.get(flatKey(b.x, b.y, b.z));
+  if (!PIECE[b.k].rides || flat === undefined) return null;
+  const { k, r } = formOf(blocks, flat, used);
+  if (!k.endsWith('.slope')) return null;
+  return { sink: -0.5, tilt: r === b.r ? Math.PI / 4 : r === (b.r + 2) % 4 ? -Math.PI / 4 : 0 };
+}
+
+export function drawnOf(blocks, alive = false) {
+  const used = occupied(blocks),
+    low = sinks(blocks, used);
+  return blocks.map((b, i) => {
+    if (PIECE[b.k].flat) return { ...b, ...formOf(blocks, i, used) };
+    const load = low.get(i);
+    if (!load) return alive ? b : { ...b, ...onSlope(blocks, i, used) };
+    const lift = alive ? 0 : (onSlope(blocks, load.on, used)?.sink ?? 0);
+    const under = blocks[load.on],
+      { bed } = PIECE[under.k],
+      { size = 1, along = 0 } = LOADS[under.k] ?? {};
+    const angle = (under.r * Math.PI) / 2;
+    return {
+      ...b,
+      size,
+      sink: b.y - (under.y + bed + (b.y - under.y - 1) * size) + lift,
+      ox: Math.cos(angle) * along,
+      oz: Math.sin(angle) * along,
+    };
+  });
+}

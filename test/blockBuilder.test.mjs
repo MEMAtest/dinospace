@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { COLOUR, GRID, PIECE, PIECES, WORLDS } from '../src/components/little/games/blocks/blockCatalog.js';
+import { COLOUR, GRID, MAX_BUILDS, MAX_HEIGHT, PIECE, PIECES, SHELVES, WORLDS } from '../src/components/little/games/blocks/blockCatalog.js';
 import { canPlace, compare, groups, paintAt, pick, place, removeAt, turnFor } from '../src/components/little/games/blocks/blockLogic.js';
 import { centred, CHALLENGES, STARTS } from '../src/components/little/games/blocks/blockPlans.js';
-import { newSave, readSave, storageKey, unpack, writeSave } from '../src/components/little/games/blocks/blockStore.js';
+import { currentBlocks, firstKey, hasRoom, newSave, onShelf, readSave, storageKey, unpack, withBlocks, withNew, withOpen, without, writeSave } from '../src/components/little/games/blocks/blockStore.js';
 import { drive, extent, fly, wanderer } from '../src/components/little/games/blocks/blockLife.js';
 import { BLOCK_LINES } from '../src/components/little/games/blocks/blockWords.js';
 import { existsSync } from 'node:fs';
@@ -15,7 +15,7 @@ test('blocks stack, never overlap and stay on the board', () => {
   let blocks = place([], b('door', 1, 0, 1), 8);
   assert.equal(canPlace(blocks, b('block', 1, 1, 1), 8), false);
   assert.equal(canPlace(blocks, b('block', 8, 0, 1), 8), false);
-  assert.equal(canPlace(blocks, b('tree', 0, 9, 0), 8), false);
+  assert.equal(canPlace(blocks, b('tree', 0, MAX_HEIGHT - 1, 0), 8), false);
   blocks = place(blocks, b('block', 1, 2, 1), 8);
   assert.equal(blocks.length, 2);
   assert.equal(paintAt(blocks, 1, 'blue')[1].c, 'blue');
@@ -89,22 +89,45 @@ test('motion stays finite and wanderers stay on the board', () => {
   }
 });
 
-test('each child keeps one build in each world, and damage is dropped safely', () => {
+test('each child keeps a shelf of builds, and damage is dropped safely', () => {
   const storage = memory();
-  const save = { ...newSave(), world: 'moon', night: true, builds: { moon: [b('block', 1, 0, 1)] }, done: ['tower'] };
+  let save = { ...newSave(), world: 'moon', night: true, done: ['tower'] };
+  save = { ...save, ...withBlocks(save, [b('block', 1, 0, 1)], 10) };
+  save = { ...save, ...withNew(save, [b('dome', 2, 0, 2)], 20) };
+  assert.deepEqual(onShelf(save).map((item) => item.blocks[0].k), ['dome', 'block']);
+  assert.equal(currentBlocks(save)[0].k, 'dome');
+  save = { ...save, ...withOpen(save, 'first-moon') };
+  assert.equal(currentBlocks(save)[0].k, 'block');
   assert.ok(writeSave('amari', save, storage));
-  assert.equal(storageKey('amari'), 'amari_blocks_v1');
-  assert.deepEqual(readSave('amari', 10, storage), save);
-  assert.deepEqual(readSave('askia', 8, storage), newSave());
-  storage.setItem('askia_blocks_v1', '{broken');
-  assert.deepEqual(readSave('askia', 8, storage), newSave());
-  assert.equal(unpack([['block', 0, 0, 0, 'red', 0], ['block', 0, 0, 0, 'red', 0], ['__proto__', 1, 0, 0, 'red', 0], ['block', 99, 0, 0, 'red', 0], 7], 8).length, 1);
+  assert.equal(storageKey('amari'), 'amari_blocks_v2');
+  assert.deepEqual(readSave('amari', GRID.big, storage), save);
+  assert.deepEqual(readSave('askia', GRID.little, storage), newSave());
+  assert.equal(onShelf({ ...save, ...without(save, 'first-moon') }).length, 1);
+  assert.equal(onShelf({ ...save, ...withBlocks(save, []) }).length, 1, 'an empty board takes no room');
+  for (let i = 0; i < MAX_BUILDS; i += 1) save = { ...save, ...withNew(save, [b('block', 0, 0, 0)], 1000 + i) };
+  assert.equal(hasRoom(save), false);
+  storage.setItem('askia_blocks_v2', '{broken');
+  assert.deepEqual(readSave('askia', 10, storage), newSave());
+  assert.equal(unpack([['block', 0, 0, 0, 'red', 0], ['block', 0, 0, 0, 'red', 0], ['__proto__', 1, 0, 0, 'red', 0], ['block', 99, 0, 0, 'red', 0], ['track', 3, 0, 3, 'brown', 0, 99], 7], 8).length, 2);
+});
+
+test('builds from before the shelf move across, and the old save is left alone', () => {
+  const storage = memory(), old = JSON.stringify({ v: 1, world: 'river', night: true, builds: { river: [['block', 9, 0, 0, 'red', 0]] }, kept: { moon: [['tree', 0, 0, 9, 'green', 0]] }, done: ['hut'], cheered: true });
+  storage.setItem(firstKey('amari'), old);
+  const save = readSave('amari', GRID.big, storage);
+  assert.deepEqual([save.world, save.night, save.done, save.cheered], ['river', true, ['hut'], true]);
+  assert.deepEqual(currentBlocks(save), [b('block', 10, 0, 1)]);
+  assert.equal(onShelf(save).length, 2);
+  writeSave('amari', save, storage);
+  assert.equal(storage.getItem(firstKey('amari')), old);
+  assert.deepEqual(readSave('amari', GRID.big, storage), save);
 });
 
 test('catalogue, art and the line budget', () => {
   assert.ok(PIECES.every((p) => !p.fixed || COLOUR[p.fixed]));
   assert.ok(Object.keys(PIECE).length === PIECES.length);
   for (const w of WORLDS) assert.ok(existsSync(new URL(`../public/art/blocks/world-${w.id}.webp`, import.meta.url)));
+  assert.ok(PIECES.every((p) => SHELVES.some((s) => s.id === p.shelf)) && SHELVES.every((s) => PIECE[s.show].shelf === s.id));
   assert.ok(BLOCK_LINES.length <= 25 && BLOCK_LINES.join('').length <= 600);
 });
 

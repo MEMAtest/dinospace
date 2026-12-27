@@ -55,6 +55,12 @@ test('block builds are brought back world by world', () => {
   assert.deepEqual(JSON.parse(here.getItem('askia_blocks_v1')).builds, { moon: [[1, 2, 3]], river: [[4]] });
 });
 
+test('block builds on the shelf are all brought back', () => {
+  const here = makeStorage({ askia_blocks_v2: j({ v: 2, items: { a1: { world: 'moon', blocks: [[1, 2, 3]] } }, now: {} }) });
+  restoreSaves(here, { askia_blocks_v2: j({ v: 2, items: { b1: { world: 'moon', blocks: [[4]] } }, now: {} }) });
+  assert.deepEqual(Object.keys(JSON.parse(here.getItem('askia_blocks_v2')).items).sort(), ['a1', 'b1']);
+});
+
 test('both boys in one record are kept apart', () => {
   const here = makeStorage({ amari_letter_trace_progress_v1: j({ amari: { a: 1, b: 2, c: 3 } }), badges: j({ version: 1, players: { amari: ['x'] } }) });
   restoreSaves(here, { amari_letter_trace_progress_v1: j({ amari: {}, askia: { s: 1, t: 2, u: 3, v: 4 } }), badges: j({ version: 1, players: { askia: ['y'] } }) });

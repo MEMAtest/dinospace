@@ -1,0 +1,100 @@
+// The simple shapes every piece is made from. Each one fits a 1 x 1 x 1 box centred on its own middle.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+const cut = (draw, curveSegments = 1) => {
+  const shape = new THREE.Shape();
+  draw(shape);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false, curveSegments });
+  geo.translate(0, 0, -0.5);
+  return geo;
+};
+const wedge = () =>
+  cut((s) => {
+    s.moveTo(-0.5, -0.5);
+    s.lineTo(0.5, -0.5);
+    s.lineTo(0.5, 0.5);
+    s.closePath();
+  });
+// A block with a round way through it.
+const bridge = () =>
+  cut((s) => {
+    s.moveTo(-0.5, -0.5);
+    s.lineTo(-0.36, -0.5);
+    s.absarc(0, -0.5, 0.36, Math.PI, 0, true);
+    s.lineTo(0.5, -0.5);
+    s.lineTo(0.5, 0.5);
+    s.lineTo(-0.5, 0.5);
+    s.closePath();
+  }, 14);
+// Wide and tall enough for a train. It runs along x.
+const tunnel = () => {
+  const geo = cut((s) => {
+    s.moveTo(-0.5, -0.5);
+    s.lineTo(-0.41, -0.5);
+    s.lineTo(-0.41, -0.06);
+    s.absellipse(0, -0.06, 0.41, 0.34, Math.PI, 0, true);
+    s.lineTo(0.41, -0.5);
+    s.lineTo(0.5, -0.5);
+    s.lineTo(0.5, 0.3);
+    s.absellipse(0, 0.3, 0.5, 0.2, 0, Math.PI, false);
+    s.closePath();
+  }, 16);
+  geo.rotateY(Math.PI / 2);
+  return geo;
+};
+// Half a ball, stretched to fill its box.
+const dome = () => {
+  const geo = new THREE.SphereGeometry(0.5, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2);
+  geo.scale(1, 2, 1);
+  geo.translate(0, -0.5, 0);
+  return geo;
+};
+const spike = () => {
+  const geo = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1);
+  geo.rotateY(Math.PI / 4);
+  return geo.toNonIndexed();
+};
+// A quarter of a circle joining the +x side to the +z side, flat on the ground.
+const quarter = (inner, outer) => {
+  const geo = new THREE.RingGeometry(inner, outer, 12, 1, Math.PI, Math.PI / 2);
+  geo.rotateX(-Math.PI / 2);
+  geo.scale(1, 1, -1);
+  geo.index.array.reverse();
+  geo.computeVertexNormals();
+  geo.translate(0.5, 0, 0.5);
+  return geo;
+};
+const bend = () => mergeGeometries([quarter(0.27, 0.33), quarter(0.67, 0.73)]);
+const ties = () =>
+  mergeGeometries(
+    [0.17, 0.5, 0.83].map((part) => {
+      const a = (part * Math.PI) / 2,
+        geo = new THREE.BoxGeometry(0.62, 1, 0.13);
+      geo.rotateY(-a);
+      geo.translate(0.5 - Math.cos(a) * 0.5, 0, 0.5 - Math.sin(a) * 0.5);
+      return geo;
+    }),
+  );
+
+export const SHAPES = {
+  box: () => new THREE.BoxGeometry(1, 1, 1),
+  glow: () => new THREE.BoxGeometry(1, 1, 1),
+  glass: () => new THREE.BoxGeometry(1, 1, 1),
+  bulb: () => new THREE.SphereGeometry(0.5, 12, 8),
+  flame: () => new THREE.ConeGeometry(0.5, 1, 8),
+  drum: () => new THREE.CylinderGeometry(0.5, 0.5, 1, 16),
+  cone: () => new THREE.CylinderGeometry(0.22, 0.5, 1, 12),
+  tip: () => new THREE.ConeGeometry(0.5, 1, 10),
+  ball: () => new THREE.SphereGeometry(0.5, 12, 9),
+  wedge,
+  spike,
+  bridge,
+  tunnel,
+  dome,
+  bend,
+  ties,
+  line: () => quarter(0.48, 0.54),
+};
+export const BRIGHT = new Set(['glow', 'flame', 'bulb']); // shine by themselves
+export const CLEAR = new Set(['glass']); // can be seen through

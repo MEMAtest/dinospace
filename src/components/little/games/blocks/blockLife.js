@@ -2,12 +2,19 @@
 // A pose moves a group about its own middle (cx, cz) on the grid.
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const ease = (v) => { const t = clamp(v, 0, 1); return t * t * (3 - 2 * t); };
+const ease = (v) => {
+  const t = clamp(v, 0, 1);
+  return t * t * (3 - 2 * t);
+};
 const still = () => ({ dx: 0, dy: 0, dz: 0, turn: 0 });
 
 export function extent(blocks, list) {
-  const xs = list.map((i) => blocks[i].x), zs = list.map((i) => blocks[i].z);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs) + 1, z0 = Math.min(...zs), z1 = Math.max(...zs) + 1;
+  const xs = list.map((i) => blocks[i].x),
+    zs = list.map((i) => blocks[i].z);
+  const x0 = Math.min(...xs),
+    x1 = Math.max(...xs) + 1,
+    z0 = Math.min(...zs),
+    z1 = Math.max(...zs) + 1;
   return { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, wide: x1 - x0, deep: z1 - z0 };
 }
 
@@ -25,7 +32,8 @@ export function drive(t, box, size, n = 0) {
   const from = Math.atan2(box.cz - size / 2 || 1, box.cx - size / 2 || 0.001);
   const out = ease(t / 1.4);
   const a = from + Math.max(0, t - 1.4) * 0.55 + n * 0.5;
-  const x = size / 2 + Math.cos(a) * R, z = size / 2 + Math.sin(a) * R;
+  const x = size / 2 + Math.cos(a) * R,
+    z = size / 2 + Math.sin(a) * R;
   const turn = headingTurn(box, -Math.sin(a), Math.cos(a));
   return { dx: (x - box.cx) * out, dy: Math.abs(Math.sin(t * 9)) * 0.05, dz: (z - box.cz) * out, turn: turn * out };
 }
@@ -34,11 +42,18 @@ export function fly(t, n = 0) {
   const s = Math.max(0, t - n * 0.6) % 9;
   const up = s < 3 ? ease(s / 3) : s < 6.5 ? 1 : 1 - ease((s - 6.5) / 2.5);
   const loop = s > 2 && s < 7 ? Math.sin(((s - 2) / 5) * Math.PI) : 0;
-  return { dx: Math.sin(s * 1.6) * 1.4 * loop, dy: up * 3.2 + (s < 0.8 && s > 0 ? Math.sin(s * 60) * 0.04 : 0), dz: (Math.cos(s * 1.6) - 1) * 0.7 * loop, turn: loop * Math.sin(s) * 0.6, flame: s > 0 && s < 8.5 };
+  return {
+    dx: Math.sin(s * 1.6) * 1.4 * loop,
+    dy: up * 3.2 + (s < 0.8 && s > 0 ? Math.sin(s * 60) * 0.04 : 0),
+    dz: (Math.cos(s * 1.6) - 1) * 0.7 * loop,
+    turn: loop * Math.sin(s) * 0.6,
+    flame: s > 0 && s < 8.5,
+  };
 }
 
 // Wanderers hop to a new free spot, turning to look where they go.
-export function wanderer(box, solid, size, random = Math.random) {
+// `r` is the way it was put down. Faces look toward +z, so it turns to walk that way.
+export function wanderer(box, solid, size, random = Math.random, r = 0) {
   const half = { x: box.wide / 2, z: box.deep / 2 };
   const free = (x, z) => {
     if (x - half.x < 0 || z - half.z < 0 || x + half.x > size || z + half.z > size) return false;
@@ -47,51 +62,102 @@ export function wanderer(box, solid, size, random = Math.random) {
     }
     return true;
   };
-  let at = { x: box.cx, z: box.cz }, to = at, began = 0, turn = 0, heading = 0;
+  let at = { x: box.cx, z: box.cz },
+    to = at,
+    began = 0,
+    turn = 0,
+    heading = 0;
   return (t) => {
     if (t - began > 1.3) {
-      at = to; began = t;
-      const steps = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([x, z]) => ({ x: at.x + x, z: at.z + z })).filter((p) => free(p.x, p.z));
+      at = to;
+      began = t;
+      const steps = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]
+        .map(([x, z]) => ({ x: at.x + x, z: at.z + z }))
+        .filter((p) => free(p.x, p.z));
       to = steps.length ? steps[Math.floor(random() * steps.length)] : at;
-      if (to !== at) heading = -Math.atan2(to.z - at.z, to.x - at.x);
+      if (to !== at) heading = Math.atan2(to.x - at.x, to.z - at.z) + (r * Math.PI) / 2;
     }
     const u = ease((t - began) / 0.9);
     turn += Math.atan2(Math.sin(heading - turn), Math.cos(heading - turn)) * 0.15;
     const moving = u < 1;
-    return { ...still(), dx: at.x + (to.x - at.x) * u - box.cx, dz: at.z + (to.z - at.z) * u - box.cz, dy: moving ? Math.sin(u * Math.PI) * 0.4 : 0, turn: box.wide === 1 && box.deep === 1 ? turn : 0 };
+    return {
+      ...still(),
+      dx: at.x + (to.x - at.x) * u - box.cx,
+      dz: at.z + (to.z - at.z) * u - box.cz,
+      dy: moving ? Math.sin(u * Math.PI) * 0.4 : 0,
+      turn: box.wide === 1 && box.deep === 1 ? turn : 0,
+    };
   };
 }
 
 // Up a little, then slowly round above the board, like a helicopter.
 export function hover(t, box, size, n = 0) {
-  const up = ease((t - n * 0.4) / 1.4), out = ease((t - 1.2) / 1.6), R = size * 0.3, a = Math.max(0, t - 1.2) * 0.6 + n * 2;
-  const x = size / 2 + Math.cos(a) * R, z = size / 2 + Math.sin(a) * R;
-  return { dx: (x - box.cx) * out, dy: up * 2.6 + Math.sin(t * 2.4) * 0.14 * up, dz: (z - box.cz) * out, turn: headingTurn(box, -Math.sin(a), Math.cos(a)) * out };
+  const up = ease((t - n * 0.4) / 1.4),
+    out = ease((t - 1.2) / 1.6),
+    R = size * 0.3,
+    a = Math.max(0, t - 1.2) * 0.6 + n * 2;
+  const x = size / 2 + Math.cos(a) * R,
+    z = size / 2 + Math.sin(a) * R;
+  return {
+    dx: (x - box.cx) * out,
+    dy: up * 2.6 + Math.sin(t * 2.4) * 0.14 * up,
+    dz: (z - box.cz) * out,
+    turn: headingTurn(box, -Math.sin(a), Math.cos(a)) * out,
+  };
 }
 
 // Driven by a finger: it goes to where he points, round anything in the way.
 // `high` is how far off the ground it stays, and `blocked` says where it can't go.
 export function guided(box, size, from, { high = 0, speed = 3.6, blocked = () => false } = {}) {
-  let x = box.cx + from.dx, z = box.cz + from.dz, y = from.dy, turn = from.turn, goal = null, moving = 0, side = 0;
+  let x = box.cx + from.dx,
+    z = box.cz + from.dz,
+    y = from.dy,
+    turn = from.turn,
+    goal = null,
+    moving = 0,
+    side = 0;
   const far = roadRadius(size) + 0.9;
   return {
-    to(gx, gz) { const r = Math.hypot(gx - size / 2, gz - size / 2) || 1, k = Math.min(1, far / r); goal = { x: size / 2 + (gx - size / 2) * k, z: size / 2 + (gz - size / 2) * k }; side = 0; },
+    to(gx, gz) {
+      const r = Math.hypot(gx - size / 2, gz - size / 2) || 1,
+        k = Math.min(1, far / r);
+      goal = { x: size / 2 + (gx - size / 2) * k, z: size / 2 + (gz - size / 2) * k };
+      side = 0;
+    },
     step(dt, t) {
       const gap = goal ? Math.hypot(goal.x - x, goal.z - z) : 0;
       moving += ((gap > 0.25 ? 1 : 0) - moving) * Math.min(1, dt * 6);
       if (gap > 0.12) {
-        const want = Math.atan2(goal.z - z, goal.x - x), go = Math.min(gap, speed * dt * Math.max(0.25, moving));
+        const want = Math.atan2(goal.z - z, goal.x - x),
+          go = Math.min(gap, speed * dt * Math.max(0.25, moving));
         // Straight there; if something stands in the way, slide round one side of it.
         const ways = side ? [0, side * 0.5, side, side * 1.5, side * 2, side * 2.6] : [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2];
-        const open = ways.find((w) => [go, go + 0.3].every((far) => !blocked(x + Math.cos(want + w) * far, z + Math.sin(want + w) * far)));
+        const open = ways.find((w) =>
+          [go, go + 0.3].every((far) => !blocked(x + Math.cos(want + w) * far, z + Math.sin(want + w) * far)),
+        );
         if (open !== undefined) {
           if (open) side = Math.sign(open);
-          const a = want + open; x += Math.cos(a) * go; z += Math.sin(a) * go;
-          const face = headingTurn(box, Math.cos(a), Math.sin(a)); turn += Math.atan2(Math.sin(face - turn), Math.cos(face - turn)) * Math.min(1, dt * 7);
+          const a = want + open;
+          x += Math.cos(a) * go;
+          z += Math.sin(a) * go;
+          const face = headingTurn(box, Math.cos(a), Math.sin(a));
+          turn += Math.atan2(Math.sin(face - turn), Math.cos(face - turn)) * Math.min(1, dt * 7);
         }
       }
       y += (high - y) * Math.min(1, dt * 2.5);
-      return { dx: x - box.cx, dy: y + (high ? Math.sin(t * 2.4) * 0.12 : Math.abs(Math.sin(t * 9)) * 0.05 * moving), dz: z - box.cz, turn, flame: high > 0, moving };
+      return {
+        dx: x - box.cx,
+        dy: y + (high ? Math.sin(t * 2.4) * 0.12 : Math.abs(Math.sin(t * 9)) * 0.05 * moving),
+        dz: z - box.cz,
+        turn,
+        flame: high > 0,
+        moving,
+      };
     },
     at: () => ({ x, z }),
   };
