@@ -151,9 +151,15 @@ export function makeDig(stage, [x, z]) {
     mid: () => new Vector3(x, 0, z),
     corners: () =>
       rise
-        ? [new Vector3(x - 8, 0, z + 5), new Vector3(x + 8, 0, z + 5), new Vector3(x, TALL[dino] * SIZE * spread() + 1.6, z + 3)]
+        ? [
+            new Vector3(x - 10, 0, z - 6),
+            new Vector3(x - 8, 0, z + 5),
+            new Vector3(x + 8, 0, z + 5),
+            new Vector3(x, TALL[dino] * SIZE * spread() + 1.6, z + 3),
+          ]
         : [
-            new Vector3(x - 8, 0, z - 5.4),
+            new Vector3(x - 9.8, 0, z - 6),
+            new Vector3(x - 8, 3, z - 6),
             new Vector3(x + 8, 0, z - 5.4),
             new Vector3(x - 8, 0, z + 5),
             new Vector3(x + 8, 0, z + 5),

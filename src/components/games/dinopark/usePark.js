@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { readRescue } from '../dinorescue/rescuePlan.js';
-import { FORKS, JOBS, finishJob, livesHere, readPark, serve, startDay, writePark } from './parkDays.js';
+import { FORKS, JOBS, finishJob, keepPart, livesHere, readPark, serve, startDay, writePark } from './parkDays.js';
 import { BONES, PARK } from './parkList.js';
 import { SAY, bring, count, digFor, factOf, found, hello, hungry, iWant, lost, rideOn, shadowOf, wants } from './parkSay.js';
 
@@ -153,24 +153,36 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
         day - 1,
       );
     draw([`dino:${one.dino}`]);
-    if (one.do === 'find') w.find({ forks: one.forks, right: PARK[one.dino].print });
+    // Where he was when he left.
+    const part = one.part ?? 0,
+      dark = one.do === 'find' && part === FORKS;
+    if (one.do === 'find') w.find({ forks: one.forks, right: PARK[one.dino].print, way: part });
+    if (one.do === 'find') setWay(part);
     if (one.do === 'feed') {
-      eaten.current = one.have;
+      const have = Math.max(one.have, part);
+      eaten.current = have;
       told.current = false;
-      setMeal({ have: one.have, held: 0, told: little });
+      setMeal({ have, held: 0, told: little });
       draw([`food:${PARK[one.dino].food}`]);
-      w.feed(one, little ? one.want : 99);
+      w.feed({ ...one, have }, little ? one.want - have : 99);
     }
     if (one.do === 'dig') {
-      const names = one.steps.map(({ bone }) => bone);
+      const names = one.steps.slice(part).map(({ bone }) => bone);
+      setStep(part);
       w.bones(
         one,
         BONES.filter((bone) => !names.includes(bone)),
       );
       draw([...new Set(one.steps.flatMap(({ cards }) => cards))].map((id) => `bone:${id.replace('-', ':')}`));
     }
-    setView('ride');
     playSfx?.('launch');
+    if (dark) {
+      w.shadows(one.shadows);
+      setView('shadows');
+      say(shadowOf(one.dino));
+      return;
+    }
+    setView('ride');
     say(...asking(one));
     if (day === 1) then(SAY.touch);
   }, [asking, draw, everybody, gather, hush, little, playSfx, reset, say, store, then, world]);
@@ -199,6 +211,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
       if (name === 'way') {
         setWay(detail);
         setSlips(0);
+        store(keepPart(now.current, detail));
         playSfx?.('success');
         if (detail < FORKS) say(SAY.which);
         else {
@@ -232,15 +245,18 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
           if (result.left) miss();
           playSfx?.('success');
           finish(result.left ? SAY.over : SAY.full);
-        } else say(SAY.more);
+        } else {
+          store(keepPart(now.current, eaten.current));
+          say(SAY.more);
+        }
       }
       if (name === 'dig') {
         setView('dig');
-        w.nextBone(one.steps[0].bone);
+        w.nextBone(one.steps[one.part ?? 0].bone);
         say(SAY.bones);
       }
     },
-    [finish, miss, playSfx, say, world],
+    [finish, miss, playSfx, say, store, world],
   );
   const choose = useCallback(
     (id) => {
@@ -271,6 +287,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
       setSlips(0);
       const next = job.steps[step + 1];
       if (next) {
+        store(keepPart(now.current, step + 1));
         setLocked(true);
         soon(620, () => {
           if (mine !== live.current) return;
@@ -288,7 +305,18 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
         finish(SAY.dance, { wait: 1.6 });
       });
     },
-    [finish, job, locked, miss, playSfx, say, soon, step, view, world, wrong],
+    [finish, job, locked, miss, playSfx, say, soon, step, store, view, world, wrong],
+  );
+  // With the arrow keys at home: the next one to ride.
+  const turn = useCallback(
+    (by) => {
+      const all = everybody(),
+        next = all[(all.indexOf(now.current.ride) + by + all.length) % all.length];
+      store({ ...now.current, ride: next });
+      gather();
+      say(rideOn(next));
+    },
+    [everybody, gather, say, store],
   );
   // At home: whoever he taps is the one he rides.
   const pick = useCallback(
@@ -336,5 +364,6 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     event,
     choose,
     pick,
+    turn,
   };
 }

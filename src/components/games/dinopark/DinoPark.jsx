@@ -194,7 +194,7 @@ function Park(props) {
           card = box.querySelector('.dr-ask')?.getBoundingClientRect();
         world.current?.under(
           tray ? (top + height - tray.top + 6) / height : 0.03,
-          card && card.left > 40 ? (card.bottom - top + 4) / height : 0.03,
+          card && (card.left > 40 || view === 'shadows') ? (card.bottom - top + 4) / height : 0.03,
         );
       },
       eye = new ResizeObserver(size);
@@ -250,6 +250,7 @@ function Park(props) {
   const held = useRef(new Set());
   const keys = (event, on) => {
     const way_ = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    if (view === 'home' && on && way_?.[0] && !event.repeat && event.target === event.currentTarget) game.turn(way_[0]);
     if (view !== 'ride' || !way_) return;
     event.preventDefault();
     held.current[on ? 'add' : 'delete'](event.key);
@@ -269,6 +270,10 @@ function Park(props) {
   useEffect(() => {
     if (view === 'ride' && document.activeElement === document.body) host.current?.focus({ preventScroll: true });
   }, [view]);
+  const closeHelp = () => {
+    setHelp(false);
+    host.current?.focus({ preventScroll: true });
+  };
   const getRoot = useCallback(() => root.current, []);
   const showing = view !== 'home' && job && !(locked && view !== 'ride');
 
@@ -315,6 +320,7 @@ function Park(props) {
           {soundOn ? <Volume2 /> : <VolumeX />}
         </button>
       </header>
+      {!soundOn && <p className="dr-words">{talk.words}</p>}
       <main
         ref={host}
         className="dr-stage"
@@ -421,7 +427,7 @@ function Park(props) {
           }
         />
       </main>
-      {help && <ShopHelp root={getRoot} say={say} tell={TELL} onClose={() => setHelp(false)} />}
+      {help && <ShopHelp root={getRoot} say={say} tell={TELL} onClose={closeHelp} />}
     </div>
   );
 }

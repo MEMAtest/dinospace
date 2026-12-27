@@ -4,6 +4,7 @@ import {
   JOBS,
   finishJob,
   livesHere,
+  keepPart,
   mendPark,
   newPark,
   parkCreatures,
@@ -122,4 +123,16 @@ test('Every dinosaur in his park has a sticker the album can draw', () => {
   const all = parkCreatures('amari', storage);
   assert.equal(all.length, ORDER.length - 1);
   all.forEach((id) => assert.ok(known.has(id), id));
+});
+
+test('A job he left half done goes on where it was', () => {
+  for (const little of [true, false])
+    for (let at = 0; at < 3; at += 1) {
+      const day = { ...startDay(newPark(), livesHere(newPark()), { little }), at };
+      const kept = mendPark(JSON.parse(JSON.stringify(keepPart(day, 1))));
+      assert.equal(kept.jobs[at].part, 1);
+      assert.equal(kept.jobs.filter(({ part }) => part).length, 1);
+      // A number that cannot be is left out, and the day itself stays.
+      for (const bad of [0, 99, -1, 1.5, 'x']) assert.equal(mendPark(keepPart(day, bad)).jobs[at].part, undefined);
+    }
 });

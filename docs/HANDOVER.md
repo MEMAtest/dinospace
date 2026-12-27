@@ -66,6 +66,14 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## v228: Dino Park
+
+- One 3D dinosaur park (`dinopark`) in place of Dino Detective, Dinosaur Discovery and Shadow Match. Their old addresses, stars and favourites lead to it (`MERGED` in `src/data/journeys.js`), and nothing a child has saved is deleted.
+- He rides a dinosaur by holding a finger on the ground. A day has three jobs: follow the right footprints and pick the shadow, bring the right food and the right number, and put a skeleton together. Everybody he finds comes to live in the park, next to the dinosaurs he saved in Dino Rescue.
+- `src/components/games/dinopark/`: `parkDays.js` (days, levels, the save, no pictures), `parkList.js` (feet and food), `parkSay.js` (every line), `usePark.js` (what happens next), `parkWorld.js` (the 3D park), `parkTrail.js` (footprints and shadows), `parkFeast.js` + `parkFood.js`, `parkDig.js` + `parkBones.js`, `DinoPark.jsx`. Buttons share `dinorescue/dinoRescue.css`.
+- Save: `<id>_dino_park_v1`. `part` on a job is how far he had come in it, so leaving in the middle loses nothing.
+- With the sound off, Dino Park and Dino Rescue write the line above the picture (`words` from `dinos/useTalk.js`).
+
 ## v227: Dino Rescue
 - **Dino Rescue** (id `dinorescue`, `src/components/games/dinorescue/`) is the one reading game, for both boys. It replaces Sound Safari, Letter Launch, Spelling Studio, Dino Hangman, First Sounds and Word Rescue; their addresses, stars and favourites lead to it (`MERGED` in `journeys.js`) and their old saves are never touched.
 - He holds a finger on the road to drive a jeep through a 3D jungle: choose the way (first sounds, rhymes or words on signs), build a word to mend the bridge, choose the way again, then read the lock and free the dinosaur. It runs home beside him and lives in his camp. After all eleven, eggs hatch into babies.

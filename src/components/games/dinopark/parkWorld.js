@@ -177,6 +177,11 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       } else mount.to = null;
     }
     mount.tick(dt, clock);
+    // Nobody rides through the one that is hungry.
+    if (task === 'feed' && far(HUNGRY) < 4.4) {
+      const away = Math.atan2(mount.x - HUNGRY[0], mount.z - HUNGRY[1]);
+      [mount.x, mount.z] = [HUNGRY[0] + Math.sin(away) * 4.4, HUNGRY[1] + Math.cos(away) * 4.4];
+    }
     if (mount.fast > 5 && !reduced && Math.random() < dt * 14)
       burst(new Vector3(mount.x, 0.25, mount.z), 1, {
         colours: ['#e8dcae', '#c9e7a6'],
@@ -198,7 +203,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
         on('way', next);
       } else if (leg) {
         back = true;
-        trail.wrong(leg, clock);
+        trail.wrong(leg, clock, mount.x);
         on('wrong', leg.kind);
       }
     }
@@ -216,7 +221,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     if (task === 'dig' && far(SITE) < 9.5) {
       mode = 'dig';
       finger = steer = null;
-      mount.to = [SITE[0] - 10.5, SITE[1] + 5.5];
+      mount.to = [SITE[0] - 8, SITE[1] - 6];
       mount.speed = 5;
       on('dig');
     }
@@ -314,11 +319,12 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     },
     welcome: (id) => camp.welcome(id),
     // Off to the next job.
-    find({ forks, right }) {
+    find({ forks, right, way = 0 }) {
       task = 'find';
       mode = 'ride';
       [mount.x, mount.z, mount.turn, mount.face] = [START[0], START[1], Math.PI / 2, null];
-      trail.begin({ forks, right }, stage.clock());
+      trail.begin({ forks, right, way }, stage.clock());
+      if (way) [mount.x, mount.z] = [trail.at()[0], trail.at()[1] + 3];
     },
     feed(job, cap) {
       task = 'feed';

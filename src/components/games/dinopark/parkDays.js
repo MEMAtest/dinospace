@@ -118,6 +118,12 @@ export function finishJob(save, slips) {
   return { ...next, level, streak, wrong: 0, at: 0, day: next.day + 1, jobs: null };
 }
 
+// Part of a job is done: the way he has come, what has been eaten, or the bones in place.
+export const keepPart = (save, part) => ({
+  ...save,
+  jobs: save.jobs.map((job, i) => (i === save.at ? { ...job, part } : job)),
+});
+
 // What happens when he brings food. The right food is always eaten; what is too much is left over.
 export function serve({ food, n }, { want, have, dino }) {
   if (food !== PARK[dino].food) return { yuck: true, eaten: 0, left: n, have, done: false };
@@ -155,6 +161,9 @@ const good = {
     ),
 };
 const validDay = (jobs) => every(jobs, JOBS, JOBS, (j, i) => Boolean(j) && j.do === ['find', 'feed', 'dig'][i] && good[j.do](j));
+// How far he had come in a job, or nothing if that makes no sense.
+const last = { find: () => FORKS, feed: (j) => j.want - 1, dig: (j) => j.steps.length - 1 };
+const mendPart = ({ part, ...job }) => (whole(part, 1, last[job.do](job)) ? { ...job, part } : job);
 export function mendPark(v) {
   const clean = newPark();
   if (!v || typeof v !== 'object' || v.version !== 1) return clean;
@@ -165,7 +174,7 @@ export function mendPark(v) {
   if (whole(v.streak, -1, 1)) clean.streak = v.streak;
   if (whole(v.wrong, 0, 99)) clean.wrong = v.wrong;
   if (validDay(v.jobs)) {
-    clean.jobs = v.jobs;
+    clean.jobs = v.jobs.map(mendPart);
     if (whole(v.at, 0, JOBS - 1)) clean.at = v.at;
   }
   return clean;

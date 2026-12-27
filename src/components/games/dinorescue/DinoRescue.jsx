@@ -274,6 +274,7 @@ function Rescue(props) {
           {soundOn ? <Volume2 /> : <VolumeX />}
         </button>
       </header>
+      {!soundOn && <p className="dr-words">{talk.words}</p>}
       <main
         ref={host}
         className="dr-stage"

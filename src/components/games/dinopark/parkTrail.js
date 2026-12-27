@@ -1,4 +1,4 @@
-import { CircleGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
+import { Box3, CircleGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
 import { InstancedMesh, BufferAttribute, BufferGeometry } from 'three';
 import { bake } from '../../little/games/train/trainModels.js';
 import { buildAny } from '../critters/things.js';
@@ -154,8 +154,9 @@ export function makeTrail(stage, start, first) {
   let shades = [];
   scene.add(hollow);
   function leaveShades() {
-    shades.forEach(({ one, moon }) => {
+    shades.forEach(({ one, moon, stand }) => {
       one.leave();
+      stand.removeFromParent();
       moon.removeFromParent();
     });
     shades = [];
@@ -177,13 +178,18 @@ export function makeTrail(stage, start, first) {
       plan = null;
       draw(0);
     },
-    begin({ forks, right }, clock) {
+    // `way` is how many right turns he has taken before, on an earlier visit.
+    begin({ forks, right, way = 0 }, clock) {
       clear();
       leaveShades();
       plan = { forks, right };
       at = first;
-      legs.push({ kind: right, from: start, to: first, fork: -1, since: clock, gone: 0, right: true });
-      open(0, clock);
+      for (const kinds of forks.slice(0, way)) {
+        const [dx, dz] = slots(kinds.length)[kinds.indexOf(right)];
+        at = [at[0] + dx, at[1] + dz];
+      }
+      if (!way) legs.push({ kind: right, from: start, to: first, fork: -1, since: clock, gone: 0, right: true });
+      if (way < forks.length) open(way, clock);
     },
     at: () => at,
     rightEnd: () => legs.find((leg) => leg.fork >= 0 && leg.right && !leg.done)?.to ?? null,
@@ -193,7 +199,7 @@ export function makeTrail(stage, start, first) {
         legs.find((leg) => leg.fork >= 0 && !leg.gone && !leg.done && Math.hypot(leg.to[0] - x, leg.to[1] - z) < REACH) ?? null
       );
     },
-    wrong(leg, clock) {
+    wrong(leg, clock, riderX = 0) {
       leg.done = true;
       leg.gone = clock + 1.2;
       const bush = bushes.find(({ kind, x }) => kind === leg.kind && x === leg.to[0]);
@@ -202,7 +208,7 @@ export function makeTrail(stage, start, first) {
       const g = bake(buildAny(k, 'frog'), solid, glow);
       g.scale.setScalar(1.25);
       scene.add(g);
-      frog = { g, x: leg.to[0], z: leg.to[1] - 2.2, t: 0 };
+      frog = { g, x: leg.to[0], z: leg.to[1] - 2.2, way: riderX > leg.to[0] ? -1 : 1, t: 0 };
       burst(new Vector3(leg.to[0], 1.5, leg.to[1] - 2), 16, { colours: ['#56b956', '#8ad95f'], speed: 4 });
     },
     // The right trail: the others at this place go away and the next part of the way opens.
@@ -223,37 +229,55 @@ export function makeTrail(stage, start, first) {
       shades = list.map((id, i) => {
         const one = createDino(stage, id, { size: (SHADOW[id] ?? 1.28) / DINO_SIZE[id], seed: i * 2 }),
           moon = new Mesh(round, mist);
-        one.x = x + (i - (list.length - 1) / 2) * gap - 0.2;
-        one.z = z - 9;
         one.turn = one.face = 0;
         one.wait = 999;
-        moon.position.set(one.x + 0.2, 2.3, one.z - 2.4);
+        // How much room it takes, wings and tail and all, so that it stands in the middle of its light.
+        const room = new Box3(),
+          pose = new Box3();
+        for (let t = 0; t < 8; t += 1) {
+          one.tick(0.12, t * 0.12);
+          one.body.updateMatrixWorld(true);
+          room.union(pose.setFromObject(one.body));
+        }
+        const small = Math.min(1, 5.8 / (room.max.x - room.min.x), 5.4 / (room.max.y - room.min.y)),
+          mid = x + (i - (list.length - 1) / 2) * gap,
+          stand = new Group();
+        stand.scale.setScalar(small);
+        stand.position.set(
+          mid - ((room.max.x + room.min.x) / 2) * small,
+          id === 'ptero' ? 2.3 - ((room.max.y + room.min.y) / 2) * small : 0,
+          z - 9,
+        );
+        stand.add(one.body);
+        moon.position.set(mid, 2.3, z - 11.4);
         moon.scale.set(3.15, 3.15, 1);
-        hollow.add(moon, one.body);
+        hollow.add(moon, stand);
         darken(one, true);
-        return { id, one, moon };
+        return { id, one, moon, stand, mid: new Vector3(mid, 0, z - 9) };
       });
-      return shades.map(({ one }) => [one.x, one.z]);
+      return shades.map(({ mid }) => [mid.x, mid.z]);
     },
     boxes: () =>
       shades
         .filter(({ out }) => !out)
-        .map(({ id, one }) => ({
+        .map(({ id, mid }) => ({
           id,
           points: [
             [-3, -0.4],
             [3, -0.4],
             [-3, 5.2],
             [3, 5.2],
-          ].map(([a, b]) => new Vector3(one.x + 0.2 + a, b, one.z)),
+          ].map(([a, b]) => new Vector3(mid.x + a, b, mid.z)),
         })),
     corners: () =>
       shades.length
-        ? shades.flatMap(({ one }) =>
+        ? shades.flatMap(({ mid }) =>
             [
-              [-3.1, -0.6],
+              [-3.3, -0.6],
+              [3.3, -0.6],
+              [-3.3, 5.5],
               [3.3, 5.5],
-            ].map(([a, b]) => new Vector3(one.x + 0.2 + a, b, one.z)),
+            ].map(([a, b]) => new Vector3(mid.x + a, b, mid.z)),
           )
         : [],
     // The light comes on, and he can see who it is.
@@ -264,7 +288,7 @@ export function makeTrail(stage, start, first) {
       it.out = !right;
       it.one.joy = right ? 3 : 0.8;
       it.one.roar = 1.4;
-      burst(new Vector3(it.one.x, 2.6, it.one.z + 1), right ? 34 : 10, { speed: right ? 7 : 3 });
+      burst(new Vector3(it.mid.x, 2.6, it.mid.z + 1), right ? 34 : 10, { speed: right ? 7 : 3 });
       if (right) shades.forEach((one) => one !== it && darken(one.one, false));
     },
     tick(dt, clock) {
@@ -276,8 +300,9 @@ export function makeTrail(stage, start, first) {
       if (frog) {
         frog.t += dt;
         const f = clamp(frog.t / 0.9, 0, 1);
-        frog.g.position.set(frog.x, Math.sin(f * Math.PI) * 2.6, frog.z + f * 2);
-        frog.g.rotation.y = -Math.PI / 2;
+        // It jumps out to the side where he is not.
+        frog.g.position.set(frog.x + frog.way * f * 4.6, Math.sin(f * Math.PI) * 2.6, frog.z + f * 1.4);
+        frog.g.rotation.y = -Math.PI / 2 + frog.way * 0.5;
         if (frog.t > 3.4) {
           drop(frog.g);
           frog = null;
@@ -290,5 +315,7 @@ export function makeTrail(stage, start, first) {
 export const dinoPicture = (k, id) => {
   const g = new Group();
   buildDino(k, id, g);
+  // From the side its wings are only a line.
+  if (id === 'ptero') g.children.forEach((one) => one.rotation.set(0.9, 0.6, 0));
   return g;
 };

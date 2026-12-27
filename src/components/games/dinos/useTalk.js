@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { speakGuide, stopGuide } from '../../../data/guideVoice.js';
 
 // Says things one after another. Each one waits until the one before it has really ended.
 // An item is a line, or { sound: a clip }, or { run: something to do }, or { wait: seconds }.
+// With the sound off, `words` is the line he would have heard, to be shown instead.
 export function useTalk(soundOn) {
+  const [words, setWords] = useState('');
   const loud = useRef(soundOn),
     queue = useRef([]),
     now = useRef(null),
@@ -50,20 +52,21 @@ export function useTalk(soundOn) {
         within(item.wait);
         return;
       }
-      const words = item.sound ? 1 : item.split(/\s+/).length;
+      const long = item.sound ? 1 : item.split(/\s+/).length;
       if (!loud.current) {
-        within(item.sound ? 0.5 : 0.5 + words * 0.26);
+        if (!item.sound) setWords(item);
+        within(item.sound ? 0.5 : 0.5 + long * 0.26);
         return;
       }
       // A recording that never says it has ended must not hold up the game.
-      within(item.sound ? 2.5 : 3 + words * 0.75);
+      within(item.sound ? 2.5 : 3 + long * 0.75);
       if (item.sound) {
         const audio = new Audio(item.sound);
         player.current = audio;
         audio.onended = next;
         audio.onerror = next;
         audio.play().catch(next);
-      } else if (speakGuide(item, { onEnd: next }) === 'silent') within(0.5 + words * 0.26);
+      } else if (speakGuide(item, { onEnd: next }) === 'silent') within(0.5 + long * 0.26);
     };
   }, []);
   const then = useCallback((...items) => {
@@ -103,5 +106,5 @@ export function useTalk(soundOn) {
     }
   }, [drop, soundOn]);
   useEffect(() => stop, [stop]);
-  return useMemo(() => ({ say, then, soon, stop }), [say, soon, stop, then]);
+  return useMemo(() => ({ say, then, soon, stop, words }), [say, soon, stop, then, words]);
 }
