@@ -6,5 +6,5 @@ export const LITTLE_WORLDS = Object.freeze([
   { id: 'rocket', title: 'Rockets and Trains', tone: 'blue', gameIds: ['blockbuilder', 'trainbuilder', 'rocketbuilder'] },
   { id: 'rescue', title: 'Rescue World', tone: 'red', gameIds: ['rescuehq'] },
   { id: 'maths', title: 'Number World', tone: 'gold', gameIds: ['numbergalaxy'] },
-  { id: 'thinkers', title: 'Stories and Play', tone: 'purple', gameIds: ['beatlab', 'memory', 'storybooks', 'brainarcade', 'colormix'] },
+  { id: 'thinkers', title: 'Stories and Play', tone: 'purple', gameIds: ['beatlab', 'sudoku', 'memory', 'storybooks', 'brainarcade', 'colormix'] },
 ]);

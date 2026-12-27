@@ -7,7 +7,7 @@ const EXPECTED_GAME_IDS = [
   'numbergalaxy', 'rescuehq', 'math', 'timeteller',
   'dinoexpedition', 'solar', 'astronaut', 'german', 'worldmap', 'factfinder',
   'blockbuilder', 'beatlab', 'codecadets', 'writingdesk', 'trainbuilder', 'rocketbuilder', 'jet', 'colormix',
-  'memory', 'puzzlestudio', 'brainarcade', 'chess', 'tictactoe',
+  'sudoku', 'memory', 'puzzlestudio', 'brainarcade', 'chess', 'tictactoe',
 ];
 
 test('five worlds map every game exactly once', () => {

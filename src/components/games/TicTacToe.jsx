@@ -7,6 +7,7 @@ import {readSession} from '../../data/matchingSession.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Lightbulb } from 'lucide-react';
 import rocketMark from '../../assets/little/fuel-rocket.webp';
+import QuickTicTacToe from './QuickTicTacToe.jsx';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import {
   applyTicMove,
@@ -42,7 +43,7 @@ const getSeed = () => {
   return Math.floor(Math.random() * 0xffffffff) >>> 0;
 };
 
-const TicTacToe = ({
+const LegacyTicTacToe = ({
   onBack,
   playSfx = () => {},
   soundOn = false,
@@ -501,4 +502,20 @@ const TicTacToe = ({
   </div>;
 };
 
-export default TicTacToe;
+export default function TicTacToe(props) {
+  const [quickPlay, setQuickPlay] = useState(true);
+  if (quickPlay) {
+    return (
+      <QuickTicTacToe
+        onBack={props.onBack}
+        onOpenTactics={() => setQuickPlay(false)}
+        playSfx={props.playSfx}
+        soundOn={props.soundOn}
+        onToggleSound={props.onToggleSound}
+        onCelebrate={props.onCelebrate}
+        onPhaseChange={props.onPhaseChange}
+      />
+    );
+  }
+  return <LegacyTicTacToe {...props} onBack={() => setQuickPlay(true)} />;
+}

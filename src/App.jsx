@@ -48,7 +48,7 @@ import { gameReturnRoute } from './navigation.js';
 const BONUS_GAMES = new Set(BONUS_GAME_IDS);
 const MAX_RECENT_GAMES = 4;
 // These games already provide Back at each step, including internal screens.
-const GAME_OWNED_BACK = new Set(['blockbuilder', 'beatlab', 'dinoexpedition', 'rescuehq', 'numbergalaxy', 'brainarcade', 'puzzlestudio', 'codecadets', 'writingdesk', 'trainbuilder', 'rescuestreet', 'firerescue', 'fuelup', 'ladder', 'letters', 'words', 'storybooks']);
+const GAME_OWNED_BACK = new Set(['blockbuilder', 'beatlab', 'dinoexpedition', 'german', 'sudoku', 'chess', 'tictactoe', 'rescuehq', 'numbergalaxy', 'brainarcade', 'puzzlestudio', 'codecadets', 'writingdesk', 'trainbuilder', 'rescuestreet', 'firerescue', 'fuelup', 'ladder', 'letters', 'words', 'storybooks']);
 // Askia's versions of these carry their own bar with Back, round and Options.
 const LITTLE_OWNED_BACK = new Set(['dino', 'dinojigsaw', 'shadowmatch', 'memory']);
 const SPOKEN_ARRIVALS = new Set(['make10', 'astronaut', 'codecadets', 'chess', 'spot', 'writingdesk', 'solar']);

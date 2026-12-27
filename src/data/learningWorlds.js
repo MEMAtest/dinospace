@@ -3,7 +3,7 @@ export const LEARNING_WORLDS = Object.freeze([
   { id: 'maths', covers: 'Number Galaxy · Rescue HQ · Monster Math · Time Teller', title: 'Maths Missions', desc: 'Numbers, rescues, stories and telling time', icon: '🚀', color: 'from-orange-400 via-amber-500 to-yellow-500', gameIds: ['numbergalaxy', 'rescuehq', 'math', 'timeteller'] },
   { id: 'explore', covers: 'Dino Expedition · Solar System · Astronaut Academy · German · Maps · Fact Finder', title: 'Explore & Languages', desc: 'Dinosaurs, space, languages and the wider world', icon: '🪐', color: 'from-indigo-600 via-blue-600 to-cyan-500', gameIds: ['dinoexpedition', 'solar', 'astronaut', 'german', 'worldmap', 'factfinder'] },
   { id: 'creative', covers: 'Build Lab · Music & Sound Lab · Code Cadets · Writing Desk · Train & Rocket builders · Colour mixing', title: 'Creative Lab', desc: 'Build, play music, code, write and draw', icon: '🎨', color: 'from-violet-500 via-purple-500 to-indigo-500', gameIds: ['blockbuilder', 'beatlab', 'codecadets', 'writingdesk', 'trainbuilder', 'rocketbuilder', 'jet', 'colormix'] },
-  { id: 'thinking', covers: 'Memory Match · Picture Puzzle Studio · Brain Arcade · Chess · Cosmic Tic-Tac-Toe', title: 'Thinking & Play', desc: 'Timed memory, mega puzzles, patterns and strategy', icon: '🧠', color: 'from-emerald-500 via-teal-500 to-cyan-600', gameIds: ['memory', 'puzzlestudio', 'brainarcade', 'chess', 'tictactoe'] },
+  { id: 'thinking', covers: 'Kidoku & Sudoku · Memory Match · Picture Puzzle Studio · Brain Arcade · Chess · Cosmic Tic-Tac-Toe', title: 'Thinking & Play', desc: 'Kidoku, Sudoku, timed memory, puzzles, chess & strategy', icon: '🧠', color: 'from-emerald-500 via-teal-500 to-cyan-600', gameIds: ['sudoku', 'memory', 'puzzlestudio', 'brainarcade', 'chess', 'tictactoe'] },
 ]);
 
 export const PRACTICE_GAME_IDS = Object.freeze(['words', 'phonics', 'trace', 'counting', 'addition', 'numberline', 'memory', 'pattern']);
@@ -36,6 +36,6 @@ export const matchesGameSearch = (game, terms) => {
 // little-explorer games come first, then the gentlest existing games (which
 // run on their starter level for this profile).
 export const LITTLE_EXPLORER_GAME_IDS = Object.freeze([
-  'blockbuilder', 'beatlab', 'dinoexpedition', 'puzzlestudio', 'memory', 'rescuehq', 'numbergalaxy', 'brainarcade',
+  'blockbuilder', 'beatlab', 'sudoku', 'dinoexpedition', 'puzzlestudio', 'memory', 'rescuehq', 'numbergalaxy', 'brainarcade',
   'rocketbuilder', 'trainbuilder', 'storybooks', 'colormix',
 ]);

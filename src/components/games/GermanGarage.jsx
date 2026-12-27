@@ -1,386 +1,643 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Grid2x2, Hand, RotateCcw, Volume2 } from 'lucide-react';
-import { GERMAN_MATCH_MODES } from '../../data/index.js';
-import { storeBookmark } from '../../data/mathsBookmark.js';
-import { GERMAN_MODE_ITEMS, buildSeededGermanRound, germanHistoryMode, germanTranslation, readGermanTargetHistory, rememberGermanTarget, saveGermanTargetHistory } from '../../data/germanLearning.js';
-import { commitGermanChapter, pendingGermanChapterRewards } from '../../data/germanChapterProgress.js';
-import { applyGermanDriveCommand, buildGermanDriveRouteOrder, createGermanDriveState } from '../../data/germanRouteFlow.js';
-import PlayBar, { BarButton } from './older/PlayBar.jsx';
-import PictureRow from './older/PictureRow.jsx';
-import Confetti, { Dots } from './older/Payoff.jsx';
-import DragItem from '../little/DragItem.jsx';
-import HandHint from '../little/HandHint.jsx';
-import { useRoundHint } from '../little/useRoundHint.js';
-import Picture from './german/Pictures.jsx';
-import DriveBoard from './german/DriveBoard.jsx';
-import useGermanAudio from './german/useGermanAudio.js';
-import useGarageRewards from './german/useGarageRewards.js';
-import { OLDER_WORDS } from './olderWords.js';
-import emptyGarage from '../../assets/german-garage/empty-garage.png';
-import friendlyCar from '../../assets/german-garage/friendly-car.png';
-import numbersScene from '../../assets/german-garage/scenes/numbers.webp';
-import animalsScene from '../../assets/german-garage/scenes/animals.webp';
-import shapesScene from '../../assets/german-garage/scenes/shapes.webp';
-import foodsScene from '../../assets/german-garage/scenes/foods.webp';
-import bodyScene from '../../assets/german-garage/scenes/body.webp';
-import greetingsScene from '../../assets/german-garage/scenes/greetings.webp';
-import './german/german.css';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
+import { GameBackButton } from '../shared/Navigation.jsx';
+import {
+  ARTICLE_TONE,
+  GERMAN_CAR_PARTS,
+  GERMAN_COLOURS,
+  GERMAN_PACKS,
+  GERMAN_PRAISE_PHRASES,
+  ROAD_TRIP_PACK_IDS,
+  pickRandom,
+  shuffle,
+  speakGerman,
+  stopGermanSpeech,
+} from '../../data/germanCurriculum.js';
+import './germanGarage.css';
 
-const CHAPTERS = [
-  { id: 'colour-painter', title: 'Colour Painter', word: 'Paint', art: '🎨', modes: ['paint', 'park'], goal: 5 },
-  { id: 'vehicle-workshop', title: 'Vehicle Workshop', word: 'Cars', art: '🔧', modes: ['vehicles', 'parts'], goal: 6 },
-  { id: 'direction-driver', title: 'Direction Driver', word: 'Drive', art: '⭐', modes: ['directions'], goal: 7 },
-];
-const PRACTICE_WORDS = { numbers: 'Numbers', animals: 'Animals', shapes: 'Shapes', foods: 'Food', vehicles: 'Vehicles', body: 'Body', greetings: 'Hello', parts: 'Parts', directions: 'Ways' };
-const PRACTICE_ART = { parts: '🔩', directions: '🧭' };
-const SCENES = { paint: emptyGarage, park: emptyGarage, numbers: numbersScene, animals: animalsScene, shapes: shapesScene, foods: foodsScene, vehicles: emptyGarage, parts: emptyGarage, directions: emptyGarage, body: bodyScene, greetings: greetingsScene };
-const HEADING = { Geradeaus: 0, Rechts: 90, Zurück: 180, Links: -90 };
-const lineFor = (mode, practice) => OLDER_WORDS[practice ? 'find' : { paint: 'paint', park: 'park', parts: 'fit', vehicles: 'bring', directions: 'drive' }[mode] || 'find'];
+const ROAD_GOAL = 5;
 
-function makeSeed() {
-  try { return globalThis.crypto?.getRandomValues(new Uint32Array(1))[0] ?? Math.floor(Math.random() * 0x100000000); }
-  catch { return Math.floor(Math.random() * 0x100000000); }
+// Live customisable SVG car that updates colour & fitted parts in real time!
+function CustomCar({ colour, fittedParts, headlightsOn = true, bouncing = false, small = false }) {
+  const fill = colour?.hex || '#ef4444';
+  const dark = colour?.dark || '#b91c1c';
+  const hasWheels = fittedParts.has('rad');
+  const hasLight = fittedParts.has('licht');
+  const hasDoor = fittedParts.has('tuer');
+  const hasWindow = fittedParts.has('fenster');
+  const hasWheel = fittedParts.has('lenkrad');
+  const hasMotor = fittedParts.has('motor');
+
+  return (
+    <svg
+      viewBox="0 0 260 135"
+      className={`gg2-car ${bouncing ? 'is-bounce' : ''} ${small ? 'is-small' : ''}`}
+      aria-label={`${colour?.de || 'Rot'} Auto`}
+    >
+      {/* Ground shadow */}
+      <ellipse cx="130" cy="122" rx="102" ry="10" fill="rgba(15, 23, 42, 0.28)" />
+
+      {/* Headlight beam when fitted */}
+      {hasLight && headlightsOn && (
+        <polygon points="232,76 260,62 260,96 232,86" fill="rgba(254, 240, 138, 0.48)" />
+      )}
+
+      {/* Exhaust puff when motor fitted */}
+      {hasMotor && (
+        <g className="gg2-puff">
+          <circle cx="16" cy="96" r="6" fill="#e2e8f0" opacity="0.8" />
+          <circle cx="6" cy="92" r="4" fill="#f8fafc" opacity="0.6" />
+        </g>
+      )}
+
+      {/* Lower body */}
+      <path
+        d="M28 84 C28 66 42 58 64 56 L194 56 C220 56 238 66 238 84 L238 98 C238 105 232 108 224 108 L40 108 C32 108 28 104 28 98 Z"
+        fill={fill}
+        stroke={dark}
+        strokeWidth="3.5"
+      />
+
+      {/* Glossy roof cabin */}
+      <path
+        d="M66 58 L88 26 C94 18 104 16 118 16 L154 16 C168 16 178 20 186 30 L204 58 Z"
+        fill={fill}
+        stroke={dark}
+        strokeWidth="3.5"
+      />
+
+      {/* Top sheen */}
+      <path d="M96 24 H162" stroke="rgba(255,255,255,0.55)" strokeWidth="5" strokeLinecap="round" />
+
+      {/* Windows */}
+      <path
+        d="M78 54 L94 28 C98 23 104 22 114 22 L128 22 L128 54 Z"
+        fill={hasWindow ? '#bae6fd' : '#334155'}
+        stroke={dark}
+        strokeWidth="2.5"
+      />
+      <path
+        d="M136 22 L152 22 C163 22 170 25 176 32 L192 54 L136 54 Z"
+        fill={hasWindow ? '#e0f2fe' : '#334155'}
+        stroke={dark}
+        strokeWidth="2.5"
+      />
+
+      {/* Steering wheel silhouette inside window */}
+      {hasWheel && (
+        <g transform="translate(154, 42)">
+          <circle cx="0" cy="0" r="8" fill="none" stroke="#1e293b" strokeWidth="3" />
+          <line x1="-6" y1="0" x2="6" y2="0" stroke="#1e293b" strokeWidth="2.5" />
+        </g>
+      )}
+
+      {/* Door outline & handle */}
+      <path
+        d="M116 58 V104 M168 58 V104"
+        stroke={hasDoor ? dark : 'rgba(255,255,255,0.25)'}
+        strokeWidth="2.5"
+        strokeDasharray={hasDoor ? 'none' : '4 4'}
+      />
+      {hasDoor && <rect x="126" y="70" width="16" height="5" rx="2.5" fill="#f8fafc" stroke={dark} strokeWidth="1.5" />}
+
+      {/* Racing stripe */}
+      <rect x="34" y="83" width="198" height="6" rx="3" fill="rgba(255,255,255,0.45)" />
+
+      {/* Headlight */}
+      <ellipse
+        cx="231"
+        cy="79"
+        rx="7"
+        ry="9"
+        fill={hasLight ? '#fef08a' : '#475569'}
+        stroke={hasLight ? '#eab308' : '#1e293b'}
+        strokeWidth="2.5"
+      />
+
+      {/* Tail light */}
+      <rect x="28" y="73" width="7" height="14" rx="3" fill="#fb7185" />
+
+      {/* Wheels */}
+      {hasWheels ? (
+        <>
+          <g className="gg2-wheel">
+            <circle cx="74" cy="106" r="20" fill="#1e293b" />
+            <circle cx="74" cy="106" r="10" fill="#e2e8f0" />
+            <circle cx="74" cy="106" r="4" fill="#64748b" />
+          </g>
+          <g className="gg2-wheel">
+            <circle cx="190" cy="106" r="20" fill="#1e293b" />
+            <circle cx="190" cy="106" r="10" fill="#e2e8f0" />
+            <circle cx="190" cy="106" r="4" fill="#64748b" />
+          </g>
+        </>
+      ) : (
+        <>
+          <circle cx="74" cy="106" r="18" fill="none" stroke="#94a3b8" strokeWidth="3" strokeDasharray="6 6" />
+          <circle cx="190" cy="106" r="18" fill="none" stroke="#94a3b8" strokeWidth="3" strokeDasharray="6 6" />
+        </>
+      )}
+    </svg>
+  );
 }
 
-const readDraft = (playerId, latest, done) => {
-  try {
-    const d = JSON.parse(localStorage.getItem(`${playerId}_german_bookmark_v1`));
-    const valid = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
-    if (d && valid(d.chapter, latest) && valid(d.seed, 4294967295)
-      && valid(d.turn, CHAPTERS[d.chapter].goal - 1) && valid(d.step, 2)
-      && typeof d.last === 'string' && d.last.length < 90
-      && Array.isArray(d.history) && d.history.length <= 20 && d.history.every((x) => typeof x === 'string' && x.length < 60)
-      && (!(d.turn + 1 === CHAPTERS[d.chapter].goal && (d.solved || d.step === 2)) || done.has(CHAPTERS[d.chapter].id))) return d;
-  } catch { /* Start from unlocked progress. */ }
-  return null;
-};
+function makeRoadGate(pack, prevId = '') {
+  const pool = pack.items.filter((i) => i.id !== prevId);
+  const target = pickRandom(pool.length ? pool : pack.items);
+  const distractors = shuffle(pack.items.filter((i) => i.id !== target.id)).slice(0, 2);
+  const lanes = shuffle([target, ...distractors]);
+  return { target, lanes, y: 0 };
+}
 
-function GaragePlay({ onBack, playSfx, soundOn, onToggleSound, speak, onCelebrate, onGameEvent, onPhaseChange, playerId = 'amari', cancelNarration }) {
-  const { progress, claimError, claim, refresh, drain } = useGarageRewards({ playerId, onCelebrate });
-  const { play, instruct, stop, failed } = useGermanAudio({ soundOn, speak, cancelNarration });
-  const [historyRead] = useState(() => readGermanTargetHistory(playerId));
-  const recent = useRef(historyRead.history);
-  const prior = useRef([]);
-  const last = useRef('');
-  const [seed, setSeed] = useState(0);
-  const [chapterIndex, setChapterIndex] = useState(null);
-  const [practice, setPractice] = useState(null);
-  const [mode, setMode] = useState('paint');
-  const [roundIndex, setRoundIndex] = useState(0);
-  const [round, setRound] = useState(null);
-  const [routes, setRoutes] = useState([]);
-  const [drive, setDrive] = useState(null);
-  const [heading, setHeading] = useState(0);
-  const [held, setHeld] = useState(null);
-  const [miss, setMiss] = useState(null);
-  const [words, setWords] = useState(false);
-  const [asked, setAsked] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState(false);
-  const [choosing, setChoosing] = useState(false);
-  const { showHint, mistake, touch } = useRoundHint();
-  const entered = useRef(false);
-  const attempt = useRef(null);
-  const answered = useRef(false);
-  const wrong = useRef(false);
-  const helped = useRef(false);
-  const missTimer = useRef(null);
-  const world = useRef(null);
+export default function GermanGarage({
+  onBack, playSfx, soundOn = true, onToggleSound, onCelebrate, onPhaseChange,
+}) {
+  const [tab, setTab] = useState('garage'); // 'garage' | 'road' | 'safari'
+  const [showEnglish, setShowEnglish] = useState(true);
 
-  const chapter = chapterIndex === null ? null : CHAPTERS[chapterIndex];
-  const started = chapter !== null || practice !== null;
-  const activeMode = practice || mode;
-  const driving = chapterIndex === 2 && !practice;
-  const route = driving ? routes[roundIndex] : null;
-  const done = new Set(progress.progress?.completedChapterIds || []);
-  const latest = Math.min(progress.progress?.unlockedChapterIndex ?? 0, CHAPTERS.length - 1);
-  const pendingReward = claimError && progress.ok && pendingGermanChapterRewards(progress.storedProgress).length > 0;
-  const target = round?.target;
+  // Car customisation state (persists seamlessly between Garage & Road Trips!)
+  const [carColour, setCarColour] = useState(GERMAN_COLOURS[0]);
+  const [fittedParts, setFittedParts] = useState(() => new Set(['rad', 'licht', 'tuer', 'fenster', 'lenkrad', 'motor']));
+  const [garageTask, setGarageTask] = useState('paint'); // 'paint' | 'parts'
+  const [paintGoal, setPaintGoal] = useState(() => GERMAN_COLOURS[1]); // Blau
+  const [partGoal, setPartGoal] = useState(() => GERMAN_CAR_PARTS[0]);
+  const [garageFeedback, setGarageFeedback] = useState('');
+  const [sparkle, setSparkle] = useState(false);
 
-  useEffect(() => () => clearTimeout(missTimer.current), []);
-  useEffect(() => { onPhaseChange?.(!started ? 'intro' : held?.final && !saving && !saveError ? 'finish' : 'play'); }, [started, held?.final, onPhaseChange, saveError, saving]);
+  // Road Trip state (rotates through Vehicles -> Animals -> Places -> Food!)
+  const [tripIndex, setTripIndex] = useState(0);
+  const [carLane, setCarLane] = useState(1); // 0 = Links, 1 = Mitte, 2 = Rechts
+  const [turbo, setTurbo] = useState(false);
+  const [roadScore, setRoadScore] = useState(0);
+  const [roadBanner, setRoadBanner] = useState('');
+  const [tripDone, setTripDone] = useState(false);
+  const [gate, setGate] = useState(() => makeRoadGate(GERMAN_PACKS[0]));
 
-  const freshRound = () => {
-    answered.current = false; wrong.current = false; helped.current = false;
-    setHeld(null); setMiss(null); setWords(false); setAsked(false); setSaveError(false); setSaving(false);
-    touch();
-  };
+  // Word Safari state
+  const [safariPackId, setSafariPackId] = useState('vehicles');
+  const [safariQuiz, setSafariQuiz] = useState(false);
+  const [safariTarget, setSafariTarget] = useState(null);
+  const [safariFeedback, setSafariFeedback] = useState('');
 
-  const openRoute = (next, index, list) => {
-    setRoundIndex(index);
-    setDrive(createGermanDriveState(list[index]));
-    setHeading(0);
-    instruct(OLDER_WORDS.drive, next);
-  };
+  const laneRef = useRef(carLane);
+  const soundRef = useRef(soundOn);
+  useEffect(() => { laneRef.current = carLane; }, [carLane]);
+  useEffect(() => { soundRef.current = soundOn; }, [soundOn]);
+  useEffect(() => { onPhaseChange?.('play'); }, [onPhaseChange]);
+  useEffect(() => () => stopGermanSpeech(), []);
 
-  const start = (index, practiceMode = null, draft = null) => {
-    if (index !== null && (!progress.ok || index > progress.progress.unlockedChapterIndex)) return;
-    stop();
-    setChoosing(false);
-    freshRound();
-    const nextSeed = draft?.seed ?? makeSeed();
-    const turn = draft?.turn ?? 0;
-    const entry = index === null ? null : CHAPTERS[index];
-    const first = practiceMode || entry.modes[turn % entry.modes.length];
-    last.current = draft?.last || '';
-    setSeed(nextSeed);
-    setChapterIndex(index);
-    setPractice(practiceMode);
-    setMode(first);
-    setRoundIndex(turn);
-    attempt.current = index === null ? null : `${playerId}_${index}_${nextSeed.toString(36)}`;
-    if (index === 2 && !practiceMode) {
-      const list = buildGermanDriveRouteOrder(nextSeed);
-      setRoutes(list);
-      setRound(null);
-      openRoute(list[turn].commands, turn, list);
-      if (draft?.driving) {
-        let state = createGermanDriveState(list[turn]);
-        for (const id of list[turn].commands.slice(0, draft.step)) state = applyGermanDriveCommand(list[turn], state, id).state;
-        setDrive(state);
-        if (state.solved) { answered.current = true; setHeld({ kind: 'route', final: turn === list.length - 1, saved: true }); }
+  const roadPackId = ROAD_TRIP_PACK_IDS[tripIndex % ROAD_TRIP_PACK_IDS.length];
+  const roadPack = GERMAN_PACKS.find((p) => p.id === roadPackId) || GERMAN_PACKS[0];
+  const safariPack = GERMAN_PACKS.find((p) => p.id === safariPackId) || GERMAN_PACKS[0];
+
+  const say = useCallback((deText) => {
+    speakGerman(deText, soundRef.current);
+  }, []);
+
+  // Speak initial prompt when switching to Garage or Road
+  const startRoadTrip = useCallback((nextIdx = tripIndex) => {
+    const packId = ROAD_TRIP_PACK_IDS[nextIdx % ROAD_TRIP_PACK_IDS.length];
+    const pack = GERMAN_PACKS.find((p) => p.id === packId) || GERMAN_PACKS[0];
+    const firstGate = makeRoadGate(pack);
+    setTripIndex(nextIdx);
+    setRoadScore(0);
+    setTripDone(false);
+    setCarLane(1);
+    setGate(firstGate);
+    setRoadBanner(`Fahr zu: ${firstGate.target.full}!`);
+    setTab('road');
+    playSfx?.('launch');
+    say(`Los geht's! Fahr zu ${firstGate.target.full}!`);
+  }, [playSfx, say, tripIndex]);
+
+  // Move car left/right in Road Trip with German direction speech
+  const steer = useCallback((delta) => {
+    setCarLane((prev) => {
+      const next = Math.max(0, Math.min(2, prev + delta));
+      if (next !== prev) {
+        playSfx?.('tap');
+        say(delta < 0 ? 'Links!' : 'Rechts!');
       }
-      onGameEvent?.('german', 'chapter_start', { chapter: 'direction-driver', seed: nextSeed, difficulty: 'challenge' });
-      return;
-    }
-    const history = draft?.history || recent.current[germanHistoryMode(first)] || [];
-    const firstRound = buildSeededGermanRound(first, history, 4, nextSeed, turn);
-    prior.current = history;
-    setRound(firstRound);
-    if (draft?.solved) {
-      answered.current = true;
-      setHeld({ kind: 'word', target: firstRound.target.name, mode: first, final: turn + 1 === entry.goal, saved: true });
-    }
-    recent.current = rememberGermanTarget(recent.current, first, firstRound.target.name);
-    onGameEvent?.('german', practiceMode ? 'practice_start' : 'chapter_start', { chapter: entry?.id || 'practice', seed: nextSeed, difficulty: practiceMode ? 'practice' : index === 0 ? 'starter' : 'growing' });
-    instruct(lineFor(first, practiceMode), [firstRound.target.name]);
-  };
-
-  // Straight in: the chapter he was on, where he left it.
-  useEffect(() => {
-    if (entered.current || !progress.ok || pendingReward) return undefined;
-    const timer = setTimeout(() => {
-      entered.current = true;
-      const draft = readDraft(playerId, latest, done);
-      start(draft?.chapter ?? latest, null, draft);
-    }, 0);
-    return () => clearTimeout(timer);
-  });
-
-  useEffect(() => {
-    if (!progress.ok || !chapter || practice || saving || saveError || (held?.final && !held.saved)) return;
-    storeBookmark(playerId, 'german', { chapter: chapterIndex, turn: roundIndex, seed, history: prior.current,
-      solved: held?.kind === 'word', last: last.current, driving, step: driving ? drive?.step ?? 0 : 0 });
-  }, [progress.ok, chapter, practice, saving, saveError, held, playerId, chapterIndex, roundIndex, seed, driving, drive]);
-
-  const submit = async () => {
-    if (chapterIndex === null || practice || saving) return;
-    setSaving(true); setSaveError(false);
-    const committed = commitGermanChapter(playerId, chapterIndex, attempt.current);
-    if (!committed.ok) { setSaving(false); setSaveError(true); return; }
-    refresh();
-    if (committed.receipt && committed.rewardDelta > 0 && !await claim(committed.receipt, false)) { setSaving(false); setSaveError(true); return; }
-    setSaving(false);
-    setHeld((current) => (current ? { ...current, saved: true } : current));
-    playSfx?.('complete');
-  };
-
-  const nextRound = () => {
-    const index = roundIndex + 1;
-    const nextMode = practice || chapter.modes[index % chapter.modes.length];
-    const history = recent.current[germanHistoryMode(nextMode)] || [];
-    prior.current = history;
-    const next = buildSeededGermanRound(nextMode, history, 4, seed, index + (practice ? 50 : 0));
-    recent.current = rememberGermanTarget(recent.current, nextMode, next.target.name);
-    saveGermanTargetHistory(playerId, recent.current);
-    freshRound();
-    setRoundIndex(index); setMode(nextMode); setRound(next);
-    instruct(lineFor(nextMode, practice), [next.target.name]);
-  };
-
-  const advance = () => {
-    if (!held || saving) return;
-    stop();
-    if (held.final) {
-      storeBookmark(playerId, 'german', null);
-      start(chapterIndex < CHAPTERS.length - 1 ? chapterIndex + 1 : 0);
-      return;
-    }
-    if (held.kind === 'route-step') {
-      wrong.current = false;
-      answered.current = false;
-      setHeld(null);
-      play([route.commands[drive.step]]);
-      return;
-    }
-    if (held.kind === 'route') {
-      freshRound();
-      openRoute(routes[roundIndex + 1].commands, roundIndex + 1, routes);
-      return;
-    }
-    last.current = `${held.target} · ${germanTranslation(held.mode, held.target)}`;
-    nextRound();
-  };
-  const advanceRef = useRef(advance);
-  useEffect(() => { advanceRef.current = advance; });
-  // The game keeps going by itself after the little celebration.
-  useEffect(() => {
-    if (!held || held.final || saving || choosing) return undefined;
-    const timer = setTimeout(() => advanceRef.current(), held.kind === 'route-step' ? 900 : 2600);
-    return () => clearTimeout(timer);
-  }, [held, saving, choosing]);
-
-  const wobble = (id) => {
-    setMiss(id);
-    clearTimeout(missTimer.current);
-    missTimer.current = setTimeout(() => setMiss(null), 550);
-  };
-
-  const choose = (option) => {
-    touch();
-    if (answered.current || !round) { play([option.name]); return; }
-    if (option.name !== target.name) {
-      wrong.current = true;
-      mistake();
-      wobble(option.name);
-      playSfx?.('boing');
-      play([option.name, target.name]);
-      onGameEvent?.('german', 'answer_attempt', { chapter: chapter?.id || 'practice', round: roundIndex, seed: round.seed, firstAttempt: false, assisted: helped.current });
-      return;
-    }
-    answered.current = true;
-    const final = !practice && roundIndex + 1 >= chapter.goal;
-    const box = world.current?.getBoundingClientRect();
-    const door = document.querySelector(`[data-word="${option.name}"]`)?.getBoundingClientRect();
-    if (box && door) world.current.style.setProperty('--to-x', `${door.left + door.width / 2 - box.left - box.width / 2}px`);
-    setHeld({ kind: 'word', final, saved: !final, mode: activeMode, target: target.name });
-    saveGermanTargetHistory(playerId, rememberGermanTarget(recent.current, activeMode, target.name));
-    playSfx?.('success');
-    play([target.name]);
-    onGameEvent?.('german', practice ? 'practice_correct' : 'answer_correct', { chapter: chapter?.id || 'practice', round: roundIndex, seed: round.seed, firstAttempt: !wrong.current, assisted: helped.current, finalRound: final });
-    if (final) void submit();
-  };
-
-  const move = (commandId) => {
-    touch();
-    if (!drive || answered.current) return;
-    const result = applyGermanDriveCommand(route, drive, commandId);
-    if (!result.accepted) {
-      const expected = result.expected || route.commands[drive.step];
-      const firstAttempt = !wrong.current;
-      wrong.current = true;
-      mistake();
-      wobble(commandId);
-      playSfx?.('boing');
-      play([commandId, expected]);
-      onGameEvent?.('german', 'route_attempt', { chapter: 'direction-driver', route: route.id, step: drive.step, firstAttempt, assisted: helped.current, reason: result.reason });
-      return;
-    }
-    const firstAttempt = !wrong.current;
-    const { solved } = result.state;
-    const final = solved && roundIndex + 1 >= routes.length;
-    answered.current = true;
-    setDrive(result.state);
-    if (commandId in HEADING) setHeading(HEADING[commandId]);
-    setWords(false);
-    setHeld({ kind: solved ? 'route' : 'route-step', final, saved: !final });
-    playSfx?.(solved ? 'success' : 'click');
-    play([commandId]);
-    onGameEvent?.('german', 'route_step', { chapter: 'direction-driver', route: route.id, step: drive.step, commandIndex: ['Links', 'Rechts', 'Geradeaus', 'Zurück', 'Langsam', 'Halt'].indexOf(commandId), slow: result.state.moveDurationMs > 260, solved, firstAttempt, assisted: helped.current });
-    if (final) void submit();
-  };
-
-  const hear = () => {
-    touch();
-    play(driving ? route.commands.slice(drive?.step || 0) : [target.name]);
-  };
-  const help = () => {
-    hear();
-    if (held) return;
-    setAsked(true);
-    if (driving && !words) onGameEvent?.('german', 'route_assistance', { chapter: 'direction-driver', route: route.id, step: drive?.step || 0, helpType: 'german-word-list' });
-    if (driving) setWords(true);
-    helped.current = true;
-  };
-  const leave = () => { stop(); onBack?.(); };
-
-  const hint = started && !held && !choosing && (asked || showHint);
-  const answerSelector = () => document.querySelector(driving ? `[data-command="${route?.commands[drive?.step]}"]` : `[data-word="${target?.name}"]`);
-  const items = [
-    ...CHAPTERS.map((item, index) => ({ id: index, label: item.title, word: item.word, current: !practice && index === chapterIndex,
-      locked: !progress.ok || index > latest, done: done.has(item.id), art: <span className="gg-mini">{item.art}</span> })),
-    ...[...GERMAN_MATCH_MODES.map(({ id }) => id), 'parts', 'directions'].map((id) => ({ id, label: `${PRACTICE_WORDS[id]} practice`, word: PRACTICE_WORDS[id], current: practice === id,
-      art: <span className="gg-mini">{PRACTICE_ART[id] || GERMAN_MODE_ITEMS[id][0].emoji}</span> })),
-  ];
-  const dropOnCar = (option) => ({ x, y }) => {
-    const box = world.current?.getBoundingClientRect();
-    if (box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) choose(option);
-  };
-  const dropCar = ({ x, y }) => {
-    const option = round.options.find(({ name }) => {
-      const box = document.querySelector(`[data-word="${name}"]`)?.getBoundingClientRect();
-      return box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+      return next;
     });
-    if (option) choose(option);
+  }, [playSfx, say]);
+
+  // Keyboard support for Road Trip (ArrowLeft/Right, A/D)
+  useEffect(() => {
+    if (tab !== 'road' || tripDone) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') steer(-1);
+      else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') steer(1);
+      else if (e.key === 'ArrowUp' || e.key === ' ') { setTurbo(true); setTimeout(() => setTurbo(false), 600); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tab, tripDone, steer]);
+
+  // Smooth gate animation loop during Road Trip
+  useEffect(() => {
+    if (tab !== 'road' || tripDone) return undefined;
+    const stepMs = 45;
+    const timer = setInterval(() => {
+      setGate((curr) => {
+        const speed = turbo ? 3.2 : 1.55;
+        const nextY = curr.y + speed;
+        if (nextY >= 86) {
+          const hit = curr.lanes[laneRef.current];
+          if (hit && hit.id === curr.target.id) {
+            playSfx?.('success');
+            const praise = pickRandom(GERMAN_PRAISE_PHRASES);
+            setRoadScore((prev) => {
+              const nextScore = prev + 1;
+              if (nextScore >= ROAD_GOAL) {
+                setTripDone(true);
+                setRoadBanner(`🏆 ${praise} Fahrt geschafft!`);
+                say(`${praise} Das war ${curr.target.full}! Fahrt geschafft!`);
+                onCelebrate?.(`${praise} ${roadPack.title} complete!`, 5, 100, 'german');
+              } else {
+                const nextGate = makeRoadGate(roadPack, curr.target.id);
+                setRoadBanner(`${praise} Jetzt: ${nextGate.target.full}!`);
+                say(`${praise} Jetzt fahr zu ${nextGate.target.full}!`);
+                setGate(nextGate);
+              }
+              return nextScore;
+            });
+            return curr;
+          }
+          // Missed gate — gentle German nudge and replay the same target!
+          playSfx?.('boing');
+          setRoadBanner(`Fast! Das war ${hit?.full}. Versuch nochmal: ${curr.target.full}!`);
+          say(`Das ist ${hit?.full}. Fahr zu ${curr.target.full}!`);
+          return { ...curr, y: 0 };
+        }
+        return { ...curr, y: nextY };
+      });
+    }, stepMs);
+    return () => clearInterval(timer);
+  }, [tab, tripDone, turbo, roadPack, playSfx, say, onCelebrate]);
+
+  // Garage: spray-paint the car!
+  const handlePaintCar = (c) => {
+    setCarColour(c);
+    setSparkle(true);
+    setTimeout(() => setSparkle(false), 550);
+    playSfx?.('sparkle');
+    if (c.id === paintGoal.id) {
+      const praise = pickRandom(GERMAN_PRAISE_PHRASES);
+      setGarageFeedback(`${praise} Das Auto ist jetzt ${c.de}!`);
+      say(`${praise} Das Auto ist ${c.de}!`);
+      const next = pickRandom(GERMAN_COLOURS.filter((x) => x.id !== c.id));
+      setPaintGoal(next);
+      onCelebrate?.(`Das Auto ist ${c.de}!`, 2, 0, 'german', { quiet: true });
+    } else {
+      setGarageFeedback(`Das Auto ist ${c.de}! (Gesucht: ${paintGoal.de})`);
+      say(`Das ist ${c.de}. Lackiere das Auto ${paintGoal.de}!`);
+    }
   };
-  const solved = held?.kind === 'word' ? target : null;
-  const paint = activeMode === 'paint' ? solved?.hex : null;
-  const kind = solved && (['paint', 'park', 'parts'].includes(activeMode) ? activeMode : 'find');
-  const say = driving ? (words || !soundOn || failed ? route?.commands.slice(drive?.step || 0).join(' · ') : '') : target?.name;
 
-  return <main className="ob-game gg" data-board-focus="" data-german-chapter={chapter?.id || (practice ? 'practice' : '')} data-german-mode={started ? activeMode : ''}
-    data-german-route={route?.id || ''} data-german-step={driving ? drive?.step ?? '' : ''} data-run-seed={seed} data-done={kind || undefined}
-    style={{ '--scene': `url("${SCENES[activeMode]}")`, '--car': `url("${friendlyCar}")` }}>
-    <PlayBar onBack={leave} backLabel="Back to Explore & Languages" soundOn={soundOn} onToggleSound={onToggleSound}
-      tools={<>
-        {started && <BarButton label="Show me" word="Help" onClick={help}><Hand aria-hidden="true" /></BarButton>}
-        <BarButton label="Choose a game" word="Games" onClick={() => setChoosing(true)}><Grid2x2 aria-hidden="true" /></BarButton>
-      </>}>
-      {chapter && !practice && <Dots total={chapter.goal} done={roundIndex + Number(Boolean(held && held.kind !== 'route-step'))} label={`Round ${roundIndex + 1} of ${chapter.goal}`} />}
-    </PlayBar>
-    {!started ? <div className="gg-middle">
-      {(!progress.ok || pendingReward) && <>
-        <p role="alert" className="gg-note">Not saved yet</p>
-        <button type="button" className="ob-next" aria-label="Try saving again" onClick={() => { void drain(); }}><RotateCcw aria-hidden="true" /></button>
-      </>}
-    </div> : <div className="gg-stage">
-      <button type="button" className="gg-word" key={`${activeMode}-${say}`} aria-label={driving ? 'Hear the commands' : 'Hear the word'} onClick={hear}>
-        {say}<Volume2 aria-hidden="true" />
-      </button>
-      {driving ? route && <DriveBoard route={route} state={drive} heading={heading} locked={Boolean(held)} missed={miss} onMove={move} onCar={hear} /> : <>
-        <div className="gg-world" ref={world}>
-          {activeMode === 'park'
-            ? <DragItem key={roundIndex} className="gg-car" label="The car" onTap={hear} onDrop={dropCar}><img src={friendlyCar} alt="" /></DragItem>
-            : <button type="button" key={`${activeMode}-${roundIndex}`} className="gg-car" aria-label="The car" onClick={hear}>
-              <img src={friendlyCar} alt="" />{paint && <i style={{ backgroundColor: paint }} />}
-            </button>}
-          {solved && !['paint', 'park'].includes(activeMode) && <span className="gg-fitted"><Picture mode={activeMode} option={solved} /></span>}
-        </div>
-        <div className="gg-shelf" role="group" aria-label="Choose the matching picture">
-          {round?.options.map((option) => <DragItem key={`${roundIndex}-${option.name}`} className="gg-choice" label={germanTranslation(activeMode, option.name)}
-            data={{ word: option.name, ...(miss === option.name && { miss: true }), ...(solved?.name === option.name && { right: true }) }}
-            onTap={() => choose(option)} onDrop={activeMode === 'park' ? () => choose(option) : dropOnCar(option)}>
-            <Picture mode={activeMode} option={option} />
-          </DragItem>)}
-        </div>
-      </>}
-      {saveError && <>
-        <p role="alert" className="gg-note">Not saved yet</p>
-        <button type="button" className="ob-next" aria-label="Retry save" disabled={saving} onClick={submit}><RotateCcw aria-hidden="true" /></button>
-      </>}
-    </div>}
-    {held?.final && !saving && !saveError && <>
-      <Confetti />
-      <div className="ob-next-row"><button type="button" className="ob-next" data-keep-going="" aria-label="Next chapter" onClick={advance}><ArrowRight aria-hidden="true" /></button></div>
-    </>}
-    {choosing && <PictureRow label="Choose a game" items={items} onClose={() => setChoosing(false)}
-      onPick={(id) => (typeof id === 'number' ? start(id) : start(null, id))} />}
-    <HandHint show={hint} mode={driving ? 'tap' : 'drag'}
-      from={() => (activeMode === 'park' && !driving ? world.current?.querySelector('.gg-car') : answerSelector())}
-      to={() => (activeMode === 'park' ? answerSelector() : world.current?.querySelector('.gg-car'))} />
-  </main>;
-}
+  // Garage: fit a car part!
+  const handleFitPart = (part) => {
+    setFittedParts((prev) => new Set([...prev, part.id]));
+    setSparkle(true);
+    setTimeout(() => setSparkle(false), 550);
+    playSfx?.('pop');
+    if (part.id === partGoal.id) {
+      const praise = pickRandom(GERMAN_PRAISE_PHRASES);
+      setGarageFeedback(`${praise} Du hast ${part.full} eingebaut!`);
+      say(`${praise} Das ist ${part.full}!`);
+      const next = pickRandom(GERMAN_CAR_PARTS.filter((p) => p.id !== part.id));
+      setPartGoal(next);
+      onCelebrate?.(`Super! ${part.full}!`, 2, 0, 'german', { quiet: true });
+    } else {
+      setGarageFeedback(`Das ist ${part.full}! (Gesucht: ${partGoal.full})`);
+      say(`Das ist ${part.full}. Finde ${partGoal.full}!`);
+    }
+  };
 
-export default function GermanGarage(props) {
-  return <GaragePlay key={props.playerId || 'amari'} {...props} />;
+  // Word Safari quiz helper
+  const startSafariQuiz = (pack = safariPack) => {
+    const next = pickRandom(pack.items);
+    setSafariQuiz(true);
+    setSafariTarget(next);
+    setSafariFeedback(`Finde: ${next.full}!`);
+    say(`Finde ${next.full}!`);
+  };
+
+  const tapSafariItem = (item) => {
+    if (!safariQuiz) {
+      playSfx?.('chime');
+      setSafariFeedback(`${item.full}${showEnglish ? ` = ${item.en}` : ''}`);
+      say(item.full);
+      return;
+    }
+    if (safariTarget && item.id === safariTarget.id) {
+      const praise = pickRandom(GERMAN_PRAISE_PHRASES);
+      playSfx?.('success');
+      const next = pickRandom(safariPack.items.filter((i) => i.id !== item.id));
+      setSafariTarget(next);
+      setSafariFeedback(`${praise} Das war ${item.full}! Jetzt: ${next.full}`);
+      say(`${praise} Finde ${next.full}!`);
+      onCelebrate?.(`${praise} ${item.full}!`, 2, 0, 'german', { quiet: true });
+    } else {
+      playSfx?.('boing');
+      setSafariFeedback(`Das ist ${item.full}. Versuch nochmal: ${safariTarget?.full}!`);
+      say(`Das ist ${item.full}. Finde ${safariTarget?.full}!`);
+    }
+  };
+
+  return (
+    <div className="gg2-game">
+      <header className="gg2-header">
+        <GameBackButton label="Back" onClick={() => { stopGermanSpeech(); onBack?.(); }} />
+        <span className="gg2-title">🇩🇪 German Garage</span>
+        <div className="gg2-header-actions">
+          <button
+            type="button"
+            className="gg2-pill"
+            onClick={() => setShowEnglish((v) => !v)}
+            aria-pressed={showEnglish}
+          >
+            🇬🇧 Hints: {showEnglish ? 'On' : 'Off'}
+          </button>
+          <button type="button" className="bb-sound" aria-label={soundOn ? 'Mute sound' : 'Turn sound on'} onClick={onToggleSound}>
+            {soundOn ? <Volume2 size={18} /> : <VolumeX size={18} />}
+          </button>
+        </div>
+      </header>
+
+      <nav className="gg2-tabs" role="tablist" aria-label="German Garage modes">
+        <button type="button" role="tab" className="gg2-tab" aria-selected={tab === 'garage'} onClick={() => { stopGermanSpeech(); setTab('garage'); }}>
+          🎨 Werkstatt {showEnglish && <small>(Garage)</small>}
+        </button>
+        <button type="button" role="tab" className="gg2-tab" aria-selected={tab === 'road'} onClick={() => startRoadTrip(tripIndex)}>
+          🏎️ Autobahn {showEnglish && <small>(Road Trip)</small>}
+        </button>
+        <button type="button" role="tab" className="gg2-tab" aria-selected={tab === 'safari'} onClick={() => { stopGermanSpeech(); setTab('safari'); setSafariQuiz(false); }}>
+          🗣️ Wörter-Safari {showEnglish && <small>(Words)</small>}
+        </button>
+      </nav>
+
+      {/* MODE 1: DIE WERKSTATT (Interactive Paint & Car Parts Garage) */}
+      {tab === 'garage' && (
+        <main className="gg2-body">
+          <div className="gg2-garage-bay">
+            <div className="gg2-mission-bar">
+              <button
+                type="button"
+                className="gg2-speak-btn"
+                onClick={() => say(garageTask === 'paint' ? `Lackiere das Auto ${paintGoal.de}!` : `Baue ${partGoal.full} ein!`)}
+              >
+                🔊
+              </button>
+              <div className="gg2-mission-text">
+                {garageTask === 'paint' ? (
+                  <>
+                    <strong>Lackiere das Auto <span className="gg2-hl">{paintGoal.de}</span>!</strong>
+                    {showEnglish && <small>Paint the car {paintGoal.en} — or pick any colour you like!</small>}
+                  </>
+                ) : (
+                  <>
+                    <strong>Baue <span className="gg2-hl">{partGoal.full}</span> ein!</strong>
+                    {showEnglish && <small>Fit {partGoal.en} onto your car!</small>}
+                  </>
+                )}
+              </div>
+              <div className="gg2-subtabs">
+                <button type="button" className={`gg2-subtab ${garageTask === 'paint' ? 'is-on' : ''}`} onClick={() => { setGarageTask('paint'); say(`Lackiere das Auto ${paintGoal.de}!`); }}>🎨 Farben</button>
+                <button type="button" className={`gg2-subtab ${garageTask === 'parts' ? 'is-on' : ''}`} onClick={() => { setGarageTask('parts'); setFittedParts(new Set(['rad'])); say(`Baue ${partGoal.full} ein!`); }}>🔧 Teile</button>
+              </div>
+            </div>
+
+            <div className={`gg2-car-stage ${sparkle ? 'is-sparkle' : ''}`}>
+              <CustomCar colour={carColour} fittedParts={fittedParts} bouncing={sparkle} />
+              <div className="gg2-car-badge" style={{ borderColor: carColour.hex }}>
+                Dein Auto: <strong>{carColour.de}</strong> {showEnglish && `(${carColour.en})`}
+              </div>
+              {garageFeedback && <div className="gg2-toast" role="status">{garageFeedback}</div>}
+            </div>
+
+            {garageTask === 'paint' ? (
+              <div className="gg2-paint-shelf" role="group" aria-label="German paint colours">
+                {GERMAN_COLOURS.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className={`gg2-paint-can ${carColour.id === c.id ? 'is-selected' : ''}`}
+                    onClick={() => handlePaintCar(c)}
+                  >
+                    <span className="gg2-swatch" style={{ background: c.hex, borderColor: c.dark }} />
+                    <strong>{c.de}</strong>
+                    {showEnglish && <small>{c.en}</small>}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="gg2-parts-shelf" role="group" aria-label="German car parts">
+                {GERMAN_CAR_PARTS.map((p) => {
+                  const tone = ARTICLE_TONE[p.article];
+                  const fitted = fittedParts.has(p.id);
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className={`gg2-part-card ${fitted ? 'is-fitted' : ''}`}
+                      onClick={() => handleFitPart(p)}
+                    >
+                      <span className="gg2-part-emoji">{p.emoji}</span>
+                      <span className="gg2-article" style={{ background: tone.bg, color: tone.text, borderColor: tone.border }}>
+                        {p.article}
+                      </span>
+                      <strong>{p.word}</strong>
+                      {showEnglish && <small>{p.en}</small>}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="gg2-garage-footer">
+              <button
+                type="button"
+                className="gg2-drive-cta"
+                onClick={() => startRoadTrip(tripIndex)}
+              >
+                🏎️ Auf die Straße! — Drive to {roadPack.icon} {roadPack.title} {showEnglish && `(${roadPack.enTitle})`} →
+              </button>
+            </div>
+          </div>
+        </main>
+      )}
+
+      {/* MODE 2: AUTOBAHN-RENNEN (Interactive 3-Lane Road Trip with Rotating Worlds!) */}
+      {tab === 'road' && (
+        <main className="gg2-body gg2-road-wrap">
+          <div className="gg2-road-topbar">
+            <div className="gg2-trip-pills" role="group" aria-label="Choose road trip world">
+              {ROAD_TRIP_PACK_IDS.map((pid, idx) => {
+                const p = GERMAN_PACKS.find((x) => x.id === pid);
+                return (
+                  <button
+                    key={pid}
+                    type="button"
+                    className={`gg2-trip-pill ${roadPackId === pid ? 'is-active' : ''}`}
+                    onClick={() => startRoadTrip(idx)}
+                  >
+                    {p.icon} {p.title}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="gg2-road-score">⭐ {roadScore} / {ROAD_GOAL}</div>
+          </div>
+
+          <div className="gg2-road-prompt">
+            <button type="button" className="gg2-speak-btn" onClick={() => say(`Fahr zu ${gate.target.full}!`)}>🔊</button>
+            <div>
+              <strong>{roadBanner || `Fahr zu: ${gate.target.full}!`}</strong>
+              {showEnglish && !tripDone && <small>Steer into: {gate.target.en}</small>}
+            </div>
+          </div>
+
+          <div className="gg2-highway" style={{ background: roadPack.roadSky }}>
+            {/* Roadside scenery */}
+            <div className="gg2-scenery gg2-scenery--left" aria-hidden="true">
+              {roadPack.roadDecor.map((d, i) => <span key={i}>{d}</span>)}
+            </div>
+            <div className="gg2-scenery gg2-scenery--right" aria-hidden="true">
+              {roadPack.roadDecor.slice().reverse().map((d, i) => <span key={i}>{d}</span>)}
+            </div>
+
+            {/* 3-lane asphalt */}
+            <div className={`gg2-asphalt ${turbo ? 'is-turbo' : ''}`}>
+              <div className="gg2-lane-line gg2-lane-line--1" />
+              <div className="gg2-lane-line gg2-lane-line--2" />
+
+              {/* Approaching 3-lane German word gates */}
+              {!tripDone && (
+                <div className="gg2-gates-row" style={{ top: `${Math.min(78, gate.y)}%` }}>
+                  {gate.lanes.map((item, idx) => (
+                    <button
+                      key={`${item.id}-${idx}`}
+                      type="button"
+                      className={`gg2-gate ${carLane === idx ? 'is-aligned' : ''}`}
+                      onClick={() => setCarLane(idx)}
+                    >
+                      <span className="gg2-gate-emoji">{item.emoji}</span>
+                      <span className="gg2-gate-word">{item.full}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Player's custom-painted car! */}
+              <div className="gg2-player-car" style={{ left: `${carLane * 33.33 + 16.66}%` }}>
+                <CustomCar colour={carColour} fittedParts={fittedParts} small bouncing={turbo} />
+              </div>
+            </div>
+
+            {tripDone && (
+              <div className="gg2-trip-done">
+                <h2>🏆 Super gemacht!</h2>
+                <p>You explored <strong>{roadPack.title}</strong> ({roadPack.enTitle}) in your <strong>{carColour.de}</strong> car!</p>
+                <div className="gg2-done-btns">
+                  <button
+                    type="button"
+                    className="gg2-drive-cta"
+                    onClick={() => {
+                      setTripIndex((i) => (i + 1) % ROAD_TRIP_PACK_IDS.length);
+                      setTab('garage');
+                      setGarageFeedback('Pick a new colour for your next road trip!');
+                      say('Willkommen zurück in der Werkstatt! Wähle eine neue Farbe!');
+                    }}
+                  >
+                    🎨 Zurück in die Werkstatt (Repaint &amp; Next World!)
+                  </button>
+                  <button
+                    type="button"
+                    className="gg2-pill"
+                    onClick={() => startRoadTrip((tripIndex + 1) % ROAD_TRIP_PACK_IDS.length)}
+                  >
+                    🏎️ Next Trip Directly →
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="gg2-road-controls">
+            <button type="button" className="gg2-steer-btn" onClick={() => steer(-1)}>◀ Links</button>
+            <button
+              type="button"
+              className="gg2-steer-btn is-turbo"
+              onClick={() => { setTurbo(true); playSfx?.('launch'); say('Schneller!'); setTimeout(() => setTurbo(false), 650); }}
+            >
+              ⚡ Turbo!
+            </button>
+            <button type="button" className="gg2-steer-btn" onClick={() => steer(1)}>Rechts ▶</button>
+          </div>
+        </main>
+      )}
+
+      {/* MODE 3: WÖRTER-SAFARI (Tap-to-Hear & Listen-and-Find Word Studio) */}
+      {tab === 'safari' && (
+        <main className="gg2-body">
+          <div className="gg2-safari-bar">
+            <div className="gg2-trip-pills" role="group" aria-label="Word packs">
+              {GERMAN_PACKS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={`gg2-trip-pill ${safariPackId === p.id ? 'is-active' : ''}`}
+                  onClick={() => { setSafariPackId(p.id); setSafariQuiz(false); setSafariFeedback(''); }}
+                >
+                  {p.icon} {p.title}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className={`gg2-subtab ${safariQuiz ? 'is-on' : ''}`}
+              onClick={() => (safariQuiz ? setSafariQuiz(false) : startSafariQuiz(safariPack))}
+            >
+              {safariQuiz ? '📖 Explore Words' : '🎯 Listen & Find!'}
+            </button>
+          </div>
+
+          <div className="gg2-safari-prompt">
+            {safariQuiz && safariTarget ? (
+              <>
+                <button type="button" className="gg2-speak-btn" onClick={() => say(`Finde ${safariTarget.full}!`)}>🔊</button>
+                <strong>{safariFeedback || `Finde: ${safariTarget.full}!`}</strong>
+              </>
+            ) : (
+              <>
+                <span className="gg2-legend">
+                  <b style={{ color: '#60a5fa' }}>der</b> · <b style={{ color: '#f472b6' }}>die</b> · <b style={{ color: '#4ade80' }}>das</b>
+                </span>
+                <span>{safariFeedback || `Tap any ${safariPack.title} card to hear it in German!`}</span>
+              </>
+            )}
+          </div>
+
+          <div className="gg2-safari-grid">
+            {safariPack.items.map((item) => {
+              const tone = item.article ? ARTICLE_TONE[item.article] : null;
+              return (
+                <button key={item.id} type="button" className="gg2-word-card" onClick={() => tapSafariItem(item)}>
+                  <span className="gg2-word-emoji">{item.emoji}</span>
+                  {tone && (
+                    <span className="gg2-article" style={{ background: tone.bg, color: tone.text, borderColor: tone.border }}>
+                      {item.article}
+                    </span>
+                  )}
+                  <strong>{item.word}</strong>
+                  {showEnglish && !safariQuiz && <small>{item.en}</small>}
+                </button>
+              );
+            })}
+          </div>
+        </main>
+      )}
+    </div>
+  );
 }
