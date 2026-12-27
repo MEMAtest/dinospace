@@ -59,7 +59,7 @@ test('only exact packaged fact or name lines can return audio clips', () => {
     assert.ok(exactFactLines.length >= (record.category === 'space' ? 2 : 1), `${record.name} has exact packaged fact audio`);
     if (record.category === 'dinosaurs') assert.ok(record.facts[0].text !== exactFactLines[0].text, `${record.name} keeps a sourced introduction separate from its recorded feature`);
   }
-  assert.equal(getFactFinderAudio(getFactFinderEntry('bee')), null);
+  assert.equal(getFactFinderAudio(getFactFinderEntry('ladybird')), null);
   assert.equal(getFactFinderEntry('fern'), null);
   assert.equal(getFactFinderEntry('autumn-leaf'), null);
   assert.equal(getFactFinderEntry('seedling').image.alt.includes('seedling'), true);
