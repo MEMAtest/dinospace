@@ -1,7 +1,16 @@
 import { ArrowRight, Delete } from 'lucide-react';
 import { ROWS } from '../magicwords/magicPlan.js';
-import { TINTS, endingOf, pictureOf, wordOf } from './storyPlan.js';
+import { TINTS, pictureOf, wordOf } from './storyPlan.js';
 
+// The endings are long, so their pictures wear short names.
+const SHORT = {
+  cake: 'had cake',
+  danced: 'danced',
+  friends: 'made friends',
+  home: 'flew home',
+  ran: 'ran away',
+  slept: 'fell asleep',
+};
 export function Tiles({ slot, list, now, onPick }) {
   return (
     <div
@@ -26,7 +35,7 @@ export function Tiles({ slot, list, now, onPick }) {
           ) : (
             <img src={pictureOf(slot, id)} alt="" draggable={false} />
           )}
-          <b>{slot === 'ending' ? endingOf(id).replace('they ', '').replace('all ', '') : wordOf(id)}</b>
+          <b>{slot === 'ending' ? SHORT[id] : wordOf(id)}</b>
         </button>
       ))}
     </div>

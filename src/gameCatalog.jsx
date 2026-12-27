@@ -69,7 +69,7 @@ const FirstSounds = lazyGame(() => import('./components/little/games/letters/Fir
 const BigTrace = lazyGame(() => import('./components/little/games/letters/BigTrace.jsx'));
 const LadderRescue = lazyGame(() => import('./components/little/games/LadderRescue.jsx'));
 const CodeCadetsGame = lazyGame(() => import('./rehearsal/DigitalSkillGame.jsx').then((m) => ({ default: m.CodeCadetsGame })));
-const WritingDeskGame = lazyGame(() => import('./rehearsal/DigitalSkillGame.jsx').then((m) => ({ default: m.WritingDeskGame })));
+const StoryMovies = lazyGame(() => import('./components/games/story/StoryMovies.jsx'));
 const ArtStudio = lazyGame(() => import('./components/games/ArtStudio.jsx'));
 const BuildTown = lazyGame(() => import('./components/games/town/BuildTown.jsx'));
 const SpaceExplorer = lazyGame(() => import('./components/games/space/SpaceExplorer.jsx'));
@@ -91,14 +91,14 @@ const GAME_MENU_DEFINITIONS = [
     component: CodeCadetsGame,
   },
   {
-    id: 'writingdesk',
-    icon: icon(PenLine, 'text-fuchsia-500', 'My Writing Desk'),
-    title: 'My Writing Desk',
-    desc: 'Postcards, field notes and reports',
+    id: 'storymaker',
+    icon: icon(PenLine, 'text-fuchsia-500', 'Story Movies'),
+    title: 'Story Movies',
+    desc: 'Write a story and watch it come alive',
     color: 'bg-gradient-to-br from-violet-500 to-pink-500',
     category: 'Create',
     badge: 'NEW',
-    component: WritingDeskGame,
+    component: StoryMovies,
   },
   {
     id: 'tictactoe',

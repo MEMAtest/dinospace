@@ -8,12 +8,12 @@ const PLAYABLE_GAME_IDS = [
   'memory', 'pattern', 'spot', 'trace', 'phonics', 'addition', 'subtraction',
   'astronaut', 'worldmap', 'counting', 'words', 'storybooks', 'colormix', 'oddoneout', 'timeteller', 'numberline', 'chess',
   'jigsaws', 'shadowmatch', 'rocketbuilder', 'fuelup', 'trainbuilder', 'marblerun', 'shop', 'rescuestreet', 'firerescue', 'ladder',
-  'blockbuilder', 'codecadets', 'writingdesk', 'wildpark', 'buildtown', 'spaceexplorer', 'dinodiscovery', 'racer', 'tunes', 'magicwords', 'sudoku',
+  'blockbuilder', 'codecadets', 'storymaker', 'wildpark', 'buildtown', 'spaceexplorer', 'dinodiscovery', 'racer', 'tunes', 'magicwords', 'sudoku',
 ];
 
 const EXPECTED_GAME_IDS = [
   'firstsounds', 'wordrescue', 'trace', 'magicwords', 'storybooks', 'buildtown', 'racer', 'shop', 'timeteller', 'rescuestreet', 'spaceexplorer', 'dinopark', 'german', 'worldmap', 'wildpark',
-  'codecadets', 'writingdesk', 'trainbuilder', 'blockbuilder', 'marblerun', 'tunes', 'rocketbuilder', 'artstudio', 'jigsaws', 'memory', 'eagleeyes', 'pattern', 'sudoku', 'chess', 'tictactoe',
+  'codecadets', 'storymaker', 'trainbuilder', 'blockbuilder', 'marblerun', 'tunes', 'rocketbuilder', 'artstudio', 'jigsaws', 'memory', 'eagleeyes', 'pattern', 'sudoku', 'chess', 'tictactoe',
 ];
 
 test('every game can still be reached from a picture on the shelves', () => {

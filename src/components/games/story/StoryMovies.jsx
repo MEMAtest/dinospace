@@ -115,6 +115,16 @@ function Studio(props) {
       s.type(key === 'Backspace' ? 'back' : key);
     } else if (own && key === 'Enter' && event.target.tagName !== 'BUTTON') s.action();
   };
+  // Keys count wherever the focus is: the button he pressed last may be gone by now.
+  const typing = useRef(keys);
+  useEffect(() => {
+    typing.current = keys;
+  });
+  useEffect(() => {
+    const press = (event) => typing.current(event);
+    window.addEventListener('keydown', press);
+    return () => window.removeEventListener('keydown', press);
+  }, []);
   const steps = stepsFor(big);
 
   return (
@@ -126,8 +136,6 @@ function Studio(props) {
       data-page={lineId}
       data-little={!big || undefined}
       data-typing={own || Boolean(spell) || undefined}
-      tabIndex={-1}
-      onKeyDown={keys}
     >
       <header className="little-focus-header game-back-bar">
         <GameBackButton onClick={onBack} />

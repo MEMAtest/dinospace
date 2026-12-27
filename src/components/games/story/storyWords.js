@@ -56,14 +56,20 @@ export const TELL = Object.freeze({
   sound: { word: 'Sound', line: 'This turns the sound on and off.' },
 });
 
-// ---- the storyteller. Each page is one or two recorded pieces, so it sounds like a real story ------
+// ---- the storyteller. Each page is a few recorded pieces, joined while it plays ------
 export function piecesOf(pageId, story) {
   const all = textOf(pageId, story),
     who = story.hero;
   if (pageId === 'who') return [`Once there was a ${story.size} ${story.colour}`, capital(wordOf(who))];
   if (pageId === 'title') return [`The ${story.size} ${story.colour}`, capital(wordOf(who))];
+  if (pageId === 'where') return [`${capital(named(who))} went to the`, capital(story.place)];
+  if (pageId === 'can') return [`${capital(named(who))} could`, capital(story.verb)];
   if (pageId === 'met')
-    return [`Then ${named(who)} met${isName(story.friend) ? '' : ' a'}`, capital(`${story.feel} ${wordOf(story.friend)}`)];
+    return [
+      `Then ${named(who)} met`,
+      capital(isName(story.friend) ? story.feel : `a ${story.feel}`),
+      capital(wordOf(story.friend)),
+    ];
   return [all];
 }
 export const wordsIn = (text) => text.split(/\s+/).filter(Boolean);
@@ -73,12 +79,11 @@ const lines = [
   ...HEROES.map((id) => capital(wordOf(id))),
   ...PAIRS.map(({ size, colour }) => `The ${size} ${colour}`),
   ...HEROES.flatMap((hero) => [
-    ...PLACES.map((place) => textOf('where', { hero, place })),
-    ...VERBS.map((verb) => textOf('can', { hero, verb })),
-    piecesOf('met', { hero, friend: hero === 'cat' ? 'dog' : 'cat', feel: 'sad' })[0],
-    piecesOf('met', { hero, friend: hero === 'amari' ? 'askia' : 'amari', feel: 'sad' })[0],
-    ...FEELINGS.map((feel) => piecesOf('met', { hero: 'cat', friend: hero, feel })[1]),
+    piecesOf('where', { hero, place: 'sea' })[0],
+    piecesOf('can', { hero, verb: 'fly' })[0],
+    piecesOf('met', { hero, friend: 'dog', feel: 'sad' })[0],
   ]),
+  ...FEELINGS.map((feel) => `A ${feel}`),
   ...TROUBLES.map((trouble) => textOf('oh', { trouble })),
   ...ENDINGS.map((ending) => textOf('end', { ending })),
   // What he hears as he picks each word.

@@ -52,3 +52,4 @@ import './components/games/space/spaceExplorer.css';
 import './components/games/garage/germanGarage.css';
 import './components/games/magicwords/magicWords.css';
 import './components/games/tunes/musicParty.css';
+import './components/games/story/storyMovies.css';

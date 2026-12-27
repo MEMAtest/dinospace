@@ -1008,6 +1008,7 @@ export const GAME_LABELS = {
   racer: 'Star Racers',
   wildpark: 'Wildlife Park',
   tunes: 'Music Party',
+  storymaker: 'Story Movies',
   magicwords: 'Magic Words',
   buildtown: 'Build the Town',
   firstsounds: 'Sound Safari',

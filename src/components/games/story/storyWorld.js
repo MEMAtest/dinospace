@@ -24,6 +24,7 @@ import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { sharpness } from '../../shared/graphics.js';
 import { TAU, questKit } from '../worldquest/questKit.js';
 import { clamp, createActor, ease, lerp, takes } from './storyActor.js';
+import { placeOf } from './storyPlan.js';
 import { SETS, buildSet, stars } from './storySets.js';
 import { buildStar } from './storyModels.js';
 
@@ -276,7 +277,7 @@ export function createStoryWorld(canvas, { reduced = false, onLost } = {}) {
       1,
       ...[...cast.values()].filter(({ id }) => id !== 'storm').map(({ size, id }) => size * (id === 'giant' ? 1.25 : 1)),
     );
-    Object.assign(aim, { x: x * spread(), near: Math.min(near, clamp(1.72 / tallest, 0.74, 1.4)), y });
+    Object.assign(aim, { x: x * spread(), near: Math.min(near, clamp(1.55 / tallest, 0.74, 1.4)), y });
   };
 
   const TROUBLE = {
@@ -497,7 +498,7 @@ export function createStoryWorld(canvas, { reduced = false, onLost } = {}) {
     partyLeft = 0;
     think(null);
     [...cast.keys()].filter((role) => role.startsWith('x')).forEach(leave);
-    setPlace((n > 0 && s.place) || 'meadow');
+    setPlace(placeOf(id, s));
     setMood(n > 4 && s.trouble === 'storm' ? 'rain' : 'day');
     const want = {
       hero: s.hero && { id: s.hero, tint: s.colour, size: s.size },
@@ -538,10 +539,11 @@ export function createStoryWorld(canvas, { reduced = false, onLost } = {}) {
   const frame = () => {
     const tall = Math.max(4.7, 8.4 / camera.aspect) / look.near,
       back = tall / 2 / Math.tan((camera.fov * Math.PI) / 360),
-      mid = tall / 2 - 0.75 + look.y,
+      // On a tall screen the stars stand higher up, with more ground in front of them.
+      mid = tall / 2 - 0.75 - Math.max(0, tall - 5.6) * 0.24 + look.y,
       jolt = shake > 0 && !reduced ? Math.sin(clock * 70) * shake * 0.09 : 0;
     wide = (tall * camera.aspect) / 2;
-    top = tall - 0.6;
+    top = Math.min(6.4, mid + tall / 2 - 0.6);
     camera.position.set(look.x, mid + 1.1 + jolt, back + 1.4);
     camera.lookAt(look.x, mid + jolt, 0);
     if (scene.fog) {
@@ -614,7 +616,7 @@ export function createStoryWorld(canvas, { reduced = false, onLost } = {}) {
       const { one, group, age } = bubble,
         pop = reduced ? 1 : ease(clamp(age / 0.35, 0, 1));
       group.position.set(
-        one.group.position.x + 0.9 + one.scale * 0.35,
+        Math.min(wide + look.x - 1.1, one.group.position.x + 0.9 + one.scale * 0.35),
         Math.min(top - 0.75, one.group.position.y + (one.feel === 'asleep' ? 1.1 : one.tall()) + 0.75) +
           (reduced ? 0 : Math.sin(clock * 2) * 0.05),
         one.group.position.z + 0.2,

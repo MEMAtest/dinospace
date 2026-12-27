@@ -255,8 +255,16 @@ export function throwAway(save, id) {
   delete stories[id];
   return { ...save, stories };
 }
+// Where a page happens. If his own sentence took them somewhere, the ending happens there.
+export function placeOf(pageId, story) {
+  if (pageId === 'who' || !story.place) return 'meadow';
+  const went = pageId === 'end' && ownWords(story.own ?? '').filter(({ hit }) => hit?.kind === 'place');
+  return went?.length ? went.at(-1).hit.id : story.place;
+}
 // Every page that belongs in the film. His own sentence comes before the end.
 export const reel = (story) => PAGES.flatMap(({ id }) => (id === 'end' && story.own?.trim() ? ['own', 'end'] : [id]));
 
 // A picture for every word he can choose.
-export const pictureOf = (slot, id) => `/art/story/${slot === 'friend' ? 'hero' : slot}-${id}.webp`;
+// The star of the story also has one in each colour.
+export const pictureOf = (slot, id, colour) =>
+  `/art/story/${slot === 'friend' ? 'hero' : slot}-${id}${slot === 'hero' && colour ? `-${colour}` : ''}.webp`;

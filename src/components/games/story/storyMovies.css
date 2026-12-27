@@ -1,5 +1,5 @@
 .sm-game { --ink: #24305c; display: flex; flex-direction: column; width: 100%; height: 100dvh; background: #2b2350; color: var(--ink); overflow: hidden; outline: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.sm-game button { touch-action: manipulation; color: var(--ink); }
+.sm-game button { touch-action: manipulation; }
 .sm-game button:focus-visible { outline: 5px solid #facc15; outline-offset: 2px; }
 .sm-game .little-focus-header { max-width: none; gap: clamp(5px, 1vw, 14px); position: relative; z-index: 4; flex-wrap: nowrap; }
 .sm-game .sm-top { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; flex: none; width: clamp(54px, 9.4vmin, 76px); height: clamp(52px, 8.6vmin, 68px); border-radius: 16px; background: #fff; border: 3px solid #cfe0f5; }
@@ -52,6 +52,7 @@
 .sm-typed b[data-next] { border-color: #f59e0b; background: #fff3c4; }
 .sm-typed b[data-on] { background: #22c55e; border-color: #178c42; color: #fff; animation: sm-pop 0.3s; }
 .sm-magic { color: #7c3aed; text-shadow: 0 0 12px #e9d5ff; animation: sm-pop 0.35s; }
+.sm-dot { margin-left: -0.35em; }
 .sm-caret { width: 5px; height: 1.1em; border-radius: 3px; background: #8b5cf6; animation: sm-blink 1s infinite; }
 /* The full stop is the button that starts the film */
 .sm-game .sm-stop { position: relative; display: grid; place-items: center; flex: none; width: clamp(56px, 10.4vmin, 86px); aspect-ratio: 1; border-radius: 50%; border: 5px solid #fff; background: #c9c2dc; color: #fff; box-shadow: 0 5px 0 #a39abf; }
@@ -67,7 +68,10 @@
 .sm-game .sm-tile[aria-current] { border-color: #22c55e; background: #e9fbe9; }
 .sm-tile img, .sm-tile i { width: 100%; height: clamp(58px, 13.5dvh, 132px); object-fit: contain; border-radius: 12px; pointer-events: none; }
 .sm-tiles:not([data-slot='hero'], [data-slot='friend'], [data-slot='trouble']) .sm-tile img { object-fit: cover; object-position: center 62%; }
-.sm-tiles[data-slot='feel'] .sm-tile img { object-position: center 24%; }
+.sm-tiles[data-slot='feel'] .sm-tile img { object-position: center 8%; }
+/* Pictures that need their whole height */
+.sm-tiles:is([data-slot='feel'], [data-slot='verb'], [data-slot='ending'], [data-slot='place'], [data-slot='size']) { grid-template-columns: repeat(auto-fit, minmax(80px, clamp(100px, 15.5dvh, 168px))); }
+.sm-tiles:is([data-slot='feel'], [data-slot='verb'], [data-slot='ending'], [data-slot='place'], [data-slot='size']) .sm-tile img { height: clamp(70px, 15dvh, 148px); }
 .sm-tile i { display: block; border: 3px solid #fff; }
 .sm-tile b { font-size: clamp(16px, 2.9vmin, 24px); font-weight: 800; line-height: 1.1; }
 .sm-tiles[data-many] { grid-template-columns: repeat(8, 1fr); gap: clamp(4px, 0.7vw, 10px); }
@@ -77,7 +81,7 @@
 /* Letters */
 .sm-keys { display: flex; justify-content: center; gap: clamp(5px, 1vw, 14px); flex-wrap: wrap; }
 .sm-game .sm-keys button, .sm-game .sm-board button { display: grid; place-items: center; padding: 0; border: 0; border-radius: clamp(10px, 2vmin, 20px); background: #fff; box-shadow: 0 5px 0 #d8c99c, 0 0 0 2px #eadfbd; font-weight: 900; line-height: 1; }
-.sm-game .sm-keys button { flex: 0 1 clamp(58px, 8.8vw, 108px); height: clamp(62px, 14dvh, 116px); font-size: clamp(34px, 8vmin, 66px); }
+.sm-game .sm-keys button { flex: 0 0 clamp(50px, 8.1vw, 108px); height: clamp(62px, 14dvh, 116px); font-size: clamp(34px, 8vmin, 66px); }
 .sm-game .sm-keys button[data-want] { background: #ffe04a; box-shadow: 0 5px 0 #e0a800, 0 0 24px 8px #ffe04a; animation: sm-beat 0.8s infinite; }
 .sm-keys button[data-dim] { opacity: 0.6; }
 .sm-game .sm-keys button[data-wrong='0'] { animation: sm-no-a 0.4s; }

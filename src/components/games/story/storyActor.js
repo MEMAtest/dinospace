@@ -10,7 +10,7 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const ease = (t) => t * t * (3 - 2 * t);
 const FRONT = -Math.PI / 2,
-  SCALE = { big: 1.5, tiny: 0.52 },
+  SCALE = { big: 1.5, tiny: 0.64 },
   // Long ones look better from the side.
   LONG = [
     'lion',

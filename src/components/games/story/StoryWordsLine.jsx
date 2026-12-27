@@ -56,6 +56,11 @@ export default function StoryWordsLine({ pageId, story, slot, typed, lit = -1, w
         );
       })}
       {writing && <i className="sm-caret" aria-hidden="true" />}
+      {!onStop && !/[!?]$/.test(parts.at(-1)?.text ?? '') && (
+        <b className="sm-dot" aria-hidden="true">
+          .
+        </b>
+      )}
       {onStop && (
         <button
           type="button"
