@@ -215,7 +215,9 @@ export function createStoryWorld(canvas, { reduced = false, onLost } = {}) {
     aim = { x: 0, y: 0, near: 1 };
   // Jobs run on the film's own clock, so a hidden page simply waits.
   const later = (t, run) => jobs.push({ at: clock + t, run });
-  const spread = () => clamp(wide / 4.6, 0.62, 1.15);
+  // Three stars on a tall, narrow screen stand closer together, seen from further back.
+  const crowded = () => camera.aspect < 1.25 && cast.has('trouble');
+  const spread = () => clamp(wide / (crowded() ? 5.7 : 4.6), 0.62, 1.15);
   const spot = (role, crowd = cast.size) => {
     const w = spread();
     if (role === 'hero') return [crowd > 1 ? -1.75 * w : 0, 0, 0.7];
@@ -277,7 +279,7 @@ export function createStoryWorld(canvas, { reduced = false, onLost } = {}) {
       1,
       ...[...cast.values()].filter(({ id }) => id !== 'storm').map(({ size, id }) => size * (id === 'giant' ? 1.25 : 1)),
     );
-    Object.assign(aim, { x: x * spread(), near: Math.min(near, clamp(1.55 / tallest, 0.74, 1.4)), y });
+    Object.assign(aim, { x: x * spread(), near: Math.min(near, clamp(1.55 / tallest, 0.74, 1.4)) * (crowded() ? 0.88 : 1), y });
   };
 
   const TROUBLE = {
