@@ -38,6 +38,7 @@ const begin = (playerId, big) => {
     film: null,
     scene: null,
     shelf: false,
+    crammed: false,
   };
 };
 
@@ -135,7 +136,10 @@ export function useStory({ playerId, big, world, crew, narrator, playSfx, letter
     const draft = draftOf(),
       before = draft.own ?? '',
       own = typeInto(before, mark);
-    if (own === before) return;
+    if (own === before) {
+      playSfx?.('boing');
+      return;
+    }
     setDraft({ ...draft, own });
     if (/^[a-z]$/i.test(mark)) {
       letterSound(mark);
@@ -188,7 +192,7 @@ export function useStory({ playerId, big, world, crew, narrator, playSfx, letter
       typed = page !== 'own' || /[a-z]/i.test(story.own ?? '');
     if (mode !== 'write' || spell || !typed || !isPageDone(page, story)) return;
     if (page === 'end' && !hasRoom(save)) {
-      put({ shelf: true });
+      put({ shelf: true, crammed: true });
       say(SAY.shelf);
       return;
     }
@@ -233,15 +237,27 @@ export function useStory({ playerId, big, world, crew, narrator, playSfx, letter
     put({ mode: 'ready', scene: 'title' });
   }, [put, quiet]);
 
+  // Something else needs him: a film stops, and a page waits to be played again.
+  const rest = () => {
+    const { mode, save } = now.current;
+    if (mode === 'film') cut();
+    if (mode !== 'act') return;
+    quiet();
+    const { page, ...story } = save.draft;
+    put({ mode: 'write', slot: null });
+    world.current?.ready(page, story);
+  };
+
   // ---- the shelf -----------------------------------------------------------------------------------
   const shelf = (shown) => {
     playSfx?.('tap');
-    if (shown && now.current.mode === 'film') cut();
-    put({ shelf: shown });
+    if (shown) rest();
+    put({ shelf: shown, crammed: false });
   };
   const newFilm = () => {
     if (!hasRoom(now.current.save)) {
-      put({ shelf: true });
+      put({ shelf: true, crammed: true });
+      playSfx?.('boing');
       say(SAY.shelf);
       return;
     }
@@ -250,6 +266,7 @@ export function useStory({ playerId, big, world, crew, narrator, playSfx, letter
   };
   const bin = (id) => {
     store(throwAway(now.current.save, id));
+    put({ crammed: false });
     playSfx?.('whoosh');
     if (now.current.film !== id) return;
     open(draftOf().page);
@@ -268,14 +285,18 @@ export function useStory({ playerId, big, world, crew, narrator, playSfx, letter
       greet(page, story, story.hero ? say : then);
     });
   }, [greet, say, soon, then, world]);
-  // A film never talks to an empty room.
+  // Nothing plays to an empty room.
+  const resting = useRef(rest);
+  useEffect(() => {
+    resting.current = rest;
+  });
   useEffect(() => {
     const away = () => {
-      if (document.visibilityState === 'hidden' && now.current.mode === 'film') cut();
+      if (document.visibilityState === 'hidden') resting.current();
     };
     document.addEventListener('visibilitychange', away);
     return () => document.removeEventListener('visibilitychange', away);
-  }, [cut]);
+  }, []);
 
   const { draft } = game.save,
     own = draft.own ?? '';
@@ -293,6 +314,8 @@ export function useStory({ playerId, big, world, crew, narrator, playSfx, letter
     skipOwn,
     play,
     cut,
+    rest,
+    started: Boolean(draft.hero),
     shelf: game.shelf,
     showShelf: shelf,
     newFilm,

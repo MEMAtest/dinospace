@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { NotebookPen, Pencil, Play, Plus, Trash2, X } from 'lucide-react';
 import { trapTab } from '../../shared/trapTab.js';
 import { pictureOf, shelfOf, titleOf } from './storyPlan.js';
@@ -8,9 +8,24 @@ const Still = ({ story }) => (
     <img src={pictureOf('hero', story.hero, story.colour)} alt="" draggable={false} />
   </span>
 );
-// Every film he made. The bin wants two taps.
-export default function FilmShelf({ save, onNew, onCarryOn, onOpen, onBin, onArm, onDesk, onClose }) {
-  const [armed, setArmed] = useState(null);
+// Every film he made. The bin wants two taps, and so does a new film while a story is
+// half made. The second tap must come after a breath: a small child taps everything twice.
+const BREATH = 900;
+export default function FilmShelf({ save, onNew, onCarryOn, onOpen, onBin, onArm, onDesk, onClose, crammed }) {
+  const [armed, setArmed] = useState(null),
+    last = useRef(0);
+  const twice = (what, run) => (event) => {
+    const early = event.timeStamp - last.current < BREATH;
+    last.current = event.timeStamp;
+    if (armed !== what) {
+      setArmed(what);
+      onArm(what);
+    } else if (!early) {
+      setArmed(null);
+      run();
+    }
+  };
+  const halfMade = Boolean(save.draft.hero);
   return (
     <div
       className="sm-sheet"
@@ -26,13 +41,23 @@ export default function FilmShelf({ save, onNew, onCarryOn, onOpen, onBin, onArm
       <button type="button" className="sm-close" autoFocus aria-label="Close" onClick={onClose}>
         <X aria-hidden="true" />
       </button>
-      <div className="sm-films">
-        <button type="button" className="sm-film is-new" onClick={onNew}>
+      <div className="sm-films" data-crammed={crammed || undefined}>
+        {crammed && (
+          <p className="sm-crammed" role="status">
+            <Trash2 aria-hidden="true" /> Your shelf is full. Throw one away first!
+          </p>
+        )}
+        <button
+          type="button"
+          className="sm-film is-new"
+          data-armed={armed === 'new' || undefined}
+          onClick={halfMade && !crammed ? twice('new', onNew) : onNew}
+        >
           <Plus aria-hidden="true" />
           <b>New film</b>
         </button>
-        {save.draft.hero && (
-          <button type="button" className="sm-film is-draft" onClick={onCarryOn}>
+        {halfMade && (
+          <button type="button" className="sm-film is-draft" data-beat={armed === 'new' || undefined} onClick={onCarryOn}>
             <Still story={save.draft} />
             <i aria-hidden="true">
               <Pencil />
@@ -53,11 +78,7 @@ export default function FilmShelf({ save, onNew, onCarryOn, onOpen, onBin, onArm
               type="button"
               className="sm-bin"
               aria-label={armed === id ? 'Yes, throw it away' : `Throw away ${titleOf(story)}`}
-              onClick={() => {
-                if (armed === id) onBin(id);
-                else onArm();
-                setArmed(armed === id ? null : id);
-              }}
+              onClick={twice(id, () => onBin(id))}
             >
               <Trash2 aria-hidden="true" />
             </button>

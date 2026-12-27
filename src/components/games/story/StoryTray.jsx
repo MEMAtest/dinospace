@@ -11,7 +11,12 @@ const SHORT = {
   ran: 'ran away',
   slept: 'fell asleep',
 };
-export function Tiles({ slot, list, now, hero, onPick }) {
+// Colours and sizes are shown on his own star.
+const faceOf = (slot, id, hero = 'dragon', colour) =>
+  slot === 'colour' ? pictureOf('hero', hero, id) : slot === 'size' ? pictureOf('hero', hero, colour) : pictureOf(slot, id);
+// A finger must not leave a letter in focus, or the Enter key would press it again.
+const letGo = (event) => event.preventDefault();
+export function Tiles({ slot, list, now, hero, colour, onPick }) {
   return (
     <div
       className="sm-tiles"
@@ -32,7 +37,7 @@ export function Tiles({ slot, list, now, hero, onPick }) {
           onClick={() => onPick(id)}
         >
           <img
-            src={slot === 'colour' ? pictureOf('hero', hero, id) : pictureOf(slot, id)}
+            src={faceOf(slot, id, hero, colour)}
             style={slot === 'colour' ? { background: `${TINTS[id]}40` } : undefined}
             alt=""
             draggable={false}
@@ -46,7 +51,7 @@ export function Tiles({ slot, list, now, hero, onPick }) {
 // Ten letters, for writing one word.
 export function Letters({ keys, want, dim, wrong, upper, onKey }) {
   return (
-    <div className="sm-keys" data-tell="keys" role="group" aria-label="Letters">
+    <div className="sm-keys" onMouseDown={letGo} data-tell="keys" role="group" aria-label="Letters">
       {keys.map((letter) => (
         <button
           key={letter}
@@ -68,7 +73,7 @@ export function OwnPage({ text, parts, onKey, onSkip }) {
   const wake = parts.filter(({ hit }) => hit).length;
   return (
     <div className="sm-own">
-      <div className="sm-board" data-tell="keys" role="group" aria-label="Keyboard">
+      <div className="sm-board" onMouseDown={letGo} data-tell="keys" role="group" aria-label="Keyboard">
         {ROWS.map((row, i) => (
           <div key={i}>
             {row.map((letter) => (

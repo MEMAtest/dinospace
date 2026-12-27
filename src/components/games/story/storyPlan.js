@@ -154,11 +154,14 @@ export const ownWords = (text) =>
     .split(/\s+/)
     .filter(Boolean)
     .map((one) => ({ text: one, hit: knows(one) }));
-// Letters, spaces and a few marks. Never two spaces together, and never too long.
+// Letters, spaces and a few marks. Never two spaces together, and never too long:
+// a leaned-on key stops at the length of the longest word he could want.
+export const WORD_MOST = 14;
 export function typeInto(text, mark) {
   if (mark === 'back') return text.slice(0, -1);
   if (text.length >= OWN_MOST || !/^[a-z' !?,]$/i.test(mark)) return text;
   if (mark === ' ' && (!text || text.endsWith(' '))) return text;
+  if (mark !== ' ' && text.split(' ').at(-1).length >= WORD_MOST) return text;
   return text + (text ? mark : mark.toUpperCase());
 }
 

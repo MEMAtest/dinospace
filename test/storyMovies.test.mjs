@@ -9,6 +9,7 @@ import {
   OWN_MOST,
   PAGES,
   STEPS,
+  WORD_MOST,
   choicesFor,
   finish,
   hasRoom,
@@ -142,7 +143,11 @@ test('his own page: any words at all, and the ones the set knows come alive', ()
   for (const mark of '  the cat  ran!') text = typeInto(text, mark);
   assert.equal(text, 'The cat ran!');
   for (const mark of ['<', '1', 'ab', '\n']) assert.equal(typeInto('A', mark), 'A');
-  for (let i = 0; i < 200; i += 1) text = typeInto(text, 'a');
+  // A key he leans on stops at one long word; whole sentences go on to the end of the line.
+  let lean = '';
+  for (let i = 0; i < 200; i += 1) lean = typeInto(lean, 'w');
+  assert.equal(lean.length, WORD_MOST);
+  for (let i = 0; i < 200; i += 1) text = typeInto(text, i % 5 ? 'a' : ' ');
   assert.equal(text.length, OWN_MOST);
   assert.equal(ownWords('The cat ran').filter(({ hit }) => hit).length, 2);
   assert.equal(textOf('own', { own: 'Run!' }), 'Run!');

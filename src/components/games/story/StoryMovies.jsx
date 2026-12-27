@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Film, Play, Plus, Square, Volume2, VolumeX } from 'lucide-react';
+import { Film, Pencil, Play, Plus, Square, Volume2, VolumeX } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import HandHint from '../../little/HandHint.jsx';
 import ShopHelp from '../../little/games/shop/ShopHelp.jsx';
@@ -177,7 +177,15 @@ function Studio(props) {
           <Film aria-hidden="true" />
           <b aria-hidden="true">My films</b>
         </button>
-        <button type="button" className="sm-top sm-help" aria-label="What does each thing do?" onClick={() => setHelp(true)}>
+        <button
+          type="button"
+          className="sm-top sm-help"
+          aria-label="What does each thing do?"
+          onClick={() => {
+            s.rest();
+            setHelp(true);
+          }}
+        >
           <i aria-hidden="true">?</i>
           <b aria-hidden="true">Help</b>
         </button>
@@ -247,14 +255,23 @@ function Studio(props) {
           <Letters keys={spell.keys} want={shine} dim={spell.slips === 1} wrong={s.wrong} onKey={s.type} />
         )}
         {writing && !own && !spell && slot && (
-          <Tiles key={slot} slot={slot} list={choicesFor(slot, big, story)} now={story[slot]} hero={story.hero} onPick={s.pick} />
+          <Tiles
+            key={slot}
+            slot={slot}
+            list={choicesFor(slot, big, story)}
+            now={story[slot]}
+            hero={story.hero}
+            colour={story.colour}
+            onPick={s.pick}
+          />
         )}
         {own && <OwnPage text={story.own ?? ''} parts={ownWords(story.own ?? '')} onKey={s.type} onSkip={s.skipOwn} />}
         {mode === 'ready' && (
           <div className="sm-next">
-            <button type="button" onClick={s.newFilm}>
-              <Plus aria-hidden="true" />
-              New film
+            {/* A story he has not finished waits here for him; it is never lost to one tap. */}
+            <button type="button" onClick={() => (s.started ? s.open(s.save.draft.page) : s.newFilm())}>
+              {s.started ? <Pencil aria-hidden="true" /> : <Plus aria-hidden="true" />}
+              {s.started ? 'Carry on' : 'New film'}
             </button>
             <button type="button" onClick={() => s.showShelf(true)}>
               <Film aria-hidden="true" />
@@ -275,7 +292,8 @@ function Studio(props) {
           onCarryOn={() => s.open(s.save.draft.page)}
           onOpen={s.play}
           onBin={s.bin}
-          onArm={() => crew.say(SAY.sure)}
+          crammed={s.crammed}
+          onArm={(what) => crew.say(what === 'new' ? SAY.unfinished : SAY.sure)}
           onDesk={big ? onDesk : undefined}
           onClose={() => s.showShelf(false)}
         />

@@ -22,6 +22,7 @@ export const SAY = Object.freeze({
   premiere: 'Your film is ready! Press play to watch it!',
   end: 'The end! What a brilliant story!',
   shelf: 'Your film shelf is full. Throw one away first!',
+  unfinished: 'You have not finished this story! Carry on, or tap again to start a new one.',
   sure: 'Throw this film away? Tap the bin again.',
 });
 export const ASK = Object.freeze({
