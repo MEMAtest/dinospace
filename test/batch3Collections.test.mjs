@@ -20,7 +20,9 @@ test('one child sees earned game collections without awarding anything or affect
   const storage = { getItem: (key) => values.get(key), setItem: () => assert.fail('The collection must be read-only') };
   const collections = getBatch3Collections('amari', storage);
   assert.deepEqual(collections.map(({ entries }) => entries.filter(({ earned }) => earned).length), [1, 1, 1, 1]);
-  assert.deepEqual(collections.map(({ entries }) => entries.length), [3, 3, 3, 12]);
+  assert.deepEqual(collections.map(({ entries }) => entries.length), [3, 3, 3, 1]);
+  // Nothing new can be found in the old dinosaur game, so its page is only there for a child who has some.
+  assert.equal(getBatch3Collections('askia', storage).some(({ id }) => id === 'dino'), false);
   assert.equal(getBatch3Collections('askia', storage).every(({ entries }) => entries.every(({ earned }) => !earned)), true);
   assert.deepEqual([...values], before);
 });

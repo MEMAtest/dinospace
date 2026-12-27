@@ -4,8 +4,7 @@
 import { playerStorageKey } from './players.js';
 
 export const JOURNEYS = Object.freeze([
-  { id: 'eagleeyes', title: 'Eagle Eyes', desc: 'Look closely and crack the case', world: 'thinking', scene: 'city', parts: ['spot', 'oddoneout', 'shadowmatch'], little: [] },
-  { id: 'dinopark', title: 'Dino Park', desc: 'Track them, find them, feed them', world: 'explore', scene: 'dino', parts: ['dino', 'dinodiscovery'], little: ['dino', 'dinodiscovery'] },
+  { id: 'eagleeyes', title: 'Eagle Eyes', desc: 'Look closely and crack the case', world: 'thinking', scene: 'city', parts: ['spot', 'oddoneout'], little: [] },
   { id: 'artstudio', title: 'Art Studio', desc: 'Colour, mix paint and fly', world: 'creative', scene: 'studio', parts: ['colormix', 'jet'], little: ['colormix', 'jet'], direct: true },
 ].map(Object.freeze));
 
@@ -16,7 +15,9 @@ export const JOURNEYS = Object.freeze([
 // Space Explorer is one game now, in place of Solar System and Astronaut Academy.
 // The Band and Piano Party are one Music Party. The Writing Desk is on the shelf inside Story Movies.
 // Dino Rescue is the one reading game: Sound Safari, Letter Launch, Spelling Studio, Dino Hangman and First Sounds lead to it.
+// Dino Park is one game too: Dino Detective, Dinosaur Discovery and Shadow Match lead to it.
 export const MERGED = Object.freeze({
+  dino: 'dinopark', dinodiscovery: 'dinopark', shadowmatch: 'dinopark',
   firstsounds: 'dinorescue', wordrescue: 'dinorescue', phonics: 'dinorescue', letters: 'dinorescue', words: 'dinorescue', hangman: 'dinorescue', firstletters: 'dinorescue',
   writingdesk: 'storymaker', dinojigsaw: 'jigsaws', puzzle: 'jigsaws', factfinder: 'wildpark', numbertown: 'buildtown', counting: 'buildtown', addition: 'buildtown', subtraction: 'buildtown', numberline: 'buildtown', make10: 'buildtown', math: 'buildtown', fuelup: 'buildtown', solar: 'spaceexplorer', astronaut: 'spaceexplorer', band: 'tunes',
 });

@@ -79,7 +79,7 @@ test('painting an area sets colour and texture together and the rubber empties i
 
 test('the Art Studio tile opens the paper, and mixing and the jet lead back to it', () => {
   assert.equal(getMap('artstudio'), null);
-  assert.ok(getMap('dinopark'));
+  assert.ok(getMap('eagleeyes'));
   assert.equal(tileFor('colormix', true), 'artstudio');
   assert.deepEqual(parentRoute({ name: 'game', id: 'colormix' }), { name: 'game', id: 'artstudio' });
   assert.deepEqual(parentRoute({ name: 'game', id: 'jet' }), { name: 'game', id: 'artstudio' });

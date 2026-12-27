@@ -44,7 +44,6 @@ export const DISCOVERY_HABITATS = [
 ];
 
 export const DISCOVERY_CREATURES = DISCOVERY_HABITATS.flatMap(({ creatures }) => creatures);
-const knownIds = new Set(DISCOVERY_CREATURES.map(({ id }) => id));
 const storageKey = playerId => `${playerId}_dinosaur_discovery_v1`;
 
 export function readDiscoveryStickers(storage, playerId) {
@@ -53,13 +52,4 @@ export function readDiscoveryStickers(storage, playerId) {
     throw new Error('Unreadable dinosaur sticker album');
   }
   return saved;
-}
-
-export function collectDiscoverySticker(storage, playerId, id) {
-  if (!knownIds.has(id)) throw new Error('Unknown creature');
-  const stickers = readDiscoveryStickers(storage, playerId);
-  if (stickers.includes(id)) return stickers;
-  const next = [...stickers, id];
-  storage.setItem(storageKey(playerId), JSON.stringify(next));
-  return next;
 }

@@ -24,11 +24,12 @@ export const TOGETHER = Object.freeze({
   worldmap: 'Look at an old family photo. What is different now?',
   jigsaws: 'Do a real jigsaw together. Find the corners first.',
   dino: 'Take turns giving clues about an animal.',
+  dinopark: 'Press toy feet into flour and guess who walked there.',
   chess: 'Set up a real board and play with only the pawns.',
 });
 const IDEAS = Object.freeze({
   amari: ['shop', 'timeteller', 'dinorescue', 'jigsaws', 'numberline', 'memory', 'words', 'pattern'],
-  askia: ['counting', 'dinorescue', 'pattern', 'bigtrace', 'memory', 'shop', 'jigsaws'],
+  askia: ['counting', 'dinopark', 'dinorescue', 'pattern', 'bigtrace', 'memory', 'shop', 'jigsaws'],
 });
 // What he finds tricky comes first. Otherwise a different idea each day.
 export function tryTogether(childId, tricky = [], day = 0) {

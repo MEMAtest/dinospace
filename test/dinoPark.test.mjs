@@ -6,11 +6,13 @@ import {
   livesHere,
   mendPark,
   newPark,
+  parkCreatures,
   readPark,
   serve,
   startDay,
   writePark,
 } from '../src/components/games/dinopark/parkDays.js';
+import { DISCOVERY_CREATURES } from '../src/data/dinosaurDiscovery.js';
 import { FIRST, FOODS, ORDER, PARK, PRINTS, SKELETONS } from '../src/components/games/dinopark/parkList.js';
 import { PARK_LINES, bring, iWant, wants } from '../src/components/games/dinopark/parkSay.js';
 import { DINO_IDS } from '../src/components/games/dinos/dinos.js';
@@ -110,4 +112,14 @@ test('The park is kept, and a damaged save never loses a dinosaur', () => {
   assert.equal(torn.ride, 'trike');
   for (const bad of [null, 7, 'x', [], { version: 2 }]) assert.deepEqual(mendPark(bad), newPark());
   assert.equal(SKELETONS.length, 4);
+});
+
+test('Every dinosaur in his park has a sticker the album can draw', () => {
+  const storage = box(),
+    known = new Set(DISCOVERY_CREATURES.map(({ id }) => id));
+  assert.deepEqual(parkCreatures('amari', storage), FIRST);
+  writePark('amari', { ...newPark(), friends: [...ORDER] }, storage);
+  const all = parkCreatures('amari', storage);
+  assert.equal(all.length, ORDER.length - 1);
+  all.forEach((id) => assert.ok(known.has(id), id));
 });

@@ -38,13 +38,14 @@ export const getBatch3Collections = (playerId, storage) => {
           && (cosmic.completedByChapter || [])[index] === COSMIC_BOARDS_PER_CHAPTER,
       })),
     },
+    // From the old Dino Detective: only what a child already has, because nothing more can be found there.
     {
       id: 'dino', title: 'Dino world discoveries',
       entries: DINO_DETECTIVE_WORLDS.map((world) => ({
         id: world.stickerId, name: world.stickerName, art: 'dino', species: world.targetSpecies,
         earned: (dino.earnedWorldStickerIds || []).includes(world.stickerId)
           && (dino.completedWorldIds || []).includes(world.id),
-      })),
+      })).filter(({ earned }) => earned),
     },
-  ];
+  ].filter(({ entries }) => entries.length);
 };

@@ -26,13 +26,11 @@ import {
 } from 'lucide-react';
 import { Dino } from './components/little/DinoArt.jsx';
 import { FireTruck, Flame, FuelUpIcon, RocketBlueprint } from './components/little/VehicleArt.jsx';
-import titleTrike from './assets/dinos/title-trike.png';
 import { JOURNEYS, MERGED } from './data/journeys.js';
 import { ArtIcon, GameIcon } from './components/shared/GameIcons.jsx';
 
 // Each game is its own file, fetched when it is opened, so the app itself opens
 // quickly on a small tablet. The service worker keeps every one for offline play.
-const DinoDetective = lazyGame(() => import('./components/games/DinoDetective.jsx'));
 const JetSkyShapes = lazyGame(() => import('./components/games/JetSkyShapes.jsx'));
 const GermanGarage = lazyGame(() => import('./components/games/garage/GermanGarage.jsx'));
 const MemoryMatch = lazyGame(() => import('./components/games/MemoryMatch.jsx'));
@@ -48,8 +46,6 @@ const TicTacToe = lazyGame(() => import('./components/games/TicTacToe.jsx'));
 const WorldQuest = lazyGame(() => import('./components/games/worldquest/WorldQuest.jsx'));
 const StorybookStudio = lazyGame(() => import('./components/games/StorybookStudio.jsx'));
 const Jigsaws = lazyGame(() => import('./components/little/games/jigsaw/Jigsaws.jsx'));
-const ShadowMatch = lazyGame(() => import('./components/little/games/ShadowMatch.jsx'));
-const DinosaurDiscovery = lazyGame(() => import('./components/little/games/DinosaurDiscovery.jsx'));
 const RocketBuilder = lazyGame(() => import('./components/little/games/RocketBuilder.jsx'));
 const FireRescue = lazyGame(() => import('./components/little/games/FireRescue.jsx'));
 const RescueStreet = lazyGame(() => import('./components/little/games/RescueStreet.jsx'));
@@ -67,6 +63,7 @@ const StoryMovies = lazyGame(() => import('./components/games/story/StoryMovies.
 const ArtStudio = lazyGame(() => import('./components/games/ArtStudio.jsx'));
 const BuildTown = lazyGame(() => import('./components/games/town/BuildTown.jsx'));
 const SpaceExplorer = lazyGame(() => import('./components/games/space/SpaceExplorer.jsx'));
+const DinoPark = lazyGame(() => import('./components/games/dinopark/DinoPark.jsx'));
 const DinoRescue = lazyGame(() => import('./components/games/dinorescue/DinoRescue.jsx'));
 const WildPark = lazyGame(() => import('./components/games/wildpark/WildPark.jsx'));
 
@@ -115,15 +112,6 @@ const GAME_MENU_DEFINITIONS = [
     category: 'Quick Think',
     badge: 'NEW',
     component: TicTacToe,
-  },
-  {
-    id: 'dino',
-    icon: <GameIcon image={titleTrike} alt="Trix the complete Triceratops" label="Trix the triceratops" kind="dino" />,
-    title: 'Dino Detective',
-    desc: 'Find hidden dinosaurs!',
-    color: 'bg-gradient-to-br from-green-400 to-emerald-500',
-    category: 'Discover',
-    component: DinoDetective,
   },
   {
     id: 'jet',
@@ -201,6 +189,17 @@ const GAME_MENU_DEFINITIONS = [
     category: 'Discover',
     badge: 'NEW',
     component: SpaceExplorer,
+    little: true,
+    ownsScreen: true,
+  },
+  {
+    id: 'dinopark',
+    title: 'Dino Park',
+    desc: 'Ride a dinosaur and look after the park!',
+    color: 'bg-gradient-to-br from-lime-400 to-emerald-600',
+    category: 'Discover',
+    badge: 'NEW',
+    component: DinoPark,
     little: true,
     ownsScreen: true,
   },
@@ -289,36 +288,12 @@ const GAME_MENU_DEFINITIONS = [
 // players, who get more pieces, bigger numbers and more floors.
 const LITTLE_GAME_DEFINITIONS = [
   {
-    id: 'dinodiscovery',
-    title: 'Dinosaur Discovery World',
-    desc: 'Meet creatures from Land, Sea and Sky',
-    color: 'bg-gradient-to-br from-green-500 to-emerald-700',
-    category: 'Discover',
-    component: DinosaurDiscovery,
-    little: true,
-    catalogueArt: '/art/shadow-match-v2/spino.webp',
-  },
-  {
     id: 'jigsaws',
     title: 'Jigsaws',
     desc: 'Pick a picture, pick how many pieces',
     color: 'bg-gradient-to-br from-emerald-400 to-teal-700',
     category: 'Dino puzzles',
     component: Jigsaws,
-    little: true,
-  },
-  {
-    id: 'shadowmatch',
-    icon: (
-      <ArtIcon gameId="shadowmatch" label="Dino shadow">
-        <Dino kind="stego" silhouette />
-      </ArtIcon>
-    ),
-    title: 'Shadow Match',
-    desc: 'Whose shadow is it?',
-    color: 'bg-gradient-to-br from-violet-500 to-indigo-600',
-    category: 'Dino puzzles',
-    component: ShadowMatch,
     little: true,
   },
   {

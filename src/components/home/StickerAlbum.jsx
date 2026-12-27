@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { STICKERS } from '../../data/index.js';
 import { DISCOVERY_CREATURES, readDiscoveryStickers } from '../../data/dinosaurDiscovery.js';
+import { parkCreatures } from '../games/dinopark/parkDays.js';
 import { PageHeader } from '../shared/Navigation.jsx';
 import { DinoSticker, RewardSticker } from '../shared/StickerArt.jsx';
 import ShadowDino from '../little/ShadowDino.jsx';
@@ -58,7 +59,9 @@ export default function StickerAlbum({ player, little, points, earnedStickerIds,
   let creatureIds;
   try { creatureIds = readDiscoveryStickers(window.localStorage, player.id); }
   catch { creatureIds = null; }
-  const creatures = DISCOVERY_CREATURES.filter(creature => creatureIds?.includes(creature.id));
+  // The dinosaurs that live in his park have a sticker each too.
+  const friends = parkCreatures(player.id);
+  const creatures = DISCOVERY_CREATURES.filter(creature => creatureIds?.includes(creature.id) || friends.includes(creature.id));
   const showSticker = (sticker, creature = false) => {
     setSelected({ sticker, creature });
     if (creature || owns(sticker)) playSfx?.('sparkle');
@@ -88,10 +91,10 @@ export default function StickerAlbum({ player, little, points, earnedStickerIds,
 
     <section className="sticker-album-page" aria-labelledby="creature-stickers-title">
       <header className="sticker-album-title">
-        <div><h2 id="creature-stickers-title">Dinosaur Discovery stickers</h2>
-          <p>{creatureIds === null ? 'Your creature stickers could not be read.' : `${creatures.length} of ${DISCOVERY_CREATURES.length} collected`}</p>
+        <div><h2 id="creature-stickers-title">Dinosaur stickers</h2>
+          <p>{creatureIds === null ? 'Your creature stickers could not be read.' : `${creatures.length} collected`}</p>
         </div>
-        <button type="button" className="sticker-album-explore" onClick={onExplore}>Meet a creature <ArrowRight size={18} aria-hidden="true" /></button>
+        <button type="button" className="sticker-album-explore" onClick={onExplore}>Ride a dinosaur <ArrowRight size={18} aria-hidden="true" /></button>
       </header>
       {creatures.length > 0 ? <div className="sticker-album-grid">
         {creatures.map(creature => <button key={creature.id} type="button" className="sticker-album-slot"
@@ -99,7 +102,7 @@ export default function StickerAlbum({ player, little, points, earnedStickerIds,
           <span className="sticker-slot-picture"><CreatureArt creature={creature} size={92} /></span>
           <strong>{creature.name}</strong><small>Collected</small>
         </button>)}
-      </div> : creatureIds !== null && <p className="sticker-album-help">Match a creature’s picture or food to collect its sticker.</p>}
+      </div> : creatureIds !== null && <p className="sticker-album-help">Every dinosaur in your Dino Park has a sticker here.</p>}
     </section>
 
     <details className="sticker-album-extra">

@@ -8,7 +8,6 @@ import { GUIDE_LINES, speakGuide } from '../src/data/guideVoice.js';
 import { LITTLE_WORLDS } from '../src/data/littleWorlds.js';
 import { LITTLE_EXPLORER_GAME_IDS } from '../src/data/learningWorlds.js';
 import { HANGAR_SIZE, parkRocket, readHangar, readyToFly } from '../src/components/little/games/rocketWorkshop.js';
-import { stride } from '../src/components/little/games/expeditionPace.js';
 
 const memoryStorage = () => {
   const values = new Map();
@@ -86,14 +85,6 @@ test('A rocket flies once its four main parts are on, and the shelf keeps the ne
   assert.deepEqual(shelf[0], [4, 0, 0, 0, null, null]);
   assert.equal(new Set(shelf.map(String)).size, HANGAR_SIZE);
   assert.deepEqual(readHangar('amari', store), []);
-});
-
-test('The dinosaur speeds up gently and slows near its target', () => {
-  const first = stride(0, 0.5, 1 / 60);
-  assert.ok(first > 0 && first < 0.2);
-  let far = 0, near = 0.72;
-  for (let i = 0; i < 90; i += 1) { far = stride(far, 0.5, 1 / 60); near = stride(near, 0.01, 1 / 60); }
-  assert.ok(far > 0.6 && near < 0.25 && near > 0);
 });
 
 test('Every spoken start is silent with sound off', () => {

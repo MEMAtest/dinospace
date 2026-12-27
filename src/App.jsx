@@ -53,18 +53,17 @@ import { gameReturnRoute } from './navigation.js';
 const SHELF = LEARNING_WORLDS.flatMap(({ gameIds }) => gameIds).map(getGame).filter(Boolean);
 const MAX_RECENT_GAMES = 4;
 // These games already provide Back at each step, including internal screens.
-const GAME_OWNED_BACK = new Set([...JOURNEYS.map(({ id }) => id), 'jigsaws', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'rescuestreet', 'firerescue', 'ladder', 'letters', 'words', 'storybooks', 'pattern', 'memory', 'timeteller', 'german', 'firstletters', 'bigtrace', 'worldmap', 'racer', 'tunes', 'storymaker', 'magicwords', 'wildpark', 'buildtown', 'spaceexplorer', 'dinorescue', 'sudoku', 'chess', 'tictactoe']);
+const GAME_OWNED_BACK = new Set([...JOURNEYS.map(({ id }) => id), 'jigsaws', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'rescuestreet', 'firerescue', 'ladder', 'letters', 'words', 'storybooks', 'pattern', 'memory', 'timeteller', 'german', 'firstletters', 'bigtrace', 'worldmap', 'racer', 'tunes', 'storymaker', 'magicwords', 'wildpark', 'buildtown', 'spaceexplorer', 'dinorescue', 'dinopark', 'sudoku', 'chess', 'tictactoe']);
 // Askia's versions of these carry their own bar with Back, round and Options.
-const LITTLE_OWNED_BACK = new Set(['dino', 'shadowmatch', 'memory']);
+const LITTLE_OWNED_BACK = new Set(['memory']);
 const SPOKEN_ARRIVALS = new Set(['codecadets', 'spot', 'storymaker']);
 const SOUND_PREFERENCE_KEY = 'amari-sound-on';
 // Leaving a game straight after opening it (a mis-tap) needs no confirmation;
 // after this long, a "leave the game?" check protects the child's progress.
 const CONFIRM_LEAVE_AFTER_MS = 10000;
-const NO_CHALLENGE_TRACKER = new Set(['dinorescue', 'memory', 'jet', 'jigsaws', 'spot', 'storybooks', 'worldmap', 'trace', 'tictactoe', 'dino', 'timeteller', 'codecadets', 'storymaker', 'chess', 'colormix', 'artstudio', 'oddoneout', 'pattern', 'german']);
+const NO_CHALLENGE_TRACKER = new Set(['dinorescue', 'dinopark', 'memory', 'jet', 'jigsaws', 'spot', 'storybooks', 'worldmap', 'trace', 'tictactoe', 'timeteller', 'codecadets', 'storymaker', 'chess', 'colormix', 'artstudio', 'oddoneout', 'pattern', 'german']);
 const GrownUps = lazyGame(() => import('./components/grownups/GrownUps.jsx'));
 const ProgressDashboard = lazyGame(() => import('./components/games/ProgressDashboard.jsx'));
-const LittleDinoDetective = lazyGame(() => import('./components/little/games/LittleDinoDetective.jsx'));
 const AmariLetterTrace = lazyGame(() => import('./components/games/AmariLetterTrace.jsx'));
 
 const clock = () => Date.now();
@@ -248,7 +247,7 @@ const PlayerSession = ({
       rewardsRef.current = next;
       setRewards(next);
       // These lessons hold their own receipt and Retry action beside the result.
-      const lessonOwnsRetry = Boolean(rewardToken && ['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch', 'rescuestreet', 'trainbuilder', 'marblerun', 'shop', 'band', 'jigsaws', 'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'storymaker', 'magicwords', 'wildpark', 'buildtown', 'spaceexplorer', 'dinorescue'].includes(gameIdAtCall));
+      const lessonOwnsRetry = Boolean(rewardToken && ['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch', 'rescuestreet', 'trainbuilder', 'marblerun', 'shop', 'band', 'jigsaws', 'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'storymaker', 'magicwords', 'wildpark', 'buildtown', 'spaceexplorer', 'dinorescue', 'dinopark'].includes(gameIdAtCall));
       setRewardSaveFailed(!next.persisted && !lessonOwnsRetry);
       const total = next.points;
       const earnedNow = next.persisted && STICKERS.findLast(sticker => next.earnedStickerIds.includes(sticker.id) && !savedStickerIds.includes(sticker.id));
@@ -321,8 +320,7 @@ const PlayerSession = ({
       cancelNarration={voice.cancel} playSfx={playSfx} onBack={exitGame} {...soundProps}
       onOpen={(id) => { writeJourney(player.id, mapOf, { ...saved, at: id }); setJourneyVisit({ choosing: false, state: null }); launchGame(id, 'launch', { replace: true }); }} />;
   } else if (route.name === 'game' && currentGame) {
-    const GameComponent = little && currentGame.id === 'dino' ? LittleDinoDetective
-      : !little && currentGame.id === 'trace' ? AmariLetterTrace
+    const GameComponent = !little && currentGame.id === 'trace' ? AmariLetterTrace
         : currentGame.component;
     const nextId = nextGameAfter(currentGame.id);
     const onNextGame = nextId && nextId !== currentGame.id ? () => launchGame(nextId, 'launch', { replace: true }) : undefined;
@@ -339,7 +337,7 @@ const PlayerSession = ({
       cancelNarration: voice.cancel,
       // The older games award 4–14 stars per answer, which emptied the
       // sticker shelf within days; scale them to match the newer games.
-      onCelebrate: currentGame.little || (little && currentGame.id === 'dino') ? celebrate : scaledCelebrate,
+      onCelebrate: currentGame.little ? celebrate : scaledCelebrate,
       onGameEvent: recordGameEvent,
       playerName: player.name,
       playerId: player.id,
@@ -381,7 +379,7 @@ const PlayerSession = ({
     );
   } else if (route.name === 'stickers') {
     content = <StickerAlbum player={player} little={little} points={points} earnedStickerIds={earnedStickerIds}
-      onBack={() => back()} playSfx={playSfx} onExplore={() => launchGame('dinodiscovery')} {...soundProps}>
+      onBack={() => back()} playSfx={playSfx} onExplore={() => launchGame('dinopark')} {...soundProps}>
       <ReasoningCollections playerId={player.id} littleMode={little} />
       {!little && <>
         <LetterLaunchBadgeCollection playerId={player.id} />

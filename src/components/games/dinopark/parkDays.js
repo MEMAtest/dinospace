@@ -186,3 +186,9 @@ export function writePark(id, value, storage) {
   }
 }
 export const savedInRescue = (id, storage) => readRescue(id, storage).saved;
+// The sticker album knows some of them by another name. T-rex's baby is not a kind of its own.
+const STICKER = { ankylo: 'ankyl', babyrex: null };
+export const parkCreatures = (id, storage) =>
+  livesHere(readPark(id, storage), savedInRescue(id, storage))
+    .map((one) => (one in STICKER ? STICKER[one] : one))
+    .filter(Boolean);

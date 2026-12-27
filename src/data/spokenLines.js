@@ -23,14 +23,9 @@ import { TOWN_LINES } from '../components/games/town/townWords.js';
 import { TUNE_LINES } from '../components/games/tunes/tunesWords.js';
 import { STORY_LINES } from '../components/games/story/storyWords.js';
 import { RESCUE_LINES } from '../components/games/dinorescue/rescueWords.js';
+import { PARK_LINES as DINO_PARK_LINES } from '../components/games/dinopark/parkSay.js';
 import { MAGIC_LINES } from '../components/games/magicwords/spellWords.js';
-import { DISCOVERY_CREATURES, DISCOVERY_HABITATS } from './dinosaurDiscovery.js';
-import { expeditionFor } from './expedition.js';
-import { DETECTIVE_ROSTER, DINO_CLUE_PROMPTS } from './littleDinoDetective.js';
-import { DINO_NAMES } from './littleGames.js';
 import { colourName, pigments, quests } from '../components/games/splashPaint.js';
-import { discoveries } from '../components/games/trackClues.js';
-import { DINO_DETECTIVE_WORLDS } from './dinoDetectiveBatch3.js';
 import { LESSONS, NAMES, ROUTES } from '../rehearsal/pipAdventure.js';
 
 // Everything read through speakOut. scripts/generate-offline-voices.mjs
@@ -55,6 +50,7 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...STORY_LINES,
   ...MAGIC_LINES,
   ...RESCUE_LINES,
+  ...DINO_PARK_LINES,
   ...JOURNEYS.map(({ title }) => `${title}!`),
   ...LITTLE_WORLDS.map(({ title }) => title),
   ...LEARNING_WORLDS.map(({ say }) => say),
@@ -63,19 +59,6 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...pigments.map((name) => `It makes ${name}.`),
   'It makes New colour.',
   'Your sticker book.',
-  'Tap the ground to move. Find my food!',
-  'Move to a treasure to learn about me.',
-  'Move to any treasure to hear its story.',
-  ...DISCOVERY_HABITATS.map(({ name }) => name),
-  ...['meat', 'plants', 'fish'].map((food) => `I eat ${food}. Can you find some?`),
-  ...DISCOVERY_CREATURES.flatMap((creature) => [
-    `Meet ${creature.spokenName || creature.name}.`, ...Object.values(expeditionFor(creature).facts),
-  ]),
-  ...DINO_DETECTIVE_WORLDS.flatMap(discoveries),
-  ...DINO_CLUE_PROMPTS,
-  'How many tracks can you count?', 'You worked it out!', 'Have another look.',
-  'Follow the footprints. Where is the dinosaur hiding?',
-  ...[...new Set([...Object.values(DINO_NAMES), ...DETECTIVE_ROSTER.map(({ name }) => name)])].map((name) => `You found ${name}!`),
   'Collect the treasure first.', 'Help Pip reach the star!', 'Plan first, then press Run.', 'Turn left.', 'Turn right.',
   ...LESSONS, ...ROUTES.map(({ prompt }) => prompt), ...NAMES.map((name) => `Move ${name.toLowerCase()}.`),
 ])].filter(Boolean));
