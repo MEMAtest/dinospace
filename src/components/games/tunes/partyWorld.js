@@ -24,15 +24,18 @@ import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { sharpness } from '../../shared/graphics.js';
 import { TAU, questKit } from '../worldquest/questKit.js';
 import { buildCritter } from '../critters/critters.js';
+import { buildPlayer } from './instrumentModels.js';
 import { COLOURS, SINGERS } from './tunesPlan.js';
 
 // Each animal stands exactly above its own key, so he can see who is singing.
 const PITCH = 1.42,
-  TALL = 5.5,
+  TALL = 5.5, // room for the notes above the singers
+  LOW = 3.05, // the band has nothing above it
+  APART = 2.3,
   FOOT = 0.42,
   lerp = (a, b, t) => a + (b - a) * t,
   ROWS = 7;
-export function createPartyWorld(canvas, { reduced = false, onLost } = {}) {
+export function createPartyWorld(canvas, { reduced = false, onLost, onSpots } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   let ratio = sharpness(1.75),
     width = 1,
@@ -170,7 +173,7 @@ export function createPartyWorld(canvas, { reduced = false, onLost } = {}) {
       b.p.set(x, y, z);
       b.v.set(Math.cos(a) * speed * Math.random(), speed * (0.3 + Math.random()), Math.sin(a) * speed * 0.6 * Math.random());
       b.fall = fall;
-      b.size = size * (0.6 + Math.random());
+      b.size = size * near * (0.6 + Math.random());
       bits.setColorAt(nextBit, tint.set(colours[i % colours.length]));
       nextBit = (nextBit + 1) % N;
     }
@@ -185,7 +188,10 @@ export function createPartyWorld(canvas, { reduced = false, onLost } = {}) {
     band = [],
     balls = [],
     dancing = null,
+    isBand = false,
+    chosen = null,
     wide = 8,
+    near = 1, // how close the camera is, so confetti stays small
     pitch = PITCH;
   const xOf = (key) => (keys.indexOf(key) - (keys.length - 1) / 2) * pitch;
   const clear = () => {
@@ -197,17 +203,24 @@ export function createPartyWorld(canvas, { reduced = false, onLost } = {}) {
     balls.forEach((b) => b.removeFromParent());
     balls = [];
   };
-  function setKeys(list) {
-    if (list.join() === keys.join() && band.length) return;
+  // Who is on stage: a singer for every key, or a player for every instrument.
+  function setKeys(list, players = false) {
+    if (list.join() === keys.join() && band.length && players === isBand) return;
+    const asleep = new Set(band.filter(({ off }) => off).map(({ key }) => key)),
+      stay = players && isBand ? band.filter(({ key }) => list.includes(key)) : [];
+    band = band.filter((one) => !stay.includes(one));
     clear();
     keys = [...list];
-    wide = keys.length;
+    isBand = players;
+    wide = Math.max(1, keys.length);
     band = keys.map((key) => {
+      const here = stay.find((one) => one.key === key);
+      if (here) return here;
       const group = new Group(),
-        body = bake(buildCritter(k, SINGERS[key]), solid, glow),
+        body = bake(players ? buildPlayer(k, key) : buildCritter(k, SINGERS[key]), solid, glow),
         drum = new Group();
       body.rotation.y = -Math.PI / 2;
-      k.drum(drum, 0.62, 0.62, FOOT, COLOURS[key], 0, FOOT / 2, 0, 32);
+      k.drum(drum, 0.62, 0.62, FOOT, players ? '#8f7cf0' : COLOURS[key], 0, FOOT / 2, 0, 32);
       k.drum(drum, 0.55, 0.55, 0.05, '#ffffff', 0, FOOT, 0, 32);
       bake(drum, solid, glow);
       body.position.y = FOOT;
@@ -215,7 +228,7 @@ export function createPartyWorld(canvas, { reduced = false, onLost } = {}) {
       group.add(body, drum);
       group.position.x = xOf(key);
       scene.add(group);
-      return { key, group, body, up: 0, vy: 0, spin: 0, no: 0, glow: 0 };
+      return { key, group, body, up: 0, vy: 0, spin: 0, no: 0, glow: 0, off: asleep.has(key), nap: 0 };
     });
     resize();
   }
@@ -225,17 +238,20 @@ export function createPartyWorld(canvas, { reduced = false, onLost } = {}) {
     height = Math.max(1, Math.round(box?.height ?? 1));
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    const w = Math.max(wide * PITCH, TALL * camera.aspect),
+    const w = Math.max(wide * PITCH, (isBand ? LOW : TALL) * camera.aspect),
       h = w / camera.aspect,
       back2 = h / 2 / Math.tan((camera.fov * Math.PI) / 360);
     camera.position.set(0, h / 2 - 0.42, back2);
     camera.lookAt(0, h / 2 - 0.42, 0);
     camera.far = back2 + 90;
     camera.updateProjectionMatrix();
-    pitch = w / wide;
+    near = Math.min(1, w / 11);
+    pitch = isBand ? Math.min(w / wide, APART) : w / wide;
     band.forEach((one) => {
       one.group.position.x = xOf(one.key);
     });
+    // Where each player stands, as parts of the width, so a finger can find it.
+    if (isBand) onSpots?.(keys.map((id) => ({ id, left: 0.5 + (xOf(id) - pitch / 2) / w, width: pitch / w })));
   };
   const watcher = new ResizeObserver(resize);
   watcher.observe(canvas.parentElement);
@@ -279,13 +295,17 @@ export function createPartyWorld(canvas, { reduced = false, onLost } = {}) {
       one.spin = Math.max(0, one.spin - dt / 0.5);
       one.no = Math.max(0, one.no - dt / 0.5);
       one.glow = Math.max(0, one.glow - dt * 3);
-      const bop = dancing && !reduced ? Math.abs(Math.sin(beat * Math.PI)) : 0,
-        lean = dancing && !reduced ? Math.sin(beat * Math.PI + (i % 2) * Math.PI) * 0.16 : 0,
+      one.nap = lerp(one.nap, one.off ? 1 : 0, Math.min(1, dt * 7));
+      const bop = dancing && !reduced && !one.off ? Math.abs(Math.sin(beat * Math.PI)) : 0,
+        lean = dancing && !reduced && !one.off ? Math.sin(beat * Math.PI + (i % 2) * Math.PI) * 0.16 : 0,
         idle = reduced ? 0 : Math.sin(clock * 2 + i) * 0.012;
       one.body.position.y = FOOT + one.up + bop * 0.2;
       one.body.scale.set(0.86 * (1 - idle), 0.86 * (1 + idle + bop * 0.05 + Math.min(0.12, one.up * 0.1)), 0.86);
       one.body.rotation.set(0, -Math.PI / 2 + one.spin * TAU + Math.sin(one.no * 20) * 0.35 * one.no, 0);
-      one.group.rotation.z = lean;
+      // Asleep, it sinks down and leans over. The chosen one stands a little nearer.
+      one.group.rotation.z = lean + one.nap * 0.32;
+      one.group.scale.setScalar(1 - one.nap * 0.2);
+      one.group.position.z = lerp(one.group.position.z, isBand && one.key === chosen ? 0.5 : 0, Math.min(1, dt * 8));
       one.body.userData.wheels?.forEach((part) => {
         const s = part.userData.swing;
         if (!s) return;
@@ -357,6 +377,14 @@ export function createPartyWorld(canvas, { reduced = false, onLost } = {}) {
       ball.removeFromParent();
     },
     jump,
+    // The band: which one he is playing now, and who is having a rest.
+    choose: (key) => {
+      chosen = key;
+    },
+    rest: (list) =>
+      band.forEach((one) => {
+        one.off = list.includes(one.key);
+      }),
     no: (key) => {
       const one = band.find((b) => b.key === key);
       if (one) one.no = 1;
@@ -371,6 +399,8 @@ export function createPartyWorld(canvas, { reduced = false, onLost } = {}) {
     },
     state: () => ({
       keys: [...keys],
+      resting: band.filter(({ off }) => off).map(({ key }) => key),
+      chosen,
       balls: balls.map((b) => b.userData.key),
       dancing: Boolean(dancing),
       ratio,

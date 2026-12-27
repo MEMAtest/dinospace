@@ -61,10 +61,9 @@ const RescueStreet = lazyGame(() => import('./components/little/games/RescueStre
 const TrainBuilder = lazyGame(() => import('./components/little/games/train/TrainBuilder.jsx'));
 const BlockBuilder = lazyGame(() => import('./components/little/games/blocks/BlockBuilder.jsx'));
 const MarbleRun = lazyGame(() => import('./components/little/games/marble/MarbleRun.jsx'));
-const TheBand = lazyGame(() => import('./components/little/games/band/TheBand.jsx'));
 const StarRacers = lazyGame(() => import('./components/games/racer/StarRacers.jsx'));
 const MagicWords = lazyGame(() => import('./components/games/magicwords/MagicWords.jsx'));
-const PianoParty = lazyGame(() => import('./components/games/tunes/PianoParty.jsx'));
+const MusicParty = lazyGame(() => import('./components/games/tunes/MusicParty.jsx'));
 const TheShop = lazyGame(() => import('./components/little/games/shop/TheShop.jsx'));
 const FirstSounds = lazyGame(() => import('./components/little/games/letters/FirstSounds.jsx'));
 const BigTrace = lazyGame(() => import('./components/little/games/letters/BigTrace.jsx'));
@@ -428,23 +427,14 @@ const LITTLE_GAME_DEFINITIONS = [
   },
   {
     id: 'tunes',
-    title: 'Piano Party',
-    desc: 'Play real tunes on a piano and guitar!',
+    title: 'Music Party',
+    desc: 'Play twelve instruments and make songs!',
     color: 'bg-gradient-to-br from-amber-400 to-pink-600',
     category: 'Create',
     badge: 'NEW',
-    component: PianoParty,
+    component: MusicParty,
     little: true,
     ownsScreen: true,
-  },
-  {
-    id: 'band',
-    title: 'The Band',
-    desc: 'Play, copy and make songs!',
-    color: 'bg-gradient-to-br from-fuchsia-500 to-violet-700',
-    category: 'Create',
-    component: TheBand,
-    little: true,
   },
   {
     id: 'firstletters',

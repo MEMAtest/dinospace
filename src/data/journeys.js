@@ -16,7 +16,8 @@ export const JOURNEYS = Object.freeze([
 // still lead to it. Fact Finder's animals live in the Wildlife Park now, and
 // Build the Town took over from Number Town and its seven games.
 // Space Explorer is one game now, in place of Solar System and Astronaut Academy.
-export const MERGED = Object.freeze({ dinojigsaw: 'jigsaws', puzzle: 'jigsaws', factfinder: 'wildpark', numbertown: 'buildtown', counting: 'buildtown', addition: 'buildtown', subtraction: 'buildtown', numberline: 'buildtown', make10: 'buildtown', math: 'buildtown', fuelup: 'buildtown', solar: 'spaceexplorer', astronaut: 'spaceexplorer' });
+// The Band and Piano Party are one Music Party.
+export const MERGED = Object.freeze({ dinojigsaw: 'jigsaws', puzzle: 'jigsaws', factfinder: 'wildpark', numbertown: 'buildtown', counting: 'buildtown', addition: 'buildtown', subtraction: 'buildtown', numberline: 'buildtown', make10: 'buildtown', math: 'buildtown', fuelup: 'buildtown', solar: 'spaceexplorer', astronaut: 'spaceexplorer', band: 'tunes' });
 const INSIDE = Object.freeze({ firerescue: 'rescuestreet', ladder: 'rescuestreet', ...MERGED });
 
 export const getJourney = (id) => JOURNEYS.find((journey) => journey.id === id) || null;

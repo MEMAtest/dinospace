@@ -4,5 +4,5 @@ export const LITTLE_WORLDS = Object.freeze([
   { id: 'rocket', title: 'Rockets and Trains', tone: 'blue', gameIds: ['racer', 'spaceexplorer', 'trainbuilder', 'blockbuilder', 'marblerun', 'rocketbuilder', 'rescuestreet'] },
   { id: 'maths', title: 'Number World', tone: 'gold', gameIds: ['buildtown', 'shop', 'timeteller'] },
   { id: 'letters', title: 'Sounds and Stories', tone: 'red', gameIds: ['firstletters', 'bigtrace', 'magicwords', 'german', 'storybooks'] },
-  { id: 'thinkers', title: 'Music and Play', tone: 'purple', gameIds: ['tunes', 'band', 'memory', 'pattern', 'sudoku', 'artstudio'] },
+  { id: 'thinkers', title: 'Music and Play', tone: 'purple', gameIds: ['tunes', 'memory', 'pattern', 'sudoku', 'artstudio'] },
 ]);

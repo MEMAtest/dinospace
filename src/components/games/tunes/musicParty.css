@@ -1,0 +1,139 @@
+.mp-game{--ink:#24305c;display:flex;flex-direction:column;width:100%;height:100dvh;background:#ff8ac4;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden;position:relative}
+.mp-game button{touch-action:manipulation}
+.mp-game .little-focus-header{max-width:none;gap:clamp(5px,.9vw,12px)}
+.mp-game button:focus-visible{outline:5px solid #facc15;outline-offset:2px}
+.mp-game .mp-top{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:none;width:clamp(50px,9.4vmin,76px);height:clamp(52px,8.6vmin,68px);border-radius:16px;background:#fff;border:3px solid #cfe0f5;color:var(--ink)}
+.mp-top svg{width:44%;height:auto;aspect-ratio:1}
+.mp-top b{font-size:clamp(11px,1.7vmin,14px);line-height:1.1;font-weight:800}
+.mp-game .mp-ask{background:#0ea5e9;border-color:#fff;color:#fff}
+.mp-ask i{font:900 clamp(23px,4vmin,34px)/1 system-ui}
+.mp-game :is(.mp-top,.mp-song,.mp-voice,.mp-tool,.mp-tabs button,.mp-card,.mp-record,.mp-start):active{scale:.93}
+.mp-game .mp-voice{flex:none;display:grid;place-items:center;width:clamp(66px,13vmin,110px);height:clamp(52px,8.6vmin,68px);padding:0;border-radius:18px;background:#fff3c4;border:4px solid #ffb52e;transition:opacity .2s}
+.mp-voice img{height:clamp(44px,7.6vmin,60px);width:auto}
+.mp-voice:disabled{opacity:.45}
+/* Play, Learn, Copy, Make */
+.mp-tabs{flex:1;min-width:0;display:flex;justify-content:center;gap:clamp(4px,.8vw,12px)}
+.mp-game .mp-tabs button{--c:#2f8cff;flex:1;max-width:150px;min-width:0;height:clamp(52px,8.6vmin,68px);display:flex;align-items:center;justify-content:center;gap:clamp(3px,.7vw,9px);border-radius:18px;background:#fff;border:4px solid var(--c);color:var(--c);transition:background .15s}
+.mp-tabs svg{flex:none;width:clamp(20px,3.6vmin,30px);height:auto;aspect-ratio:1;stroke-width:2.8}
+.mp-tabs b{font-size:clamp(14px,2.7vmin,21px);font-weight:900;line-height:1}
+.mp-game .mp-tabs [data-tab=learn]{--c:#d97706}
+.mp-game .mp-tabs [data-tab=copy]{--c:#15803d}
+.mp-game .mp-tabs [data-tab=make]{--c:#db2777}
+.mp-game .mp-tabs [aria-current]{background:var(--c);color:#fff}
+.mp-stage{position:relative;flex:1;min-height:0;overflow:hidden}
+.mp-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mp-plain{position:absolute;inset:0;display:grid;place-items:center;color:#fff}
+.mp-plain svg{width:30%;height:auto}
+.mp-songs{position:absolute;inset:clamp(8px,1.6vmin,16px) 0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(6px,.9vw,12px);padding:0 8px;z-index:2}
+.mp-game .mp-song{position:relative;display:grid;place-items:center;width:clamp(62px,8.6vw,112px);aspect-ratio:1;border-radius:24%;background:#ffffffeb;border:4px solid #fff;box-shadow:0 5px 14px #0003;animation:mp-in .35s backwards}
+.mp-song img{width:88%}
+.mp-song span{position:absolute;right:-5px;top:-9px;font-size:clamp(22px,3.6vmin,32px);line-height:1;color:#ffc91f;-webkit-text-stroke:1.6px #24305c}
+.mp-game .mp-song[data-next]{border-color:#ffcf2e;background:#fffbe0;animation:mp-beat 1.5s infinite}
+.mp-bar{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0 clamp(0px,3vw,60px)}
+.mp-bar img{width:clamp(40px,8vmin,60px);background:#fff;border-radius:26%;padding:2px}
+.mp-bar i{flex:1;min-width:20px;height:clamp(13px,2.4vmin,20px);border-radius:99px;background:#d5e2f5;overflow:hidden}
+.mp-bar u{display:block;height:100%;border-radius:99px;background:#ffb52e;transition:width .25s}
+/* Round buttons for the band */
+.mp-game .mp-tool{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:clamp(56px,10.5vmin,84px);height:clamp(52px,10vmin,80px);border-radius:20px;background:#fff;border:4px solid #d9c8ff;color:#5b3bd6}
+.mp-tool svg{width:auto;height:58%;stroke-width:2.8}
+.mp-tool img{width:auto;height:70%;margin:-3px 0 -2px}
+.mp-tool b{font-size:clamp(11px,1.8vmin,15px);line-height:1;font-weight:800;color:var(--ink)}
+.mp-game .mp-tool:disabled{opacity:.4}
+.mp-game .mp-go{border-color:#86dc9a;color:#15803d}
+.mp-game .mp-go[data-on]{border-color:#ffb3a8;color:#dc2626}
+.mp-go svg{fill:currentColor}
+.mp-go>i{width:44%;aspect-ratio:1;border-radius:22%;background:#dc2626}
+.mp-corner{position:absolute;left:clamp(8px,1.6vw,20px);top:clamp(8px,1.6vmin,16px);display:flex;gap:10px;z-index:2}
+.mp-studio{flex:none;background:#4b3d96;padding:clamp(5px,1.1vmin,10px) clamp(6px,1.2vw,16px) clamp(4px,.8vmin,8px);position:relative;z-index:3}
+.mp-tools{display:flex;justify-content:center;align-items:center;gap:clamp(8px,1.8vw,22px)}
+.mp-game .mp-record{flex:none;display:grid;place-items:center;width:clamp(64px,13vmin,104px);height:clamp(64px,13vmin,104px);margin-top:clamp(-34px,-3.6vmin,-14px);border-radius:50%;background:#fff;border:5px solid #ffd0d5;box-shadow:0 5px 14px #0005}
+.mp-record i{display:grid;place-items:center;width:74%;aspect-ratio:1;border-radius:50%;background:#f0233c;color:#fff;font:900 clamp(24px,5vmin,42px)/1 system-ui}
+.mp-game .mp-record[data-first]{animation:mp-beat 1.3s infinite}
+.mp-game .mp-record[data-on]{border-color:#f0233c;box-shadow:0 0 0 7px #ffffff70,0 0 34px 8px #ff3b52}
+.mp-record[data-on] i{animation:mp-rec .56s infinite}
+.mp-line{display:flex;gap:clamp(2px,.35vw,5px);max-width:1100px;margin:clamp(4px,.9vmin,9px) auto 0}
+.mp-line i{flex:1;display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:2px;height:clamp(18px,3.8vmin,34px);border-radius:7px;background:#ffffff26}
+.mp-line i[data-strong]{background:#ffffff47}
+.mp-line i[data-now]{background:#fff}
+.mp-line u{width:min(80%,20px);flex:0 1 9px;border-radius:99px;box-shadow:0 0 0 1px #fff8}
+.mp-count{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#fff;font:900 min(44vmin,60%)/1 system-ui;font-size:min(38vmin,220px);text-shadow:0 6px 0 #db2777,0 0 40px #db2777;z-index:4;animation:mp-count .56s forwards}
+.mp-players button{position:absolute;top:0;bottom:0;background:none;border:0;border-radius:20px;z-index:1}
+.mp-players b{position:absolute;top:12%;left:50%;translate:-50%;color:#fff;font:900 clamp(22px,5vmin,42px)/1 system-ui;text-shadow:0 3px 6px #0008;animation:mp-zz 1.8s infinite}
+/* Copy the band */
+.mp-copy{position:absolute;inset:clamp(8px,1.8vmin,18px) 8px auto;display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.6vmin,16px);z-index:2;pointer-events:none}
+.mp-copy button{pointer-events:auto}
+.mp-copy ol{display:flex;gap:clamp(6px,1.2vmin,12px);padding:clamp(6px,1.2vmin,10px) clamp(10px,2vmin,18px);border-radius:99px;background:#2a1a66a6;list-style:none;margin:0}
+.mp-copy li{width:clamp(20px,4.6vmin,38px);aspect-ratio:1;border-radius:50%;background:#ffffff40;border:3px solid #fff}
+.mp-game .mp-start{display:grid;place-items:center;width:clamp(76px,19vmin,150px);aspect-ratio:1;border-radius:50%;background:#22c55e;border:6px solid #fff;color:#fff;box-shadow:0 8px 22px #0005;animation:mp-beat 1.4s infinite}
+.mp-start svg{width:52%;height:auto;fill:currentColor;margin-left:8%}
+.mp-ear{width:clamp(48px,11vmin,90px);height:auto;padding:1.4vmin;border-radius:50%;background:#fff;color:#5b3bd6;animation:mp-beat .8s infinite}
+/* Pick an instrument, a beat or a song */
+.mp-sheet{position:absolute;inset:0;z-index:90;background:#2a1a66d9;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:clamp(10px,2vmin,20px);display:flex}
+.mp-game .mp-close{position:fixed;right:clamp(8px,1.6vmin,16px);top:clamp(8px,1.6vmin,16px);z-index:2;display:grid;place-items:center;width:clamp(52px,9vmin,68px);aspect-ratio:1;border-radius:50%;background:#fff;border:4px solid #ffb3a8;color:#dc2626}
+.mp-close svg{width:62%;height:auto;stroke-width:3.4}
+.mp-cards{margin:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(7px,1.5vmin,16px);max-width:min(1060px,100% - 2*clamp(60px,10vmin,84px))}
+.mp-game .mp-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:clamp(84px,24vmin,172px);height:clamp(84px,23.5vmin,164px);border-radius:22px;background:#fff;border:5px solid #fff;color:var(--ink);box-shadow:0 5px 14px #0004;animation:mp-in .28s backwards}
+.mp-card>img,.mp-card>svg{height:66%;width:auto}
+.mp-card b{font-size:clamp(12px,2.6vmin,19px);line-height:1.05;font-weight:800}
+.mp-game .mp-card[aria-current=true]{border-color:#ffcf2e;background:#fffbe0}
+.mp-card[data-part]:after{content:"♪";position:absolute;right:-6px;top:-8px;display:grid;place-items:center;width:30px;aspect-ratio:1;border-radius:50%;background:#db2777;color:#fff;font-weight:900}
+.mp-game .mp-card.is-new{background:#22c55e;border-color:#fff;color:#fff}
+.mp-mine{position:relative}
+.mp-mine .mp-card>span{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;width:100%;height:100%}
+.mp-mine .mp-card>span img{width:84%;height:auto}
+.mp-mine .mp-card[data-many]>span img{width:47%}
+.mp-mine .mp-card>img{position:absolute;left:-7px;top:-9px;height:32%;padding:2px;border-radius:30%;background:#fff;box-shadow:0 2px 6px #0004}
+.mp-game .mp-bin{position:absolute;right:-9px;top:-9px;display:grid;place-items:center;width:clamp(44px,7.4vmin,54px);aspect-ratio:1;border-radius:50%;background:#fff;border:3px solid #cbd5e1;color:#64748b}
+.mp-bin svg{width:52%;height:auto}
+.mp-mine[data-armed] .mp-bin{background:#dc2626;border-color:#fff;color:#fff;animation:mp-beat .7s infinite}
+/* The keys */
+.mp-keys{flex:none;display:flex;height:clamp(168px,33dvh,330px);padding:0 0 max(8px,env(safe-area-inset-bottom));background:#3b2f7a;border-top:clamp(8px,1.6vmin,14px) solid #4b3d96;touch-action:none;position:relative;z-index:2;transition:opacity .2s}
+.mp-game[data-mode=make] .mp-keys{border-top-width:0;height:clamp(150px,30dvh,300px)}
+.mp-keys[data-quiet]{opacity:.72}
+.mp-game .mp-key{position:relative;flex:1;min-width:0;padding:0 clamp(1px,.35vw,5px);background:none;border:0;touch-action:none}
+.mp-key>span{display:flex;align-items:flex-end;justify-content:center;width:100%;height:100%;padding-bottom:clamp(8px,2vmin,20px);border-radius:0 0 clamp(14px,2.8vmin,28px) clamp(14px,2.8vmin,28px);background:linear-gradient(#ffffff40,#ffffff00 32%),var(--c);box-shadow:inset 0 -12px 0 #00000026,0 6px 0 #1f1750;color:#fff;font-size:clamp(20px,5.4vmin,46px);font-weight:900;text-shadow:0 2px 3px #0005}
+.mp-key>span.is-hit{animation:mp-hit .3s}
+.mp-key[data-dim]>span{filter:saturate(.8) brightness(.86)}
+.mp-key[data-want]{z-index:2}
+.mp-key[data-want]>span{box-shadow:inset 0 -12px 0 #00000026,inset 0 0 0 clamp(5px,1vmin,9px) #fff,0 0 34px 8px #fff;animation:mp-want .8s infinite}
+/* Strings shake. */
+.mp-keys:is([data-voice=guitar],[data-voice=violin],[data-voice=harp]) span{border-radius:0;background:linear-gradient(90deg,transparent calc(50% - 4px),#fff calc(50% - 4px) calc(50% + 4px),transparent calc(50% + 4px)),repeating-linear-gradient(transparent 0 27%,#ffe9b8 27% 30%),linear-gradient(90deg,#00000030,#0000 30% 70%,#00000030),var(--c)}
+.mp-keys[data-voice=harp] span{background:linear-gradient(90deg,transparent calc(50% - 6px),#fff calc(50% - 6px) calc(50% + 6px),transparent calc(50% + 6px)),linear-gradient(#ffd76a 0 9%,#0000 9%),linear-gradient(90deg,#00000030,#0000 30% 70%,#00000030),var(--c)}
+.mp-keys:is([data-voice=guitar],[data-voice=violin],[data-voice=harp]) .is-hit{animation:mp-string .35s}
+/* Bars hang at different lengths. */
+.mp-keys:is([data-voice=bells],[data-voice=xylophone]) span{height:calc(100% - var(--n)*clamp(3px,.9dvh,9px));border-radius:20px;background:radial-gradient(circle at 50% 14%,#fff 0 7px,#0000 8px),linear-gradient(100deg,#ffffff70,#ffffff00 40%),var(--c)}
+.mp-keys[data-voice=xylophone] span{border-radius:12px;background:radial-gradient(circle at 50% 12%,#fff 0 6px,#0000 7px),radial-gradient(circle at 50% 90%,#fff 0 6px,#0000 7px),linear-gradient(100deg,#ffffff60,#ffffff00 40%),var(--c)}
+/* Drums are round; the steel drum has round dents. */
+.mp-keys[data-voice=drums] .mp-key{display:grid;place-items:center}
+.mp-keys[data-voice=drums] span{width:min(100%,29dvh);height:auto;aspect-ratio:1;max-height:100%;align-items:center;padding:0;border-radius:50%;background:radial-gradient(circle at 50% 42%,#fffdf5 0 52%,#e9dcc0 53% 56%,#0000 57%),var(--c);color:var(--ink);text-shadow:none}
+.mp-keys[data-voice=drums] b{font-size:clamp(11px,2.7vmin,24px)}
+.mp-keys[data-voice=steel] span{border-radius:44% 44% 40% 40%;background:radial-gradient(ellipse at 50% 38%,#ffffff8c 0 26%,#ffffff2e 27% 46%,#0000 47%),var(--c)}
+.mp-keys:is([data-voice=trumpet],[data-voice=flute]) span{border-radius:clamp(20px,5vmin,46px);background:radial-gradient(circle at 50% 26%,#fff7d6 0 clamp(12px,3.6vmin,30px),#0000003b calc(clamp(12px,3.6vmin,30px) + 1px) calc(clamp(12px,3.6vmin,30px) + 5px),#0000 calc(clamp(12px,3.6vmin,30px) + 6px)),linear-gradient(90deg,#00000024,#ffffff4d 35%,#00000024),var(--c)}
+.mp-keys[data-voice=robot] span{border-radius:12px;background:linear-gradient(#24305c 0 9%,#7dffb0 9% 12%,#0000 12%),repeating-linear-gradient(90deg,#ffffff1f 0 2px,#0000 2px 16px),var(--c)}
+@keyframes mp-hit{0%{transform:translateY(9px);filter:brightness(1.45)}100%{transform:none}}
+@keyframes mp-string{0%,100%{background-position:0 0}20%{background-position:7px 0,0 0,0 0,0 0;filter:brightness(1.3)}40%{background-position:-6px 0,0 0,0 0,0 0}60%{background-position:4px 0,0 0,0 0,0 0}80%{background-position:-2px 0,0 0,0 0,0 0}}
+@keyframes mp-want{50%{filter:brightness(1.28);transform:translateY(5px)}}
+@keyframes mp-beat{50%{scale:1.09}}
+@keyframes mp-rec{50%{scale:.84}}
+@keyframes mp-count{0%{scale:1.6;opacity:0}25%{scale:1;opacity:1}100%{scale:.86;opacity:.5}}
+@keyframes mp-zz{50%{transform:translateY(-10px);opacity:.6}}
+@keyframes mp-in{from{scale:.4;opacity:0}}
+@media (max-width:599px){
+  .mp-game .mp-head:has(.mp-tabs){flex-wrap:wrap;height:auto;row-gap:6px;justify-content:space-between}
+  .mp-tabs{order:9;flex:1 0 100%}
+  .mp-game .mp-song{width:calc((100% - 48px)/5)}
+}
+@media (max-width:599px) and (min-height:600px){
+  .mp-keys[data-voice=drums]{display:grid;grid-template-columns:repeat(var(--half),1fr);grid-template-rows:1fr 1fr;align-items:center}
+  .mp-keys[data-voice=drums] span{width:min(96%,15.5dvh)}
+  .mp-keys[data-voice=drums] b{font-size:clamp(14px,4vw,20px)}
+}
+@media (max-width:460px){.mp-tabs button{flex-direction:column}.mp-cards{max-width:100%;padding-top:64px}}
+@media (max-height:460px){
+  .mp-keys{height:130px}
+  .mp-game[data-mode=make] .mp-keys{height:112px}
+  .mp-game .mp-song{width:54px}
+  .mp-line i{height:12px}
+  .mp-game .mp-record{width:62px;height:62px;margin-top:-16px}
+}
+@media (prefers-reduced-motion:reduce){.mp-game *{animation:none!important;transition:none!important}}

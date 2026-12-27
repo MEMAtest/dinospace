@@ -82,7 +82,7 @@ export default function WordHunt({ game, save, store, pictures, car, onHome }) {
       return;
     }
     setLocked(true);
-    playSfx?.('correct');
+    playSfx?.('chime');
     tell([{ de: word }, { de: PRAISE[round.at % PRAISE.length] }]);
     const next = {
       ...round,

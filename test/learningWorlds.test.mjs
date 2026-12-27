@@ -7,19 +7,19 @@ const PLAYABLE_GAME_IDS = [
   'make10', 'tictactoe', 'hangman', 'dino', 'jet', 'solar', 'german', 'math', 'letters',
   'memory', 'pattern', 'spot', 'trace', 'phonics', 'addition', 'subtraction',
   'astronaut', 'worldmap', 'counting', 'words', 'storybooks', 'colormix', 'oddoneout', 'timeteller', 'numberline', 'chess',
-  'jigsaws', 'shadowmatch', 'rocketbuilder', 'fuelup', 'trainbuilder', 'marblerun', 'shop', 'band', 'rescuestreet', 'firerescue', 'ladder',
+  'jigsaws', 'shadowmatch', 'rocketbuilder', 'fuelup', 'trainbuilder', 'marblerun', 'shop', 'rescuestreet', 'firerescue', 'ladder',
   'blockbuilder', 'codecadets', 'writingdesk', 'wildpark', 'buildtown', 'spaceexplorer', 'dinodiscovery', 'racer', 'tunes', 'magicwords', 'sudoku',
 ];
 
 const EXPECTED_GAME_IDS = [
   'firstsounds', 'wordrescue', 'trace', 'magicwords', 'storybooks', 'buildtown', 'racer', 'shop', 'timeteller', 'rescuestreet', 'spaceexplorer', 'dinopark', 'german', 'worldmap', 'wildpark',
-  'codecadets', 'writingdesk', 'trainbuilder', 'blockbuilder', 'marblerun', 'band', 'tunes', 'rocketbuilder', 'artstudio', 'jigsaws', 'memory', 'eagleeyes', 'pattern', 'sudoku', 'chess', 'tictactoe',
+  'codecadets', 'writingdesk', 'trainbuilder', 'blockbuilder', 'marblerun', 'tunes', 'rocketbuilder', 'artstudio', 'jigsaws', 'memory', 'eagleeyes', 'pattern', 'sudoku', 'chess', 'tictactoe',
 ];
 
 test('every game can still be reached from a picture on the shelves', () => {
   const shelves = LEARNING_WORLDS.flatMap((world) => world.gameIds);
   PLAYABLE_GAME_IDS.forEach((id) => assert.ok(shelves.includes(tileFor(id)), id));
-  assert.equal(shelves.length, 31);
+  assert.equal(shelves.length, 30);
 });
 
 test('five worlds map every game exactly once', () => {
