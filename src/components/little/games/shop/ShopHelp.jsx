@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { TELL, sayTime } from './shopWords.js';
+import { besidePart } from './besidePart.js';
 
 const shown = (root) => [...root.querySelectorAll('[data-tell]')].filter((el) => el.offsetParent && el.getBoundingClientRect().width);
 
@@ -37,14 +38,12 @@ export default function ShopHelp({ root, say, onClose, tell = TELL }) {
     if (hit[0] && hit[0].dataset.tell !== 'help') point(hit[0], false); else onClose();
   };
   const step = (move) => { const list = shown(root()), i = list.findIndex((el) => el.dataset.tell === at?.id); point(list[(i + move + list.length) % list.length], false); };
-  const tall = window.innerHeight, middle = at && at.y + at.h / 2, low = at && middle > tall / 2;
-  // Beside a big part there may be no room above or below: then sit on its edge.
-  const gap = at && Math.max(12, Math.min(low ? tall - at.y + 24 : at.y + at.h + 24, tall - 190));
+  const place = at && besidePart(at, window.innerWidth, window.innerHeight);
   return <div ref={box} className="sh-help" role="dialog" aria-label="What each thing does" tabIndex={-1} onClick={press}
     onKeyDown={(event) => { if (event.key === 'Tab') event.preventDefault(); if (event.key === 'Escape' || event.key === 'Enter') onClose(); if (event.key === 'ArrowRight') step(1); if (event.key === 'ArrowLeft') step(-1); }}>
     {at && <>
       <i className="sh-ring" style={{ left: at.x - 8, top: at.y - 8, width: at.w + 16, height: at.h + 16 }} />
-      <p key={at.id} className="sh-tell" data-low={low || undefined} aria-live="polite" style={{ '--x': `${at.x + at.w / 2}px`, ...(low ? { bottom: gap } : { top: gap }) }}>
+      <p key={at.id} className="sh-tell" data-low={place.low || undefined} aria-live="polite" style={place.style}>
         <b>{tell[at.id].word}</b><span>{tell[at.id].line}</span>
       </p>
     </>}

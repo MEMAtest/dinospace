@@ -39,6 +39,7 @@ import {
 } from '../src/components/games/story/storyPlan.js';
 import { STORY_LINES, piecesOf, wordsIn } from '../src/components/games/story/storyWords.js';
 import { SETS } from '../src/components/games/story/storySets.js';
+import { besidePart } from '../src/components/little/games/shop/besidePart.js';
 import { MERGED, tileFor } from '../src/data/journeys.js';
 import { OFFLINE_VOICE_MANIFEST } from '../src/data/offlineVoiceManifest.js';
 import { voiceClipKey } from '../src/data/voiceKey.js';
@@ -207,4 +208,11 @@ test('saves: kept as they were, and a damaged one is mended', () => {
 test('the old writing desk opens from here', () => {
   assert.equal(MERGED.writingdesk, 'storymaker');
   for (const little of [true, false]) assert.equal(tileFor('writingdesk', little), 'storymaker');
+});
+test('help words never cover the part they are about, when there is room anywhere', () => {
+  // A part on a short, wide screen has no room above or below: the words go beside it.
+  const beside = besidePart({ x: 290, y: 60, w: 370, h: 300 }, 667, 375);
+  assert.ok(beside.side && beside.style.left + parseInt(beside.style['--w'], 10) <= 290 && beside.style.left > 0);
+  assert.equal(besidePart({ x: 10, y: 500, w: 370, h: 300 }, 390, 844).low, true);
+  assert.ok(besidePart({ x: 300, y: 5, w: 54, h: 50 }, 667, 375).style.top >= 55);
 });

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NotebookPen, Pencil, Play, Plus, Trash2, X } from 'lucide-react';
 import { trapTab } from '../../shared/trapTab.js';
 import { pictureOf, shelfOf, titleOf } from './storyPlan.js';
@@ -14,6 +14,12 @@ const BREATH = 900;
 export default function FilmShelf({ save, onNew, onCarryOn, onOpen, onBin, onArm, onDesk, onClose, crammed }) {
   const [armed, setArmed] = useState(null),
     last = useRef(0);
+  // He changed his mind: after a while the bin is only a bin again.
+  useEffect(() => {
+    if (armed === null) return undefined;
+    const job = setTimeout(() => setArmed(null), 7000);
+    return () => clearTimeout(job);
+  }, [armed]);
   const twice = (what, run) => (event) => {
     const early = event.timeStamp - last.current < BREATH;
     last.current = event.timeStamp;

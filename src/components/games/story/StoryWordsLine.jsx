@@ -15,7 +15,13 @@ export default function StoryWordsLine({ pageId, story, slot, typed, lit = -1, w
   // Once it is written, the full stop sits right after the last word.
   const dot = !onStop && !/[!?]$/.test(parts.at(-1)?.text ?? '');
   return (
-    <p className="sm-line" data-tell="words" data-own={pageId === 'own' || undefined} data-dot={dot || undefined}>
+    <p
+      className="sm-line"
+      data-tell="words"
+      data-own={pageId === 'own' || undefined}
+      data-long={(pageId === 'own' && (story.own?.length ?? 0) > 36) || undefined}
+      data-dot={dot || undefined}
+    >
       {parts.map((one, i) => {
         const lights = wordsIn(one.text).map((word, j) => (
           <span key={j} data-lit={lit === one.from + j || undefined}>

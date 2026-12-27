@@ -151,6 +151,14 @@
   .sm-board > div { gap: 3px; }
   .sm-game .sm-board button { flex-basis: 9.2vw; }
 }
+/* An upright tablet */
+@media (min-width: 701px) and (max-width: 940px) and (min-height: 700px) {
+  .sm-tiles:is([data-slot='hero'], [data-slot='friend'], [data-slot='trouble']) { grid-template-columns: repeat(4, 1fr); }
+  .sm-tiles[data-many] { grid-template-columns: repeat(6, 1fr); }
+  .sm-tiles[data-slot='trouble'] { grid-template-columns: repeat(3, 1fr); }
+  .sm-tiles[data-many] .sm-tile img { height: 64px; }
+  .sm-tile b { font-size: 19px; }
+}
 /* A phone on its side: the film on the left, the words on the right */
 @media (max-height: 480px) and (min-width: 560px) {
   .sm-game { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 43fr) minmax(0, 57fr); }
@@ -175,6 +183,8 @@
   .sm-tile b { font-size: 13px; }
   .sm-game .sm-keys button { flex: 0 0 calc(20% - 8px); height: 62px; font-size: 34px; }
   .sm-game .sm-board button { height: 44px; font-size: 22px; }
+  .sm-line[data-long] { font-size: 15px; gap: 0 5px; }
+  .sm-game .sm-line[data-long] .sm-stop { width: 46px; }
 }
 @keyframes sm-fade { from { opacity: 1; } to { opacity: 0; } }
 @keyframes sm-beat { 50% { scale: 1.06; } }
