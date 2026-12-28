@@ -38,9 +38,7 @@ const SpotDifference = lazyGame(() => import('./components/games/SpotDifference.
 const ColorMixingLab = lazyGame(() => import('./components/games/ColorMixingLab.jsx'));
 const OddOneOut = lazyGame(() => import('./components/games/OddOneOut.jsx'));
 const TimeTeller = lazyGame(() => import('./components/games/TimeTeller.jsx'));
-const ChessExplorers = lazyGame(() => import('./components/games/ChessExplorers.jsx'));
-const SudokuStudio = lazyGame(() => import('./components/games/SudokuStudio.jsx'));
-const TicTacToe = lazyGame(() => import('./components/games/TicTacToe.jsx'));
+const GamesTable = lazyGame(() => import('./components/games/gamestable/GamesTable.jsx'));
 const WorldQuest = lazyGame(() => import('./components/games/worldquest/WorldQuest.jsx'));
 const StorybookStudio = lazyGame(() => import('./components/games/StorybookStudio.jsx'));
 const Jigsaws = lazyGame(() => import('./components/little/games/jigsaw/Jigsaws.jsx'));
@@ -99,16 +97,6 @@ const GAME_MENU_DEFINITIONS = [
     category: 'Create',
     badge: 'NEW',
     component: StoryMovies,
-  },
-  {
-    id: 'tictactoe',
-    icon: icon(Grid3X3, 'text-cyan-600', 'Cosmic noughts and crosses', 'tictactoe'),
-    title: 'Cosmic Tic-Tac-Toe',
-    desc: 'Dinos vs rockets!',
-    color: 'bg-gradient-to-br from-slate-800 via-indigo-800 to-cyan-700',
-    category: 'Quick Think',
-    badge: 'NEW',
-    component: TicTacToe,
   },
   {
     id: 'german',
@@ -243,23 +231,15 @@ const GAME_MENU_DEFINITIONS = [
     ownsScreen: true,
   },
   {
-    id: 'chess',
-    icon: icon(Crown, 'text-amber-700', 'Chess crown', 'chess'),
-    title: 'Chess Explorers',
-    desc: 'Play the computer or a friend!',
-    color: 'bg-gradient-to-br from-amber-600 to-yellow-800',
-    category: 'Quick Think',
-    component: ChessExplorers,
-  },
-  {
-    id: 'sudoku',
-    title: 'Picture Sudoku',
-    desc: 'One of each in every row!',
-    color: 'bg-gradient-to-br from-indigo-500 via-violet-600 to-purple-700',
+    id: 'gamestable',
+    title: 'Games Table',
+    desc: 'Three in a row, toy puzzles and chess!',
+    color: 'bg-gradient-to-br from-amber-400 to-orange-600',
     category: 'Quick Think',
     badge: 'NEW',
-    component: SudokuStudio,
+    component: GamesTable,
     little: true,
+    ownsScreen: true,
   },
 ];
 

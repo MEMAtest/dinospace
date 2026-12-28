@@ -21,7 +21,7 @@ test('each game belongs to one journey at most, and Askia only meets journeys wi
   for (const id of ['dino', 'dinodiscovery', 'shadowmatch']) for (const little of [false, true]) assert.equal(tileFor(id, little), 'dinopark');
   assert.equal(getJourney('dinopark'), null);
   assert.equal(tileFor('ladder', true), 'rescuestreet');
-  assert.deepEqual(tilesFor(['addition', 'counting', 'chess']), ['buildtown', 'chess']);
+  assert.deepEqual(tilesFor(['addition', 'counting', 'chess']), ['buildtown', 'gamestable']);
   assert.equal(journeyOf('chess'), null);
   // The two old jigsaw games are one game now, not a journey.
   for (const id of ['dinojigsaw', 'puzzle', 'jigsaws']) assert.equal(tileFor(id), 'jigsaws');

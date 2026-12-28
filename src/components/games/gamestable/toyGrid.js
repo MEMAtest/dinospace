@@ -1,0 +1,74 @@
+// The toy puzzle: each toy stands once in every row, every column and every box.
+export const TOYS = Object.freeze(['duck', 'rocket', 'frog', 'heart', 'ball', 'bus']);
+// From a small grid with a few gaps to a big one with many.
+export const GRIDS = Object.freeze([
+  { size: 4, tall: 2, wide: 2, gaps: 4 },
+  { size: 4, tall: 2, wide: 2, gaps: 6 },
+  { size: 4, tall: 2, wide: 2, gaps: 9 },
+  { size: 6, tall: 2, wide: 3, gaps: 10 },
+  { size: 6, tall: 2, wide: 3, gaps: 14 },
+  { size: 6, tall: 2, wide: 3, gaps: 19 },
+]);
+const mix = (list, random) => {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+};
+const range = (n) => Array.from({ length: n }, (_, i) => i);
+
+// The places that must not hold the same toy as place `i`.
+export function lineOf({ size, tall, wide }, i) {
+  const r = Math.floor(i / size),
+    c = i % size;
+  return range(size * size).filter((j) => {
+    if (j === i) return false;
+    const y = Math.floor(j / size),
+      x = j % size;
+    return y === r || x === c || (Math.floor(y / tall) === Math.floor(r / tall) && Math.floor(x / wide) === Math.floor(c / wide));
+  });
+}
+export const clashes = (shape, cells, i, toy) => lineOf(shape, i).filter((j) => cells[j] === toy);
+
+function answers(shape, cells, most = 2) {
+  const at = cells.indexOf(0);
+  if (at < 0) return 1;
+  let n = 0;
+  for (let toy = 1; toy <= shape.size && n < most; toy += 1) {
+    if (clashes(shape, cells, at, toy).length) continue;
+    cells[at] = toy;
+    n += answers(shape, cells, most - n);
+    cells[at] = 0;
+  }
+  return n;
+}
+export const onlyOne = (shape, cells) => answers(shape, [...cells]) === 1;
+// A puzzle with one answer only.
+export function makeGrid(level, random = Math.random) {
+  const shape = GRIDS[level],
+    { size, tall, wide, gaps } = shape,
+    toys = mix(range(size), random),
+    // Whole bands may change places, and so may the lines inside a band.
+    lines = (band) => mix(range(size / band), random).flatMap((b) => mix(range(band), random).map((i) => b * band + i)),
+    rows = lines(tall),
+    cols = lines(wide),
+    full = rows.flatMap((r) => cols.map((c) => toys[(wide * (r % tall) + Math.floor(r / tall) + c) % size] + 1)),
+    cells = [...full];
+  let left = gaps;
+  for (const i of mix(range(size * size), random)) {
+    if (!left) break;
+    const was = cells[i];
+    cells[i] = 0;
+    if (onlyOne(shape, cells)) left -= 1;
+    else cells[i] = was;
+  }
+  return { level, full, cells };
+}
+// The next empty place after `i`, going round.
+export function nextGap(cells, i = -1) {
+  for (let n = 1; n <= cells.length; n += 1)
+    if (!cells[(i + n + cells.length) % cells.length]) return (i + n + cells.length) % cells.length;
+  return null;
+}

@@ -1,0 +1,330 @@
+.gt-game {
+  --gap: clamp(8px, 1.6vmin, 16px);
+  --big: clamp(60px, 13vmin, 104px);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  background: #7ccb62;
+  color: #24305c;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.gt-game button {
+  touch-action: manipulation;
+}
+.gt-game button:focus-visible,
+.gt-stage:focus-visible {
+  outline: 5px solid #facc15;
+  outline-offset: -3px;
+}
+.gt-game .little-focus-header {
+  max-width: none;
+  gap: clamp(6px, 1.2vw, 16px);
+}
+.gt-round {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  margin-left: auto;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #cfdcf5;
+}
+.gt-turns {
+  display: flex;
+  gap: 10px;
+  margin: 0 auto;
+}
+.gt-turns + .gt-round {
+  margin-left: 0;
+}
+.gt-turns span {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 48px;
+  border-radius: 18px;
+  background: #ffffff99;
+  opacity: 0.55;
+  transition: scale 0.2s;
+}
+.gt-turns span[data-now] {
+  background: #fff;
+  opacity: 1;
+  scale: 1.12;
+  box-shadow: 0 0 0 4px #facc15;
+}
+.gt-turns i {
+  font: normal 28px/1 system-ui;
+}
+.gt-turns [data-game='chess'] i {
+  font-size: 34px;
+  color: #f1d29a;
+  -webkit-text-stroke: 1.5px #6b4420;
+}
+.gt-turns [data-game='chess'][data-side='2'] i {
+  color: #4f86e8;
+  -webkit-text-stroke-color: #17346f;
+}
+.gt-words {
+  margin: 0;
+  padding: 6px 14px;
+  min-height: 38px;
+  background: #fffef6;
+  text-align: center;
+  font-size: clamp(17px, 3vmin, 24px);
+  font-weight: 700;
+}
+.gt-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  outline: none;
+}
+.gt-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.gt-mark {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  pointer-events: none;
+}
+.gt-game .gt-ask,
+.gt-game .gt-side,
+.gt-game .gt-undo {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--big);
+  height: var(--big);
+  border-radius: 28%;
+  background: #fffef6;
+  border: clamp(4px, 0.8vmin, 7px) solid #facc15;
+  box-shadow: 0 5px 14px #0003;
+  z-index: 3;
+}
+.gt-game .gt-ask {
+  left: var(--gap);
+  top: var(--gap);
+}
+.gt-game .gt-side {
+  right: var(--gap);
+  top: var(--gap);
+  border-color: #fff;
+}
+.gt-game .gt-undo {
+  left: var(--gap);
+  bottom: var(--gap);
+  border-color: #fff;
+}
+.gt-undo svg {
+  width: 56%;
+  height: 56%;
+  stroke-width: 3;
+}
+.gt-ask span,
+.gt-side span {
+  font-size: calc(var(--big) * 0.52);
+  line-height: 1;
+}
+.gt-ask svg {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #2f7df0;
+  color: #fff;
+}
+/* The boards on the table: the whole board is the button, and its name lies on the front edge. */
+.gt-game .gt-board {
+  position: absolute;
+  display: grid;
+  place-items: end center;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 24px;
+}
+.gt-board b {
+  translate: 0 36%;
+  padding: 4px 16px 6px;
+  border-radius: 99px;
+  background: #fffef6;
+  border: 3px solid #facc15;
+  box-shadow: 0 4px 10px #0003;
+  font-size: clamp(15px, 3.1vmin, 26px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.gt-board:active b {
+  scale: 0.95;
+}
+.gt-game .gt-tray {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  gap: clamp(5px, 1.4vw, 14px);
+  padding: 10px 8px max(12px, env(safe-area-inset-bottom));
+  z-index: 3;
+}
+.gt-tray button {
+  position: relative;
+  width: min(clamp(54px, 15vmin, 120px), calc((100vw - 48px) / var(--n, 6)));
+  aspect-ratio: 1;
+  padding: 4px;
+  border-radius: 24%;
+  background: #fffef6;
+  border: clamp(3px, 0.7vmin, 6px) solid #ffc52e;
+  box-shadow:
+    0 5px 0 #b97f0a,
+    0 9px 16px #0003;
+  touch-action: none;
+}
+.gt-tray[data-n='4'] {
+  --n: 4;
+}
+.gt-tray[data-n='4'] button {
+  width: min(clamp(70px, 19vmin, 132px), calc((100vw - 48px) / 4));
+}
+.gt-tray img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.gt-tray button[data-used] {
+  opacity: 0.25;
+}
+.gt-tray button[data-off] {
+  animation: gt-no 0.4s;
+}
+.gt-tray button:active,
+.gt-go:active,
+.gt-ask:active,
+.gt-side:active,
+.gt-undo:active {
+  scale: 0.95;
+}
+.gt-shelf button {
+  aspect-ratio: 0.84;
+  padding-bottom: 18px;
+  border-color: #fff;
+  box-shadow: 0 5px 12px #0003;
+  touch-action: manipulation;
+}
+.gt-shelf button[data-now] {
+  border-color: #22c55e;
+  background: #e9ffe4;
+}
+.gt-shelf i {
+  position: absolute;
+  inset: auto 0 6px;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+.gt-shelf u {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #cfd6e6;
+}
+.gt-shelf u[data-got] {
+  background: #ffb800;
+}
+.gt-game .gt-go {
+  position: absolute;
+  right: clamp(14px, 3vw, 44px);
+  bottom: clamp(14px, 4vmin, 44px);
+  display: grid;
+  place-items: center;
+  width: clamp(92px, 21vmin, 160px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #22c55e;
+  border: clamp(5px, 1.1vmin, 9px) solid #fff;
+  color: #fff;
+  box-shadow:
+    0 8px 0 #15803d,
+    0 14px 26px #0004;
+  animation: gt-beat 1.4s ease-in-out infinite;
+  z-index: 4;
+}
+/* The pieces to choose from stay in sight beside it. */
+.gt-game .gt-shelf ~ .gt-go {
+  bottom: calc(min(clamp(54px, 15vmin, 120px), (100vw - 48px) / 6) / 0.84 + 34px);
+}
+.gt-go svg {
+  width: 62%;
+  height: 62%;
+  stroke-width: 3.5;
+}
+.gt-broken {
+  position: absolute;
+  inset: 30% 10% auto;
+  padding: 24px;
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+  font-size: 22px;
+  z-index: 4;
+}
+@media (orientation: landscape) {
+  .gt-game .gt-tray {
+    inset: 0 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    align-content: center;
+    gap: clamp(8px, 2vmin, 16px);
+    padding: 8px var(--gap) 8px 8px;
+  }
+  .gt-game .gt-tray button {
+    width: clamp(62px, 16vmin, 126px);
+  }
+  .gt-game .gt-shelf button {
+    width: clamp(54px, 14vmin, 112px);
+  }
+  .gt-game .gt-shelf ~ .gt-go {
+    right: calc(2 * clamp(54px, 14vmin, 112px) + 3 * var(--gap) + 14px);
+    bottom: clamp(14px, 4vmin, 44px);
+  }
+}
+@media (max-width: 480px) {
+  .gt-game .little-focus-header {
+    gap: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gt-game * {
+    animation: none !important;
+  }
+}
+@keyframes gt-beat {
+  50% {
+    scale: 1.06;
+  }
+}
+@keyframes gt-no {
+  25% {
+    transform: translateX(-9px);
+  }
+  75% {
+    transform: translateX(9px);
+  }
+}

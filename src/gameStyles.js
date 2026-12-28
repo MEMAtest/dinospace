@@ -18,8 +18,6 @@ import './components/shared/adventure.css';
 import './components/games/wordTrail.css';
 import './components/games/splashLab.css';
 import './components/games/oddPictures.css';
-import './components/games/boardPlay.css';
-import './components/games/chessGame.css';
 import './components/games/CurriculumQuest.css';
 import './components/games/storybookShelf.css';
 import './components/games/storyIdea.css';

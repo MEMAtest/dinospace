@@ -1,0 +1,227 @@
+// A real game of chess. He has the white pieces; the dinosaur, or his brother, has the blue ones.
+import {
+  applyChessMove,
+  getChessStatus,
+  legalMovesFrom,
+  listLegalMoves,
+  replayChessHistory,
+} from '../../../data/chessGameRules.js';
+import { chessKind } from './tablePieces.js';
+import { DEPTH, endChess } from './tablePlan.js';
+import { SAY } from './tableWords.js';
+
+const nameOf = (i) => `${'abcdefgh'[i % 8]}${8 - Math.floor(i / 8)}`,
+  placeOf = (name) => 'abcdefgh'.indexOf(name[0]) + (8 - Number(name[1])) * 8;
+
+// Thinks beside the game, so the picture never stops. An old tablet without that thinks here.
+function createThinker() {
+  let worker = null,
+    n = 0;
+  try {
+    worker = new Worker(new URL('../../../workers/chessAi.worker.js', import.meta.url), { type: 'module' });
+  } catch {
+    worker = null;
+  }
+  const here = async (ask) => (await import('../../../data/chessGameAi.js')).chooseComputerMove(ask);
+  return {
+    think(ask, then) {
+      n += 1;
+      const requestId = `t${n}`;
+      let over = false;
+      const end = (answer) => {
+          if (over) return;
+          over = true;
+          clearTimeout(late);
+          then(answer);
+        },
+        self = () => here(ask).then(end);
+      const late = setTimeout(self, 5000);
+      if (!worker) {
+        self();
+        return;
+      }
+      worker.onmessage = ({ data }) => data?.requestId === requestId && end(data);
+      worker.onerror = () => {
+        worker = null;
+        self();
+      };
+      worker.postMessage({ requestId, ...ask });
+    },
+    dispose: () => worker?.terminate(),
+  };
+}
+export function chessGame(ctx) {
+  let game = null,
+    held = null,
+    over = null,
+    round = 0;
+  const thinker = createThinker(),
+    { save, store, say, sfx, soon, ui, done } = ctx,
+    table = () => ctx.world().board('chess'),
+    alone = () => save().chess.rival === 'dino',
+    moves = () => save().chess.moves,
+    mine = () => game.turn() === 'w' || !alone(),
+    last = () => moves().at(-1);
+  const show = (more) => table().show(game.board().flat().map(chessKind), more);
+  const king = (side) =>
+    game
+      .board()
+      .flat()
+      .findIndex((one) => one?.type === 'k' && one.color === side);
+  function lit() {
+    const list = [],
+      was = last();
+    if (was && !held) list.push([placeOf(was.from), 'last'], [placeOf(was.to), 'last']);
+    if (game.isCheck()) list.push([king(game.turn()), 'bad']);
+    if (held !== null) {
+      list.push([held, 'pick']);
+      new Set(legalMovesFrom(game, nameOf(held)).map(({ to }) => to)).forEach((to) => {
+        list.push([placeOf(to), game.get(to) ? 'take' : 'go']);
+      });
+    }
+    table().light(list);
+  }
+  function tell() {
+    ui({ turn: over ? 0 : game.turn() === 'w' ? 1 : 2, back: moves().length > 0 });
+  }
+  function finish() {
+    const who = over.result === 'draw' ? 0 : over.result === 'white' ? 1 : 2;
+    store(endChess(save(), who));
+    soon(620, () => {
+      const won = who === 1 || (who && !alone());
+      if (who) table().jump([king(who === 1 ? 'w' : 'b')]);
+      ctx.world().cheer(who === 1);
+      if (won) ctx.world().sparkle('chess', [king(who === 1 ? 'w' : 'b'), 27, 36], 18);
+      sfx(won ? 'levelup-big' : 'chime');
+      if (!who) say(SAY.chessDraw);
+      else if (alone()) say(who === 1 ? SAY.chessWin : SAY.chessLose);
+      else say(who === 1 ? SAY.white : SAY.blue);
+      ui({ end: true });
+      done(who === 1);
+    });
+  }
+  function play(from, to) {
+    const side = game.turn(),
+      kind = game.get(from)?.type,
+      queen = kind === 'p' && /[18]/.test(to[1]),
+      taken = Boolean(game.get(to)),
+      move = applyChessMove(game, { from, to, ...(queen ? { promotion: 'q' } : {}) });
+    if (!move.ok) return false;
+    held = null;
+    store({ ...save(), chess: { ...save().chess, moves: [...moves(), move.move] } });
+    show({ move: queen ? null : { from: placeOf(from), to: placeOf(to) }, hop: kind === 'n' });
+    sfx(taken ? 'pop' : 'clank');
+    const status = getChessStatus(game);
+    over = status.gameOver ? status : null;
+    lit();
+    tell();
+    if (over) finish();
+    else {
+      if (status.inCheck && alone()) say(side === 'w' ? SAY.checkOther : SAY.check);
+      else if (queen && side === 'w') say(SAY.crown);
+      go();
+    }
+    return true;
+  }
+  function go() {
+    if (over || mine()) return;
+    round += 1;
+    const now = round;
+    ctx.world().nod();
+    const ask = {
+      history: moves(),
+      difficulty: DEPTH[save().chess.level],
+      computerColor: 'black',
+      seed: moves().length + save().games,
+    };
+    thinker.think(ask, (answer) => {
+      // He may have gone away, taken a move back or asked his brother to play.
+      soon(700, () => {
+        if (now !== round || over || mine()) return;
+        const move = answer.ok ? answer.move : listLegalMoves(game)[0];
+        play(move.from, move.to);
+      });
+    });
+  }
+  function start() {
+    round += 1;
+    over = null;
+    held = null;
+    game = replayChessHistory(moves()).game;
+    table().lay(8);
+    show();
+    lit();
+    tell();
+    ui({ end: false, rival: save().chess.rival });
+    go();
+  }
+  return {
+    enter() {
+      say(SAY.chess);
+      start();
+    },
+    next: start,
+    tap({ cell, piece }) {
+      if (over || !mine()) return;
+      const can = held === null ? [] : legalMovesFrom(game, nameOf(held)).map(({ to }) => placeOf(to)),
+        own = (i) => i !== null && game.get(nameOf(i))?.color === game.turn();
+      const to = can.includes(cell) ? cell : can.includes(piece) ? piece : null;
+      if (to !== null) {
+        play(nameOf(held), nameOf(to));
+        return;
+      }
+      const take = own(piece) ? piece : own(cell) ? cell : null;
+      if (take === null || take === held) held = null;
+      else if (legalMovesFrom(game, nameOf(take)).length) {
+        held = take;
+        sfx('tap');
+      } else {
+        // It cannot go anywhere now.
+        held = null;
+        table().shake(take);
+        sfx('tap');
+      }
+      lit();
+    },
+    undo() {
+      if (over || !moves().length) return;
+      round += 1;
+      // His own move, and the answer to it.
+      const n = alone() && game.turn() === 'w' ? 2 : 1;
+      store({ ...save(), chess: { ...save().chess, moves: moves().slice(0, -n) } });
+      held = null;
+      game = replayChessHistory(moves()).game;
+      sfx('whoosh');
+      say(SAY.undo);
+      show();
+      lit();
+      tell();
+      go();
+    },
+    swap() {
+      const rival = alone() ? 'friend' : 'dino';
+      round += 1;
+      store({ ...save(), chess: { ...save().chess, rival } });
+      ctx.world().against(rival);
+      held = null;
+      lit();
+      ui({ rival });
+      say(rival === 'friend' ? SAY.two : SAY.one);
+      go();
+    },
+    ask: () => say(SAY.chess),
+    help() {
+      if (over || !mine()) return null;
+      if (held !== null) {
+        const all = legalMovesFrom(game, nameOf(held));
+        return { cell: placeOf((all.find((one) => one.captured) ?? all[0]).to) };
+      }
+      const all = listLegalMoves(game);
+      return { cell: placeOf((all.find((one) => one.captured) ?? all.find((one) => /[de]2/.test(one.from)) ?? all[0]).from) };
+    },
+    leave() {
+      round += 1;
+    },
+    dispose: () => thinker.dispose(),
+  };
+}

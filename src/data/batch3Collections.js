@@ -23,13 +23,14 @@ export const getBatch3Collections = (playerId, storage) => {
           && (counting.completedEpisodeIds || []).includes(COUNT_THE_STARS_EPISODES[index].id),
       })),
     },
+    // From the old Cosmic Tic-Tac-Toe: only what a child already has.
     {
       id: 'tictactoe', title: 'Cosmic tactic badges',
       entries: COSMIC_CHAPTERS.map((chapter, index) => ({
         id: chapter.id, name: chapter.title, art: 'tactic', variant: index,
         earned: (cosmic.badges || []).includes(chapter.id)
           && (cosmic.completedByChapter || [])[index] === COSMIC_BOARDS_PER_CHAPTER,
-      })),
+      })).filter(({ earned }) => earned),
     },
     // From the old Letter Trace: only what a child already has.
     {
