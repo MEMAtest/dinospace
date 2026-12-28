@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ANIMALS, KINDS, PLACES, PLACE_IDS, SHOTS, STOPS, TOP, emptyEagle, endStop, isOpen, kindsOf, makeStop, mendEagle,
-  nextPlace, openPlaces, pageFull, readEagle, startTrip, stopNow, writeEagle,
+  canDiffer, nextPlace, openPlaces, pageFull, paintsFor, readEagle, startTrip, stopNow, writeEagle,
 } from '../src/components/games/eagle/eaglePlan.js';
 
 const look = ({ id, balloon, paint, size, away }) => JSON.stringify([id, balloon, paint, size, away]);
@@ -93,4 +93,33 @@ test('a damaged save is mended, and a place under a cloud cannot be entered', ()
   assert.deepEqual(readEagle('askia', store), save);
   assert.deepEqual(readEagle('amari', store), emptyEagle());
   assert.equal(isOpen(save, 'japan'), false);
+});
+
+test('the odd one can always be told apart, and nobody hides twice', () => {
+  for (const little of [true, false])
+    for (const place of PLACE_IDS)
+      for (let level = 0; level < 5; level += 1)
+        for (let seed = 1; seed < 60; seed += 1) {
+          for (const kind of ['odd', 'changed']) {
+            const stop = makeStop({ kind, place, level, seed }, little),
+              one = kind === 'odd' ? stop.cast[0] : stop.change;
+            if (one.paint) assert.ok(paintsFor(one.id).includes(one.paint), `${one.id} ${one.paint}`);
+            if (one.away) assert.ok(canDiffer(one.id, 'away'), one.id);
+          }
+          const { cast, all } = makeStop({ kind: 'hide', place, level, seed }, little);
+          if (all) assert.equal(new Set(cast.map(({ id }) => id)).size, cast.length, place);
+        }
+});
+
+test('a trip that he leaves for another place waits for him', () => {
+  let save = startTrip(emptyEagle(), 'savanna', 9);
+  save = endStop(endStop(save, ['zebra'], 0), ['lion'], 0);
+  assert.equal(nextPlace(save), 'savanna');
+  const sea = startTrip(save, 'sea', 4);
+  assert.equal(sea.now.place, 'sea');
+  assert.equal(sea.now.stop, 0);
+  const back = startTrip(mendEagle(JSON.parse(JSON.stringify(sea))), 'savanna', 5);
+  assert.deepEqual([back.now.stop, back.now.seed, back.now.got], [2, 9, ['zebra', 'lion']]);
+  assert.equal(back.left.sea.place, 'sea');
+  assert.deepEqual(mendEagle({ ...sea, left: { savanna: { place: 'sea' }, moon: 3 } }).left, {});
 });

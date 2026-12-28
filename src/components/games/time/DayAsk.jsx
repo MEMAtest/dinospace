@@ -56,7 +56,13 @@ export function AskCard({ ui, little, time, onAgain }) {
           <Digits time={at} now={kind === 'set' ? time : null} little={little} />
         ))}
       {kind === 'pick' &&
-        (digital ? <span className="tt-phone">{`${at.hour}:${two(at.minute)}`}</span> : <strong>{timeLabel(at)}</strong>)}
+        (digital ? (
+          <span className="tt-phone">{`${at.hour}:${two(at.minute)}`}</span>
+        ) : little ? (
+          <Digits time={at} little />
+        ) : (
+          <strong>{timeLabel(at)}</strong>
+        ))}
       <Volume2 className="tt-ear" aria-hidden="true" />
     </button>
   );

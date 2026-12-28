@@ -144,8 +144,9 @@ export const LANDS = Object.freeze({
   },
   snow: {
     sky: { top: '#4aa3e8', low: '#e4f6ff', fog: '#d8effb', air: ['#ffffff', '#b9d8ea', 1.6], sun: ['#fff6e4', 2.1] },
-    ground: '#f2f9ff',
-    path: '#dff1fb',
+    // Blue enough for a white bird to be seen.
+    ground: '#cfe6f5',
+    path: '#e9f6fd',
     hills: ['#cfe8f7', '#e6f4fc', '#bfdff2'],
     tall: [
       ['icepeak', 1.7],

@@ -24,9 +24,9 @@ export default function DayClock({ time, hoursOnly = false, locked = false, glow
   };
   const end = (event, cancelled) => {
     if (drag.current?.id !== event.pointerId) return;
-    const { hand } = drag.current;
+    const { hand, from } = drag.current, now = latest.current;
     drag.current = null;
-    if (!cancelled) onLet(latest.current, hand);
+    if (!cancelled) onLet(now, hand, now.hour !== from.hour || now.minute !== from.minute);
   };
   return <svg className="tt-clock" viewBox="0 0 200 200" tabIndex={locked ? undefined : 0} role="img" data-time={formatClock(time)} data-still={small || undefined}
     aria-hidden={small || undefined} aria-label={`Clock showing ${formatClock(time)}. Left and right change hours. Up and down change minutes.`}
@@ -43,7 +43,7 @@ export default function DayClock({ time, hoursOnly = false, locked = false, glow
     onPointerDown={(event) => {
       if (locked || drag.current || event.button !== 0) return;
       latest.current = time;
-      drag.current = { id: event.pointerId, hand: pickHand(time, ...at(event), hoursOnly) };
+      drag.current = { id: event.pointerId, hand: pickHand(time, ...at(event), hoursOnly), from: time };
       event.currentTarget.setPointerCapture(event.pointerId);
       turn(event);
     }}

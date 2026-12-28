@@ -1,4 +1,5 @@
 import {
+  Box3,
   Color,
   Group,
   InstancedMesh,
@@ -18,13 +19,14 @@ import { HIDERS, buildAnimalFor, buildBasket, buildEagle } from './eagleModels.j
 
 const HIDING = new Set(['hide', 'peek']),
   BANDS = ['#e5484d', '#2f7df0', '#ffc52e', '#8a5cff', '#2f9e44'],
-  HALF = 1.15; // half of a bush
+  HALF = 1.15, // half of a bush
+  PEEP = 0.85; // at least this much of everybody can be seen
 
 // Where everybody stands: one row, or two or three with the ones behind in the gaps.
-export function standing(n, tall, wide, most = 4) {
-  const cols = tall ? (n <= 2 ? n : n <= 4 ? 2 : 3) : n <= most ? n : Math.ceil(n / 2),
-    rows = Math.ceil(n / cols),
-    deep = tall ? 4.9 : 4.6;
+// `narrow` is a phone that is held upright.
+export function standing(n, tall, wide, most = 4, narrow = false, deep = 4.6) {
+  const cols = narrow ? (n < 9 ? Math.min(n, 2) : 3) : tall ? (n <= 2 ? n : n <= 4 ? 2 : 3) : n <= most ? n : Math.ceil(n / 2),
+    rows = Math.ceil(n / cols);
   return Array.from({ length: n }, (_, i) => {
     const row = Math.floor(i / cols),
       here = row === rows - 1 ? n - row * cols : cols,
@@ -52,14 +54,20 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
     trip = 0,
     perch = [0.14, 0.2],
     glee = 0,
-    air = null;
+    air = null,
+    step = 3.7, // how far apart they stand
+    gap = 5, // and how far behind each other
+    laid = ''; // for which shape of screen
   const stage = createStage(canvas, { reduced, onLost, tick, reach: 24 }),
     { k, solid, glow, scene, camera, own, size } = stage,
     mid = new Vector3(),
     p = new Vector3(),
-    q = new Vector3();
+    q = new Vector3(),
+    box = new Box3();
   const tall = () => size.width < size.height,
-    most = () => (size.width > size.height * 1.8 ? 5 : 4);
+    narrow = () => size.width < size.height * 0.62,
+    most = () => (size.width > size.height * 1.8 ? 5 : 4),
+    layout = () => [tall(), most(), narrow()];
 
   // ---- the eagle flies in front of the camera, wherever the camera goes --------------------------------------
   const eagle = bake(buildEagle(k), solid, glow);
@@ -155,8 +163,11 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
   // Behind the bush, with only a part of him to be seen.
   function tuck(slot, { side }, part) {
     const { actor } = slot;
+    slot.side = side;
+    slot.more = 0;
     actor.face = actor.turn = side > 0 ? -0.12 : Math.PI + 0.12;
-    actor.put(slot.x + side * (HALF + part * actor.long - actor.long / 2), 0, slot.z - 0.95);
+    const seen = Math.max(PEEP, part * actor.long);
+    actor.put(slot.x + side * (slot.half + seen - actor.long / 2), 0, slot.z - 0.95);
     slot.part = [actor.at.x + side * actor.long * 0.25, actor.high * 0.55, actor.at.z];
   }
   function lay(stop, at) {
@@ -167,12 +178,19 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
     const bushes = HIDING.has(kind),
       x0 = stopX(at),
       wide = bushes ? 4.7 : kind === 'shuffle' ? 3.5 : 3.7;
-    slots = standing(stop.n, tall(), wide, most()).map(([x, z]) => ({ x: x0 + x, z }));
+    step = wide;
+    laid = layout().join();
+    // Room behind each row for the balloons and the swimmers of the row in front.
+    gap = bushes || kind === 'shuffle' ? 4.8 : 6;
+    slots = standing(stop.n, tall(), wide, most(), narrow(), gap).map(([x, z]) => ({ x: x0 + x, z }));
     if (bushes)
       slots.forEach((slot, i) => {
         const seed = trip * 7 + i,
           g = new Group();
         HIDERS[land.land.hiders[(trip + i) % land.land.hiders.length]](k, g, seed);
+        // Some things are wider than others: he always looks out beside it.
+        box.setFromObject(g);
+        slot.half = Math.max(HALF, Math.min(-box.min.x, box.max.x));
         slot.hider = add(bake(g, solid, glow), slot.x, slot.z);
         slot.jolt = 0;
       });
@@ -201,6 +219,51 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
         Object.assign(slot, { bx: slot.x, bz: slot.z, up: slot.actor ? 1 : 0, lift: slot.actor ? 1 : 0 });
       });
     viewFor = '';
+  }
+  // The one who looks different stands in the place of the one from before.
+  const changedAt = (slot) => (changed && Math.hypot(changed.at.x - slot.x, changed.at.z - slot.z) < 0.5 ? changed : null);
+  // The screen was turned: everybody walks to the places which fit it.
+  function relay() {
+    const now = layout().join();
+    if (now === laid || !slots.length || moving) return;
+    laid = now;
+    const x0 = stopX(here);
+    standing(slots.length, tall(), step, most(), narrow(), gap).forEach(([x, z], i) => {
+      const slot = slots[i],
+        dx = x0 + x - slot.x,
+        dz = z - slot.z,
+        shift = (at) => {
+          at.x += dx;
+          at.z += dz;
+        };
+      for (const one of [slot.actor, group[i], changedAt(slot), out?.slot === i ? pops.get(out.id) : null])
+        if (one) [one.at, one.to].forEach(shift);
+      if (slot.hider) shift(slot.hider.position);
+      if (slot.part) slot.part = [slot.part[0] + dx, slot.part[1], slot.part[2] + dz];
+      Object.assign(slot, { x: slot.x + dx, z: slot.z + dz, bx: slot.x + dx, bz: slot.z + dz });
+    });
+  }
+  // Seen from the middle, a bush at the side covers more of whoever looks out on its far side.
+  function leanOut() {
+    slots.forEach((slot) => {
+      if (!slot.part) return;
+      const { actor, side } = slot,
+        more = Math.max(0, (side * (slot.x - view.p.x)) / (view.p.z - slot.z)) * 1.1 * side,
+        by = more - (slot.more ?? 0);
+      slot.more = more;
+      actor.at.x += by;
+      actor.to.x += by;
+      slot.part[0] += by;
+    });
+  }
+  // Everybody is turned towards him by the same amount, also far to the side,
+  // so that only the odd one looks odd.
+  function faceHim() {
+    if (!['clue', 'odd', 'changed', 'gone'].includes(kind)) return;
+    slots.forEach((slot) => {
+      const by = Math.atan2(slot.x - view.p.x, view.p.z - slot.z);
+      for (const one of [slot.actor, changedAt(slot)]) if (one) one.turn = one.face = one.front - by;
+    });
   }
   // Before and after the eagle's blink.
   function alter(on, slot) {
@@ -356,8 +419,11 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
     clear();
     kind = 'party';
     trip += 1;
+    step = 3.5;
+    gap = 5;
+    laid = layout().join();
     const x0 = stopX(here),
-      set = standing(list.length, tall(), 3.5, most());
+      set = standing(list.length, tall(), step, most(), narrow(), gap);
     slots = set.map(([x, z]) => ({ x: x0 + x, z }));
     group = list.map((id, i) => {
       const one = someone({ id }, i);
@@ -379,6 +445,7 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
     const id = `${trip}-${size.width}-${size.height}-${JSON.stringify(free)}`;
     if (id === viewFor && view) return;
     viewFor = id;
+    relay();
     const points = [],
       rows = new Set(slots.map(({ z }) => Math.round(z / 3))).size,
       side = HIDING.has(kind) ? 2.5 : 1.7,
@@ -391,11 +458,13 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
       points,
       mid,
       way: 0,
-      lean: tall() ? 0.42 : rows > 1 ? 0.35 : 0.16,
+      lean: tall() ? 0.55 : rows > 1 ? 0.5 : 0.16,
       aspect: size.width / size.height,
       free,
       from: 11,
     });
+    faceHim();
+    leanOut();
   }
   function tick(dt, clock) {
     if (!land) return;

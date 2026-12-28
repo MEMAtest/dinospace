@@ -1,6 +1,7 @@
 import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { isSlip } from './dayMaths.js';
 import {
+  DAYS,
   STOPS,
   clockOf,
   dayTimes,
@@ -21,6 +22,7 @@ import { DO, DONE, HELLO, LATER, PRAISE, SAY, WHEN, timeLine } from './dayWords.
 
 const GAME = 'timeteller',
   TICK = 40,
+  TWICE = 700, // a second tap on Play so soon is not a stop
   REST = {
     phase: 'map', // map, ask (the clock), run (the hands go round), busy, do, end, party
     kind: null,
@@ -52,8 +54,10 @@ export function dayGame({ playerId, little, world, talk, out, show: tell }) {
     helps = 0,
     over = false, // this moment has been written down
     fresh = false, // a new day has opened
+    late = false, // he let the clock run past the time
     met = false, // the hands have been explained
     running = null,
+    since = 0,
     raw = 0;
   const { say, then, soon, stop: hush } = talk,
     sfx = (name) => out.current.playSfx?.(name),
@@ -98,7 +102,10 @@ export function dayGame({ playerId, little, world, talk, out, show: tell }) {
     }
     sfx('whoosh');
     store(startDay(save, day));
-    show({ photos: [], open: day });
+    // Pictures of what he did before he left are gone; a small sign stands in for each.
+    const { seed, level } = save.now,
+      times = dayTimes(day, level, seed, little);
+    show({ photos: DAYS[day].slice(0, save.now.at).map((id, i) => ({ id, time: times[i], key: `was-${i}` })), open: day });
     ask(HELLO[day], true);
   };
   const close = () => {
@@ -122,7 +129,7 @@ export function dayGame({ playerId, little, world, talk, out, show: tell }) {
       { kind, time, before, id, options = [] } = moment,
       from = kind === 'catch' ? moment.start : kind === 'read' || kind === 'pick' ? time : before;
     slips = helps = 0;
-    over = false;
+    over = late = false;
     raw = kind === 'pick' ? before : from;
     if (build) live(day, at, seed, level, raw);
     else {
@@ -191,8 +198,13 @@ export function dayGame({ playerId, little, world, talk, out, show: tell }) {
     world.time(state.day);
     sfx('tock');
   };
-  const letGo = (time, hand) => {
+  const letGo = (time, hand, moved = true) => {
     if (state.phase !== 'ask' || (state.kind !== 'set' && state.kind !== 'later')) return;
+    if (!moved) {
+      // A touch that turned nothing is not an answer.
+      say(...line());
+      return;
+    }
     const want = clockOf(moment.time);
     if (sameTime(state.day, moment.time)) {
       right();
@@ -210,6 +222,7 @@ export function dayGame({ playerId, little, world, talk, out, show: tell }) {
   const run = () => {
     if (state.kind !== 'catch' || (state.phase !== 'ask' && state.phase !== 'run')) return;
     if (state.phase === 'run') {
+      if (performance.now() - since < TWICE) return;
       halt();
       const off = offBy(state.day, moment.time);
       if (off <= moment.near) {
@@ -218,13 +231,17 @@ export function dayGame({ playerId, little, world, talk, out, show: tell }) {
       }
       const early = (((moment.time - state.day) % 720) + 720) % 720 < 360;
       show({ phase: 'ask' });
+      // He need not wait for the hands to go all the way round again.
+      late = !early;
       wrong(early ? SAY.early : SAY.late);
       return;
     }
     hush();
     sfx('tap');
     show({ phase: 'run' });
-    raw = state.day;
+    raw = late ? moment.start : state.day;
+    late = false;
+    since = performance.now();
     let before = performance.now(),
       hour = Math.floor(raw / 60);
     running = setInterval(() => {
