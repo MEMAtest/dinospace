@@ -121,20 +121,25 @@ export default function MemoryShow({ playerId, little, soundOn, playSfx, onCeleb
   const [was, setWas] = useState('');
   if (was !== phase) {
     setWas(phase);
-    setHint(0);
+    // Once he has heard the song again, the hand is next, and not the song for ever.
+    if (![phase, was].some((one) => one.startsWith('again'))) setHint(0);
   }
+  const again = useCallback(() => {
+    const [line] = world.current?.ask() ?? [];
+    if (line) say(line);
+  }, [say]);
   const waits = ready && !done && /^(bell|ask)/.test(phase);
   useEffect(() => {
     if (!waits || hint > 1) return undefined;
     const timer = setTimeout(
       () => {
-        if (hint === 0) say(world.current?.ask()[0]);
+        if (hint === 0) again();
         setHint((n) => n + 1);
       },
       hint ? (little ? 5000 : 8000) : little ? 7000 : 10000,
     );
     return () => clearTimeout(timer);
-  }, [hint, little, say, touches, waits]);
+  }, [again, hint, little, touches, waits]);
 
   const used = () => {
     setHint(0);
@@ -159,7 +164,6 @@ export default function MemoryShow({ playerId, little, soundOn, playSfx, onCeleb
       onPointerLeave: lift,
     };
   }, []);
-  const again = useCallback(() => say(world.current?.ask()[0]), [say]);
 
   return (
     <div

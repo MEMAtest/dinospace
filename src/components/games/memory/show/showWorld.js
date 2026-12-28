@@ -30,17 +30,23 @@ export function createShowWorld(canvas, { reduced = false, onLost, on } = {}) {
     });
   stage.sky('hall', HALL);
   scene.fog.near = 60;
-  scene.add(rig, bake(hall(), solid, glow));
+  const night = bake(sky(), solid, glow);
+  night.traverse((m) => (m.receiveShadow = false)); // the curtains throw no shadow on the stars
+  scene.add(rig, bake(hall(), solid, glow), night);
   function cloth(wide, high, a = '#d8344a', b = '#b3243c') {
     const g = new Group();
     curtain(a, b, wide, high)(k, g);
     return g;
   }
-  // The floor, the back wall with its stars, and the lamps along the edge.
+  // The floor, and the back wall with its stars.
   function hall() {
     const g = new Group();
     k.box(g, 70, 1, 34, '#d99a5b', 0, -0.5, 11, 0.05);
     for (let i = -17; i <= 17; i += 1) k.box(g, 0.05, 0.02, 34, '#b97a3e', i * 2, 0.005, 11, 0.004);
+    return g;
+  }
+  function sky() {
+    const g = new Group();
     k.box(g, 90, 44, 0.6, '#2c2f7d', 0, 18, -6.4, 0.05);
     for (let i = 0; i < 70; i += 1)
       k.ball(

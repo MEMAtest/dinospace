@@ -31,7 +31,7 @@ export function songTrick(ctx, plan, _house, kept = 0) {
     return { i, x, y, z, disc, g: ctx.friend(SINGERS[i], x, y + 0.4, z, 1.1), light: 0, at: V(x, y + 1.2, z + 0.4) };
   });
   let round = null,
-    phase = 'bell', // bell, song, ask, wait
+    phase = 'bell', // bell, song (or again: he hears it once more), ask, wait
     done = 0;
   const show = makeRounds(ctx, plan, {
     at: [0, 3.5],
@@ -50,8 +50,8 @@ export function songTrick(ctx, plan, _house, kept = 0) {
     ctx.hop(one.g, 0.55, 0.32);
     ctx.burst(V(one.x, one.y + 2.3, one.z), 5, { speed: 2.4, colours: [COLOURS[one.i], '#ffffff'], fall: 2 });
   }
-  function sing() {
-    phase = 'song';
+  function sing(name = 'song') {
+    phase = name;
     done = 0;
     round.notes.forEach((n, i) => ctx.later(0.35 + i * pace, () => voice(all[n])));
     ctx.later(0.6 + round.notes.length * pace, () => {
@@ -65,7 +65,7 @@ export function songTrick(ctx, plan, _house, kept = 0) {
       phase = 'wait';
       ctx.sfx('boing');
       ctx.missed(SHOW_SAY.songNo);
-      ctx.later(2, sing);
+      ctx.later(2, () => sing());
       return;
     }
     voice(one);
@@ -83,7 +83,6 @@ export function songTrick(ctx, plan, _house, kept = 0) {
   return {
     look: { x0: -edge, x1: edge, y1: two ? 4 : 2.7, z: 4.2, back: two ? -1.9 : 0.4, lean: 0.34 },
     ask: () => [show.waits() ? (show.n() ? SHOW_SAY.songMore : SHOW_SAY.song) : SHOW_SAY.songGo],
-    // Tapped while the question is asked again: he may hear the whole song once more.
     down(px, py) {
       if (show.waits()) return ctx.pick(px, py, [{ at: show.bellAt }], 0.17) ? show.ring() : undefined;
       const one = ctx.pick(px, py, all, 0.17);
@@ -92,11 +91,11 @@ export function songTrick(ctx, plan, _house, kept = 0) {
     },
     step: () => (show.waits() ? show.ring() : phase === 'ask' && choose(all[round.notes[done]])),
     targets: () => (show.waits() ? [ctx.project(show.bellAt)] : phase === 'ask' ? [ctx.project(all[round.notes[done]].at)] : []),
-    // Once more from the start.
+    // Once more from the start: the song itself, and not only the words.
     again() {
-      if (phase !== 'ask') return false;
-      sing();
-      return true;
+      if (phase !== 'ask') return this.ask();
+      sing('again');
+      return [];
     },
     keep: () => show.n(),
     state: () => ({ phase, round: show.n() + (show.over() ? 1 : 0), over: show.over(), done, notes: round.notes }),

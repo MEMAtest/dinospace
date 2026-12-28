@@ -246,7 +246,7 @@ const PlayerSession = ({
       rewardsRef.current = next;
       setRewards(next);
       // These lessons hold their own receipt and Retry action beside the result.
-      const lessonOwnsRetry = Boolean(rewardToken && ['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch', 'rescuestreet', 'trainbuilder', 'marblerun', 'shop', 'band', 'jigsaws', 'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'storymaker', 'magicwords', 'wildpark', 'buildtown', 'spaceexplorer', 'dinorescue', 'dinopark', 'gamestable', 'codecadets', 'eagleeyes', 'pattern'].includes(gameIdAtCall));
+      const lessonOwnsRetry = Boolean(rewardToken && ['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch', 'rescuestreet', 'trainbuilder', 'marblerun', 'shop', 'band', 'jigsaws', 'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'storymaker', 'magicwords', 'wildpark', 'buildtown', 'spaceexplorer', 'dinorescue', 'dinopark', 'gamestable', 'codecadets', 'eagleeyes', 'pattern', 'memory'].includes(gameIdAtCall));
       setRewardSaveFailed(!next.persisted && !lessonOwnsRetry);
       const total = next.points;
       const earnedNow = next.persisted && STICKERS.findLast(sticker => next.earnedStickerIds.includes(sticker.id) && !savedStickerIds.includes(sticker.id));

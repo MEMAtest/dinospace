@@ -66,6 +66,17 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## Memory Match has a show between the boards (v243, 28 December 2026)
+
+It was only ever the same board of cards. Now the arrow after a board leads to one trick on a little 3D stage, and then come the next cards.
+
+- **Four tricks take turns** (`games/memory/show/`): `cups.js` (follow the friend under the cup; Amari later follows two), `gone.js` (the curtain shuts, somebody has gone: who?), `song.js` (sing it after them, one note longer every round), `doors.js` (who lives behind which door?). Each has three rounds, and a round only starts when he rings the bell.
+- **Code:** `showPlan.js` decides (pure, tested): `trickOf`, `planTrick`, and the save `memory_show_v1` (`n`, `level`, `streak`, `turn`). `showWorld.js` is the theatre on the shared `games/jobs/jobStage.js`, `showBits.js` the bell and the rounds, `MemoryShow.jsx` his fingers, the hint and the end. It is a chunk of its own; without it, or without 3D, the cards simply go on.
+- `turn: 'trick'` is set when a board is done, so he still gets his trick if he leaves in between. A board he has begun comes first. Two players get cards only.
+- Two easy tricks in a row make the next ones harder, two hard ones easier.
+- **Stars with a receipt:** a game that calls `onCelebrate` with a `rewardToken` must be in `DINO_GAMES` in `playerRewards.js`, and in `lessonOwnsRetry` in `App.jsx`. Without it nothing is saved and a warning appears.
+- **To add a trick:** `TRICKS` and `MAKE` in `showPlan.js`, a maker in `MAKERS` in `showWorld.js`, words and a picture in `showWords.js`, then the voices.
+
 ## The Shop has four other jobs (v242, 28 December 2026)
 
 Askia only ever matched coins, and Amari only ever paid or gave change. From the second day on, every other visit is a job at the big table.

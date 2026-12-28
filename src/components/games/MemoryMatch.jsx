@@ -74,8 +74,8 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
   const [peek, setPeek] = useState(start.half?.peek ? 'used' : 'ready');
   const [done, setDone] = useState(null);
   const [choosing, setChoosing] = useState(false);
-  // The show: he comes back to it if he left before his trick was done.
-  const [show, setShow] = useState(() => !table.two && !start.half && readShow(playerId).turn === 'trick');
+  // The show: he comes back to it if he left before his trick was done. A board he has begun comes first.
+  const [show, setShow] = useState(() => !table.two && !start.half?.moves && start.half?.open == null && readShow(playerId).turn === 'trick');
   const [round, setRound] = useState(0);
   const { showHint, touch } = useRoundHint({ demo: !start.half });
   const { index, deck, open, seed } = game;
@@ -122,7 +122,7 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
   }, [peek]);
   useEffect(() => {
     // A shared game never overwrites the child's own half-finished board.
-    if (table.two) return;
+    if (table.two || show) return;
     if (done) {
       if (littleMode || done.saved) storeBookmark(playerId, slot, null);
       return;
@@ -130,7 +130,7 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
     const matched = [...new Set(deck.filter((c) => c.matched).map((c) => c.emoji))];
     storeBookmark(playerId, slot, { id: theme.id, seed, size: game.size, pairs: matched, moves: game.moves, seconds: seconds.current,
       open: open.length === 1 ? open[0] : null, peek: peek !== 'ready' });
-  }, [deck, done, game.moves, game.size, littleMode, open, peek, playerId, seed, slot, table.two, theme.id]);
+  }, [deck, done, game.moves, game.size, littleMode, open, peek, playerId, seed, show, slot, table.two, theme.id]);
 
   const deal = (nextIndex, nextTable = table) => {
     timers.current.forEach(clearTimeout);
