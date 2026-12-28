@@ -2,18 +2,21 @@ import { JOB_SAY } from '../parkSay.js';
 import { V } from '../../carnival/acts/actTools.js';
 
 const HIGH = { 3: [1.2, 2.1, 3.3], 4: [1.1, 1.7, 2.45, 3.4], 5: [1, 1.45, 2, 2.65, 3.4] },
-  FACE = -1.25;
+  // An upright screen is narrow. There they look at him, which takes less room, and all of them are bigger.
+  TALL = { 3: [1.4, 2.2, 3.3], 4: [1.35, 1.9, 2.55, 3.3], 5: [1.3, 1.7, 2.2, 2.75, 3.4] };
 
 // All of them are the same kind, and each has another size. He taps them in order, and they walk to their place.
 export function lineJob(ctx, plan, { dino }, kept = 0) {
   const { sizes, down } = plan,
-    high = HIGH[sizes.length],
+    tall = ctx.tall,
+    FACE = tall ? -1.5 : -1.25,
+    high = (tall ? TALL : HIGH)[sizes.length],
     rear = -2,
-    front = 2.4,
-    gap = 0.45,
+    front = tall ? 3.8 : 2.9,
+    gap = tall ? 0.2 : 0.45,
     order = [...sizes].sort((a, b) => (down ? b - a : a - b));
   const all = sizes.map((size, i) => {
-    const one = dino(ctx, plan.dino, { high: high[size], wide: high[size] * 1.25, at: [0, 0, front], face: FACE });
+    const one = dino(ctx, plan.dino, { high: high[size], wide: high[size] * (tall ? 0.8 : 1.25), at: [0, 0, front], face: FACE });
     return { size, one, w: one.wide, i, placed: false, no: 0 };
   });
   const wide = all.reduce((sum, { w }) => sum + w + gap, -gap),
@@ -88,7 +91,14 @@ export function lineJob(ctx, plan, { dino }, kept = 0) {
   }
   const next = () => (over ? null : all.find((it) => it.size === order[n]));
   return {
-    look: { x0: -wide / 2 - 0.8, x1: wide / 2 + 0.8, y1: high.at(-1) + 0.9, z: front + 1.2, back: rear },
+    look: {
+      x0: -wide / 2 - 0.8,
+      x1: wide / 2 + 0.8,
+      y1: high.at(-1) + 0.9,
+      z: front + 1.2,
+      back: rear,
+      lean: tall ? 0.78 : 0.55,
+    },
     ask,
     // Big ones are touched on their whole body, small ones a little beside it too.
     down(px, py) {

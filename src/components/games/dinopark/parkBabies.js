@@ -7,18 +7,18 @@ const NEAR = 2.7, // so near he must ride to a baby
   APART = 1.9; // between two of them in the line
 // Where they have run to, seen from their mum. All of them are on the screen, or nearly.
 const WIDE = [
-    [-11, -5],
+    [-1.6, -10.5],
     [12, -6],
     [-9, 7],
     [11, 6],
-    [3, -12],
+    [5.5, -11],
   ],
   // An upright screen is narrow, but shows more of what lies ahead.
   TALL = [
-    [-4.3, -5],
-    [4.6, -8],
-    [-4.2, 2.5],
-    [4.7, 1.5],
+    [-4.3, -6],
+    [4.6, -9],
+    [-4, 0.5],
+    [4.7, -2.5],
     [0, -14],
   ];
 
@@ -53,7 +53,8 @@ export function makeBabies(stage, [mx, mz]) {
     next = () => (sorted ? left().find((it) => it.tag === sorted[count]) : null);
   return {
     clear,
-    begin({ dino, want, tags }, rider) {
+    // `kept`: so many of them follow him already.
+    begin({ dino, want, tags }, rider, kept = 0) {
       clear();
       mum = createDino(stage, dino, { size: 1.05, seed: 9 });
       [mum.x, mum.z, mum.turn, mum.face, mum.wait] = [mx, mz, -1.1, -1.1, 999];
@@ -61,15 +62,22 @@ export function makeBabies(stage, [mx, mz]) {
       sorted = tags && [...tags].sort((a, b) => a - b);
       const run = stage.size.width < stage.size.height ? TALL : WIDE;
       all = Array.from({ length: want }, (_, i) => {
-        const one = createDino(stage, dino, { size: 0.46, seed: i * 3 + 1 }),
+        const one = createDino(stage, dino, { size: 0.62, seed: i * 3 + 1 }),
           sign = tags ? new Mesh(round, coat(tags[i])) : null;
         [one.x, one.z, one.turn, one.wait] = [mx + run[i][0], mz + run[i][1], odd(i) * 6, 999];
         one.face = one.turn;
         scene.add(one.body);
         if (sign) scene.add(sign);
-        return { one, sign, tag: tags?.[i] ?? null, after: 0, told: false, no: 0 };
+        return { one, sign, tag: tags?.[i] ?? null, after: 0, told: false, no: 0, show: 1 };
       });
       path = [[rider.x, rider.z]];
+      for (; count < kept; count += 1) {
+        const it = next() ?? left()[0];
+        it.after = count + 1;
+        it.show = 0;
+        [it.one.x, it.one.z] = [rider.x - 1.2 - it.after * APART, rider.z + 0.5];
+      }
+      if (kept) for (let i = 1; i < 34; i += 1) path.push([rider.x - i * 0.4, rider.z + 0.5]);
     },
     count: () => count,
     all: () => all.length > 0 && count === all.length,
@@ -94,6 +102,8 @@ export function makeBabies(stage, [mx, mz]) {
         count += 1;
         it.after = count;
         it.one.joy = 0.9;
+        // The next one may be standing beside him already, and was told to wait before.
+        if (next()) next().told = false;
         burst(new Vector3(it.one.x, 1.6, it.one.z), 14, { speed: 4 });
         return 'yes';
       }
@@ -145,7 +155,10 @@ export function makeBabies(stage, [mx, mz]) {
         if (!sign) return;
         sign.position.set(one.x + (stage.reduced ? 0 : Math.sin(clock * 30) * 0.25 * it.no), one.y + 2.5, one.z);
         sign.rotation.x = -0.6;
-        sign.scale.setScalar(it.after ? 0.62 : 1);
+        // Whoever follows him needs no number any more: in the line they would hide each other.
+        if (it.after) it.show = Math.max(0, it.show - dt * 1.6);
+        sign.visible = it.show > 0;
+        sign.scale.setScalar(Math.max(0.01, it.show) * 1.1);
       });
     },
   };

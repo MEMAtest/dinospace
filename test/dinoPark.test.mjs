@@ -203,3 +203,29 @@ test('A job he left half done goes on where it was', () => {
       for (const bad of [0, 99, -1, 1.5, 'x']) assert.equal(mendPark(keepPart(day, bad)).jobs[at].part, undefined);
     }
 });
+
+test('What he had done in a new job is kept, and nonsense is not', () => {
+  const at = (kind, little = false) => {
+    for (let day = 1; ; day += 1) {
+      const save = startDay({ ...newPark(), day, friends: ORDER.slice(0, 6) }, ORDER.slice(0, 6), { little }),
+        i = save.jobs.findIndex((job) => job.do === kind);
+      if (i >= 0) return { ...save, at: i };
+    }
+  };
+  const back = (save, part) => mendPark(JSON.parse(JSON.stringify(keepPart(save, part)))).jobs[save.at].part;
+  const eggs = at('eggs'),
+    [a, b] = eggs.jobs[eggs.at].nests;
+  assert.deepEqual(back(eggs, { safe: [a, b], open: [a] }), { safe: [a, b], open: [a] });
+  assert.equal(back(eggs, { safe: [a], open: [b] }), undefined);
+  assert.equal(back(eggs, { safe: [a, a], open: [] }), undefined);
+  assert.equal(back(eggs, 2), undefined);
+  for (const [kind, good, bad] of [
+    ['bridge', 2, 3],
+    ['line', 3, 4],
+    ['babies', 4, 5],
+  ]) {
+    assert.equal(back(at(kind), good), good, kind);
+    assert.equal(back(at(kind), bad), undefined, kind);
+    assert.equal(back(at(kind), { safe: [], open: [] }), undefined, kind);
+  }
+});

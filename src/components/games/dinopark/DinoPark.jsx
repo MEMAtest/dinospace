@@ -128,14 +128,14 @@ function Park(props) {
   }, [playerId, reduced]);
 
   const game = usePark({ playerId, little, world, ready, talk, playSfx, onCelebrate, onGameEvent }),
-    { save, view, job, locked, wrong, slips, meal, step, way, pictures, rightKey } = game;
+    { save, at, view, job, locked, wrong, slips, meal, step, way, pictures, rightKey } = game;
   useEffect(() => {
     act.current.on = game.event;
   });
 
   // ---- if he stops, the question again, then a hand and an arrow. Nothing ever plays for him. --------
   const active = ready && !broken && !help && view !== 'home' && !locked,
-    sceneNow = `${view}-${save.day}-${save.at}-${way}-${step}`;
+    sceneNow = `${view}-${save.day}-${at}-${way}-${step}`;
   useEffect(() => {
     if (!active || hint > 3) return undefined;
     const timer = setTimeout(
@@ -219,7 +219,7 @@ function Park(props) {
     eye.observe(box);
     box.querySelectorAll('.dr-tray, .dr-ask').forEach((el) => eye.observe(el));
     return () => eye.disconnect();
-  }, [ready, view, save.at]);
+  }, [ready, view, at]);
 
   // ---- fingers --------------------------------------------------------------------------------------------
   const spotOf = (event) => {
@@ -261,7 +261,7 @@ function Park(props) {
   useEffect(() => {
     finger.current = null;
     world.current?.lift();
-  }, [view, save.at]);
+  }, [view, at]);
   const whole = useWholeTaps(view, (clientX, clientY) => {
     if (view !== 'home' || help) return;
     const id = world.current?.pet(...spotOf({ clientX, clientY }));
@@ -269,7 +269,7 @@ function Park(props) {
     playSfx?.('roar');
     game.pick(id);
   });
-  const steady = useSteadyTaps(`${view}-${save.at}-${help}`);
+  const steady = useSteadyTaps(`${view}-${at}-${help}`);
   const held = useRef(new Set());
   const keys = (event, on) => {
     const way_ = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
@@ -324,10 +324,10 @@ function Park(props) {
       <header className="little-focus-header game-back-bar">
         <GameBackButton onClick={view === 'home' ? onBack : game.toHome} label={view === 'home' ? 'Back' : 'Back to the park'} />
         <h1 className="sr-only">Dino Park</h1>
-        <ol className="dr-steps" aria-label={`Job ${save.at + 1} of ${JOBS}`}>
+        <ol className="dr-steps" aria-label={`Job ${at + 1} of ${JOBS}`}>
           {game.kinds.map((kind, i) => (
-            <li key={kind} data-state={i < save.at ? 'done' : i === save.at ? 'now' : 'next'}>
-              {i < save.at ? <Check aria-hidden="true" /> : <i aria-hidden="true">{STEP_PIC[kind]}</i>}
+            <li key={kind} data-state={i < at ? 'done' : i === at ? 'now' : 'next'}>
+              {i < at ? <Check aria-hidden="true" /> : <i aria-hidden="true">{STEP_PIC[kind]}</i>}
             </li>
           ))}
         </ol>
@@ -400,7 +400,7 @@ function Park(props) {
             data-keep-going=""
             disabled={!ready}
             onClick={game.start}
-            aria-label={STEP_WORD[game.kinds[save.at]]}
+            aria-label={STEP_WORD[game.kinds[at]]}
           >
             <ArrowRight aria-hidden="true" />
           </button>
@@ -415,7 +415,7 @@ function Park(props) {
             {view === 'ride' && job.do === 'feed' && (
               <>
                 {meal.told ? <img src={pictures[`food:${PARK[job.dino].food}`]} alt="" /> : <b>?</b>}
-                <Wanted job={job} meal={meal} dots={little || save.level === 0} />
+                <Wanted job={job} meal={meal} dots={little || game.level === 0} />
               </>
             )}
             <Volume2 aria-hidden="true" />

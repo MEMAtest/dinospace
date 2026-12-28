@@ -50,7 +50,10 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     },
     [playerId],
   );
-  const job = view === 'home' ? null : (save.jobs?.[save.at] ?? null);
+  // What he is doing now. It stays the same until he is home again, also when the save has gone on to the next job.
+  const [doing, setDoing] = useState(null),
+    out = view === 'home' ? null : doing,
+    job = out?.job ?? null;
   const draw = useCallback(
     (ids) => {
       const fresh = ids.filter((id) => !drawn.current[id]);
@@ -164,6 +167,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     const { jobs, at, day, ride } = now.current,
       one = jobs[at],
       w = world.current;
+    setDoing({ job: one, at, level: now.current.level, kinds: jobs.map((each) => each.do) });
     gather();
     // He never rides the one that is hungry or lost.
     if (one.dino === ride && one.do !== 'dig')
@@ -188,11 +192,11 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
       w.feed({ ...one, have }, little ? one.want - have : 99);
     }
     if (one.do === 'babies') {
-      eaten.current = 0;
-      setMeal({ have: 0, held: 0, told: true });
-      w.babies(one, little);
+      eaten.current = part;
+      setMeal({ have: 0, held: part, told: true });
+      w.babies(one, little, part);
     }
-    if (isScene(one.do)) w.scene(one);
+    if (isScene(one.do)) w.scene(one, one.part);
     if (one.do === 'dig') {
       const names = one.steps.slice(part).map(({ bone }) => bone);
       setStep(part);
@@ -215,13 +219,13 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
   }, [asking, draw, everybody, gather, hush, little, playSfx, reset, say, store, then, world]);
 
   const ask = useCallback(() => {
-    if (!job) return;
+    if (!job || locked) return;
     if (view === 'shadows') say(shadowOf(job.dino));
     else if (view === 'dig') say(SAY.bones);
     else if (view === 'scene') say(...world.current.job.ask());
     else if (job.do === 'find' && way > 0) say(SAY.which);
     else say(...asking(job));
-  }, [asking, job, say, view, way, world]);
+  }, [asking, job, locked, say, view, way, world]);
 
   // ---- what happens out in the park -----------------------------------------------------------------
   const event = useCallback(
@@ -280,6 +284,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
       }
       if (name === 'follow') {
         eaten.current = detail;
+        store(keepPart(now.current, detail));
         setSlips(0);
         setMeal((m) => ({ ...m, held: detail }));
         playSfx?.(`bell${detail}`);
@@ -302,11 +307,17 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
       }
       if (name === 'job') {
         const { name: what, what: more } = detail;
+        // What he has done so far is kept, once the job itself has counted it.
+        queueMicrotask(() => {
+          const part = mine === live.current && now.current.at === at ? w.job.keep() : null;
+          if (part && JSON.stringify(part) !== JSON.stringify(now.current.jobs?.[at]?.part)) store(keepPart(now.current, part));
+        });
         if (what === 'sfx') playSfx?.(more);
         if (what === 'say') {
           setSlips(0);
           say(...more);
         }
+        if (what === 'tell') say(...more);
         if (what === 'missed') {
           miss();
           say(more);
@@ -423,7 +434,9 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     way,
     pictures,
     rightKey,
-    kinds: dayKinds(save, livesHere(save, rescued.saved)),
+    kinds: out?.kinds ?? dayKinds(save, livesHere(save, rescued.saved)),
+    at: out?.at ?? save.at,
+    level: out?.level ?? save.level,
     here: livesHere(save, rescued.saved).length + rescued.eggs.length,
     start,
     toHome,
