@@ -48,6 +48,7 @@ export function towerAct(ctx, plan) {
     ctx.play('drums', 7);
     over = true;
     const good = mine.length === need;
+    ctx.closing = good;
     // Every tower says how tall it is, so that he can hear the steps.
     [...towers, mine].forEach((tower, i) =>
       ctx.later(0.4 + i * 0.42, () => {

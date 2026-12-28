@@ -8,6 +8,8 @@ import {
   newShow,
   planShow,
   readShow,
+  repairs,
+  run,
   writeShow,
 } from '../src/components/games/carnival/carnivalPlan.js';
 import { ACT_MAKERS } from '../src/components/games/carnival/acts/index.js';
@@ -45,13 +47,16 @@ for (const big of [false, true])
       for (const c of act.unit) assert.ok(act.paints.includes(c));
     }
     for (const act of all('tower', big))
-      assert.ok(act.need >= 0 && act.need <= 8 && act.steps.every((n) => n > 0 && n <= 8), JSON.stringify(act));
+      assert.ok(act.need >= 0 && act.need <= 8 && act.steps.every((n) => n > 0 && n <= 9), JSON.stringify(act));
     for (const act of all('dance', big)) {
       assert.ok(act.given >= act.unit.length && act.given <= 8, JSON.stringify(act));
       for (const m of act.unit) assert.ok(act.moves.includes(m));
     }
     for (const act of all('lights', big)) {
       assert.ok(act.wrong.length >= 1);
+      // Only one way to mend it.
+      const seen = run(act.unit, act.long).map((id, i) => act.wrong.find((one) => one.i === i)?.colour ?? id);
+      assert.deepEqual([...repairs(seen, act.wrong.length)], [run(act.unit, act.long).join()]);
       for (const { i, colour } of act.wrong)
         assert.ok(i >= act.unit.length && i < act.long && colour && colour !== at(act.unit, i));
     }

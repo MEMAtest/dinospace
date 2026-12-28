@@ -16,7 +16,7 @@ export function ownAct(ctx, plan) {
     large = ctx.tall ? 1.6 : 1,
     // Two rows on an upright screen.
     homes = friends.map((_, i) =>
-      ctx.tall ? [row(3, 3.9)[i % 3], 0.05, i < 3 ? 4.8 : 8] : [row(friends.length, 2)[i], 0.05, 2.9],
+      ctx.tall ? [row(3, 3.9)[i % 3], 0.05, i < 3 ? 5.4 : 10] : [row(friends.length, 2)[i], 0.05, 2.9],
     );
   ctx.put(stageBox('#46c04d', wide), 0, 0, Z);
   ctx.put(curtain('#ffa3cb', '#ff7ab0', wide + 0.5, 3.8), 0, 0, -2.2);
@@ -59,7 +59,7 @@ export function ownAct(ctx, plan) {
     carry = makeCarry(ctx, { things: free, spots, give, lift: 0.8 * large, touch: () => ctx.sfx('tap') });
   const next = () => spots()[0] && { thing: things[(spots()[0].id * 2) % things.length], spot: spots()[0] };
   return {
-    look: { wide: wide + 0.5, high: 4, near: ctx.tall ? 8.8 : 3.9 },
+    look: { wide: wide + 0.5, high: 4, near: ctx.tall ? 10.8 : 3.9 },
     ask: () => [ASK.own],
     ...carry,
     step: () => next() && give(next().thing, next().spot),

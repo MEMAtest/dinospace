@@ -116,6 +116,7 @@ export function paintAct(ctx, plan) {
       else {
         const one = ctx.pick(px, py, pots, 0.14);
         if (one) choose(one);
+        stroke = Boolean(one); // the brush can be drawn straight to the wagon
       }
       return true;
     },

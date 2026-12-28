@@ -73,6 +73,8 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - **Code:** `src/components/games/carnival/`. `carnivalPlan.js` decides what is asked (seeded by the number of the carnival) and holds the save (`<player>_carnival_v1`), `acts/` has one file for each act, `carnivalWorld.js` the one 3D scene, `floats.js` the wagons, `carnivalWords.js` every spoken line.
 - **To add an act:** add its plan to `carnivalPlan.js`, a maker to `acts/index.js`, its words to `carnivalWords.js`, its wagon to `floats.js`, then make the voices.
 - **Badges:** the three old parade badges come after the 1st, 3rd and 6th carnival. Badges won in the old quiz stay.
+- **Turning the screen:** an act that looks different on an upright screen (`ctx.tall`) is built again when the screen is turned, unless it is already solved (`ctx.closing`).
+- **Lights:** `repairs()` makes sure that the string can be mended in one way only.
 - **Stars:** `DINO_GAMES` in `src/data/playerRewards.js` is now the one list of newer games that give stars. A game that is not on it shows "could not save your reward".
 
 ## Rescue Street has eight kinds of rescue (v236, 28 December 2026)

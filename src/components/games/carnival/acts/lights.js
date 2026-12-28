@@ -6,25 +6,32 @@ import { V, row } from './actTools.js';
 // A long string of lamps. One or two have the wrong colour. The big boy also finds the right one for it.
 export function lightsAct(ctx, plan, big) {
   const { unit, long } = plan,
-    step = Math.min(1.35, 12.6 / long),
-    xs = row(long, step),
-    wide = long * step + 1,
+    // On an upright screen a long string hangs in two rows, so the lamps stay big.
+    two = ctx.tall && long > 7,
+    per = two ? Math.ceil(long / 2) : long,
+    step = Math.min(1.35, 12.6 / per),
+    place = row(per, step),
+    wide = per * step + 1,
+    UP = 1.75,
+    more = two ? UP : 0,
     kinds = [...new Set(unit)],
     large = ctx.tall ? 1.6 : 1,
-    sag = (x) => 3.25 - (1 - (x / (wide / 2)) ** 2) * 0.7;
+    sag = (x) => 3.25 - (1 - (x / (wide / 2)) ** 2) * 0.7,
+    xs = Array.from({ length: long }, (_, i) => place[i % per]),
+    ys = xs.map((x, i) => sag(x) + (i < per ? more : 0));
   ctx.put(
     (k, g) => {
-      k.box(g, wide + 1, 4.3, 0.2, '#2c3568', 0, 2.1, -1.2, 0.1);
+      k.box(g, wide + 1, 4.3 + more, 0.2, '#2c3568', 0, 2.1 + more / 2, -1.2, 0.1);
       for (let i = 0; i < 26; i += 1)
         k.ball(g, 0.05, k.paint('#8f9be0', true), -wide / 2 + ((i * 1.73) % wide), 0.5 + ((i * 0.97) % 3.4), -1.08);
       for (const s of [-1, 1]) {
-        k.drum(g, 0.14, 0.2, 4.2, '#ffffff', (s * wide) / 2, 2.1, 0);
-        k.ball(g, 0.28, '#ffd23c', (s * wide) / 2, 4.3, 0);
+        k.drum(g, 0.14, 0.2, 4.2 + more, '#ffffff', (s * wide) / 2, 2.1 + more / 2, 0);
+        k.ball(g, 0.28, '#ffd23c', (s * wide) / 2, 4.3 + more, 0);
       }
       for (let i = 0; i < 20; i += 1) {
         const a = -wide / 2 + (i / 20) * wide,
           b = -wide / 2 + ((i + 1) / 20) * wide;
-        k.limb(g, '#f2f5ff', [a, sag(a) + 0.42, 0], [b, sag(b) + 0.42, 0], 0.05);
+        for (const y of two ? [0.42, 0.42 + UP] : [0.42]) k.limb(g, '#f2f5ff', [a, sag(a) + y, 0], [b, sag(b) + y, 0], 0.05);
       }
     },
     0,
@@ -52,8 +59,8 @@ export function lightsAct(ctx, plan, big) {
     lamps = xs.map((x, i) => ({
       i,
       x,
-      ...bulb(wrong.get(i) ?? at(unit, i), x, sag(x), 0, fit),
-      at: V(x, sag(x), 0.2),
+      ...bulb(wrong.get(i) ?? at(unit, i), x, ys[i], 0, fit),
+      at: V(x, ys[i], 0.2),
       shake: 0,
     }));
   let spares = [],
@@ -111,7 +118,7 @@ export function lightsAct(ctx, plan, big) {
     }
     const i = hole;
     rest = 9;
-    ctx.go(one.g, [lamps[i].x, sag(lamps[i].x), 0], 0.45, {
+    ctx.go(one.g, [lamps[i].x, ys[i], 0], 0.45, {
       arc: 0.7,
       then() {
         one.g.position.set(one.x, 1.05 * large, 2.9);
@@ -127,7 +134,7 @@ export function lightsAct(ctx, plan, big) {
     return { ...lamps[Math.min(...wrong.keys())], run: touch };
   };
   return {
-    look: { wide: wide + 0.7, high: 4.4, near: big ? 3 + large : 1.4 },
+    look: { wide: wide + 0.7, high: 4.4 + more, near: big ? 3 + large : 1.4 },
     ask: () => [hole !== null ? ASK.bulb : wrong.size > 1 ? ASK.lightsTwo : ASK.lights],
     down(px, py) {
       const spare = hole !== null && ctx.pick(px, py, spares, 0.14),

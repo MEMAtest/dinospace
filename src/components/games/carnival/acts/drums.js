@@ -54,6 +54,7 @@ export function drumsAct(ctx, plan) {
   }
   function play(i) {
     hit(i);
+    if (phase === 'wait') show(0.9); // any drum begins it
     if (phase !== 'mine') return;
     if (beat[at] !== i) {
       phase = 'show';

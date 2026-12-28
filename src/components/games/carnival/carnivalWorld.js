@@ -53,7 +53,7 @@ export function createCarnivalWorld(canvas, { reduced = false, onLost, on } = {}
   function make(i) {
     if (i >= STOPS || acts[i]) return;
     const ctx = tools.forAct(scene, middleOf(i));
-    acts[i] = { ctx, act: ACT_MAKERS[plans[i].kind](ctx, plans[i], big) };
+    acts[i] = { up: tall(), ctx, act: ACT_MAKERS[plans[i].kind](ctx, plans[i], big) };
   }
   function drop(i) {
     const one = acts[i];
@@ -62,6 +62,15 @@ export function createCarnivalWorld(canvas, { reduced = false, onLost, on } = {}
     unbake(one.ctx.box);
     one.ctx.box.removeFromParent();
     one.gone = true;
+  }
+  // The screen was turned: the act is laid out again for its new shape.
+  function turned() {
+    const one = acts[stop];
+    if (!one || one.gone || one.up === tall() || !one.ctx.turns || one.ctx.closing) return;
+    drop(stop);
+    acts[stop] = null;
+    make(stop);
+    views = new Map();
   }
   function join(i, own, fresh) {
     const g = buildFloat(tools, scene, plans[i], own);
@@ -147,10 +156,10 @@ export function createCarnivalWorld(canvas, { reduced = false, onLost, on } = {}
   function skyAt(x, y) {
     q.set((x / size.width) * 2 - 1, 1 - (y / size.height) * 2, 0.5).unproject(camera);
     q.sub(camera.position).normalize();
+    // Just under his finger: far away in the sky, or nearer when he taps the grass.
     const far = (-9 - camera.position.z) / q.z,
-      at = camera.position.clone().addScaledVector(q, far);
-    at.y = Math.max(4.5, at.y);
-    return at;
+      low = q.y < 0 ? (0.8 - camera.position.y) / q.y : far;
+    return camera.position.clone().addScaledVector(q, Math.min(far, low));
   }
 
   // ---- the camera ------------------------------------------------------------------------------------------------
@@ -165,14 +174,14 @@ export function createCarnivalWorld(canvas, { reduced = false, onLost, on } = {}
         mid,
         lean = up ? 0.36 : 0.24;
       if (mode === 'act') {
-        const { wide, high, near } = acts[stop].act.look,
+        const { wide, high, near, lean: steep } = acts[stop].act.look,
           x = middleOf(stop);
         points = [
           ...box(x - wide / 2 - (up ? 0 : 2.6), x + wide / 2, 0.4, near, near),
           ...box(x - wide / 2, x + wide / 2, high, -1.6, -1.6),
         ];
         mid = new Vector3(x, high / 2, 0);
-        lean = up ? 0.5 : 0.33;
+        lean = steep ?? (up ? 0.5 : 0.33);
       } else if (mode === 'fair') {
         points = up ? box(FAIR - 7.5, FAIR + 7.5, 7.5, -3, 7) : box(FAIR - 11, FAIR + 11, 9, -6, 7);
         mid = new Vector3(FAIR, 3, 0);
@@ -187,7 +196,7 @@ export function createCarnivalWorld(canvas, { reduced = false, onLost, on } = {}
     return views.get(key);
   }
   const spotOf = (i) => {
-    if (mode === 'act') return p.set(px + (i ? 0.6 : -0.6), 0, i ? 3.4 : 1.6);
+    if (mode === 'act') return p.set(px + (i ? 0.6 : -0.6) - (tall() ? 3 : 0), 0, i ? 3.4 : 1.6);
     // Askia walks in front, so that each of them can be seen.
     way(px + (i ? 0.75 : -0.75), p);
     const a = heading(px),
@@ -196,6 +205,7 @@ export function createCarnivalWorld(canvas, { reduced = false, onLost, on } = {}
   };
   function tick(dt, clock) {
     if (!street) return;
+    turned();
     const left = goal - px;
     px += clamp(left, 0, dt * Math.max(2.4, left * 3.2));
     joy = Math.max(0, joy - dt);

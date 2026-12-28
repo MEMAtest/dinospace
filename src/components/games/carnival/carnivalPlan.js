@@ -33,6 +33,19 @@ export const unitOf = (form, things) => [...form].map((letter) => things[letter.
 export const at = (unit, i) => unit[i % unit.length];
 export const run = (unit, n) => Array.from({ length: n }, (_, i) => at(unit, i));
 
+// All the patterns that a string of lamps could be meant to have, when so many lamps may be wrong.
+export function repairs(seen, wrong) {
+  const colours = [...new Set(seen)],
+    found = new Set();
+  for (let size = 2; size <= Math.min(5, seen.length / 2); size += 1)
+    for (let n = 0; n < colours.length ** size; n += 1) {
+      const unit = Array.from({ length: size }, (_, i) => colours[Math.floor(n / colours.length ** i) % colours.length]);
+      if (new Set(unit).size > 1 && seen.filter((id, i) => id !== at(unit, i)).length <= wrong)
+        found.add(run(unit, seen.length).join());
+    }
+  return found;
+}
+
 const ACT = {
   // Friends in a row. One or two places are empty, later in the middle too.
   line({ roll, level, big }) {
@@ -48,11 +61,11 @@ const ACT = {
   // Listen, then play it back. Each round adds one beat.
   drums({ roll, level, big }) {
     const drums = big ? 3 : 2,
-      long = (big ? 4 : 2) + Math.min(level, big ? 3 : 2);
+      long = big ? 4 + Math.floor(level / 3) : 2 + level;
     let beat = [];
     do beat = Array.from({ length: long }, () => roll.below(drums));
     while (new Set(beat).size < 2 || new Set(beat.slice(0, 3)).size < (long > 2 ? 2 : 1));
-    return { drums, beat, first: big ? 2 : 1 };
+    return { drums, beat, first: big ? 2 + Math.floor(level / 4) : 1 };
   },
   // The side of the float is painted a bit; he paints it on.
   paint({ roll, level, big }) {
@@ -85,13 +98,13 @@ const ACT = {
               [1, 2],
             ],
             [
-              [1, 'double'],
-              [8, -2],
+              [9, -2],
+              [2, 2],
             ],
           ][level],
         );
     const steps = [from];
-    while (steps.length < 4) steps.push(by === 'double' ? steps.at(-1) * 2 : steps.at(-1) + by);
+    while (steps.length < 4) steps.push(steps.at(-1) + by);
     return { steps: steps.slice(0, 3), need: steps[3], by };
   },
   // A dance goes on: jump, spin, jump, spin ...
@@ -113,15 +126,18 @@ const ACT = {
       unit = unitOf(form, paints),
       long = Math.min(12, Math.max(form.length * 3, big ? 8 : 6)),
       n = big && level > 1 ? 2 : 1,
+      line = run(unit, long);
+    for (let tries = 0; ; tries += 1) {
+      const wrong = [];
       // Never in the first part, which shows him the pattern.
-      places = roll.mix(Array.from({ length: long - form.length }, (_, i) => i + form.length)),
-      wrong = [];
-    for (const i of places) {
-      if (wrong.length === n) break;
-      if (wrong.every(({ i: j }) => Math.abs(i - j) > 1))
-        wrong.push({ i, colour: roll.one([...new Set(unit)].filter((c) => c !== at(unit, i))) });
+      for (const i of roll.mix(Array.from({ length: long - form.length }, (_, j) => j + form.length))) {
+        if (wrong.length === (tries < 40 ? n : 1)) break;
+        if (wrong.every(({ i: j }) => Math.abs(i - j) > 1))
+          wrong.push({ i, colour: roll.one([...new Set(unit)].filter((c) => c !== at(unit, i))) });
+      }
+      const seen = line.map((id, i) => wrong.find((one) => one.i === i)?.colour ?? id);
+      if (tries > 80 || repairs(seen, wrong.length).size === 1) return { unit, long, wrong };
     }
-    return { unit, long, wrong };
   },
   // Stepping stones: hop across on the right shapes.
   stones({ roll, level, big }) {

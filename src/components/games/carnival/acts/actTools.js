@@ -75,7 +75,12 @@ export function actTools(stage, { on, size }) {
       return {
         box,
         // An upright screen is narrow: what he touches is made bigger there.
-        tall: size.width < size.height,
+        get tall() {
+          this.turns = true; // built again when the screen is turned
+          return size.width < size.height;
+        },
+        turns: false,
+        closing: false, // solved, and about to join the parade
         reduced,
         active,
         swing,
@@ -161,6 +166,7 @@ export function actTools(stage, { on, size }) {
         },
         // Everything once more from left to right: now he can hear his pattern too.
         sing(list, then, pace = 0.27) {
+          this.closing = true;
           list.forEach(({ n, run }, i) =>
             this.later(0.45 + i * pace, () => {
               this.chime(n);
@@ -173,6 +179,7 @@ export function actTools(stage, { on, size }) {
         say: (...lines) => on('say', lines),
         missed: (line) => on('missed', line),
         finish(line, keep) {
+          this.closing = true;
           on('finished', { line, keep });
         },
       };
@@ -182,9 +189,11 @@ export function actTools(stage, { on, size }) {
 
 // Friends or bulbs which are carried to a place, with a finger or with one tap.
 // `things`: [{ id, g, home: [x, y, z] }]. `spots()`: [{ id, at }]. `give(thing, spot)` says whether it stays.
-export function makeCarry(ctx, { things, spots, give, lift = 0.7, level = 0.2, touch }) {
+// `fits` says where a friend belongs, when there are more places than one.
+export function makeCarry(ctx, { things, spots, give, fits, lift = 0.7, level = 0.2, touch }) {
   let held = null,
     from = null,
+    start = null,
     moved = false;
   const middle = (one) => one.g.position.clone().setY(one.g.position.y + lift);
   const home = (one) => ctx.go(one.g, one.home, 0.35, { arc: 0.6 });
@@ -201,7 +210,7 @@ export function makeCarry(ctx, { things, spots, give, lift = 0.7, level = 0.2, t
       )?.thing;
       if (!one) return false;
       held = one;
-      from = [px, py];
+      from = start = [px, py];
       moved = false;
       touch?.(one);
       return true;
@@ -218,8 +227,13 @@ export function makeCarry(ctx, { things, spots, give, lift = 0.7, level = 0.2, t
       const one = held;
       held = null;
       if (!one) return;
-      // A tap sends it to the first free place; a drag needs to end near one.
-      drop(one, moved ? ctx.pick(...from, spots(), 0.17) : spots()[0]);
+      // A drag needs to end near a place. A tap, a wobbly one too, sends it to where it fits, or to the first free place.
+      const tapped = !moved || Math.hypot(from[0] - start[0], from[1] - start[1]) < 50;
+      drop(
+        one,
+        (moved && ctx.pick(...from, spots(), 0.17)) ||
+          (tapped ? (spots().find((spot) => fits?.(one, spot)) ?? spots()[0]) : null),
+      );
     },
     holding: () => held,
     target(one, spot) {
