@@ -26,8 +26,8 @@ export function useLift(press) {
     from.current = null;
     setDrag(null);
     dragged.current = Math.hypot(event.clientX - start.x, event.clientY - start.y) > LIFT;
-    // A drag into the picture. A tap is left to the button itself.
-    if (event.type === 'pointerup' && overPicture(event, start)) press(i);
+    // `press` is told where it was let go. A drag into the picture. A tap is left to the button itself.
+    if (event.type === 'pointerup' && overPicture(event, start)) press(i, { x: event.clientX, y: event.clientY });
   };
   return (i) => ({
     style: drag?.i === i ? { translate: `${drag.x}px ${drag.y}px`, zIndex: 5 } : undefined,

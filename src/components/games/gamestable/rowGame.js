@@ -40,7 +40,7 @@ export function rowGame(ctx) {
       if (!over.who) say(SAY.rowDraw);
       else if (alone()) say(over.who === 1 ? SAY.rowWin : SAY.rowLose);
       else say(over.who === 1 ? SAY.dinos : SAY.rockets);
-      ui({ end: true });
+      ui({ end: true, turn: over.who, how: !over.who ? 'draw' : mine ? 'win' : 'dino' });
       done(over.who === 1);
     });
   }

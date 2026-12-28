@@ -195,6 +195,39 @@
   padding: 10px 8px max(12px, env(safe-area-inset-bottom));
   z-index: 3;
 }
+/* How it ended, for somebody who cannot read. */
+.gt-game .gt-how {
+  position: absolute;
+  left: 50%;
+  top: clamp(8px, 3vh, 30px);
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: clamp(84px, 24vmin, 180px);
+  aspect-ratio: 1;
+  margin: 0;
+  border-radius: 50%;
+  background: #fffef6;
+  border: clamp(5px, 1vmin, 9px) solid #facc15;
+  box-shadow: 0 8px 22px #0004;
+  font-size: clamp(46px, 13vmin, 100px);
+  line-height: 1;
+  z-index: 3;
+  pointer-events: none;
+}
+@media (min-aspect-ratio: 1/1) {
+  .gt-game .gt-how {
+    left: var(--gap);
+    top: auto;
+    bottom: var(--gap);
+    translate: none;
+  }
+}
+.gt-how img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+}
 .gt-tray button {
   position: relative;
   width: min(clamp(54px, 15vmin, 120px), calc((100vw - 48px) / var(--n, 6)));

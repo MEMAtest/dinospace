@@ -96,7 +96,7 @@ export function chessGame(ctx) {
       if (!who) say(SAY.chessDraw);
       else if (alone()) say(who === 1 ? SAY.chessWin : SAY.chessLose);
       else say(who === 1 ? SAY.white : SAY.blue);
-      ui({ end: true });
+      ui({ end: true, turn: who, how: !who ? 'draw' : won ? 'win' : 'dino' });
       done(who === 1);
     });
   }
@@ -165,7 +165,10 @@ export function chessGame(ctx) {
       if (over || !mine()) return;
       const can = held === null ? [] : legalMovesFrom(game, nameOf(held)).map(({ to }) => placeOf(to)),
         own = (i) => i !== null && game.get(nameOf(i))?.color === game.turn();
-      const to = can.includes(cell) ? cell : can.includes(piece) ? piece : null;
+      // Castling: some touch the rook, and not the place where the king will be.
+      const rook = held !== null && game.get(nameOf(held)).type === 'k' && own(cell) && game.get(nameOf(cell)).type === 'r',
+        castle = rook && Math.abs(cell - held) < 8 ? held + (cell > held ? 2 : -2) : null;
+      const to = can.includes(cell) ? cell : can.includes(castle) ? castle : can.includes(piece) ? piece : null;
       if (to !== null) {
         play(nameOf(held), nameOf(to));
         return;

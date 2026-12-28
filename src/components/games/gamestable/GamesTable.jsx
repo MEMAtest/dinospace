@@ -166,6 +166,10 @@ function Game(props) {
     if (at) act('tap', at);
   });
   const keys = (event) => {
+    if (event.key === 'Escape' && ui.open) {
+      close();
+      return;
+    }
     if (!ui.open || ui.end || event.target.closest('button')) return;
     const board = world.current?.board(ui.open),
       n = board?.size() ?? 0,
@@ -189,10 +193,17 @@ function Game(props) {
     if (ui.open && document.activeElement === document.body) host.current?.focus({ preventScroll: true });
   }, [ui.open]);
 
-  const lift = useLift((i) => {
+  const lift = useLift((i, drop) => {
     touched();
     if (ui.end) return;
-    if (!act('pick', i)) {
+    let cell;
+    if (drop) {
+      const box = host.current.getBoundingClientRect();
+      cell = world.current?.touch(drop.x - box.left, drop.y - box.top)?.cell ?? null;
+      // Let go beside the board: the toy goes back to the others.
+      if (cell === null) return;
+    }
+    if (!act('pick', i, cell)) {
       setOff(i);
       setTimeout(() => setOff(null), 500);
     }
@@ -286,6 +297,11 @@ function Game(props) {
           >
             <Undo2 aria-hidden="true" />
           </button>
+        )}
+        {ui.end && ui.how && (
+          <p className="gt-how" role="img" aria-label={{ win: 'Won!', draw: 'A draw', dino: 'The dinosaur won' }[ui.how]}>
+            {ui.how === 'dino' ? <img src={faces[0]} alt="" /> : { win: '🏆', draw: '🤝' }[ui.how]}
+          </p>
         )}
         {ui.tray && !ui.end && (
           <div ref={tray} className="gt-tray" data-n={ui.tray.length}>

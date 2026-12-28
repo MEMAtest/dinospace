@@ -121,7 +121,7 @@ export function createTableWorld(canvas, { who = 'amari', little = false, reduce
   const seat = () => {
     const { x, z } = boards[open].root.position,
       wide = stage.size.width > stage.size.height * 1.15;
-    return wide ? [x + WIDE / 2 + 2.1, z - 0.8] : [x + 0.9, z - WIDE / 2 - 1.7];
+    return wide ? [x + WIDE / 2 + 2.1, z + (open === 'chess' ? 1.2 : -0.8)] : [x + 0.9, z - WIDE / 2 - 1.7];
   };
   function place(quick) {
     const list = spots();
@@ -150,11 +150,12 @@ export function createTableWorld(canvas, { who = 'amari', little = false, reduce
         [sx, sz] = seat();
       add(x, z);
       add(x, z - WIDE * 0.36, WIDE * 0.12, 1.1);
-      if (open === 'row' || open === 'chess') {
+      // The chess board needs all the room there is; on a wide screen the rival is beside it anyway.
+      if (open === 'row' || (open === 'chess' && height > width)) {
         points.push(new Vector3(sx + 1.4, TOP, sz), new Vector3(sx, TOP + 3.7, sz));
       }
       mid = new Vector3(x, TOP, z);
-      lean = open === 'grid' ? 1.12 : 0.95;
+      lean = { grid: 1.12, chess: height > width ? 1.06 : 1.12 }[open] ?? 0.95;
     } else spots().forEach(([x, z]) => (add(x, z), add(x, z - WIDE * 0.36, WIDE * 0.12, 1.1)));
     view = fitView({ points, mid, way: 0, lean, aspect: width / height, free, from: 7, to: 90 });
   }

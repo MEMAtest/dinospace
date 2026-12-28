@@ -4,7 +4,7 @@ import { bake } from '../../little/games/train/trainModels.js';
 import { buildAny } from '../critters/things.js';
 import { TOYS } from './toyGrid.js';
 
-export const PAINTS = Object.freeze({ w: ['#fff3da', '#e9c98f', '#8a5a2b'], b: ['#4f86e8', '#2f5fc0', '#17346f'] });
+export const PAINTS = Object.freeze({ w: ['#ffffff', '#e3a93c', '#7a4a1c'], b: ['#4f86e8', '#2f5fc0', '#17346f'] });
 const LETTERS = { p: 'pawn', r: 'rook', n: 'knight', b: 'bishop', q: 'queen', k: 'king' };
 
 function chess(k, g, type, side) {

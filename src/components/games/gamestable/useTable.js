@@ -9,7 +9,7 @@ import { SAY } from './tableWords.js';
 
 const GAME = 'gamestable',
   MAKE = { row: rowGame, grid: gridGame, stars: starGame, chess: chessGame },
-  CLEAR = { end: false, turn: 0, tray: null, shelf: null, left: [], known: {}, piece: null, back: false };
+  CLEAR = { end: false, turn: 0, tray: null, shelf: null, left: [], known: {}, piece: null, back: false, how: null };
 
 // Which board he plays on, and what the buttons around it show. Each game keeps its own rules.
 export function useTable({ playerId, little, world, ready, talk, playSfx, onCelebrate, onGameEvent }) {
@@ -94,7 +94,7 @@ export function useTable({ playerId, little, world, ready, talk, playSfx, onCele
   const next = useCallback(() => {
     stop();
     out.current.playSfx?.('success');
-    setUi((was) => ({ ...was, end: false, round: was.round + 1 }));
+    setUi((was) => ({ ...was, end: false, how: null, round: was.round + 1 }));
     act('next');
   }, [act, stop]);
   const ask = useCallback(() => (playing.current ? act('ask') : say(SAY.hello)), [act, say]);

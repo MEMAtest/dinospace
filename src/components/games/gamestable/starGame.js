@@ -9,8 +9,13 @@ export function starGame(ctx) {
     board = null,
     at = 0,
     stars = [],
-    free = true;
+    free = true,
+    round = 0; // a new board: what was still to come on the old one is forgotten
   const { save, store, say, sfx, soon, ui, done } = ctx,
+    later = (ms, run) => {
+      const now = round;
+      soon(ms, () => now === round && run());
+    },
     table = () => ctx.world().board('stars'),
     ways = () => movesFor({ ...board, stars }, at),
     lit = () => table().light(ways().map((i) => [i, stars.includes(i) ? 'get' : 'go'])),
@@ -19,6 +24,7 @@ export function starGame(ctx) {
         i === at ? me : stars.includes(i) ? 'star' : board.rocks.includes(i) ? 'rock' : null,
       );
   function lay() {
+    round += 1;
     at = board.start;
     stars = board.stars;
     free = true;
@@ -41,7 +47,7 @@ export function starGame(ctx) {
     free = false;
     store(endStars(save(), piece));
     table().light([]);
-    soon(520, () => {
+    later(520, () => {
       if (crowned) table().show(kinds('wq'));
       table().jump([at]);
       ctx.world().sparkle('stars', [at], 26);
@@ -78,7 +84,7 @@ export function starGame(ctx) {
       stars = stars.filter((one) => one !== to);
       table().show(kinds(), { move: { from, to }, hop: piece === 'knight' });
       sfx(got ? 'chime' : 'pop');
-      if (got) soon(420, () => ctx.world().sparkle('stars', [to], 10));
+      if (got) later(420, () => ctx.world().sparkle('stars', [to], 10));
       if (!stars.length) {
         finish();
         return;
@@ -88,7 +94,7 @@ export function starGame(ctx) {
         free = false;
         table().light([]);
         say(SAY.pawnStuck);
-        soon(1500, lay);
+        later(1500, lay);
         return;
       }
       lit();

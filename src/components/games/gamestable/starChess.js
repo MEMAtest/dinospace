@@ -93,9 +93,16 @@ export function makeBoard(piece, n, little, random = Math.random) {
     const spare = Array.from({ length: size * size }, (_, i) => i).filter((i) => !seen.includes(i)),
       rocks = n === 2 && !little ? [any(spare)] : [],
       board = { size, piece, stars, rocks, start };
-    if (solve(board)) return board;
+    if (reachesAll(board)) return board;
   }
   return { size, piece, start: size * size - 1 - Math.floor(size / 2), stars: [Math.floor(size / 2) + size], rocks: [] };
+}
+// Every star can be fetched, in whatever order he likes: a piece that is no pawn can always go back.
+export function reachesAll(board) {
+  const open = { ...board, stars: [] },
+    seen = new Set([board.start]);
+  for (const at of seen) movesFor(open, at).forEach((to) => seen.add(to));
+  return board.stars.every((one) => seen.has(one));
 }
 // The first step of the shortest way to a star, or null when there is none.
 export function solve(board, from = board.start, stars = board.stars) {

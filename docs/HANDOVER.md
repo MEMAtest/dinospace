@@ -71,6 +71,7 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - One table with every board on it (`gamestable`) in place of Chess, Tic-Tac-Toe and Picture Sudoku. `chess`, `tictactoe` and `sudoku` lead to it (`MERGED` in `src/data/journeys.js`).
 - Three in a row, a toy puzzle (sudoku with toys, 4 by 4 up to 6 by 6), Star path (one chess piece fetches the stars, which teaches how it moves) and, for Amari, real chess. He plays against a small dinosaur or his brother; the other side only moves after he has moved.
 - `src/components/games/gamestable/`: rules without pictures in `threeRow.js`, `toyGrid.js`, `starChess.js`; order, levels and the save in `tablePlan.js`; what happens next in `rowGame.js`, `gridGame.js`, `starGame.js`, `chessGame.js` and `useTable.js`; 3D in `tableWorld.js`, `tableBoard.js`, `tablePieces.js`; every line said in `tableWords.js`.
+- A toy puzzle can always be finished without guessing (`simple` in `toyGrid.js`), and every star can be fetched in any order (`reachesAll` in `starChess.js`). A toy goes to the square it is dropped on (`useLift` says where it was let go).
 - Save: `<id>_games_table_v1`. A chess game that was not finished comes along the first time; the old saves are only read.
 - The album shows the old chess and space badges only to a child who has already earned them.
 

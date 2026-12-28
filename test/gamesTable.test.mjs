@@ -1,8 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ROWS, dinoMove, emptyRow, places, result, turnOf, winning } from '../src/components/games/gamestable/threeRow.js';
-import { GRIDS, clashes, lineOf, makeGrid, nextGap, onlyOne } from '../src/components/games/gamestable/toyGrid.js';
-import { BOARDS, PIECES, makeBoard, movesFor, solve } from '../src/components/games/gamestable/starChess.js';
+import {
+  GRIDS,
+  clashes,
+  easyGap,
+  fits,
+  lineOf,
+  makeGrid,
+  nextGap,
+  onlyOne,
+  simple,
+} from '../src/components/games/gamestable/toyGrid.js';
+import { BOARDS, PIECES, makeBoard, movesFor, reachesAll, solve } from '../src/components/games/gamestable/starChess.js';
 import {
   emptyTable,
   endChess,
@@ -165,4 +175,24 @@ test('the other side of the chess board can always answer', () => {
 test('the lines are short', () => {
   assert.equal(new Set(TABLE_LINES).size, TABLE_LINES.length);
   TABLE_LINES.forEach((line) => assert.ok(line.split(' ').length <= 16, line));
+});
+
+test('every star can be fetched, whichever he takes first, and no toy puzzle needs a guess', () => {
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const piece of PIECES)
+    for (let n = 0; n < 3; n += 1)
+      for (let go = 0; go < 400; go += 1) {
+        const board = makeBoard(piece, n, false, random);
+        assert.ok(piece === 'pawn' ? solve(board) : reachesAll(board), `${piece} ${n}`);
+      }
+  GRIDS.forEach((shape, level) => {
+    for (let go = 0; go < 40; go += 1) {
+      const { cells, full } = makeGrid(level, random);
+      assert.ok(simple(shape, cells), `level ${level}`);
+      assert.equal(cells.filter((v) => !v).length, shape.gaps, `level ${level}`);
+      const at = easyGap(shape, cells);
+      assert.deepEqual(fits(shape, cells, at), [full[at] - 1]);
+    }
+  });
 });

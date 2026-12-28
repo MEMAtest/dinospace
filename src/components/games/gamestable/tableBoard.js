@@ -7,21 +7,25 @@ export const WIDE = 6; // every board is as wide as this
 export const HIGH = 0.3; // the top of a board, above the table
 const LOOKS = {
   row: { frame: '#ff9d3c', a: '#fff2d0', b: '#ffe3a6' },
-  grid: { frame: '#8b5cf6', a: '#fdf6ff', b: '#e6dcff' },
+  grid: { frame: '#8b5cf6', a: '#fdf6ff', b: '#cfc0ff' },
   stars: { frame: '#1fa67a', a: '#e8f8d8', b: '#9bd68b' },
-  chess: { frame: '#8a5a2b', a: '#fbe9c6', b: '#c98d55' },
+  chess: { frame: '#8a5a2b', a: '#f1d6a2', b: '#a9683a' },
 };
 const LIGHTS = {
   go: ['dot', '#22c55e', 0.95],
   take: ['ring', '#ff5d3c', 0.95],
   get: ['ring', '#ff9f1a', 0.95],
   pick: ['tile', '#38bdf8', 0.8],
+  near: ['tile', '#ffd84a', 0.24],
   gap: ['tile', '#facc15', 0.75],
   bad: ['tile', '#ff4d5e', 0.75],
   win: ['tile', '#ffcf2e', 0.9],
   last: ['tile', '#ffe27a', 0.55],
   at: ['ring', '#24305c', 0.9],
 };
+
+// How tall a piece is, and how far it reaches to the side: a finger must be on the piece itself.
+const BODY = { p: [0.8, 0.22], r: [0.84, 0.28], n: [1.05, 0.3], b: [1.04, 0.24], q: [1.08, 0.26], k: [1.4, 0.26] };
 
 export function createBoard(stage, pieces, id) {
   const { k, solid, glow, own, reduced } = stage,
@@ -204,9 +208,9 @@ export function createBoard(stage, pieces, id) {
       let best = Infinity;
       here.forEach((one, i) => {
         const c = one.userData.to ?? one.position,
-          h = /^[wb]/.test(one.userData.kind) ? 1.05 : 0.8;
-        box.min.set(c.x - cell * 0.3, HIGH, c.z - cell * 0.3).add(root.position);
-        box.max.set(c.x + cell * 0.3, HIGH + cell * h, c.z + cell * 0.3).add(root.position);
+          [h, r] = (/^[wb].$/.test(one.userData.kind) && BODY[one.userData.kind[1]]) || [0.8, 0.3];
+        box.min.set(c.x - cell * r, HIGH, c.z - cell * r).add(root.position);
+        box.max.set(c.x + cell * r, HIGH + cell * h, c.z + cell * r).add(root.position);
         if (!ray.intersectBox(box, inner)) return;
         const d = inner.distanceTo(ray.origin);
         if (d < best) {

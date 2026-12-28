@@ -1,5 +1,5 @@
 // The toy puzzle: a place is lit, and he picks the toy that is missing there.
-import { GRIDS, TOYS, clashes, nextGap } from './toyGrid.js';
+import { GRIDS, TOYS, clashes, easyGap, lineOf } from './toyGrid.js';
 import { toyKind } from './tablePieces.js';
 import { endGrid, startGrid } from './tablePlan.js';
 import { SAY } from './tableWords.js';
@@ -12,14 +12,15 @@ export function gridGame(ctx) {
     look = 0;
   const { save, store, say, sfx, soon, ui, done } = ctx,
     table = () => ctx.world().board('grid'),
-    lit = () => table().light(at === null ? [] : [[at, 'gap']]),
+    lit = () => table().light(at === null ? [] : [...lineOf(shape, at).map((i) => [i, 'near']), [at, 'gap']]),
     left = () => Array.from({ length: shape.size }, (_, i) => shape.size - now.cells.filter((v) => v === i + 1).length);
+  const sameLine = (i) => i % shape.size === at % shape.size || Math.floor(i / shape.size) === Math.floor(at / shape.size);
   function start() {
     store(startGrid(save()));
     now = save().grid.now;
     shape = GRIDS[now.level];
     slips = 0;
-    at = nextGap(now.cells);
+    at = easyGap(shape, now.cells);
     table().lay(shape.size, shape);
     table().show(now.cells.map(toyKind));
     lit();
@@ -56,13 +57,19 @@ export function gridGame(ctx) {
       at = cell;
       lit();
     },
-    // A toy from the tray. Says whether it was the right one.
-    pick(i) {
+    // A toy from the tray, for the lit place or for the place he drops it on. Says whether it was the right one.
+    pick(i, cell = at) {
       const toy = i + 1;
       if (at === null || !left()[i]) return false;
+      if (now.cells[cell]) {
+        table().shake(cell);
+        sfx('tap');
+        return false;
+      }
+      at = cell;
       const there = clashes(shape, now.cells, at, toy);
       if (there.length || now.full[at] !== toy) {
-        no(there.length ? SAY.clash : SAY.other, there);
+        no(there.length ? (there.some(sameLine) ? SAY.clash : SAY.box) : SAY.other, there);
         return false;
       }
       look += 1;
@@ -71,7 +78,7 @@ export function gridGame(ctx) {
       now = { ...now, cells };
       sfx('clank');
       table().show(cells.map(toyKind));
-      at = nextGap(cells, put);
+      at = easyGap(shape, cells, put);
       ui({ left: left() });
       if (at !== null) {
         store({ ...save(), grid: { ...save().grid, now } });

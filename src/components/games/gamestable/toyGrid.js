@@ -45,7 +45,19 @@ function answers(shape, cells, most = 2) {
   return n;
 }
 export const onlyOne = (shape, cells) => answers(shape, [...cells]) === 1;
-// A puzzle with one answer only.
+// The toys that nothing speaks against at place `i`.
+export const fits = (shape, cells, i) => range(shape.size).filter((n) => !clashes(shape, cells, i, n + 1).length);
+// Can all of it be found one place after another, each time by looking at one place only?
+export function simple(shape, cells) {
+  const now = [...cells];
+  for (let i = nextGap(now); i !== null; i = nextGap(now)) {
+    const at = now.findIndex((v, j) => !v && fits(shape, now, j).length === 1);
+    if (at < 0) return false;
+    now[at] = fits(shape, now, at)[0] + 1;
+  }
+  return true;
+}
+// A puzzle with one answer only, that never needs a guess.
 export function makeGrid(level, random = Math.random) {
   const shape = GRIDS[level],
     { size, tall, wide, gaps } = shape,
@@ -61,7 +73,7 @@ export function makeGrid(level, random = Math.random) {
     if (!left) break;
     const was = cells[i];
     cells[i] = 0;
-    if (onlyOne(shape, cells)) left -= 1;
+    if (simple(shape, cells)) left -= 1;
     else cells[i] = was;
   }
   return { level, full, cells };
@@ -71,4 +83,10 @@ export function nextGap(cells, i = -1) {
   for (let n = 1; n <= cells.length; n += 1)
     if (!cells[(i + n + cells.length) % cells.length]) return (i + n + cells.length) % cells.length;
   return null;
+}
+// The next empty place where only one toy can be; he can always find that one.
+export function easyGap(shape, cells, i = -1) {
+  for (let at = nextGap(cells, i), n = 0; at !== null && n < cells.length; at = nextGap(cells, at), n += 1)
+    if (fits(shape, cells, at).length === 1) return at;
+  return nextGap(cells, i);
 }
