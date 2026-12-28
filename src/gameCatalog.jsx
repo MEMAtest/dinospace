@@ -36,7 +36,10 @@ const PatternParade = lazyGame(() => import('./components/games/carnival/Carniva
 const EagleEyes = lazyGame(() => import('./components/games/eagle/EagleEyes.jsx'));
 const ColorMixingLab = lazyGame(() => import('./components/games/ColorMixingLab.jsx'));
 const TimeTeller = lazyGame(() => import('./components/games/time/TimeTeller.jsx'));
-const GamesTable = lazyGame(() => import('./components/games/gamestable/GamesTable.jsx'));
+const board = (name) => lazyGame(() => import('./components/games/gamestable/GamesTable.jsx').then((all) => ({ default: all[name] })));
+const ChessTable = board('ChessTable');
+const SudokuTable = board('SudokuTable');
+const RowTable = board('RowTable');
 const WorldQuest = lazyGame(() => import('./components/games/worldquest/WorldQuest.jsx'));
 const StoryStudio = lazyGame(() => import('./components/games/story/StoryStudio.jsx'));
 const Jigsaws = lazyGame(() => import('./components/little/games/jigsaw/Jigsaws.jsx'));
@@ -211,13 +214,32 @@ const GAME_MENU_DEFINITIONS = [
     ownsScreen: true,
   },
   {
-    id: 'gamestable',
-    title: 'Games Table',
-    desc: 'Three in a row, toy puzzles and chess!',
+    id: 'chess',
+    title: 'Chess',
+    desc: 'Learn each piece, then play the dinosaur!',
+    color: 'bg-gradient-to-br from-blue-500 to-indigo-800',
+    category: 'Quick Think',
+    component: ChessTable,
+    little: true,
+    ownsScreen: true,
+  },
+  {
+    id: 'sudoku',
+    title: 'Sudoku',
+    desc: 'One of each toy in every line!',
+    color: 'bg-gradient-to-br from-violet-500 to-purple-800',
+    category: 'Quick Think',
+    component: SudokuTable,
+    little: true,
+    ownsScreen: true,
+  },
+  {
+    id: 'tictactoe',
+    title: 'Tic-Tac-Toe',
+    desc: 'Three dinosaurs in a row!',
     color: 'bg-gradient-to-br from-amber-400 to-orange-600',
     category: 'Quick Think',
-    badge: 'NEW',
-    component: GamesTable,
+    component: RowTable,
     little: true,
     ownsScreen: true,
   },

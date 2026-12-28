@@ -17,10 +17,10 @@ export const JOURNEYS = Object.freeze([
 // Draw and Drive (bigtrace) is the one tracing game, in place of Letter Trace, Big Tracing and Sky Shapes.
 // Dino Park is one game too: Dino Detective, Dinosaur Discovery and Shadow Match lead to it.
 // Eagle Eyes is a safari now, in place of Spot the Difference and Odd One Out.
-// The Games Table holds the boards of Chess Explorers, Cosmic Tic-Tac-Toe and Picture Sudoku.
+// Chess, Sudoku and Tic-Tac-Toe each have their own picture again; the old Games Table leads to Sudoku.
 export const MERGED = Object.freeze({
   spot: 'eagleeyes', oddoneout: 'eagleeyes',
-  chess: 'gamestable', tictactoe: 'gamestable', sudoku: 'gamestable',
+  gamestable: 'sudoku',
   trace: 'bigtrace', jet: 'bigtrace', rocketbuilder: 'spaceexplorer', dino: 'dinopark', dinodiscovery: 'dinopark', shadowmatch: 'dinopark',
   firstsounds: 'dinorescue', wordrescue: 'dinorescue', phonics: 'dinorescue', letters: 'dinorescue', words: 'dinorescue', hangman: 'dinorescue', firstletters: 'dinorescue',
   storymaker: 'storybooks', writingdesk: 'storybooks', dinojigsaw: 'jigsaws', puzzle: 'jigsaws', factfinder: 'wildpark', numbertown: 'buildtown', counting: 'buildtown', addition: 'buildtown', subtraction: 'buildtown', numberline: 'buildtown', make10: 'buildtown', math: 'buildtown', fuelup: 'buildtown', solar: 'spaceexplorer', astronaut: 'spaceexplorer', band: 'tunes',

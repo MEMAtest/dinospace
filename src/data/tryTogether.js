@@ -26,7 +26,8 @@ export const TOGETHER = Object.freeze({
   dino: 'Take turns giving clues about an animal.',
   dinopark: 'Press toy feet into flour and guess who walked there.',
   chess: 'Set up a real board and play with only the pawns.',
-  gamestable: 'Draw a grid on paper and play three in a row with buttons and coins.',
+  tictactoe: 'Draw a grid on paper and play three in a row with buttons and coins.',
+  sudoku: 'Lay out four kinds of toy so that every line has one of each.',
   eagleeyes: 'Put five toys on a tray. One of you shuts your eyes while the other takes one away!',
   codecadets: 'Be a robot! Take turns saying forward, turn and jump to each other.',
 });

@@ -1,6 +1,5 @@
-// Everything the Games Table says. One line, one recording.
+// Everything Chess, Sudoku and Tic-Tac-Toe say. One line, one recording.
 export const SAY = Object.freeze({
-  hello: 'Which game shall we play?',
   row: 'Put three of your toys in a row!',
   rowWin: 'Three in a row! You win!',
   rowLose: 'Three in a row for me! That was a good game!',

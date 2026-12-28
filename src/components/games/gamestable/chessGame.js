@@ -62,7 +62,23 @@ export function chessGame(ctx) {
     moves = () => save().chess.moves,
     mine = () => game.turn() === 'w' || !alone(),
     last = () => moves().at(-1);
-  const show = (more) => table().show(game.board().flat().map(chessKind), more);
+  // What is missing from each side has been taken. A pawn that became a queen is not missing.
+  function lost(side) {
+    const left = game
+        .board()
+        .flat()
+        .filter((one) => one?.color === side),
+      full = { q: 1, r: 2, b: 2, n: 2, p: 8 },
+      many = (type) => left.filter((one) => one.type === type).length,
+      crowned = ['q', 'r', 'b', 'n'].reduce((sum, type) => sum + Math.max(0, many(type) - full[type]), 0);
+    return Object.entries(full).flatMap(([type, all]) =>
+      Array(Math.max(0, all - many(type) - (type === 'p' ? crowned : 0))).fill(`${side}${type}`),
+    );
+  }
+  const show = (more) => {
+    table().show(game.board().flat().map(chessKind), more);
+    table().lost(lost('b'), lost('w'), more?.quick);
+  };
   const king = (side) =>
     game
       .board()
@@ -80,6 +96,7 @@ export function chessGame(ctx) {
       });
     }
     table().light(list);
+    table().hold(held);
   }
   function tell() {
     ui({ turn: over ? 0 : game.turn() === 'w' ? 1 : 2, back: moves().length > 0 });

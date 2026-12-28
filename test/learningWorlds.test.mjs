@@ -13,13 +13,13 @@ const PLAYABLE_GAME_IDS = [
 
 const EXPECTED_GAME_IDS = [
   'dinorescue', 'bigtrace', 'magicwords', 'storybooks', 'buildtown', 'racer', 'shop', 'timeteller', 'rescuestreet', 'spaceexplorer', 'dinopark', 'german', 'worldmap', 'wildpark',
-  'codecadets', 'trainbuilder', 'blockbuilder', 'marblerun', 'tunes', 'artstudio', 'jigsaws', 'memory', 'eagleeyes', 'pattern', 'gamestable',
+  'codecadets', 'trainbuilder', 'blockbuilder', 'marblerun', 'tunes', 'artstudio', 'jigsaws', 'memory', 'eagleeyes', 'pattern', 'chess', 'sudoku', 'tictactoe',
 ];
 
 test('every game can still be reached from a picture on the shelves', () => {
   const shelves = LEARNING_WORLDS.flatMap((world) => world.gameIds);
   PLAYABLE_GAME_IDS.forEach((id) => assert.ok(shelves.includes(tileFor(id)), id));
-  assert.equal(shelves.length, 25);
+  assert.equal(shelves.length, 27);
 });
 
 test('five worlds map every game exactly once', () => {
@@ -40,7 +40,7 @@ test('little explorer games all exist in a world and never include reading-heavy
   LITTLE_ONLY_GAME_IDS.forEach((id) => assert.equal(mapped.has(id), false, id));
   LITTLE_EXPLORER_GAME_IDS.forEach((id) => assert.ok(mapped.has(tileFor(id)) || LITTLE_ONLY_GAME_IDS.includes(id), id));
   // World Quest is his too: he gets his own missions there, with nothing to read.
-  ['trace', 'math', 'chess'].forEach((id) => assert.equal(LITTLE_EXPLORER_GAME_IDS.includes(id), false, id));
+  ['trace', 'math'].forEach((id) => assert.equal(LITTLE_EXPLORER_GAME_IDS.includes(id), false, id));
 });
 
 test('the old number games all lead to Build the Town, first on both maths shelves', () => {

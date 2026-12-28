@@ -10,17 +10,29 @@ import { useTalk } from '../dinos/useTalk.js';
 import { BOARDS } from './starChess.js';
 import { TOYS } from './toyGrid.js';
 import { TABLE_LINES } from './tableWords.js';
-import { createTableWorld } from './tableWorld.js';
+import { boardIds, createTableWorld } from './tableWorld.js';
 import { useTable } from './useTable.js';
 import './gamesTable.css';
 
-const NAMES = { row: 'Three in a row', grid: 'Toy puzzle', stars: 'Star path', chess: 'Chess' };
+const NAMES = { row: 'Tic-Tac-Toe', grid: 'Sudoku', stars: 'Star path', chess: 'Chess' };
 const ARROWS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: 'up', ArrowDown: 'down' };
 
 function Game(props) {
-  const { playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange } =
-    props;
+  const {
+    kind,
+    playerId,
+    bigKid,
+    soundOn,
+    onToggleSound,
+    playSfx,
+    cancelNarration,
+    onBack,
+    onCelebrate,
+    onGameEvent,
+    onPhaseChange,
+  } = props;
   const little = !bigKid,
+    ids = useMemo(() => boardIds(kind, little), [kind, little]),
     reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
   const host = useRef(null),
     world = useRef(null),
@@ -30,7 +42,6 @@ function Game(props) {
   const [ready, setReady] = useState(false),
     [faces, setFaces] = useState([]),
     [broken, setBroken] = useState(false),
-    [spots, setSpots] = useState([]),
     [hint, setHint] = useState(null),
     [touches, setTouches] = useState(0),
     [off, setOff] = useState(null);
@@ -49,19 +60,19 @@ function Game(props) {
     try {
       made = createTableWorld(canvas, {
         reduced,
-        little,
+        ids,
         who: playerId === 'askia' ? 'askia' : 'amari',
         onLost: () => setBroken(true),
       });
       canvas.table = made;
       world.current = made;
-      const both = made.faces();
+      const both = [...made.faces(), ...(ids.length > 1 ? [made.picture('wn'), made.picture('wk')] : [])];
       queueMicrotask(() => {
         setFaces(both);
         setReady(true);
       });
     } catch (error) {
-      console.warn('The Games Table needs 3D pictures', error);
+      console.warn('The board needs 3D pictures', error);
       canvas.remove();
       queueMicrotask(() => setBroken(true));
       return undefined;
@@ -72,9 +83,10 @@ function Game(props) {
       delete canvas.table;
       canvas.remove();
     };
-  }, [little, playerId, reduced]);
+  }, [ids, playerId, reduced]);
 
-  const { ui, open, close, act, next, ask } = useTable({
+  const { ui, open, act, next, ask } = useTable({
+      kind,
       playerId,
       little,
       world,
@@ -86,20 +98,16 @@ function Game(props) {
     }),
     scene = `${ui.open}-${ui.round}-${ui.end}`;
 
-  // The names lie on their boards once the picture is still.
+  // His game is there at once. Chess has one more board, where he learns how each piece moves.
+  const home = ids[0],
+    more = ids[1];
   useEffect(() => {
-    if (!ready || ui.open) return undefined;
-    let was = '';
-    const timer = setInterval(() => {
-      const w = world.current;
-      if (!w?.settled()) return;
-      const list = w.ids.map((id) => ({ id, ...w.where(id) })),
-        now = list.map(({ x, y, w: wide }) => `${Math.round(x)},${Math.round(y)},${Math.round(wide)}`).join();
-      if (now !== was) setSpots(list);
-      was = now;
-    }, 120);
-    return () => clearInterval(timer);
-  }, [ready, ui.open]);
+    if (ready) queueMicrotask(() => open(home));
+  }, [home, open, ready]);
+  const goto = (id) => {
+    playSfx?.('pop');
+    open(id);
+  };
   // The picture keeps clear of the buttons.
   useEffect(() => {
     if (!ready) return undefined;
@@ -166,8 +174,8 @@ function Game(props) {
     if (at) act('tap', at);
   });
   const keys = (event) => {
-    if (event.key === 'Escape' && ui.open) {
-      close();
+    if (event.key === 'Escape' && ui.open && ui.open !== home) {
+      goto(home);
       return;
     }
     if (!ui.open || ui.end || event.target.closest('button')) return;
@@ -211,10 +219,10 @@ function Game(props) {
   const two = ui.open === 'row' || ui.open === 'chess';
 
   return (
-    <div className="gt-game" data-board-focus="" data-open={ui.open ?? 'all'} data-ready-game={ready || undefined}>
+    <div className="gt-game" data-board-focus="" data-open={ui.open ?? 'none'} data-ready-game={ready || undefined}>
       <header className="little-focus-header game-back-bar">
-        <GameBackButton onClick={ui.open ? close : onBack} label="Back" />
-        <h1 className="sr-only">Games Table</h1>
+        <GameBackButton onClick={ui.open && ui.open !== home ? () => goto(home) : onBack} label="Back" />
+        <h1 className="sr-only">{NAMES[home]}</h1>
         {two && (
           <p className="gt-turns" role="img" aria-label={ui.turn === 2 ? 'The other one plays now' : 'You play now'}>
             {[1, 2].map((n) => (
@@ -241,7 +249,7 @@ function Game(props) {
         ref={host}
         className="gt-stage"
         tabIndex={0}
-        aria-label={ui.open ? `${NAMES[ui.open]}. Use the arrows and Enter.` : 'Games Table'}
+        aria-label={ui.open ? `${NAMES[ui.open]}. Use the arrows and Enter.` : NAMES[home]}
         onKeyDown={keys}
         {...taps}
         onPointerDownCapture={steady.onPointerDownCapture}
@@ -250,7 +258,7 @@ function Game(props) {
       >
         {broken && (
           <p className="gt-broken" role="alert">
-            The table cannot be drawn just now. Go back and try again.
+            The board cannot be drawn just now. Go back and try again.
           </p>
         )}
         <i ref={hand} className="gt-mark" aria-hidden="true" />
@@ -258,19 +266,17 @@ function Game(props) {
           <span aria-hidden="true">👂</span>
           <Volume2 aria-hidden="true" />
         </button>
-        {!ui.open &&
-          spots.map(({ id, x, y, w, h }) => (
-            <button
-              key={id}
-              type="button"
-              className="gt-board"
-              style={{ left: x, top: y, width: w, height: h }}
-              onClick={() => open(id)}
-              aria-label={NAMES[id]}
-            >
-              <b aria-hidden="true">{NAMES[id]}</b>
-            </button>
-          ))}
+        {more && ui.open && (
+          <button
+            type="button"
+            className="gt-learn"
+            onClick={() => goto(ui.open === home ? more : home)}
+            aria-label={ui.open === home ? 'Learn how the pieces move' : 'Play chess'}
+          >
+            <img src={faces[ui.open === home ? 2 : 3]} alt="" draggable={false} />
+            <i aria-hidden="true">{ui.open === home ? '⭐' : '▶'}</i>
+          </button>
+        )}
         {two && (
           <button
             type="button"
@@ -359,6 +365,10 @@ function Game(props) {
     </div>
   );
 }
-export default function GamesTable(props) {
-  return <Game key={props.playerId} {...props} />;
-}
+const board = (kind) =>
+  function Board(props) {
+    return <Game key={props.playerId} kind={kind} {...props} />;
+  };
+export const ChessTable = board('chess');
+export const SudokuTable = board('sudoku');
+export const RowTable = board('tictactoe');

@@ -2,15 +2,18 @@
 import { Box3, BoxGeometry, CircleGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry, Vector3 } from 'three';
 import { bake } from '../../little/games/train/trainModels.js';
 import { clamp, smooth } from '../dinos/stage.js';
+import { slab } from './softShapes.js';
 
 export const WIDE = 6; // every board is as wide as this
 export const HIGH = 0.3; // the top of a board, above the table
+export const FRAME = 0.62; // how wide the frame is around the squares
 const LOOKS = {
-  row: { frame: '#ff9d3c', a: '#fff2d0', b: '#ffe3a6' },
-  grid: { frame: '#8b5cf6', a: '#fdf6ff', b: '#cfc0ff' },
-  stars: { frame: '#1fa67a', a: '#e8f8d8', b: '#9bd68b' },
-  chess: { frame: '#8a5a2b', a: '#f1d6a2', b: '#a9683a' },
+  row: { frame: '#2446b8', a: '#4a76ee', b: '#3c66e0', gap: 0.2, corner: 0.28 },
+  grid: { frame: '#6d3fd6', a: '#ffffff', b: '#d9ccff', gap: 0.075, corner: 0.16 },
+  stars: { frame: '#12875f', a: '#f1fbe2', b: '#8fd67c', gap: 0.05, corner: 0.1 },
+  chess: { frame: '#1f3a9e', a: '#f2d7a4', b: '#a55f2e', gap: 0.018, corner: 0.035 },
 };
+const RICH = '#ffbe2e';
 const LIGHTS = {
   go: ['dot', '#22c55e', 0.95],
   take: ['ring', '#ff5d3c', 0.95],
@@ -25,9 +28,9 @@ const LIGHTS = {
 };
 
 // How tall a piece is, and how far it reaches to the side: a finger must be on the piece itself.
-const BODY = { p: [0.8, 0.22], r: [0.84, 0.28], n: [1.05, 0.3], b: [1.04, 0.24], q: [1.08, 0.26], k: [1.4, 0.26] };
+const BODY = { p: [0.87, 0.22], r: [0.85, 0.28], n: [1.05, 0.3], b: [1.12, 0.22], q: [1.18, 0.25], k: [1.42, 0.25] };
 
-export function createBoard(stage, pieces, id) {
+export function createBoard(stage, pieces, id, gold) {
   const { k, solid, glow, own, reduced } = stage,
     look = LOOKS[id],
     root = new Group(),
@@ -55,11 +58,12 @@ export function createBoard(stage, pieces, id) {
   root.add(ring);
   let size = 0,
     cell = 1,
-    grown = 1,
-    want = 1;
+    grown = 0,
+    want = 0,
+    held = null; // the piece that he has picked up
 
   const spot = (i, up = 0) =>
-    new Vector3(((i % size) + 0.5) * cell - WIDE / 2, HIGH + up, (Math.floor(i / size) + 0.5) * cell - WIDE / 2);
+    new Vector3(((i % size) + 0.5) * cell - WIDE / 2, HIGH + 0.035 + up, (Math.floor(i / size) + 0.5) * cell - WIDE / 2);
   // `box` is how wide and tall a small box inside the board is, for the toy puzzle.
   function lay(n, { wide = 0, tall = 0 } = {}) {
     if (size === n) return;
@@ -71,17 +75,31 @@ export function createBoard(stage, pieces, id) {
     leaving.clear();
     floor.traverse((node) => node.userData.baked && node.geometry.dispose());
     floor.clear();
-    const g = new Group();
-    k.box(g, WIDE + 0.6, HIGH - 0.04, WIDE + 0.6, look.frame, 0, (HIGH - 0.04) / 2, 0, 0.14);
-    const between = wide ? 0.05 : id === 'row' ? 0.16 : 0.012;
+    const g = new Group(),
+      rich = new Group(),
+      all = WIDE + FRAME * 2;
+    // A thick frame, a gold line around its foot, and gold under the squares that shows between them.
+    slab(k, g, all, 0.62, look.frame, 0, HIGH - 0.02, 0, { corner: 0.55, edge: 0.17 });
+    slab(k, rich, all + 0.1, 0.16, RICH, 0, HIGH - 0.32, 0, { corner: 0.6, edge: 0.07 });
+    slab(k, rich, WIDE + 0.2, 0.1, RICH, 0, HIGH + 0.015, 0, { corner: 0.16, edge: 0.04 });
+    for (const x of [-1, 1])
+      for (const z of [-1, 1]) {
+        const stud = k.ball(rich, 0.15, RICH, (x * (WIDE + FRAME)) / 2, HIGH - 0.02, (z * (WIDE + FRAME)) / 2);
+        stud.scale.y = 0.6;
+      }
+    // Wider gaps between the boxes of the toy puzzle.
+    const gap = look.gap * Math.min(1, cell * 0.8);
     for (let i = 0; i < n * n; i += 1) {
       const x = i % n,
         y = Math.floor(i / n),
         odd = wide ? (Math.floor(x / wide) + Math.floor(y / tall)) % 2 : (x + y) % 2,
         p = spot(i);
-      k.box(g, cell - between, 0.12, cell - between, odd ? look.b : look.a, p.x, HIGH - 0.06, p.z, id === 'row' ? 0.05 : 0.015);
+      slab(k, g, cell - gap, 0.09, odd ? look.b : look.a, p.x, HIGH + 0.035, p.z, {
+        corner: look.corner * Math.min(1, cell),
+        edge: Math.min(0.03, cell * 0.03),
+      });
     }
-    floor.add(bake(g, solid, glow));
+    floor.add(bake(g, solid, glow), bake(rich, gold));
   }
   const put = (one, i) => {
     one.position.copy(spot(i));
@@ -150,9 +168,36 @@ export function createBoard(stage, pieces, id) {
       lights.add(one);
     });
   }
+  // The pieces that were taken stand on the frame, small: his on the left, the other one's on the right.
+  const shelf = new Group(),
+    taken = new Map(); // place on the frame → piece
+  root.add(shelf);
+  function lost(left, right, quick) {
+    const next = new Map();
+    [left, right].forEach((kinds, side) =>
+      kinds.forEach((kind, n) =>
+        next.set(`${side}-${n}`, { kind, x: (side ? 1 : -1) * (WIDE + FRAME) * 0.5, z: WIDE / 2 - 0.2 - n * 0.4 }),
+      ),
+    );
+    taken.forEach((one, id) => {
+      if (next.get(id)?.kind === one.userData.kind) return;
+      one.removeFromParent();
+      taken.delete(id);
+    });
+    next.forEach(({ kind, x, z }, id) => {
+      if (taken.has(id)) return;
+      const one = pieces.get(kind);
+      one.position.set(x, HIGH - 0.02, z);
+      one.userData.big = quick ? 1 : -0.6; // it comes when the piece on the board has gone
+      one.scale.setScalar(0.001);
+      shelf.add(one);
+      taken.set(id, one);
+    });
+  }
   const box = new Box3(),
     inner = new Vector3();
   return {
+    lost,
     id,
     root,
     lay,
@@ -160,6 +205,9 @@ export function createBoard(stage, pieces, id) {
     light,
     spot,
     size: () => size,
+    hold(i) {
+      held = i;
+    },
     // The ring that the arrow keys move.
     cursor(i) {
       ring.visible = i !== null;
@@ -200,8 +248,8 @@ export function createBoard(stage, pieces, id) {
           near(x) < size &&
           near(y) >= 0 &&
           near(y) < size &&
-          Math.abs(inner.x) < WIDE / 2 + 0.35 &&
-          Math.abs(inner.z) < WIDE / 2 + 0.35
+          Math.abs(inner.x) < WIDE / 2 + 0.25 &&
+          Math.abs(inner.z) < WIDE / 2 + 0.25
         )
           out.cell = near(y) * size + near(x);
       }
@@ -240,11 +288,16 @@ export function createBoard(stage, pieces, id) {
         u.shake = Math.max(0, (u.shake ?? 0) - dt);
         u.joy = Math.max(0, (u.joy ?? 0) - dt);
         const squash = reduced ? 0 : Math.sin((u.land / 0.25) * Math.PI) * 0.16;
-        one.scale.set(cell * (1 + squash * 0.6), cell * (1 - squash), cell * (1 + squash * 0.6));
+        const wide = cell * (u.wide ??= /^[wb].$/.test(u.kind) ? 1.1 : 1);
+        one.scale.set(wide * (1 + squash * 0.6), wide * (1 - squash), wide * (1 + squash * 0.6));
         one.rotation.y = u.kind === 'star' && !reduced ? Math.sin(clock * 1.8 + u.at) * 0.5 : 0;
         one.rotation.z = u.shake > 0 && !reduced ? Math.sin(u.shake * 38) * 0.16 : 0;
+        u.up = (u.up ?? 0) + ((held !== null && u.at === held ? 1 : 0) - (u.up ?? 0)) * Math.min(1, dt * 12);
         if (u.t >= 1 && u.to)
-          one.position.y = u.to.y + (u.joy > 0 && !reduced ? Math.abs(Math.sin(clock * 8 + u.at)) * cell * 0.45 : 0);
+          one.position.y =
+            u.to.y +
+            u.up * cell * (0.24 + (reduced ? 0 : Math.sin(clock * 4) * 0.04)) +
+            (u.joy > 0 && !reduced ? Math.abs(Math.sin(clock * 8 + u.at)) * cell * 0.45 : 0);
       });
       leaving.forEach((one) => {
         const u = one.userData;
@@ -257,6 +310,11 @@ export function createBoard(stage, pieces, id) {
           one.removeFromParent();
           leaving.delete(one);
         }
+      });
+      taken.forEach((one) => {
+        const u = one.userData;
+        if (u.big < 1) u.big = Math.min(1, u.big + dt * 2.4);
+        one.scale.setScalar(0.43 * Math.max(0.001, smooth(clamp(u.big, 0, 1))));
       });
       const beat = reduced ? 1 : 1 + Math.sin(clock * 5) * 0.09;
       lights.children.forEach((one) => one.scale.setScalar(cell * clamp(one.userData.beat ? beat : 1, 0.5, 2)));
