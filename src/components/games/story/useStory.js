@@ -43,7 +43,7 @@ const begin = (playerId, big) => {
 };
 
 // mode: write (making a page), act (that page is playing), ready (the film waits for its button), film.
-export function useStory({ playerId, big, world, crew, narrator, playSfx, letterSound, onCelebrate, onGameEvent }) {
+export function useStory({ playerId, big, world, crew, narrator, playSfx, letterSound, onCelebrate, onGameEvent, watch }) {
   const [game, setGame] = useState(() => begin(playerId, big)),
     now = useRef(game),
     { say, then, soon, stop } = crew,
@@ -274,17 +274,28 @@ export function useStory({ playerId, big, world, crew, narrator, playSfx, letter
   };
 
   // When he comes in: the page he was on, and one question.
-  const begun = useRef(false);
+  const begun = useRef(false),
+    playing = useRef(play);
+  useEffect(() => {
+    playing.current = play;
+  });
   useEffect(() => {
     const { page, ...story } = now.current.save.draft;
     world.current?.ready(page, story);
-    if (begun.current) return;
-    begun.current = true;
-    soon(400, () => {
+    if (begun.current) return undefined;
+    // He may have come here by pressing one of his films.
+    const film = watch && now.current.save.stories[watch];
+    const job = soon(film ? 700 : 400, () => {
+      begun.current = true;
+      if (film) {
+        playing.current(watch);
+        return;
+      }
       if (!story.hero) say(SAY.hello);
       greet(page, story, story.hero ? say : then);
     });
-  }, [greet, say, soon, then, world]);
+    return () => clearTimeout(job);
+  }, [greet, say, soon, then, watch, world]);
   // Nothing plays to an empty room.
   const resting = useRef(rest);
   useEffect(() => {

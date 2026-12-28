@@ -1,0 +1,44 @@
+/* The film studio on the shelf of Storybook Studio. */
+.ss-scene {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  background: #cfe8ff center / cover;
+}
+.stories-focus-cover.ss-scene img {
+  width: auto;
+  height: 78%;
+  object-fit: contain;
+}
+.stories-focus-library .ss-make .stories-focus-book,
+.ss-films .stories-focus-book {
+  position: relative;
+}
+.stories-focus-shelf .stories-focus-library .ss-make .stories-focus-book {
+  background: linear-gradient(#fff1a6, #ffc438);
+  box-shadow:
+    0 4px #d9851c,
+    0 7px 12px #4030953a;
+}
+.ss-make i,
+.ss-films i {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  display: grid;
+  place-items: center;
+  width: clamp(34px, 5vmin, 46px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 3px solid #fff;
+  color: #fff;
+}
+.ss-make i svg,
+.ss-films i svg {
+  width: 58%;
+  height: 58%;
+}
+.stories-focus-shelf .ss-films {
+  grid-template-columns: repeat(auto-fill, minmax(min(30%, 9rem), 1fr));
+}

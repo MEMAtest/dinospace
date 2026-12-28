@@ -56,7 +56,7 @@ const MAX_RECENT_GAMES = 4;
 const GAME_OWNED_BACK = new Set([...JOURNEYS.map(({ id }) => id), 'jigsaws', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'rescuestreet', 'firerescue', 'ladder', 'letters', 'words', 'storybooks', 'pattern', 'memory', 'timeteller', 'german', 'firstletters', 'bigtrace', 'worldmap', 'racer', 'tunes', 'storymaker', 'magicwords', 'wildpark', 'buildtown', 'spaceexplorer', 'dinorescue', 'dinopark', 'gamestable', 'codecadets']);
 // Askia's versions of these carry their own bar with Back, round and Options.
 const LITTLE_OWNED_BACK = new Set(['memory']);
-const SPOKEN_ARRIVALS = new Set(['spot', 'storymaker']);
+const SPOKEN_ARRIVALS = new Set(['spot']);
 const SOUND_PREFERENCE_KEY = 'amari-sound-on';
 // Leaving a game straight after opening it (a mis-tap) needs no confirmation;
 // after this long, a "leave the game?" check protects the child's progress.

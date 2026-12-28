@@ -22,7 +22,7 @@ export const MERGED = Object.freeze({
   chess: 'gamestable', tictactoe: 'gamestable', sudoku: 'gamestable',
   trace: 'bigtrace', jet: 'bigtrace', rocketbuilder: 'spaceexplorer', dino: 'dinopark', dinodiscovery: 'dinopark', shadowmatch: 'dinopark',
   firstsounds: 'dinorescue', wordrescue: 'dinorescue', phonics: 'dinorescue', letters: 'dinorescue', words: 'dinorescue', hangman: 'dinorescue', firstletters: 'dinorescue',
-  writingdesk: 'storymaker', dinojigsaw: 'jigsaws', puzzle: 'jigsaws', factfinder: 'wildpark', numbertown: 'buildtown', counting: 'buildtown', addition: 'buildtown', subtraction: 'buildtown', numberline: 'buildtown', make10: 'buildtown', math: 'buildtown', fuelup: 'buildtown', solar: 'spaceexplorer', astronaut: 'spaceexplorer', band: 'tunes',
+  storymaker: 'storybooks', writingdesk: 'storybooks', dinojigsaw: 'jigsaws', puzzle: 'jigsaws', factfinder: 'wildpark', numbertown: 'buildtown', counting: 'buildtown', addition: 'buildtown', subtraction: 'buildtown', numberline: 'buildtown', make10: 'buildtown', math: 'buildtown', fuelup: 'buildtown', solar: 'spaceexplorer', astronaut: 'spaceexplorer', band: 'tunes',
 });
 const INSIDE = Object.freeze({ firerescue: 'rescuestreet', ladder: 'rescuestreet', ...MERGED });
 

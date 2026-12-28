@@ -157,7 +157,7 @@ const validateCompleteStoryAssets = async (book, controller) => {
 
 const continuityPrompt = (book) => book.characters.map((character) => `${character.name}: ${character.visualDescription}`).join('; ');
 
-const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}, cancelNarration, soundOn, onToggleSound, onCelebrate, onGameEvent }) => {
+const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}, cancelNarration, soundOn, onToggleSound, onCelebrate, onGameEvent, makeCard = null, myFilms = null }) => {
   const askia = playerId === 'askia';
   const loadReaders = askia ? getAskiaStoryReaderInventory : getChildProfilesInventory;
   const [library, setLibrary] = useState(STORYBOOK_CATALOG);
@@ -1334,6 +1334,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
             </div>}
             {visibleBooks.length > 0 && <h2 className="pick-book">Pick a book</h2>}
             <section className="stories-focus-library" aria-label="Storybook library">
+              {!inMyStories && makeCard}
               {visibleBooks.map(book => {
                 const cover = book.custom ? coverMedia[book.id]?.image : book.cover;
                 const hasPlace = readingActionLabel(book) === 'Continue story';
@@ -1349,6 +1350,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
                 </div>;
               })}
             </section>
+            {myFilms}
             {!visibleBooks.length && !showPictureBook && <p className="focus-game-message">{inMyStories ? 'Your own stories will wait for you here.' : 'No stories match these filters.'}</p>}
             <p role="status" aria-label="Story library inventory" className={askia ? 'said' : 'focus-game-message stories-focus-inventory'}>
               <strong>{bundledBooks.length}</strong> included · {libraryStorageState === 'available' ? <><strong>{customRecords.length + Number(picturePages > 0)}</strong> saved on this browser</> : libraryStorageState === 'loading' ? 'checking saved stories' : 'saved stories could not be read'}

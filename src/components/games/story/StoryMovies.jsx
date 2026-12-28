@@ -33,6 +33,7 @@ function Studio(props) {
     onGameEvent,
     onPhaseChange,
     onDesk,
+    watch,
   } = props;
   const big = Boolean(bigKid),
     reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
@@ -83,7 +84,7 @@ function Studio(props) {
     voice.current = new Audio(clip);
     voice.current.play().catch(() => {});
   };
-  const s = useStory({ playerId, big, world, crew, narrator, playSfx, letterSound, onCelebrate, onGameEvent });
+  const s = useStory({ playerId, big, world, crew, narrator, playSfx, letterSound, onCelebrate, onGameEvent, watch });
   const { mode, pageId, slot, spell, story, scene, full } = s,
     writing = mode === 'write',
     own = pageId === 'own' && writing,
@@ -314,7 +315,7 @@ export default function StoryMovies(props) {
     return (
       <div className="sm-room">
         <nav className="game-back-bar shared-game-exit" aria-label="Game navigation">
-          <GameBackButton onClick={props.onBack} />
+          <GameBackButton onClick={props.onLeave ?? props.onBack} />
           <span className="exit-title">My Writing Desk</span>
         </nav>
         <Suspense fallback={null}>

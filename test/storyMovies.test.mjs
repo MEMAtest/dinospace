@@ -206,8 +206,8 @@ test('saves: kept as they were, and a damaged one is mended', () => {
   assert.equal(isWhole(story), true);
 });
 test('the old writing desk opens from here', () => {
-  assert.equal(MERGED.writingdesk, 'storymaker');
-  for (const little of [true, false]) assert.equal(tileFor('writingdesk', little), 'storymaker');
+  assert.equal(MERGED.writingdesk, 'storybooks');
+  for (const id of ['writingdesk', 'storymaker']) for (const little of [true, false]) assert.equal(tileFor(id, little), 'storybooks');
 });
 test('help words never cover the part they are about, when there is room anywhere', () => {
   // A part on a short, wide screen has no room above or below: the words go beside it.

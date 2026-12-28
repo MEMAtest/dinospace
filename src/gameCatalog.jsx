@@ -14,7 +14,6 @@ import {
   Hash,
   Minus,
   Palette,
-  PenLine,
   Plus,
   Rocket,
   ScanSearch,
@@ -40,7 +39,7 @@ const OddOneOut = lazyGame(() => import('./components/games/OddOneOut.jsx'));
 const TimeTeller = lazyGame(() => import('./components/games/TimeTeller.jsx'));
 const GamesTable = lazyGame(() => import('./components/games/gamestable/GamesTable.jsx'));
 const WorldQuest = lazyGame(() => import('./components/games/worldquest/WorldQuest.jsx'));
-const StorybookStudio = lazyGame(() => import('./components/games/StorybookStudio.jsx'));
+const StoryStudio = lazyGame(() => import('./components/games/story/StoryStudio.jsx'));
 const Jigsaws = lazyGame(() => import('./components/little/games/jigsaw/Jigsaws.jsx'));
 const FireRescue = lazyGame(() => import('./components/little/games/FireRescue.jsx'));
 const RescueStreet = lazyGame(() => import('./components/little/games/RescueStreet.jsx'));
@@ -54,7 +53,6 @@ const TheShop = lazyGame(() => import('./components/little/games/shop/TheShop.js
 const DrawDrive = lazyGame(() => import('./components/games/drawdrive/DrawDrive.jsx'));
 const LadderRescue = lazyGame(() => import('./components/little/games/LadderRescue.jsx'));
 const CodeCadetsGame = lazyGame(() => import('./components/games/pip/CodeCadets.jsx'));
-const StoryMovies = lazyGame(() => import('./components/games/story/StoryMovies.jsx'));
 const ArtStudio = lazyGame(() => import('./components/games/ArtStudio.jsx'));
 const BuildTown = lazyGame(() => import('./components/games/town/BuildTown.jsx'));
 const SpaceExplorer = lazyGame(() => import('./components/games/space/SpaceExplorer.jsx'));
@@ -88,16 +86,6 @@ const GAME_MENU_DEFINITIONS = [
     badge: 'NEW',
     component: CodeCadetsGame,
     ownsScreen: true,
-  },
-  {
-    id: 'storymaker',
-    icon: icon(PenLine, 'text-fuchsia-500', 'Story Movies'),
-    title: 'Story Movies',
-    desc: 'Write a story and watch it come alive',
-    color: 'bg-gradient-to-br from-violet-500 to-pink-500',
-    category: 'Create',
-    badge: 'NEW',
-    component: StoryMovies,
   },
   {
     id: 'german',
@@ -197,11 +185,11 @@ const GAME_MENU_DEFINITIONS = [
     id: 'storybooks',
     icon: icon(BookOpen, 'text-indigo-700', 'Storybook library', 'storybooks'),
     title: 'Storybook Studio',
-    desc: 'Read, listen and explore!',
+    desc: 'Read a book, or make your own film!',
     color: 'bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600',
     category: 'Words',
     badge: 'NEW',
-    component: StorybookStudio,
+    component: StoryStudio,
   },
   {
     id: 'colormix',

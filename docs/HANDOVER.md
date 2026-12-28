@@ -66,6 +66,12 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## v233: Story Movies lives in Storybook Studio
+
+- One picture for stories (`storybooks`). `storymaker` and `writingdesk` lead to it. Storybook Studio looks as before; the first card on its shelf is "Make a film" ("Carry on" while a film is half made), and his finished films stand below the books.
+- `src/components/games/story/StoryStudio.jsx` switches between the two and hands the cards to `StorybookStudio.jsx` (`makeCard`, `myFilms`). A film pressed on the shelf plays at once (`watch`). Back goes to the books first.
+- Saves are unchanged (`<id>_story_movies_v1`).
+
 ## v232: Code Cadets is a new game, Pip's islands
 
 The old Code Cadets (flat grid, long texts, only for Amari) is gone. Now eight islands lie in the sea, each with a sleeping machine. Pip brings a battery to its plug; after three batteries the machine wakes up and keeps running for good, and Pip gets a new hat. Both boys play it. The files are in `src/components/games/pip/`:
