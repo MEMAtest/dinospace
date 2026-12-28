@@ -156,9 +156,10 @@ export default function JobShow({
       onPointerDown(event) {
         if (event.button || finger.current !== null || event.target.closest('button')) return;
         if (performance.now() - began.current < EARLY) return;
-        finger.current = event.pointerId;
         const box = event.currentTarget.getBoundingClientRect();
         if (world.current?.down(event.clientX - box.left, event.clientY - box.top)) {
+          // Only a finger that did something keeps the others out: a thumb that rests on the screen does not.
+          finger.current = event.pointerId;
           lost.current = 0;
           setHint(0);
           setTouches((n) => n + 1);
