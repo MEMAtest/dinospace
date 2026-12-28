@@ -1,0 +1,93 @@
+import { ANIMALS, BALLOONS, PLACE_IDS } from './eaglePlan.js';
+
+// Everything Eagle Eyes says. One line, one recording.
+export const NAME = Object.freeze({
+  zebra: 'zebra',
+  elephant: 'elephant',
+  lion: 'lion',
+  giraffe: 'giraffe',
+  ostrich: 'ostrich',
+  cub: 'lion cub',
+  cow: 'cow',
+  pig: 'pig',
+  hen: 'hen',
+  duck: 'duck',
+  sheep: 'sheep',
+  cat: 'cat',
+  dog: 'dog',
+  bunny: 'bunny',
+  turtle: 'turtle',
+  crab: 'crab',
+  clownfish: 'clownfish',
+  bluefish: 'blue fish',
+  jelly: 'jellyfish',
+  squid: 'squid',
+  trex: 'T-Rex',
+  trike: 'Triceratops',
+  stego: 'Stegosaurus',
+  brachio: 'Brachiosaurus',
+  raptor: 'Velociraptor',
+  para: 'Parasaurolophus',
+  jaguar: 'jaguar',
+  tapir: 'tapir',
+  macaw: 'macaw',
+  treefrog: 'tree frog',
+  sloth: 'sloth',
+  hedgehog: 'hedgehog',
+  squirrel: 'squirrel',
+  redfox: 'fox',
+  bear: 'bear',
+  frog: 'frog',
+  mouse: 'mouse',
+  emperor: 'penguin',
+  chick: 'penguin chick',
+  seal: 'seal',
+  petrel: 'snow petrel',
+  monkey: 'snow monkey',
+  crane: 'crane',
+  deer: 'deer',
+  shiba: 'Shiba dog',
+});
+export const PLACE_NAME = Object.freeze({
+  savanna: 'The savanna',
+  farm: 'The farm',
+  sea: 'Under the sea',
+  dinos: 'Dinosaur land',
+  jungle: 'The jungle',
+  woods: 'The woods',
+  snow: 'The snow',
+  japan: 'Japan',
+});
+const lines = (list, make) => Object.freeze(Object.fromEntries(list.map((id) => [id, make(id)])));
+export const FIND = lines(ANIMALS, (id) => `Find the ${NAME[id]}!`);
+export const FOUND = lines(ANIMALS, (id) => `You found the ${NAME[id]}!`);
+export const WITH = lines(Object.keys(BALLOONS), (id) => `The one with the ${id} balloon!`);
+export const ARRIVE = lines(PLACE_IDS, (id) => `${PLACE_NAME[id]}!`);
+export const SAY = Object.freeze({
+  hello: 'Where shall we fly today?',
+  closed: 'We will fly there soon! Pick another place.',
+  hide: 'Somebody is hiding!',
+  hideAll: 'They are all hiding! Find everybody!',
+  more: 'Good eyes! Who else is hiding?',
+  odd: 'One of them is not the same. Can you find it?',
+  look: 'Look carefully at everybody. Then touch the eye!',
+  changed: 'Something is different now! Can you find it?',
+  gone: 'Somebody has gone! Who was it?',
+  shuffle: 'I am hiding! Do not lose me! Touch the eye when you are ready.',
+  where: 'Where is it now?',
+  peek: 'Get your camera ready! Take three pictures! Touch the eye to start.',
+  quick: 'Be quick!',
+  again: 'Look again!',
+  empty: 'Nobody there!',
+  notMe: 'Not that one! Look again!',
+  end: 'What a great trip! Look at all your pictures!',
+  place: 'We can fly to a new place now!',
+  album: 'This is your album! Touch an animal!',
+  missing: 'You have not found this one yet!',
+});
+export const PRAISE = Object.freeze(['Eagle eyes!', 'You spotted it!', 'Brilliant looking!']);
+export const EAGLE_LINES = Object.freeze([
+  ...Object.values(SAY),
+  ...PRAISE,
+  ...[FIND, FOUND, WITH, ARRIVE].flatMap((one) => Object.values(one)),
+]);

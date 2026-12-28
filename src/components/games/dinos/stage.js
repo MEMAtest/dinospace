@@ -81,8 +81,8 @@ export function createStage(canvas, { reduced = false, onLost, tick, reach = 20 
     sun.intensity = strong;
   }
   const skies = new Map();
-  function sky(name) {
-    const one = SKIES[name];
+  // A world may bring a sky of its own.
+  function sky(name, one = SKIES[name]) {
     if (!skies.has(name)) {
       const c = document.createElement('canvas');
       c.width = 8;
