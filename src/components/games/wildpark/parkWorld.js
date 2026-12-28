@@ -112,14 +112,15 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
   plots.forEach((plot) => plot.group.add(plot.fence));
   function floor(plot, ground) {
     if (plot.ground === ground) return;
-    if (plot.base) {
-      unbake(plot.base);
-      plot.base.removeFromParent();
+    for (const old of [plot.base, plot.beside]) {
+      if (!old) continue;
+      unbake(old);
+      old.removeFromParent();
     }
     const g = new Group();
-    dressHome(low, g, ground);
+    plot.beside = bake(dressHome(low, g, ground), solid, glow);
     plot.base = bake(g, solid, glow);
-    plot.group.add(plot.base);
+    plot.group.add(plot.base, plot.beside);
     plot.ground = ground;
     if (plot.pool) {
       plot.pool.removeFromParent();
@@ -154,11 +155,13 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
       plot.fence.add(one);
     });
   }
-  // The front of the fence would hide what lies there to be picked up.
-  const front = (plot, there) =>
+  // The front of the fence would hide what lies there to be picked up, and a stone looks like a hiding place.
+  const front = (plot, there) => {
+    if (plot.beside) plot.beside.visible = there;
     plot.fence.children.forEach((one) => {
       if (one.position.z > 4) one.visible = there;
     });
+  };
   // Where each one stands: spread out, so they can always be counted.
   const PLACES = {
     2: [

@@ -8,13 +8,15 @@ export function homesJob(ctx, plan, { floors, floorY }, kept = []) {
   const { list } = plan,
     front = ctx.tall ? 4.6 : 3.9,
     big = ctx.tall ? 1.3 : 1.25,
-    xs = row(list.length, ctx.tall ? 1.95 : 2.05).map((x) => x + 0.45), // clear of the number of floor one
+    xs = row(list.length, ctx.tall ? 1.95 : 2.05).map((x) => x + 0.45),
     high = Math.min(floors, Math.max(3, ...list.map((one) => one.floor)) + 1);
 
+  // The sign hangs in front of its tummy, so that it hides no floor.
+  const chest = (x, y, z) => [x, y + 0.68, z + 0.8];
   const all = list.map((one, i) => {
     const g = ctx.friend(one.who, xs[i], 0.05, front, big),
       text = one.sum ? one.sum.join('') : one.floor,
-      sign = ctx.sign(text, '#3565cf', xs[i], 2.75, front, one.sum ? 0.7 : 0.5);
+      sign = ctx.sign(text, '#3565cf', ...chest(xs[i], 0.05, front), one.sum ? 0.62 : 0.52);
     return { ...one, id: i, g, sign, home: [xs[i], 0.05, front], at: V(xs[i], 0.9, front), in: false };
   });
   const ledges = Array.from({ length: high }, (_, i) => ({
@@ -49,6 +51,14 @@ export function homesJob(ctx, plan, { floors, floorY }, kept = []) {
   const choose = makeChoose(ctx, {
     things: () => (over ? [] : all.filter((one) => !one.in && !ctx.moving(one.g))),
     spots: () => ledges,
+    // The whole floor can be touched, its number too. On a small screen a near miss counts.
+    hit(px, py, one) {
+      const p = ctx.reach(px, py, { z: DEEP / 2 });
+      if (!p || p.x < -WIDE / 2 - 1.5 || p.x > WIDE / 2 + 0.7 || p.y < floorY(0) - 0.25 || p.y > floorY(high) + 0.4) return null;
+      const at = ctx.project(ledges[one.floor - 1].at);
+      if (Math.abs(at.y - py) < 26) return ledges[one.floor - 1];
+      return ledges[Math.max(0, Math.min(high - 1, Math.floor((p.y - floorY(0)) / HIGH)))];
+    },
     lift: (one) => one.g,
     low: 0.8,
     chosen(one) {
@@ -105,8 +115,9 @@ export function homesJob(ctx, plan, { floors, floorY }, kept = []) {
       all.forEach((one, i) => {
         ctx.swing(one.g, clock + i, 1, over || (one.in && clock % 4 > 3));
         const mine = choose.held() === one || choose.held()?.id === one.id,
-          s = one.sum ? 0.7 : 0.5;
-        one.sign.position.set(one.g.position.x, one.g.position.y + (one.in ? 1.6 : 2.7), one.g.position.z);
+          s = one.sum ? 0.62 : 0.52,
+          { x, y, z } = one.g.position;
+        one.sign.position.set(...chest(x, y, z));
         one.sign.scale.setScalar(s * (mine && !ctx.reduced ? 1.18 + Math.sin(clock * 7) * 0.08 : 1));
       });
     },

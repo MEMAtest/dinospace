@@ -8,12 +8,14 @@ export function familyJob(ctx, plan, { y, herdOf, animal, sway }, kept = []) {
     xs = row(who.length, ctx.tall ? 2.15 : who.length > 3 ? 2.9 : 3.5),
     size = ctx.tall ? 2.3 : 2.9,
     small = ctx.tall ? 1.6 : 1.7,
+    // A penguin is as wide as it is high, and would look like a giant.
+    fit = (id) => (id === 'penguin' ? 0.72 : 1),
     front = ctx.tall ? 3.2 : 2.7,
     rear = ctx.tall ? -1.6 : -1.3;
   const mums = who.map((id, i) => ({
     id,
     x: xs[i],
-    g: animal(ctx, herdOf(id)[0], [xs[i], y, rear], size, size, -0.95),
+    g: animal(ctx, id === 'lion' ? 'lioness' : herdOf(id)[0], [xs[i], y, rear], size * fit(id), size * fit(id), -0.95),
     at: V(xs[i], y + size * 0.45, rear),
   }));
   const place = (id) => {
@@ -23,7 +25,7 @@ export function familyJob(ctx, plan, { y, herdOf, animal, sway }, kept = []) {
   const kids = babies.map((id, i) => {
     const home = [xs[i], y, front],
       safe = kept.includes(id),
-      g = animal(ctx, herdOf(id).at(-1), safe ? place(id) : home, small, small, -0.8);
+      g = animal(ctx, herdOf(id).at(-1), safe ? place(id) : home, small * fit(id), small * fit(id), -0.8);
     return { id, g, home, at: V(xs[i], y + 0.7, front), safe };
   });
   let over = false;
