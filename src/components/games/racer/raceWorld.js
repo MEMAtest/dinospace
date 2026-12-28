@@ -9,7 +9,6 @@ import {
   Matrix4,
   Mesh,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   PerspectiveCamera,
   Quaternion,
   Scene,
@@ -27,6 +26,7 @@ import { RIDERS, buildKart, signFace } from './raceModels.js';
 import { CHUNK, FINISH, clamp, lerp, makeRoad, smooth } from './raceRoad.js';
 import { buildGood } from './runModels.js';
 import { createRunRoad, holdBack } from './runRoad.js';
+import { glossy, brightRoom } from '../../shared/polish.js';
 
 const WAIT = 13; // how far before a gate an untouched car stops
 export const ASK = 66; // how far before a gate its question is asked
@@ -54,13 +54,14 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
       owned.push(thing);
       return thing;
     };
-  const solid = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.04 })),
+  const solid = own(glossy()),
     glow = own(new MeshBasicMaterial({ vertexColors: true }));
   const scene = new Scene(),
     camera = new PerspectiveCamera(58, 1, 0.1, 420),
     air = new HemisphereLight('#ffffff', '#c9d8a8', 1.9),
     sun = new DirectionalLight('#fff4d8', 2.2);
   scene.add(air, sun, sun.target);
+  own(brightRoom(renderer, scene, air));
   // ---- sparks, dust and confetti -------------------------------------------
   const N = 170,
     bits = new InstancedMesh(own(new SphereGeometry(0.13, 6, 5)), own(new MeshBasicMaterial()), N),

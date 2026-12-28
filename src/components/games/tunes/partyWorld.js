@@ -26,6 +26,7 @@ import { TAU, questKit } from '../worldquest/questKit.js';
 import { buildCritter } from '../critters/critters.js';
 import { buildPlayer } from './instrumentModels.js';
 import { COLOURS, SINGERS } from './tunesPlan.js';
+import { glossy, brightRoom } from '../../shared/polish.js';
 
 // Each animal stands exactly above its own key, so he can see who is singing.
 const PITCH = 1.42,
@@ -54,7 +55,7 @@ export function createPartyWorld(canvas, { reduced = false, onLost, onSpots } = 
       owned.push(thing);
       return thing;
     },
-    solid = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.55 })),
+    solid = own(glossy()),
     glow = own(new MeshBasicMaterial({ vertexColors: true }));
   const scene = new Scene(),
     camera = new PerspectiveCamera(24, 1, 0.5, 200),
@@ -62,6 +63,7 @@ export function createPartyWorld(canvas, { reduced = false, onLost, onSpots } = 
     sun = new DirectionalLight('#fff1d6', 2.1);
   sun.position.set(-6, 12, 14);
   scene.add(air, sun);
+  own(brightRoom(renderer, scene, air));
   const sky = document.createElement('canvas');
   sky.width = 16;
   sky.height = 256;

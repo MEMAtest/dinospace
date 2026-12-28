@@ -4,7 +4,6 @@ import {
   InstancedMesh,
   Matrix4,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   Quaternion,
   SphereGeometry,
   Vector3,
@@ -12,6 +11,7 @@ import {
 import { bake, starShape } from '../../little/games/train/trainModels.js';
 import { TAU, questKit } from '../worldquest/questKit.js';
 import { buildProp } from './spaceModels.js';
+import { glossy } from '../../shared/polish.js';
 
 // Small sums used all over the space world.
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -42,7 +42,7 @@ export function makeTools(scene, reduced) {
     owned.push(thing);
     return thing;
   };
-  const solid = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.03 })),
+  const solid = own(glossy()),
     glow = own(new MeshBasicMaterial({ vertexColors: true }));
   const make = (build) => {
     const shape = new Group(),

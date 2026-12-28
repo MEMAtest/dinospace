@@ -36,6 +36,7 @@ import { printMap } from './oldModels.js';
 import { PLACES, seaFloor } from './questPlan.js';
 import { makeScenery } from './questScenery.js';
 import { RADIUS, dirOf, makeGlobe } from './globeMode.js';
+import { glossy, brightRoom } from '../../shared/polish.js';
 
 const V = (x, y, z) => new Vector3(x, y, z);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -182,7 +183,7 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
       owned.push(thing);
       return thing;
     };
-  const solid = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.04 })),
+  const solid = own(glossy()),
     glow = own(new MeshBasicMaterial({ vertexColors: true }));
   const scene = new Scene(),
     camera = new PerspectiveCamera(36, 1, 0.1, 240);
@@ -196,6 +197,7 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
   sun.shadow.bias = -0.0006;
   sun.castShadow = !light;
   scene.add(air, sun, sun.target, beam, lamp);
+  own(brightRoom(renderer, scene, air));
   const make = (id) => bake(buildThing(k, id), solid, glow);
   const drop = (group) => {
     unbake(group);

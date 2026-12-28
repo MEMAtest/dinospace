@@ -56,6 +56,7 @@ import {
   buildWhole,
   plateMap,
 } from './townModels.js';
+import { glossy, brightRoom } from '../../shared/polish.js';
 
 const lerp = (a, b, t) => a + (b - a) * t,
   clamp = (v, low, high) => Math.min(high, Math.max(low, v)),
@@ -91,7 +92,7 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', on 
       owned.push(thing);
       return thing;
     };
-  const solid = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.02 })),
+  const solid = own(glossy()),
     glow = own(new MeshBasicMaterial({ vertexColors: true }));
   const scene = new Scene(),
     camera = new PerspectiveCamera(40, 1, 0.3, 460),
@@ -104,6 +105,7 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', on 
   sun.shadow.normalBias = 0.05;
   Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 110 });
   scene.add(air, sun, sun.target);
+  own(brightRoom(renderer, scene, air));
   const baked = [],
     make = (build) => {
       const one = bake(build(new Group()) ?? new Group(), solid, glow);

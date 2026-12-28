@@ -27,6 +27,7 @@ import { recolour } from '../critters/recolour.js';
 import { buildAny } from '../critters/things.js';
 import { SIDE, UP, WHEELS, WINGS } from './facing.js';
 import { artOf, TINTS } from './magicPlan.js';
+import { glossy, brightRoom } from '../../shared/polish.js';
 
 const lerp = (a, b, t) => a + (b - a) * t,
   ease = (t) => t * t * (3 - 2 * t),
@@ -72,7 +73,7 @@ export function createMagicWorld(canvas, { reduced = false, onLost } = {}) {
       owned.push(thing);
       return thing;
     },
-    solid = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.55 })),
+    solid = own(glossy()),
     glow = own(new MeshBasicMaterial({ vertexColors: true }));
   const scene = new Scene(),
     camera = new PerspectiveCamera(30, 1, 0.5, 160),
@@ -80,6 +81,7 @@ export function createMagicWorld(canvas, { reduced = false, onLost } = {}) {
     sun = new DirectionalLight('#fff4d8', 2.2);
   sun.position.set(-7, 12, 12);
   scene.add(air, sun);
+  own(brightRoom(renderer, scene, air));
   const backs = Object.fromEntries(
     Object.entries(SKY).map(([id, [top, bottom]]) => {
       const c = document.createElement('canvas');

@@ -37,6 +37,7 @@ import {
 import { buildFriend } from './friendModels.js';
 import { buildLift, buildRoom, buildTrolley } from './garageRoom.js';
 import { factsOf } from './garagePlan.js';
+import { glossy, brightRoom } from '../../shared/polish.js';
 
 const lerp = (a, b, t) => a + (b - a) * t,
   smooth = (t) => t * t * (3 - 2 * t),
@@ -71,7 +72,7 @@ export function createGarageWorld(canvas, { reduced = false, driver = 'amari', o
   renderer.shadowMap.enabled = !light;
   renderer.shadowMap.type = PCFShadowMap;
   const k = questKit(),
-    solid = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.03 })),
+    solid = own(glossy()),
     glow = own(new MeshBasicMaterial({ vertexColors: true })),
     scene = new Scene(),
     camera = new PerspectiveCamera(34, 1, 0.1, 80),
@@ -84,6 +85,7 @@ export function createGarageWorld(canvas, { reduced = false, driver = 'amari', o
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -4 });
   sun.shadow.normalBias = 0.03;
   scene.add(air, sun, sun.target);
+  own(brightRoom(renderer, scene, air));
   const make = (group) => bake(group, solid, glow),
     room = make(buildRoom(k)),
     trolley = make(buildTrolley(k)),

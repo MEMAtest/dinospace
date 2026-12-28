@@ -7,7 +7,6 @@ import {
   InstancedMesh,
   Matrix4,
   MeshBasicMaterial,
-  MeshStandardMaterial,
   PCFShadowMap,
   PerspectiveCamera,
   Quaternion,
@@ -19,6 +18,7 @@ import {
 } from 'three';
 import { isLightDevice, sharpness } from '../../shared/graphics.js';
 import { TAU, questKit } from '../worldquest/questKit.js';
+import { glossy, brightRoom } from '../../shared/polish.js';
 
 export const lerp = (a, b, t) => a + (b - a) * t,
   clamp = (v, low, high) => Math.min(high, Math.max(low, v)),
@@ -58,7 +58,7 @@ export function createStage(canvas, { reduced = false, onLost, tick, reach = 20 
   renderer.shadowMap.type = PCFShadowMap;
   const k = questKit(),
     low = questKit({ low: true }),
-    solid = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.02 })),
+    solid = own(glossy()),
     glow = own(new MeshBasicMaterial({ vertexColors: true })),
     scene = new Scene(),
     camera = new PerspectiveCamera(42, 1, 0.3, 460),
@@ -71,6 +71,7 @@ export function createStage(canvas, { reduced = false, onLost, tick, reach = 20 
   Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 100 });
   scene.fog = new Fog('#cfeee0', 70, 230);
   scene.add(air, sun, sun.target);
+  own(brightRoom(renderer, scene, air));
 
   // The light of a place: the air above and below, and the sun.
   function light3([above, below, much], [colour, strong]) {

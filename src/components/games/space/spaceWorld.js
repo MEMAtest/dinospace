@@ -1,5 +1,6 @@
 import { DirectionalLight, Fog, Group, HemisphereLight, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { unbake } from '../../little/games/train/trainModels.js';
+import { brightRoom } from '../../shared/polish.js';
 import { isLightDevice, sharpness } from '../../shared/graphics.js';
 import { makeCamp } from './camp/alienCamp.js';
 import { CAMP } from './camp/campPlan.js';
@@ -73,8 +74,9 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
   scene.add(air, sun, sun.target);
 
   // ---- the parts
-  const tools = makeTools(scene, reduced),
-    hand = new Group(),
+  const tools = makeTools(scene, reduced);
+  tools.own(brightRoom(renderer, scene, air));
+  const hand = new Group(),
     shared = { S, scene, camera, reduced, light, who, on, go, walk, hand, tools };
   shared.sky = makeSky(shared);
   shared.ship = makeShip(shared);

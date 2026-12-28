@@ -27,6 +27,7 @@ import { clamp, createActor, ease, lerp, takes } from './storyActor.js';
 import { placeOf } from './storyPlan.js';
 import { SETS, buildSet, stars } from './storySets.js';
 import { buildStar } from './storyModels.js';
+import { glossy, brightRoom } from '../../shared/polish.js';
 
 const PARTY = ['#ff5d6c', '#ffe04a', '#5fe07a', '#4fc3ff', '#c78bff'];
 const NIGHT = ['#10164a', '#4b3f9e'],
@@ -61,7 +62,7 @@ export function createStoryWorld(canvas, { reduced = false, onLost } = {}) {
       owned.push(thing);
       return thing;
     },
-    solid = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.55 })),
+    solid = own(glossy()),
     glow = own(new MeshBasicMaterial({ vertexColors: true }));
   const scene = new Scene(),
     camera = new PerspectiveCamera(30, 1, 0.5, 200),
@@ -70,6 +71,7 @@ export function createStoryWorld(canvas, { reduced = false, onLost } = {}) {
     flash = new AmbientLight('#dfe8ff', 0);
   sun.position.set(-7, 12, 12);
   scene.add(air, sun, flash);
+  own(brightRoom(renderer, scene, air));
 
   // ---- the set ---------------------------------------------------------------------------------
   const skies = new Map();

@@ -35,6 +35,7 @@ import { buildLand } from './parkLand.js';
 import { spotsOn } from './parkSpots.js';
 import { PARK_JOBS } from './jobs/parkJobs.js';
 import { FOOD_MODEL, LOOP, PANELS, buildPanel, dressHome, makeRoad, odd, skyMap } from './parkModels.js';
+import { glossy, brightRoom } from '../../shared/polish.js';
 
 const lerp = (a, b, t) => a + (b - a) * t,
   clamp = (v, low, high) => Math.min(high, Math.max(low, v)),
@@ -66,7 +67,7 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
       owned.push(thing);
       return thing;
     };
-  const solid = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.02 })),
+  const solid = own(glossy()),
     glow = own(new MeshBasicMaterial({ vertexColors: true }));
   const scene = new Scene(),
     camera = new PerspectiveCamera(42, 1, 0.3, 420),
@@ -80,6 +81,7 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
   sun.shadow.normalBias = 0.05;
   Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 90 });
   scene.add(air, sun, sun.target);
+  own(brightRoom(renderer, scene, air));
 
   const { burst, sparks, bits } = makeSparks(scene, own, reduced),
     v3 = new Vector3();

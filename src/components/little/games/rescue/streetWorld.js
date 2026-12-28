@@ -55,6 +55,7 @@ import {
   numberPlate,
   slotAt,
 } from './streetModels.js';
+import { glossy, brightRoom } from '../../../shared/polish.js';
 
 const lerp = (a, b, t) => a + (b - a) * t,
   clamp = (v, low, high) => Math.min(high, Math.max(low, v)),
@@ -93,7 +94,7 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
       owned.push(thing);
       return thing;
     };
-  const solid = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.03 })),
+  const solid = own(glossy()),
     glow = own(new MeshBasicMaterial({ vertexColors: true })),
     flat = own(new MeshStandardMaterial({ roughness: 0.95 }));
   const scene = new Scene(),
@@ -106,6 +107,7 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.05;
   scene.add(air, sun, sun.target);
+  own(brightRoom(renderer, scene, air));
   const skies = new Map(),
     sky = (id) => {
       if (!skies.has(id)) skies.set(id, own(paintSky(id, odd)));
