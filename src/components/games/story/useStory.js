@@ -105,8 +105,14 @@ export function useStory({ playerId, big, world, crew, narrator, playSfx, letter
     } else next();
   };
   const tapSlot = (slot) => {
-    if (now.current.mode !== 'write') return;
+    const { mode, spell } = now.current;
+    if (mode !== 'write') return;
     playSfx?.('tap');
+    // A word that he has begun is written first. Tapping that word itself chooses another one.
+    if (spell && !spell.done && spell.slot !== slot) {
+      say(spellLine(spell.id));
+      return;
+    }
     put({ slot, spell: null });
     if (ASK[slot]) say(ASK[slot]);
   };

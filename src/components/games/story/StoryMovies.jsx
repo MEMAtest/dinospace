@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Film, Pencil, Play, Plus, Square, Volume2, VolumeX } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
+import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
 import HandHint from '../../little/HandHint.jsx';
 import ShopHelp from '../../little/games/shop/ShopHelp.jsx';
 import { keepVoices } from '../../../data/keepVoices.js';
@@ -127,6 +128,8 @@ function Studio(props) {
     return () => window.removeEventListener('keydown', press);
   }, []);
   const steps = stepsFor(big);
+  // The second tap of a double tap must not press whatever has just appeared under the finger.
+  const steady = useSteadyTaps([mode, s.shelf, s.crammed, help, own, slot, Boolean(spell)].join());
 
   return (
     <div
@@ -137,6 +140,8 @@ function Studio(props) {
       data-page={lineId}
       data-little={!big || undefined}
       data-typing={own || Boolean(spell) || undefined}
+      onPointerDownCapture={steady.onPointerDownCapture}
+      onClickCapture={steady.onClickCapture}
     >
       <header className="little-focus-header game-back-bar">
         <GameBackButton onClick={onBack} />

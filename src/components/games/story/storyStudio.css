@@ -6,9 +6,12 @@
   background: #cfe8ff center / cover;
 }
 .stories-focus-cover.ss-scene img {
-  width: auto;
-  height: 78%;
+  position: absolute;
+  inset: auto 0 3%;
+  width: 100%;
+  height: 80%;
   object-fit: contain;
+  object-position: bottom;
 }
 .stories-focus-library .ss-make .stories-focus-book,
 .ss-films .stories-focus-book {
