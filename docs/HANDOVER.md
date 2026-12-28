@@ -66,6 +66,15 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## Time Teller is a day to live (v235, 28 December 2026)
+
+- Time Teller used to be a clock with cards and a quiz. It is a 3D street now, for both boys: six places of one day stand along a road, and **turning the hands of the clock walks both brothers along it**. The sun, the moon and the light follow the hour. At each place there are three things to tap (open the curtain, pour the milk, put out the candles), then a photo with its time on it. In the evening the hands move the whole day once more.
+- **Six days**: school, beach, snow, birthday, farm, camping. Two are open at first, each new day opens one more. 25 things to do; the hours are different each time.
+- **Five kinds of asking**, taking turns: turn the hands to the time; choose the clock that fits; stop the running clock at the right moment; what do we do at this time?; so many hours later. Five levels: o'clock, half past, quarters, digital time, "3 hours later". Askia has the short hand only. A level goes up after four good moments and down after two poor ones.
+- Nothing starts by itself: the clock runs only after the green button, and he goes on himself.
+- Code: `src/components/games/time/` — `dayPlan.js` (days, hours, questions, save `<id>_time_days_v1`; no pictures, tested in `test/timeDays.test.mjs`), `dayWords.js`, `dayKids.js` (the brothers and their clothes), `daySets.js` (19 places), `dayScenes.js` (what can be done there), `dayStreet.js` (road, hills, sky by the hour), `dayWorld.js`, `dayGame.js` (what happens next), `useDay.js`, `TimeTeller.jsx`, `DayAsk.jsx`, `DayPicker.jsx`, `DayClock.jsx` + `Hands.jsx` + `dayMaths.js` (the clock itself), `time.css`. Postcards: `public/art/days/`.
+- The old progress sets the first level. Clock badges come after the first, third and sixth day; old ones stay.
+
 ## Eagle Eyes is a safari (v234, 28 December 2026)
 
 - Eagle Eyes used to be a map with two flat games behind it (Spot the Difference, Odd One Out). It is one 3D game now, for both boys: an eagle with goggles flies to a place, there are five stops on each trip, and everybody who is found is photographed. The photos are real pictures of the scene.
