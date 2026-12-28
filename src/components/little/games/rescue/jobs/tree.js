@@ -33,6 +33,7 @@ const line = (k, g) => {
   const m = k.hoop(g, R + 0.03, 0.055, k.paint('#fff36b', true), 0, 0, 0);
   m.rotation.y = Math.PI / 2;
 };
+const stem = (k, g) => k.drum(g, 0.035, 0.035, 1.7, '#ffffff', 0, 0.85, 0, 8);
 const saw = (k, g) => {
   k.box(g, 0.05, 0.3, 2.7, '#e8eefb', 0, 0, 0, 0.02);
   for (let i = 0; i < 12; i += 1) k.cone(g, 0.09, 0.16, '#cfd8ee', 0, -0.2, -1.2 + i * 0.22, 4).rotation.x = Math.PI;
@@ -58,6 +59,7 @@ export function treeJob(ctx, home, safe) {
     n,
     g: put(line, placeOf(n), HIGH, Z),
     plate: named ? sign(n, placeOf(n), HIGH + 1.15, Z + 0.1, 0.36) : null,
+    stem: named ? put(stem, placeOf(n), HIGH + 0.4, Z) : null,
   }));
   const blade = put(saw, 0, 0, 0),
     pet = safe ? null : ctx.pet(home.pet.id);
@@ -76,6 +78,10 @@ export function treeJob(ctx, home, safe) {
     shake = 0;
   const goal = () => home.cuts[done],
     pullSaw = makeSaw({
+      on: (px, py) => {
+        const p = ctx.project(spot(cutting ?? 0));
+        return Math.hypot(p.x - px, p.y - py) < Math.max(95, ctx.size().height * 0.16);
+      },
       far: () => Math.min(90, ctx.size().width * 0.085),
       onPull() {
         if (cutting === null) return;
@@ -102,21 +108,24 @@ export function treeJob(ctx, home, safe) {
       deep = 0;
       ctx.tell(JOB_WORDS.toAndFro, 'chime');
     },
-    spot = (n) => new Vector3(x + placeOf(n), HIGH + (named ? 0.7 : 0.2), Z + 0.3);
+    // On a narrow screen the numbers stand in two rows, so that each is big enough to touch.
+    narrow = () => named && ctx.size().width < ctx.size().height * 0.8,
+    plateHigh = (n) => HIGH + (narrow() ? (n % 2 ? 1.2 : 2.15) : 1.15),
+    spot = (n) => new Vector3(x + placeOf(n), narrow() ? plateHigh(n) : HIGH + (named ? 0.7 : 0.2), Z + 0.3);
   return {
     guest: pet,
-    look: { mid: 7, wide: 17.6, tall: 14, high: 9.2, up: 2 },
+    look: { mid: 7, wide: 17.6, tall: 11.6, high: 9.2, up: 2 },
     ask: () => (cutting !== null ? [JOB_WORDS.toAndFro] : named ? [cutWord(goal() ?? 1)] : [JOB_WORDS.saw]),
     down(px, py) {
       if (cutting !== null) {
-        pullSaw.down(px);
+        pullSaw.down(px, py);
         return;
       }
       const best = lines
         .filter(({ n }) => !home.cuts.slice(0, done).includes(n))
         .map(({ n }) => {
           const p = ctx.project(spot(n));
-          return { n, far: Math.hypot((p.x - px) * 1.6, (p.y - py) * 0.7) };
+          return { n, far: narrow() ? Math.hypot(p.x - px, p.y - py) : Math.hypot((p.x - px) * 1.6, (p.y - py) * 0.7) };
         })
         .sort((a, b) => a.far - b.far)[0];
       if (best && best.far < Math.max(70, ctx.size().height * 0.13)) begin(best.n);
@@ -137,10 +146,15 @@ export function treeJob(ctx, home, safe) {
       blade.visible = cutting !== null;
       if (cutting !== null)
         blade.position.set(placeOf(cutting) + go * 0.8, HIGH + R + 0.18 - (deep / home.strokes) * R * 1.7, Z + 0.25 + go * 0.45);
-      lines.forEach(({ n, g, plate }) => {
+      lines.forEach(({ n, g, plate, stem: under }) => {
         const past = home.cuts.slice(0, done).includes(n) || done === home.cuts.length;
         g.visible = !past && (named ? n === cutting : ctx.active());
-        if (plate) plate.visible = !past;
+        if (plate) {
+          plate.visible = !past;
+          plate.position.y = plateHigh(n);
+          plate.scale.setScalar(narrow() ? 0.56 : 0.36);
+          under.visible = !past && narrow() && n % 2 === 0;
+        }
         g.scale.setScalar(named || ctx.reduced ? 1 : 1 + Math.sin(clock * 5) * 0.05);
       });
       const clear = done === home.cuts.length;

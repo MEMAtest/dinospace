@@ -7,7 +7,7 @@ const START = -1.8,
   ROAD_Z = 1.75,
   DEEP = 5.2,
   TOP = 0.1;
-const COLOURS = ['#ff8a2a', '#19b58c', '#8a63e0', '#ff5d73', '#3f8cff'];
+const COLOURS = ['#ff8a2a', '#19b58c', '#8a63e0', '#ff5d73', '#3f8cff', '#e0b400'];
 const banks = (k, g) => {
   k.pane(g, WIDE, 0.05, 11, '#38a8e8', WIDE / 2, 0.045, 1.4);
   for (let i = 0; i < 9; i += 1) k.pane(g, 0.7, 0.02, 0.08, '#c6efff', 0.8 + ((i * 1.7) % (WIDE - 1.6)), 0.08, -3.4 + i * 1.2);
@@ -63,9 +63,7 @@ export function bridgeJob(ctx, home, safe) {
   }
   const plates =
       big && !safe
-        ? Array.from({ length: home.gap }, (_, i) =>
-            sign(i + 1, START + (i + 0.5) * unit, 0.42, -1.35, Math.min(0.3, unit * 0.42)),
-          )
+        ? Array.from({ length: home.gap }, (_, i) => sign(i + 1, START + (i + 0.5) * unit, 0.5, 3.7, Math.min(0.42, unit * 0.46)))
         : [],
     things = [],
     holes = [];
@@ -82,7 +80,7 @@ export function bridgeJob(ctx, home, safe) {
         things.push({
           i,
           n,
-          g: put(board(n, unit, COLOURS[(n + 1) % COLOURS.length]), rest.x, rest.y, rest.z),
+          g: put(board(n, unit, COLOURS[i % COLOURS.length]), rest.x, rest.y, rest.z),
           rest,
           at: rest.clone(),
           in: false,

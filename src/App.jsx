@@ -502,6 +502,9 @@ export default function App() {
   const toggleSound = useCallback(() => setSoundOn((prev) => !prev), []);
   useEffect(() => { saveSafe(SOUND_PREFERENCE_KEY, soundOn); }, [soundOn]);
   const routeRef = useRef(route);
+  // When this screen came. The second tap on a game's Back must not go on from home to "who is playing?".
+  const cameAt = useRef(0);
+  useLayoutEffect(() => { cameAt.current = performance.now(); }, [route.name, route.id]);
   useEffect(() => { routeRef.current = route; }, [route]);
 
   useEffect(() => { document.title = 'Amari Discovery'; }, []);
@@ -534,6 +537,7 @@ export default function App() {
   }, [navigate]);
 
   const switchPlayer = useCallback(() => {
+    if (performance.now() - cameAt.current < 900) return;
     playSfx('click');
     backToStart();
   }, [backToStart, playSfx]);
