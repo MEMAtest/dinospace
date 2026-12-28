@@ -66,6 +66,17 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## Star Racers has more kinds of drive (v238, 28 December 2026)
+
+Every second go used to be the same race. Now the green Go button plays the next kind in a round of six, shown by the picture beside it (tap the picture to choose another).
+
+- **Amari:** race, delivery, jumps and blocks, word hunt, race, number trail. **Askia:** race, delivery, jumps and blocks, balloon hunt, race, number trail. The very first go is always the race.
+- **Fetching drives:** the thing he needs is never in the lane he is already in, so he always has to steer. What he gets flies into the trailer. Two misses in a row: only the right one is left, with a green arrow. When there are no rows to spare, the other lanes are blocked. So he always gets there.
+- **Jumps and blocks:** the car stops by itself before a block or a log and waits; a hand shows the button. A press on Jump a bit early is kept for the right moment. A small child who only taps knocks the block over after nine knocks.
+- **Nothing plays itself:** after nine seconds without a touch the car stops.
+- **Code:** `racer/runPlan.js` (what is asked and what stands on the road; pure, tested), `runRoad.js` (the 3D things, stopping, jumping, trailer), `runGame.js` (what happens and what is said), `RunBoard.jsx` (the board at the top), `runModels.js`. The race itself, Build and Race and Draw and Drive use the same engine without a `job`.
+- **To add a kind:** a `kind` in `makeRun`, its place in `DRIVES`, its word in `DRIVE_WORD` and its picture in `DRIVE`, then make the voices. The save is the same as before (`<player>_racer_v1`).
+
 ## Pattern Parade is a carnival (v237, 28 December 2026)
 
 - **It is now one 3D game** (id still `pattern`; the picture quiz is gone). One carnival is a march past five stops to a fairground. At each stop he makes something, and it joins the parade as a wagon. Nothing marches by itself: each tap on the drum is one step and the next beat of a real tune.
