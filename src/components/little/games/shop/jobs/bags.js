@@ -3,18 +3,22 @@ import { makeChoose } from '../../../../games/jobs/jobKit.js';
 import { JOB_SAY, NUMBERS } from './jobWords.js';
 
 // Party bags: every friend gets the same. One for you, one for you … And how many is that for each?
+const MATS = ['#ffb3c1', '#a9dcff', '#c9f0b4', '#dccbff'];
 export function bagsJob(ctx, plan, { good, bag, pet, pets }, kept = { out: 0 }) {
   const { n, each, ask } = plan,
     many = n * each,
-    gap = ctx.tall ? Math.min(2.3, 5.4 / n) : 2.35,
+    // So many lie side by side in front of one bag. The groups must stay well apart.
+    across = ctx.tall || n > 3 || each < 3 ? 2 : 3,
+    gap = ctx.tall ? Math.min(2.3, 5.8 / n) : across === 3 ? 3 : 2.3,
     xs = row(n, gap),
     rear = -0.9,
-    small = 0.76,
-    step = ctx.tall ? 0.72 : 0.78,
-    across = ctx.tall ? Math.min(2, Math.max(1, Math.floor(gap / 0.72))) : 3;
+    small = ctx.tall && n > 3 ? 0.56 : 0.72,
+    step = Math.min(0.78, (gap - 0.5) / across);
+  const mat = 0.8 + (Math.ceil(each / across) - 1) * 0.72;
   const homes = xs.map((x, i) => {
     pet(ctx, pets[i], [x, 1.25, rear - 0.9], 1.7);
     bag(ctx, [x, 0, rear], 1.25);
+    ctx.put((k, g) => (k.box(g, gap - 0.22, 0.05, mat, MATS[i], 0, 0.02, 0, 0.02).castShadow = false), x, 0, 0.02 + mat / 2);
     return { id: i, x, at: V(x, 0.6, rear), have: 0 };
   });
   // What they have got lies in front of their bag, so that he can count it.
@@ -29,9 +33,10 @@ export function bagsJob(ctx, plan, { good, bag, pet, pets }, kept = { out: 0 }) 
       const full = Math.ceil(many / line),
         r = Math.floor(i / line),
         here = r === full - 1 ? many - r * line : line;
-      return [((i % line) - (here - 1) / 2) * (ctx.tall ? 0.86 : 1), 0, deep + 1.4 + r * 0.9];
+      return [((i % line) - (here - 1) / 2) * (ctx.tall ? 0.86 : 1), 0, deep + 1.8 + r * 0.9];
     };
-  const last = heapAt(many - 1)[2];
+  const last = heapAt(many - 1)[2],
+    half = Math.max(xs.at(-1) + gap / 2, -heapAt(0)[0] + 0.55);
   const all = Array.from({ length: many }, (_, i) => ({
     id: i,
     g: good(ctx, plan.good, heapAt(i), small),
@@ -86,9 +91,9 @@ export function bagsJob(ctx, plan, { good, bag, pet, pets }, kept = { out: 0 }) 
       list = [low, low + 1, low + 2],
       x = row(3, ctx.tall ? 1.5 : 1.9);
     signs = list.map((v, i) => {
-      const g = ctx.sign(v, '#3565cf', x[i], 0.65, deep + 1.7, 0.6);
+      const g = ctx.sign(v, '#3565cf', x[i], 0.65, deep + 1.9, 0.6);
       ctx.hop(g, 0.3);
-      return { v, g, at: V(x[i], 0.65, deep + 1.7) };
+      return { v, g, at: V(x[i], 0.65, deep + 1.9) };
     });
     ctx.say(JOB_SAY.bagsAsk);
   }
@@ -117,7 +122,7 @@ export function bagsJob(ctx, plan, { good, bag, pet, pets }, kept = { out: 0 }) 
   const next = () =>
     phase === 'deal' ? homes.find(({ have }) => have === fewest()) : phase === 'count' ? signs.find(({ v }) => v === each) : null;
   return {
-    look: { x0: xs[0] - 1, x1: xs.at(-1) + 1, y1: 2, z: last + 0.55, back: rear - 0.8 },
+    look: { x0: -half, x1: half, y1: 2, z: last + 0.55, back: rear - 0.8 },
     ask: () => [phase === 'count' ? JOB_SAY.bagsAsk : JOB_SAY.bags],
     ...choose,
     down(px, py) {
