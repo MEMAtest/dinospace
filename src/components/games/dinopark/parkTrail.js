@@ -1,5 +1,5 @@
 import { Box3, CircleGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
-import { InstancedMesh, BufferAttribute, BufferGeometry } from 'three';
+import { InstancedMesh, BufferAttribute, BufferGeometry, Color } from 'three';
 import { bake } from '../../little/games/train/trainModels.js';
 import { buildAny } from '../critters/things.js';
 import { buildDino } from '../dinos/dinos.js';
@@ -42,15 +42,26 @@ const WAYS = [
 ];
 const slots = (n) => (n === 2 ? [WAYS[0], WAYS[2]] : WAYS);
 export const REACH = 4.2; // how near he must ride to the end of a trail
+const CHOOSE = 9, // so near to a fork he looks for himself
+  BESIDE = 6.5; // so far from a trail he is still on it
+const MUD = new Color('#5c4326'),
+  SHINE = new Color('#ffcf3f');
+// How far a place is from a trail.
+const beside = ({ from, to }, x, z) => {
+  const dx = to[0] - from[0],
+    dz = to[1] - from[1],
+    t = clamp(((x - from[0]) * dx + (z - from[1]) * dz) / (dx * dx + dz * dz), 0, 1);
+  return Math.hypot(from[0] + dx * t - x, from[1] + dz * t - z);
+};
 
 // The footprints on the ground, the bushes at their ends, and the shadows in the mist.
 export function makeTrail(stage, start, first) {
   const { k, solid, glow, scene, own, burst } = stage,
     paint = own(
       new MeshBasicMaterial({
-        color: '#5c4326',
+        color: '#ffffff',
         transparent: true,
-        opacity: 0.8,
+        opacity: 0.86,
         depthWrite: false,
         polygonOffset: true,
         polygonOffsetFactor: -4,
@@ -71,10 +82,12 @@ export function makeTrail(stage, start, first) {
     q = new Quaternion(),
     UP = new Vector3(0, 1, 0),
     size = new Vector3(),
+    tint = new Color(),
     p = new Vector3();
   let legs = [], // every trail now on the ground: { kind, from, to, fork, gone }
     bushes = [],
-    frog = null;
+    frog = null,
+    help = false; // the right trail stays bright
   function draw(clock) {
     const n = Object.fromEntries(Object.keys(beds).map((id) => [id, 0]));
     for (const leg of legs) {
@@ -92,7 +105,11 @@ export function makeTrail(stage, start, first) {
         if (pop <= 0.01 || n[leg.kind] >= MANY) continue;
         p.set(leg.from[0] + dx * t + (dz / long) * s, 0.07, leg.from[1] + dz * t - (dx / long) * s);
         q.setFromAxisAngle(UP, turn);
-        m4.compose(p, q, size.setScalar(1.45 * pop));
+        // A light runs along every trail, the way the dinosaur went.
+        const wave = stage.reduced ? 0 : Math.max(0, Math.sin(clock * 3.2 - i * 0.75) - 0.35) / 0.65,
+          bright = help && leg.right && leg.fork >= 0 && !leg.done ? 0.6 + wave * 0.4 : leg.done ? 0 : wave * 0.75;
+        m4.compose(p, q, size.setScalar((1.45 + bright * 0.22) * pop));
+        beds[leg.kind].setColorAt(n[leg.kind], tint.copy(MUD).lerp(SHINE, bright));
         beds[leg.kind].setMatrixAt(n[leg.kind], m4);
         n[leg.kind] += 1;
       }
@@ -100,6 +117,7 @@ export function makeTrail(stage, start, first) {
     for (const [id, m] of Object.entries(beds)) {
       m.count = n[id];
       m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
   }
   const bushAt = ([x, z]) => {
@@ -192,6 +210,21 @@ export function makeTrail(stage, start, first) {
       if (way < forks.length) open(way, clock);
     },
     at: () => at,
+    help: (on) => (help = on),
+    // Where the arrow points. Along a trail it goes with him, also along a wrong one: finding that out is the game.
+    // Beside the trails it always brings him back to where they part.
+    way(x, z) {
+      if (!plan || !at) return null;
+      const far = Math.hypot(at[0] - x, at[1] - z);
+      if (far < CHOOSE) return null;
+      const on = legs
+        .filter((leg) => leg.fork >= 0 && !leg.gone && !leg.done)
+        .map((leg) => ({ leg, off: beside(leg, x, z) }))
+        .sort((a, b) => a.off - b.off)[0];
+      return on && on.off < BESIDE ? on.leg.to : at;
+    },
+    // How far he is from every trail.
+    astray: (x, z) => (plan ? Math.min(...legs.filter(({ gone }) => !gone).map((leg) => beside(leg, x, z))) : 0),
     rightEnd: () => legs.find((leg) => leg.fork >= 0 && leg.right && !leg.done)?.to ?? null,
     // Which trail he has come to the end of.
     reached(x, z) {

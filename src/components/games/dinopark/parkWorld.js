@@ -1,4 +1,4 @@
-import { Box3, CanvasTexture, CircleGeometry, ConeGeometry, Group, Mesh, MeshBasicMaterial, Plane } from 'three';
+import { Box3, CanvasTexture, CircleGeometry, Group, Mesh, MeshBasicMaterial, Plane } from 'three';
 import { PlaneGeometry, Raycaster, SRGBColorSpace, Vector2, Vector3 } from 'three';
 import { bake } from '../../little/games/train/trainModels.js';
 import { buildKid } from '../worldquest/crewModels.js';
@@ -14,7 +14,11 @@ import { buildBone } from './parkBones.js';
 import { makeDig } from './parkDig.js';
 import { buildFood } from './parkFood.js';
 import { makeFeast } from './parkFeast.js';
+import { makeGuide } from './parkGuide.js';
+import { makeLife } from './parkLife.js';
 import { dinoPicture, makeTrail } from './parkTrail.js';
+import { WONDERS } from './wonderList.js';
+import { makeWonders } from './parkWonders.js';
 
 // Where he sits on each of them: how far forward, and how high.
 const SEAT = Object.freeze({
@@ -40,7 +44,8 @@ const START = [22, 3],
   ],
   SITE = [60, -1],
   GLADE = [58, -36], // eggs, the bridge and the line
-  EDGE = [-14, 71, -56, 32],
+  EDGE = [-64, 100, -62, 44],
+  LOST = 24, // so far from the job the arrow brings him back
   SKY = ['day', 'sunset', 'day', 'night'],
   PACE = 9.5;
 
@@ -50,13 +55,13 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
 
   // ---- the land ---------------------------------------------------------------------------------
   disc(stage, '#69bb55', 0, -0.06, 0, 320);
-  for (let i = 0; i < 40; i += 1)
+  for (let i = 0; i < 84; i += 1)
     disc(
       stage,
       ['#5fb150', '#76c560', '#58a94f', '#80cc66'][i % 4],
-      -20 + odd(i) * 100,
-      -0.05 + i * 0.0006,
-      -66 + odd(i + 40) * 112,
+      -76 + odd(i) * 188,
+      -0.05 + i * 0.0004,
+      -74 + odd(i + 40) * 132,
       6 + odd(i + 3) * 9,
       5 + odd(i + 5) * 7,
     );
@@ -67,6 +72,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     feast = makeFeast(stage, PATCHES, HUNGRY),
     dig = makeDig(stage, SITE),
     babies = makeBabies(stage, HUNGRY),
+    wonders = makeWonders(stage, { on: (name, id) => on(name, id) }),
+    life = makeLife(stage, EDGE),
     glade = new Group();
   glade.position.set(GLADE[0], 0, GLADE[1]);
   scene.add(glade);
@@ -138,26 +145,32 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
         [SITE[0], SITE[1], 13],
         [GLADE[0], GLADE[1], 14],
         [38, -4, 10],
+        ...WONDERS.map(({ at, near }) => [...at, near + 1]),
       ],
       list = [],
       tall = (x, z) => !open.some(([a, b, r]) => Math.abs(a - x) < r + 3 && z > b - r - 2 && z < b + r + 17),
       low = (x, z) =>
-        ![[0, 0, 15], ...PATCHES.map(([a, b]) => [a, b, 9]), [...HUNGRY, 5], [...SITE, 11], [...GLADE, 10], [...START, 4]].some(
-          ([a, b, r]) => Math.hypot(a - x, b - z) < r,
-        ) &&
-        !(z < -10 && z > -44 && odd(x * 3 + z) > 0.35) &&
-        !(z <= -44 && z > -60);
+        ![
+          [0, 0, 15],
+          ...PATCHES.map(([a, b]) => [a, b, 9]),
+          [...HUNGRY, 5],
+          [...SITE, 11],
+          [...GLADE, 10],
+          [...START, 4],
+          ...WONDERS.map(({ at, near }) => [...at, near]),
+        ].some(([a, b, r]) => Math.hypot(a - x, b - z) < r) &&
+        !(x > -20 && x < 64 && ((z < -10 && z > -44 && odd(x * 3 + z) > 0.35) || (z <= -44 && z > -60)));
     const many = stage.light ? 0.6 : 1;
-    for (let i = 0; i < 330 * many; i += 1) {
-      const x = -52 + odd(i + 7) * 164,
-        z = -100 + odd(i + 300) * 168;
+    for (let i = 0; i < 520 * many; i += 1) {
+      const x = -98 + odd(i + 7) * 236,
+        z = -106 + odd(i + 300) * 190;
       // Big trees only where he cannot ride: a thin palm never hides him for long.
       const inside = x > EDGE[0] - 6 && x < EDGE[1] + 6 && z > EDGE[2] - 5 && z < EDGE[3] + 26;
       if (tall(x, z) && !(inside && i % 8)) list.push([inside || (i % 5) % 3 ? 'palm' : 'giant', x, z, 0.85 + odd(i) * 0.5, i]);
     }
-    for (let i = 0; i < 210 * many; i += 1) {
-      const x = -18 + odd(i + 90) * 94,
-        z = -62 + odd(i + 500) * 108;
+    for (let i = 0; i < 400 * many; i += 1) {
+      const x = -70 + odd(i + 90) * 178,
+        z = -68 + odd(i + 500) * 122;
       // No boulder where a baby may stand behind it.
       if (low(x, z) && !(i % 7 === 3 && Math.hypot(x - HUNGRY[0], z - HUNGRY[1]) < 19))
         list.push([['fern', 'leaves', 'bloom', 'rock', 'fern', 'mushroom', 'bloom'][i % 7], x, z, 0.8 + odd(i + 4) * 0.5, i]);
@@ -179,7 +192,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     mode = 'home', // home, ride, shadows, dig
     task = null, // find, feed or dig
     busy = false,
-    back = false, // he took a wrong way and must ride back
+    seek = null, // the wonder that the arrow shows him
+    strayed = 0, // how long he has been away from the footprints
     pointer = null,
     lead = false; // the arrow shows a small child the nearest baby
   function saddle(id) {
@@ -195,21 +209,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     mount.face = null;
     was?.leave();
   }
-  const guide = new Group(),
-    yellow = own(new MeshBasicMaterial({ color: '#ffd21f' })),
-    white = own(new MeshBasicMaterial({ color: '#ffffff' })),
-    tip = own(new ConeGeometry(1, 1.7, 3));
-  for (const [m, s, y] of [
-    [white, 1.28, 0],
-    [yellow, 0.95, 0.06],
-  ]) {
-    const one = new Mesh(tip, m);
-    one.rotation.set(Math.PI / 2, 0, 0);
-    one.scale.set(s, s, 0.12);
-    one.position.y = y;
-    guide.add(one);
-  }
-  scene.add(guide);
+  const guide = makeGuide(stage);
   const hit = new Raycaster(),
     ground = new Plane(new Vector3(0, 1, 0), 0),
     on2 = new Vector2(),
@@ -219,16 +219,24 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     if (mode !== 'ride' || busy) return null;
     if (task === 'babies') {
       if (babies.all()) return HUNGRY;
-      return pointer || lead ? babies.next(mount) : null;
+      return pointer || lead ? babies.next(mount) : far(HUNGRY) > LOST ? HUNGRY : null;
+    }
+    if (task === 'roam') {
+      const next = wonders.next(mount.x, mount.z);
+      // It does not change its mind at every step.
+      if (!seek || wonders.has(seek.id) || (next && far(next.at) < far(seek.at) * 0.55)) seek = next;
+      return seek && far(seek.at) > seek.near + 3 ? seek.at : null;
+    }
+    if (task === 'find') {
+      const at = trail.at();
+      if (pointer && (far(at) < 9 || (far(at) < 21 && trail.astray(mount.x, mount.z) < 6.5))) return pointer;
+      return trail.way(mount.x, mount.z);
     }
     if (pointer) return far(pointer) > 7 ? pointer : null;
     if (task === 'dig') return SITE;
     if (task === 'scene') return GLADE;
-    if (task === 'find') {
-      const at = trail.at();
-      return far(at) > (back ? 6 : 21) ? at : null;
-    }
-    return feast.carried() >= feast.need() && far(HUNGRY) > 7 ? HUNGRY : null;
+    if (feast.carried() >= feast.need()) return far(HUNGRY) > 7 ? HUNGRY : null;
+    return far(HUNGRY) > LOST ? HUNGRY : null;
   }
 
   // The picture moves under a finger that is held still, so its place is worked out again each time.
@@ -251,6 +259,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       } else mount.to = null;
     }
     mount.tick(dt, clock);
+    wonders.keepOut(mount);
     // Nobody rides through the one that is hungry.
     if ((task === 'feed' || task === 'babies') && far(HUNGRY) < 4.4) {
       const away = Math.atan2(mount.x - HUNGRY[0], mount.z - HUNGRY[1]);
@@ -269,14 +278,17 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     under.rotation.z = mount.turn;
     if (mode !== 'ride' || busy) return;
     if (task === 'find') {
+      strayed = trail.astray(mount.x, mount.z) > 12 ? strayed + dt : 0;
+      if (strayed > 3.5) {
+        strayed = -14;
+        on('astray');
+      }
       const leg = trail.reached(mount.x, mount.z);
       if (leg && leg.right) {
-        back = false;
         const next = trail.right(leg, clock);
         burst(new Vector3(leg.to[0], 1, leg.to[1]), 18, { speed: 5 });
         on('way', next);
       } else if (leg) {
-        back = true;
         trail.wrong(leg, clock, mount.x);
         on('wrong', leg.kind);
       }
@@ -388,14 +400,9 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     dig.tick(dt, clock);
     babies.tick(dt, clock, mount);
     jobs.tick(dt, clock);
-    const to = goal();
-    guide.visible = Boolean(to);
-    if (to) {
-      const a = Math.atan2(to[0] - mount.x, to[1] - mount.z),
-        r = 4.6 + (reduced ? 0 : Math.sin(clock * 5) * 0.4);
-      guide.position.set(mount.x + Math.sin(a) * r, 0.5, mount.z + Math.cos(a) * r);
-      guide.rotation.y = a;
-    }
+    wonders.tick(dt, clock, mount, mode === 'ride' && !busy);
+    life.tick(dt, clock, mount, mode === 'ride');
+    guide.tick(dt, clock, goal(), mount);
     if (!reduced && Math.random() < dt * 3)
       burst(smoke, 1, { colours: ['#d9d3d0', '#b9b3b3'], speed: 2, fall: -3.2, life: 4, size: 26 });
     stage.look(aim(), wantP, wantL, dt, { seconds: 1.3 });
@@ -425,8 +432,9 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       jobs.clear();
       mode = 'home';
       task = null;
-      busy = back = lead = false;
-      finger = steer = pointer = null;
+      busy = lead = false;
+      strayed = 0;
+      finger = steer = pointer = seek = null;
       [mount.x, mount.z, mount.turn, mount.to] = [4, 10.5, -0.7, null];
       mount.face = -0.7;
     },
@@ -443,6 +451,13 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       trail.begin({ forks, right, way }, stage.clock());
       if (way) [mount.x, mount.z] = [trail.at()[0], trail.at()[1] + 3];
     },
+    // Just riding about, to see what there is.
+    roam() {
+      task = 'roam';
+      mode = 'ride';
+      [mount.x, mount.z, mount.turn, mount.face] = [-15, 13, Math.PI, null];
+    },
+    wonders: (list) => wonders.found(list),
     feed(job, cap) {
       task = 'feed';
       mode = 'ride';
@@ -489,6 +504,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     },
     // Shows him where to go, when he has waited long or tried twice.
     point(what) {
+      trail.help(what === 'way');
       pointer = !what ? null : what === 'baby' ? true : what === 'way' ? trail.rightEnd() : feast.placeOf(what);
     },
     shadows(list) {
@@ -579,6 +595,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       glade: GLADE,
       babies: babies.places(),
       job: jobs.state(),
+      wonders: wonders.spots(),
       ratio: stage.ratio(),
       herd: camp.herd().map(({ key }) => key),
       info: { ...stage.renderer.info.render },
@@ -588,6 +605,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       mount?.leave();
       trail.clear();
       feast.clear();
+      wonders.dispose();
+      life.dispose();
       stage.dispose();
     },
   };

@@ -10,6 +10,7 @@ import { useLift } from '../dinos/useLift.js';
 import { useTalk } from '../dinos/useTalk.js';
 import { JOBS } from './parkDays.js';
 import { PARK, PRINTS } from './parkList.js';
+import { WONDERS } from './wonderList.js';
 import { PARK_LINES, SAY, TELL } from './parkSay.js';
 import { createParkWorld } from './parkWorld.js';
 import { usePark } from './usePark.js';
@@ -73,6 +74,17 @@ function Bones({ cards, pictures, wrong, glow, locked, choose }) {
   );
 }
 
+// What he has found when riding about. The rest is still a secret.
+const Found = ({ list }) => (
+  <ul className="dp-found" aria-label={`${list.length} of ${WONDERS.length} surprises found`}>
+    {WONDERS.map(({ id, pic }) => (
+      <li key={id} data-found={list.includes(id) || undefined}>
+        <span aria-hidden="true">{list.includes(id) ? pic : '?'}</span>
+      </li>
+    ))}
+  </ul>
+);
+
 function Park(props) {
   const { playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange } =
     props;
@@ -133,6 +145,8 @@ function Park(props) {
     act.current.on = game.event;
   });
 
+  const riding = view === 'ride' || view === 'roam';
+
   // ---- if he stops, the question again, then a hand and an arrow. Nothing ever plays for him. --------
   const active = ready && !broken && !help && view !== 'home' && !locked,
     sceneNow = `${view}-${save.day}-${at}-${way}-${step}`;
@@ -145,12 +159,12 @@ function Park(props) {
           return;
         }
         if (hint === 0) {
-          if (view === 'ride' && save.day === 1) say(SAY.touch);
+          if (view === 'roam' || (view === 'ride' && save.day === 1)) say(SAY.touch);
           else game.ask();
         }
         setHint((n) => n + 1);
       },
-      hint ? 6000 : view === 'ride' ? 7000 : little ? 9000 : 13000,
+      hint ? 6000 : riding ? 7000 : little ? 9000 : 13000,
     );
     return () => clearTimeout(timer);
   }, [active, hint, touches, sceneNow]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -174,7 +188,7 @@ function Park(props) {
   useEffect(() => {
     world.current?.point(meal.held ? null : lead);
   }, [lead, meal.held, sceneNow]);
-  const pointing = active && hint > 0 && (view === 'ride' || (view === 'scene' ? stuck : glow !== null));
+  const pointing = active && hint > 0 && (riding || (view === 'scene' ? stuck : glow !== null));
 
   // ---- where things are on the screen ------------------------------------------------------------------
   useEffect(() => {
@@ -228,7 +242,7 @@ function Park(props) {
   };
   const down = (event) => {
     const onScene = view === 'scene' && !locked;
-    if ((view !== 'ride' && !onScene) || finger.current !== null || event.button > 0) return;
+    if ((!riding && !onScene) || finger.current !== null || event.button > 0) return;
     if (event.target.closest('button') || help) return;
     finger.current = event.pointerId;
     event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -239,7 +253,7 @@ function Park(props) {
   };
   const move = (event) => {
     if (event.pointerId !== finger.current) return;
-    if (view === 'ride') world.current?.touch(...spotOf(event));
+    if (riding) world.current?.touch(...spotOf(event));
     if (view === 'scene') world.current?.job.move(...spotOf(event));
   };
   const up = (event) => {
@@ -285,7 +299,7 @@ function Park(props) {
       event.preventDefault();
       world.current?.job.step();
     }
-    if (view !== 'ride' || !way_) return;
+    if (!riding || !way_) return;
     event.preventDefault();
     held.current[on ? 'add' : 'delete'](event.key);
     const all = [...held.current];
@@ -302,14 +316,14 @@ function Park(props) {
   };
   // With a keyboard the arrow button is gone now, so the picture itself listens.
   useEffect(() => {
-    if (view === 'ride' && document.activeElement === document.body) host.current?.focus({ preventScroll: true });
-  }, [view]);
+    if (riding && document.activeElement === document.body) host.current?.focus({ preventScroll: true });
+  }, [riding]);
   const closeHelp = () => {
     setHelp(false);
     host.current?.focus({ preventScroll: true });
   };
   const getRoot = useCallback(() => root.current, []);
-  const showing = view !== 'home' && job && !(locked && view !== 'ride');
+  const showing = job && !(locked && view !== 'ride');
 
   return (
     <div
@@ -359,7 +373,7 @@ function Park(props) {
         ref={host}
         className="dr-stage"
         tabIndex={0}
-        aria-label={view === 'ride' ? 'Touch the ground to ride there, or use the arrow keys' : 'Dino Park'}
+        aria-label={riding ? 'Touch the ground to ride there, or use the arrow keys' : 'Dino Park'}
         onKeyDown={(event) => keys(event, true)}
         onKeyUp={(event) => keys(event, false)}
         onBlur={() => {
@@ -405,6 +419,22 @@ function Park(props) {
             <ArrowRight aria-hidden="true" />
           </button>
         )}
+        {!broken && view === 'home' && (
+          <button
+            type="button"
+            className="dp-roam"
+            data-tell="roam"
+            disabled={!ready}
+            onClick={game.roam}
+            aria-label="Ride about and explore"
+          >
+            <i aria-hidden="true">🧭</i>
+            <b aria-hidden="true">
+              {save.wonders.length}/{WONDERS.length}
+            </b>
+          </button>
+        )}
+        {view === 'roam' && <Found list={save.wonders} />}
         {showing && (
           <button type="button" className="dr-ask" data-tell="ask" onClick={touched(game.ask)} aria-label="Hear it again">
             {view === 'ride' && job.do === 'find' && <Print kind={PARK[job.dino].print} />}
@@ -452,9 +482,9 @@ function Park(props) {
         )}
         <HandHint
           show={pointing}
-          mode={view === 'ride' ? 'hold' : 'tap'}
+          mode={riding ? 'hold' : 'tap'}
           from={() =>
-            view === 'ride' || view === 'scene'
+            riding || view === 'scene'
               ? mark.current?.hidden
                 ? null
                 : mark.current

@@ -4,6 +4,7 @@ import { readRescue } from '../dinorescue/rescuePlan.js';
 import { isScene } from './jobs/dinoPlan.js';
 import { FORKS, JOBS, dayKinds, finishJob, keepPart, livesHere, readPark, serve, startDay, writePark } from './parkDays.js';
 import { BONES, PARK } from './parkList.js';
+import { WONDER_IDS, wonderOf } from './wonderList.js';
 import {
   JOB_SAY,
   SAY,
@@ -40,7 +41,8 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     [way, setWay] = useState(0),
     [pictures, setPictures] = useState({}),
     drawn = useRef({}),
-    live = useRef(0);
+    live = useRef(0),
+    roaming = useRef(false);
   const { say, then, soon, stop: hush } = talk;
   const store = useCallback(
     (next) => {
@@ -52,7 +54,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
   );
   // What he is doing now. It stays the same until he is home again, also when the save has gone on to the next job.
   const [doing, setDoing] = useState(null),
-    out = view === 'home' ? null : doing,
+    out = view === 'home' || view === 'roam' ? null : doing,
     job = out?.job ?? null;
   const draw = useCallback(
     (ids) => {
@@ -67,7 +69,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
   const everybody = useCallback(() => livesHere(now.current, rescued.saved), [rescued]);
   // Everybody at home, but not the one who is lost just now.
   const gather = useCallback(() => {
-    const { jobs, at, ride, day } = now.current,
+    const { jobs, at, ride, day, wonders } = now.current,
       gone = jobs?.[at]?.do === 'find' ? jobs[at].dino : null;
     world.current?.home(
       everybody().filter((id) => id !== gone),
@@ -75,9 +77,11 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
       ride,
       day - 1,
     );
+    world.current?.wonders(wonders);
   }, [everybody, rescued, world]);
   const reset = useCallback(() => {
     live.current += 1;
+    roaming.current = false;
     missedSoFar.current = 0;
     setLocked(false);
     setWrong([]);
@@ -218,7 +222,20 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     if (day === 1) then(SAY.touch);
   }, [asking, draw, everybody, gather, hush, little, playSfx, reset, say, store, then, world]);
 
+  // Off without a job, to look about.
+  const roam = useCallback(() => {
+    hush();
+    reset();
+    gather();
+    roaming.current = true;
+    world.current.roam();
+    playSfx?.('launch');
+    setView('roam');
+    say(now.current.wonders.length < WONDER_IDS.length ? SAY.roam : SAY.roamAll);
+  }, [gather, hush, playSfx, reset, say, world]);
+
   const ask = useCallback(() => {
+    if (view === 'roam') say(SAY.touch);
     if (!job || locked) return;
     if (view === 'shadows') say(shadowOf(job.dino));
     else if (view === 'dig') say(SAY.bones);
@@ -234,7 +251,21 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
         one = jobs?.[at],
         w = world.current,
         mine = live.current;
+      if (name === 'wonder') {
+        const { wonders } = now.current,
+          fresh = !wonders.includes(detail);
+        playSfx?.(fresh ? 'success' : 'sparkle');
+        if (fresh) store({ ...now.current, wonders: [...wonders, detail] });
+        // On a job he hears about it only the first time.
+        if (fresh || roaming.current) say(wonderOf(detail).line);
+        if (!fresh || now.current.wonders.length < WONDER_IDS.length) return;
+        then({ wait: 0.6 }, SAY.allFound);
+        for (const ms of [3200, 4300, 5400]) soon(ms, () => mine === live.current && w.party());
+        onCelebrate?.('Great explorer!', 1, 0, GAME, { quiet: true, rewardToken: rewardClaimToken(GAME, 'wonders') });
+        return;
+      }
       if (!one) return;
+      if (name === 'astray') say(SAY.astray);
       if (name === 'wrong') {
         miss();
         playSfx?.('boing');
@@ -333,7 +364,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
         say(SAY.bones);
       }
     },
-    [finish, miss, playSfx, say, store, world],
+    [finish, miss, onCelebrate, playSfx, say, soon, store, then, world],
   );
   const choose = useCallback(
     (id) => {
@@ -439,6 +470,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     level: out?.level ?? save.level,
     here: livesHere(save, rescued.saved).length + rescued.eggs.length,
     start,
+    roam,
     toHome,
     ask,
     event,

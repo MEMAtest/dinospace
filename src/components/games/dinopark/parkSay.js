@@ -1,5 +1,6 @@
 // Everything Dino Park says. Every line is recorded.
 import { DINO_NAME, camper } from '../dinorescue/rescueWords.js';
+import { WONDERS } from './wonderList.js';
 import { FOODS, ORDER, PARK, SKELETONS } from './parkList.js';
 
 const an = (id) => (/^[AEIOU]/.test(DINO_NAME[id]) ? 'an' : 'a');
@@ -51,6 +52,10 @@ export const SAY = Object.freeze({
   back: 'There is more to do in the park! Press the green arrow.',
   touch: 'Touch the ground to ride there!',
   which: 'Which way? Look for the same footprints.',
+  astray: 'Follow the yellow arrow! It takes you back to the footprints.',
+  roam: 'Off we go! What can you find? The yellow arrow shows you the way.',
+  roamAll: 'You have found everything in Dino Park! Ride wherever you like.',
+  allFound: 'You found every wonder in Dino Park! What an explorer!',
   frog: 'Ribbit! No dinosaur here. Those are not the right footprints!',
   yuck: 'Yuck! I don’t eat that!',
   more: 'Yum! A few more, please.',
@@ -64,6 +69,7 @@ export const SAY = Object.freeze({
 export const TELL = Object.freeze({
   ask: { word: 'Again', line: 'Tap this to hear it again.' },
   cards: { word: 'Choose', line: 'Tap the one that you think is right.' },
+  roam: { word: 'Explore', line: 'Tap this to ride about and look for surprises.' },
   go: { word: 'Go', line: 'Tap this to start the next job.' },
   help: { word: 'Help', line: 'What does everything do? Tap a picture and I will tell you.' },
   sound: { word: 'Sound', line: 'This turns the sound on and off.' },
@@ -73,6 +79,7 @@ export const PARK_LINES = Object.freeze([
     ...Object.values(SAY),
     ...Object.values(JOB_SAY),
     ...ORDER.flatMap((id) => [lost(id), shadowOf(id), found(id), factOf(id), hello(id), rideOn(id), hungry(id)]),
+    ...WONDERS.map(({ line }) => line),
     ...SKELETONS.map(digFor),
     ...MORE.slice(1).map((_, i) => count(i + 1)),
     ...NAMES.slice(1).map((_, i) => iWant(i + 1)),
