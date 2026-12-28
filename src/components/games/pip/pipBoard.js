@@ -117,12 +117,20 @@ export function createBoard(stage) {
       hats = new Map(),
       head = new Group(),
       load = made('battery', () => {}).clone(),
-      ring = made('ring', (g) => g.add(buildRing(k))).clone();
+      ring = made('ring', (g) => g.add(buildRing(k))).clone(),
+      // Which way he will go: an arrow on the ground in front of him.
+      way = made('way', (g) => {
+        for (const [colour, r, y] of [
+          ['#24305c', 0.15, 0.06],
+          ['#ffe14d', 0.1, 0.14],
+        ])
+          for (const s of [-1, 1]) k.limb(g, colour, [0.55, y, s * 0.72], [1.22, y, 0], r);
+      }).clone();
     bake(model, solid, glow);
     head.position.y = 1.44;
     load.scale.setScalar(0.62);
     ring.position.y = 0.45;
-    body.add(model, head, load, ring);
+    body.add(model, head, load, ring, way);
     body.scale.setScalar(BOT);
     root.add(body);
     return {
@@ -133,6 +141,7 @@ export function createBoard(stage) {
       hats,
       load,
       ring,
+      way,
       x: 0,
       y: 0,
       z: 0,
@@ -456,6 +465,7 @@ export function createBoard(stage) {
         model.scale.set(1 + bot.squash * 0.4, 1 - bot.squash, 1 + bot.squash * 0.4);
         bot.ring.visible = bot.swim > 0;
         bot.load.visible = bot.has;
+        bot.way.visible = facing && !bot.swim;
         bot.load.position.y = 1.5 + bot.tall + Math.sin(clock * 3 + i) * 0.04;
         bot.load.rotation.y = -bot.turn;
         model.userData.wheels.forEach((part) => {

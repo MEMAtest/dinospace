@@ -7,6 +7,7 @@ import HandHint from '../../little/HandHint.jsx';
 import { keepVoices } from '../../../data/keepVoices.js';
 import { useLift } from '../dinos/useLift.js';
 import { useTalk } from '../dinos/useTalk.js';
+import { apart } from './boxes.js';
 import { CardArt, PipStrip } from './PipCards.jsx';
 import { BRUSHES, EACH, ISLES, isOpen, nextIsle, runs } from './pipPlan.js';
 import { KITS, TOP_COUNT, cardSaid } from './pipRules.js';
@@ -100,7 +101,7 @@ function Game(props) {
     const timer = setInterval(() => {
       const w = world.current;
       if (!w?.settled()) return;
-      const list = SPOTS.map((id, i) => ({ id, i, ...w.where(i) })),
+      const list = apart(SPOTS.map((id, i) => ({ id, i, ...w.where(i) }))),
         at = w.bot(),
         now = [...list, at].map(({ x, y }) => `${Math.round(x)},${Math.round(y)}`).join();
       if (now !== was) {
@@ -126,7 +127,8 @@ function Game(props) {
             ? {
                 right: keys ? (left + width - keys.left + 8) / width : 0.02,
                 bottom: row ? (top + height - row.top + 6) / height : 0.03,
-                left: 0.015,
+                // All the islands keep clear of the ear too.
+                left: ui.open === null ? side / width : 0.015,
                 top: 0.03,
               }
             : {
@@ -400,12 +402,12 @@ function Game(props) {
                   type="button"
                   className="pi-play"
                   data-key="go"
-                  data-stop={(ui.running && !ui.busy) || undefined}
-                  disabled={ui.busy}
+                  data-stop={(bigKid && ui.running && !ui.busy) || undefined}
+                  disabled={ui.busy || (little && ui.running)}
                   onClick={() => press('go')}
-                  aria-label={ui.running ? 'Stop' : 'Go!'}
+                  aria-label={bigKid && ui.running ? 'Stop' : 'Go!'}
                 >
-                  {ui.running && !ui.busy ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
+                  {bigKid && ui.running && !ui.busy ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
                 </button>
               </div>
             </div>

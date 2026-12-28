@@ -344,6 +344,7 @@ export const newMaze = () => ({
   battery: null,
   twin: 0,
 });
+const SHORT = 5;
 export const BRUSHES = Object.freeze(['tree', 'sea', 'ground', 'battery', 'pip', 'plug']);
 // Pip, the battery and the plug always stand on ground, and never on top of each other.
 export function paintMaze(p, brush, c) {
@@ -356,6 +357,7 @@ export function paintMaze(p, brush, c) {
     // The same again takes it away.
     return { ...p, cells: put(p.cells[c] === one ? '.' : one) };
   }
+  if (brush === 'ground' && p.cells[c] === '.' && c !== p.battery) return p;
   if (brush === 'ground') return { ...p, cells: put('.'), battery: c === p.battery ? null : p.battery };
   if (brush === 'battery') return c === p.battery ? { ...p, battery: null } : taken ? p : { ...p, cells: put('.'), battery: c };
   if (taken) return p;
@@ -371,11 +373,12 @@ export function mendMaze(v) {
   return { ...newMaze(), cells: v.cells, start: v.start, goal: v.goal, battery };
 }
 // Can it be done with the cards that there are?
-export function mazePuzzle(p) {
+// His little brother can only be asked to visit a maze with a short way.
+export function mazePuzzle(p, little = false) {
   const way = solve(p, 'arrows'),
     counted = way && way.length > MOST ? solve(p, 'count') : null,
     best = counted ?? way;
-  if (!best || best.length > MOST) return null;
+  if (!best || best.length > MOST || (little && way.length > SHORT)) return null;
   return { p, kit: counted ? 'count' : 'arrows', slots: Math.min(MOST, best.length + 2), cards: [], signs: [], way: best };
 }
 

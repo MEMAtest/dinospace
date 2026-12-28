@@ -423,7 +423,8 @@
     max-width: calc(100% - 12px);
   }
   .pi-strip[data-many]:not([data-loop]) {
-    max-width: min(calc(100% - 12px), calc(var(--card) * 4 + 80px));
+    --card: clamp(36px, calc((100vw - 84px) / 7), 88px);
+    padding-inline: 7px;
   }
   .pi-game {
     --key: clamp(56px, 15.5vmin, 118px);
@@ -503,7 +504,7 @@
     flex-wrap: nowrap;
   }
   .pi-numbers button {
-    width: 40px;
+    width: 44px;
   }
   .pi-numbers {
     gap: 4px;

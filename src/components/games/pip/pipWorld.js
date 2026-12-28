@@ -15,7 +15,7 @@ import { EACH, ISLES } from './pipPlan.js';
 
 const APART = 11.4,
   LAND = 0.5, // how high an island is
-  SMALL = 0.72; // beside a board the machine is smaller, so that the board can be big
+  MACHINE = 0.72; // beside a board the machine is smaller, so that the board can be big
 export const SPOTS = [...ISLES, 'maze'];
 const SKY = ['day', 'sunset', 'night'],
   SEA = { day: '#37b6e6', sunset: '#2fbaff', night: '#3588c4' };
@@ -168,6 +168,8 @@ export function createPipWorld(canvas, { reduced = false, onLost } = {}) {
 
   // ---- where everything is --------------------------------------------------------------------------------------
   const tall = () => stage.size.height > stage.size.width * 1.02;
+  // On a telephone lying on its side there is little room, and the board matters more.
+  const small = () => (!tall() && stage.size.height < 440 ? 0.5 : MACHINE);
   function layout() {
     const { width, height } = stage.size,
       aspect = width / height,
@@ -175,8 +177,10 @@ export function createPipWorld(canvas, { reduced = false, onLost } = {}) {
     isles.forEach((one, i) => {
       const row = Math.floor(i / cols),
         inRow = Math.min(cols, isles.length - row * cols),
-        rows = Math.ceil(isles.length / cols);
-      one.at.set((i % cols) * APART - ((inRow - 1) * APART) / 2, 0, (row - (rows - 1) / 2) * (APART + 0.6));
+        rows = Math.ceil(isles.length / cols),
+        // Far enough apart that no machine hides the batteries of the one behind it.
+        deep = APART + (cols === 2 ? 4.4 : 2.6);
+      one.at.set((i % cols) * APART - ((inRow - 1) * APART) / 2, 0, (row - (rows - 1) / 2) * deep);
       one.root.position.copy(one.at);
     });
     let b = 0;
@@ -199,7 +203,7 @@ export function createPipWorld(canvas, { reduced = false, onLost } = {}) {
     if (!p) return;
     if (open === isles.length - 1) board.root.position.copy(at);
     else if (tall()) board.root.position.set(at.x, 0, at.z + 5 + (p.h * CELL) / 2);
-    else board.root.position.set(at.x + 5 + (p.w * CELL) / 2, 0, at.z + 0.6);
+    else board.root.position.set(at.x + 1.6 + 4.7 * small() + (p.w * CELL) / 2, 0, at.z + 0.6);
   }
   function aim() {
     const { width, height } = stage.size,
@@ -218,6 +222,7 @@ export function createPipWorld(canvas, { reduced = false, onLost } = {}) {
           points.push(new Vector3(at.x + s * 4.7, 0, at.z + 4.2), new Vector3(at.x + s * 2.6, id === 'maze' ? 3 : 7, at.z));
       });
       from = 25;
+      if (tall()) lean = 0.86;
     } else {
       const c = board.root.position,
         w = (p.w * CELL) / 2 + 0.15,
@@ -229,7 +234,10 @@ export function createPipWorld(canvas, { reduced = false, onLost } = {}) {
       if (open < isles.length - 1) {
         const { at } = isles[open];
         for (const s of [-1, 1])
-          points.push(new Vector3(at.x + s * 2.2, SMALL * 7, at.z), new Vector3(at.x + s * 2.9, 0, at.z + 2.9));
+          points.push(
+            new Vector3(at.x + s * 3 * small(), small() * 7, at.z),
+            new Vector3(at.x + s * 4 * small(), 0, at.z + 4 * small()),
+          );
       }
       mid.copy(c);
     }
@@ -260,7 +268,7 @@ export function createPipWorld(canvas, { reduced = false, onLost } = {}) {
       one.shown = goal > one.shown ? Math.min(1, one.shown + dt * 2.2) : Math.max(0, one.shown - dt * 3);
       one.root.visible = one.shown > 0.01 && !(open === i && one.id === 'maze');
       if (!one.root.visible) return;
-      one.size += ((open === i ? SMALL : 1) - one.size) * Math.min(1, dt * 4);
+      one.size += ((open === i ? small() : 1) - one.size) * Math.min(1, dt * 4);
       one.root.scale.setScalar(smooth(one.shown) * one.size);
       if (!one.machine) return;
       const shut = closed[i];
@@ -301,9 +309,9 @@ export function createPipWorld(canvas, { reduced = false, onLost } = {}) {
       const body = one.body ?? one.g;
       if (here) {
         const { at } = isles[open],
-          side = tall() ? [3.5, 1.2] : [2.9, 1.9],
+          side = tall() ? [3.5, 1.2] : [4 * small(), 2.6 * small()],
           hop = stands.joy > 0 && !reduced ? Math.abs(Math.sin(clock * 8)) * 0.8 : 0;
-        spare.set(at.x + side[0], LAND * SMALL + hop, at.z + side[1]);
+        spare.set(at.x + side[0], LAND * small() + hop, at.z + side[1]);
         const turn = tall() ? -2 : -1;
         if (one.rex) {
           Object.assign(one, { x: spare.x, y: spare.y, z: spare.z, face: turn, turn });
@@ -371,7 +379,7 @@ export function createPipWorld(canvas, { reduced = false, onLost } = {}) {
     deliver(done) {
       const one = isles[open],
         slot = Math.min(EACH - 1, one.lit % EACH),
-        to = one.cells[slot].g.position.clone().multiplyScalar(SMALL).add(one.root.position);
+        to = one.cells[slot].g.position.clone().multiplyScalar(small()).add(one.root.position);
       board.holding().forEach((p, i) => {
         const f = flying[i];
         f.from.copy(p);
