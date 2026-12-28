@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, Grid2x2, Hand, RotateCcw, Save } from 'lucide-react';
 import { MEMORY_LEVELS } from '../../data/index.js';
 import { buildSeededMemoryDeck, completeMemoryRun, getMemoryStorage, memoryStrategy, readMemoryPassport, readMemoryResume, safeSaveMemoryGameLevel } from '../../data/memoryMatchProgress.js';
@@ -17,9 +17,17 @@ import { useRoundHint } from '../little/useRoundHint.js';
 import MemoryTable from './memory/MemoryTable.jsx';
 import { FACES, cardArt } from './memory/memoryArt.js';
 import { boardMoves, defaultSize, other, playLevel, readTable, saveTable, sizesFor, winner } from './memory/memoryTable.js';
+import { ROUNDS, readShow, saveShow } from './memory/show/showPlan.js';
 import { OLDER_WORDS } from './olderWords.js';
 import scene from '../../assets/game-scenes/askia-memory-treehouse.webp';
 import './memory/memory.css';
+
+// The trick between two boards. If it cannot be fetched, the cards simply go on.
+function NoShow({ onNext }) {
+  useEffect(() => { onNext(); }, [onNext]);
+  return null;
+}
+const MemoryShow = lazy(() => import('./memory/show/MemoryShow.jsx').catch(() => ({ default: NoShow })));
 
 const ASKIA_MEMORY_LEVELS = [
   { id: 'askia-friends', name: 'Meet the Friends', emojis: ['🦕', '🚀', '🚒'] },
@@ -66,6 +74,9 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
   const [peek, setPeek] = useState(start.half?.peek ? 'used' : 'ready');
   const [done, setDone] = useState(null);
   const [choosing, setChoosing] = useState(false);
+  // The show: he comes back to it if he left before his trick was done.
+  const [show, setShow] = useState(() => !table.two && !start.half && readShow(playerId).turn === 'trick');
+  const [round, setRound] = useState(0);
   const { showHint, touch } = useRoundHint({ demo: !start.half });
   const { index, deck, open, seed } = game;
   const theme = levels[index];
@@ -88,11 +99,11 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
   useEffect(() => () => { timers.current.forEach(clearTimeout); cancelNarration?.(); }, [cancelNarration]);
   useEffect(() => { if (!soundOn) cancelNarration?.(); }, [cancelNarration, soundOn]);
   useEffect(() => {
-    say(PROMPT);
+    if (!show) say(PROMPT);
     // Said once, as the first cards land.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => { onPhaseChange?.(done && (done.two || littleMode || done.saved) ? 'done' : 'play'); }, [done, littleMode, onPhaseChange]);
+  useEffect(() => { onPhaseChange?.(done && !show && (done.two || littleMode || done.saved) ? 'done' : 'play'); }, [done, littleMode, onPhaseChange, show]);
   useEffect(() => {
     diagnostics.current = { level: index, seed, difficulty };
     recordGameDiagnostic('memory', 'start', diagnostics.current);
@@ -100,10 +111,10 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
   }, [difficulty, index, seed]);
   useEffect(() => () => { if (!finished.current) recordGameDiagnostic('memory', 'leave', diagnostics.current); }, []);
   useEffect(() => {
-    if (done || choosing) return undefined;
+    if (done || choosing || show) return undefined;
     const timer = setInterval(() => { seconds.current += 1; }, 1000);
     return () => clearInterval(timer);
-  }, [done, choosing]);
+  }, [done, choosing, show]);
   useEffect(() => {
     if (peek !== 'showing') return undefined;
     const timer = setTimeout(() => setPeek('used'), 2500);
@@ -174,6 +185,7 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
       say(OLDER_WORDS[best ? `${best}Wins` : 'bothWin']);
       return;
     }
+    saveShow(playerId, { ...readShow(playerId), turn: 'trick' });
     say(WON);
     if (littleMode) {
       finished.current = true;
@@ -261,26 +273,46 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
     art: <img src={cardArt(item.emojis[0], item.id)?.src} alt="" />,
   }));
   const nextIndex = index < levels.length - 1 ? index + 1 : index;
+  // The arrow after a board: first a trick on the stage, then the next board.
+  const toShow = () => {
+    cancelNarration?.();
+    timers.current.forEach(clearTimeout);
+    setRound(0);
+    setShow(true);
+  };
+  const toCards = useRef(null);
+  useEffect(() => {
+    toCards.current = () => {
+      setShow(false);
+      if (done) deal(nextIndex);
+      say(PROMPT);
+    };
+  });
+  const leaveShow = useCallback(() => toCards.current(), []);
   const busy = open.length === 2;
   const miss = busy ? open : [];
 
   return <main className="ob-game mm" data-board-focus="" data-memory-theme={theme.id} data-two={table.two || undefined} style={{ '--scene': `url("${scene}")` }}>
     <PlayBar onBack={onBack} backLabel={littleMode ? 'Back to home' : 'Back to Thinking & Play'} soundOn={soundOn} onToggleSound={onToggleSound}
-      tools={<>
+      tools={!show && <>
         <BarButton label="Show me" word="Help" onClick={help}><Hand aria-hidden="true" /></BarButton>
         <BarButton label={table.two ? 'One player' : 'Two players, Amari and Askia'} word="Two" aria-pressed={table.two} onClick={toggleTwo}>
           <span className="mm-pairfaces" aria-hidden="true"><img src={FACES.amari} alt="" /><img src={FACES.askia} alt="" /></span>
         </BarButton>
         <BarButton label="Choose cards" word="Cards" onClick={() => setChoosing(true)}><Grid2x2 aria-hidden="true" /></BarButton>
       </>}>
-      {table.two ? <div className="mm-faces" role="status" aria-label={`${NAMES[game.turn]}’s turn`}>
+      {show ? <Dots total={ROUNDS} done={round} label={`${round} of ${ROUNDS} rounds`} /> : table.two ? <div className="mm-faces" role="status" aria-label={`${NAMES[game.turn]}’s turn`}>
         {['amari', 'askia'].map((who) => <span key={who} className="mm-face" data-player={who} data-turn={game.turn === who || undefined}>
           <img src={FACES[who]} alt={NAMES[who]} /><b>{game.scores[who]}</b>
         </span>)}
       </div> : <Dots total={pairs} done={found} label={`${found} of ${pairs} pairs`} />}
     </PlayBar>
-    <MemoryTable key={seed} themeId={theme.id} deck={deck} showAll={peek === 'showing'} miss={miss} won={!!done} onFlip={flip} />
-    {done && <>
+    {show && <Suspense fallback={<div className="mm-table" />}>
+      <MemoryShow playerId={playerId} little={littleMode} soundOn={soundOn} playSfx={playSfx} onCelebrate={onCelebrate}
+        onGameEvent={onGameEvent} onRound={setRound} onNext={leaveShow} />
+    </Suspense>}
+    {!show && <MemoryTable key={seed} themeId={theme.id} deck={deck} showAll={peek === 'showing'} miss={miss} won={!!done} onFlip={flip} />}
+    {done && !show && <>
       <Confetti />
       {done.saved === false && !done.two && !littleMode && <p role="alert" className="mm-alert">Not saved yet</p>}
       <div className="mm-end">
@@ -289,8 +321,8 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
           ? <button type="button" className="ob-next" aria-label="Retry saving this board" onClick={() => commit(done)}><Save aria-hidden="true" />Save</button>
           : done.two
             ? <button type="button" className="ob-next" aria-label="Play again" onClick={() => deal(index)}><RotateCcw aria-hidden="true" /></button>
-            : <button type="button" className="ob-next" data-keep-going="" aria-label={nextIndex === index ? 'Play again' : 'Next board'} onClick={() => deal(nextIndex)}>
-              {nextIndex === index ? <RotateCcw aria-hidden="true" /> : <ArrowRight aria-hidden="true" />}
+            : <button type="button" className="ob-next" data-keep-going="" aria-label="Next" onClick={toShow}>
+              <ArrowRight aria-hidden="true" />
             </button>}
       </div>
     </>}
@@ -301,7 +333,7 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
           <b aria-hidden="true">{size}</b>
         </button>)}
       </div>} />}
-    <HandHint show={showHint && !done && !choosing && !busy && peek !== 'showing'} mode="tap" from={() => document.querySelector('.mm-card:not([data-up])')} />
+    <HandHint show={showHint && !show && !done && !choosing && !busy && peek !== 'showing'} mode="tap" from={() => document.querySelector('.mm-card:not([data-up])')} />
   </main>;
 }
 

@@ -1,0 +1,78 @@
+.ms-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  background: #2c2f7d;
+}
+.ms-stage:focus-visible {
+  box-shadow: inset 0 0 0 4px #fbbf24;
+}
+.ms-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ms-mark {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  pointer-events: none;
+}
+.ms-hear {
+  position: absolute;
+  left: clamp(8px, 2vmin, 18px);
+  top: clamp(8px, 2vmin, 18px);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: clamp(58px, 13vmin, 92px);
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  background: #fff;
+  border: 4px solid #38bdf8;
+  box-shadow: 0 4px 12px #0005;
+}
+.ms-hear i {
+  font: normal clamp(28px, 6.4vmin, 48px) / 1 system-ui;
+}
+.ms-hear svg {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  width: 38%;
+  height: auto;
+  padding: 4px;
+  border-radius: 50%;
+  background: #0284c7;
+  color: #fff;
+}
+.ms-hear:active {
+  transform: scale(0.94);
+}
+.ms-words {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 3;
+  max-width: 92%;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: #fff;
+  color: #18304d;
+  font: 800 clamp(16px, 3vmin, 22px) / 1.3 system-ui;
+  text-align: center;
+}
+.ms-words:empty {
+  display: none;
+}
