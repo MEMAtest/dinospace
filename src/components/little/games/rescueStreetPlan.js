@@ -1,5 +1,5 @@
 import { RESCUE_ANIMALS } from '../../../data/littleGames.js';
-import { dice } from '../../../data/dice.js';
+import { bagOf, dice } from '../../../data/dice.js';
 
 // One street is a drive past five homes and back to the fire station. Every
 // home is a rescue, and there are eight kinds of them. No street has the same kind twice.
@@ -16,20 +16,7 @@ const spread = (seed, count) => {
   return Array.from({ length: count }, (_, i) => (seed + i * step) % WINDOW_COUNT);
 };
 
-// The kinds come out of a bag. When it is empty all eight go back in, shaken, so that
-// each kind comes round again soon, but never twice in one street.
-export function kindsOf(street) {
-  const roll = dice(4711);
-  let line = [...KINDS];
-  while (line.length < street * HOMES) {
-    const last = line.slice(-(line.length % HOMES || HOMES)),
-      rest = HOMES - (line.length % HOMES || HOMES),
-      bag = roll.mix([...KINDS]),
-      fresh = bag.filter((kind) => !last.includes(kind)).slice(0, rest);
-    line = [...line, ...fresh, ...bag.filter((kind) => !fresh.includes(kind))];
-  }
-  return line.slice((street - 1) * HOMES, street * HOMES);
-}
+export const kindsOf = (street) => bagOf(KINDS, HOMES, street, 4711);
 export const levelOf = (street, big) => Math.min(big ? 4 : 2, Math.floor((street - 1) / 2));
 
 const JOB = {
