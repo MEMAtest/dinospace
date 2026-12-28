@@ -17,6 +17,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
+import { stagePad } from '../../shared/stagePad.js';
 import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { isLightDevice, sharpness } from '../../shared/graphics.js';
 import { TAU, questKit } from '../worldquest/questKit.js';
@@ -522,8 +523,7 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
       sun.target.updateMatrixWorld();
       const set = new Group();
       set.position.y = 500;
-      k.drum(set, 2.5, 2.7, 0.36, '#ffcf2e', 0, -0.2, 0, 48);
-      k.drum(set, 2.3, 2.3, 0.1, '#ffffff', 0, 0, 0, 48);
+      stagePad(k, set, 2.5, 0.05);
       scene.add(set);
       const kart = newKart(id, driver, 0, 0);
       kart.group.position.set(0, 500.06, 0);

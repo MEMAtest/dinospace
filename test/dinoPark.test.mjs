@@ -18,6 +18,8 @@ import { DISCOVERY_CREATURES } from '../src/data/dinosaurDiscovery.js';
 import { FIRST, FOODS, ORDER, PARK, PRINTS, SKELETONS } from '../src/components/games/dinopark/parkList.js';
 import { ALL, GOOD, OTHERS, WORDS, isScene, kindsOf } from '../src/components/games/dinopark/jobs/dinoPlan.js';
 import { JOB_SAY, PARK_LINES, bring, iWant, wants } from '../src/components/games/dinopark/parkSay.js';
+import { wayFor } from '../src/components/games/dinopark/parkWay.js';
+import { WONDERS, WONDER_IDS, nextWonder } from '../src/components/games/dinopark/wonderList.js';
 import { DINO_IDS } from '../src/components/games/dinos/dinos.js';
 
 const box = () => {
@@ -228,4 +230,69 @@ test('What he had done in a new job is kept, and nonsense is not', () => {
     assert.equal(back(at(kind), bad), undefined, kind);
     assert.equal(back(at(kind), { safe: [], open: [] }), undefined, kind);
   }
+});
+
+test('There is always one more thing to find, until he has found them all', () => {
+  assert.equal(new Set(WONDER_IDS).size, WONDERS.length);
+  const found = [];
+  let [x, z] = [-15, 13];
+  while (found.length < WONDERS.length) {
+    const next = nextWonder(found, x, z);
+    assert.ok(next && !found.includes(next.id));
+    const far = (one) => Math.hypot(one.at[0] - x, one.at[1] - z);
+    for (const one of WONDERS) if (!found.includes(one.id)) assert.ok(far(next) <= far(one));
+    found.push(next.id);
+    [x, z] = next.at;
+  }
+  assert.equal(nextWonder(found, x, z), null);
+});
+
+test('No wonder stands in the way of another one or of a job', () => {
+  const jobs = [
+    [0, 0, 16], // home
+    [34, 15, 12], // the hungry one, and the babies round it
+    [60, -1, 12], // the bones
+    [58, -36, 12], // the glade
+    [22, -14, 10], // where the footprints part first
+  ];
+  for (const { id, at, near } of WONDERS) {
+    for (const [x, z, r] of jobs) assert.ok(Math.hypot(at[0] - x, at[1] - z) > near + r, `${id} at ${x},${z}`);
+    for (const other of WONDERS)
+      if (other.id !== id)
+        assert.ok(Math.hypot(at[0] - other.at[0], at[1] - other.at[1]) > near + other.near, `${id}, ${other.id}`);
+  }
+});
+
+test('What he found is kept, in the save of today and of a save from before', () => {
+  assert.deepEqual(mendPark({ ...newPark(), wonders: ['lava', 'pond', 'lava', 'castle', 7] }).wonders.toSorted(), [
+    'lava',
+    'pond',
+  ]);
+  const { wonders: _, ...old } = newPark();
+  assert.deepEqual(mendPark({ ...old, day: 9 }).wonders, []);
+  assert.equal(mendPark({ ...old, day: 9 }).day, 9);
+  assert.deepEqual(mendPark({ ...newPark(), wonders: 'lava' }).wonders, []);
+});
+
+test('The arrow brings a lost child back to the footprints, and never gives the answer away', () => {
+  const at = [22, -14],
+    leg = (dx, more) => ({ from: at, to: [22 + dx, -27], fork: 0, gone: 0, ...more }),
+    legs = [{ from: [22, 3], to: at, fork: -1, gone: 0 }, leg(-14), leg(14, { right: true })];
+  // Where the trails part he looks for himself.
+  assert.equal(wayFor(legs, at, 22, -12), null);
+  assert.equal(wayFor(legs, at, 22, -20), null);
+  // On his way there, and from anywhere else, it points to that place.
+  for (const [x, z] of [
+    [22, 3],
+    [-40, 30],
+    [95, -60],
+    [22, -45],
+  ])
+    assert.deepEqual(wayFor(legs, at, x, z), at);
+  // Along a trail it goes with him, whether that one is right or not.
+  assert.deepEqual(wayFor(legs, at, 11, -24), [8, -27]);
+  assert.deepEqual(wayFor(legs, at, 33, -24), [36, -27]);
+  // A trail that turned out wrong is no way any more.
+  legs[1].done = true;
+  assert.deepEqual(wayFor(legs, at, 11, -24), at);
 });

@@ -1,4 +1,5 @@
 import { Group } from 'three';
+import { floorPad } from '../../shared/stagePad.js';
 import { INK, TAU } from '../worldquest/questKit.js';
 import { KINDS } from './garagePlan.js';
 
@@ -54,6 +55,7 @@ export function buildRoom(k) {
   }
   // A yellow and black ring round the lift
   k.drum(g, 2.7, 2.7, 0.04, '#ffffff', 0, 0.01, 0, 48);
+  floorPad(k, g, 2.2, 0.03);
   for (let i = 0; i < 24; i += 1) {
     const a = (i / 24) * TAU,
       bar = k.pane(g, 0.36, 0.03, 0.36, i % 2 ? '#ffcf2e' : '#2b3145', Math.cos(a) * 2.5, 0.03, Math.sin(a) * 2.5);

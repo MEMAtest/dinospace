@@ -6,6 +6,7 @@ import { buildDino } from '../dinos/dinos.js';
 import { DINO_SIZE, createDino } from '../dinos/dinoActor.js';
 import { clamp, smooth } from '../dinos/stage.js';
 import { PRINTS } from './parkList.js';
+import { beside, wayFor } from './parkWay.js';
 
 const DARK = '#25324a',
   // How big each shadow is drawn, so that all of them are about as long and only their shape tells.
@@ -42,18 +43,8 @@ const WAYS = [
 ];
 const slots = (n) => (n === 2 ? [WAYS[0], WAYS[2]] : WAYS);
 export const REACH = 4.2; // how near he must ride to the end of a trail
-const CHOOSE = 9, // so near to a fork he looks for himself
-  BESIDE = 6.5; // so far from a trail he is still on it
 const MUD = new Color('#5c4326'),
   SHINE = new Color('#ffcf3f');
-// How far a place is from a trail.
-const beside = ({ from, to }, x, z) => {
-  const dx = to[0] - from[0],
-    dz = to[1] - from[1],
-    t = clamp(((x - from[0]) * dx + (z - from[1]) * dz) / (dx * dx + dz * dz), 0, 1);
-  return Math.hypot(from[0] + dx * t - x, from[1] + dz * t - z);
-};
-
 // The footprints on the ground, the bushes at their ends, and the shadows in the mist.
 export function makeTrail(stage, start, first) {
   const { k, solid, glow, scene, own, burst } = stage,
@@ -213,16 +204,7 @@ export function makeTrail(stage, start, first) {
     help: (on) => (help = on),
     // Where the arrow points. Along a trail it goes with him, also along a wrong one: finding that out is the game.
     // Beside the trails it always brings him back to where they part.
-    way(x, z) {
-      if (!plan || !at) return null;
-      const far = Math.hypot(at[0] - x, at[1] - z);
-      if (far < CHOOSE) return null;
-      const on = legs
-        .filter((leg) => leg.fork >= 0 && !leg.gone && !leg.done)
-        .map((leg) => ({ leg, off: beside(leg, x, z) }))
-        .sort((a, b) => a.off - b.off)[0];
-      return on && on.off < BESIDE ? on.leg.to : at;
-    },
+    way: (x, z) => (plan && at ? wayFor(legs, at, x, z) : null),
     // How far he is from every trail.
     astray: (x, z) => (plan ? Math.min(...legs.filter(({ gone }) => !gone).map((leg) => beside(leg, x, z))) : 0),
     rightEnd: () => legs.find((leg) => leg.fork >= 0 && leg.right && !leg.done)?.to ?? null,

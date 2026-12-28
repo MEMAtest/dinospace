@@ -1,5 +1,6 @@
 import { CircleGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
 import { bake, unbake } from '../../little/games/train/trainModels.js';
+import { stagePad } from '../../shared/stagePad.js';
 import { launchSite, softShade } from './launchSite.js';
 import { buildPart, firstOf } from './rocketBuild.js';
 import { STEAM } from './rocketFire.js';
@@ -26,21 +27,7 @@ export function makeYard({ S, scene, camera, reduced, on, tools, ship }) {
   // A blue stage with rings of light. Everything round it is a painting.
   yard.add(
     make((g) => {
-      const light = (c) => k.paint(c, true);
-      k.drum(g, R * 1.0, R * 1.08, 0.36, '#1d35a4', 0, -0.4, 0, 64);
-      k.drum(g, R * 0.95, R, 0.14, '#6d8dff', 0, -0.17, 0, 64);
-      k.drum(g, R * 0.9, R * 0.93, 0.1, '#162a8c', 0, -0.06, 0, 64);
-      k.hoop(g, R * 0.86, 0.055, light('#57f8ff'), 0, 0, 0).rotation.x = Math.PI / 2;
-      k.hoop(g, R * 0.46, 0.04, light('#ffc21a'), 0, 0, 0).rotation.x = Math.PI / 2;
-      for (let i = 0; i < 20; i += 1) {
-        const a = ((i + 0.5) / 20) * Math.PI * 2;
-        k.egg(
-          g,
-          light(i % 2 ? '#ffdb3c' : '#4cffff'),
-          [Math.sin(a) * R * 1.05, -0.38, Math.cos(a) * R * 1.05],
-          [0.26, 0.17, 0.26],
-        );
-      }
+      stagePad(k, g, R);
     }),
   );
   const shade = new Mesh(own(new CircleGeometry(R * 1.35, 48)), own(softShade(own)));

@@ -1,4 +1,4 @@
-import { CircleGeometry, Group, Mesh, MeshStandardMaterial, PlaneGeometry, RingGeometry } from 'three';
+import { CircleGeometry, Color, Group, Mesh, MeshStandardMaterial, PlaneGeometry, RingGeometry, TorusGeometry } from 'three';
 import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { buildThing } from '../worldquest/questModels.js';
 import { TAU } from '../worldquest/questKit.js';
@@ -51,6 +51,23 @@ export function makeLand({ scene, air, low, solid, glow, light, make }) {
       return m;
     };
     flat(new CircleGeometry(300, 48), c.ground, -0.06);
+    // Lighter and darker grass, so that the land is not one flat green.
+    const shade = new Color();
+    for (let i = 0; i < 46; i += 1) {
+      const a = i * 2.39996,
+        r = 15 + odd(i + 60) * 52,
+        patch = flat(
+          new CircleGeometry(1, 26),
+          `#${shade
+            .set(c.ground)
+            .offsetHSL(0, 0, i % 2 ? 0.035 : -0.03)
+            .getHexString()}`,
+          -0.05 + i * 0.0006,
+        );
+      patch.position.x = Math.cos(a) * r;
+      patch.position.z = Math.sin(a) * r;
+      patch.scale.set(5 + odd(i + 3) * 8, 3.4 + odd(i + 5) * 5, 1);
+    }
     flat(new RingGeometry(9.4, 13, 64), c.road, 0.03);
     flat(new RingGeometry(9.1, 9.4, 64), '#ffffff', 0.035);
     flat(new RingGeometry(13, 13.3, 64), '#ffffff', 0.035);
@@ -113,6 +130,28 @@ export function makeLand({ scene, air, low, solid, glow, light, make }) {
         garden.add(one);
       };
     for (let i = 0; i < 9; i += 1) spot(c.trees[i % 3], (i / 9) * TAU, 6.9, 0.7);
+    // Kerbs on both sides of the road, and lamps along it.
+    for (const r of [9.25, 13.15])
+      low.put(garden, new TorusGeometry(r, 0.16, 6, 72), '#f4f6fb', 0, 0.06, 0).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 8; i += 1) {
+      const a = ((i + 0.5) / 8) * TAU,
+        [x, z] = [Math.cos(a), Math.sin(a)];
+      low.drum(garden, 0.07, 0.1, 2.1, '#3b4a78', x * 8.6, 1.05, z * 8.6, 8);
+      low.ball(garden, 0.24, low.paint('#fff0a8', true), x * 8.6, 2.2, z * 8.6);
+      low.drum(garden, 0.2, 0.24, 0.1, '#3b4a78', x * 8.6, 2.42, z * 8.6, 10);
+    }
+    // Flowers round the water.
+    for (let i = 0; i < 30; i += 1) {
+      const a = (i / 30) * TAU;
+      low.ball(
+        garden,
+        0.26,
+        ['#ff6f91', '#ffd23c', '#ffffff', '#a77bff'][i % 4],
+        Math.cos(a) * 5.05,
+        0.16,
+        Math.sin(a) * 5.05,
+      ).scale.y = 0.75;
+    }
     low.drum(garden, 1.1, 1.4, 0.5, '#ffffff', 0, 0.2, 0, 20);
     low.drum(garden, 0.3, 0.4, 1.6, '#ffffff', 0, 1, 0, 12);
     low.drum(garden, 0.8, 0.5, 0.24, '#ffffff', 0, 1.8, 0, 16);
@@ -144,4 +183,44 @@ export function makeLand({ scene, air, low, solid, glow, light, make }) {
       return look;
     },
   };
+}
+
+// A building site: smooth earth inside a kerb, a heap of sand, planks, bricks, two cones and a little sign.
+export function buildSite(low, g, i) {
+  low.drum(g, 4, 4.1, 0.2, '#e9edf5', 0, 0.04, 0, 32);
+  low.drum(g, 3.72, 3.72, 0.06, '#d2a873', 0, 0.13, 0, 32);
+  low.drum(g, 2.5, 2.5, 0.05, '#dfbb89', 0.2, 0.15, -0.2, 28);
+  const s = i % 2 ? 1 : -1;
+  low.egg(g, '#f0d08c', [s * 1.7, 0.18, -1.5], [2, 1.7, 1.7]);
+  low.egg(g, '#f7dda0', [s * 0.8, 0.15, -1.9], [1.3, 0.9, 1.1]);
+  for (let j = 0; j < 5; j += 1)
+    low.box(
+      g,
+      1.9,
+      0.14,
+      0.3,
+      j % 2 ? '#d99a52' : '#c98440',
+      s * -1.7,
+      0.24 + Math.floor(j / 2) * 0.15,
+      -1.5 + (j % 2) * 0.36,
+      0.03,
+    );
+  for (let j = 0; j < 6; j += 1)
+    low.box(
+      g,
+      0.5,
+      0.26,
+      0.32,
+      j % 2 ? '#e2574c' : '#f0695d',
+      s * -1.9 + (j % 3) * 0.54,
+      0.29 + Math.floor(j / 3) * 0.28,
+      0.3,
+      0.04,
+    );
+  for (const x of [-1.5, 1.5]) {
+    low.box(g, 0.62, 0.08, 0.62, '#ff7a1f', x, 0.2, 2.2, 0.03);
+    low.drum(g, 0.05, 0.25, 0.8, '#ff7a1f', x, 0.62, 2.2, 14);
+    low.drum(g, 0.13, 0.175, 0.2, '#ffffff', x, 0.66, 2.2, 14);
+  }
+  return g;
 }

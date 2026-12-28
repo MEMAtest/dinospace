@@ -6,9 +6,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { BODIES, COLOURS, TOPS, WHEELS } from './trainStore.js';
 
-// `low` makes the same toys from far fewer triangles, for a board full of them.
+// `low` makes the same toys from far fewer triangles, for a board full of them. 'soft' is in between: still round to look at.
 export function makeKit({ low = false } = {}) {
-  const made = [], colours = new Map(), shapes = new Map();
+  const soft = low === 'soft', made = [], colours = new Map(), shapes = new Map();
   const keep = (thing) => { made.push(thing); return thing; };
   const paint = (colour, glow = false) => {
     const id = `${colour}${glow}`;
@@ -27,11 +27,11 @@ export function makeKit({ low = false } = {}) {
   const box = (parent, w, h, d, colour, x, y, z, r = 0.06) => put(parent, shape(`b${w},${h},${d},${r}`, () => (low ? new BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1)))), colour, x, y, z);
   // Windows and other flat things: twelve triangles instead of hundreds.
   const pane = (parent, w, h, d, colour, x, y, z) => put(parent, shape(`q${w},${h},${d}`, () => new BoxGeometry(w, h, d)), colour, x, y, z);
-  const ball = (parent, r, colour, x, y, z, glow) => put(parent, shape(`s${r}`, () => new SphereGeometry(r, low ? (r < 0.15 ? 5 : 8) : 16, low ? (r < 0.15 ? 4 : 6) : 11)), colour, x, y, z, glow);
-  const drum = (parent, top, bottom, h, colour, x, y, z, sides = 22) => put(parent, shape(`c${top},${bottom},${h},${sides}`, () => new CylinderGeometry(top, bottom, h, low ? Math.min(sides, 10) : sides)), colour, x, y, z);
-  const cone = (parent, r, h, colour, x, y, z, sides = 18) => put(parent, shape(`k${r},${h},${sides}`, () => new ConeGeometry(r, h, low ? Math.min(sides, 8) : sides)), colour, x, y, z);
-  const hoop = (parent, r, t, colour, x, y, z) => put(parent, shape(`t${r},${t}`, () => new TorusGeometry(r, t, low ? 4 : 8, low ? 12 : 26)), colour, x, y, z);
-  const pill = (parent, r, h, colour, x, y, z) => put(parent, shape(`p${r},${h}`, () => new CapsuleGeometry(r, h, low ? 2 : 6, low ? 8 : 18)), colour, x, y, z);
+  const ball = (parent, r, colour, x, y, z, glow) => put(parent, shape(`s${r}`, () => new SphereGeometry(r, soft ? (r < 0.15 ? 6 : 12) : low ? (r < 0.15 ? 5 : 8) : 16, soft ? (r < 0.15 ? 5 : 8) : low ? (r < 0.15 ? 4 : 6) : 11)), colour, x, y, z, glow);
+  const drum = (parent, top, bottom, h, colour, x, y, z, sides = 22) => put(parent, shape(`c${top},${bottom},${h},${sides}`, () => new CylinderGeometry(top, bottom, h, soft ? Math.min(sides, Math.max(top, bottom) > 1.5 ? 48 : 14) : low ? Math.min(sides, 10) : sides)), colour, x, y, z);
+  const cone = (parent, r, h, colour, x, y, z, sides = 18) => put(parent, shape(`k${r},${h},${sides}`, () => new ConeGeometry(r, h, soft ? Math.min(sides, 14) : low ? Math.min(sides, 8) : sides)), colour, x, y, z);
+  const hoop = (parent, r, t, colour, x, y, z) => put(parent, shape(`t${r},${t}`, () => new TorusGeometry(r, t, soft ? 6 : low ? 4 : 8, low && !(soft && r > 0.9) ? (soft ? 22 : 12) : r > 0.9 ? 72 : r > 0.4 ? 40 : 26)), colour, x, y, z);
+  const pill = (parent, r, h, colour, x, y, z) => put(parent, shape(`p${r},${h}`, () => new CapsuleGeometry(r, h, soft ? 4 : low ? 2 : 6, soft ? 12 : low ? 8 : 18)), colour, x, y, z);
   const rock = (parent, r, colour, x, y, z) => put(parent, shape(`i${r}`, () => new IcosahedronGeometry(r, 1)), colour, x, y, z);
   return { box, pane, ball, drum, cone, hoop, pill, rock, put, paint, shape, keep, dispose: () => made.forEach((thing) => thing.dispose()) };
 }

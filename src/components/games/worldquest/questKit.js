@@ -1,7 +1,9 @@
 import { CatmullRomCurve3, BufferAttribute, BufferGeometry, Group, LatheGeometry, SplineCurve, TorusGeometry, Vector2, Vector3 } from 'three';
 import { shopKit } from '../../little/games/shop/shopModels.js';
+import { isLightDevice } from '../../shared/graphics.js';
 import { makeKit } from '../../little/games/train/trainModels.js';
 
+const weak = isLightDevice();
 export const INK = '#24305c';
 export const TAU = Math.PI * 2;
 const UP = new Vector3(0, 1, 0);
@@ -27,10 +29,10 @@ function taper(points, radii, around = 10, steps = 18) {
 // The shop's shapes, and a few more for things that are alive.
 // `low` is for scenery: there is a lot of it, and nobody looks closely.
 export function questKit({ low = false } = {}) {
-  const k = low ? makeKit({ low }) : shopKit();
+  const soft = low && !weak, k = low ? makeKit({ low: soft ? 'soft' : true }) : shopKit();
   const egg = (parent, colour, [x, y, z], [w, h, d], turn = 0) => { const m = k.ball(parent, 0.5, colour, x, y, z); m.scale.set(w, h, d); m.rotation.z = turn; return m; };
-  const hose = (parent, colour, points, radii, around = 10, steps = 18) => k.put(parent, k.shape(`hose${JSON.stringify([points, radii, around])}`, () => (low ? taper(points, radii, Math.min(5, around), Math.max(3, Math.round(steps / 3))) : taper(points, radii, around, steps))), colour, 0, 0, 0);
-  const turned = (parent, id, colour, points, sides = 24) => k.put(parent, k.shape(`turn-${id}`, () => new LatheGeometry(new SplineCurve(points.map(([x, y]) => new Vector2(x, y))).getPoints(low ? 7 : 20).map((p) => p.setX(Math.max(0, p.x))), low ? 9 : sides)), colour, 0, 0, 0);
+  const hose = (parent, colour, points, radii, around = 10, steps = 18) => k.put(parent, k.shape(`hose${JSON.stringify([points, radii, around])}`, () => (low ? taper(points, radii, Math.min(soft ? 8 : 5, around), Math.max(3, Math.round(steps / (soft ? 2 : 3)))) : taper(points, radii, around, steps))), colour, 0, 0, 0);
+  const turned = (parent, id, colour, points, sides = 24) => k.put(parent, k.shape(`turn-${id}`, () => new LatheGeometry(new SplineCurve(points.map(([x, y]) => new Vector2(x, y))).getPoints(soft ? 12 : low ? 7 : 20).map((p) => p.setX(Math.max(0, p.x))), soft ? Math.min(sides, 18) : low ? 9 : sides)), colour, 0, 0, 0);
   // From one point to another: legs and arms.
   const limb = (parent, colour, a, b, r) => {
     const from = new Vector3(...a), to = new Vector3(...b), way = to.clone().sub(from), long = Math.round(way.length() * 1000) / 1000;

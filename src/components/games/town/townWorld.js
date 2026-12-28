@@ -27,7 +27,7 @@ import { questKit } from '../worldquest/questKit.js';
 import { LOOKS, PLOTS, WINDOWS } from './townPlan.js';
 import { framePoints, makeFit } from './townFit.js';
 import { makeFolk, swingParts } from './townFolk.js';
-import { makeLand } from './townLand.js';
+import { buildSite, makeLand } from './townLand.js';
 import { makeStars } from './townStars.js';
 import { makeSparks } from './townSparks.js';
 import { makePanes } from './townPanes.js';
@@ -147,16 +147,12 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', on 
   const wide = (plot, x, y, z) => plot.group.localToWorld(new Vector3(x, y, z));
   const land = makeLand({ scene, air, low, solid, glow, light, make }),
     { dress } = land;
-  const grass = own(new CircleGeometry(3.9, 28)),
-    soil = own(new MeshStandardMaterial({ color: '#c79a63', roughness: 1 })),
-    bare = plots.map((plot) => {
-      const m = new Mesh(grass, soil);
-      m.rotation.x = -Math.PI / 2;
-      m.position.y = 0.04;
-      m.receiveShadow = true;
-      plot.group.add(m);
-      return m;
-    });
+  // An empty place: a building site that waits for him.
+  const bare = plots.map((plot) => {
+    const m = make((g) => buildSite(low, g, plot.i));
+    plot.group.add(m);
+    return m;
+  });
 
   // ---- the people of the town ----------------------------------------------------------------------
   const { creature, gone } = makeFolk(k, solid, glow),
