@@ -1,0 +1,200 @@
+import { CircleGeometry, Group, Mesh, MeshBasicMaterial, Plane, Raycaster, Vector2, Vector3 } from 'three';
+import { buildCritter } from '../../critters/critters.js';
+import { clamp, lerp, smooth } from '../../dinos/stage.js';
+import { bake } from '../../../little/games/train/trainModels.js';
+import { plate } from '../carnivalModels.js';
+
+export const FRONT = -Math.PI / 2; // facing the child
+
+// What the street lends to an act. All places are measured from the middle of its stage.
+export function actTools(stage, { on, size }) {
+  const { k, solid, glow, camera, project, burst, reduced } = stage,
+    maps = new Map(),
+    ray = new Raycaster(),
+    plane = new Plane(),
+    v = new Vector3();
+  const friend = (id) => {
+    const g = bake(buildCritter(k, id), solid, glow);
+    g.rotation.y = FRONT;
+    return g;
+  };
+  // Arms, ears and tails which move by themselves.
+  const swing = (g, clock, speed = 1, joy = false) =>
+    g.userData.wheels?.forEach((part) => {
+      const { swing: s, arm } = part.userData;
+      if (!s || reduced) return;
+      if (joy && arm) part.rotation.x = -arm * (2.2 + Math.sin(clock * 8 + arm) * 0.35);
+      else part.rotation[s[0]] = Math.sin(clock * s[2] * speed + s[3]) * s[1];
+    });
+  const picture = (name, colour) => {
+    const id = `${name}${colour}`;
+    if (!maps.has(id)) {
+      const map = stage.own(plate(name, colour));
+      maps.set(id, stage.own(new MeshBasicMaterial({ map, transparent: true })));
+    }
+    return maps.get(id);
+  };
+  const model = (build) => {
+    const g = new Group();
+    build(k, g);
+    return bake(g, solid, glow);
+  };
+  return {
+    friend,
+    swing,
+    model,
+    // For one act: its own corner of the street.
+    forAct(parent, x, active) {
+      const box = new Group();
+      box.position.x = x;
+      parent.add(box);
+      const moves = new Set(),
+        jobs = new Set(),
+        away = (p) =>
+          v
+            .copy(p)
+            .setX(p.x + x)
+            .clone();
+      const stand = (g, dx = 0, y = 0, z = 0, turn = null, big = 1) => {
+        g.position.set(dx, y, z);
+        if (turn !== null) g.rotation.y = turn;
+        g.scale.setScalar(big);
+        box.add(g);
+        return g;
+      };
+      return {
+        box,
+        reduced,
+        active,
+        swing,
+        put: (build, ...rest) => stand(model(build), ...rest),
+        friend: (id, dx, y, z, big = 1) => stand(friend(id), dx, y, z, null, big),
+        sign(name, colour, dx, y, z, big = 0.5) {
+          const m = new Mesh(
+            k.shape('sign', () => new CircleGeometry(1, 34)),
+            picture(name, colour),
+          );
+          m.userData.show = (next, tint) => (m.material = picture(next, tint));
+          return stand(m, dx, y, z, null, big);
+        },
+        project: (p) => project(away(p)),
+        burst: (p, n, opts) => burst(away(p), n, opts),
+        // Which of these did the finger touch? The nearest one, if it is near.
+        pick(px, py, list, reach = 0.11) {
+          const near = list
+            .map((one) => {
+              const p = project(away(one.at));
+              return { one, far: Math.hypot(p.x - px, p.y - py) };
+            })
+            .sort((a, b) => a.far - b.far)[0];
+          return near && near.far < Math.max(52, Math.min(size.width, size.height) * reach) ? near.one : null;
+        },
+        // Where the finger is, on a wall (z) or on the ground (y).
+        reach(px, py, { z, y }) {
+          ray.setFromCamera(new Vector2((px / size.width) * 2 - 1, 1 - (py / size.height) * 2), camera);
+          if (z === undefined) plane.set(new Vector3(0, 1, 0), -y);
+          else plane.set(new Vector3(0, 0, 1), -z);
+          const p = ray.ray.intersectPlane(plane, new Vector3());
+          return p ? p.setX(p.x - x) : null;
+        },
+        // Moves something to a place, with a hop on the way.
+        go(g, to, seconds, { arc = 0, big = null, then } = {}) {
+          for (const one of moves) if (one.g === g) moves.delete(one);
+          moves.add({
+            g,
+            a: g.position.clone(),
+            b: new Vector3(...to),
+            s0: g.scale.x,
+            s1: big ?? g.scale.x,
+            t: 0,
+            seconds,
+            arc,
+            then,
+          });
+        },
+        moving: (g) => [...moves].some((one) => one.g === g),
+        later(seconds, run) {
+          const job = { left: seconds, run };
+          jobs.add(job);
+          return () => jobs.delete(job);
+        },
+        // Stops everything that was still going to happen.
+        calm: () => jobs.clear(),
+        tick(dt) {
+          for (const one of [...moves]) {
+            one.t += dt;
+            const s = smooth(clamp(one.t / (reduced ? 0.05 : one.seconds), 0, 1));
+            one.g.position.lerpVectors(one.a, one.b, s);
+            one.g.position.y += Math.sin(s * Math.PI) * one.arc;
+            one.g.scale.setScalar(lerp(one.s0, one.s1, s));
+            if (s >= 1) {
+              moves.delete(one);
+              one.then?.();
+            }
+          }
+          for (const job of [...jobs]) {
+            job.left -= dt;
+            if (job.left > 0 || !jobs.has(job)) continue;
+            jobs.delete(job);
+            job.run();
+          }
+        },
+        play: (who, note, wait = 0) => on('play', { who, note, wait }),
+        sfx: (name) => on('sfx', name),
+        say: (...lines) => on('say', lines),
+        missed: () => on('missed'),
+        finish(line, keep) {
+          on('finished', { line, keep });
+        },
+      };
+    },
+  };
+}
+
+// Friends or bulbs which are carried to a place, with a finger or with one tap.
+// `things`: [{ id, g, home: [x, y, z] }]. `spots()`: [{ id, at }]. `give(thing, spot)` says whether it stays.
+export function makeCarry(ctx, { things, spots, give, lift = 0.7, level = 0.2, touch }) {
+  let held = null,
+    from = null,
+    moved = false;
+  const middle = (one) => one.g.position.clone().setY(one.g.position.y + lift);
+  const home = (one) => ctx.go(one.g, one.home, 0.35, { arc: 0.6 });
+  const drop = (one, spot) => {
+    if (!spot || !give(one, spot)) home(one);
+  };
+  return {
+    down(px, py) {
+      const free = things().filter((one) => !ctx.moving(one.g));
+      const one = ctx.pick(
+        px,
+        py,
+        free.map((thing) => ({ thing, at: middle(thing) })),
+      )?.thing;
+      if (!one) return false;
+      held = one;
+      from = [px, py];
+      moved = false;
+      touch?.(one);
+      return true;
+    },
+    move(px, py) {
+      if (!held) return;
+      if (Math.hypot(px - from[0], py - from[1]) > 14) moved = true;
+      if (!moved) return;
+      const p = ctx.reach(px, py, { y: level + lift });
+      if (p) held.g.position.set(clamp(p.x, -7, 7), level + 0.25, clamp(p.z, -4, 6));
+      from = moved ? [px, py] : from;
+    },
+    up() {
+      const one = held;
+      held = null;
+      if (!one) return;
+      // A tap sends it to the first free place; a drag needs to end near one.
+      drop(one, moved ? ctx.pick(...from, spots(), 0.17) : spots()[0]);
+    },
+    holding: () => held,
+    target(one, spot) {
+      return { id: one.id, ...ctx.project(middle(one)), to: spot && ctx.project(spot.at) };
+    },
+  };
+}
