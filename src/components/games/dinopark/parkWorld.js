@@ -158,7 +158,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     for (let i = 0; i < 210 * many; i += 1) {
       const x = -18 + odd(i + 90) * 94,
         z = -62 + odd(i + 500) * 108;
-      if (low(x, z))
+      // No boulder where a baby may stand behind it.
+      if (low(x, z) && !(i % 7 === 3 && Math.hypot(x - HUNGRY[0], z - HUNGRY[1]) < 19))
         list.push([['fern', 'leaves', 'bloom', 'rock', 'fern', 'mushroom', 'bloom'][i % 7], x, z, 0.8 + odd(i + 4) * 0.5, i]);
     }
     plant(stage, list);
@@ -536,7 +537,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       if (!to || !mount) return null;
       const long = far(to) || 1,
         s = Math.min(1, 7 / long);
-      return stage.project(new Vector3(mount.x + (to[0] - mount.x) * s, 0, mount.z + (to[1] - mount.z) * s));
+      const at = stage.project(new Vector3(mount.x + (to[0] - mount.x) * s, 0, mount.z + (to[1] - mount.z) * s));
+      return { ...at, x: clamp(at.x, 40, stage.size.width - 40), y: clamp(at.y, 40, stage.size.height - 40) };
     },
     settled: stage.settled,
     under(bottom, top) {

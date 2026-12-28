@@ -6,13 +6,21 @@ import { odd } from '../dinos/stage.js';
 const NEAR = 2.7, // so near he must ride to a baby
   APART = 1.9; // between two of them in the line
 // Where they have run to, seen from their mum. All of them are on the screen, or nearly.
-const RUN = [
-  [-11, -5],
-  [12, -6],
-  [-9, 7],
-  [11, 6],
-  [3, -12],
-];
+const WIDE = [
+    [-11, -5],
+    [12, -6],
+    [-9, 7],
+    [11, 6],
+    [3, -12],
+  ],
+  // An upright screen is narrow, but shows more of what lies ahead.
+  TALL = [
+    [-4.3, -5],
+    [4.6, -8],
+    [-4.2, 2.5],
+    [4.7, 1.5],
+    [0, -14],
+  ];
 
 // The babies have run away. They follow him one behind the other, back to their mum.
 export function makeBabies(stage, [mx, mz]) {
@@ -51,10 +59,11 @@ export function makeBabies(stage, [mx, mz]) {
       [mum.x, mum.z, mum.turn, mum.face, mum.wait] = [mx, mz, -1.1, -1.1, 999];
       scene.add(mum.body);
       sorted = tags && [...tags].sort((a, b) => a - b);
+      const run = stage.size.width < stage.size.height ? TALL : WIDE;
       all = Array.from({ length: want }, (_, i) => {
         const one = createDino(stage, dino, { size: 0.46, seed: i * 3 + 1 }),
           sign = tags ? new Mesh(round, coat(tags[i])) : null;
-        [one.x, one.z, one.turn, one.wait] = [mx + RUN[i][0], mz + RUN[i][1], odd(i) * 6, 999];
+        [one.x, one.z, one.turn, one.wait] = [mx + run[i][0], mz + run[i][1], odd(i) * 6, 999];
         one.face = one.turn;
         scene.add(one.body);
         if (sign) scene.add(sign);
