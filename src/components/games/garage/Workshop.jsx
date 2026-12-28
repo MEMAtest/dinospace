@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Flag, Search, Volume2, VolumeX, Wrench } from 'lucide-react';
+import { Check, Flag, Search, Truck, Volume2, VolumeX, Wrench } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import HandHint from '../../little/HandHint.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
@@ -24,7 +24,7 @@ const halfDone = (car, at, painted = at > 1) => ({
 });
 
 // Where he builds a car: the car asks in German, and he does it.
-export default function Workshop({ game, save, store, starting, chosen, onChoose, pictures, onPictures, onHunt, onRace }) {
+export default function Workshop({ game, save, store, starting, chosen, onChoose, pictures, onPictures, onHunt, onRace, onJob }) {
   const { playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarration, onBack, onCelebrate, onGameEvent } = game,
     little = !bigKid,
     driver = playerId === 'askia' ? 'askia' : 'amari',
@@ -516,6 +516,11 @@ export default function Workshop({ game, save, store, starting, chosen, onChoose
               >
                 <Search aria-hidden="true" />
               </button>
+              {save.cars.length > 0 && (
+                <button type="button" className="wp-go gg-job" onClick={onJob} disabled={locked} aria-label="Help the town">
+                  <Truck aria-hidden="true" />
+                </button>
+              )}
               {save.cars.length > 0 && (
                 <button type="button" className="wp-go gg-race" onClick={race} disabled={locked} aria-label="Race this car">
                   <Flag aria-hidden="true" />

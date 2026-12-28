@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Flag, Volume2, VolumeX, Wrench } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Flag, Volume2, VolumeX, Truck } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import HandHint from '../../little/HandHint.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
@@ -270,10 +270,11 @@ export default function GarageRace({ game, save, store, car, pictures, onGarage 
     steer(Math.max(0, Math.min(2, lane + move)));
   };
   const steady = useSteadyTaps(view, 600, true);
-  const leave = (build) => {
+  // `job`: the lorry takes him to the next job for the town.
+  const leave = (job) => {
     stop();
     playSfx?.('tap');
-    onGarage(build);
+    onGarage(job);
   };
   return (
     <div
@@ -414,12 +415,12 @@ export default function GarageRace({ game, save, store, car, pictures, onGarage 
               </button>
               <button
                 type="button"
-                className="wp-go gg-build"
+                className="wp-go gg-job"
                 data-keep-going=""
-                aria-label="Build a new car"
+                aria-label="Help the town"
                 onClick={() => leave(true)}
               >
-                <Wrench aria-hidden="true" />
+                <Truck aria-hidden="true" />
               </button>
             </div>
           </div>

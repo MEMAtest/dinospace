@@ -53,7 +53,7 @@ export default function JobShow({
       if (name === 'say' || name === 'tell') say(...what);
       if (name === 'missed') {
         misses.current += 1;
-        say(what);
+        say(...[what].flat());
         onMissed?.();
       }
       if (name !== 'finished') return;

@@ -20,6 +20,7 @@ import { RACE_LINES } from '../components/games/racer/raceWords.js';
 import { PARK_LINES } from '../components/games/wildpark/parkWords.js';
 import { SPACE_LINES } from '../components/games/space/spaceWords.js';
 import { GARAGE_LINES } from '../components/games/garage/garageWords.js';
+import { JOB_LINES as GERMAN_JOB_LINES } from '../components/games/garage/jobs/jobWords.js';
 import { TOWN_LINES } from '../components/games/town/townWords.js';
 import { TUNE_LINES } from '../components/games/tunes/tunesWords.js';
 import { STORY_LINES } from '../components/games/story/storyWords.js';
@@ -52,7 +53,7 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...DRAW_LINES,
   ...QUEST_LINES,
   ...LITTLE_LINES,
-  ...RACE_LINES, ...PARK_LINES, ...TOWN_LINES, ...SPACE_LINES, ...GARAGE_LINES,
+  ...RACE_LINES, ...PARK_LINES, ...TOWN_LINES, ...SPACE_LINES, ...GARAGE_LINES, ...GERMAN_JOB_LINES,
   ...TUNE_LINES,
   ...STORY_LINES,
   ...MAGIC_LINES,

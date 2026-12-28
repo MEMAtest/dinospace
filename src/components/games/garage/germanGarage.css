@@ -206,3 +206,30 @@
     transition: none !important;
   }
 }
+.wp-go.gg-job {
+  display: grid;
+  place-items: center;
+  width: clamp(92px, 22vmin, 168px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: clamp(5px, 1vmin, 9px) solid #fff;
+  color: #fff;
+  background: #9b4dff;
+  box-shadow:
+    0 7px 0 #6d28d9,
+    0 13px 24px #0004;
+}
+.wp-go.gg-job svg {
+  width: 54%;
+  height: 54%;
+}
+/* Four buttons on a narrow screen: two by two. */
+@media (max-width: 560px) and (max-aspect-ratio: 4/5) {
+  .gg-game[data-view='home'] .gg-go {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+  }
+  .gg-game[data-view='home'] .gg-go .wp-go {
+    width: 84px;
+  }
+}
