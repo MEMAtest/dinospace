@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Lock, Play, Volume2, VolumeX, Warehouse } from 'lucide-react';
+import { ArrowUp, ChevronLeft, ChevronRight, Lock, Play, Volume2, VolumeX, Warehouse } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import HandHint from '../../little/HandHint.jsx';
 import ShopHelp from '../../little/games/shop/ShopHelp.jsx';
@@ -20,11 +20,15 @@ import {
   readRacer,
   writeRacer,
 } from './racePlan.js';
-import { RACE_LINES, KART_WORD, PASSES, PLACE_LINE, PRAISE, SAY, TELL } from './raceWords.js';
+import { BALLOONS, driveAt, GOODS } from './runPlan.js';
+import { createRunGame } from './runGame.js';
+import RunBoard from './RunBoard.jsx';
+import { DRIVE_WORD, RACE_LINES, KART_WORD, PASSES, PLACE_LINE, PRAISE, SAY, TELL } from './raceWords.js';
 import { signFace } from './raceModels.js';
 import { createRaceWorld } from './raceWorld.js';
 import { createHum } from './raceSound.js';
 
+const DRIVE = { race: '🏁', load: '🍎', balloon: '🎈', word: '🔤', count: '🔢', course: '🪵' };
 const ORDINAL = ['', '1st', '2nd', '3rd', '4th'];
 const Star = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -66,7 +70,11 @@ function Racers({
     [place, setPlace] = useState(4),
     [stars, setStars] = useState(0),
     [won, setWon] = useState(null),
-    [hint, setHint] = useState(false);
+    [hint, setHint] = useState(false),
+    [skip, setSkip] = useState(0),
+    [run, setRun] = useState(null),
+    [point, setPoint] = useState(null);
+  const kind = driveAt(save.races + skip, big);
   const host = useRef(null),
     root = useRef(null),
     world = useRef(null),
@@ -110,15 +118,16 @@ function Racers({
         on: (event, detail) => act.current.on?.(event, detail),
         onLost: () => setBroken(true),
       });
+      canvas.race = made;
       world.current = made;
       made.garage(now.current.kart, driver, now.current.track);
       queueMicrotask(() => setReady(true));
       // Kart pictures are drawn one at a time, so the screen never freezes.
-      const list = [...KARTS];
+      const list = [...KARTS, ...(big ? Object.keys(GOODS) : [...Object.keys(GOODS), ...BALLOONS])];
       const next = () => {
         const id = list.shift();
         if (!id) return;
-        const url = made.snap(id, driver);
+        const url = KARTS.includes(id) ? made.snap(id, driver) : made.snapGood(id);
         setPictures((all) => ({ ...all, [id]: url }));
         picks = setTimeout(next, 30);
       };
@@ -137,7 +146,7 @@ function Racers({
       made.dispose();
       canvas.remove();
     };
-  }, [driver, reduced]);
+  }, [big, driver, reduced]);
   const greeted = useRef(false);
   useEffect(() => {
     if (greeted.current) return;
@@ -163,19 +172,53 @@ function Racers({
     race.current = null;
     setAsked(null);
     setWon(null);
+    setRun(null);
+    setPoint(null);
     setHint(false);
     setLights(0);
     setView('garage');
     world.current?.garage(now.current.kart, driver, now.current.track);
     say(SAY.pick);
   }, [driver, say, stop]);
+  // The end of a drive of any kind.
+  const over = (end) => {
+    store(end.save);
+    setSkip(0);
+    setWon(end);
+    setView('won');
+    setAsked(null);
+    race.current = null;
+    say(end.line);
+    if (end.fresh) then(SAY.fresh);
+    onCelebrate?.('What a race!', 2, 0, 'racer', {
+      quiet: true,
+      rewardToken: rewardClaimToken('racer', `race-${end.save.races}`),
+    });
+    onGameEvent?.('racer', 'level_completed');
+  };
   const go = () => {
     if (!world.current) return;
     const v = now.current;
     stop();
     hum.current?.wake();
     playSfx?.('click');
+    const job =
+      kind === 'race'
+        ? null
+        : createRunGame({
+            kind,
+            save: v,
+            big,
+            world: () => world.current,
+            talk: { say, then, soon },
+            sfx: (name) => playSfx?.(name),
+            event: (name, more) => onGameEvent?.('racer', name, more),
+            show: setRun,
+            point: setPoint,
+            end: (done) => over(done),
+          });
     race.current = {
+      job,
       deck: makeDeck({ level: v.level, big, missed: v.missed }),
       answers: [],
       hits: 0,
@@ -183,12 +226,15 @@ function Racers({
       retry: null,
       q: null,
     };
+    setRun(null);
+    setPoint(null);
     world.current.race({
+      job: job?.job,
       track: v.track,
       kart: v.kart,
       driver,
       big,
-      things: makeThings({ big }),
+      things: job ? [] : makeThings({ big }),
       calm: big ? 0.8 : v.level < 3 ? 0.6 : 0.7,
     });
     setView('race');
@@ -199,7 +245,8 @@ function Racers({
     setPlace(4);
     setHint(false);
     setLights(1);
-    say(SAY.ready);
+    if (job) job.begin();
+    else say(SAY.ready);
     soon(700, () => {
       setLights(2);
       playSfx?.('countdown');
@@ -218,14 +265,20 @@ function Racers({
   const steer = (n) => {
     setLane(n);
     setHint(false);
+    setPoint(null);
     world.current?.lane(n);
     if (n !== lane) playSfx?.('swish');
+  };
+
+  const hop = () => {
+    setPoint(null);
+    world.current?.hop();
   };
 
   useEffect(() => {
     act.current.on = (event, detail) => {
       const r = race.current;
-      if (!r) return;
+      if (!r || r.job?.heard(event, detail)) return;
       if (event === 'ask') {
         const again = r.retry,
           id = again ?? r.deck.shift();
@@ -289,17 +342,7 @@ function Racers({
         playSfx?.('complete');
       } else if (event === 'won') {
         const end = finishRace(now.current, r.answers, big, r.hits);
-        store(end.save);
-        setWon(end);
-        setView('won');
-        race.current = null;
-        say(PLACE_LINE[end.place]);
-        if (end.fresh) then(SAY.fresh);
-        onCelebrate?.('What a race!', 2, 0, 'racer', {
-          quiet: true,
-          rewardToken: rewardClaimToken('racer', `race-${end.save.races}`),
-        });
-        onGameEvent?.('racer', 'level_completed');
+        over({ ...end, line: PLACE_LINE[end.place] });
       }
     };
   });
@@ -327,6 +370,10 @@ function Racers({
   };
   const keys = (event) => {
     const move = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (view === 'race' && run?.kind === 'course' && event.key === 'ArrowUp') {
+      event.preventDefault();
+      hop();
+    }
     if (!move || view !== 'race') return;
     event.preventDefault();
     steer(Math.max(0, Math.min(2, lane + move)));
@@ -341,6 +388,7 @@ function Racers({
       className="sr-game"
       data-board-focus=""
       data-view={view}
+      data-drive={(view === 'race' && run?.kind) || undefined}
       data-level={level}
       onKeyDown={keys}
       onPointerDownCapture={() => hum.current?.wake()}
@@ -355,15 +403,17 @@ function Racers({
               <Star />
               <b>{stars}</b>
             </span>
-            <span
-              className="sr-place"
-              key={place}
-              data-first={place === 1 || undefined}
-              role="img"
-              aria-label={`You are ${ORDINAL[place]}`}
-            >
-              {ORDINAL[place]}
-            </span>
+            {!run && (
+              <span
+                className="sr-place"
+                key={place}
+                data-first={place === 1 || undefined}
+                role="img"
+                aria-label={`You are ${ORDINAL[place]}`}
+              >
+                {ORDINAL[place]}
+              </span>
+            )}
           </>
         )}
         {view === 'garage' && (
@@ -428,10 +478,26 @@ function Racers({
                   );
                 })}
               </div>
-              <button type="button" className="sr-go" data-tell="go" disabled={!ready} aria-label="Start the race" onClick={go}>
-                <Play aria-hidden="true" fill="currentColor" />
-                <b aria-hidden="true">Go!</b>
-              </button>
+              <div className="sr-start">
+                <button
+                  type="button"
+                  className="sr-drive"
+                  data-tell="drive"
+                  data-kind={kind}
+                  aria-label={`Next: ${DRIVE_WORD[kind]} Tap to change it`}
+                  onClick={() => {
+                    playSfx?.('tap');
+                    setSkip((skip + 1) % 6);
+                    say(DRIVE_WORD[driveAt(save.races + skip + 1, big)]);
+                  }}
+                >
+                  <span aria-hidden="true">{DRIVE[kind]}</span>
+                </button>
+                <button type="button" className="sr-go" data-tell="go" disabled={!ready} aria-label="Start the race" onClick={go}>
+                  <Play aria-hidden="true" fill="currentColor" />
+                  <b aria-hidden="true">Go!</b>
+                </button>
+              </div>
             </div>
           </>
         )}
@@ -441,6 +507,21 @@ function Racers({
               <i key={n} data-on={lights >= n || undefined} />
             ))}
           </div>
+        )}
+        {view === 'race' && run && <RunBoard run={run} pictures={pictures} onAgain={() => race.current?.job?.goal()} />}
+        {view === 'race' && run?.kind === 'course' && (
+          <button
+            type="button"
+            className="sr-jump"
+            aria-label="Jump"
+            onPointerDown={(event) => {
+              event.stopPropagation();
+              hop();
+            }}
+            onClick={(event) => event.detail === 0 && hop()}
+          >
+            <ArrowUp aria-hidden="true" />
+          </button>
         )}
         {view === 'race' && asked && (
           <div className="sr-ask-box">
@@ -505,9 +586,19 @@ function Racers({
         )}
         {view === 'won' && won && (
           <div className="sr-won">
-            <div className="sr-medal" data-place={won.place}>
-              <b>{ORDINAL[won.place]}</b>
-            </div>
+            {won.stars ? (
+              <div className="sr-medal sr-three" role="img" aria-label={`${won.stars} stars`}>
+                {[1, 2, 3].map((n) => (
+                  <i key={n} data-on={n <= won.stars || undefined}>
+                    <Star />
+                  </i>
+                ))}
+              </div>
+            ) : (
+              <div className="sr-medal" data-place={won.place}>
+                <b>{ORDINAL[won.place]}</b>
+              </div>
+            )}
             {won.fresh && (
               <div className="sr-fresh">
                 <img src={pictures[won.fresh]} alt={`New kart: ${KART_WORD[won.fresh]}`} />
@@ -529,6 +620,11 @@ function Racers({
           show={hint && view === 'race' && Boolean(asked)}
           mode="tap"
           from={() => root.current?.querySelectorAll('.sr-card')[asked?.right]}
+        />
+        <HandHint
+          show={Boolean(point) && view === 'race'}
+          mode="tap"
+          from={() => root.current?.querySelector(point === 'jump' ? '.sr-jump' : `.sr-steer.is-${point}`)}
         />
       </main>
       {help && (

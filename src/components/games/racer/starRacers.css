@@ -314,6 +314,130 @@
 .sr-steer.is-right {
   right: clamp(10px, 2.2vw, 30px);
 }
+/* The other drives */
+.sr-run {
+  position: absolute;
+  top: clamp(6px, 1.2vmin, 12px);
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(4px, 0.9vmin, 9px);
+  width: max-content;
+  max-width: calc(100% - 20px);
+  padding: clamp(5px, 1vmin, 10px);
+  border: 4px solid #24305c;
+  border-radius: clamp(16px, 3.4vmin, 28px);
+  background: #fff;
+  z-index: 3;
+  animation: sr-drop 0.35s;
+}
+.sr-run span:not(.sr-goods) {
+  display: grid;
+  place-items: center;
+  width: clamp(38px, 9.4vmin, 74px);
+  aspect-ratio: 1;
+  border-radius: 24%;
+  background: #cbd8ec;
+}
+.sr-run span:not([data-got]) > img {
+  opacity: 0.4;
+}
+.sr-run span[data-next] {
+  box-shadow: 0 0 0 4px #ffcf2e;
+}
+.sr-run span[data-got] {
+  background: #bff3cd;
+  animation: sr-pop 0.4s;
+}
+.sr-run img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.sr-run b {
+  font-size: clamp(24px, 6vmin, 46px);
+  font-weight: 900;
+}
+.sr-goods {
+  display: flex;
+  gap: 2px;
+}
+.sr-run i {
+  width: clamp(16px, 3.4vmin, 28px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #d8e2f1;
+}
+.sr-run i[data-got] {
+  background: #2fe06a;
+}
+.sr-game .sr-jump {
+  position: absolute;
+  bottom: clamp(12px, 3vmin, 30px);
+  left: 50%;
+  translate: -50%;
+  display: grid;
+  place-items: center;
+  width: clamp(96px, 24vmin, 176px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffcf2e;
+  border: 6px solid #24305c;
+  color: var(--ink);
+  box-shadow: 0 6px 16px #0005;
+}
+.sr-jump svg {
+  width: 72%;
+  height: auto;
+  stroke-width: 3.6;
+}
+.sr-jump:active {
+  scale: 0.93;
+}
+.sr-game .sr-drive {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(64px, 14vmin, 112px);
+  aspect-ratio: 1;
+  border-radius: 28%;
+  background: #fff;
+  border: 5px solid #ffcf2e;
+  font-size: clamp(32px, 7.4vmin, 60px);
+  line-height: 1;
+}
+.sr-game .sr-three {
+  display: flex;
+  align-items: center;
+  width: auto;
+  aspect-ratio: auto;
+  padding: clamp(8px, 2vmin, 18px) clamp(12px, 3vmin, 26px);
+  border-radius: 99px;
+  background: #24305c;
+}
+.sr-three i {
+  width: clamp(44px, 12vmin, 92px);
+  opacity: 0.25;
+}
+.sr-three i[data-on] {
+  opacity: 1;
+}
+/* The board is at the top, so the lights hang lower. */
+.sr-game[data-drive] .sr-lights {
+  margin-top: clamp(50px, 12vmin, 100px);
+}
+@media (min-aspect-ratio: 1/1) {
+  /* Beside the kart, not on it. */
+  .sr-game .sr-jump {
+    left: auto;
+    right: clamp(10px, 2.2vw, 30px);
+    bottom: calc(clamp(78px, 19vmin, 140px) + clamp(24px, 5vmin, 48px));
+    translate: none;
+  }
+}
 /* The end */
 .sr-won {
   position: absolute;
@@ -394,6 +518,11 @@
   background: #eaf4ff;
   font-weight: 800;
   text-align: center;
+}
+.sr-start {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2vw, 22px);
 }
 @media (max-aspect-ratio: 4/5) {
   .sr-dock {

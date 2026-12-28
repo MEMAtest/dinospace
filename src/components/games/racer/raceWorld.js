@@ -25,6 +25,8 @@ import { snapThing } from '../worldquest/questModels.js';
 import { LANE } from './racePlan.js';
 import { RIDERS, buildKart, signFace } from './raceModels.js';
 import { CHUNK, FINISH, clamp, lerp, makeRoad, smooth } from './raceRoad.js';
+import { buildGood } from './runModels.js';
+import { createRunRoad, holdBack } from './runRoad.js';
 
 const WAIT = 13; // how far before a gate an untouched car stops
 export const ASK = 66; // how far before a gate its question is asked
@@ -160,6 +162,7 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
     rivals = [],
     run = null,
     stage = null,
+    extra = null, // the other drives: what they put on the road
     view = 0;
   const camAt = new Vector3(),
     camLook = new Vector3(),
@@ -192,6 +195,8 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
         on('wait', R.road.gates.indexOf(gate));
       }
     }
+    const held = extra?.drive(dt, me, run);
+    if (held) me.speed = holdBack(me.speed, held);
     const was = me.s;
     me.s += me.speed * dt;
     const to = (run.lane - 1) * LANE,
@@ -210,6 +215,10 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
         run.onRamp = false;
         me.vy = 8.4;
         on('jump');
+      }
+      if (held?.up) {
+        me.vy = 9.6;
+        on('hop');
       }
       if (me.up > 0 || me.vy > 0) {
         me.vy -= 15 * dt;
@@ -348,11 +357,11 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
     } else if (mode === 'won') {
       view += dt;
       const a = 0.55 + Math.sin(view * 0.35) * 0.35;
-      spot(me.s + Math.cos(a) * (aspect < 0.8 ? 10.5 : 7.6), me.side + Math.sin(a) * 7, 3, wantAt);
+      spot(me.s + Math.cos(a) * (aspect < 0.8 ? 10.5 : 7.6), Math.min(5, me.side + Math.sin(a) * 7), 3, wantAt);
       spot(me.s - 1.2, me.side * 0.6, aspect < 0.8 ? 0.4 : 1.5, wantLook);
     } else {
       if (run?.turbo > 0 && !reduced) fov += 7;
-      spot(me.s - 8.6, me.side * 0.62, 4.7 + me.up * 0.35, wantAt);
+      spot(me.s - (extra ? 12 : 8.6), me.side * 0.62, (extra ? 6.2 : 4.7) + me.up * 0.35, wantAt);
       spot(me.s + 13, me.side * 0.36, 1.5 + me.up * 0.2, wantLook);
     }
     if (fresh) {
@@ -443,6 +452,7 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
       setKart(me, dt);
       others(dt);
       show(dt);
+      extra?.tick(dt, me);
       if (mode === 'won' && !reduced && Math.random() < dt * 5)
         burst(spot(me.s + (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 11, 6), 7, {
           speed: 2.4,
@@ -472,6 +482,8 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
   };
   canvas.addEventListener('webglcontextlost', lost);
   function drop() {
+    extra?.clear();
+    extra = null;
     R.clear();
     dropKart(me);
     me = null;
@@ -521,10 +533,11 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
     lift: (n) => {
       if (stage) stage.lift = 500 + n;
     },
-    race({ track, kart, driver, things, big, calm }) {
+    // `job` is one of the other drives: no gates and nobody to race, but things to fetch or a way to find.
+    race({ track, kart, driver, things, big, calm, job = null }) {
       build(track);
       me = newKart(kart, driver, 0, 0);
-      rivals = RIDERS.map(([who, own], i) =>
+      rivals = (job ? [] : RIDERS).map(([who, own], i) =>
         Object.assign(newKart(own === kart ? 'fire' : own, who, 0, 0), {
           off: [4.2, 7.4, 10.6][i] - 6,
           gap: [9, 15, 21][i],
@@ -532,9 +545,8 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
           side: ([0, 2, 1][i] - 1) * LANE,
         }),
       );
-      rivals[2].off = 3.8;
-      rivals[0].off = 0.4;
-      rivals[1].off = 1.2;
+      [0.4, 1.2, 3.8].forEach((off, i) => rivals[i] && (rivals[i].off = off));
+      if (job) extra = createRunRoad({ R, k, solid, glow, scene, burst, on, reduced, job });
       things.forEach((one) => {
         addThing(one);
         if (one.kind === 'ramp')
@@ -572,7 +584,20 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
       if (!run || mode !== 'race' || run.stopping) return;
       run.lane = clamp(n, 0, 2);
       run.touched = run.going;
+      extra?.touched();
     },
+    // The other drives.
+    row: (i, cells) => extra?.put(i, cells),
+    hop() {
+      if (run?.going && !run.stopping) extra?.hop();
+    },
+    sprint() {
+      if (!extra) return;
+      extra.sprint(me);
+      run.cruise += 5;
+      run.turbo = 2.2;
+    },
+    ahead: () => extra?.ahead() ?? null,
     laneNow: () => run?.lane ?? 1,
     ask(i, q) {
       const gate = R.road?.gates[i];
@@ -613,15 +638,8 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
     cheer: () => {
       if (stage) stage.kart.hop = 0.9;
     },
-    snap: (id, driver) => {
-      const was = mode,
-        size = sizeNow();
-      mode = null;
-      const url = snapThing(renderer, k, `kart-${id}`, { ratio, px: 220, build: () => make(k, id, driver) });
-      mode = was;
-      if (size !== sizeNow()) resize();
-      return url;
-    },
+    snap: (id, driver) => picture(`kart-${id}`, () => make(k, id, driver)),
+    snapGood: (id) => picture(id, () => buildGood(k, id)),
     place: () => rivals.filter((one) => one.gap > 0).length + 1,
     state: () => ({
       mode,
@@ -632,6 +650,7 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
       up: me?.up,
       gates: R.road?.gates.map(({ s, done, asked, q }) => ({ s, done, asked, right: q?.right })),
       off: rivals.map((one) => Math.round(one.off)),
+      run: extra?.state(),
       ratio,
       info: { ...renderer.info.render },
     }),
@@ -648,7 +667,13 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
       renderer.dispose();
     },
   };
-  function sizeNow() {
-    return `${width}x${height}`;
+  function picture(name, build) {
+    const was = mode,
+      size = `${width}x${height}`;
+    mode = null;
+    const url = snapThing(renderer, k, name, { ratio, px: 220, build });
+    mode = was;
+    if (size !== `${width}x${height}`) resize();
+    return url;
   }
 }
