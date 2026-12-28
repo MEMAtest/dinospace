@@ -544,6 +544,7 @@ function Space({
           {soundOn ? <Volume2 /> : <VolumeX />}
         </button>
       </header>
+      {!soundOn && inYard && <p className="sx-words">{asked.join(' ')}</p>}
       <main
         ref={host}
         className="wp-stage"
@@ -593,7 +594,7 @@ function Space({
               )}
               <Volume2 aria-hidden="true" />
             </span>
-            {!soundOn && <em>{asked.join(' ')}</em>}
+            {!soundOn && !inYard && <em>{asked.join(' ')}</em>}
           </button>
         )}
         {inYard && !shed.gift && ready && (
@@ -617,6 +618,7 @@ function Space({
           <button
             type="button"
             className="ry-open"
+            data-gift={shed.waits(log) || undefined}
             onClick={() => {
               playSfx?.('tap');
               toYard();
@@ -624,7 +626,7 @@ function Space({
             aria-label="Change my rocket"
           >
             <span aria-hidden="true">🚀</span>
-            <em aria-hidden="true">🔧</em>
+            <em aria-hidden="true">{shed.waits(log) ? '🎁' : '🔧'}</em>
           </button>
         )}
         {view === 'fly' && (

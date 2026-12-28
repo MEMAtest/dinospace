@@ -34,7 +34,7 @@ export const PARTS = Object.freeze({
   ],
   paint: [
     { id: 'red', say: 'A red rocket!', main: '#f0433f', trim: '#ffd23c' },
-    { id: 'orange', say: 'A orange rocket!', main: '#ff8a2e', trim: '#ffffff' },
+    { id: 'orange', say: 'An orange rocket!', main: '#ff8a2e', trim: '#ffffff' },
     { id: 'green', say: 'A green rocket!', main: '#35b45a', trim: '#ffe27a' },
     { id: 'blue', say: 'A blue rocket!', main: '#2f7df0', trim: '#ffd23c' },
     { id: 'purple', say: 'A purple rocket!', main: '#8b4fe0', trim: '#ffa5cf' },
@@ -86,7 +86,8 @@ function oldRocket(id, storage) {
     const v = JSON.parse(storage.getItem('rocket_workshop_v1:' + encodeURIComponent(id || 'amari')));
     if (!Array.isArray(v) || v.length !== KINDS.length) return null;
     const design = Object.fromEntries(KINDS.map((kind, i) => [kind, Number.isInteger(v[i]) ? (OLD[i][v[i]] ?? null) : null]));
-    return canFly(design) ? design : null;
+    // One that was only half built is finished here.
+    return design.body ? design : null;
   } catch {
     return null;
   }

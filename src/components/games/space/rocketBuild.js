@@ -126,10 +126,11 @@ const BODY = (k, g, id, c, paint) => {
   g.add(port);
   for (let i = 0; i < 3; i += 1) leg(k, g, (i / 3) * TAU + TAU / 3);
   if (id === 'ring') {
-    const o = k.hoop(g, 1.9, 0.16, GOLD, 0, 2.75, 0);
-    o.rotation.set(Math.PI / 2 - 0.16, 0.12, 0);
+    const o = k.hoop(g, 1.9, 0.16, GOLD, 0, 2.3, 0);
+    // It hangs low and leans, so that from the front it is a ring and not a stick.
+    o.rotation.set(Math.PI / 2 - 0.42, 0.16, 0);
     o.scale.z = 0.5;
-    const p = k.hoop(g, 2.24, 0.09, WHITE, 0, 2.75, 0);
+    const p = k.hoop(g, 2.24, 0.09, WHITE, 0, 2.3, 0);
     p.rotation.copy(o.rotation);
     p.scale.z = 0.5;
   }
@@ -379,14 +380,27 @@ const WINGS = {
     }),
 };
 const jet = (k, g, x, z, s, c) => {
-  k.drum(g, 0.46 * s, 0.7 * s, 0.5, DARK, x, 0.82, z, 22);
-  k.drum(g, 0.74 * s, 0.74 * s, 0.1, c.trim, x, 0.6, z, 22);
+  k.drum(g, 0.4 * s, 0.76 * s, 0.6, '#dfe5f2', x, 0.72, z, 24);
+  k.drum(g, 0.82 * s, 0.82 * s, 0.14, c.trim, x, 0.42, z, 24);
+  k.drum(g, 0.46 * s, 0.46 * s, 0.1, DARK, x, 1, z, 20);
 };
-const trio = [0, 1, 2].map((i) => [Math.cos((i / 3) * TAU + Math.PI / 2) * 0.46, Math.sin((i / 3) * TAU + Math.PI / 2) * 0.46]);
+// Side by side, so that they can be counted from the front.
+const duo = [
+    [-0.56, 0],
+    [0.56, 0],
+  ],
+  trio = [
+    [-0.92, 0],
+    [0, 0],
+    [0.92, 0],
+  ];
 const ENGINE = {
   one: (k, g, c) => jet(k, g, 0, 0, 1, c),
-  two: (k, g, c) => [-0.46, 0.46].forEach((x) => jet(k, g, x, 0, 0.62, c)),
-  three: (k, g, c) => trio.forEach(([x, z]) => jet(k, g, x, z, 0.54, c)),
+  two: (k, g, c) => duo.forEach(([x, z]) => jet(k, g, x, z, 0.64, c)),
+  three: (k, g, c) => {
+    k.box(g, 2.3, 0.16, 0.5, DARK, 0, 1.04, 0, 0.06);
+    trio.forEach(([x, z]) => jet(k, g, x, z, 0.54, c));
+  },
   giant: (k, g) => {
     k.turned(
       g,
@@ -408,10 +422,7 @@ const ENGINE = {
 export const FIRES = Object.freeze({
   one: { at: [[0, 0, 1]], colours: ['#ff8a2e', '#ffe27a', '#ffffff'] },
   two: {
-    at: [
-      [-0.46, 0, 0.62],
-      [0.46, 0, 0.62],
-    ],
+    at: duo.map(([x, z]) => [x, z, 0.64]),
     colours: ['#ff8a2e', '#ffe27a', '#ffffff'],
   },
   three: { at: trio.map(([x, z]) => [x, z, 0.56]), colours: ['#ff8a2e', '#ffe27a', '#ffffff'] },

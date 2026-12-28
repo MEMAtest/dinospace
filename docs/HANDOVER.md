@@ -66,6 +66,15 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## v229: Build your rocket, then fly it
+
+- Rocket Builder is part of Space Explorer now. `rocketbuilder` leads to `spaceexplorer` (`MERGED` in `src/data/journeys.js`).
+- He builds a rocket on the pad (body, nose, wings, engine, colour, picture) and every trip is flown in that same rocket: on the map, in flight, landing and coming home.
+- Each planet gives a present the first time: a new part. Presents that wait are marked on the rocket button, and come one after another.
+- Files in `src/components/games/space/`: `rocketParts.js` (parts, presents, the save), `rocketBuild.js` (shapes), `rocketPictures.js` (tray pictures), `spaceYard.js` (the pad), `RocketYard.jsx` and `useYard.js` (the tray).
+- Save: `<id>_space_rocket_v1`. The old `rocket_workshop_v1:<id>` is only read, the first time, also when that rocket was only half built.
+- `dinos/useLift.js`: a part can be dropped anywhere over the picture, not only higher up. Dino Park uses it too.
+
 ## v228: Dino Park
 
 - One 3D dinosaur park (`dinopark`) in place of Dino Detective, Dinosaur Discovery and Shadow Match. Their old addresses, stars and favourites lead to it (`MERGED` in `src/data/journeys.js`), and nothing a child has saved is deleted.

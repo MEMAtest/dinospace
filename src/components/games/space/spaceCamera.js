@@ -25,8 +25,9 @@ export function makeCamera({ S, camera, reduced, go, walk, tools, map, walker })
       // The whole rocket fits in what the tray leaves free.
       const { bottom, right } = S.mode === 'yard' ? S.under : { bottom: 0, right: 0 },
         free = { w: 1 - right / S.width, h: 1 - bottom / S.height },
-        span = Math.max(7.6 / free.h, 8.4 / free.w / camera.aspect),
-        off = { x: (right / S.width / 2) * span * camera.aspect, y: (bottom / S.height / 2) * span },
+        gift = S.mode === 'yard' && S.present, // the present stands in front, so there is more to see below
+        span = Math.max((gift ? 9.2 : 7.6) / free.h, 9.2 / free.w / camera.aspect),
+        off = { x: (right / S.width / 2) * span * camera.aspect, y: (bottom / S.height / 2) * span + (gift ? 0.7 : 0) },
         far = span / 2 / Math.tan((19 / 180) * Math.PI);
       S.lens = 38;
       wantP.set(off.x, 3.1 - off.y + far * 0.12, far);

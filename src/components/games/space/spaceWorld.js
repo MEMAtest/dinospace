@@ -214,6 +214,9 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
     wear: ship.wear,
     fitPart: yard.fit,
     openGift: yard.open,
+    unpacked() {
+      S.present = false;
+    },
     spin: yard.spin,
     giftAt() {
       const p = yard.giftAt();

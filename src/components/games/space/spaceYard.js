@@ -15,7 +15,7 @@ export function makeYard({ S, scene, reduced, on, tools, sky, ship }) {
     { rocket, burn } = ship,
     yard = new Group(),
     glass = own(new MeshBasicMaterial({ color: '#a9d8ff', transparent: true, opacity: 0.3, depthWrite: false })),
-    now = { yaw: 0.25, want: 0.25, hop: 0, gone: 0, power: 0 };
+    now = { yaw: 0.25, want: 0.25, hop: 0, gone: 0, power: 0, puff: 0 };
   let ghost = null,
     ghostKind = null;
   scene.add(yard);
@@ -122,7 +122,9 @@ export function makeYard({ S, scene, reduced, on, tools, sky, ship }) {
       if (now.gone < 8) burst(v4.set(0, 0.3, 0), now.gone ? 3 : 1, { colours: FIRE, speed: 6, up: 0.25, life: 0.7, size: 2 });
     } else {
       rocket.position.set(0, 0, 0);
-      burn(0, dt);
+      // A new engine is tried out for a moment.
+      now.puff = Math.max(0, now.puff - dt);
+      burn(now.puff > 0 ? 0.55 : 0, dt);
     }
     rocket.rotation.set(0, now.yaw, 0);
     if (ghost) ghost.visible = S.mode === 'yard';
@@ -147,7 +149,8 @@ export function makeYard({ S, scene, reduced, on, tools, sky, ship }) {
     tick,
     ghost: () => ghostKind,
     enter(design, present) {
-      Object.assign(now, { hop: 0, gone: 0, power: 0 });
+      Object.assign(now, { hop: 0, gone: 0, power: 0, puff: 0, yaw: 0.25, want: 0.25 });
+      S.present = present;
       ship.wear(design);
       haunt(design);
       opened = 0;
@@ -161,6 +164,7 @@ export function makeYard({ S, scene, reduced, on, tools, sky, ship }) {
       haunt(design);
       now.hop = 1;
       if (kind === 'badge') now.want = 0;
+      if (kind === 'engine') now.puff = 1.1;
       burst(v4.set(0, HIGH[kind], 1), 18, { speed: 5, fall: 3 });
     },
     open() {

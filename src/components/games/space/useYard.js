@@ -13,6 +13,7 @@ export function useYard({ playerId, firstLog, world, open, tell, soon, playSfx }
     now = useRef(yard),
     [kind, setKind] = useState(() => nextKind(yard.design) ?? 'body'),
     [gift, setGift] = useState(null),
+    been = useRef(firstLog),
     tray = useRef(null);
   const keep = (next) => {
     now.current = next;
@@ -43,6 +44,7 @@ export function useYard({ playerId, firstLog, world, open, tell, soon, playSfx }
 
   const enter = useCallback(
     (log, lines = []) => {
+      been.current = log;
       const { design } = now.current,
         present = canFly(design) ? (waiting(now.current, log)[0] ?? null) : null;
       setGift(present);
@@ -85,11 +87,23 @@ export function useYard({ playerId, firstLog, world, open, tell, soon, playSfx }
     playSfx?.('levelup-big');
     keep(next);
     open('build', [YARD.ready], true);
-    tell([YARD.open, partOf(which, id).say, YARD.ready]);
+    const more = waiting(next, been.current)[0];
+    tell([YARD.open, partOf(which, id).say, more ? null : YARD.ready].filter(Boolean));
     soon(700, () => {
       world.current?.fitPart(next.design, which);
       setKind(which);
-      setGift(null);
+      if (!more) {
+        world.current?.unpacked();
+        setGift(null);
+        return;
+      }
+      // Another planet has a present for him too.
+      soon(2600, () => {
+        world.current?.yard(next.design, true);
+        setGift(more);
+        open('build', [YARD.gift], true);
+        tell([YARD.gift]);
+      });
     });
   };
   const ready = canFly(yard.design);

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { KINDS, NEEDED, PARTS, choicesOf, mayOpen } from './rocketParts.js';
 import { useLift } from '../dinos/useLift.js';
 
@@ -18,8 +18,25 @@ export default function RocketYard({ yard, kind, onKind, onPut, pictureOf, locke
     },
     [design, pictureOf, pictures],
   );
+  // Somebody using the keys goes on in the next row of parts.
+  const tray = useRef(null),
+    keyed = useRef(false);
+  useEffect(() => {
+    if (keyed.current) tray.current?.querySelector('.ry-part')?.focus();
+  }, [kind]);
   return (
-    <div className="ry-tray" data-kind={kind}>
+    <div
+      ref={tray}
+      className="ry-tray"
+      data-tray=""
+      data-kind={kind}
+      onKeyDown={(event) => {
+        keyed.current = event.key === 'Enter' || event.key === ' ';
+      }}
+      onPointerDown={() => {
+        keyed.current = false;
+      }}
+    >
       <div className="ry-kinds" role="group" aria-label="Parts of the rocket">
         {KINDS.map((one) => (
           <button
