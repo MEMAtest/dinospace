@@ -4,6 +4,7 @@ import { GameBackButton } from '../../shared/Navigation.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
 import HandHint from '../../little/HandHint.jsx';
 import ShopHelp from '../../little/games/shop/ShopHelp.jsx';
+import { stopGuide } from '../../../data/guideVoice.js';
 import { keepVoices } from '../../../data/keepVoices.js';
 import { soundClip } from '../../little/games/letters/letterData.js';
 import { ROWS } from '../magicwords/magicPlan.js';
@@ -76,6 +77,9 @@ function Studio(props) {
   }, [reduced]);
   useEffect(() => () => voice.current?.pause(), []);
   const letterSound = (letter) => {
+    // He is typing already: the guide stops talking, so that the letter can be heard.
+    crew.stop();
+    stopGuide();
     voice.current?.pause();
     const clip = soundOn && soundClip(letter);
     if (!clip) {
