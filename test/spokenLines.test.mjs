@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { SPOKEN_LINES } from '../src/data/spokenLines.js';
 import { getOfflineVoiceClip } from '../src/data/offlineVoice.js';
 import { clipsFor } from '../src/data/speakOut.js';
@@ -9,12 +9,20 @@ import { SAY } from '../src/components/games/pip/pipWords.js';
 
 const store = () => { const map = new Map(); return { getItem: k => map.get(k) ?? null, setItem: (k, v) => map.set(k, String(v)) }; };
 
+// How long an MP3 is, from its size and the rate in its first frame. A few old clips are not 128 kbps.
+const RATES = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], LOW_RATES = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+function secondsOf(mp3) {
+  let i = mp3.toString('latin1', 0, 3) === 'ID3' ? 10 + ((mp3[6] << 21) | (mp3[7] << 14) | (mp3[8] << 7) | mp3[9]) : 0;
+  while (mp3[i] !== 0xff || (mp3[i + 1] & 0xe6) !== 0xe2) i += 1;
+  return (mp3.length - i) / ((mp3[i + 1] & 8 ? RATES : LOW_RATES)[mp3[i + 2] >> 4] * 125);
+}
+
 test('Every line read outside the narrator has its own recording', () => {
   for (const line of SPOKEN_LINES) {
     const clip = getOfflineVoiceClip(line, 'en-US');
     assert.ok(clip, line);
-    // 128 kbps: every word needs time to be said, and none runs away.
-    const seconds = statSync(new URL(`../public${clip}`, import.meta.url)).size / 16000;
+    // Every word needs time to be said, and none runs away.
+    const seconds = secondsOf(readFileSync(new URL(`../public${clip}`, import.meta.url)));
     const words = line.split(/\s+/).length;
     assert.ok(seconds > .25 + words * .12 && seconds < 2.6 + words * .95, `${line} ${seconds}`);
   }
