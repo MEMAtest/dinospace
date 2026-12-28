@@ -35,7 +35,7 @@ const MemoryMatch = lazyGame(() => import('./components/games/MemoryMatch.jsx'))
 const PatternParade = lazyGame(() => import('./components/games/PatternParade.jsx'));
 const EagleEyes = lazyGame(() => import('./components/games/eagle/EagleEyes.jsx'));
 const ColorMixingLab = lazyGame(() => import('./components/games/ColorMixingLab.jsx'));
-const TimeTeller = lazyGame(() => import('./components/games/TimeTeller.jsx'));
+const TimeTeller = lazyGame(() => import('./components/games/time/TimeTeller.jsx'));
 const GamesTable = lazyGame(() => import('./components/games/gamestable/GamesTable.jsx'));
 const WorldQuest = lazyGame(() => import('./components/games/worldquest/WorldQuest.jsx'));
 const StoryStudio = lazyGame(() => import('./components/games/story/StoryStudio.jsx'));

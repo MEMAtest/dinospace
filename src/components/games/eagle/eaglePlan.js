@@ -1,3 +1,5 @@
+import { dice } from '../../../data/dice.js';
+
 // Eagle Eyes without any pictures: the places, the kinds of looking, and what is kept.
 export const PLACES = Object.freeze({
   savanna: ['zebra', 'elephant', 'lion', 'giraffe', 'ostrich', 'cub'],
@@ -18,30 +20,6 @@ export const TOP = 4;
 export const BALLOONS = Object.freeze({ red: '#ff3b46', blue: '#2f7df0', yellow: '#ffd21f', pink: '#ff6fc4', white: '#ffffff' });
 export const PAINTS = Object.freeze(['#ff5fae', '#4b8dff', '#ff9326', '#a35bff']);
 const COLOURS = Object.keys(BALLOONS);
-
-export function dice(seed) {
-  let a = (seed >>> 0) + 0x6d2b79f5;
-  const next = () => {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  const below = (n) => Math.floor(next() * n);
-  return {
-    next,
-    below,
-    one: (list) => list[below(list.length)],
-    mix(list) {
-      const out = [...list];
-      for (let i = out.length - 1; i > 0; i -= 1) {
-        const j = below(i + 1);
-        [out[i], out[j]] = [out[j], out[i]];
-      }
-      return out;
-    },
-  };
-}
 
 // How hard each kind is, from the first level to the last.
 const HARD = {

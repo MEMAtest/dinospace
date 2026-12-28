@@ -7,7 +7,7 @@ const KEYS = { ArrowLeft: ['hour', -1], ArrowRight: ['hour', 1], ArrowUp: ['minu
 
 // A big clock whose hands a finger turns. `onTurn` follows the finger and
 // `onLet` says which hand was let go.
-export default function DayClock({ time, hoursOnly = false, locked = false, glow = null, onTurn, onLet }) {
+export default function DayClock({ time, hoursOnly = false, locked = false, glow = null, small = false, onTurn, onLet }) {
   const drag = useRef(null);
   const latest = useRef(time);
   useEffect(() => { latest.current = time; }, [time]);
@@ -28,8 +28,8 @@ export default function DayClock({ time, hoursOnly = false, locked = false, glow
     drag.current = null;
     if (!cancelled) onLet(latest.current, hand);
   };
-  return <svg className="tt-clock" viewBox="0 0 200 200" tabIndex={locked ? undefined : 0} role="img" data-time={formatClock(time)}
-    aria-label={`Clock showing ${formatClock(time)}. Left and right change hours. Up and down change minutes.`}
+  return <svg className="tt-clock" viewBox="0 0 200 200" tabIndex={locked ? undefined : 0} role="img" data-time={formatClock(time)} data-still={small || undefined}
+    aria-hidden={small || undefined} aria-label={`Clock showing ${formatClock(time)}. Left and right change hours. Up and down change minutes.`}
     onKeyDown={(event) => {
       const step = KEYS[event.key];
       if (locked || !step || (hoursOnly && step[0] === 'minute')) return;
