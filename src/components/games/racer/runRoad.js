@@ -10,7 +10,8 @@ import { arrow, block, buildGood, buildTrailer, log } from './runModels.js';
 const SEE = 90, // how far away the first row is put on the road
   STOP = 3.4, // how far before a block he stops
   LEAP = 7, // how far before a log he jumps
-  IDLE = 9; // seconds without a touch
+  IDLE = 9, // seconds without a touch
+  KNOCKS = 6; // so many, and a block falls over
 const FRIENDS = ['cat', 'panda', 'bunny', 'pig', 'dog', 'frog'];
 
 // Everything the other drives need on the road: rows of things, the trailer, and the friends at the end.
@@ -19,7 +20,7 @@ export function createRunRoad({ R, k, solid, glow, scene, burst, on, reduced, jo
     rows = [],
     piled = [],
     crowd = [],
-    plane = road.hold(new PlaneGeometry(2.9, 2.9)),
+    plane = road.hold(new PlaneGeometry(3.2, 3.2)),
     faces = new Map();
   let next = 0,
     asked = -1,
@@ -28,8 +29,10 @@ export function createRunRoad({ R, k, solid, glow, scene, burst, on, reduced, jo
     push = 0,
     quiet = 0,
     over = false,
-    clock = 0;
-  const v = new Vector3();
+    clock = 0,
+    mine = 1; // the lane he is in
+  const v = new Vector3(),
+    up1 = new Vector3();
   const total = job.kind === 'course' ? job.rows.length : ROWS;
 
   const model = (make, parent) => {
@@ -54,7 +57,7 @@ export function createRunRoad({ R, k, solid, glow, scene, burst, on, reduced, jo
     if (job.show === 'good') model((_, box) => box.add(buildGood(k, id)), g).scale.setScalar(1.8);
     else {
       const board = new Mesh(plane, face(id));
-      board.position.y = 1.7;
+      board.position.y = 1.85;
       g.add(board);
     }
     parent.add(g);
@@ -76,21 +79,23 @@ export function createRunRoad({ R, k, solid, glow, scene, burst, on, reduced, jo
     }
     cells.forEach((cell, lane) => {
       const x = (lane - 1) * LANE;
-      if (cell?.block) model(block, group).position.x = x;
-      else if (cell?.id) {
+      if (cell?.block) {
+        const g = model(block, group);
+        g.position.x = x;
+        row.cells[lane] = { block: true, lane, g };
+      } else if (cell?.id) {
         const g = thing(cell.id, group);
         g.position.x = x;
         row.cells[lane] = { ...cell, g, lane };
         if (cell.glow) {
           row.sign = model(arrow(false), group);
           row.sign.rotation.z = Math.PI;
-          row.sign.position.set(x, 5.6, 0);
+          row.sign.position.set(x, 6.3, 0);
         }
       } else if (blocked && !row.log && job.kind === 'course' && !row.sign) {
         row.sign = model(arrow(false), group);
         row.sign.position.set(x, 0.6, 0);
       }
-      if (cell?.block) row.cells[lane] = { block: true, lane };
     });
     road.group.add(group);
     rows.push(row);
@@ -100,15 +105,15 @@ export function createRunRoad({ R, k, solid, glow, scene, burst, on, reduced, jo
     const n = piled.length,
       boards = job.show !== 'good',
       wide = Math.min(6, job.need.length),
-      size = boards ? Math.min(0.5, 1.95 / wide / 2.9) : 0.36,
+      size = boards ? Math.min(0.46, 1.95 / wide / 3.2) : 0.36,
       to = boards
-        ? new Vector3(-0.98, 1 - 1.7 * size, (n - (wide - 1) / 2) * size * 3.02)
+        ? new Vector3(-0.98, 1 - 1.85 * size, (n - (wide - 1) / 2) * size * 3.32)
         : new Vector3(0.55 - (Math.floor(n / 3) % 2) * 0.95, 0.6 + Math.floor(n / 6) * 0.55, ((n % 3) - 1) * 0.6),
       from = cell.g.getWorldPosition(new Vector3());
     const g = thing(cell.id, trailer.load);
     cell.g.visible = false;
     trailer.load.worldToLocal(from);
-    piled.push({ g, from, to, size, t: 0, turn: Math.PI * (boards ? 1.5 : 1.5) });
+    piled.push({ g, from, to, size, t: 0 });
   }
   function bump(cell) {
     cell.v = new Vector3((Math.random() - 0.5) * 4, 10, -14);
@@ -117,9 +122,32 @@ export function createRunRoad({ R, k, solid, glow, scene, burst, on, reduced, jo
     leap = true;
     quiet = 0;
   }
+  // At the finish the word or the numbers float over the car, big enough to read.
+  function finale(dt, me, camera) {
+    const n = piled.length,
+      tall = camera.aspect < 0.95,
+      far = camera.position.distanceTo(spot(me.s, me.side, 1)) * 0.8,
+      high = 2 * far * Math.tan((camera.fov * Math.PI) / 360), // as much as can be seen there
+      size = Math.min((high * camera.aspect * (tall ? 0.86 : 0.33)) / n / 3.35, (high * 0.22) / 3.2),
+      right = v.set(1, 0, 0).applyQuaternion(camera.quaternion).clone(),
+      mid = new Vector3(tall ? 0 : high * camera.aspect * 0.055, high * (tall ? 0.19 : 0.29), -far)
+        .applyQuaternion(camera.quaternion)
+        .add(camera.position);
+    piled.forEach(({ g }, i) => {
+      if (g.parent !== scene) scene.attach(g);
+      const to = mid.clone().addScaledVector(right, (i - (n - 1) / 2) * size * 3.35);
+      to.addScaledVector(up1.set(0, 1, 0).applyQuaternion(camera.quaternion), -1.85 * size); // the board hangs over its foot
+      to.y += reduced ? 0 : Math.sin(clock * 4 - i * 0.6) * 0.12;
+      const s = Math.min(1, dt * 5);
+      g.position.lerp(to, s);
+      g.quaternion.slerp(camera.quaternion, s);
+      g.scale.setScalar(lerp(g.scale.x, size, s));
+    });
+  }
   // How fast he may go now. A block or a log can not be driven through.
   function drive(dt, me, run) {
     clock += dt;
+    mine = run.lane;
     quiet = run.going && !over ? quiet + dt : 0;
     // The next row comes when this one is behind him: what it holds depends on what he has got, and where he is.
     if (asked < total - 1 && !over && next > asked && rowAt(asked + 1) < me.s + SEE) {
@@ -186,14 +214,21 @@ export function createRunRoad({ R, k, solid, glow, scene, burst, on, reduced, jo
     } else run.idle = false;
     return { limit, up, least: push > 0 ? 13 : 0 };
   }
-  function tick(dt, me) {
+  function tick(dt, me, camera) {
     rows.forEach((row) => {
       row.group.visible = row.s > me.s - 5 && row.s < me.s + SEE + 6;
       if (!row.group.visible) return;
       row.pop = Math.min(1, row.pop + dt * (reduced ? 20 : 3.4));
       row.group.scale.setScalar(1 - (1 - row.pop) ** 3);
+      row.shake = Math.max(0, (row.shake ?? 0) - dt * 4);
       row.cells.forEach((cell) => {
         if (!cell?.g) return;
+        if (cell.block) {
+          cell.g.rotation.z = reduced ? 0 : Math.sin(clock * 34) * 0.12 * row.shake;
+          return;
+        }
+        // It rolls over to where he is.
+        if (cell.to !== undefined) cell.g.position.x = lerp(cell.g.position.x, cell.to, Math.min(1, dt * 6));
         if (cell.v) {
           cell.v.y -= 22 * dt;
           cell.g.position.addScaledVector(cell.v, dt);
@@ -211,6 +246,8 @@ export function createRunRoad({ R, k, solid, glow, scene, burst, on, reduced, jo
         row.sign.scale.set(s, s, s);
       }
     });
+    const float = camera && job.show !== 'good';
+    if (float) finale(dt, me, camera);
     if (trailer) {
       const t = trailer;
       t.side = lerp(t.side, me.side, Math.min(1, dt * 7));
@@ -220,14 +257,15 @@ export function createRunRoad({ R, k, solid, glow, scene, burst, on, reduced, jo
       spot(s, t.side, t.up, t.group.position);
       t.group.rotation.set(f.tilt, -f.turn + (t.side - me.side) * 0.16, 0);
       t.body.userData.wheels.forEach((part) => (part.rotation.z -= (me.speed * dt) / part.userData.roll));
-      piled.forEach((one, i) => {
-        one.t = Math.min(1, one.t + dt * 2.4);
-        one.g.position.lerpVectors(one.from, one.to, one.t);
-        one.g.position.y += Math.sin(one.t * Math.PI) * 1.6;
-        if (one.t === 1 && !reduced) one.g.position.y += Math.abs(Math.sin(clock * 9 + i)) * 0.03 * Math.min(1, me.speed / 8);
-        one.g.scale.setScalar(lerp(1, one.size, one.t));
-        one.g.rotation.y = one.turn;
-      });
+      if (!float)
+        piled.forEach((one, i) => {
+          one.t = Math.min(1, one.t + dt * 2.4);
+          one.g.position.lerpVectors(one.from, one.to, one.t);
+          one.g.position.y += Math.sin(one.t * Math.PI) * 1.6;
+          if (one.t === 1 && !reduced) one.g.position.y += Math.abs(Math.sin(clock * 9 + i)) * 0.03 * Math.min(1, me.speed / 8);
+          one.g.scale.setScalar(lerp(1, one.size, one.t));
+          one.g.rotation.y = Math.PI * 1.5;
+        });
     }
     crowd.forEach(({ g, n }) => {
       g.visible = me.s > FINISH - 110;
@@ -288,19 +326,33 @@ export function createRunRoad({ R, k, solid, glow, scene, burst, on, reduced, jo
     drive,
     tick,
     sprint,
-    // A small child may just tap: a few knocks, and the block in the way falls over.
+    // Says whether there was a block to knock on.
     touched() {
       quiet = 0;
       const row = rows[next];
-      if (!row?.stuck || row.log) return;
+      if (!row?.stuck || row.log) return false;
       row.knocks = (row.knocks ?? 0) + 1;
-      if (row.knocks < 9) return;
+      row.shake = 1;
+      if (row.knocks < KNOCKS) return true;
       row.stuck = false;
-      row.cells = [];
-      burst(spot(row.s, 0, 1), 30, { speed: 6 });
-      row.group.removeFromParent();
-      unbake(row.group);
+      row.cells.forEach((cell, lane) => {
+        if (!cell?.block) return;
+        burst(spot(row.s, (lane - 1) * LANE, 1), 20, { speed: 6 });
+        unbake(cell.g);
+        cell.g.removeFromParent();
+        row.cells[lane] = null;
+      });
+      // What he needs rolls over to him, so that it is never lost.
+      const want = row.cells.find((cell) => cell?.right && !cell.gone);
+      if (want) {
+        row.cells[want.lane] = null;
+        row.cells[mine] = want;
+        want.lane = mine;
+        want.to = (mine - 1) * LANE;
+      }
+      if (row.sign) row.sign.visible = false;
       on('knocked');
+      return true;
     },
     // The next row, for the hand that points and for the tests.
     ahead: () => {
@@ -318,6 +370,7 @@ export function createRunRoad({ R, k, solid, glow, scene, burst, on, reduced, jo
     },
     state: () => ({ next, total, over, piled: piled.length }),
     clear() {
+      piled.forEach(({ g }) => g.parent === scene && g.removeFromParent());
       if (!trailer) return;
       unbake(trailer.group);
       trailer.group.removeFromParent();

@@ -452,7 +452,7 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
       setKart(me, dt);
       others(dt);
       show(dt);
-      extra?.tick(dt, me);
+      extra?.tick(dt, me, mode === 'won' ? camera : null);
       if (mode === 'won' && !reduced && Math.random() < dt * 5)
         burst(spot(me.s + (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 11, 6), 7, {
           speed: 2.4,
@@ -588,6 +588,8 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
     },
     // The other drives.
     row: (i, cells) => extra?.put(i, cells),
+    // A push against the block he stands before. False when there is none.
+    knock: () => Boolean(run?.going && !run.stopping && extra?.touched()),
     hop() {
       if (run?.going && !run.stopping) extra?.hop();
     },

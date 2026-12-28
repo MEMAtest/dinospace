@@ -11,7 +11,12 @@ const faceOf = (show, id) => {
 export default function RunBoard({ run, pictures, onAgain }) {
   if (run.kind === 'course')
     return (
-      <div className="sr-run" role="img" aria-label={`${run.clean} of ${run.rows.length} done`}>
+      <div
+        className="sr-run"
+        role="img"
+        onPointerDown={(event) => event.stopPropagation()}
+        aria-label={`${run.clean} of ${run.rows.length} done`}
+      >
         {run.rows.map((kind, i) => (
           <i key={i} data-got={i < run.clean || undefined} />
         ))}

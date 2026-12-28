@@ -72,8 +72,9 @@ Every second go used to be the same race. Now the green Go button plays the next
 
 - **Amari:** race, delivery, jumps and blocks, word hunt, race, number trail. **Askia:** race, delivery, jumps and blocks, balloon hunt, race, number trail. The very first go is always the race.
 - **Fetching drives:** the thing he needs is never in the lane he is already in, so he always has to steer. What he gets flies into the trailer. Two misses in a row: only the right one is left, with a green arrow. When there are no rows to spare, the other lanes are blocked. So he always gets there.
-- **Jumps and blocks:** the car stops by itself before a block or a log and waits; a hand shows the button. A press on Jump a bit early is kept for the right moment. A small child who only taps knocks the block over after nine knocks.
+- **Jumps and blocks:** the car stops by itself before a block or a log and waits; a hand shows the button. A press on Jump a bit early is kept for the right moment. A small child who only taps knocks the block over after six knocks.
 - **Nothing plays itself:** after nine seconds without a touch the car stops.
+- **Never stuck, never lost:** any press (jump, arrows, the road) shakes the block he stands before; after six it falls, and what he needs rolls into his lane. At the finish the word or the numbers float over the car, and the two buttons wait until his finger has rested.
 - **Code:** `racer/runPlan.js` (what is asked and what stands on the road; pure, tested), `runRoad.js` (the 3D things, stopping, jumping, trailer), `runGame.js` (what happens and what is said), `RunBoard.jsx` (the board at the top), `runModels.js`. The race itself, Build and Race and Draw and Drive use the same engine without a `job`.
 - **To add a kind:** a `kind` in `makeRun`, its place in `DRIVES`, its word in `DRIVE_WORD` and its picture in `DRIVE`, then make the voices. The save is the same as before (`<player>_racer_v1`).
 
