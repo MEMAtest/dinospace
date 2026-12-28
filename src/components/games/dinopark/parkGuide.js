@@ -60,7 +60,8 @@ export function makeGuide(stage) {
   scene.add(g);
   let turn = 0,
     shown = 0,
-    clear = 1;
+    clear = 1,
+    hand = 1;
   return {
     // `others` are the places of everybody else.
     tick(dt, clock, to, from, others = []) {
@@ -73,18 +74,24 @@ export function makeGuide(stage) {
         d -= Math.round(d / TAU) * TAU;
         turn += shown < 0.1 ? d : d * Math.min(1, dt * 7);
       }
+      if (Math.abs(Math.sin(turn)) > 0.3) hand = Math.sign(Math.sin(turn));
       const push = reduced ? 0 : Math.sin(clock * 5) * 0.35,
         narrow = stage.size.width < stage.size.height * 0.7,
         size = narrow ? 0.72 : 0.92,
-        // In front of its nose. Further away when it points up the picture, where his head would hide it.
-        r = from.big * 1.75 + size * 1.6 + Math.max(0, -Math.cos(turn)) * 1.7 + push,
+        low = stage.size.height < 480,
+        // In front of its nose. When it points up the picture his head would hide it, and on a low screen there is no
+        // room under him: then it lies beside him.
+        r = from.big * 1.75 + size * 1.6 + push,
+        up = -Math.cos(turn),
+        away = Math.max(0, (low ? Math.abs(up) : up) - 0.4) / 0.6,
+        beside = away * (from.big * 1.1 + size * 1.5),
         // On a narrow screen it stays inside the picture.
         side = ((1.05 * stage.size.width) / stage.size.height) * 8.4 - 1.3,
-        x = from.x + Math.min(side, Math.max(-side, Math.sin(turn) * r)),
-        z = from.z + Math.cos(turn) * r,
+        x = from.x + Math.min(side, Math.max(-side, Math.sin(turn) * r + hand * beside)),
+        z = from.z + Math.cos(turn) * r * (1 - away * (up > 0 ? 0.35 : 0.7)),
         free = others.every(([a, b]) => Math.hypot(a - x, b - z) > ROOM && !(Math.abs(a - x) < 1.6 && b > z && b - z < 5));
       clear += ((free ? 1 : 0) - clear) * Math.min(1, dt * 9);
-      g.position.set(x, 0.42, z);
+      g.position.set(x, 1, z); // over the flowers
       g.rotation.y = turn;
       g.scale.setScalar(Math.max(0.001, shown * clear * size));
     },

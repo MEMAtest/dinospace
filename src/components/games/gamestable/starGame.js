@@ -53,7 +53,7 @@ export function starGame(ctx) {
       ctx.world().sparkle('stars', [at], 26);
       sfx('levelup-big');
       say(crowned ? SAY.pawnEnd : SAY.starsDone, !before && knows(save(), piece) ? SAY.knows : null);
-      ui({ end: true, known: { ...save().stars } });
+      ui({ end: true, how: 'win', known: { ...save().stars } });
       done(true);
     });
   }

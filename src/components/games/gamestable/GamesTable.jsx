@@ -288,7 +288,11 @@ function Game(props) {
             }}
             aria-label={ui.rival === 'dino' ? 'Play with your brother' : 'Play with the dinosaur'}
           >
-            <img src={faces[ui.rival === 'dino' ? 0 : 1]} alt="" draggable={false} data-who={ui.rival} />
+            {ui.rival === 'dino' ? (
+              <i aria-hidden="true">🦖</i>
+            ) : (
+              <img src={faces[1]} alt="" draggable={false} data-who={ui.rival} />
+            )}
           </button>
         )}
         {ui.open === 'chess' && ui.back && !ui.end && (
@@ -306,7 +310,7 @@ function Game(props) {
         )}
         {ui.end && ui.how && (
           <p className="gt-how" role="img" aria-label={{ win: 'Won!', draw: 'A draw', dino: 'The dinosaur won' }[ui.how]}>
-            {ui.how === 'dino' ? <img src={faces[0]} alt="" /> : { win: '🏆', draw: '🤝' }[ui.how]}
+            {{ win: '🏆', draw: '🤝', dino: '🦖' }[ui.how]}
           </p>
         )}
         {ui.tray && !ui.end && (

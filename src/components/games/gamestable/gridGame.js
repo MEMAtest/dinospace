@@ -93,7 +93,7 @@ export function gridGame(ctx) {
         ctx.world().sparkle('grid', [0, shape.size - 1, all.length - shape.size, all.length - 1], 12);
         sfx('levelup-big');
         say(SAY.gridDone);
-        ui({ end: true });
+        ui({ end: true, how: 'win' });
         done(true);
       });
       return true;

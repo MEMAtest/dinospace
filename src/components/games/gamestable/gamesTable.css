@@ -144,6 +144,9 @@
   height: 82%;
   object-fit: contain;
 }
+.gt-side i {
+  font: normal calc(var(--big) * 0.6) / 1 system-ui;
+}
 .gt-game .gt-learn {
   left: var(--gap);
   top: calc(var(--big) + var(--gap) * 2);
