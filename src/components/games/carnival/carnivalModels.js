@@ -11,6 +11,19 @@ export const DRUMS = Object.freeze([
   { colour: '#ffc91f', r: 0.74, h: 0.9, x: 2.5, sound: 'bell', note: 7 },
 ]);
 
+// A long flat cart, for something wide.
+export const longCart = (wide, colour) => (k, g) => {
+  k.box(g, wide, 0.45, 1.4, colour, 0, 0.72, 0, 0.1);
+  k.box(g, wide + 0.2, 0.12, 1.6, '#fff3d9', 0, 0.98, 0, 0.05);
+  const n = Math.max(2, Math.round(wide / 2.6));
+  for (let i = 0; i < n; i += 1) {
+    const x = -wide / 2 + 0.8 + (i * (wide - 1.6)) / (n - 1);
+    for (const z of [-0.72, 0.72]) {
+      k.drum(g, 0.44, 0.44, 0.18, '#37405c', x, 0.44, z).rotation.x = Math.PI / 2;
+      k.drum(g, 0.22, 0.22, 0.24, '#ffd23c', x, 0.44, z).rotation.x = Math.PI / 2;
+    }
+  }
+};
 export const wagon =
   (colour, trim = '#fff3d9') =>
   (k, g) => {
@@ -258,7 +271,13 @@ export function plate(name, colour) {
   p.arc(64, 64, 58, 0, TAU);
   p.stroke();
   p.fillStyle = colour;
-  DRAW[name](p);
+  if (DRAW[name]) DRAW[name](p);
+  else {
+    p.font = '900 78px system-ui, sans-serif';
+    p.textAlign = 'center';
+    p.textBaseline = 'middle';
+    p.fillText(name, 64, 69);
+  }
   const map = new CanvasTexture(c);
   map.colorSpace = SRGBColorSpace;
   return map;

@@ -1,8 +1,7 @@
 import { Check, LockKeyhole, ScanSearch, Shapes } from 'lucide-react';
 import { ODD_ONE_OUT_CHAPTERS } from '../../data/oddOneOutAdventure.js';
 import { readOddOneOutProgress } from '../../data/oddOneOutProgress.js';
-import { PATTERN_CHAPTERS } from '../../data/patternAdventure.js';
-import { readPatternProgress } from '../../data/patternAdventureProgress.js';
+import { PATTERN_CHAPTERS, readPatternProgress } from '../../data/patternAdventureProgress.js';
 
 export default function ReasoningCollections({ playerId, littleMode = false }) {
   const collections = [

@@ -26,6 +26,7 @@ import { STORY_LINES } from '../components/games/story/storyWords.js';
 import { RESCUE_LINES } from '../components/games/dinorescue/rescueWords.js';
 import { PARK_LINES as DINO_PARK_LINES } from '../components/games/dinopark/parkSay.js';
 import { EAGLE_LINES } from '../components/games/eagle/eagleWords.js';
+import { CARNIVAL_LINES } from '../components/games/carnival/carnivalWords.js';
 import { PIP_LINES } from '../components/games/pip/pipWords.js';
 import { TABLE_LINES } from '../components/games/gamestable/tableWords.js';
 import { MAGIC_LINES } from '../components/games/magicwords/spellWords.js';
@@ -57,6 +58,7 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...DINO_PARK_LINES,
   ...TABLE_LINES,
   ...PIP_LINES,
+  ...CARNIVAL_LINES,
   ...EAGLE_LINES,
   ...JOURNEYS.map(({ title }) => `${title}!`),
   ...LITTLE_WORLDS.map(({ title }) => title),

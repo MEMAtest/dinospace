@@ -5,6 +5,10 @@ import { bake } from '../../../little/games/train/trainModels.js';
 import { plate } from '../carnivalModels.js';
 
 export const FRONT = -Math.PI / 2; // facing the child
+export const V = (x, y, z) => new Vector3(x, y, z);
+// Places side by side, with the middle one in the middle.
+export const row = (n, gap) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * gap);
+const SCALE = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84, 86];
 
 // What the street lends to an act. All places are measured from the middle of its stage.
 export function actTools(stage, { on, size }) {
@@ -33,6 +37,12 @@ export function actTools(stage, { on, size }) {
       maps.set(id, stage.own(new MeshBasicMaterial({ map, transparent: true })));
     }
     return maps.get(id);
+  };
+  // The parts stay apart, so that one of them can change its colour.
+  const loose = (build) => {
+    const g = new Group();
+    build(k, g);
+    return g;
   };
   const model = (build) => {
     const g = new Group();
@@ -68,6 +78,8 @@ export function actTools(stage, { on, size }) {
         active,
         swing,
         put: (build, ...rest) => stand(model(build), ...rest),
+        loose: (build, ...rest) => stand(loose(build), ...rest),
+        colour: (mesh, colour, lit = false) => (mesh.material = k.paint(colour, lit)),
         friend: (id, dx, y, z, big = 1) => stand(friend(id), dx, y, z, null, big),
         sign(name, colour, dx, y, z, big = 0.5) {
           const m = new Mesh(
@@ -140,9 +152,24 @@ export function actTools(stage, { on, size }) {
           }
         },
         play: (who, note, wait = 0) => on('play', { who, note, wait }),
+        // One step of a small ladder of notes: the same thing always sounds the same.
+        chime: (n, wait = 0, who = 'xylophone') => on('play', { who, note: SCALE[n % SCALE.length], wait }),
+        hop(g, high = 0.7, seconds = 0.34) {
+          if (![...moves].some((one) => one.g === g)) this.go(g, g.position.toArray(), seconds, { arc: high });
+        },
+        // Everything once more from left to right: now he can hear his pattern too.
+        sing(list, then, pace = 0.27) {
+          list.forEach(({ n, run }, i) =>
+            this.later(0.45 + i * pace, () => {
+              this.chime(n);
+              run?.();
+            }),
+          );
+          this.later(0.75 + list.length * pace, then);
+        },
         sfx: (name) => on('sfx', name),
         say: (...lines) => on('say', lines),
-        missed: () => on('missed'),
+        missed: (line) => on('missed', line),
         finish(line, keep) {
           on('finished', { line, keep });
         },

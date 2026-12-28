@@ -32,7 +32,7 @@ import { ArtIcon, GameIcon } from './components/shared/GameIcons.jsx';
 // quickly on a small tablet. The service worker keeps every one for offline play.
 const GermanGarage = lazyGame(() => import('./components/games/garage/GermanGarage.jsx'));
 const MemoryMatch = lazyGame(() => import('./components/games/MemoryMatch.jsx'));
-const PatternParade = lazyGame(() => import('./components/games/PatternParade.jsx'));
+const PatternParade = lazyGame(() => import('./components/games/carnival/Carnival.jsx'));
 const EagleEyes = lazyGame(() => import('./components/games/eagle/EagleEyes.jsx'));
 const ColorMixingLab = lazyGame(() => import('./components/games/ColorMixingLab.jsx'));
 const TimeTeller = lazyGame(() => import('./components/games/time/TimeTeller.jsx'));
@@ -110,7 +110,7 @@ const GAME_MENU_DEFINITIONS = [
     id: 'pattern',
     icon: icon(Shapes, 'text-amber-600', 'Pattern shapes', 'pattern'),
     title: 'Pattern Parade',
-    desc: 'Finish the pattern',
+    desc: 'March to the fair and build your own carnival!',
     color: 'bg-gradient-to-br from-amber-400 to-orange-500',
     category: 'Quick Think',
     component: PatternParade,
