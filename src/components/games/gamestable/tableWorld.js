@@ -63,7 +63,7 @@ export function createTableWorld(canvas, { ids, who = 'amari', reduced = false, 
     const points = [];
     for (const x of [-HALF, HALF]) for (const z of [-HALF, HALF]) points.push(new Vector3(x, 0, z));
     // What stands in the last row must not be cut off.
-    for (const x of [-1, 1]) points.push(new Vector3(x * WIDE * 0.45, 1.2, -WIDE * 0.42));
+    for (const x of [-1, 1]) points.push(new Vector3(x * WIDE * 0.45, open === 'chess' ? 1.2 : 1.9, -WIDE * 0.42));
     if (two()) {
       const [x, z] = seat();
       points.push(new Vector3(x + 1.2, 0, z), new Vector3(x - 1.2, 0, z), new Vector3(x, 2.5, z));
