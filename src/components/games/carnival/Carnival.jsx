@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
+import { createOneFinger } from '../../shared/oneFinger.js';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
 import HandHint from '../../little/HandHint.jsx';
 import { keepVoices } from '../../../data/keepVoices.js';
@@ -21,14 +22,14 @@ function Game(props) {
   const host = useRef(null),
     world = useRef(null),
     ears = useRef(null),
-    finger = useRef(null),
     rolling = useRef(null),
     from = useRef(null),
     to = useRef(null);
   const [ready, setReady] = useState(false),
     [broken, setBroken] = useState(false),
     [hint, setHint] = useState(null),
-    [touches, setTouches] = useState(0);
+    [touches, setTouches] = useState(0),
+    [finger] = useState(createOneFinger);
   const talk = useTalk(soundOn);
 
   useEffect(() => {
@@ -143,24 +144,21 @@ function Game(props) {
     return [event.clientX - box.left, event.clientY - box.top];
   };
   const down = (event) => {
-    if (event.target.closest('button') || event.button > 0 || finger.current !== null) return;
+    if (event.target.closest('button') || event.button > 0) return;
     if (phase === 'fair') {
       press('sky', ...spot(event));
       return;
     }
-    if (phase !== 'act') return;
-    finger.current = event.pointerId;
+    if (phase !== 'act' || !finger.down(event)) return;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     touched();
     world.current?.down(...spot(event));
   };
   const move = (event) => {
-    if (finger.current === event.pointerId) world.current?.move(...spot(event));
+    if (finger.move(event)) world.current?.move(...spot(event));
   };
   const lift = (event) => {
-    if (finger.current !== event.pointerId) return;
-    finger.current = null;
-    world.current?.up();
+    if (finger.up(event)) world.current?.up();
   };
 
   return (
