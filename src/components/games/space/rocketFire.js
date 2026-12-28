@@ -68,7 +68,7 @@ export function makeSmoke(scene, own, reduced) {
       const one = new Sprite(own(new SpriteMaterial({ map, transparent: true, depthWrite: false, opacity: 0 })));
       one.visible = false;
       scene.add(one);
-      return { one, t: 9, life: 1, vx: 0, vy: 0, vz: 0, size: 1 };
+      return { one, t: 9, life: 1, vx: 0, vy: 0, vz: 0, size: 1, low: 0 };
     });
   let next = 0,
     owed = 0;
@@ -81,7 +81,7 @@ export function makeSmoke(scene, own, reduced) {
           a = Math.random() * Math.PI * 2,
           fast = (1.6 + Math.random() * 2.6) * strong;
         next = (next + 1) % N;
-        Object.assign(p, { t: 0, life: 1.1 + Math.random() * 0.9, size: (1.3 + Math.random() * 1.3) * strong });
+        Object.assign(p, { t: 0, life: 1.1 + Math.random() * 0.9, size: (1.3 + Math.random() * 1.3) * strong, low: y });
         Object.assign(p, { vx: Math.cos(a) * fast, vy: 0.5 + Math.random() * 0.7, vz: Math.sin(a) * fast * 0.8 });
         p.one.position.set(Math.cos(a) * 0.6, y, Math.sin(a) * 0.6);
         p.one.material.color.copy(tint.set(colours[next % colours.length]));
@@ -104,7 +104,10 @@ export function makeSmoke(scene, own, reduced) {
         p.one.position.x += p.vx * dt;
         p.one.position.y += p.vy * dt;
         p.one.position.z += p.vz * dt;
-        p.one.scale.setScalar(p.size * (0.5 + k * 1.7));
+        const big = p.size * (0.5 + k * 1.7);
+        p.one.scale.setScalar(big);
+        // It never sinks into the ground: that would be a hard line.
+        p.one.position.y = Math.max(p.one.position.y, p.low + big * 0.4);
         p.one.material.opacity = Math.min(1, k * 7) * (1 - k) * 0.95;
       }
     },
