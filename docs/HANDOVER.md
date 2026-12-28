@@ -66,6 +66,23 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## Space Explorer: four missions with the aliens (v244)
+
+Every other trip there is a landing pad with aliens beside the rocket instead of the job of the place. He walks to the
+glowing beacon and plays one of four missions, dealt so that the same one never comes twice in a row:
+
+- **make**: an alien needs so many eyes, legs and horns. One of three plates is just right. Amari's alien already has some,
+  so he works out how many more; legs come in twos.
+- **dots**: join the stars in the order of their numbers. Askia counts 1, 2, 3; Amari goes on from any number, backwards,
+  or in twos, fives and tens. The stars become a picture.
+- **light**: turn the mirrors until the light hits the crystal.
+- **who**: Askia looks for a colour, a number of eyes, the biggest or the smallest; Amari reads made-up names.
+
+The code is in `src/components/games/space/camp/`: `campPlan.js` (all the rules, pure), `campWords.js` (every line),
+`alienModels.js`, `campKit.js`, one file for each mission and `alienCamp.js`, which joins them to the world. `missionOf(log)`
+decides from the number of trips. The save has a new optional field `skill` (`level` 0 to 2); old saves stay good.
+Tests: `test/spaceCamp.test.mjs`.
+
 ## Memory Match has a show between the boards (v243, 28 December 2026)
 
 It was only ever the same board of cards. Now the arrow after a board leads to one trick on a little 3D stage, and then come the next cards.

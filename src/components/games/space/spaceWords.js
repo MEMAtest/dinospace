@@ -1,3 +1,4 @@
+import { CAMP_LINES } from './camp/campWords.js';
 import { KINDS, PARTS } from './rocketParts.js';
 import { MAP, PLACES } from './spacePlan.js';
 
@@ -145,6 +146,7 @@ export const COUNTDOWN = 'Three, two, one, blast off!';
 export const SPACE_LINES = Object.freeze([
   ...new Set([
     ...COUNT,
+    ...CAMP_LINES,
     ...Object.values(SAY),
     COUNTDOWN,
     ...Object.values(PICK),

@@ -1,6 +1,8 @@
 import { DirectionalLight, Fog, Group, HemisphereLight, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
 import { unbake } from '../../little/games/train/trainModels.js';
 import { isLightDevice, sharpness } from '../../shared/graphics.js';
+import { makeCamp } from './camp/alienCamp.js';
+import { CAMP } from './camp/campPlan.js';
 import { makeCamera } from './spaceCamera.js';
 import { makeFlight, makeShip } from './spaceFlight.js';
 import { makeGround } from './spaceGround.js';
@@ -84,7 +86,10 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
     { v4, burst } = tools,
     trip = makeFlight(shared),
     ground = makeGround(shared),
+    camp = makeCamp(shared),
     eye = makeCamera(shared);
+
+  S.campView = camp.view;
 
   // Shows only the part of the world he is in.
   const show = () => {
@@ -147,10 +152,12 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
         burn(0, dt);
       }
       if (['walk', 'drill'].includes(S.mode)) walker.step(dt);
+      if (S.mode === 'camp') walker.stand(dt);
+      camp.tick(dt, S.clock);
       if (S.plan) ground.props(dt);
       ground.drill(dt);
     }
-    walker.shown(['walk', 'drill'].includes(S.mode));
+    walker.shown(['walk', 'drill', 'camp'].includes(S.mode));
     eye.lookAt(dt);
     tools.sparks(dt);
     renderer.render(scene, camera);
@@ -190,6 +197,7 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
       S.mode = 'map';
       go.held = false;
       ground.clear();
+      camp.clear();
       S.place = S.plan = null;
       eye.cut();
       map.open(done, at);
@@ -206,6 +214,7 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
       S.mode = 'yard';
       go.held = false;
       ground.clear();
+      camp.clear();
       S.place = S.plan = null;
       eye.cut();
       yard.enter(design, gift);
@@ -244,6 +253,7 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
     // Landing, and stepping out.
     ground(p) {
       ground.dress(p);
+      camp.dress(Boolean(p.camp));
       S.mode = 'land';
       S.drop = 17;
       go.held = false;
@@ -319,11 +329,25 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
         sides = [walk.yaw + 1.1, walk.yaw - 1.1];
       walk.cam = off(sides[0]) > off(sides[1]) ? sides[0] : sides[1];
     },
+    // The aliens. He stands at the side and watches what he does there.
+    meet(plan) {
+      S.mode = 'camp';
+      go.held = false;
+      ground.take(0);
+      ground.aside(true);
+      Object.assign(walk, { x: CAMP[0] + 6, z: CAMP[1] - 4.4, goal: null, moving: 0, joy: 0, hop: 0, yaw: 1.9, cam: 1.9 });
+      return camp.begin(plan);
+    },
+    camp: { down: camp.down, step: camp.step, ask: camp.ask, up: camp.up },
     gazeFor(t) {
       if (S.gaze > 0) S.gaze = t;
     },
     // Time to go home: he turns to look at the rocket, so it is always on the screen.
     home() {
+      if (S.mode === 'camp') {
+        S.mode = 'walk';
+        ground.aside(false);
+      }
       const one = S.things.find((t) => t.type === 'rocket');
       one.on = true;
       one.near = Math.hypot(walk.x, walk.z) < REACH.rocket;
@@ -349,6 +373,7 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
     },
     // For the pointing hand and the tests.
     next() {
+      if (S.mode === 'camp') return camp.targets()[0] ?? null;
       const one = walker.wanted();
       return one ? { type: one.type, i: one.i, ...eye.thingSpot(one), hand: handAt(one) } : null;
     },
@@ -378,6 +403,7 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
       deep: S.things.find((t) => t.bit)?.deep ?? 0,
       lit: S.lit,
       yard: yard.state(),
+      camp: camp.state(),
       settled: eye.settled(),
       real: sky.loaded(),
       ratio: S.ratio,

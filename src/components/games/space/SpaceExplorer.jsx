@@ -7,6 +7,7 @@ import { useWholeTaps } from '../../shared/useWholeTaps.js';
 import { keepVoices } from '../../../data/keepVoices.js';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { useCrew } from '../worldquest/useCrew.js';
+import { CAMP_SAY } from './camp/campWords.js';
 import { nextKind } from './rocketParts.js';
 import RocketYard from './RocketYard.jsx';
 import { FINDS, MAP, finishTrip, nextPlace, noteFind, planTrip, readLog, riddleNow, writeLog } from './spacePlan.js';
@@ -14,7 +15,8 @@ import { CLUE, COUNTDOWN, DONE, FACT, JOB, LANDED, NAME, NUMBER, SAY, SPACE_LINE
 import { GEMS, LONG, createSpaceWorld } from './spaceWorld.js';
 import { useYard } from './useYard.js';
 
-const JOB_PIC = { gather: '✋', fix: '🔧', place: '💡', drill: '💧' };
+const JOB_PIC = { gather: '✋', fix: '🔧', place: '💡', drill: '💧', camp: '👽' };
+const taskOf = (trip) => (trip.job === 'camp' ? CAMP_SAY.see : JOB[trip.id]);
 
 function Space({
   playerId,
@@ -204,8 +206,8 @@ function Space({
   };
 
   // ---- on the ground -------------------------------------------------------------------------------------------
-  const finish = () => {
-    const done = finishTrip(now.current, trip.id, found);
+  const finish = (line = DONE[trip.id]) => {
+    const done = finishTrip(now.current, trip.id, found, trip.job === 'camp' ? misses.current : null);
     store(done);
     onGameEvent?.('spaceexplorer', 'level_completed', { level: done.trips });
     onCelebrate?.('Space explorer!', 2, 0, 'spaceexplorer', {
@@ -215,7 +217,7 @@ function Space({
     playSfx?.('levelup-big');
     world.current.party();
     world.current.joy(3);
-    open('home', [DONE[trip.id], SAY.home]);
+    open('home', [line, SAY.home]);
     setAsked([SAY.home]);
     world.current.home();
     soon(left() + 300, () => world.current?.beside());
@@ -238,6 +240,12 @@ function Space({
       return;
     }
     if (step !== 'job') return;
+    if (trip.job === 'camp') {
+      misses.current = 0;
+      playSfx?.('chime');
+      open('camp', w.meet(trip.camp));
+      return;
+    }
     const n = tally + 1;
     setHint(0);
     if (thing.type === 'machine') {
@@ -276,6 +284,23 @@ function Space({
       soon(left() + 200, finish);
     }
   };
+  // What the aliens tell him while they play.
+  const hear = ({ name, what }) => {
+    if (name === 'sfx') playSfx?.(what);
+    if (name === 'tell') tell(what);
+    if (name === 'say') {
+      setAsked(what);
+      setHint(0);
+      tell(what);
+    }
+    if (name === 'missed') {
+      misses.current += 1;
+      setHint(0);
+      say(what);
+      onGameEvent?.('spaceexplorer', 'answer_incorrect', { correct: false, masteryEligible: false });
+    }
+    if (name === 'finished') finish(what.line);
+  };
   useEffect(() => {
     act.current.on = (event, detail) => {
       if (event === 'up') {
@@ -303,10 +328,11 @@ function Space({
         soon(1300, () => {
           world.current.out();
           setView('walk');
-          open('job', [JOB[trip.id]], true);
-          tell([LANDED[trip.id], JOB[trip.id]]);
+          open('job', [taskOf(trip)], true);
+          tell([LANDED[trip.id], taskOf(trip)]);
         });
       } else if (event === 'near') reach(detail);
+      else if (event === 'camp') hear(detail);
       else if (event === 'drilling') {
         if (bar.current) bar.current.style.width = `${detail * 100}%`;
       } else if (event === 'water') {
@@ -345,7 +371,7 @@ function Space({
           setTouches((n) => n + 1);
           return;
         }
-        if (hint === 0 ? !holding : hint === 1) tell(asked);
+        if (hint === 0 ? !holding : hint === 1) tell(step === 'camp' ? world.current.camp.ask() : asked);
         if (hint === 1 && view === 'map') world.current.light(wanted.current ?? nextPlace(now.current));
         setHint((n) => n + 1);
       },
@@ -399,6 +425,7 @@ function Space({
     setHint(0);
     if (view === 'yard') return;
     if (holding) w.hold(true, x, y);
+    else if (step === 'camp') w.camp.down(x, y);
     else if (view === 'walk') w.walkTo(x, y);
   };
   // The map answers a whole tap, so nothing new can appear under a finger that is still down.
@@ -435,7 +462,7 @@ function Space({
   };
   // A finger that stays down leads him along, and he stops when it lifts.
   useEffect(() => {
-    if (view !== 'walk' || holding) return undefined;
+    if (view !== 'walk' || step === 'camp' || holding) return undefined;
     const timer = setInterval(() => {
       const f = finger.current;
       if (!f || performance.now() - f.t < 380) return;
@@ -443,7 +470,7 @@ function Space({
       world.current?.keep(f.x, f.y);
     }, 120);
     return () => clearInterval(timer);
-  }, [holding, view]);
+  }, [holding, step, view]);
   useEffect(() => {
     const hide = () => {
       if (document.hidden) lift();
@@ -464,6 +491,7 @@ function Space({
     if (view === 'map') pick(wanted.current ?? nextPlace(now.current));
     else if (locked) return;
     else if (view === 'yard') shed.unwrap();
+    else if (step === 'camp') w.camp.step();
     else if (holding) {
       finger.current = { id: 'key', t: performance.now() };
       setHint(0);
@@ -486,7 +514,7 @@ function Space({
           ? 1
           : view === 'land'
             ? 2
-            : ['job', 'drill'].includes(step)
+            : ['job', 'drill', 'camp'].includes(step)
               ? 3
               : 4,
     pics = ['🪐', '🚀', '🛬', trip ? JOB_PIC[trip.job] : '🔧', '🏠'],
@@ -570,7 +598,7 @@ function Space({
             className="wp-ask"
             onClick={() => {
               setTouches((n) => n + 1);
-              tell(asked);
+              tell(step === 'camp' ? world.current.camp.ask() : asked);
             }}
             aria-label={`Hear it again: ${asked.join(' ')}`}
           >
@@ -650,7 +678,7 @@ function Space({
             <em>💧</em>
           </p>
         )}
-        {view === 'walk' && step !== 'drill' && (
+        {view === 'walk' && !['drill', 'camp'].includes(step) && (
           <p className="sx-finds" aria-label={`${found.length} of ${FINDS} things found`}>
             {Array.from({ length: FINDS }, (_, i) => (
               <i key={i} data-on={i < found.length || undefined}>

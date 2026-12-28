@@ -10,6 +10,7 @@ import {
   PlaneGeometry,
 } from 'three';
 import { bake, unbake } from '../../little/games/train/trainModels.js';
+import { CAMP } from './camp/campPlan.js';
 import { FITS, LOOK, UP } from './spaceModels.js';
 import { clamp, odd } from './spaceTools.js';
 
@@ -88,6 +89,8 @@ export function makeGround({ S, scene, camera, reduced, light, on, go, walk, han
         x = Math.cos(g) * r,
         z = Math.sin(g) * r;
       if (used.some(([u, v]) => Math.hypot(u - x, v - z) < 2.6)) continue;
+      // Nothing stands on the place of the aliens, nor between it and the camera.
+      if (p.camp && Math.hypot(CAMP[0] - x, Math.max(0, CAMP[1] - z)) < 9.5) continue;
       const s = 0.16 + odd(i + 3) ** 2 * (r > 20 ? 1.9 : 0.6),
         m = low.ball(wild, s, i % 3 ? c.rock : c.dark, x, tall0(x, z) + s * 0.3, z);
       m.scale.set(1.2, 0.8, 1);
@@ -301,9 +304,17 @@ export function makeGround({ S, scene, camera, reduced, light, on, go, walk, han
       walk.goal = null;
     }
   }
+  // What he can find is out of the picture while he plays with the aliens.
+  function aside(yes) {
+    S.things.forEach((t) => {
+      if (t.type !== 'find') return;
+      t.g.visible = !yes;
+      if (t.mark) t.mark.scale.setScalar(yes ? 0.0001 : 0.42 / star.boundingSphere.radius);
+    });
+  }
   const empty = () => {
     hand.clear();
     S.carried = null;
   };
-  return { land, dress, clear: clearLand, props, drill, take, carry, fit, turnOn, found, empty };
+  return { land, dress, clear: clearLand, props, drill, take, carry, fit, turnOn, found, aside, empty };
 }

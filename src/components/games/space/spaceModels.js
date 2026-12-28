@@ -424,6 +424,12 @@ const MODEL = {
     }
   },
 };
+// Where the aliens wait for him.
+MODEL.beacon = (k, g) => {
+  k.drum(g, 0.5, 0.62, 0.2, '#59659c', 0, 0.5, 0, 26);
+  k.drum(g, 0.06, 0.08, 1.1, '#dfe6f7', 0, 1.1, 0, 12);
+  k.ball(g, 0.26, k.paint('#7dffb0', true), 0, 1.8, 0);
+};
 export const buildProp = (k, id) => {
   const g = new Group();
   MODEL[id](k, g);

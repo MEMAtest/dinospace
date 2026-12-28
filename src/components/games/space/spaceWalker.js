@@ -11,6 +11,7 @@ export const REACH = { find: 2.5, item: 1.7, machine: 2.8, rocket: 3.7 };
 // The astronaut: walking, hopping, and the arrow that shows what is next.
 export function makeWalker({ S, scene, reduced, who, on, walk, hand, tools }) {
   const { k, own, solid, glow, ringMat, v4, burst } = tools;
+  const footing = (x, z) => tall0(x, z) + (S.floor?.(x, z) ?? 0); // the aliens' place is a little higher
   const suit = bake(buildAstro(k, who), solid, glow),
     astro = new Group(),
     body = new Group(),
@@ -121,7 +122,7 @@ export function makeWalker({ S, scene, reduced, who, on, walk, hand, tools }) {
     else walk.hop = 0;
     if (Math.floor(walk.hop) !== Math.floor(was)) {
       if (walk.moving < 0.25) walk.hop = 0;
-      burst(v4.set(walk.x, tall0(walk.x, walk.z) + 0.1, walk.z), 5, {
+      burst(v4.set(walk.x, footing(walk.x, walk.z) + 0.1, walk.z), 5, {
         colours: [LOOK[S.place].soil, LOOK[S.place].dark],
         speed: 1.8,
         fall: 2.5,
@@ -134,7 +135,7 @@ export function makeWalker({ S, scene, reduced, who, on, walk, hand, tools }) {
     const jump = Math.abs(Math.sin((walk.hop % 1) * Math.PI)) * high * (reduced ? 0.3 : 1);
     astro.position.set(
       walk.x,
-      tall0(walk.x, walk.z) + jump + (walk.joy > 0 && !reduced ? Math.abs(Math.sin(S.clock * 5)) * 0.7 : 0),
+      footing(walk.x, walk.z) + jump + (walk.joy > 0 && !reduced ? Math.abs(Math.sin(S.clock * 5)) * 0.7 : 0),
       walk.z,
     );
     body.rotation.y = -walk.yaw;
@@ -155,16 +156,26 @@ export function makeWalker({ S, scene, reduced, who, on, walk, hand, tools }) {
     dart.visible = Boolean(to) && S.gaze <= 0;
     if (to) {
       const a = Math.atan2(to.z - walk.z, to.x - walk.x);
-      dart.position.set(walk.x + Math.cos(a) * 1.5, tall0(walk.x, walk.z) + 0.3, walk.z + Math.sin(a) * 1.5);
+      dart.position.set(walk.x + Math.cos(a) * 1.5, footing(walk.x, walk.z) + 0.3, walk.z + Math.sin(a) * 1.5);
       dart.rotation.set(0, -a, 0);
       dart.scale.setScalar(1.25 + (reduced ? 0 : Math.sin(S.clock * 5) * 0.14));
     }
     spotRing.visible = Boolean(walk.goal) && !walk.goal.thing;
-    if (spotRing.visible) spotRing.position.set(walk.goal.x, tall0(walk.goal.x, walk.goal.z) + 0.12, walk.goal.z);
+    if (spotRing.visible) spotRing.position.set(walk.goal.x, footing(walk.goal.x, walk.goal.z) + 0.12, walk.goal.z);
+  }
+  // He stands and watches while he plays with the aliens.
+  function stand(dt) {
+    walk.joy = Math.max(0, walk.joy - dt);
+    walk.moving = 0;
+    const up = walk.joy > 0 && !reduced ? Math.abs(Math.sin(S.clock * 5)) * 0.7 : 0;
+    astro.position.set(walk.x, footing(walk.x, walk.z) + up, walk.z);
+    body.rotation.y = -walk.yaw;
+    swing(walk.joy);
+    dart.visible = spotRing.visible = false;
   }
   const shown = (yes) => {
     astro.visible = yes;
     if (!yes) dart.visible = spotRing.visible = false;
   };
-  return { astro, step, wanted, shown, dispose: () => unbake(suit) };
+  return { astro, step, stand, wanted, shown, dispose: () => unbake(suit) };
 }

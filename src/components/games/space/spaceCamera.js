@@ -48,6 +48,15 @@ export function makeCamera({ S, camera, reduced, go, walk, tools, map, walker })
       wantL.set(0, 3 + S.drop * 0.85, 0);
       return S.mode === 'land' ? 'land' : 'leave';
     }
+    if (S.mode === 'camp') {
+      const see = S.campView?.();
+      if (see) {
+        wantP.copy(see.p);
+        wantL.copy(see.l);
+      }
+      S.lens = 42;
+      return 'camp';
+    }
     if (walk.goal) S.facing = false;
     if (S.facing) walk.cam = turnTo(walk.cam, Math.atan2(-walk.z, -walk.x), Math.min(1, dt * 2.2));
     else if (S.mode !== 'drill') walk.cam = turnTo(walk.cam, walk.yaw, Math.min(1, dt * 0.9 * walk.moving));

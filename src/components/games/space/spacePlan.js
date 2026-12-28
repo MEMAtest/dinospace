@@ -1,3 +1,4 @@
+import { CAMP, goodSkill, learn, missionOf, newSkill, planMission } from './camp/campPlan.js';
 // Space Explorer: where the rocket goes, what waits there, and the save.
 // A trip is four steps: find the place on the map, fly there, land, then walk about and do one job.
 // `ground` is where he really lands. The giant planets have no ground, so he lands on one of their moons.
@@ -60,7 +61,10 @@ export function planTrip(log, id = nextPlace(log), little = false) {
   const place = PLACES[id],
     been = log.done[id] ?? 0,
     r = roll(log.trips * 31 + MAP.indexOf(id) * 7 + 3),
-    start = r() * Math.PI * 2;
+    mission = missionOf(log),
+    turn = r() * Math.PI * 2,
+    // What he can find stands well away from the aliens, and not between them and the camera.
+    start = mission ? Math.atan2(CAMP[1], CAMP[0]) + Math.PI / FINDS - 0.25 : turn;
   // Things stand in a ring round the rocket, well apart, so there is always one to walk to.
   const many =
     place.job === 'gather'
@@ -81,9 +85,30 @@ export function planTrip(log, id = nextPlace(log), little = false) {
   };
   const finds = mix(place.finds, r).map((kind, i) => ({ kind, at: spot(i, FINDS, 12.5, 15.5) })),
     items = Array.from({ length: many }, (_, i) => ({ i, at: spot(i, many, 6.2, 8.6, 0.5) }));
+  if (mission) {
+    const camp = planMission(mission, {
+      little,
+      level: (log.skill ?? newSkill()).level,
+      seed: log.trips * 7919 + (little ? 11 : 5),
+    });
+    return {
+      id,
+      ...place,
+      job: 'camp',
+      part: 'beacon',
+      machine: null,
+      machineAt: null,
+      many: 1,
+      finds,
+      camp,
+      items: [{ i: 0, at: [...CAMP] }],
+    };
+  }
   return { id, ...place, finds, items, many, machineAt: place.machine ? spot(0, 1, 5.4, 5.8, Math.PI * 0.75) : null };
 }
-export const finishTrip = (log, id, kinds = []) => ({
+// `misses`: how many slips he made with the aliens, or nothing when he did not meet them.
+export const finishTrip = (log, id, kinds = [], misses = null) => ({
+  ...(misses === null ? (log.skill ? { skill: log.skill } : null) : { skill: learn(log.skill ?? newSkill(), misses) }),
   version: 1,
   trips: log.trips + 1,
   done: { ...log.done, [id]: (log.done[id] ?? 0) + 1 },
@@ -99,6 +124,7 @@ export const validLog = (v) =>
   plain(v) &&
   v.version === 1 &&
   count(v.trips) &&
+  (v.skill === undefined || goodSkill(v.skill)) &&
   plain(v.done) &&
   Object.entries(v.done).every(([id, n]) => PLACES[id] && count(n) && n > 0) &&
   plain(v.seen) &&
