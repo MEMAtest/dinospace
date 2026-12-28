@@ -66,6 +66,16 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## German Garage has jobs for the town (v246, 28 December 2026)
+
+It was always: build a car, race it, or find a picture. A lorry button now leads to one of four jobs, in the garage and at the finish of every race (afterwards he builds the next car).
+
+- **Four jobs take turns** (`games/garage/jobs/`): `load.js` (which food, and how many, onto the lorry; it is counted aloud in German), `drive.js` (Links, Rechts, Geradeaus to the zoo, the school...; the town turns round his own car), `balloons.js` (which colour, and which animal gets it), `call.js` (the cars with these numbers may go; Amari remembers two to four in a row). Each has three rounds.
+- **Code:** `jobPlan.js` decides (pure, tested) and picks mostly words he knows, with a new one now and then. `jobWords.js` has the English lines; the German words are always the recordings (`de(word)`), and a new word says what it means (`teach`). `jobWorld.js` is the yard, `townModels.js` and `foodModels.js` the models, `GarageJob.jsx` the screen on the shared `games/jobs/JobShow.jsx`.
+- **The save** is the garage's own (`jobs`, `skill`, `run` are new; old saves stay good). What he gets right at once counts for the word, as in the races.
+- `games/jobs/rounds.js` is shared by the word tricks and these jobs. `keep({ ... })` brings him back into the middle of a round when the screen is turned.
+- **To add a job:** `JOBS` and `MAKE` in `jobPlan.js`, a maker in `MAKERS` in `jobWorld.js`, words and a picture in `jobWords.js`, then the voices.
+
 ## Magic Words has four tricks between the words (v245, 28 December 2026)
 
 It was always the same: build a word, watch it appear. Now after every three words there is one trick on a little stage, and then the words go on.
