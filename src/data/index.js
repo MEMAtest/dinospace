@@ -1017,6 +1017,7 @@ export const GAME_LABELS = {
   jigsaws: 'Jigsaws',
   dinopark: 'Dino Park',
   gamestable: 'Games Table',
+  codecadets: 'Code Cadets',
   spaceexplorer: 'Space Explorer',
   artstudio: 'Art Studio',
   firerescue: 'Fire Truck Rescue',
@@ -1259,6 +1260,7 @@ export const DAILY_CHALLENGES = [
   { id: 'puzzle1', game: 'jigsaws', event: 'level_completed', desc: 'Complete a jigsaw puzzle', target: 1, emoji: '🧩' },
   { id: 'rescue1', game: 'dinorescue', event: 'level_completed', desc: 'Rescue a dinosaur', target: 1, emoji: '🦕' },
   { id: 'grid1', game: 'gamestable', event: 'round_completed', desc: 'Finish a game at the Games Table', target: 1, emoji: '♟️' },
+  { id: 'code1', game: 'codecadets', event: 'round_completed', desc: 'Bring a battery home with Pip', target: 1, emoji: '🤖' },
 ];
 
 export const COUNT_LEVELS = [

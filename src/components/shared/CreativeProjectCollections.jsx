@@ -1,12 +1,18 @@
 import { Check, Code2, LockKeyhole, NotebookPen } from 'lucide-react';
+import { ISLES, readPip, runs } from '../games/pip/pipPlan.js';
+import { TITLES } from '../games/pip/pipWords.js';
 import { CHAPTERS } from '../../rehearsal/rover.js';
 import { readCodeProgress } from '../../rehearsal/codeProgress.js';
 import { WRITING_PROJECTS } from '../../rehearsal/writingProjects.js';
 import { readWritingProgress } from '../../rehearsal/writingProgress.js';
 
 export default function CreativeProjectCollections({ playerId }) {
+  const pip = readPip(playerId, playerId === 'askia'),
+    // Badges of the old Code Cadets are shown to a child who has earned them.
+    old = readCodeProgress(playerId).completedChapterIds;
+  const machines = ISLES.map((id, i) => ({ id, title: TITLES[i] }));
   const collections = [
-    { title: 'Coding mission badges', items: CHAPTERS, earned: readCodeProgress(playerId).completedChapterIds, icon: <Code2 size={28} aria-hidden="true" /> },
+    { title: 'Machines that Pip woke up', items: [...machines, ...CHAPTERS.filter(({ id }) => old.includes(id))], earned: [...ISLES.filter((_, i) => runs(pip, i)), ...old], icon: <Code2 size={28} aria-hidden="true" /> },
     { title: 'Writing project keepsakes', items: WRITING_PROJECTS, earned: readWritingProgress(playerId).completedProjectIds, icon: <NotebookPen size={28} aria-hidden="true" /> },
   ];
   return <div className="grid w-full max-w-4xl gap-3 sm:grid-cols-2">{collections.map(({ title, items, earned, icon }) => <section key={title} aria-label={title} className="min-w-0 rounded-3xl border-2 border-sky-100 bg-white/95 p-4 shadow-sm">

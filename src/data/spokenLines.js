@@ -25,10 +25,10 @@ import { TUNE_LINES } from '../components/games/tunes/tunesWords.js';
 import { STORY_LINES } from '../components/games/story/storyWords.js';
 import { RESCUE_LINES } from '../components/games/dinorescue/rescueWords.js';
 import { PARK_LINES as DINO_PARK_LINES } from '../components/games/dinopark/parkSay.js';
+import { PIP_LINES } from '../components/games/pip/pipWords.js';
 import { TABLE_LINES } from '../components/games/gamestable/tableWords.js';
 import { MAGIC_LINES } from '../components/games/magicwords/spellWords.js';
 import { colourName, pigments, quests } from '../components/games/splashPaint.js';
-import { LESSONS, NAMES, ROUTES } from '../rehearsal/pipAdventure.js';
 
 // Everything read through speakOut. scripts/generate-offline-voices.mjs
 // records these, and test/spokenLines.test.mjs fails if one has no clip.
@@ -55,6 +55,7 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...RESCUE_LINES,
   ...DINO_PARK_LINES,
   ...TABLE_LINES,
+  ...PIP_LINES,
   ...JOURNEYS.map(({ title }) => `${title}!`),
   ...LITTLE_WORLDS.map(({ title }) => title),
   ...LEARNING_WORLDS.map(({ say }) => say),
@@ -64,5 +65,4 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   'It makes New colour.',
   'Your sticker book.',
   'Collect the treasure first.', 'Help Pip reach the star!', 'Plan first, then press Run.', 'Turn left.', 'Turn right.',
-  ...LESSONS, ...ROUTES.map(({ prompt }) => prompt), ...NAMES.map((name) => `Move ${name.toLowerCase()}.`),
 ])].filter(Boolean));

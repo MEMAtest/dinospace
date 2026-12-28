@@ -66,6 +66,25 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## v232: Code Cadets is a new game, Pip's islands
+
+The old Code Cadets (flat grid, long texts, only for Amari) is gone. Now eight islands lie in the sea, each with a sleeping machine. Pip brings a battery to its plug; after three batteries the machine wakes up and keeps running for good, and Pip gets a new hat. Both boys play it. The files are in `src/components/games/pip/`:
+
+| File | What it does |
+|---|---|
+| `pipRules.js` | How Pip moves, what a card means, and the solver. No screen, no 3D. |
+| `pipPlan.js` | The islands, the puzzles that are made for them, his own maze, and the save `<id>_pip_islands_v1`. |
+| `pipGame.js` | What happens next: islands, cards, go, mistakes, winning. `usePip.js` joins it to React. |
+| `pipWorld.js`, `pipBoard.js`, `pipMachines.js`, `pipModels.js` | The sea and islands, the board with the robots, the eight machines, the small models. |
+| `CodeCadets.jsx`, `PipCards.jsx`, `codeCadets.css`, `pipWords.js` | The screen, the cards, and everything it says. |
+
+- **Askia:** on the first four islands he turns arrow signs that lie on the ground. On the last four he puts down arrow cards, with exactly as many places as he needs.
+- **Amari:** each island is another idea: arrows, fetch the battery first, find the wrong card, how many steps, jump over water, drive with left and right turns, cards that go round and round, two robots with one program.
+- Puzzles are made fresh and are always solvable (a test makes and solves hundreds of them). `level` goes up when he does well. When he comes back to a machine, batteries and mistakes are mixed in and the sky changes.
+- After a mistake the cards stay, the wrong one is red, and the next arrow replaces it. Nothing plays itself; a hand only points.
+- The ninth island is for making a maze. It has to be possible, and once he has done it himself his brother can play it.
+- `rover.js` and `codeProgress.js` stay for the badges that were already earned. Old saves are not touched.
+
 ## v231: Games Table
 
 - One table with every board on it (`gamestable`) in place of Chess, Tic-Tac-Toe and Picture Sudoku. `chess`, `tictactoe` and `sudoku` lead to it (`MERGED` in `src/data/journeys.js`).

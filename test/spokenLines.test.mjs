@@ -5,7 +5,7 @@ import { SPOKEN_LINES } from '../src/data/spokenLines.js';
 import { getOfflineVoiceClip } from '../src/data/offlineVoice.js';
 import { clipsFor } from '../src/data/speakOut.js';
 import { HOMES, newStreet, planStreet, readStreet, ridersAt, rollOn, writeStreet } from '../src/components/little/games/rescueStreetPlan.js';
-import { LESSONS, ROUTES } from '../src/rehearsal/pipAdventure.js';
+import { SAY } from '../src/components/games/pip/pipWords.js';
 
 const store = () => { const map = new Map(); return { getItem: k => map.get(k) ?? null, setItem: (k, v) => map.set(k, String(v)) }; };
 
@@ -21,12 +21,12 @@ test('Every line read outside the narrator has its own recording', () => {
 });
 
 test('A joined instruction plays sentence by sentence, never half of it', () => {
-  assert.equal(clipsFor(`${ROUTES[1].prompt} ${LESSONS[1]}`).length, 2);
+  assert.equal(clipsFor(`${SAY.more1} ${SAY.hello}`).length, 2);
   assert.equal(clipsFor('Use the arrows to move. This was never recorded.'), null);
 });
 
 test('Only the child’s own story uses the device voice directly', () => {
-  for (const file of ['components/games/dinos/useTalk.js', 'components/games/dinopark/DinoPark.jsx', 'components/games/dinorescue/DinoRescue.jsx', 'rehearsal/PipAdventure.jsx']) {
+  for (const file of ['components/games/dinos/useTalk.js', 'components/games/dinopark/DinoPark.jsx', 'components/games/dinorescue/DinoRescue.jsx', 'components/games/pip/CodeCadets.jsx', 'components/games/pip/pipGame.js']) {
     assert.doesNotMatch(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'), /SpeechSynthesisUtterance/);
   }
 });

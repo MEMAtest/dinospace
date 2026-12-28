@@ -1,0 +1,534 @@
+.pi-game {
+  --gap: clamp(8px, 1.6vmin, 16px);
+  --big: clamp(58px, 12vmin, 100px);
+  --key: clamp(58px, min(15.5vmin, 13vh), 112px);
+  --card: clamp(46px, 11vmin, 88px);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  background: #37b6e6;
+  color: #24305c;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.pi-game button {
+  touch-action: manipulation;
+}
+.pi-game button:focus-visible,
+.pi-stage:focus-visible {
+  outline: 5px solid #facc15;
+  outline-offset: -3px;
+}
+.pi-game .little-focus-header {
+  max-width: none;
+}
+.pi-round {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  margin-left: auto;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #cfdcf5;
+}
+.pi-words {
+  margin: 0;
+  padding: 6px 14px;
+  min-height: 38px;
+  background: #fffef6;
+  text-align: center;
+  font-size: clamp(17px, 3vmin, 24px);
+  font-weight: 700;
+}
+.pi-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+  outline: none;
+}
+.pi-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pi-mark {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  pointer-events: none;
+}
+.pi-game .pi-ask {
+  position: absolute;
+  left: var(--gap);
+  top: var(--gap);
+  display: grid;
+  place-items: center;
+  width: var(--big);
+  height: var(--big);
+  border-radius: 28%;
+  background: #fffef6;
+  border: clamp(4px, 0.8vmin, 7px) solid #facc15;
+  box-shadow: 0 5px 14px #0003;
+  z-index: 3;
+}
+.pi-ask span {
+  font-size: calc(var(--big) * 0.52);
+  line-height: 1;
+}
+.pi-ask svg {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #2f7df0;
+  color: #fff;
+}
+/* The islands: the whole island is the button. */
+.pi-game .pi-isle {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 32px;
+}
+.pi-isle[data-next]::after {
+  content: '';
+  position: absolute;
+  inset: auto 4% 0;
+  height: 42%;
+  border-radius: 50%;
+  border: clamp(4px, 0.9vmin, 8px) solid #ffe14d;
+  box-shadow: 0 0 18px #ffe14d;
+  animation: pi-beat 1.4s ease-in-out infinite;
+}
+.pi-game .pi-hat {
+  position: absolute;
+  width: max(48px, 9vmin);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  z-index: 2;
+}
+
+/* ---- the cards ---- */
+.pi-strip {
+  position: absolute;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-end;
+  gap: clamp(5px, 1vmin, 10px);
+  padding: 8px 10px;
+  border-radius: 24px;
+  background: #24305ccc;
+  border: 3px solid #ffffff88;
+  z-index: 3;
+}
+.pi-strip[data-loop] {
+  border: 4px dashed #ffe14d;
+  border-radius: 40px;
+}
+.pi-gap,
+.pi-game .pi-card,
+.pi-loop {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--card);
+  height: var(--card);
+  border-radius: 24%;
+}
+.pi-gap {
+  border: 3px dashed #ffffff77;
+}
+.pi-gap[data-next] {
+  border-color: #ffe14d;
+  background: #ffe14d22;
+}
+.pi-game .pi-card,
+.pi-game .pi-key {
+  background: var(--tone, #8a5cff);
+  color: #fff;
+  border: clamp(2px, 0.5vmin, 4px) solid #fff;
+  box-shadow: 0 4px 0 #0003;
+  padding: 0;
+}
+.pi-game [data-tone='up'],
+.pi-game [data-tone='step'] {
+  --tone: #8a5cff;
+}
+.pi-game [data-tone='right'],
+.pi-game [data-tone='rt'] {
+  --tone: #0f9f8f;
+}
+.pi-game [data-tone='down'] {
+  --tone: #2f9e44;
+}
+.pi-game [data-tone='left'],
+.pi-game [data-tone='lt'] {
+  --tone: #e8720c;
+}
+.pi-card svg {
+  width: 74%;
+  height: 74%;
+  pointer-events: none;
+}
+.pi-card b {
+  position: absolute;
+  right: -5px;
+  bottom: -7px;
+  min-width: 46%;
+  padding: 1px 4px 2px;
+  border-radius: 99px;
+  background: #fff;
+  color: #24305c;
+  font-size: calc(var(--card) * 0.38);
+  line-height: 1.05;
+}
+.pi-card i {
+  position: absolute;
+  right: -9px;
+  top: -11px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #e5484d;
+  border: 2px solid #fff;
+  font: 800 21px/1 system-ui;
+}
+.pi-card[data-now] {
+  outline: 4px solid #ffe14d;
+}
+.pi-game .pi-card[data-pick] {
+  outline: 4px solid #ffe14d;
+  translate: 0 -7px;
+}
+.pi-game .pi-card[data-lit] {
+  scale: 1.16;
+  outline: 5px solid #fff;
+  box-shadow: 0 0 20px #fff;
+  z-index: 1;
+}
+.pi-game .pi-card[data-bad] {
+  outline: 5px solid #ff3b46;
+  background: #e5484d;
+  animation: pi-no 0.45s 2;
+}
+.pi-loop {
+  color: #ffe14d;
+}
+.pi-loop svg {
+  width: 78%;
+}
+.pi-loop[data-on] svg {
+  animation: pi-spin 1.6s linear infinite;
+}
+
+/* ---- the arrows, the numbers and go ---- */
+.pi-tray {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(6px, 1.4vmin, 14px);
+  padding: 6px 8px max(12px, env(safe-area-inset-bottom));
+  z-index: 3;
+}
+.pi-tray[data-off] {
+  visibility: hidden;
+}
+.pi-keys {
+  display: flex;
+  gap: clamp(5px, 1.2vmin, 12px);
+}
+.pi-game .pi-key {
+  display: grid;
+  place-items: center;
+  width: var(--key);
+  height: var(--key);
+  border-radius: 26%;
+  border-width: clamp(3px, 0.6vmin, 5px);
+  box-shadow:
+    0 5px 0 #0003,
+    0 9px 16px #0002;
+  touch-action: none;
+}
+.pi-key svg {
+  width: 72%;
+  height: 72%;
+  pointer-events: none;
+}
+.pi-game .pi-spring {
+  --tone: #e5388a;
+}
+.pi-game .pi-spring[aria-pressed='true'] {
+  outline: 5px solid #ffe14d;
+  scale: 1.06;
+}
+.pi-tray[data-nudge] .pi-key {
+  animation: pi-beat 0.6s 2;
+}
+.pi-numbers {
+  display: flex;
+  gap: 6px;
+}
+.pi-numbers button {
+  width: clamp(44px, 10.5vmin, 76px);
+  aspect-ratio: 1;
+  border-radius: 26%;
+  background: #fffef6;
+  border: 3px solid #ffc52e;
+  box-shadow: 0 4px 0 #b97f0a;
+  font-size: clamp(24px, 6vmin, 44px);
+  font-weight: 800;
+  line-height: 1;
+}
+.pi-numbers button:disabled {
+  opacity: 0.45;
+}
+.pi-pens {
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  gap: 6px;
+}
+.pi-pens button,
+.pi-game .pi-mate {
+  display: grid;
+  place-items: center;
+  width: clamp(50px, 13.5vmin, 98px);
+  aspect-ratio: 1;
+  padding: 3px;
+  border-radius: 24%;
+  background: #fffef6;
+  border: 4px solid #fff;
+  box-shadow: 0 5px 12px #0003;
+  overflow: hidden;
+}
+.pi-pens button[aria-pressed='true'] {
+  border-color: #22c55e;
+  background: #e2ffd9;
+}
+.pi-pens img,
+.pi-mate img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.pi-mate img {
+  transform: scale(1.9);
+  transform-origin: 50% 4%;
+}
+.pi-mate svg {
+  width: 60%;
+  height: 60%;
+}
+.pi-do {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 2vmin, 18px);
+}
+.pi-game .pi-play,
+.pi-game .pi-go {
+  display: grid;
+  place-items: center;
+  width: calc(var(--key) * 1.12);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #22c55e;
+  border: clamp(4px, 0.8vmin, 7px) solid #fff;
+  color: #fff;
+  box-shadow:
+    0 6px 0 #15803d,
+    0 11px 20px #0003;
+}
+.pi-play[data-stop] {
+  background: #e5484d;
+  box-shadow: 0 6px 0 #a02c30;
+}
+.pi-play:disabled {
+  opacity: 0.5;
+}
+.pi-play svg {
+  width: 52%;
+  height: 52%;
+  fill: currentColor;
+}
+.pi-play:not([data-stop]) svg {
+  translate: 7% 0;
+}
+.pi-game .pi-go {
+  position: absolute;
+  right: clamp(14px, 3vw, 44px);
+  bottom: clamp(14px, 4vmin, 44px);
+  width: clamp(92px, 21vmin, 160px);
+  animation: pi-beat 1.4s ease-in-out infinite;
+  z-index: 4;
+}
+.pi-go svg {
+  width: 62%;
+  height: 62%;
+  stroke-width: 3.5;
+}
+.pi-game button:active {
+  scale: 0.95;
+}
+.pi-broken {
+  position: absolute;
+  inset: 30% 10% auto;
+  padding: 24px;
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+  font-size: 22px;
+  z-index: 4;
+}
+
+/* Upright: the strip lies above the arrows. */
+@media (orientation: portrait) {
+  .pi-foot {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(6px, 1.4vmin, 14px);
+    pointer-events: none;
+    z-index: 3;
+  }
+  .pi-foot > * {
+    position: static;
+    pointer-events: auto;
+  }
+  .pi-strip {
+    max-width: calc(100% - 12px);
+  }
+  .pi-strip[data-many]:not([data-loop]) {
+    max-width: min(calc(100% - 12px), calc(var(--card) * 4 + 80px));
+  }
+  .pi-game {
+    --key: clamp(56px, 15.5vmin, 118px);
+  }
+  .pi-game[data-kit='jump'] {
+    --key: clamp(50px, 14vmin, 104px);
+  }
+  .pi-game[data-kit='signs'] {
+    --key: clamp(84px, 21vmin, 140px);
+  }
+  .pi-numbers {
+    order: -1;
+    width: 100%;
+    justify-content: center;
+  }
+  .pi-pens {
+    width: 100%;
+    justify-content: center;
+  }
+}
+/* On its side: the arrows are a cross on the right, the strip lies along the bottom. */
+@media (orientation: landscape) {
+  .pi-game .pi-tray {
+    inset: 0 0 0 auto;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: center;
+    padding: 6px var(--gap) 6px 6px;
+  }
+  .pi-keys {
+    display: grid;
+    grid-template-columns: repeat(3, var(--key));
+  }
+  .pi-key[data-key='up'],
+  .pi-key[data-key='step'] {
+    grid-area: 1 / 2;
+  }
+  .pi-key[data-key='left'],
+  .pi-key[data-key='lt'] {
+    grid-area: 2 / 1;
+  }
+  .pi-key[data-key='down'] {
+    grid-area: 2 / 2;
+  }
+  .pi-key[data-key='right'],
+  .pi-key[data-key='rt'] {
+    grid-area: 2 / 3;
+  }
+  .pi-key[data-key='spring'] {
+    grid-area: 1 / 1;
+  }
+  .pi-pens {
+    grid-template-columns: repeat(2, auto);
+  }
+  .pi-game[data-kit='signs'] {
+    --key: clamp(84px, 21vmin, 140px);
+  }
+  .pi-strip {
+    left: var(--gap);
+    bottom: var(--gap);
+    max-width: calc(100% - 3 * var(--key) - 6 * var(--gap) - 24px);
+  }
+  .pi-strip[data-many] {
+    --card: clamp(44px, 9.4vmin, 78px);
+  }
+  .pi-game[data-kit='count'] .pi-strip {
+    max-width: calc(100% - max(3 * var(--key), 5 * clamp(44px, 10.5vmin, 76px) + 24px) - 5 * var(--gap));
+  }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .pi-game {
+    --key: 54px;
+    --card: 44px;
+  }
+  .pi-strip {
+    padding: 5px 7px;
+    flex-wrap: nowrap;
+  }
+  .pi-numbers button {
+    width: 40px;
+  }
+  .pi-numbers {
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pi-game * {
+    animation: none !important;
+  }
+}
+@keyframes pi-beat {
+  50% {
+    scale: 1.06;
+  }
+}
+@keyframes pi-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes pi-no {
+  25% {
+    transform: translateX(-7px);
+  }
+  75% {
+    transform: translateX(7px);
+  }
+}

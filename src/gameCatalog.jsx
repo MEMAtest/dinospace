@@ -53,7 +53,7 @@ const MusicParty = lazyGame(() => import('./components/games/tunes/MusicParty.js
 const TheShop = lazyGame(() => import('./components/little/games/shop/TheShop.jsx'));
 const DrawDrive = lazyGame(() => import('./components/games/drawdrive/DrawDrive.jsx'));
 const LadderRescue = lazyGame(() => import('./components/little/games/LadderRescue.jsx'));
-const CodeCadetsGame = lazyGame(() => import('./rehearsal/DigitalSkillGame.jsx').then((m) => ({ default: m.CodeCadetsGame })));
+const CodeCadetsGame = lazyGame(() => import('./components/games/pip/CodeCadets.jsx'));
 const StoryMovies = lazyGame(() => import('./components/games/story/StoryMovies.jsx'));
 const ArtStudio = lazyGame(() => import('./components/games/ArtStudio.jsx'));
 const BuildTown = lazyGame(() => import('./components/games/town/BuildTown.jsx'));
@@ -82,11 +82,12 @@ const GAME_MENU_DEFINITIONS = [
     id: 'codecadets',
     icon: <GameIcon image="/art/discovery-v2/pip.webp" alt="Pip the rover" label="Code Cadets" />,
     title: 'Code Cadets',
-    desc: 'Build, fix and shorten Pip’s programs',
+    desc: 'Show Pip the way and wake up the machines!',
     color: 'bg-gradient-to-br from-blue-500 to-cyan-500',
     category: 'Create',
     badge: 'NEW',
     component: CodeCadetsGame,
+    ownsScreen: true,
   },
   {
     id: 'storymaker',

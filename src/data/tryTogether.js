@@ -27,6 +27,7 @@ export const TOGETHER = Object.freeze({
   dinopark: 'Press toy feet into flour and guess who walked there.',
   chess: 'Set up a real board and play with only the pawns.',
   gamestable: 'Draw a grid on paper and play three in a row with buttons and coins.',
+  codecadets: 'Be a robot! Take turns saying forward, turn and jump to each other.',
 });
 const IDEAS = Object.freeze({
   amari: ['shop', 'timeteller', 'dinorescue', 'jigsaws', 'numberline', 'memory', 'words', 'pattern'],
