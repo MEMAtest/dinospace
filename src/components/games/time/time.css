@@ -363,7 +363,7 @@
   pointer-events: none;
 }
 .tt-photos li {
-  margin-right: calc(clamp(56px, 13vmin, 116px) * -0.38);
+  margin-right: calc(clamp(56px, 13vmin, 116px) * -0.12);
   rotate: -3deg;
   animation: tt-in 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
 }

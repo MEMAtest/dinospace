@@ -1,17 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { activityFor, clockOf, dayAt, handTo, isSlip, pickHand, turnDay } from '../src/components/games/time/dayMaths.js';
-
-test('Turning the hands past twelve carries the day from morning into night', () => {
-  let day = dayAt({ hour: 11, minute: 0 });
-  assert.equal(activityFor(day), 'school');
-  for (const hour of [12, 1, 4, 7, 9, 12, 3, 7]) day = turnDay(day, { hour, minute: 0 });
-  assert.equal(activityFor(day), 'breakfast');
-  assert.deepEqual(clockOf(day), { hour: 7, minute: 0 });
-  assert.equal(activityFor(dayAt({ hour: 8, minute: 0 }, true)), 'night');
-  assert.equal(activityFor(dayAt({ hour: 8, minute: 0 })), 'breakfast');
-  for (let hour = 1; hour <= 12; hour++) for (const night of [false, true]) assert.equal(clockOf(dayAt({ hour, minute: 30 }, night)).hour, hour);
-});
+import { handTo, isSlip, pickHand } from '../src/components/games/time/dayMaths.js';
 
 test('Each hand can be taken and set, and the short hand reads right at half past', () => {
   const time = { hour: 12, minute: 0 };

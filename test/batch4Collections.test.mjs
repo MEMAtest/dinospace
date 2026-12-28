@@ -40,3 +40,12 @@ test('orphan future chapter records cannot appear as earned collection badges', 
   }
   assert.equal(getBatch4Collections('amari', storage).flatMap(({ entries }) => entries).some(({ earned }) => earned), false);
 });
+
+test('a clock badge comes after the first, third and sixth day he has lived', () => {
+  const clock = (lived) => {
+    const storage = fixture();
+    storage.setItem('amari_time_days_v1', JSON.stringify({ v: 1, lived, days: { school: lived }, level: 1, run: 0, now: null }));
+    return getBatch4Collections('amari', storage).find(({ id }) => id === 'timeteller').entries.filter(({ earned }) => earned).length;
+  };
+  assert.deepEqual([0, 1, 2, 3, 6].map(clock), [0, 1, 1, 2, 3]);
+});

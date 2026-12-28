@@ -204,7 +204,7 @@ const GAME_MENU_DEFINITIONS = [
     id: 'timeteller',
     icon: icon(Clock3, 'text-lime-700', 'Learning clock', 'timeteller'),
     title: 'Time Teller',
-    desc: 'Read the clock!',
+    desc: 'Turn the hands and live a whole day!',
     color: 'bg-gradient-to-br from-lime-500 to-green-600',
     category: 'Maths',
     component: TimeTeller,
