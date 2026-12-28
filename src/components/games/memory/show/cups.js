@@ -4,7 +4,7 @@ import { cheer, makeRounds } from './showBits.js';
 import { SHOW_SAY, whereIs, thereIs, thatIs } from './showWords.js';
 
 const COLOURS = ['#ff5a5f', '#3d8bfd', '#22b573'],
-  UP = 2.35; // how high a cup is lifted
+  UP = 2.1; // how high a cup is lifted
 const PACE = { little: [0.95, 0.8, 0.68], big: [0.62, 0.52, 0.43] };
 const cup = (colour) => (k, g) => {
   k.drum(g, 0.72, 0.98, 1.78, colour, 0, 0.89, 0, 34);
@@ -86,10 +86,10 @@ export function cupsTrick(ctx, plan, _house, kept = 0) {
     right = () => cups.find((one) => one.who === round.ask);
   const edge = xs.at(-1) + 1.2;
   return {
-    look: { x0: -edge, x1: edge, y1: 4.3, z: 4, back: 0 },
+    look: { x0: -edge, x1: edge, y1: 4.2, z: 4, back: 0, lean: 0.6 },
     ask: () => (show.waits() ? [show.n() ? SHOW_SAY.more : SHOW_SAY.cups] : [whereIs(round.ask)]),
     down(px, py) {
-      if (show.waits()) return ctx.pick(px, py, [{ at: show.bellAt }], 0.17) ? show.ring() : undefined;
+      if (show.waits()) return show.hello(px, py, cups.filter(({ friend }) => friend).map(({ friend, x }) => ({ g: friend, at: V(x, 0.8, 0) }))); // prettier-ignore
       const hit = ctx.pick(px, py, all(), 0.17);
       if (hit) choose(hit.one);
       return Boolean(hit);
@@ -102,6 +102,7 @@ export function cupsTrick(ctx, plan, _house, kept = 0) {
       phase,
       round: show.n() + (show.over() ? 1 : 0),
       over: show.over(),
+      who: phase === 'ask' ? round.ask : null,
       spots: cups.map(({ who, x }) => ({ who, x })),
     }),
     tick(dt, clock) {
@@ -124,6 +125,8 @@ export function cupsTrick(ctx, plan, _house, kept = 0) {
         }
       }
       cups.forEach((one, i) => {
+        // A lifted cup is tipped, as if somebody held it.
+        one.g.rotation.z = Math.min(1, one.g.position.y / UP) * -0.16;
         if (!one.friend) return;
         one.friend.visible = one.g.position.y > 0.1;
         if (!ctx.moving(one.friend)) one.friend.position.set(one.x, 0, one.z);

@@ -20,6 +20,22 @@ export const SHOW_SAY = Object.freeze({
   done: 'Ta-da! What a memory!',
 });
 export const TRICK_PIC = Object.freeze({ cups: '🥤', gone: '👀', song: '🎵', doors: '🚪' });
+// Who is asked for can be seen too, so that it is clear with the sound off.
+export const FACE = Object.freeze({
+  cat: '🐱',
+  dog: '🐶',
+  cow: '🐮',
+  pig: '🐷',
+  duck: '🦆',
+  frog: '🐸',
+  sheep: '🐑',
+  bear: '🐻',
+  fox: '🦊',
+  hen: '🐔',
+  mouse: '🐭',
+  panda: '🐼',
+  bunny: '🐰',
+});
 export const SHOW_LINES = Object.freeze([
   ...Object.values(SHOW_SAY),
   ...WHO.flatMap((id) => [whereIs(id), thereIs(id), thatIs(id)]),
