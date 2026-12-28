@@ -66,14 +66,22 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
-## Build the Town has six kinds of job (v239, 28 December 2026)
+## Wildlife Park has four new jobs (v240, 28 December 2026)
+
+The park used to repeat feed, count and wash. Now seven kinds take turns, and never the same kind on two days running.
+
+- **New jobs** (`wildpark/jobs/`): `hide.js` (listen to the clue, tap where the animal hides; Askia hears one word, Amari two, later only what it is not), `photo.js` (take a picture of the group of just so many; the real picture stays on the screen), `family.js` (each baby to its mum), `vet.js` (a plaster on every sore spot: shapes for Askia, small sums for Amari).
+- **Code:** `wildPlan.js` decides (pure, tested): `KINDS`, `kindsOf(day, many)`, `fits`, `SCENES`. `parkJobs.js` lists the makers. The stage they run on, `src/components/games/jobs/` (`jobStage.js`, `jobKit.js`), is shared with Build the Town. `parkWorld.js` lost its ground, its spots and its picture fitting to `parkLand.js`, `parkSpots.js` and `parkFit.js`.
+- **To add a job:** a plan in `wildPlan.js` (`KINDS`, `isScene`, `SCENES`), a maker in `parkJobs.js`, words in `JOB_SAY`, then the voices. The save is the same as before.
+
+## Build the Town has six kinds of job (v240, 28 December 2026)
 
 Every building used to be the same five steps. Choosing, the floors and the roof stay; the two jobs in the middle now change. In three buildings all six kinds come by, and never the same kind in two buildings running.
 
 - **Old jobs:** floors off or the lift (`change`), and the windows at night (`lights`).
 - **New jobs** (`town/jobs/`): `pipes.js` (tap to turn the pipes until the water runs to the house; blue shows how far it comes), `homes.js` (each animal to its own floor; Amari's floors are small sums), `wash.js` (rub off the mud and see who is behind it), `mirror.js` (make the right side like the left).
-- **Code:** `jobs/jobPlan.js` decides (pure, tested), `jobStage.js` runs one job at a time inside the town's world, `jobKit.js` is choosing and dragging. They use the Carnival's `actTools.js`. Turning the screen lays a job out again and keeps what he has done (`keep()` in each job).
-- **To add a job:** a plan in `jobPlan.js` (`JOBS`, `isScene`, `PLANS`), a maker in `jobStage.js`, words in `JOB_SAY`, a picture in `STEP_PIC`, then the voices. The save is the same as before.
+- **Code:** `jobs/jobPlan.js` decides (pure, tested), `games/jobs/jobStage.js` runs one job at a time inside the town's world, `games/jobs/jobKit.js` is choosing and dragging, `townJobs.js` lists the makers. They use the Carnival's `actTools.js`. Turning the screen lays a job out again and keeps what he has done (`keep()` in each job).
+- **To add a job:** a plan in `jobPlan.js` (`JOBS`, `isScene`, `PLANS`), a maker in `townJobs.js`, words in `JOB_SAY`, a picture in `STEP_PIC`, then the voices. The save is the same as before.
 
 ## Star Racers: nothing stays behind (v239, 28 December 2026)
 

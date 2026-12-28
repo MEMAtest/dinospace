@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { ANIMALS, FENCE, FOOD_LIST, JOBS, ORDER, finishDay, livingIn, newPark, planDay, readPark, validPark, writePark } from '../src/components/games/wildpark/parkPlan.js';
 import { FACT, FOOD_WORD, GROUND_WORD, NAME, NATURE, PARK_LINES, askCount, askFence, askFood, askGround, askShare, askWash, foodSaid, give, groundSaid } from '../src/components/games/wildpark/parkWords.js';
+import { BABY, JOB_SAY, askPhoto, hideClue, sumSaid } from '../src/components/games/wildpark/parkWords.js';
+import { KINDS, SHAPES, fits, isScene, kindsOf, sumOf } from '../src/components/games/wildpark/jobs/wildPlan.js';
 import { FOOD_MODEL, GROUND_PIC } from '../src/components/games/wildpark/parkModels.js';
 import { MISSIONS } from '../src/components/games/worldquest/questPlan.js';
 import { getFactFinderEntry } from '../src/data/factFinder.js';
@@ -21,6 +23,45 @@ test('every day has three jobs, each with exactly one right answer', () => {
       if (job.kind === 'feed') { choice(job.foods, a.food); assert.ok(job.n > 0 && job.n <= 12); if (job.each) { assert.equal(job.n, job.each * a.herd.length); choice(job.choices, job.n); } }
       if (job.kind === 'count') choice(job.choices, job.n);
       if (little) { assert.ok(!(job.kind === 'home' || job.kind === 'feed') || !job.choices, 'Askia has no sums'); if (job.kind === 'feed' || job.kind === 'count') assert.ok(job.n <= 4); }
+    }
+  }
+});
+test('no kind of job comes back the next day, and all seven come by', () => {
+  let last = [];
+  for (let day = 1; day <= 300; day += 1) {
+    const now = kindsOf(day, day > 10 ? 3 : 2);
+    assert.equal(new Set(now).size, now.length, `day ${day}`);
+    now.forEach((kind) => assert.ok(KINDS.includes(kind) && !last.includes(kind), `day ${day} ${kind}`));
+    last = now;
+  }
+  const seen = new Set(days.slice(0, 12).flatMap(({ jobs }) => jobs.map(({ kind }) => kind)));
+  KINDS.forEach((kind) => assert.ok(seen.has(kind), kind));
+});
+test('the new jobs can always be solved, and everything in them can be heard', () => {
+  const heard = (line) => assert.ok(getOfflineVoiceClip(line, 'en-US'), line);
+  Object.values(JOB_SAY).forEach(heard);
+  for (const level of [0, 1, 2, 3]) for (const { save, little } of days) for (const job of planDay({ ...save, level: little ? 0 : level }, {}, little).filter(({ kind }) => isScene(kind))) {
+    assert.ok(fits(job.kind, { ...ANIMALS[job.id], id: job.id }), `${job.kind} ${job.id}`);
+    if (job.kind === 'hide') {
+      assert.equal(new Set(job.places.map(({ what, size }) => what + size)).size, job.places.length);
+      assert.equal(new Set(job.rounds.map(({ at }) => at)).size, job.rounds.length);
+      for (const { at, clue } of job.rounds) {
+        const is = job.places[at];
+        hideClue(is, clue).forEach(heard);
+        if (clue === 'what') assert.equal(job.places.filter(({ what }) => what === is.what).length, 1, 'only one of these');
+      }
+    }
+    if (job.kind === 'photo') {
+      assert.equal(new Set(job.groups).size, job.groups.length);
+      for (const ask of job.asks) { assert.ok(job.groups.includes(ask.n)); if (ask.sum) assert.equal(sumOf(ask.sum), ask.n); if (little) assert.equal(ask.sum, null); heard(askPhoto(ask)); }
+    }
+    if (job.kind === 'family') {
+      assert.deepEqual([...job.babies].sort(), [...job.who].sort());
+      job.who.forEach((id, i) => { assert.notEqual(job.babies[i], id, 'nobody starts at home'); heard(BABY[id]); });
+    }
+    if (job.kind === 'vet') {
+      assert.equal(new Set(job.spots.map(({ is }) => is)).size, job.spots.length);
+      for (const { is, sum } of job.spots) if (little) assert.ok(SHAPES.includes(is) && !sum); else { assert.equal(sumOf(sum), is); assert.ok(Math.max(sum[0], sum[2]) <= 10); heard(sumSaid(sum)); }
     }
   }
 });
