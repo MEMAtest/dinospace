@@ -22,7 +22,8 @@ export function lightJob(ctx, plan, lend, kept = { n: 0, turned: null }) {
   const friend = putAlien(
     ctx,
     { colour: 'blue', eyes: 1, legs: 3, horns: 2 },
-    [x0 + (wide - 1) * size, 0, spot(0, high - 1)[2] - 1.9],
+    // Behind the middle, where he hides neither the crystal nor the astronaut.
+    [x0 + ((wide - 1) / 2) * size - 0.6, 0, spot(0, high - 1)[2] - 2.1],
     0.8,
   );
   let { n } = kept,

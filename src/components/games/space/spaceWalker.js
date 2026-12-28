@@ -174,7 +174,8 @@ export function makeWalker({ S, scene, reduced, who, on, walk, hand, tools }) {
     dart.visible = spotRing.visible = false;
   }
   const shown = (yes) => {
-    astro.visible = yes;
+    // Beside the aliens there is no room for him on an upright screen.
+    astro.visible = yes && (S.mode !== 'camp' || S.width >= S.height);
     if (!yes) dart.visible = spotRing.visible = false;
   };
   return { astro, step, stand, wanted, shown, dispose: () => unbake(suit) };

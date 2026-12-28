@@ -110,7 +110,16 @@
   bottom: 12px;
   max-width: 26vw;
 }
+/* The aliens need all of the lower half. */
+.sx-game[data-step='camp']:not([data-view='map']) .wp-ask em:not(.bt-pic) {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 0;
+  bottom: auto;
+  width: max-content;
+}
 @media (max-aspect-ratio: 4/5) {
+  .sx-game[data-step='camp']:not([data-view='map']) .wp-ask em:not(.bt-pic),
   .sx-game:not([data-view='map']) .wp-ask em:not(.bt-pic) {
     position: absolute;
     top: calc(100% + 8px);
