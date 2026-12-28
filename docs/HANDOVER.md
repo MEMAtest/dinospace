@@ -66,6 +66,19 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## Polish: round, glossy, and never lost (v247, 28 December 2026)
+
+The parent's bar for every game is the look of the old Rocket Builder: glossy paint, gold trim, rivets, a rich painted place around it. Polish comes before new features.
+
+- **One paint and one room for all 3D games:** `shared/polish.js`. `glossy()` is the paint (a clear coat, but not on ground, dark things, skin or hair); `brightRoom(renderer, scene, air)` gives it something to reflect. A new 3D game uses both.
+- **Round shapes:** `questKit({ low: true })` is now "soft" (rounder) on good devices and stays light on weak ones (`isLightDevice`). `makeKit({ low: true })` by itself is still the lightest, for the train board.
+- **`shared/stagePad.js`:** the blue stage with rings of light under the rocket, the racing car and (flat, `floorPad`) in the German Garage.
+- **Rocket yard:** `rocketBuild.js` has the trims (golden rings `hem`, painted bands `belt`, `porthole` with rivets). `launchSite.js` lays the painting `bg-fuelup.webp` so that its pad is always right under the rocket. `rocketFire.js` is fire and smoke, `spaceArt.js` the painted deep sky and sun.
+- **Dino Park is a big land with twelve wonders** (`wonderList.js`, pure): `parkWonders.js` finds and wakes them, `wonderModels.js` builds them, `parkLife.js` adds butterflies, leaves, little runners and flying reptiles. The compass button at home lets him ride about; what he found is in the save (`wonders`), also when he passes one on a job.
+- **The guide:** `parkGuide.js` is a golden arrow at his feet, never hidden by anything. `parkWay.js` (pure, tested) decides where it points in the footprint job: to where the trails part, along the trail he chose (right or wrong), and back when he is lost. It never gives the answer away. A light runs along the footprints.
+- **Build Town:** empty places are building sites (`buildSite` in `townLand.js`).
+- **To add a wonder:** a line in `wonderList.js` (the tests check the room round it), a maker in `STANDS`, then the voice.
+
 ## German Garage has jobs for the town (v246, 28 December 2026)
 
 It was always: build a car, race it, or find a picture. A lorry button now leads to one of four jobs, in the garage and at the finish of every race (afterwards he builds the next car).
