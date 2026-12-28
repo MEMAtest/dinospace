@@ -1,0 +1,108 @@
+// Fine texture for big plain things: grass on the ground, sand and paths, and a grain in leaves and bark.
+import { CanvasTexture, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace } from 'three';
+
+const SIZE = 512;
+const dice = (seed) => () => {
+  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+  return seed / 2 ** 32;
+};
+// Grey means: as it was. Lighter and darker strokes go over the edge and come back on the other side.
+function sheet(kind) {
+  const c = document.createElement('canvas'),
+    random = dice(kind === 'grass' ? 7 : 19);
+  c.width = c.height = SIZE;
+  const p = c.getContext('2d');
+  p.fillStyle = '#808080';
+  p.fillRect(0, 0, SIZE, SIZE);
+  const all = (draw, x, y, r) => {
+    for (const dx of [-SIZE, 0, SIZE])
+      for (const dy of [-SIZE, 0, SIZE])
+        if (x + dx > -r && x + dx < SIZE + r && y + dy > -r && y + dy < SIZE + r) draw(x + dx, y + dy);
+  };
+  // Soft patches first, then blades of grass or grains of sand.
+  for (let i = 0; i < 46; i += 1) {
+    const r = 40 + random() * 70,
+      tone = random() > 0.5 ? '255,255,255' : '0,0,0',
+      deep = 0.05 + random() * 0.05;
+    all(
+      (x, y) => {
+        const g = p.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, `rgba(${tone},${deep})`);
+        g.addColorStop(1, `rgba(${tone},0)`);
+        p.fillStyle = g;
+        p.fillRect(x - r, y - r, r * 2, r * 2);
+      },
+      random() * SIZE,
+      random() * SIZE,
+      r,
+    );
+  }
+  p.lineCap = 'round';
+  const many = kind === 'grass' ? 2600 : 3400;
+  for (let i = 0; i < many; i += 1) {
+    const light = random() > 0.48,
+      long = kind === 'grass' ? 9 + random() * 15 : 0,
+      lean = (random() - 0.5) * 11,
+      wide = kind === 'grass' ? 1.4 + random() * 2 : 1.5 + random() * 2.6;
+    p.strokeStyle = p.fillStyle = light ? `rgba(255,255,255,${0.12 + random() * 0.2})` : `rgba(0,0,0,${0.09 + random() * 0.15})`;
+    p.lineWidth = wide;
+    all(
+      (x, y) => {
+        p.beginPath();
+        if (long) {
+          p.moveTo(x, y);
+          p.quadraticCurveTo(x + lean * 0.2, y - long * 0.6, x + lean, y - long);
+          p.stroke();
+        } else {
+          p.arc(x, y, wide / 2, 0, 7);
+          p.fill();
+        }
+      },
+      random() * SIZE,
+      random() * SIZE,
+      32,
+    );
+  }
+  const map = new CanvasTexture(c);
+  map.wrapS = map.wrapT = RepeatWrapping;
+  map.minFilter = LinearMipmapLinearFilter;
+  map.anisotropy = 4;
+  map.colorSpace = SRGBColorSpace;
+  return map;
+}
+// One of each kind for a world; `own` throws it away with the game.
+const kept = new WeakMap();
+const sheetOf = (own, kind) => {
+  if (!kept.has(own)) kept.set(own, {});
+  const mine = kept.get(own);
+  mine[kind] ??= own(sheet(kind));
+  return mine[kind];
+};
+const PLACE = {
+  head: '#include <common>\nvarying vec3 vSpot;',
+  body: '#include <project_vertex>\nvec4 spotAt = vec4( transformed, 1.0 );\n#ifdef USE_INSTANCING\nspotAt = instanceMatrix * spotAt;\n#endif\nvSpot = ( modelMatrix * spotAt ).xyz;',
+};
+// Lays grass or sand over a flat material. It is fixed to the ground, so pieces that touch go on without a seam.
+export function ground(own, material, colour) {
+  const { r, g, b } = colour ?? material.color,
+    kind = g > r * 1.02 && g > b ? 'grass' : 'sand',
+    map = sheetOf(own, kind);
+  material.onBeforeCompile = (made) => {
+    made.uniforms.uGrain = { value: map };
+    made.vertexShader = made.vertexShader
+      .replace('#include <common>', PLACE.head)
+      .replace('#include <project_vertex>', PLACE.body);
+    made.fragmentShader = made.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSpot;\nuniform sampler2D uGrain;')
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+float near = 1.0 - smoothstep( 40.0, 120.0, length( vSpot - cameraPosition ) );
+float blades = texture2D( uGrain, vSpot.xz * 0.115 ).r / 0.216;
+float wide = texture2D( uGrain, vSpot.zx * 0.021 + 0.3 ).r / 0.216;
+diffuseColor.rgb *= mix( 1.0, blades, 0.55 * near ) * mix( 1.0, wide, 0.5 );`,
+      );
+  };
+  material.customProgramCacheKey = () => 'ground';
+  return material;
+}

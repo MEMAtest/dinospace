@@ -3,7 +3,7 @@ import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { readRescue } from '../dinorescue/rescuePlan.js';
 import { isScene } from './jobs/dinoPlan.js';
 import { FORKS, JOBS, dayKinds, finishJob, keepPart, livesHere, readPark, serve, startDay, writePark } from './parkDays.js';
-import { BONES, PARK } from './parkList.js';
+import { BONES, ORDER, PARK } from './parkList.js';
 import { WONDER_IDS, wonderOf } from './wonderList.js';
 import {
   JOB_SAY,
@@ -440,6 +440,27 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     [gather, say, store],
   );
 
+  // The row of pictures: any dinosaur, at home or while he looks about.
+  const showAll = useCallback(() => {
+    hush();
+    say(SAY.whoRide);
+    draw(ORDER.map((id) => `dino:${id}`));
+  }, [draw, hush, say]);
+  const take = useCallback(
+    (id) => {
+      store({ ...now.current, ride: id });
+      if (roaming.current) world.current.saddle(id);
+      else gather();
+      playSfx?.('roar');
+      say(rideOn(id));
+    },
+    [gather, playSfx, say, store, world],
+  );
+  // His own dinosaur is on the button.
+  useEffect(() => {
+    if (ready) queueMicrotask(() => draw([`dino:${save.ride}`]));
+  }, [draw, ready, save.ride]);
+
   const greeted = useRef(false);
   useEffect(() => {
     if (!ready || greeted.current) return;
@@ -477,5 +498,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     choose,
     pick,
     turn,
+    showAll,
+    take,
   };
 }

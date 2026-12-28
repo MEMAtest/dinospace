@@ -9,7 +9,8 @@ import { keepVoices } from '../../../data/keepVoices.js';
 import { useLift } from '../dinos/useLift.js';
 import { useTalk } from '../dinos/useTalk.js';
 import { JOBS } from './parkDays.js';
-import { PARK, PRINTS } from './parkList.js';
+import { ORDER, PARK, PRINTS } from './parkList.js';
+import { DINO_NAME } from '../dinorescue/rescueWords.js';
 import { WONDERS } from './wonderList.js';
 import { PARK_LINES, SAY, TELL } from './parkSay.js';
 import { createParkWorld } from './parkWorld.js';
@@ -85,6 +86,33 @@ const Found = ({ list }) => (
   </ul>
 );
 
+// All the dinosaurs that he can ride.
+const Stable = ({ pictures, now, onPick, onClose }) => (
+  <div
+    className="dp-stable"
+    role="dialog"
+    aria-label="Choose your dinosaur"
+    onClick={(event) => event.target === event.currentTarget && onClose()}
+    onKeyDown={(event) => event.key === 'Escape' && onClose()}
+  >
+    <ul>
+      {ORDER.map((id) => (
+        <li key={id}>
+          <button
+            type="button"
+            autoFocus={id === now}
+            aria-pressed={id === now}
+            aria-label={DINO_NAME[id]}
+            onClick={() => onPick(id)}
+          >
+            {pictures[`dino:${id}`] && <img src={pictures[`dino:${id}`]} alt="" draggable={false} />}
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
 function Park(props) {
   const { playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange } =
     props;
@@ -100,6 +128,7 @@ function Park(props) {
   const [ready, setReady] = useState(false),
     [broken, setBroken] = useState(false),
     [help, setHelp] = useState(false),
+    [choosing, setChoosing] = useState(false),
     [hint, setHint] = useState(0),
     [touches, setTouches] = useState(0);
   const talk = useTalk(soundOn),
@@ -148,7 +177,7 @@ function Park(props) {
   const riding = view === 'ride' || view === 'roam';
 
   // ---- if he stops, the question again, then a hand and an arrow. Nothing ever plays for him. --------
-  const active = ready && !broken && !help && view !== 'home' && !locked,
+  const active = ready && !broken && !help && !choosing && view !== 'home' && !locked,
     sceneNow = `${view}-${save.day}-${at}-${way}-${step}`;
   useEffect(() => {
     if (!active || hint > 3) return undefined;
@@ -243,7 +272,7 @@ function Park(props) {
   const down = (event) => {
     const onScene = view === 'scene' && !locked;
     if ((!riding && !onScene) || finger.current !== null || event.button > 0) return;
-    if (event.target.closest('button') || help) return;
+    if (event.target.closest('button, .dp-stable') || help) return;
     finger.current = event.pointerId;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     setHint(0);
@@ -277,13 +306,13 @@ function Park(props) {
     world.current?.lift();
   }, [view, at]);
   const whole = useWholeTaps(view, (clientX, clientY) => {
-    if (view !== 'home' || help) return;
+    if (view !== 'home' || help || choosing) return;
     const id = world.current?.pet(...spotOf({ clientX, clientY }));
     if (!id) return;
     playSfx?.('roar');
     game.pick(id);
   });
-  const steady = useSteadyTaps(`${view}-${at}-${help}`);
+  const steady = useSteadyTaps(`${view}-${at}-${help}-${choosing}`);
   const held = useRef(new Set());
   const keys = (event, on) => {
     const way_ = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
@@ -433,6 +462,34 @@ function Park(props) {
               {save.wonders.length}/{WONDERS.length}
             </b>
           </button>
+        )}
+        {!broken && ready && (view === 'home' || view === 'roam') && (
+          <button
+            type="button"
+            className="dp-mine"
+            data-tell="ride"
+            onClick={() => {
+              playSfx?.('pop');
+              world.current?.lift();
+              game.showAll();
+              setChoosing(true);
+            }}
+            aria-label="Choose your dinosaur"
+          >
+            {pictures[`dino:${save.ride}`] && <img src={pictures[`dino:${save.ride}`]} alt="" draggable={false} />}
+            <i aria-hidden="true">⇄</i>
+          </button>
+        )}
+        {choosing && (
+          <Stable
+            pictures={pictures}
+            now={save.ride}
+            onClose={() => setChoosing(false)}
+            onPick={(id) => {
+              setChoosing(false);
+              game.take(id);
+            }}
+          />
         )}
         {view === 'roam' && <Found list={save.wonders} />}
         {showing && (

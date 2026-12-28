@@ -216,6 +216,12 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     was?.leave();
   }
   const guide = makeGuide(stage);
+  // Where everybody else is just now.
+  const company = () => [
+    ...camp.herd().map((one) => (({ x, z }) => [x, z])(camp.wide(one.x, 0, one.z))),
+    ...(task === 'babies' ? babies.places().map(({ x, z }) => [x, z]) : []),
+    ...(task === 'feed' || task === 'babies' ? [HUNGRY] : []),
+  ];
   const hit = new Raycaster(),
     ground = new Plane(new Vector3(0, 1, 0), 0),
     on2 = new Vector2(),
@@ -412,7 +418,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     jobs.tick(dt, clock);
     wonders.tick(dt, clock, mount, mode === 'ride' && !busy);
     life.tick(dt, clock, mount, mode === 'ride');
-    guide.tick(dt, clock, goal(), mount);
+    guide.tick(dt, clock, goal(), mount, company());
     if (!reduced && Math.random() < dt * 3)
       burst(smoke, 1, { colours: ['#d9d3d0', '#b9b3b3'], speed: 2, fall: -3.2, life: 4, size: 26 });
     stage.look(aim(), wantP, wantL, dt, { seconds: 1.3 });
@@ -453,6 +459,11 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       mount.joy = t;
     },
     welcome: (id) => camp.welcome(id),
+    // He takes another one, wherever he is.
+    saddle(id) {
+      saddle(id);
+      mount.joy = 1.2;
+    },
     // Off to the next job.
     find({ forks, right, way = 0 }) {
       task = 'find';

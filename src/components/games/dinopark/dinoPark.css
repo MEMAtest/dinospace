@@ -128,3 +128,111 @@
   display: flex;
   visibility: hidden;
 }
+/* His own dinosaur, and all the others that he can ride instead. */
+.dp-game .dp-mine {
+  position: absolute;
+  right: clamp(10px, 1.8vmin, 18px);
+  top: clamp(10px, 1.8vmin, 18px);
+  display: grid;
+  place-items: center;
+  width: clamp(76px, 16vmin, 128px);
+  aspect-ratio: 1;
+  border-radius: 28%;
+  border: clamp(4px, 0.9vmin, 7px) solid #facc15;
+  background: radial-gradient(circle at 40% 25%, #ffffff, #d7f5d0);
+  box-shadow: 0 6px 16px #0004;
+  z-index: 3;
+}
+.dp-mine img {
+  width: 96%;
+  height: 96%;
+  object-fit: contain;
+}
+.dp-mine i {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  display: grid;
+  place-items: center;
+  width: clamp(32px, 6vmin, 46px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: #16a34a;
+  color: #fff;
+  font: 800 clamp(18px, 3.4vmin, 26px) / 1 system-ui;
+}
+.dp-mine:active {
+  scale: 0.95;
+}
+.dp-stable {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(8px, 2vmin, 24px);
+  background: #0b2b1a8c;
+  z-index: 8;
+}
+.dp-stable ul {
+  --n: 4;
+  --one: min(calc((100vw - 90px) / var(--n)), calc((100dvh - 210px) / 3), 200px);
+  display: grid;
+  grid-template-columns: repeat(var(--n), var(--one));
+  gap: clamp(6px, 1.4vmin, 14px);
+  margin: 0;
+  padding: clamp(10px, 2vmin, 20px);
+  list-style: none;
+  border-radius: 32px;
+  background: linear-gradient(#f4ffe9, #c9efb8);
+  border: clamp(4px, 0.9vmin, 7px) solid #fff;
+  box-shadow: 0 18px 44px #0006;
+}
+@media (max-aspect-ratio: 4/5) {
+  .dp-stable ul {
+    --n: 3;
+    --one: min(calc((100vw - 70px) / 3), calc((100dvh - 190px) / 4));
+  }
+}
+@media (min-aspect-ratio: 8/5) and (max-height: 520px) {
+  .dp-stable ul {
+    --n: 6;
+    --one: min(calc((100vw - 120px) / 6), calc((100dvh - 130px) / 2));
+  }
+}
+.dp-stable button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 24%;
+  border: clamp(3px, 0.7vmin, 6px) solid #fff;
+  background: radial-gradient(circle at 40% 25%, #ffffff, #e2f3ff);
+  box-shadow: 0 5px 12px #0002;
+}
+.dp-stable button[aria-pressed='true'] {
+  border-color: #facc15;
+  background: radial-gradient(circle at 40% 25%, #fffef0, #ffe58a);
+}
+.dp-stable button:active {
+  scale: 0.95;
+}
+.dp-stable button,
+.dp-game .dp-mine {
+  padding: 0;
+}
+.dp-stable img,
+.dp-mine img {
+  scale: 1.28;
+  pointer-events: none;
+}
+.dp-stable img {
+  width: 96%;
+  height: 96%;
+  object-fit: contain;
+}
+/* How many live here: at the other side, because his own dinosaur is on the right. */
+.dp-game .dr-stars {
+  right: auto;
+  left: clamp(8px, 1.6vmin, 16px);
+}

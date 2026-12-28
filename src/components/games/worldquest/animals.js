@@ -19,7 +19,14 @@ function unpack({ about, data }) {
 }
 
 // Fur, feathers and hide: fine grain that is drawn on the skin, and soft light round the edge.
-const COATS = { fur: [34, 0.3, 0.9, 0.34], short: [46, 0.16, 0.8, 0.22], hide: [16, 0.2, 0.86, 0.1], feather: [26, 0.2, 0.8, 0.22], wet: [14, 0.08, 0.3, 0.16], shell: [12, 0.12, 0.42, 0.08] };
+const COATS = { fur: [34, 0.3, 0.9, 0.34], short: [46, 0.16, 0.8, 0.22], hide: [16, 0.2, 0.86, 0.1], feather: [26, 0.2, 0.8, 0.22], wet: [14, 0.08, 0.3, 0.16], shell: [12, 0.12, 0.42, 0.08], scales: [16, 0.16, 0.56, 0.12] };
+// The dinosaurs have scales: round plates with dark lines between them, bigger patches of light and dark, and a little shine.
+const SCALES = `vec3 plate = vRest * 11.0, home = floor(plate); float one = 9.0, two = 9.0, tone = 0.0;
+for (int i = 0; i < 8; i++) { vec3 o = home + vec3(float(i & 1), float((i >> 1) & 1), float((i >> 2) & 1)) + step(0.5, fract(plate)) - 1.0;
+  vec3 h = fract(sin(vec3(dot(o, vec3(127.1, 311.7, 74.7)), dot(o, vec3(269.5, 183.3, 246.1)), dot(o, vec3(113.5, 271.9, 124.6)))) * 43758.5453);
+  float d = length(o + 0.2 + h * 0.6 - plate); if (d < one) { two = one; one = d; tone = h.x; } else if (d < two) two = d; }
+float closeBy = 1.0 - smoothstep(22.0, 48.0, vViewPosition.z), gap = smoothstep(0.0, 0.2, two - one), bump = gap * closeBy;
+diffuseColor.rgb *= mix(1.0, mix(0.76, 0.96 + tone * 0.11, gap), closeBy) * (0.88 + 0.24 * grainAt(vRest * 2.6));`;
 function coat(k, kind) {
   k.coats ??= new Map(); if (k.coats.has(kind)) return k.coats.get(kind);
   const [fine, deep, rough, rim] = COATS[kind], paint = k.keep(new MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: 0 }));
@@ -30,7 +37,10 @@ varying vec3 vRest;
 float grainAt(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 a = vec4(0.0, 57.0, 113.0, 170.0) + dot(i, vec3(1.0, 57.0, 113.0)); vec4 x = fract(sin(a) * 43758.5453), y = fract(sin(a + 1.0) * 43758.5453); vec4 m = mix(x, y, f.x); return mix(mix(m.x, m.y, f.y), mix(m.z, m.w, f.y), f.z); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 float grain = grainAt(vRest * vec3(${(fine * 0.45).toFixed(1)}, ${fine.toFixed(1)}, ${fine.toFixed(1)}));
-diffuseColor.rgb *= 1.0 + (grain - 0.5) * ${deep.toFixed(2)};`)
+diffuseColor.rgb *= 1.0 + (grain - 0.5) * ${deep.toFixed(2)};${kind === 'scales' ? SCALES : ''}`)
+      .replace('#include <normal_fragment_maps>', kind === 'scales' ? `#include <normal_fragment_maps>
+vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float turnBy = dot(sx, r1);
+normal = normalize(abs(turnBy) * normal - 0.02 * sign(turnBy) * (dFdx(bump) * r1 + dFdy(bump) * r2));` : '#include <normal_fragment_maps>')
       .replace('#include <opaque_fragment>', `outgoingLight += diffuseColor.rgb * pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 3.0) * ${rim.toFixed(2)};\n#include <opaque_fragment>`);
   };
   paint.customProgramCacheKey = () => `coat-${kind}`; k.coats.set(kind, paint); return paint;
@@ -57,7 +67,7 @@ export function buildSculpted(k, g, id, one) {
     const home = about.bones[b.up].at, part = k.part(g, b.at.map((v, a) => v - home[a]), b.swing ?? null); Object.assign(part.userData, { leg: b.leg, arm: id === 'sloth' && b.arm ? b.arm * 0.3 : b.arm, knee: b.knee }); if (b.up) parts[b.up].add(part); parts.push(part);
   });
   g.updateMatrixWorld(true);
-  const mesh = new SkinnedMesh(shape, coat(k, one.coat)); mesh.castShadow = mesh.receiveShadow = true; mesh.userData.blink = true; g.add(mesh); mesh.updateMatrixWorld(true); mesh.bind(new Skeleton(parts), mesh.matrixWorld);
+  const mesh = new SkinnedMesh(shape, coat(k, id.startsWith('dino-') ? 'scales' : one.coat)); mesh.castShadow = mesh.receiveShadow = true; mesh.userData.blink = true; g.add(mesh); mesh.updateMatrixWorld(true); mesh.bind(new Skeleton(parts), mesh.matrixWorld);
   about.eyes.forEach((e) => eye(k, parts[e.b], e, about.bones[e.b].at));
   for (const [kind, b, ...rest] of about.bits) { const home = about.bones[b].at, near = (p) => p.map((v, a) => v - home[a]); if (kind === 'hose') k.hose(parts[b], rest[0], rest[1].map(near), rest[2], 7, 12); else if (kind === 'glow') k.ball(parts[b], rest[2], rest[0], ...near(rest[1]), true); else k.egg(parts[b], rest[0], near(rest[1]), rest[2], rest[3] ?? 0); }
   return g;

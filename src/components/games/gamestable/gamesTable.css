@@ -204,9 +204,8 @@
 /* How it ended, for somebody who cannot read. */
 .gt-game .gt-how {
   position: absolute;
-  left: 50%;
-  top: clamp(8px, 3vh, 30px);
-  translate: -50% 0;
+  left: var(--gap);
+  bottom: var(--gap);
   display: grid;
   place-items: center;
   width: clamp(84px, 24vmin, 180px);
@@ -220,14 +219,6 @@
   line-height: 1;
   z-index: 3;
   pointer-events: none;
-}
-@media (min-aspect-ratio: 1/1) {
-  .gt-game .gt-how {
-    left: var(--gap);
-    top: auto;
-    bottom: var(--gap);
-    translate: none;
-  }
 }
 .gt-how img {
   width: 78%;

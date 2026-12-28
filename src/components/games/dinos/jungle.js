@@ -11,6 +11,7 @@ import {
 import { bake } from '../../little/games/train/trainModels.js';
 import { TAU } from '../worldquest/questKit.js';
 import { buildThing } from '../worldquest/questModels.js';
+import { ground } from '../../shared/texture.js';
 import { odd } from './stage.js';
 
 // A track that goes round and comes back to where it began. `s` is how far along it is.
@@ -77,7 +78,7 @@ export function ribbon(stage, track, { from, to, across, colour, step = 0.9 }) {
   g.setAttribute('position', new BufferAttribute(new Float32Array(at), 3));
   g.setIndex(index);
   g.computeVertexNormals();
-  const m = new Mesh(g, stage.own(new MeshStandardMaterial({ color: colour, roughness: 1, side: 2 })));
+  const m = new Mesh(g, ground(stage.own, stage.own(new MeshStandardMaterial({ color: colour, roughness: 1, side: 2 }))));
   m.receiveShadow = true;
   stage.scene.add(m);
   return m;
@@ -85,7 +86,7 @@ export function ribbon(stage, track, { from, to, across, colour, step = 0.9 }) {
 export function disc(stage, colour, x, y, z, w, d = w, more = {}) {
   const m = new Mesh(
     stage.own(new CircleGeometry(1, 48)),
-    stage.own(new MeshStandardMaterial({ color: colour, roughness: 1, ...more })),
+    ground(stage.own, stage.own(new MeshStandardMaterial({ color: colour, roughness: 1, ...more }))),
   );
   m.rotation.x = -Math.PI / 2;
   m.position.set(x, y, z);

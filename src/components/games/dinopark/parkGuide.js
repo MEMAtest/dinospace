@@ -15,7 +15,9 @@ const arrow = (wide, long) => {
   return s;
 };
 
-// The big golden arrow that goes in front of him and shows the way.
+// The golden arrow that lies on the ground in front of him and shows the way. Nobody is ever behind it: it is drawn
+// under the dinosaurs, far enough from the one he rides, and it goes away when somebody stands where it would be.
+const ROOM = 2.7;
 export function makeGuide(stage) {
   const { scene, own, reduced } = stage,
     gold = own(
@@ -48,11 +50,7 @@ export function makeGuide(stage) {
     ),
     lying = new Group(),
     g = new Group();
-  body.castShadow = true;
-  // It is drawn last and in front of everything, so that no tent and no dinosaur ever hides it.
-  rim.renderOrder = 98;
-  body.renderOrder = 99;
-  rim.onBeforeRender = (renderer) => renderer.clearDepth();
+  body.castShadow = false;
   rim.position.z = -0.12;
   lying.add(body, rim);
   // Its tip to +z, its face up, and a little towards who is looking.
@@ -61,9 +59,11 @@ export function makeGuide(stage) {
   g.add(lying);
   scene.add(g);
   let turn = 0,
-    shown = 0;
+    shown = 0,
+    clear = 1;
   return {
-    tick(dt, clock, to, from) {
+    // `others` are the places of everybody else.
+    tick(dt, clock, to, from, others = []) {
       shown += ((to ? 1 : 0) - shown) * Math.min(1, dt * 8);
       g.visible = shown > 0.03;
       if (!g.visible) return;
@@ -73,12 +73,18 @@ export function makeGuide(stage) {
         d -= Math.round(d / TAU) * TAU;
         turn += shown < 0.1 ? d : d * Math.min(1, dt * 7);
       }
-      const push = reduced ? 0 : Math.sin(clock * 5) * 0.45,
-        // On a narrow screen it stays closer, or it would be out of the picture.
-        r = (stage.size.width < stage.size.height * 0.7 ? 3.4 : 4.9) + push;
-      g.position.set(from.x + Math.sin(turn) * r, 1.3, from.z + Math.cos(turn) * r);
+      const push = reduced ? 0 : Math.sin(clock * 5) * 0.35,
+        narrow = stage.size.width < stage.size.height * 0.7,
+        size = narrow ? 0.72 : 0.92,
+        // In front of its nose. Further away when it points up the picture, where his head would hide it.
+        r = from.big * 1.75 + size * 1.6 + Math.max(0, -Math.cos(turn)) * 1.7 + push,
+        x = from.x + Math.sin(turn) * r,
+        z = from.z + Math.cos(turn) * r,
+        free = others.every(([a, b]) => Math.hypot(a - x, b - z) > ROOM && !(Math.abs(a - x) < 1.6 && b > z && b - z < 5));
+      clear += ((free ? 1 : 0) - clear) * Math.min(1, dt * 9);
+      g.position.set(x, 0.42, z);
       g.rotation.y = turn;
-      g.scale.setScalar(shown * 1.12);
+      g.scale.setScalar(Math.max(0.001, shown * clear * size));
     },
   };
 }
