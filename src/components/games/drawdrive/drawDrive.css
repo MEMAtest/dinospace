@@ -241,9 +241,11 @@
   overflow-y: auto;
   touch-action: pan-y;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(clamp(82px, 19vmin, 168px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(clamp(76px, 14.6vmin, 150px), 1fr));
   gap: clamp(7px, 1.6vmin, 16px);
   align-content: start;
+  align-items: start;
+  grid-auto-rows: max-content;
 }
 .dd-page button {
   position: relative;

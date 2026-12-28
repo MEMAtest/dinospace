@@ -91,6 +91,7 @@ export function createDrawWorld(canvas, { reduced = false, who = 'amari', on = (
     end = null,
     shown = 0,
     where = ['meadow', 1],
+    was = null, // where his finger was last seen
     free = { bottom: 0.04, top: 0.14, left: 0.02, right: 0.02 },
     quiet = 0; // how long nothing has been touched
   const go = { s: 0, v: 0, held: false, yaw: 0, cam: 0, turbo: 0, drop: 0, got: 0, spin: 0, air: false };
@@ -395,7 +396,19 @@ export function createDrawWorld(canvas, { reduced = false, who = 'amari', on = (
       reach = reachNow();
     if (!finger) return;
     if (isDot(points)) return;
-    const next = advance(points, cursor, finger, reach, STEP);
+    // A quick finger is only seen here and there, so everything between two places counts as well.
+    const from = was ?? finger,
+      many = clamp(Math.ceil(Math.hypot(finger[0] - from[0], finger[1] - from[1]) / 1.2), 1, 60);
+    let next = cursor;
+    for (let i = 1; i <= many; i += 1)
+      next = advance(
+        points,
+        next,
+        [from[0] + ((finger[0] - from[0]) * i) / many, from[1] + ((finger[1] - from[1]) * i) / many],
+        reach,
+        STEP,
+      );
+    was = finger;
     if (next === cursor) return;
     if (!reduced && Math.random() < 0.5)
       burst(v3.set(points[next][0], 0.5, points[next][1]), 2, {
@@ -509,6 +522,7 @@ export function createDrawWorld(canvas, { reduced = false, who = 'amari', on = (
       }
       held = true;
       grab = 'line';
+      was = null;
       on('grab');
       draw(x, y);
     },

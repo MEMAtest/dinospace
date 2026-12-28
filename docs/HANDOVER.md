@@ -66,6 +66,13 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## v230: Draw and Drive
+
+- One tracing game (`bigtrace`, for both boys) in place of Letter Trace, Big Tracing and Sky Shapes (`trace` and `jet` lead to it through `MERGED`). The line he draws becomes a road, then he holds his finger down and drives along it; the picture the letter stands for waits at the end.
+- Roads, shapes (rainbow roads in the sky), every letter big and small, 0 to 9, short words and his own name, and ✏️ a road of his own. What he has drawn least comes next, and he can pick anything from the picture book.
+- `src/components/games/drawdrive/`: `drawShapes.js` (the lines), `drawPlan.js` (order, book, save), `drawPath.js` (following a line, the trip), `drawWords.js` (every line said), `useDraw.js` (what happens next), `drawWorld.js` + `drawRoad.js` + `drawLand.js` + `drawEnds.js` (3D), `DrawBook.jsx`, `DrawDrive.jsx`.
+- Save: `<id>_draw_drive_v1`. What was traced in Big Tracing comes along the first time; the old saves are only read.
+
 ## v229: Build your rocket, then fly it
 
 - Rocket Builder is part of Space Explorer now. `rocketbuilder` leads to `spaceexplorer` (`MERGED` in `src/data/journeys.js`).

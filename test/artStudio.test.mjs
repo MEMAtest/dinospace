@@ -77,12 +77,13 @@ test('painting an area sets colour and texture together and the rubber empties i
   assert.deepEqual(paintRegion(painted, 'coat', { erase: true }).colours, {});
 });
 
-test('the Art Studio tile opens the paper, and mixing and the jet lead back to it', () => {
+test('the Art Studio tile opens the paper, and mixing leads back to it', () => {
   assert.equal(getMap('artstudio'), null);
   assert.ok(getMap('eagleeyes'));
   assert.equal(tileFor('colormix', true), 'artstudio');
   assert.deepEqual(parentRoute({ name: 'game', id: 'colormix' }), { name: 'game', id: 'artstudio' });
-  assert.deepEqual(parentRoute({ name: 'game', id: 'jet' }), { name: 'game', id: 'artstudio' });
+  // The jet drew its shapes there once; Draw and Drive has them now.
+  assert.deepEqual(parentRoute({ name: 'game', id: 'jet' }), { name: 'world', id: 'read-write' });
   assert.deepEqual(parentRoute({ name: 'game', id: 'artstudio' }), { name: 'world', id: 'creative' });
   assert.equal(JOURNEYS.filter((journey) => journey.direct).length, 1);
 });
