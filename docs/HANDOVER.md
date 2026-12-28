@@ -66,6 +66,22 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## Rescue Street has eight kinds of rescue (v236, 28 December 2026)
+
+Every street used to be fire, ladder, fire, ladder, fire. Now five of eight kinds come up, never the same kind twice in one street, and every kind comes round again soon.
+
+- **Fire** and **ladder** work as before.
+- **Flood** (`flood.js`): push the pump handle down; the water falls and he counts down to zero. Amari's water falls in ones, twos or bigger steps.
+- **Stuck car** (`stuck.js`): drag the hook to the car, then heave it out of the mud, counting the pulls.
+- **Jump** (`jump.js`): slide the big net under an animal who floats down with an umbrella. A miss puts the animal back at the window, and the next try is calmer.
+- **Torch** (`torch.js`): it gets dark; sweep the lamp about and find who is hiding.
+- **Fallen tree** (`tree.js`): saw it at the number the guide says.
+- **Broken bridge** (`bridge.js`): Amari finds two boards which together fill the gap (number bonds). Askia puts the shapes in their holes.
+
+Where it lives: `src/components/little/games/rescueStreetPlan.js` (which kinds, how hard), `rescue/streetWorld.js` (the street, driving and camera), `rescue/streetLook.js` (light and sky), `rescue/streetBits.js` (drops and confetti), `rescue/jobs/` (one file for each new rescue, and `jobTools.js`, which is all a rescue may use from the street). A new kind of rescue is one new file in `jobs/`, one planner in the plan and its lines in `streetWords.js`.
+
+Nothing moves on by itself: an animal only jumps after a tap. Saves keep their old shape and key.
+
 ## Time Teller is a day to live (v235, 28 December 2026)
 
 - Time Teller used to be a clock with cards and a quiz. It is a 3D street now, for both boys: six places of one day stand along a road, and **turning the hands of the clock walks both brothers along it**. The sun, the moon and the light follow the hour. At each place there are three things to tap (open the curtain, pour the milk, put out the candles), then a photo with its time on it. In the evening the hands move the whole day once more.
