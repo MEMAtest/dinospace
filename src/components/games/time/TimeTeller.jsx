@@ -10,7 +10,7 @@ import { useTalk } from '../dinos/useTalk.js';
 import DayClock from './DayClock.jsx';
 import { AskCard, Choices, Digits } from './DayAsk.jsx';
 import DayPicker from './DayPicker.jsx';
-import { STOPS, clockOf } from './dayPlan.js';
+import { EVENTS, STOPS, clockOf } from './dayPlan.js';
 import { DAY_LINES, EVENT_NAME } from './dayWords.js';
 import { createDayWorld } from './dayWorld.js';
 import { useDay } from './useDay.js';
@@ -156,6 +156,8 @@ function Game(props) {
       data-phase={phase}
       data-kind={kind ?? undefined}
       data-ready-game={ready || undefined}
+      onPointerDownCapture={steady.onPointerDownCapture}
+      onClickCapture={steady.onClickCapture}
     >
       <header className="little-focus-header game-back-bar">
         <GameBackButton onClick={back} label="Back" />
@@ -173,15 +175,7 @@ function Game(props) {
         </button>
       </header>
       {!soundOn && <p className="tt-words">{talk.words}</p>}
-      <main
-        ref={host}
-        className="tt-stage"
-        aria-label="Time Teller"
-        {...taps}
-        onPointerDownCapture={steady.onPointerDownCapture}
-        onClickCapture={steady.onClickCapture}
-        onContextMenu={(event) => event.preventDefault()}
-      >
+      <main ref={host} className="tt-stage" aria-label="Time Teller" {...taps} onContextMenu={(event) => event.preventDefault()}>
         {broken && (
           <p className="tt-broken" role="alert">
             The clock has stopped. Go back and try again.
@@ -214,7 +208,7 @@ function Game(props) {
                   locked={!turning && !party}
                   glow={ui.glow}
                   onTurn={(next) => press('turn', next)}
-                  onLet={(next, hand) => press('letGo', next, hand)}
+                  onLet={(...rest) => press('letGo', ...rest)}
                 />
               </div>
             )}
@@ -252,7 +246,13 @@ function Game(props) {
                   onClick={() => press('look', when)}
                   aria-label={`${EVENT_NAME[id]}, ${timeLabel(clockOf(when))}`}
                 >
-                  <img src={src} alt="" draggable={false} />
+                  {src ? (
+                    <img src={src} alt="" draggable={false} />
+                  ) : (
+                    <span className="tt-icon" aria-hidden="true">
+                      {EVENTS[id].icon}
+                    </span>
+                  )}
                   <Digits time={clockOf(when)} little={little} plain />
                 </button>
               </li>

@@ -67,7 +67,7 @@ const TURNS = {
 export const minutesFor = (level, little) => (little || level <= 0 ? [0] : level <= 2 ? [0, 30] : [0, 15, 30, 45]);
 export const DIGITAL = 4; // from here on he is shown only numbers, as on a phone
 
-const pace = (little, level) => (little ? 3.1 : [2.6, 2.3, 2.1, 2.3, 2.1][level]);
+const pace = (little, level) => (little ? 3.1 : [2.6, 2.5, 2.5, 3.2, 3][level]);
 
 // The times of one day, always one after the other, with at least half an hour between them.
 export function dayTimes(day, level, seed, little) {
@@ -127,7 +127,7 @@ export function makeMoment({ day, at, level = 0, seed = 1, lived = 0 }, little) 
   if (kind === 'later') moment.gone = gone;
   if (kind === 'catch') {
     moment.pace = pace(little, level); // seconds for one hour
-    moment.near = little ? 24 : minutes.length > 2 ? 7 : 12; // so many minutes too early or too late is still right
+    moment.near = little ? 24 : minutes.length > 2 ? 10 : 12; // so many minutes too early or too late is still right
     const start = 60 * (little ? 2 : 2 + d.below(2));
     moment.start = Math.floor((time - start) / 60) * 60;
   }

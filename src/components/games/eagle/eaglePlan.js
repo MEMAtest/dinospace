@@ -47,10 +47,29 @@ const WAYS = {
   little: ['animal', 'paint', 'balloon', 'huge', 'animal', 'tiny'],
   big: ['paint', 'balloon', 'tiny', 'away', 'colour', 'huge', 'animal'],
 };
+// Which paint can really be seen on whom (measured), and who looks the same from behind.
+const [PINK, BLUE, ORANGE, PURPLE] = PAINTS;
+const SEEN = {
+  ...Object.fromEntries(['zebra', 'ostrich', 'cow', 'hen', 'crane', 'emperor'].map((id) => [id, []])),
+  ...Object.fromEntries(
+    ['giraffe', 'cat', 'jaguar', 'redfox', 'shiba', 'clownfish', 'dog', 'crab', 'trike'].map((id) => [id, [PINK, BLUE, PURPLE]]),
+  ),
+  pig: [BLUE, ORANGE, PURPLE],
+  sheep: [BLUE],
+  jelly: [ORANGE],
+  squid: [BLUE, PURPLE],
+  bluefish: [PINK, ORANGE],
+  brachio: [PINK, ORANGE],
+  stego: [PINK, BLUE],
+  chick: [BLUE, ORANGE],
+};
+const ROUND = new Set(['jelly', 'seal', 'elephant', 'sloth', 'hen']);
+export const paintsFor = (id) => SEEN[id] ?? PAINTS;
+export const canDiffer = (id, way) => (way === 'paint' ? paintsFor(id).length > 0 : way === 'away' ? !ROUND.has(id) : true);
 const plain = (slot, id) => ({ slot, id, balloon: null, paint: null, size: 1, away: false });
 function differ(d, way, one, list) {
   if (way === 'animal') return { ...one, id: d.one(list.filter((id) => id !== one.id)) };
-  if (way === 'paint') return { ...one, paint: d.one(PAINTS) };
+  if (way === 'paint') return { ...one, paint: d.one(paintsFor(one.id)) };
   if (way === 'huge') return { ...one, size: 1.45 };
   if (way === 'tiny') return { ...one, size: 0.6 };
   if (way === 'away') return { ...one, away: true };
@@ -75,7 +94,11 @@ export function makeStop({ kind, place, level = 0, seed = 1, want = null }, litt
       // Sometimes he looks for everybody, sometimes for one of them.
       all = inside > 1 && d.next() < 0.5;
     stop.out = how.out[at];
-    stop.cast = [id, ...fill(inside - 1)].map((one, i) => ({ ...plain(slots[i], one), side: d.next() < 0.5 ? -1 : 1 }));
+    // Everybody only once, so that every face in the bubble is somebody else.
+    stop.cast = [id, ...fill(all ? Math.min(inside - 1, others.length) : inside - 1)].map((one, i) => ({
+      ...plain(slots[i], one),
+      side: d.next() < 0.5 ? -1 : 1,
+    }));
     stop.answers = all ? stop.cast.map(({ slot }) => slot) : [slots[0]];
     stop.need = stop.answers.length;
     stop.all = all;
@@ -99,18 +122,18 @@ export function makeStop({ kind, place, level = 0, seed = 1, want = null }, litt
   }
   if (kind === 'odd') {
     const ways = WAYS[little ? 'little' : 'big'],
-      way = d.one(ways.slice(0, 3 + at)),
+      way = d.one(ways.slice(0, 3 + at).filter((one) => canDiffer(id, one))),
       same = { ...plain(0, id), balloon: way === 'colour' ? d.one(COLOURS) : null };
     stop.way = way;
     stop.cast = slots.map((slot, i) => (i ? { ...same, slot } : { ...differ(d, way, same, list), slot }));
     stop.answers = [slots[0]];
   }
   if (kind === 'changed') {
-    const way = d.one(WAYS[little ? 'little' : 'big'].slice(0, 3 + at)),
-      crowd = d.mix([id, ...fill(n - 1)]);
+    const crowd = d.mix([id, ...fill(n - 1)]),
+      way = d.one(WAYS[little ? 'little' : 'big'].slice(0, 3 + at).filter((one) => crowd.some((who) => canDiffer(who, one))));
     stop.way = way;
     stop.cast = crowd.map((one, i) => ({ ...plain(slots[i], one), balloon: way === 'colour' ? d.one(COLOURS) : null }));
-    const was = d.one(stop.cast);
+    const was = d.one(stop.cast.filter((one) => canDiffer(one.id, way)));
     stop.id = was.id;
     stop.change = differ(d, way, was, list);
     stop.answers = [was.slot];
@@ -157,13 +180,15 @@ export function makeStop({ kind, place, level = 0, seed = 1, want = null }, litt
 }
 
 // ---- what is kept -----------------------------------------------------------------------------------------------
-export const emptyEagle = () => ({ v: 1, seen: {}, trips: {}, flown: 0, level: 0, run: 0, now: null });
+export const emptyEagle = () => ({ v: 1, seen: {}, trips: {}, flown: 0, level: 0, run: 0, now: null, left: {} });
 export const FIRST_OPEN = 3;
 export const openPlaces = (save) => Math.min(PLACE_IDS.length, FIRST_OPEN + save.flown);
 export const isOpen = (save, place) => PLACE_IDS.indexOf(place) < openPlaces(save);
 export const pageFull = (save, place) => PLACES[place].every((id) => save.seen[id]);
 // The place that would like to be next: the open one where he has been least.
 export function nextPlace(save) {
+  // First the trip that he has not finished.
+  if (save.now) return save.now.place;
   const open = PLACE_IDS.slice(0, openPlaces(save)),
     least = Math.min(...open.map((id) => save.trips[id] ?? 0));
   return open.filter((id) => (save.trips[id] ?? 0) === least).at(-1);
@@ -171,8 +196,13 @@ export function nextPlace(save) {
 // The kinds take turns, so that no two trips are the same.
 export const kindsOf = (flown) => Array.from({ length: STOPS }, (_, i) => KINDS[(flown * STOPS + i) % KINDS.length]);
 const seedNow = () => 1 + Math.floor(Math.random() * 1e6);
-export const startTrip = (save, place, seed = seedNow()) =>
-  save.now?.place === place ? save : { ...save, now: { place, stop: 0, seed, level: save.level, got: [] } };
+// A trip that he leaves for another place waits for him there.
+export function startTrip(save, place, seed = seedNow()) {
+  if (save.now?.place === place) return save;
+  const { [place]: waiting, ...left } = save.left;
+  if (save.now) left[save.now.place] = save.now;
+  return { ...save, left, now: waiting ?? { place, stop: 0, seed, level: save.level, got: [] } };
+}
 export function stopNow(save, little) {
   const { place, stop, seed, level, got } = save.now,
     list = PLACES[place],
@@ -209,6 +239,16 @@ const counts = (v, ids) =>
   Object.fromEntries(
     Object.entries(v && typeof v === 'object' ? v : {}).filter(([id, n]) => ids.includes(id) && whole(n, 1, 1e6)),
   );
+const mendTrip = (n, save) =>
+  n && PLACES[n.place] && isOpen(save, n.place) && whole(n.stop, 0, STOPS - 1) && whole(n.seed, 1, 1e7) && whole(n.level, 0, TOP)
+    ? {
+        place: n.place,
+        stop: n.stop,
+        seed: n.seed,
+        level: n.level,
+        got: (Array.isArray(n.got) ? n.got : []).filter((id) => PLACES[n.place].includes(id)),
+      }
+    : null;
 export function mendEagle(v) {
   const clean = emptyEagle();
   if (!v || typeof v !== 'object' || v.v !== 1) return clean;
@@ -217,22 +257,11 @@ export function mendEagle(v) {
   if (whole(v.flown, 0, 1e6)) clean.flown = v.flown;
   if (whole(v.level, 0, TOP)) clean.level = v.level;
   if (whole(v.run, -3, 5)) clean.run = v.run;
-  const n = v.now;
-  if (
-    n &&
-    PLACES[n.place] &&
-    isOpen(clean, n.place) &&
-    whole(n.stop, 0, STOPS - 1) &&
-    whole(n.seed, 1, 1e7) &&
-    whole(n.level, 0, TOP)
-  )
-    clean.now = {
-      place: n.place,
-      stop: n.stop,
-      seed: n.seed,
-      level: n.level,
-      got: (Array.isArray(n.got) ? n.got : []).filter((id) => PLACES[n.place].includes(id)),
-    };
+  clean.now = mendTrip(v.now, clean);
+  for (const place of PLACE_IDS) {
+    const trip = place === clean.now?.place ? null : mendTrip(v.left?.[place], clean);
+    if (trip?.place === place) clean.left[place] = trip;
+  }
   return clean;
 }
 const keyOf = (id) => `${id}_eagle_eyes_v1`;
