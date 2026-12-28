@@ -5,8 +5,8 @@ export const smooth = (t) => t * t * (3 - 2 * t);
 export const near = (a, b, speed, dt) => lerp(a, b, 1 - Math.exp(-speed * dt));
 
 // One stroke of a finger: down for a pump, to the left for a rope.
-// It has to come back before the next one counts. A short tap makes one whole stroke by itself.
-export function makePull({ way, far, onPull }) {
+// It has to come back before the next one counts. A short tap on the thing itself makes one whole stroke.
+export function makePull({ way, far, onPull, on = () => true }) {
   let from = null,
     armed = true,
     counted = false,
@@ -37,9 +37,10 @@ export function makePull({ way, far, onPull }) {
     },
     up(now) {
       if (!from) return;
+      const hit = on(...from);
       from = null;
       want = 0;
-      if (!counted && moved < 16 && now - began < 500 && auto <= 0) auto = 0.5;
+      if (hit && !counted && moved < 16 && now - began < 500 && auto <= 0) auto = 0.5;
     },
     step() {
       if (auto <= 0) auto = 0.5;
@@ -59,7 +60,7 @@ export function makePull({ way, far, onPull }) {
 }
 
 // To and fro, for a saw: every change of direction after a good long stroke counts.
-export function makeSaw({ far, onPull }) {
+export function makeSaw({ far, onPull, on: touches = () => true }) {
   let on = false,
     low = 0,
     high = 0,
@@ -69,10 +70,12 @@ export function makeSaw({ far, onPull }) {
     auto = 0,
     value = 0,
     want = 0,
-    start = 0;
+    start = 0,
+    hit = false;
   return {
-    down(x) {
+    down(x, y) {
       on = true;
+      hit = touches(x, y);
       low = high = start = x;
       way = moved = 0;
       counted = false;
@@ -96,7 +99,7 @@ export function makeSaw({ far, onPull }) {
       high = Math.max(high, x);
     },
     up() {
-      if (on && !counted && moved < 16 && auto <= 0) auto = 0.45;
+      if (on && hit && !counted && moved < 16 && auto <= 0) auto = 0.45;
       on = false;
       want = 0;
     },
@@ -121,3 +124,11 @@ const TAU = Math.PI * 2;
 // Can these boards still fill what is left of the gap?
 export const canFill = (left, boards) =>
   left === 0 || boards.some((one, i) => one <= left && canFill(left - one, boards.slice(i + 1)));
+
+// How far a point is from the line between two others, all on the screen.
+export function fromLine(px, py, a, b) {
+  const x = b.x - a.x,
+    y = b.y - a.y,
+    t = clamp(((px - a.x) * x + (py - a.y) * y) / (x * x + y * y || 1));
+  return Math.hypot(px - a.x - x * t, py - a.y - y * t);
+}

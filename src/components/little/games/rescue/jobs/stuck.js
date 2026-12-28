@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { JOB_WORDS, countWord } from '../streetWords.js';
-import { lerp, makePull, near } from './jobKit.js';
+import { fromLine, lerp, makePull, near } from './jobKit.js';
 
 const COLOURS = ['#3f8cff', '#8a63e0', '#19b58c', '#ff8a2a'];
 const NOSE = [-2.75, 1.05, 1.6];
@@ -90,6 +90,7 @@ export function stuckJob(ctx, home, safe) {
     };
   const pull = makePull({
     way: 'left',
+    on: (px, py) => fromLine(px, py, ctx.project(nose), ctx.project(eye())) < Math.max(70, ctx.size().height * 0.12),
     far: () => Math.min(150, ctx.size().width * 0.15),
     onPull() {
       if (!on || done >= home.pulls) return;

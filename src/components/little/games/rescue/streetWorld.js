@@ -648,8 +648,12 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
       high = 9.4;
       up = 2.7;
     }
-    // On a tall screen the street stands lower, where his fingers are.
-    if (aspect < 0.8 && mode !== 'home') up += 1.9;
+    // On a tall screen the street stands lower, where his fingers are. On a flat one the wheels stay in the picture.
+    if (aspect < 0.8 && mode !== 'home') up = Math.max(up + 1.9, (wide / aspect) * 0.25);
+    else if (aspect > 1.9 && !job) {
+      high += 1.8;
+      up -= 0.7;
+    }
     const far = Math.max(wide / 2 / half / aspect, high / 2 / half),
       want = { x: mid - 1.2, y: up + far * over, z: far - 1.6, lx: mid, ly: up, lz: -2.4 },
       e = cam.fresh ? 1 : 1 - Math.exp(-dt * 2.6);

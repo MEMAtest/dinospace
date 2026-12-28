@@ -81,6 +81,10 @@ Every street used to be fire, ladder, fire, ladder, fire. Now five of eight kind
 Where it lives: `src/components/little/games/rescueStreetPlan.js` (which kinds, how hard), `rescue/streetWorld.js` (the street, driving and camera), `rescue/streetLook.js` (light and sky), `rescue/streetBits.js` (drops and confetti), `rescue/jobs/` (one file for each new rescue, and `jobTools.js`, which is all a rescue may use from the street). A new kind of rescue is one new file in `jobs/`, one planner in the plan and its lines in `streetWords.js`.
 
 Nothing moves on by itself: an animal only jumps after a tap. Saves keep their old shape and key.
+- **One finger plays:** `src/components/shared/oneFinger.js`. A second finger never ends a drag, and a resting thumb never blocks the other hand. Taps on the sky do nothing: a tap only pumps, pulls or saws on the thing itself.
+- **The falling friend** always lands beside the sheet the first time, so he has to slide it. After a miss it comes straight down.
+- **Amari's hint:** where he has to work something out, he hears the question again after 6 seconds; the hand comes 14 seconds later.
+- **Two taps on Back** never go past home: `switchPlayer` in `App.jsx` ignores the first 0.9 seconds of a new screen.
 
 ## Time Teller is a day to live (v235, 28 December 2026)
 

@@ -5,7 +5,9 @@ import { clamp, near, smooth } from './jobKit.js';
 
 const SILL = 3.62,
   WALL = -3.05,
-  LAND = -0.7;
+  LAND = -0.7,
+  LOW = -1.8, // how far the sheet can go
+  HIGH = 4.6;
 const WAIT = [
   [-3.4, -2.4],
   [4.4, -2.2],
@@ -51,7 +53,18 @@ export function jumpJob(ctx, home, safe) {
           top = put(brolly(['#ff5d73', '#19b58c', '#8a63e0'][i % 3]), 0, 0, 0);
         put(null, 0, 0, 0).add(g);
         top.visible = false;
-        return { g, top, wx: HOUSE_X[slot], state: 'up', t: 0, side: i % 2 ? 1 : -1, i, from: null, missed: 0 };
+        return {
+          g,
+          top,
+          wx: HOUSE_X[slot],
+          state: 'up',
+          t: 0,
+          land: HOUSE_X[slot],
+          side: i % 2 ? 1 : -1,
+          i,
+          from: null,
+          missed: 0,
+        };
       });
   let want = 1.2,
     dragging = false;
@@ -60,11 +73,19 @@ export function jumpJob(ctx, home, safe) {
       if (one.state !== 'up' || all.some(({ state }) => state === 'down')) return;
       one.state = 'down';
       one.t = 0;
+      // The wind takes it past the sheet, so that he always has to slide the sheet. After a miss it comes straight down.
+      const here = net.position.x,
+        off = wide + (ctx.gentle ? 0.7 : 1);
+      one.land = one.wx;
+      if (!one.missed && Math.abs(one.wx - here) < off) {
+        const [a, b] = one.wx >= here ? [here + off, here - off] : [here - off, here + off];
+        one.land = a >= LOW && a <= HIGH ? a : b;
+      }
       ctx.tell(null, 'whoosh');
     },
     slide = (px, py) => {
       const p = ctx.onGround(px, py, 0.6);
-      if (p) want = clamp(p.x - x, -2.6, 4.6);
+      if (p) want = clamp(p.x - x, LOW, HIGH);
     };
   return {
     guest: all[0]?.g ?? null,
@@ -96,7 +117,7 @@ export function jumpJob(ctx, home, safe) {
     },
     step() {
       const falling = all.find(({ state }) => state === 'down');
-      if (falling) want = falling.g.position.x;
+      if (falling) want = falling.land;
       else {
         const one = all.find(({ state }) => state === 'up');
         if (one) leap(one);
@@ -106,7 +127,7 @@ export function jumpJob(ctx, home, safe) {
       const falling = all.find(({ state }) => state === 'down');
       if (falling) {
         const p = ctx.project(new Vector3(x + net.position.x, 0.6, LAND));
-        return [{ id: 'net', ...p, to: ctx.project(new Vector3(x + falling.g.position.x, 0.6, LAND)) }];
+        return [{ id: 'net', ...p, to: ctx.project(new Vector3(x + falling.land, 0.6, LAND)) }];
       }
       return all.filter(({ state }) => state === 'up').map((one) => ({ id: one.i, ...ctx.project(spot(one)) }));
     },
@@ -126,7 +147,9 @@ export function jumpJob(ctx, home, safe) {
           const s = clamp(one.t / home.slow),
             out = smooth(clamp(one.t / 0.6));
           g.position.set(
-            one.wx + Math.sin(s * Math.PI * 1.7) * (home.sway / (1 + one.missed)) * one.side * out,
+            one.wx +
+              (one.land - one.wx) * smooth(s) +
+              Math.sin(s * Math.PI * 2) * (home.sway / (1 + one.missed)) * one.side * out,
             SILL * (1 - s) + 0.62 * s + Math.sin(out * Math.PI) * 0.5,
             WALL + 0.32 + (LAND - WALL - 0.32) * out,
           );

@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { JOB_WORDS, countWord } from '../streetWords.js';
-import { near, makePull } from './jobKit.js';
+import { fromLine, near, makePull } from './jobKit.js';
 
 const DEEP = 1.75,
   FRONT_Z = -0.45;
@@ -86,6 +86,12 @@ export function floodJob(ctx, home, safe) {
   const tip = new Vector3(x - 2.1, 0.75, 3.3);
   const stroke = makePull({
     way: 'down',
+    // The whole pump, from its foot to the end of the handle.
+    on: (px, py) => {
+      const foot = ctx.project(new Vector3(x - 0.9, 0.6, 3.3)),
+        top = ctx.project(new Vector3(x + 0.4, 2.5, 3.3));
+      return fromLine(px, py, foot, top) < Math.max(80, ctx.size().height * 0.14);
+    },
     far: () => ctx.size().height * 0.13,
     onPull() {
       if (over || left <= 0) return;

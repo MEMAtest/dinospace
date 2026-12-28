@@ -58,7 +58,7 @@ export function torchJob(ctx, home, safe) {
       : home.lost.map(({ id, place }, i) => {
           const g = ctx.pet(id),
             p = PLACES[place],
-            look = put(eyes, p.hide[0], p.hide[1] + 1.02, p.hide[2] + 0.62);
+            look = put(eyes, p.hide[0], p.hide[1] + 1.18, p.hide[2] + 0.62);
           put(null, 0, 0, 0).add(g);
           g.position.set(...p.hide);
           g.visible = false;
@@ -107,7 +107,7 @@ export function torchJob(ctx, home, safe) {
         if (!g.parent || g.parent.parent !== look.parent) continue;
         look.visible = !one.found && ctx.active();
         // They blink now and then.
-        look.scale.y = Math.sin(clock * 1.3 + one.i * 2) > 0.96 ? 0.12 : 1;
+        look.scale.y = Math.sin(clock * 1.3 + one.i * 2) > 0.985 ? 0.12 : 1;
         if (!one.found && on && finger) {
           const q = ctx.project(new Vector3(x + look.position.x, look.position.y, look.position.z)),
             close = Math.hypot(q.x - finger[0], q.y - finger[1]) < Math.max(56, ctx.size().height * 0.085);

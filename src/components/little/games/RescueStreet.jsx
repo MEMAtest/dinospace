@@ -6,6 +6,7 @@ import { GUIDE_LINES } from '../../../data/guideVoice.js';
 import { keepVoices } from '../../../data/keepVoices.js';
 import { rescueDone, rescueFloorPrompt, rescuePrompt } from '../../../data/littleGames.js';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
+import { createOneFinger } from '../../shared/oneFinger.js';
 import { useCrew } from '../../games/worldquest/useCrew.js';
 import { HOMES, lookOf, newStreet, planStreet, readStreet, writeStreet } from './rescueStreetPlan.js';
 import { GO_WORDS, STREET_LINES, STREET_WORDS } from './rescue/streetWords.js';
@@ -22,7 +23,7 @@ function Street({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarra
   const [record, setRecord] = useState(() => readStreet(playerId, big)), current = useRef(record), { street, stop, arrived } = record;
   const homes = useMemo(() => planStreet(street, big), [street, big]), home = homes[stop];
   const [broken, setBroken] = useState(false), [ready, setReady] = useState(false), [touches, setTouches] = useState(0), [hint, setHint] = useState(0), [safe, setSafe] = useState(false), [open, setOpen] = useState(false);
-  const host = useRef(null), world = useRef(null), act = useRef({}), mark = useRef(null), goal = useRef(null), [drag, setDrag] = useState(false), misses = useRef(0), sprayed = useRef(false), { say, then, left, soon, stop: hush } = useCrew(soundOn);
+  const host = useRef(null), world = useRef(null), act = useRef({}), mark = useRef(null), goal = useRef(null), [drag, setDrag] = useState(false), misses = useRef(0), sprayed = useRef(false), [finger] = useState(createOneFinger), { say, then, left, soon, stop: hush } = useCrew(soundOn);
   const store = useCallback((next) => { current.current = next; writeStreet(playerId, next); setRecord(next); }, [playerId]);
 
   useEffect(() => { onPhaseChange?.('play'); }, [onPhaseChange]);
@@ -48,7 +49,7 @@ function Street({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarra
     if (now.arrived) world.current.act(); soon(400, () => greet(now));
   }, [big, greet, ready, soon, street]);
 
-  useEffect(() => { act.current.on = (event, detail) => {
+  useEffect(() => { act.current.again = () => { if (home.kind === 'ladder') say(rescueFloorPrompt(home.targetFloor)); else { const [first, ...more] = world.current?.ask() ?? []; if (first) say(first); more.forEach((line) => then(line)); } }; act.current.on = (event, detail) => {
     const w = world.current, now = current.current; setHint(0);
     if (event === 'arrive') {
       playSfx?.('success'); setOpen(false); const next = { ...now, arrived: true }; store(next);
@@ -69,11 +70,12 @@ function Street({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarra
   }; });
 
   // Show him when he has stopped. The engine never drives or rescues by itself.
-  const busy = !ready || broken || !open || safe;
+  // Where Amari has to work something out, he hears the question again first. The hand comes much later.
+  const thinks = big && arrived && ['ladder', 'bridge', 'tree'].includes(home?.kind), busy = !ready || broken || !open || safe;
   useEffect(() => {
-    if (busy || hint > 2) return undefined; const wait = hint ? (big ? 9000 : 4500) : stop === 0 && !arrived ? 3200 : 6000;
-    const timer = setTimeout(() => { if (hint && !big && arrived && home?.kind === 'ladder') world.current?.shine(home.targetFloor - 1); setHint(hint + 1); }, wait); return () => clearTimeout(timer);
-  }, [arrived, big, busy, hint, home, stop, touches]);
+    if (busy || hint > 2) return undefined; const wait = hint ? (thinks ? 14000 : big ? 9000 : 4500) : stop === 0 && !arrived ? 3200 : 6000;
+    const timer = setTimeout(() => { if (hint && !big && arrived && home?.kind === 'ladder') world.current?.shine(home.targetFloor - 1); if (!hint && thinks) act.current.again?.(); setHint(hint + 1); }, wait); return () => clearTimeout(timer);
+  }, [arrived, big, busy, hint, home, stop, thinks, touches]);
   useEffect(() => {
     if (busy || !hint) return undefined; const put = () => { const all = world.current?.targets() ?? [], right = arrived && home?.kind === 'ladder' ? all.find(({ id }) => id === home.targetFloor - 1) : all[0]; if (right && mark.current) { mark.current.style.left = `${right.x}px`; mark.current.style.top = `${right.y}px`; if (right.to) { goal.current.style.left = `${right.to.x}px`; goal.current.style.top = `${right.to.y}px`; } setDrag(Boolean(right.to)); } };
     put(); const timer = setInterval(put, 120); return () => clearInterval(timer);
@@ -82,12 +84,13 @@ function Street({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarra
   const spot = (event) => { const box = host.current.getBoundingClientRect(); return [event.clientX - box.left, event.clientY - box.top]; };
   const rescue = (floor) => { const ok = floor === home.targetFloor - 1; world.current.climb(floor, ok); playSfx?.('whoosh'); setHint(0); };
   const down = (event) => {
-    if (!event.isPrimary || event.target.closest('button') || !world.current) return; event.currentTarget.setPointerCapture?.(event.pointerId); setTouches((n) => n + 1); setHint(0); const w = world.current, { mode } = w.state();
+    if (event.target.closest('button') || !world.current || !finger.down(event)) return; event.currentTarget.setPointerCapture?.(event.pointerId); setTouches((n) => n + 1); setHint(0); const w = world.current, { mode } = w.state();
     if (mode === 'drive') { if (w.state().rolling < 0.5) playSfx?.('siren'); w.hold(true); } else if (mode === 'fire') { w.point(...spot(event)); playSfx?.('splash'); sprayed.current = true; } else if (mode === 'ladder') { const floor = w.floorAt(...spot(event)); if (floor !== null) rescue(floor); } else if (mode === 'job') w.touch('down', ...spot(event));
   };
-  const move = (event) => { if (!event.buttons || !event.isPrimary || !world.current) return; const { mode } = world.current.state(); if (mode === 'fire') world.current.point(...spot(event)); else if (mode === 'job') world.current.touch('move', ...spot(event)); };
-  const up = () => { world.current?.touch('up'); world.current?.hold(false); world.current?.point(0, 0, false); setTouches((n) => n + 1); };
-  useEffect(() => { const rest = () => world.current?.hold(false); window.addEventListener('blur', rest); return () => window.removeEventListener('blur', rest); }, []);
+  const move = (event) => { if (!finger.move(event) || !world.current) return; const { mode } = world.current.state(); if (mode === 'fire') world.current.point(...spot(event)); else if (mode === 'job') world.current.touch('move', ...spot(event)); };
+  // The engine drives on as long as any finger is still down.
+  const up = (event) => { const mine = finger.up(event); if (!finger.any()) world.current?.hold(false); if (!mine) return; world.current?.touch('up'); world.current?.point(0, 0, false); setTouches((n) => n + 1); };
+  useEffect(() => { const rest = () => { finger.clear(); world.current?.hold(false); }; window.addEventListener('blur', rest); return () => window.removeEventListener('blur', rest); }, [finger]);
   const keys = (event) => {
     const w = world.current; if (!w || event.target.closest('button')) return; const { mode } = w.state();
     if (mode === 'drive' && [' ', 'Enter', 'ArrowRight'].includes(event.key)) { event.preventDefault(); w.hold(true); setHint(0); } else if ((mode === 'fire' || mode === 'job') && [' ', 'Enter'].includes(event.key)) { event.preventDefault(); if (mode === 'fire' || !event.repeat) w.help(); } else if (mode === 'ladder' && /^[1-5]$/.test(event.key) && Number(event.key) <= home.animals.length) rescue(Number(event.key) - 1);
@@ -110,7 +113,7 @@ function Street({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarra
       <i ref={mark} className="rs-mark" aria-hidden="true" />
       <i ref={goal} className="rs-mark" aria-hidden="true" />
       {safe && <button type="button" className="rs-onward" data-keep-going="" aria-label="Drive to a new street" onClick={onward}><ArrowRight aria-hidden="true" /></button>}
-      <HandHint show={!busy && hint > 0} from={() => mark.current} to={() => goal.current} mode={!arrived || home?.kind === 'fire' ? 'hold' : drag && DRAGS.includes(home?.kind) ? 'drag' : 'tap'} />
+      <HandHint show={!busy && hint > (thinks ? 1 : 0)} from={() => mark.current} to={() => goal.current} mode={!arrived || home?.kind === 'fire' ? 'hold' : drag && DRAGS.includes(home?.kind) ? 'drag' : 'tap'} />
     </main>
   </div>;
 }
