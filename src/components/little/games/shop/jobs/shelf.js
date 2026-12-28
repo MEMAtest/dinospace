@@ -40,6 +40,8 @@ export function shelfJob(ctx, plan, { good, label }, kept = []) {
     }
     return { id, i, x: xs[i], at: V(xs[i], up(i) + (dear ? 0.5 : 0.55), rear), have: 0 };
   });
+  // The picture behind a basket belongs to it: he may touch that too.
+  const touched = [...spots, ...(dear ? [] : spots.map(({ i, x }) => ({ i, at: V(x, 1.4, rear - 0.65) })))];
   // On an upright screen there are two rows in front of him.
   const rows = !dear && ctx.tall ? 2 : 1,
     each = box.length / rows,
@@ -61,6 +63,7 @@ export function shelfJob(ctx, plan, { good, label }, kept = []) {
   const choose = makeChoose(ctx, {
     things: () => (over ? [] : open().filter((one) => !ctx.moving(one.g))),
     spots: () => (over ? [] : spots),
+    hit: (px, py) => spots[ctx.pick(px, py, over ? [] : touched, 0.13)?.i] ?? null,
     lift: (one) => one.g,
     wall: 1.4,
     low: 0.4,
@@ -88,7 +91,9 @@ export function shelfJob(ctx, plan, { good, label }, kept = []) {
     },
     back: (one) => ctx.go(one.g, one.home, 0.4, { arc: 0.5 }),
   });
-  const next = () => (over ? null : (choose.held()?.spot ?? open()[0] ?? null)),
+  // The hand shows the cheapest one first, just as he is asked.
+  const first = () => (dear ? open().sort((a, b) => a.spot.i - b.spot.i)[0] : open()[0]);
+  const next = () => (over ? null : (choose.held()?.spot ?? first() ?? null)),
     wide = Math.max(xs.at(-1), fx.at(-1)) + (dear ? 0.85 : 0.75);
   return {
     look: { x0: -wide, x1: wide, y1: dear ? up(n - 1) + 1.15 : 2.1, z: front + (rows - 1) * 1.45 + 0.75, back: rear - 0.4 },

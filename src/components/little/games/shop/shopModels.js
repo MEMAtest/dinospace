@@ -184,13 +184,13 @@ export function buildTill(k, shop) {
   for (const [x, c] of [[-0.3, '#c9773f'], [0, '#cdd6e2'], [0.3, '#e9b32f']]) for (let i = 0; i < 3; i += 1) k.drum(drawer, 0.09, 0.09, 0.03, c, x + (i - 1) * 0.05, 0.16 + i * 0.012, 0.3 - i * 0.03, 14);
   return g;
 }
-export function buildBag(k, shop) {
+export function buildBag(k, shop, what = GOODS[shop][0]) {
   const g = new Group(), { bag } = LOOKS[shop], w = 0.86, h = 0.72, d = 0.48;
   k.box(g, w, h, 0.05, bag, 0, h / 2, d / 2, 0.02); k.box(g, w, h, 0.05, shade(bag, -0.16), 0, h / 2, -d / 2, 0.02);
   for (const x of [-1, 1]) k.box(g, 0.05, h, d, shade(bag, -0.08), x * (w / 2 - 0.02), h / 2, 0, 0.02); k.box(g, w - 0.04, 0.05, d, shade(bag, -0.3), 0, 0.03, 0, 0.01);
   for (const [z, tone] of [[d / 2 + 0.02, -0.25], [-d / 2 - 0.02, -0.35]]) { const handle = k.put(g, k.shape('handle', () => new TorusGeometry(0.19, 0.027, 8, 20, Math.PI)), shade(bag, tone), 0, h - 0.03, z); handle.scale.y = 1.25; }
   const badge = k.drum(g, 0.21, 0.21, 0.02, '#ffffff', 0, h * 0.44, d / 2 + 0.03, 26); badge.rotation.x = Math.PI / 2;
-  const mark = buildGood(k, GOODS[shop][0]); mark.scale.set(0.33, 0.33, 0.12); mark.position.set(0, h * 0.44 - 0.14, d / 2 + 0.05); g.add(mark);
+  const mark = buildGood(k, what); mark.scale.set(0.33, 0.33, 0.12); mark.position.set(0, h * 0.44 - 0.14, d / 2 + 0.05); g.add(mark);
   return g;
 }
 export function shade(colour, by) {

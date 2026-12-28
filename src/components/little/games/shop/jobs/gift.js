@@ -91,14 +91,17 @@ export function giftJob(ctx, plan, { own, top }, kept = 0) {
   function offer() {
     const step = STEPS[at],
       list = choices[step],
-      xs = row(list.length, ctx.tall ? 4.6 / list.length : 1.75);
+      // On an upright screen four of them lie two by two, well apart.
+      two = ctx.tall && list.length > 3,
+      xs = two ? [-1.15, 1.15, -1.15, 1.15] : row(list.length, ctx.tall ? 1.55 : 1.9),
+      zs = list.map((_, i) => front + (two && i > 1 ? 1.75 : 0));
     cards = list.map((id, i) => {
       const g =
         step === 'shape'
-          ? ctx.sign(id, '#24305c', xs[i], 0.55, front, 0.55)
-          : ctx.put(step === 'paper' ? roll(id) : ribbon(id), xs[i], 0, front, null, step === 'bow' ? 1.25 : 1);
+          ? ctx.sign(id, '#24305c', xs[i], 0.55, zs[i], 0.55)
+          : ctx.put(step === 'paper' ? roll(id) : ribbon(id), xs[i], 0, zs[i], null, step === 'bow' ? 1.12 : 1);
       ctx.hop(g, 0.35);
-      return { id, g, at: V(xs[i], 0.45, front) };
+      return { id, g, at: V(xs[i], 0.45, zs[i]) };
     });
   }
   const done = (n) => STEPS.slice(0, n).forEach((one) => mine.put(one, want[one]));
@@ -148,9 +151,15 @@ export function giftJob(ctx, plan, { own, top }, kept = 0) {
       },
     });
   }
-  const lidAt = V(-side, 1.3, -0.6);
+  const lidAt = [0.35, 1.3, 2.3].map((y) => ({ at: V(-side, y, -0.2) }));
   return {
-    look: { x0: -side - 1.35, x1: side + 1.35, y1: 2.75, z: front + 0.75, back: -0.7 },
+    look: {
+      x0: -side - 1.35,
+      x1: side + 1.35,
+      y1: 2.75,
+      z: front + (ctx.tall && choices.paper.length > 3 ? 2.4 : 0.75),
+      back: -0.7,
+    },
     ask: () => [at ? JOB_SAY[STEPS[at]] : hide ? JOB_SAY.giftHide : JOB_SAY.gift],
     down(px, py) {
       const one = ctx.pick(px, py, over || wait ? [] : cards, 0.13);
@@ -158,7 +167,7 @@ export function giftJob(ctx, plan, { own, top }, kept = 0) {
         choose(one);
         return true;
       }
-      const look = ctx.pick(px, py, [{ at: lidAt }], 0.19);
+      const look = ctx.pick(px, py, lidAt, 0.15);
       if (look && lid < 0.5) peek(2.6);
       return Boolean(look);
     },

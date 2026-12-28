@@ -12,11 +12,11 @@ const SLOTS = [
 ];
 // Three weights side by side, so that every number can be read.
 const BIG_SLOTS = [
-  [0, 0.12],
-  [0.8, 0.12],
-  [-0.8, 0.12],
-  [-0.4, 0.8],
-  [0.4, 0.8],
+  [-0.62, 0.05],
+  [0.82, 0.05],
+  [0.1, 0.62],
+  [-0.6, 0.98],
+  [0.75, 0.98],
 ];
 const COLOURS = ['#ff5d5d', '#2f9bff', '#3ecb74', '#b57bff', '#ff9a3d'];
 const TURN = 0.24; // as far as the beam can lean
@@ -84,9 +84,9 @@ export function scalesJob(ctx, plan, { good, top }, kept) {
       slot: null,
     };
   });
-  if (!little) lay(block(there, 4), 1, 2);
+  if (!little) lay(block(there, 4), 1, 1); // on the far side, away from the post
   const taken = () => all.filter((one) => one.on).map((one) => one.slot),
-    free = () => places.findIndex((_, i) => !taken().includes(i) && (little || i !== 2));
+    free = () => places.findIndex((_, i) => !taken().includes(i) && (little || i !== 1));
   all.forEach((one) => {
     one.g.position.set(...one.home);
     if (!one.on) return;
@@ -173,7 +173,7 @@ export function scalesJob(ctx, plan, { good, top }, kept) {
       fixed.forEach(({ g, s, at: [x, z], sign }) => {
         const p = panAt(s);
         g.position.set(p.x + x, p.y + 0.08, p.z + z);
-        sign?.position.set(p.x, p.y + 0.42, p.z + 0.86);
+        sign?.position.set(p.x, p.y - 0.12, p.z + 1.3); // in front of the pan, so that he sees what lies on it
       });
       all.forEach((one) => {
         if (!one.on || ctx.moving(one.g)) return;

@@ -17,10 +17,13 @@ export function bagsJob(ctx, plan, { good, bag, pet, pets }, kept = { out: 0 }) 
   const mat = 0.8 + (Math.ceil(each / across) - 1) * 0.72;
   const homes = xs.map((x, i) => {
     pet(ctx, pets[i], [x, 1.25, rear - 0.9], 1.7);
-    bag(ctx, [x, 0, rear], 1.25);
+    bag(ctx, [x, 0, rear], 1.25, plan.good);
     ctx.put((k, g) => (k.box(g, gap - 0.22, 0.05, mat, MATS[i], 0, 0.02, 0, 0.02).castShadow = false), x, 0, 0.02 + mat / 2);
     return { id: i, x, at: V(x, 0.6, rear), have: 0 };
   });
+  // The friend behind the bag counts too: he gives it to the puppy.
+  const touched = [...homes, ...homes.map(({ id, x }) => ({ id, at: V(x, 1.6, rear - 0.6) }))],
+    homeAt = (px, py) => homes[ctx.pick(px, py, touched, 0.13)?.id] ?? null;
   // What they have got lies in front of their bag, so that he can count it.
   const place = (home, j) => [
     home.x + ((j % across) - (Math.min(across, each) - 1) / 2) * step,
@@ -44,6 +47,9 @@ export function bagsJob(ctx, plan, { good, bag, pet, pets }, kept = { out: 0 }) 
     at: V(heapAt(i)[0], 0.3, heapAt(i)[2]),
     to: null,
   }));
+  // The numbers stand in front of everything, and the right one is not always at the same place.
+  const place3 = plan.place ?? 1,
+    ask3 = Math.max(last, deep + 2.7);
   let phase = 'deal',
     signs = [];
   const heap = () => all.filter((one) => one.to === null),
@@ -87,17 +93,20 @@ export function bagsJob(ctx, plan, { good, bag, pet, pets }, kept = { out: 0 }) 
   function count() {
     phase = 'count';
     // Near by, and never nothing. In order, so that nobody can tell from the place.
-    const low = Math.max(1, each - (many % 3)),
+    const low = Math.max(1, each - place3),
       list = [low, low + 1, low + 2],
-      x = row(3, ctx.tall ? 1.5 : 1.9);
+      x = row(3, 1.5);
     signs = list.map((v, i) => {
-      const g = ctx.sign(v, '#3565cf', x[i], 0.65, deep + 1.9, 0.6);
+      const g = ctx.sign(v, '#3565cf', x[i], 0.62, ask3, 0.56);
       ctx.hop(g, 0.3);
-      return { v, g, at: V(x[i], 0.65, deep + 1.9) };
+      return { v, g, at: V(x[i], 0.62, ask3) };
     });
     ctx.say(JOB_SAY.bagsAsk);
   }
-  if (!heap().length) count();
+  if (!heap().length) {
+    if (ask) count();
+    else done();
+  }
   function answer(one) {
     if (one.v !== each) {
       ctx.sfx('boing');
@@ -112,6 +121,7 @@ export function bagsJob(ctx, plan, { good, bag, pet, pets }, kept = { out: 0 }) 
   const choose = makeChoose(ctx, {
     things: () => (phase === 'deal' ? heap().filter((one) => !ctx.moving(one.g)) : []),
     spots: () => (phase === 'deal' ? homes : []),
+    hit: (px, py) => (phase === 'deal' ? homeAt(px, py) : null),
     lift: (one) => one.g,
     wall: 1.2,
     low: 0.3,
@@ -122,7 +132,7 @@ export function bagsJob(ctx, plan, { good, bag, pet, pets }, kept = { out: 0 }) 
   const next = () =>
     phase === 'deal' ? homes.find(({ have }) => have === fewest()) : phase === 'count' ? signs.find(({ v }) => v === each) : null;
   return {
-    look: { x0: -half, x1: half, y1: 2, z: last + 0.55, back: rear - 0.8 },
+    look: { x0: -half, x1: half, y1: 2, z: Math.max(last, ask ? ask3 : 0) + 0.55, back: rear - 0.8 },
     ask: () => [phase === 'count' ? JOB_SAY.bagsAsk : JOB_SAY.bags],
     ...choose,
     down(px, py) {
@@ -133,7 +143,7 @@ export function bagsJob(ctx, plan, { good, bag, pet, pets }, kept = { out: 0 }) 
       }
       if (choose.held()) return choose.down(px, py);
       // Touching a bag is enough: the next one flies in.
-      const home = ctx.pick(px, py, phase === 'deal' ? homes : [], 0.14),
+      const home = phase === 'deal' ? homeAt(px, py) : null,
         near = ctx.pick(px, py, phase === 'deal' ? heap() : [], 0.09);
       if (home && !near) {
         const one = heap().at(-1);

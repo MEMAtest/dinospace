@@ -10,7 +10,7 @@ export function createJobStage(stage, { rig, size, on, makers }) {
   // `kept`: what he had done already, when the screen was turned.
   function build(kind, plan, house, kept) {
     const ctx = tools.forAct(rig(), 0);
-    now = { kind, plan, house, ctx, up: tall(), act: makers[kind](ctx, plan, house, kept) };
+    now = { kind, plan, house, ctx, up: tall(), late: 0, act: makers[kind](ctx, plan, house, kept) };
   }
   function clear() {
     if (!now) return;
@@ -32,8 +32,11 @@ export function createJobStage(stage, { rig, size, on, makers }) {
     keep: () => (now && !now.ctx.closing ? now.act.keep() : null),
     tick(dt, clock) {
       if (!now) return;
-      // Turned round: laid out again for the new shape, unless it is done already.
-      if (now.up !== tall() && now.ctx.turns && !now.ctx.closing) {
+      // Turned round: laid out again for the new shape, unless it is done already. What is in the air lands first:
+      // a job that was built again in the middle of a move forgot what had to come after it.
+      const turned = now.up !== tall() && now.ctx.turns && !now.ctx.closing;
+      now.late = turned ? now.late + dt : 0;
+      if (turned && (now.ctx.quiet() || now.late > 3)) {
         const { kind, plan, house, act } = now,
           kept = act.keep();
         clear();

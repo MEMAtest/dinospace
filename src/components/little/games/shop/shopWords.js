@@ -13,7 +13,7 @@ export const TELL = Object.freeze({
   count: { word: 'Count', line: 'This counts your coins. Fill it up to the very end.' },
   coins: { word: 'Coins', line: 'These are the coins. Tap one, or drag it up to pay.' },
   undo: { word: 'Undo', line: 'This takes the last coin back, if you change your mind.' },
-  day: { word: 'Today', line: 'These are today’s customers. Serve them all to choose something new!' },
+  day: { word: 'Today', line: 'This is your day in the shop. Do it all to choose something new!' },
   shops: { word: 'Shops', line: 'This opens your shops, so you can play in a different one.' },
   job: { word: 'Job', line: 'This is a job for you. Tap it to hear it again.' },
   help: { word: 'Help', line: 'What does everything do? Tap a picture and I will tell you.' },
