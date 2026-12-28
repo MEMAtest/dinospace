@@ -62,12 +62,12 @@ export const KINDS = Object.freeze({
   place: {
     Haus: { en: 'a house', pic: '🏠' },
     Park: { en: 'a park', pic: '⛲' },
-    Zoo: { en: 'a zoo', pic: '🦓' },
+    Zoo: { en: 'a zoo', pic: '🦒' },
     Schule: { en: 'a school', pic: '🏫' },
     Strand: { en: 'the beach', pic: '🏖️' },
     Wald: { en: 'a forest', pic: '🌲' },
     Bahnhof: { en: 'a train station', pic: '🚉' },
-    Feuerwehr: { en: 'the fire station', pic: '🚒' },
+    Feuerwehr: { en: 'the fire brigade', pic: '🚒' },
   },
   // Only in the race: the left lane, the middle and the right lane.
   way: { Links: { en: 'left' }, Geradeaus: { en: 'straight on' }, Rechts: { en: 'right' } },

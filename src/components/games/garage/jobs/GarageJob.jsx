@@ -79,6 +79,7 @@ export default function GarageJob({ game, save, store, car, onHome }) {
         label="A job for the town"
         nextLabel="Back to the garage"
         little={little}
+        recall
         soundOn={soundOn}
         phaseOf={phaseOf}
         isOpen={isOpen}

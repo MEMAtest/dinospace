@@ -401,7 +401,7 @@ export default function GarageRace({ game, save, store, car, pictures, onGarage 
             <div className="sr-medal" data-place={won}>
               <b>{ORDINAL[won]}</b>
             </div>
-            <div className="sr-next gg-next">
+            <div className="sr-next gg-next" data-calm="">
               <button
                 type="button"
                 className="wp-go gg-race"

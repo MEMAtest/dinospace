@@ -104,7 +104,7 @@ function balloons({ little, level, roll, words }) {
 
 // ---- call ------------------------------------------------------------------------------------------------------------
 const CARS = {
-  little: [{ cars: 3, top: 3, calls: 2, at: 1 }, { cars: 4, top: 6, calls: 2, at: 1 }, { cars: 4, top: 10, calls: 2, at: 2 }], // prettier-ignore
+  little: [{ cars: 3, top: 3, calls: 2, at: 1 }, { cars: 3, top: 4, calls: 2, at: 1 }, { cars: 4, top: 5, calls: 2, at: 1 }], // prettier-ignore
   big: [{ cars: 4, top: 6, calls: 2, at: 2 }, { cars: 5, top: 10, calls: 3, at: 3 }, { cars: 5, top: 10, calls: 4, at: 4 }], // prettier-ignore
 };
 function call({ little, level, roll, words }) {

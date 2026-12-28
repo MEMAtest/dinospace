@@ -21,3 +21,12 @@
   opacity: 1;
   scale: 1.12;
 }
+/* On a low screen the words stand beside the button: under it they would hide the first car's number. */
+@media (max-height: 460px) {
+  .gj-game .ms-words {
+    left: 84px;
+    top: 6px;
+    max-width: calc(100% - 100px);
+    padding: 4px 10px;
+  }
+}

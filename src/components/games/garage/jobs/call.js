@@ -108,7 +108,7 @@ export function callJob(ctx, plan, lend, kept) {
     },
     step: () => rounds.open() && send(right()),
     targets: () => (rounds.open() && right() ? [ctx.project(right().at)] : []),
-    keep: () => rounds.keep({ sent }),
+    keep: () => rounds.keep({ sent }, true),
     state: () => ({ ...rounds.state(sent), called: round.called, slips }),
     tick(dt) {
       cars.forEach(({ g }) => lend.roll(g, ctx.moving(g) ? dt * 9 : 0));
