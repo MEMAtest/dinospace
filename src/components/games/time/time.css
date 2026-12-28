@@ -82,7 +82,7 @@
 }
 .tt-game .tt-day {
   position: relative;
-  width: min(28vw, 50vh);
+  width: min(28vw, 48vh);
   aspect-ratio: 1.24;
   padding: 3.4% 3.4% 0;
   display: flex;
