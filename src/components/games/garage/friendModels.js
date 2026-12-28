@@ -46,7 +46,7 @@ const MAKE = {
     water.material = k.shape('fishbowl', () => {
       const glass = k.paint('#a6e4ff', true).clone();
       glass.transparent = true;
-      glass.opacity = 0.2;
+      glass.opacity = 0.36;
       glass.depthWrite = false;
       return glass;
     });

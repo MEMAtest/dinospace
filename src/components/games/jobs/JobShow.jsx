@@ -10,6 +10,7 @@ const EARLY = 600; // a finger that is still on the cards does not ring the bell
 // One trick on a stage of its own: the screen that every game with such tricks shares.
 // `plan.kind`: which one. `makeWorld(canvas, options)`: its stage (see showStage.js). `phaseOf(state)`: what he is doing now;
 // `isOpen(phase)`: is it his turn? `faceOf(state)`: a picture of what is asked for, if there is one. `onDone(misses)`: it is done, before the button comes. `onNext()`: he goes on.
+// `recall`: with the sound off, what is asked comes back after each short answer.
 export default function JobShow({
   plan,
   makeWorld,
@@ -27,6 +28,7 @@ export default function JobShow({
   onDone,
   onRound,
   onNext,
+  recall = false,
 }) {
   const host = useRef(null),
     world = useRef(null),
@@ -41,7 +43,8 @@ export default function JobShow({
     [hint, setHint] = useState(0),
     [touches, setTouches] = useState(0),
     [phase, setPhase] = useState(''),
-    [face, setFace] = useState(null);
+    [face, setFace] = useState(null),
+    [told, setTold] = useState(null);
   const talk = useTalk(soundOn),
     { say } = talk;
   useEffect(() => keepVoices(lines), [lines]);
@@ -51,6 +54,7 @@ export default function JobShow({
     hear.current = (name, what) => {
       if (name === 'sfx') playSfx?.(what);
       if (name === 'say' || name === 'tell') say(...what);
+      if (recall && (name === 'tell' || name === 'missed')) setTold({ late: name === 'missed' });
       if (name === 'missed') {
         misses.current += 1;
         say(...[what].flat());
@@ -131,6 +135,18 @@ export default function JobShow({
     if (once.length) say(...once);
   }, [say]);
   const waits = ready && !done && isOpen(phase);
+  // With the sound off a short word like "three" must not stay in the place of what is asked.
+  useEffect(() => {
+    if (soundOn || !told || !waits) return undefined;
+    const timer = setTimeout(
+      () => {
+        const still = world.current?.ask() ?? [];
+        if (still.length) say(...still);
+      },
+      told.late ? 4600 : 1700,
+    );
+    return () => clearTimeout(timer);
+  }, [say, soundOn, told, waits]);
   // The sound goes off in the middle of a question: then he can read it.
   const quiet = useRef(!soundOn);
   useEffect(() => {

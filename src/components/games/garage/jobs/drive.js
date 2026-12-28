@@ -175,7 +175,7 @@ export function driveJob(ctx, plan, lend, kept) {
       town: true,
       x0: -4.7,
       x1: 4.7,
-      y1: 1.6,
+      y1: 2.3,
       z: START + 2.2,
       back: START - R - 4.4,
       lean: ctx.tall ? 0.86 : 0.72,
@@ -190,7 +190,7 @@ export function driveJob(ctx, plan, lend, kept) {
     },
     step: () => rounds.open() && go(word()),
     targets: () => (rounds.open() && right() ? [ctx.project(right().at)] : []),
-    keep: () => rounds.keep({ leg }),
+    keep: () => rounds.keep({ leg: trip && leg + 1 < round.ways.length ? leg + 1 : leg }, true),
     state: () => ({ ...rounds.state(leg), to: round.to, way: word(), slips }),
     tick(dt) {
       if (trip) drive(dt);

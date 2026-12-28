@@ -66,7 +66,8 @@ const yard =
         const g = new Group(),
           one = build(buildFriend(k, word));
         one.rotation.y = -Math.PI / 2;
-        one.scale.setScalar(1.45);
+        // The fish in his bowl is the smallest of them all.
+        one.scale.setScalar(word === 'Fisch' ? 2.2 : 1.45);
         g.add(one);
         return g;
       },

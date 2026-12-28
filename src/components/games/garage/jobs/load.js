@@ -7,7 +7,8 @@ import { food } from './foodModels.js';
 import { NUMBERS } from './jobBits.js';
 
 const PAINT = ['#2f86ff', '#ef3b45', '#22b573'],
-  FLOOR = 0.98; // of the lorry
+  FLOOR = 0.98, // of the lorry
+  STEP = 0.46;
 
 const lorry = (colour) => (k, g) => {
   k.box(g, 6.3, 0.3, 1.9, '#39425f', 0.2, 0.7, 0, 0.1);
@@ -17,9 +18,18 @@ const lorry = (colour) => (k, g) => {
   k.ball(g, 0.15, k.paint('#fff3a0', true), 3.6, 1.2, 0.62);
   // An open back with a low side: everything on it can be counted.
   k.box(g, 4.5, 0.16, 1.9, '#d6a56a', -0.55, 0.9, 0, 0.05);
+  k.box(g, 4.4, STEP, 0.86, '#e2b67c', -0.55, FLOOR + STEP / 2 - 0.02, -0.44, 0.04);
   k.box(g, 4.5, 1.5, 0.12, '#c08a4c', -0.55, 1.6, -0.92, 0.05);
   k.box(g, 0.12, 1.5, 1.9, '#c08a4c', -2.78, 1.6, 0, 0.05);
   k.box(g, 4.5, 0.2, 0.12, colour, -0.55, 0.95, 0.94, 0.05);
+};
+// Something is on it: now he can send it off with this.
+const off = (k, g) => {
+  k.drum(g, 0.62, 0.62, 0.14, '#ffffff', 0, 0, 0, 34).rotation.x = Math.PI / 2;
+  k.drum(g, 0.52, 0.52, 0.18, '#22c55e', 0, 0, 0, 34).rotation.x = Math.PI / 2;
+  k.box(g, 0.42, 0.16, 0.06, '#ffffff', -0.1, 0, 0.12, 0.02);
+  const tip = k.drum(g, 0.27, 0.27, 0.06, '#ffffff', 0.17, 0, 0.12, 3);
+  tip.rotation.set(Math.PI / 2, Math.PI / 2, 0);
 };
 const wheel = (k, g) => {
   k.drum(g, 0.5, 0.5, 0.36, '#2b3145', 0, 0, 0, 26).rotation.x = Math.PI / 2;
@@ -43,10 +53,15 @@ export function loadJob(ctx, plan, lend, kept) {
       two
         ? [...row(2, 2.8).map((x) => [x, 0, 2.7]), ...row(n - 2, 2.8).map((x) => [x, 0, 5.1])]
         : row(n, gap).map((x) => [x, 0, 3.2]),
-    // Two rows of five on the lorry.
-    place = (i) => [-2.35 + (i % 5) * 0.88, FLOOR + Math.floor(i / 10) * 0.8, back + (i % 10 > 4 ? 0.42 : -0.38)];
+    // Two rows of five on the lorry. The row behind stands on a step, so that he can count them all.
+    place = (i) => [
+      -2.35 + (i % 5) * 0.88,
+      FLOOR + (i % 10 > 4 ? 0 : STEP) + Math.floor(i / 10) * 0.8,
+      back + (i % 10 > 4 ? 0.42 : -0.38),
+    ];
   let round = null,
     truck = null,
+    button = null,
     wheels = [],
     boxes = [],
     on = [], // [{ food, g }]
@@ -76,6 +91,10 @@ export function loadJob(ctx, plan, lend, kept) {
         truck.add(g);
         return g;
       });
+      button = ctx.model(off);
+      button.position.set(2.75, 1.45, 1.1);
+      button.visible = false;
+      truck.add(button);
       // What was on it when the screen was turned is still there.
       on = (had?.on ?? []).map((what, i) => ({ food: what, g: rounds.own(ctx.put(food(what), ...place(i), null, 0.88)) }));
       if (!had) {
@@ -182,7 +201,12 @@ export function loadJob(ctx, plan, lend, kept) {
     rounds.won(3);
   }
   const send = () => {
-    if (!mine()) return false;
+    if (!mine()) {
+      ctx.hop(truck, 0.15);
+      ctx.sfx('boing');
+      ctx.say(...want());
+      return true;
+    }
     if (mine() === countOf(order().number)) full();
     else empty(mine() > countOf(order().number) ? JOB_SAY.tooMany : JOB_SAY.tooFew);
     return true;
@@ -216,11 +240,13 @@ export function loadJob(ctx, plan, lend, kept) {
     },
     step: () => rounds.open() && (enough() ? send() : drop(right())),
     targets: () => (rounds.open() ? [ctx.project(enough() ? shown() : right().at)] : []),
-    keep: () => rounds.keep({ at, on: on.map((one) => one.food) }),
+    keep: () => rounds.keep({ at, on: on.map((one) => one.food) }, true),
     state: () => ({ ...rounds.state(at * 100 + on.length), order: order(), on: on.length, slips }),
     tick(dt, clock) {
       const spin = ctx.moving(truck) ? dt * 9 : 0;
       wheels.forEach((g) => (g.rotation.z -= spin));
+      button.visible = round.stops && rounds.open() && mine() > 0;
+      button.scale.setScalar(ctx.reduced ? 1 : 1 + Math.sin(clock * 5) * 0.07);
       truck.rotation.z = !gone && !ctx.reduced && !ctx.moving(truck) ? Math.sin(clock * 9) * 0.0016 : 0;
     },
   };

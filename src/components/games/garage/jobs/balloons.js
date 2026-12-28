@@ -98,7 +98,8 @@ export function balloonsJob(ctx, plan, lend, kept) {
     if (!held && !round.both) {
       ctx.sfx('pop');
       ctx.hop(one.g, 0.4);
-      return false;
+      ctx.say(...colourFirst());
+      return true;
     }
     if (one.word !== round.who) {
       ctx.hop(one.g, 0.25);
@@ -146,7 +147,7 @@ export function balloonsJob(ctx, plan, lend, kept) {
     },
     step: () => rounds.open() && (held ? takeFriend(right()) : takeBalloon(right())),
     targets: () => (rounds.open() ? [ctx.project(right().at)] : []),
-    keep: () => rounds.keep({ held: Boolean(held), who: Boolean(who) }),
+    keep: () => rounds.keep({ held: Boolean(held), who: Boolean(who) }, true),
     state: () => ({ ...rounds.state((held ? 1 : 0) + (who ? 2 : 0)), colour: round.colour, who: round.who, slips }),
     tick(dt, clock) {
       if (ctx.reduced) return;
