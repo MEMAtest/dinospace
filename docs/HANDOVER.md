@@ -75,9 +75,14 @@ The parent's bar for every game is the look of the old Rocket Builder: glossy pa
 - **`shared/stagePad.js`:** the blue stage with rings of light under the rocket, the racing car and (flat, `floorPad`) in the German Garage.
 - **Rocket yard:** `rocketBuild.js` has the trims (golden rings `hem`, painted bands `belt`, `porthole` with rivets). `launchSite.js` lays the painting `bg-fuelup.webp` so that its pad is always right under the rocket. `rocketFire.js` is fire and smoke, `spaceArt.js` the painted deep sky and sun.
 - **Dino Park is a big land with twelve wonders** (`wonderList.js`, pure): `parkWonders.js` finds and wakes them, `wonderModels.js` builds them, `parkLife.js` adds butterflies, leaves, little runners and flying reptiles. The compass button at home lets him ride about; what he found is in the save (`wonders`), also when he passes one on a job.
-- **The guide:** `parkGuide.js` is a golden arrow at his feet, never hidden by anything. `parkWay.js` (pure, tested) decides where it points in the footprint job: to where the trails part, along the trail he chose (right or wrong), and back when he is lost. It never gives the answer away. A light runs along the footprints.
+- **The guide:** `parkGuide.js` is a golden arrow that lies on the ground in front of him. It never covers anybody: it goes away while somebody stands where it would be. `parkWay.js` (pure, tested) decides where it points in the footprint job: to where the trails part, along the trail he chose (right or wrong), and back when he is lost. It never gives the answer away. A light runs along the footprints.
 - **Build Town:** empty places are building sites (`buildSite` in `townLand.js`).
-- **To add a wonder:** a line in `wonderList.js` (the tests check the room round it), a maker in `STANDS`, then the voice.
+- **Never out of sight:** the camera only looks from the front, so nobody can ride behind a tall wonder (`HIDES` and `roundWonder` in `wonderList.js`, tested).
+- **He chooses his dinosaur:** the button at the top right, at home and while he looks about, opens all eleven (`Stable` in `DinoPark.jsx`).
+- **Texture:** `shared/texture.js`. `ground(own, material)` lays grass or sand over a flat colour (it chooses by the colour; water stays smooth), and `material.userData.lay(colour)` chooses again when a place changes. `wild(own)` is the paint of trees and stones. The dinosaurs' scales are in the shader `SCALES` in `worldquest/animals.js`. New land in any game uses `ground`.
+- **Chess, Sudoku and Tic-Tac-Toe are three games on the shelf** (`games/gamestable/`): one table world, `ChessTable`, `SudokuTable` and `RowTable` in `GamesTable.jsx`. `cloudTop.js` is the sky, `tableBoard.js` the board with its golden rim, `chessPieces.js` the turned pieces.
+- **The shelf keeps the painted cards.** The parent wants them; do not put pictures of the games there.
+- **To add a wonder:** a line in `wonderList.js`, with `HIDES` if it is tall (the tests check the room round it), a maker in `STANDS`, then the voice.
 
 ## German Garage has jobs for the town (v246, 28 December 2026)
 
