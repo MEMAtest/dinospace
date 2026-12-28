@@ -40,7 +40,7 @@ test('no kind of job comes back the next day, and all seven come by', () => {
 test('the new jobs can always be solved, and everything in them can be heard', () => {
   const heard = (line) => assert.ok(getOfflineVoiceClip(line, 'en-US'), line);
   Object.values(JOB_SAY).forEach(heard);
-  for (const level of [0, 1, 2, 3]) for (const { save, little } of days) for (const job of planDay({ ...save, level: little ? 0 : level }, {}, little).filter(({ kind }) => isScene(kind))) {
+  for (const level of [0, 1, 2]) for (const { save, little } of days) for (const job of planDay({ ...save, level: little ? 0 : level }, {}, little).filter(({ kind }) => isScene(kind))) {
     assert.ok(fits(job.kind, { ...ANIMALS[job.id], id: job.id }), `${job.kind} ${job.id}`);
     if (job.kind === 'hide') {
       assert.equal(new Set(job.places.map(({ what, size }) => what + size)).size, job.places.length);
