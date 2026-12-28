@@ -76,3 +76,41 @@
 .ms-words:empty {
   display: none;
 }
+.ms-end {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 16;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.ms-next {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(96px, 20vmin, 150px);
+  height: clamp(96px, 20vmin, 150px);
+  padding: 0;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 6px solid #fff;
+  box-shadow: 0 10px 24px #0f172a40;
+  color: #fff;
+  animation: ms-beat 0.9s ease-in-out infinite;
+}
+.ms-next svg {
+  width: 48%;
+  height: 48%;
+}
+@keyframes ms-beat {
+  50% {
+    scale: 1.08;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ms-next {
+    animation: none;
+  }
+}

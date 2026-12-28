@@ -1,0 +1,28 @@
+.wt-game .wt-dots {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: clamp(6px, 1.4vw, 16px);
+  margin: 0;
+}
+.wt-dots i {
+  font: normal clamp(26px, 5.4vmin, 44px) / 1 system-ui;
+  filter: grayscale(1);
+  opacity: 0.35;
+  transition:
+    scale 0.3s,
+    opacity 0.3s;
+}
+.wt-dots i[data-now] {
+  opacity: 0.6;
+}
+.wt-dots i[data-on] {
+  filter: none;
+  opacity: 1;
+  scale: 1.12;
+}
+@media (max-width: 700px) {
+  .mw-game.wt-game .little-focus-header::after {
+    content: none;
+  }
+}

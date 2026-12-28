@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUp,
   CloudRain,
@@ -40,6 +40,14 @@ import {
 } from './magicPlan.js';
 import { MAGIC_LINES, SAY, TELL, doneLine, spellLine } from './spellWords.js';
 import { createMagicWorld } from './magicWorld.js';
+import { isDue, readTricks, saveTricks, wordDone } from './tricks/trickPlan.js';
+
+// If the tricks cannot be loaded, he just goes on with his words.
+function NoTricks({ onNext }) {
+  useEffect(() => onNext(), [onNext]);
+  return null;
+}
+const WordTricks = lazy(() => import('./tricks/WordTricks.jsx').catch(() => ({ default: NoTricks })));
 
 const SIGN = {
   fly: Wind,
@@ -71,6 +79,8 @@ function Magic({
   onCelebrate,
   onGameEvent,
   onPhaseChange,
+  returned,
+  onTrick,
 }) {
   const big = Boolean(bigKid),
     reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
@@ -127,10 +137,10 @@ function Magic({
     if (greeted.current) return;
     greeted.current = true;
     soon(400, () => {
-      say(SAY.hello);
+      if (!returned) say(SAY.hello);
       then(spellLine(word));
     });
-  }, [say, soon, then, word]);
+  }, [returned, say, soon, then, word]);
   // If he stops for a while, the next letter glows.
   useEffect(() => {
     if (free || busy) return undefined;
@@ -214,8 +224,10 @@ function Magic({
     const learned = learn(now.current.save, word, result.missed, big);
     onGameEvent?.('magicwords', 'answer_correct', { correct: true, firstAttempt: result.missed === 0 });
     soon(750, () => {
-      const wait = doMagic(word, learned);
-      soon(Math.max(wait, left() + 300), () => ask(nextWord(now.current.save, big), false));
+      const wait = doMagic(word, learned),
+        tricks = wordDone(readTricks(playerId));
+      saveTricks(playerId, tricks);
+      soon(Math.max(wait, left() + 300), () => (isDue(tricks) ? onTrick() : ask(nextWord(now.current.save, big), false)));
     });
   };
   const rub = () => {
@@ -444,6 +456,28 @@ function Magic({
     </div>
   );
 }
+// Words, and after every few of them a trick with words.
+function Turns(props) {
+  const [trick, setTrick] = useState(() => isDue(readTricks(props.playerId))),
+    [returned, setReturned] = useState(false),
+    { onPhaseChange } = props;
+  useEffect(() => {
+    onPhaseChange?.('play');
+  }, [onPhaseChange]);
+  const next = useCallback(() => {
+    // Even when there was no trick to be seen, it is not asked for again at once.
+    const tricks = readTricks(props.playerId);
+    if (isDue(tricks)) saveTricks(props.playerId, { ...tricks, words: 0 });
+    setReturned(true);
+    setTrick(false);
+  }, [props.playerId]);
+  if (!trick) return <Magic {...props} returned={returned} onTrick={() => setTrick(true)} />;
+  return (
+    <Suspense fallback={<div className="mw-game" />}>
+      <WordTricks {...props} onNext={next} />
+    </Suspense>
+  );
+}
 export default function MagicWords(props) {
-  return <Magic key={props.playerId} {...props} />;
+  return <Turns key={props.playerId} {...props} />;
 }

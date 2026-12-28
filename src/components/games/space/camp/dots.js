@@ -1,7 +1,8 @@
 import { Mesh, MeshBasicMaterial, PlaneGeometry, Shape, ShapeGeometry } from 'three';
 import { V } from '../../carnival/acts/actTools.js';
 import { SKY } from './campPlan.js';
-import { cheer, makeSet, putAlien } from './campKit.js';
+import { cheer, makeSet } from '../../jobs/jobKit.js';
+import { putAlien } from './campKit.js';
 import { CAMP_SAY, aloudNumber, findNumber, itIs } from './campWords.js';
 
 const FILL = { house: '#ff9d5c', boat: '#4aa8ff', fish: '#ff8a3d', crown: '#ffd02e', rocket: '#ff5d6c', tree: '#3ecb74', heart: '#ff6fae', star: '#ffd84a' }; // prettier-ignore

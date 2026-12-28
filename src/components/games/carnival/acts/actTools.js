@@ -84,6 +84,7 @@ export function actTools(stage, { on, size }) {
         reduced,
         active,
         swing,
+        model, // a model which belongs to something bigger
         put: (build, ...rest) => stand(model(build), ...rest),
         loose: (build, ...rest) => stand(loose(build), ...rest),
         colour: (mesh, colour, lit = false) => (mesh.material = k.paint(colour, lit)),

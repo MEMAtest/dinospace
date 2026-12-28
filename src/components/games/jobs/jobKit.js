@@ -1,3 +1,27 @@
+import { unbake } from '../../little/games/train/trainModels.js';
+
+// What belongs to one picture or one puzzle, and goes away before the next one comes.
+export function makeSet() {
+  const mine = new Set();
+  const drop = (g) => {
+    unbake(g);
+    g.removeFromParent();
+    mine.delete(g);
+  };
+  return {
+    own(g) {
+      mine.add(g);
+      return g;
+    },
+    drop,
+    clear: () => [...mine].forEach(drop),
+  };
+}
+// Jumping for joy.
+export const cheer = (ctx, g, times = 3) => {
+  for (let i = 0; i < times; i += 1) ctx.later(0.05 + i * 0.36, () => ctx.hop(g, 0.7));
+};
+
 // Something in front goes to a place on the house: drag it there, or touch it and then the place.
 // `things()`: [{ id, at }]. `spots()`: [{ id, at }]. `lift(thing)` gives what follows his finger.
 // `hit(px, py)`: his own way to find the place under the finger.

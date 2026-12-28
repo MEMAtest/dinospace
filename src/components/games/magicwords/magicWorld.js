@@ -25,6 +25,7 @@ import { sharpness } from '../../shared/graphics.js';
 import { TAU, questKit } from '../worldquest/questKit.js';
 import { recolour } from '../critters/recolour.js';
 import { buildAny } from '../critters/things.js';
+import { SIDE, UP, WHEELS, WINGS } from './facing.js';
 import { artOf, TINTS } from './magicPlan.js';
 
 const lerp = (a, b, t) => a + (b - a) * t,
@@ -41,29 +42,6 @@ const PLACE = [
   [-4.6, -2.3],
   [7.7, -2.3],
 ];
-const WHEELS = ['bus', 'car', 'van'],
-  WINGS = ['bee', 'jet', 'rocket', 'planet'],
-  UP = ['sun', 'moon', 'star'],
-  SIDE = [
-    ...WHEELS,
-    'jet',
-    'boat',
-    'bed',
-    'fish',
-    'whale',
-    'crab',
-    'turtle',
-    'dinosaur',
-    'lion',
-    'zebra',
-    'elephant',
-    'giraffe',
-    'camel',
-    'squid',
-    'guitar',
-    'piano',
-    'planet',
-  ];
 const SKY = {
   day: ['#54b8ff', '#d8f3ff', '#ffffff', 1.9, 2.2],
   night: ['#141a4f', '#5b4bb5', '#8a9bff', 1.5, 0.9],

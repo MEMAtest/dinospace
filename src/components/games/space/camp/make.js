@@ -1,6 +1,7 @@
 import { V, row } from '../../carnival/acts/actTools.js';
 import { boot, eye, horn } from './alienModels.js';
-import { cheer, makeSet, putAlien } from './campKit.js';
+import { cheer, makeSet } from '../../jobs/jobKit.js';
+import { putAlien } from './campKit.js';
 import { CAMP_SAY, needs } from './campWords.js';
 
 // So many eyes, boots or horns on a plate.

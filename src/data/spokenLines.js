@@ -31,6 +31,7 @@ import { SHOW_LINES } from '../components/games/memory/show/showWords.js';
 import { PIP_LINES } from '../components/games/pip/pipWords.js';
 import { TABLE_LINES } from '../components/games/gamestable/tableWords.js';
 import { MAGIC_LINES } from '../components/games/magicwords/spellWords.js';
+import { TRICK_LINES } from '../components/games/magicwords/tricks/trickWords.js';
 import { colourName, pigments, quests } from '../components/games/splashPaint.js';
 
 // Everything read through speakOut. scripts/generate-offline-voices.mjs
@@ -55,6 +56,7 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...TUNE_LINES,
   ...STORY_LINES,
   ...MAGIC_LINES,
+  ...TRICK_LINES,
   ...RESCUE_LINES,
   ...DINO_PARK_LINES,
   ...TABLE_LINES,

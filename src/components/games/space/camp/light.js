@@ -1,7 +1,8 @@
 import { BoxGeometry, Mesh, MeshBasicMaterial } from 'three';
 import { V } from '../../carnival/acts/actTools.js';
 import { shine } from './campPlan.js';
-import { cheer, makeSet, putAlien } from './campKit.js';
+import { cheer, makeSet } from '../../jobs/jobKit.js';
+import { putAlien } from './campKit.js';
 import { CAMP_ASK, CAMP_SAY } from './campWords.js';
 
 const UP = 0.62; // so high the light runs over the ground

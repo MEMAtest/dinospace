@@ -1,5 +1,6 @@
 import { V, row } from '../../carnival/acts/actTools.js';
-import { makeSet, putAlien } from './campKit.js';
+import { makeSet } from '../../jobs/jobKit.js';
+import { putAlien } from './campKit.js';
 import { CAMP_SAY, asks } from './campWords.js';
 
 // A few aliens stand in a row. Who is it? Askia listens to what one looks like, Amari reads their names.

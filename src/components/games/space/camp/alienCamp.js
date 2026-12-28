@@ -2,7 +2,7 @@ import { Group, Vector3 } from 'three';
 import { createJobStage } from '../../jobs/jobStage.js';
 import { fitView } from '../../dinos/stage.js';
 import { buildSaucer } from './alienModels.js';
-import { makeCards } from './campKit.js';
+import { makeCards } from '../../jobs/cards.js';
 import { CAMP } from './campPlan.js';
 import { dotsJob } from './dots.js';
 import { lightJob } from './light.js';
