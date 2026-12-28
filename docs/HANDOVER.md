@@ -73,6 +73,7 @@ Askia only ever matched coins, and Amari only ever paid or gave change. From the
 - **New jobs** (`little/games/shop/jobs/`): `scales.js` (make both sides the same; Askia puts fruit on or takes it off, Amari finds the two weights that are missing), `shelf.js` (the new things: Askia sorts them into baskets, Amari puts them in order from cheap to dear), `gift.js` (a present just like the one shown; Amari's goes under a cover when he starts, and a tap lifts it again), `bags.js` (party bags, the same for everybody; Amari then says how many each one gets).
 - **Code:** `jobPlan.js` decides (pure, tested): `isJob`, `jobKind`, `planJob`. A job is worked out from the day and the visit, so the save is the same as before. `jobRoom.js` is the table inside the shop's own 3D world, on the shared `games/jobs/jobStage.js`. `useShopJob.js` has his fingers, the hint and the end.
 - A job never changes how hard the customers' money is (`jobDone`).
+- **Turning the screen:** `jobStage.js` builds a job again for the new shape, but only once nothing is in the air (`ctx.quiet()`, at most 3 s). Before, the last weight landed on scales that no longer existed and the job never ended.
 - **To add a job:** `JOBS` and `MAKE` in `jobPlan.js`, a maker in `MAKERS` in `jobRoom.js`, words in `jobWords.js` (`JOB_SAY`, `JOB_NAMES`), a picture in `JOB_PIC` in `TheShop.jsx`, then the voices.
 
 ## Dino Park has four new jobs (v241, 28 December 2026)

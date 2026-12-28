@@ -148,3 +148,15 @@ test('no file of the jobs is long, and none starts by itself', () => {
     if (name === 'useShopJob.js') assert.equal(text.match(/job\.step\(\)/g).length, 1); // only his own key press
   }
 });
+
+test('The right number of a party bag stands at every place, and is always there', () => {
+  const seen = { 0: new Set(), 3: new Set(), 9: new Set() };
+  for (const level of [0, 3, 9])
+    for (let served = 0; served < 300; served += 1) {
+      const { plan } = planJob({ ...newShop(true), level, served, day: 2 + (served % 40), today: 1 }, true, 'bags'),
+        low = Math.max(1, plan.each - plan.place);
+      assert.ok([low, low + 1, low + 2].includes(plan.each));
+      seen[level].add(plan.each - low);
+    }
+  for (const level of [0, 3, 9]) assert.equal(seen[level].size, 3, `level ${level}`);
+});

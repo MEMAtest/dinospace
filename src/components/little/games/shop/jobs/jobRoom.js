@@ -101,8 +101,8 @@ export function createJobRoom({ kit, scene, camera, toy, glow, own, reduced, spa
       ctx.box.add(holder);
       return holder;
     },
-    bag: (ctx, at, big) => {
-      const g = bake(buildBag(kit, shop), toy, glow);
+    bag: (ctx, at, big, what) => {
+      const g = bake(buildBag(kit, shop, what), toy, glow);
       g.position.set(...at);
       g.scale.setScalar(big);
       ctx.box.add(g);

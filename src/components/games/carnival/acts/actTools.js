@@ -132,6 +132,8 @@ export function actTools(stage, { on, size }) {
             then,
           });
         },
+        // Nothing is on its way, and nothing is about to happen.
+        quiet: () => !moves.size && !jobs.size,
         moving: (g) => [...moves].some((one) => one.g === g),
         later(seconds, run) {
           const job = { left: seconds, run };

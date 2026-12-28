@@ -84,7 +84,8 @@ function bags({ little, level, roll, stock }) {
       : level === 0
         ? between(roll, 2, 3)
         : between(roll, 3, n === 4 ? 4 : 5);
-  return { good: roll.one(stock), n, each, ask: !little };
+  // `place`: where the right number stands among the three.
+  return { good: roll.one(stock), n, each, ask: !little, place: roll.below(Math.min(3, each)) };
 }
 
 const MAKE = { scales, shelf, gift, bags };
