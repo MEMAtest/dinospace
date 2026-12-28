@@ -73,7 +73,8 @@ function Racers({
     [hint, setHint] = useState(false),
     [skip, setSkip] = useState(0),
     [run, setRun] = useState(null),
-    [point, setPoint] = useState(null);
+    [point, setPoint] = useState(null),
+    [calm, setCalm] = useState(false);
   const kind = driveAt(save.races + skip, big);
   const host = useRef(null),
     root = useRef(null),
@@ -81,6 +82,7 @@ function Racers({
     race = useRef(null),
     act = useRef({}),
     hum = useRef(null),
+    finger = useRef(null),
     { say, then, soon, stop } = useCrew(soundOn);
   const store = useCallback(
     (next) => {
@@ -167,6 +169,21 @@ function Racers({
     };
   }, [view]);
 
+  // He may still be tapping when he wins: the buttons wait until his finger has rested.
+  useEffect(() => {
+    if (view !== 'won') return undefined;
+    let timer = setTimeout(() => setCalm(true), 1500);
+    const again = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => setCalm(true), 900);
+    };
+    window.addEventListener('pointerdown', again, true);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pointerdown', again, true);
+    };
+  }, [view]);
+
   const garage = useCallback(() => {
     stop();
     race.current = null;
@@ -184,6 +201,7 @@ function Racers({
   const over = (end) => {
     store(end.save);
     setSkip(0);
+    setCalm(false);
     setWon(end);
     setView('won');
     setAsked(null);
@@ -202,6 +220,7 @@ function Racers({
     stop();
     hum.current?.wake();
     playSfx?.('click');
+    root.current?.focus({ preventScroll: true });
     const job =
       kind === 'race'
         ? null
@@ -270,7 +289,14 @@ function Racers({
     if (n !== lane) playSfx?.('swish');
   };
 
+  // Any press helps against a block: it shakes, and after a few it falls. The hand stays to show the quick way.
+  const knock = () => {
+    if (!world.current?.knock()) return false;
+    playSfx?.('clack');
+    return true;
+  };
   const hop = () => {
+    if (knock()) return;
     setPoint(null);
     world.current?.hop();
   };
@@ -366,7 +392,11 @@ function Racers({
     if (view !== 'race' || event.target.closest('button') || (event.type === 'pointermove' && !event.buttons)) return;
     const box = host.current.getBoundingClientRect(),
       n = Math.min(2, Math.floor(((event.clientX - box.left) / box.width) * 3));
+    // Only the finger that came last steers: a thumb that rests on the screen does not.
+    if (event.type === 'pointerdown') finger.current = event.pointerId;
+    else if (finger.current !== event.pointerId) return;
     if (n !== lane) steer(n);
+    else if (event.type === 'pointerdown') knock();
   };
   const keys = (event) => {
     const move = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
@@ -386,6 +416,7 @@ function Racers({
     <div
       ref={root}
       className="sr-game"
+      tabIndex={-1}
       data-board-focus=""
       data-view={view}
       data-drive={(view === 'race' && run?.kind) || undefined}
@@ -604,12 +635,12 @@ function Racers({
                 <img src={pictures[won.fresh]} alt={`New kart: ${KART_WORD[won.fresh]}`} />
               </div>
             )}
-            <div className="sr-next">
-              <button type="button" className="sr-top sr-home" aria-label="Choose a kart" onClick={garage}>
+            <div className="sr-next" data-calm={calm || undefined}>
+              <button type="button" className="sr-top sr-home" aria-label="Choose a kart" disabled={!calm} onClick={garage}>
                 <Warehouse aria-hidden="true" />
                 <b aria-hidden="true">Karts</b>
               </button>
-              <button type="button" className="sr-go" data-keep-going="" aria-label="Race again" onClick={go}>
+              <button type="button" className="sr-go" data-keep-going="" aria-label="Race again" disabled={!calm} onClick={go}>
                 <Play aria-hidden="true" fill="currentColor" />
                 <b aria-hidden="true">Again!</b>
               </button>

@@ -81,8 +81,9 @@ function Game(props) {
   // The picture keeps clear of the drum and the card.
   useEffect(() => {
     if (!ready) return undefined;
+    const box = host.current;
     const fit = () => {
-      const { width, height } = host.current.getBoundingClientRect(),
+      const { width, height } = box.getBoundingClientRect(),
         low = Math.min(width, height);
       world.current?.under({
         top: phase === 'act' ? (low * 0.13 + 14) / height : 0.05,
@@ -91,7 +92,7 @@ function Game(props) {
     };
     const eye = new ResizeObserver(fit);
     fit();
-    eye.observe(host.current);
+    eye.observe(box);
     return () => eye.disconnect();
   }, [ready, phase]);
 

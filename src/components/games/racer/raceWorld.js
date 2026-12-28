@@ -452,7 +452,7 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
       setKart(me, dt);
       others(dt);
       show(dt);
-      extra?.tick(dt, me);
+      extra?.tick(dt, me, mode === 'won' ? camera : null);
       if (mode === 'won' && !reduced && Math.random() < dt * 5)
         burst(spot(me.s + (Math.random() - 0.5) * 6, (Math.random() - 0.5) * 11, 6), 7, {
           speed: 2.4,
@@ -535,6 +535,7 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
     },
     // `job` is one of the other drives: no gates and nobody to race, but things to fetch or a way to find.
     race({ track, kart, driver, things, big, calm, job = null }) {
+      drop(); // whatever the last drive has left
       build(track);
       me = newKart(kart, driver, 0, 0);
       rivals = (job ? [] : RIDERS).map(([who, own], i) =>
@@ -588,6 +589,8 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
     },
     // The other drives.
     row: (i, cells) => extra?.put(i, cells),
+    // A push against the block he stands before. False when there is none.
+    knock: () => Boolean(run?.going && !run.stopping && extra?.touched()),
     hop() {
       if (run?.going && !run.stopping) extra?.hop();
     },
@@ -651,6 +654,7 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
       gates: R.road?.gates.map(({ s, done, asked, q }) => ({ s, done, asked, right: q?.right })),
       off: rivals.map((one) => Math.round(one.off)),
       run: extra?.state(),
+      things: scene.children.length, // nothing may stay behind from the drive before
       ratio,
       info: { ...renderer.info.render },
     }),
