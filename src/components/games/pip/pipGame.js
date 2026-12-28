@@ -61,6 +61,12 @@ export function pipGame({ playerId, little, world, talk, out, show: tell }) {
       show({ save: next });
     };
 
+  // The maze that his brother made, if it works and is not too long for him.
+  const hisMaze = () => {
+    const { maze, mazeOk } = readPip(other, !little);
+    return mazeOk ? mazePuzzle(maze, little) : null;
+  };
+
   // ---- all the islands ------------------------------------------------------------------------------------
   const all = () => {
     const now = save.current;
@@ -71,7 +77,7 @@ export function pipGame({ playerId, little, world, talk, out, show: tell }) {
       wait: nextIsle(now),
     });
     world.wear(now.hat);
-    show({ ...REST, round: state.current.round + 1, save: now, mate: readPip(other, !little).mazeOk });
+    show({ ...REST, round: state.current.round + 1, save: now, mate: hisMaze() !== null });
   };
 
   // ---- one puzzle --------------------------------------------------------------------------------------------
@@ -244,7 +250,7 @@ export function pipGame({ playerId, little, world, talk, out, show: tell }) {
       show({ end: true, lit: null });
       return;
     }
-    // Kept at once: if he leaves now, it still counts.
+    // Kept at once, and his reward too: if he leaves now, it still counts.
     const { round } = save.current.now,
       next = endPuzzle(save.current, slips),
       total = next.won[isle],
@@ -252,9 +258,16 @@ export function pipGame({ playerId, little, world, talk, out, show: tell }) {
       woke = total === EACH;
     if (woke) next.hat = isle + 1;
     store(next);
+    out.current.onGameEvent?.(GAME, 'round_completed', { level: next.games });
+    if (full) {
+      out.current.onGameEvent?.(GAME, 'level_completed', { level: isle + 1 });
+      out.current.onCelebrate?.('The machine is running!', 1, 0, GAME, {
+        quiet: true,
+        rewardToken: rewardClaimToken(GAME, `isle-${isle}-${round}`),
+      });
+    }
     w.deliver(() => {
       sfx('clank');
-      out.current.onGameEvent?.(GAME, 'round_completed', { level: next.games });
       const show2 = () => show({ end: true, lit: null });
       if (!full) {
         say(WON[next.games % WON.length], runs(next, isle) ? null : total % EACH === 2 ? SAY.more1 : SAY.more2, { run: show2 });
@@ -265,15 +278,11 @@ export function pipGame({ playerId, little, world, talk, out, show: tell }) {
         w.cheer(3);
         w.wear(next.hat);
         sfx('levelup-big');
-        out.current.onGameEvent?.(GAME, 'level_completed', { level: isle + 1 });
-        out.current.onCelebrate?.('The machine is running!', 1, 0, GAME, {
-          quiet: true,
-          rewardToken: rewardClaimToken(GAME, `isle-${isle}-${round}`),
-        });
         say(AWAKE[isle], woke ? SAY.hat : null, { run: show2 });
       });
     });
   };
+  let since = 0; // when Pip set off
   const go = () => {
     const now = state.current;
     if (now.end || now.busy) return;
@@ -290,6 +299,8 @@ export function pipGame({ playerId, little, world, talk, out, show: tell }) {
       return;
     }
     if (now.running) {
+      // A second press right after the first is not a wish to stop. Little ones press many times.
+      if (little || performance.now() - since < 1200) return;
       settle();
       return;
     }
@@ -303,6 +314,7 @@ export function pipGame({ playerId, little, world, talk, out, show: tell }) {
     stop();
     sfx('launch');
     const film = signs ? runSigns(p, now.signs) : runCards(p, now.cards, { loop: kit === 'loop' });
+    since = performance.now();
     show({ running: true, pick: null, bad: null, spring: false });
     world.board.run(film.list, {
       step(ev) {
@@ -374,7 +386,7 @@ export function pipGame({ playerId, little, world, talk, out, show: tell }) {
     show({ brush: id });
   };
   const visit = () => {
-    const puzzle = mazePuzzle(readPip(other, !little).maze ?? newMaze());
+    const puzzle = hisMaze();
     if (!puzzle) return;
     stop();
     sfx('whoosh');

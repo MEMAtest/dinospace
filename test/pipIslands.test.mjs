@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { apart } from '../src/components/games/pip/boxes.js';
 import { ROUNDS, nextCard, runCards, runSigns, solve, solveLoop, withCount } from '../src/components/games/pip/pipRules.js';
 import {
   EACH,
@@ -189,4 +190,20 @@ test('His own maze: nothing stands in the sea, and only a maze that can be done 
   maze = paintMaze(paintMaze(maze, 'tree', 3), 'tree', 9);
   assert.equal(mazePuzzle(maze), null);
   assert.ok(mazePuzzle(paintMaze(maze, 'tree', 3)));
+});
+test('islands on the map never share a button, and each keeps most of its own', () => {
+  const out = apart([
+    { id: 'a', x: 0, y: 0, w: 100, h: 100 },
+    { id: 'b', x: 10, y: 80, w: 100, h: 100 },
+    { id: 'c', x: 95, y: 10, w: 100, h: 60 },
+  ]);
+  out.forEach((a, i) => out.slice(i + 1).forEach((b) => assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y)));
+  assert.ok(out.every(({ w, h }) => w > 80 && h > 50));
+});
+test('ground on ground changes nothing, and a long maze is not for the little one', () => {
+  const p = { w: 5, h: 5, cells: '.'.repeat(25), start: 24, dir: 0, goal: 0, battery: null, twin: null };
+  assert.equal(paintMaze(p, 'ground', 12), p);
+  assert.ok(mazePuzzle(p));
+  assert.equal(mazePuzzle(p, true), null);
+  assert.ok(mazePuzzle({ ...p, goal: 4 }, true));
 });
