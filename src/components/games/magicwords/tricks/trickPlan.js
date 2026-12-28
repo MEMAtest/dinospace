@@ -97,9 +97,16 @@ export const RHYMES = Object.freeze(
 );
 // They start with the same sound, not only with the same letter.
 export const STARTS = Object.freeze(
-  ['cat car cup can cow cake', 'bus bat bag bug bed bee ball bell box bear boat', 'hat hen house heart', 'pig pen pan pear', 'dog duck', 'mug moon mouse', 'fox fish', 'jet jug', 'rug robot rocket', 'log lion leaf'].map((one) => Object.freeze(one.split(' '))), // prettier-ignore
+  ['cat car cup can cow cake', 'bus bat bag bug bed bee ball bell bear boat', 'hat hen house heart', 'pig pen pear', 'dog duck', 'moon mouse', 'fox fish', 'robot rocket', 'log lion leaf'].map((one) => Object.freeze(one.split(' '))), // prettier-ignore
 );
-const FOOD = Object.freeze([...new Set([...RHYMES, ...STARTS].flat())]);
+const FOOD = Object.freeze({
+  rhyme: [...new Set([...RHYMES, ...STARTS].flat())],
+  // The little one gets only what he can name at once.
+  start: [...new Set(STARTS.flat())],
+});
+// What else he might call it: these would be right by that name. Only the first letter of each counts.
+const ALSO = { cup: 'm', can: 't', hen: 'c', bear: 't', boat: 's', heart: 'l', log: 'wt', leaf: 't', cow: 'b', rocket: 's', bag: 'h', mouse: 'r', bug: 'l', pear: 'a' }; // prettier-ignore
+const ALIKE = Object.freeze([['mug', 'cup']]);
 function feed({ little, level, roll }) {
   const families = roll.mix(
       (little ? STARTS : RHYMES).filter((one) => little || level < 1 || one.length > 2 || roll.next() < 0.4),
@@ -111,8 +118,18 @@ function feed({ little, level, roll }) {
       many = little ? 2 + Math.min(1, level) : 4,
       close = (one) => STARTS.some((list) => list.includes(one) && list.includes(like)),
       sound = (one) =>
-        little ? one[0] === like[0] || close(one) : RHYMES.some((list) => list.includes(one) && list.includes(like));
-    const rest = roll.mix(FOOD.filter((one) => one !== like && !family.includes(one) && !sound(one) && !seen.has(one)));
+        little
+          ? one[0] === like[0] || Boolean(ALSO[one]?.includes(like[0])) || close(one)
+          : RHYMES.some((list) => list.includes(one) && list.includes(like));
+    // A mug and a cup look the same, so never both.
+    const twin = (one, them) => ALIKE.some((two) => two.includes(one) && them.some((other) => two.includes(other)));
+    const rest = roll
+      .mix(
+        FOOD[little ? 'start' : 'rhyme'].filter(
+          (one) => one !== like && !family.includes(one) && !sound(one) && !seen.has(one) && !twin(one, [like, ...good]),
+        ),
+      )
+      .filter((one, i, all) => !twin(one, all.slice(0, i)));
     // At the top level something starts with the same letter, so that he has to listen to the end.
     const trap = !little && level === 2 ? rest.filter((one) => one[0] === like[0]).slice(0, 1) : [],
       bad = [...new Set([...trap, ...rest])].slice(0, many - good.length);

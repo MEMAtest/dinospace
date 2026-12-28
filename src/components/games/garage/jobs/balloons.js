@@ -1,5 +1,5 @@
 import { V, row } from '../../carnival/acts/actTools.js';
-import { cheer } from '../../jobs/jobKit.js';
+import { cheer, touched } from '../../jobs/jobKit.js';
 import { makeRounds } from '../../jobs/rounds.js';
 import { factsOf } from '../garagePlan.js';
 import { JOB_SAY, teach } from './jobWords.js';
@@ -137,7 +137,7 @@ export function balloonsJob(ctx, plan, lend, kept) {
     again: want,
     down(px, py) {
       if (!rounds.open()) return false;
-      const hit = ctx.pick(px, py, [...air.filter((one) => one !== held), ...them.filter((one) => one !== who)], 0.15);
+      const hit = touched(ctx, px, py, [...air.filter((one) => one !== held), ...them.filter((one) => one !== who)], 0.15);
       if (!hit) return false;
       if (!air.includes(hit)) return takeFriend(hit);
       if (held) return false;

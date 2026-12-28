@@ -131,10 +131,22 @@ export default function JobShow({
     if (once.length) say(...once);
   }, [say]);
   const waits = ready && !done && isOpen(phase);
+  // The sound goes off in the middle of a question: then he can read it.
+  const quiet = useRef(!soundOn);
+  useEffect(() => {
+    if (quiet.current === !soundOn) return;
+    quiet.current = !soundOn;
+    if (!soundOn && waits) queueMicrotask(again);
+  }, [again, soundOn, waits]);
   useEffect(() => {
     if (!waits || hint > 1) return undefined;
     const timer = setTimeout(
       () => {
+        // Behind an open question like "Leave the game?" it keeps still.
+        if (document.querySelector('[role="dialog"]')) {
+          setTouches((n) => n + 1);
+          return;
+        }
         // In the middle of his song it does not start again: then only the hand helps.
         if (hint === 0 && !world.current?.state().done) again();
         setHint((n) => n + 1);

@@ -1,4 +1,5 @@
 import { V, row } from '../../carnival/acts/actTools.js';
+import { touched } from '../../jobs/jobKit.js';
 import { makeRounds } from '../../jobs/rounds.js';
 import { SHAPES, factsOf } from '../garagePlan.js';
 import { JOB_SAY, teach } from './jobWords.js';
@@ -99,7 +100,9 @@ export function callJob(ctx, plan, lend, kept) {
     again: want,
     down(px, py) {
       if (!rounds.open()) return false;
-      const hit = ctx.pick(px, py, there(), 0.16);
+      // The car and its number both count.
+      const all = there().flatMap((one) => [one.g, one.sign].map((g) => ({ one, g, at: one.at }))),
+        hit = touched(ctx, px, py, all, 0.16)?.one;
       if (hit) send(hit);
       return Boolean(hit);
     },

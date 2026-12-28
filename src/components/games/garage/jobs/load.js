@@ -1,4 +1,5 @@
 import { V, row } from '../../carnival/acts/actTools.js';
+import { touched } from '../../jobs/jobKit.js';
 import { makeRounds } from '../../jobs/rounds.js';
 import { countOf } from './jobPlan.js';
 import { JOB_SAY, teach } from './jobWords.js';
@@ -196,7 +197,7 @@ export function loadJob(ctx, plan, lend, kept) {
     again: () => [...want(), ...(enough() ? [JOB_SAY.send] : [])],
     down(px, py) {
       if (!rounds.open()) return false;
-      const hit = ctx.pick(px, py, boxes, 0.15);
+      const hit = touched(ctx, px, py, boxes, 0.15);
       if (hit) {
         drop(hit);
         return true;

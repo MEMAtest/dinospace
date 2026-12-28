@@ -20,8 +20,8 @@ export const TRICK_SAY = Object.freeze({
   hopNo: 'Splash! Not that one.',
   feed: 'I am a hungry monster!',
   more: 'One more! I am still hungry!',
-  read: 'Read the card. Who is it?',
-  listen: 'Who is on the card?',
+  read: 'Read the card. Can you find it?',
+  listen: 'Listen! Can you find it?',
   cardNo: 'Not that one. Look again!',
   done: 'You are a word wizard!',
 });

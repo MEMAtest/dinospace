@@ -114,9 +114,24 @@
     animation: none;
   }
 }
+/* On a low screen the words stand at the side, so that they cover nothing he has to see. */
 @media (max-height: 460px) {
+  .ms-words {
+    left: 10px;
+    top: calc(clamp(58px, 13vmin, 92px) + 20px);
+    transform: none;
+    max-width: 25vw;
+    padding: 6px 10px;
+    font-size: 15px;
+    text-align: left;
+  }
   .ms-end {
     justify-content: flex-end;
     padding-right: max(18px, env(safe-area-inset-right));
   }
+}
+/* A new sticker waits at the top: at the bottom it would lie on the button that he needs. */
+body:has(.ms-stage, .mw-game) .sticker-reward {
+  inset: 0.4rem 0 auto;
+  margin: 0 auto;
 }

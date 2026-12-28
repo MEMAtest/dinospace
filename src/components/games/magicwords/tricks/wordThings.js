@@ -42,8 +42,6 @@ const MODEL = {
     k.drum(g, 0.78, 0.66, 0.26, '#3d4457', 0, 0.2, 0, 34);
     k.drum(g, 0.7, 0.7, 0.03, '#626b82', 0, 0.33, 0, 34);
     k.limb(g, '#8a5a34', [0, 0.26, 0.76], [0, 0.42, 1.7], 0.09);
-    k.egg(g, '#ffffff', [0, 0.35, 0], [0.86, 0.06, 0.78]);
-    k.ball(g, 0.19, '#ffc21f', 0.06, 0.36, 0.02).scale.y = 0.6;
   },
   pen(k, g) {
     const p = new Group();
@@ -57,11 +55,12 @@ const MODEL = {
     g.add(p);
   },
   bag(k, g) {
-    k.box(g, 0.62, 1.05, 1.15, '#ff9f3d', 0, 0.55, 0, 0.16);
-    k.box(g, 0.1, 0.44, 0.76, '#ffc27d', 0.32, 0.4, 0, 0.05);
-    k.box(g, 0.66, 0.1, 1.18, '#d9771a', 0, 1.02, 0, 0.04);
-    k.hoop(g, 0.32, 0.055, '#d9771a', 0, 1.12, 0).rotation.set(0, Math.PI / 2, 0);
-    k.ball(g, 0.06, '#fff3c4', 0.38, 0.56, 0);
+    // A shopping bag with two handles, open at the top.
+    k.box(g, 0.5, 1.1, 1.1, '#ff9f3d', 0, 0.55, 0, 0.05);
+    k.box(g, 0.4, 0.03, 1, '#8a4a12', 0, 1.1, 0, 0.01);
+    k.box(g, 0.02, 1.1, 0.03, '#d9771a', 0, 0.55, 0.555, 0.005);
+    for (const s of [-1, 1]) k.hoop(g, 0.3, 0.045, '#8a4a12', s * 0.2, 1.12, 0).rotation.set(0, Math.PI / 2, 0);
+    k.ball(g, 0.26, '#fff3c4', 0.25, 0.56, 0).scale.x = 0.12;
   },
   bug(k, g) {
     k.egg(g, '#ef3b46', [-0.08, 0.5, 0], [1.25, 0.86, 1.1]);
@@ -82,12 +81,19 @@ const MODEL = {
     k.eyes(g, 0.8, 0.54, 0.14, 0.08);
   },
   rug(k, g) {
-    k.box(g, 1.5, 0.08, 2.1, '#7c4dff', 0, 0.05, 0, 0.04);
-    k.box(g, 1.2, 0.03, 1.8, '#ffcf2e', 0, 0.095, 0, 0.02);
-    k.box(g, 1, 0.03, 1.6, '#ff5fae', 0, 0.112, 0, 0.02);
-    k.drum(g, 0.36, 0.36, 0.03, '#ffffff', 0, 0.13, 0, 28);
-    for (const s of [-1, 1])
-      for (let i = 0; i < 8; i += 1) k.box(g, 0.08, 0.04, 0.2, '#fff1d6', -0.62 + i * 0.177, 0.04, s * 1.12, 0.015);
+    // It lies on the floor, and one end is still rolled up.
+    k.box(g, 1.5, 0.08, 1.9, '#7c4dff', 0, 0.05, 0.1, 0.03);
+    k.box(g, 1.2, 0.03, 1.7, '#ffcf2e', 0, 0.095, 0.1, 0.02);
+    for (let i = 0; i < 4; i += 1) k.box(g, 1.2, 0.03, 0.2, i % 2 ? '#38c6d9' : '#ff5fae', 0, 0.112, 0.75 - i * 0.4, 0.02);
+    const roll = k.drum(g, 0.27, 0.27, 1.5, '#7c4dff', 0, 0.29, -0.98, 26);
+    roll.rotation.z = Math.PI / 2;
+    for (const [r, colour, out] of [
+      [0.22, '#ffcf2e', 0.752],
+      [0.15, '#7c4dff', 0.756],
+      [0.08, '#ffcf2e', 0.76],
+    ])
+      k.drum(g, r, r, 0.012, colour, out, 0.29, -0.98, 22).rotation.z = Math.PI / 2;
+    for (let i = 0; i < 8; i += 1) k.box(g, 0.08, 0.04, 0.22, '#fff1d6', -0.62 + i * 0.177, 0.04, 1.14, 0.015);
     g.rotation.z = -0.6; // the front is lower, so that he sees all of it
     g.position.y = 0.36;
   },
@@ -127,29 +133,47 @@ const MODEL = {
     g.rotation.y = 0.5;
   },
   wig(k, g) {
-    // Curls on a stand, and nobody under them.
-    k.drum(g, 0.34, 0.42, 0.1, '#8a5a34', 0, 0.05, 0, 24);
-    k.drum(g, 0.08, 0.08, 0.5, '#8a5a34', 0, 0.3, 0, 14);
-    k.ball(g, 0.42, '#ffe3c8', 0, 0.86, 0);
-    for (let ring = 0; ring < 3; ring += 1)
-      for (let i = 0; i < 9 - ring * 2; i += 1) {
-        const a = (i / (9 - ring * 2)) * Math.PI * 2 + ring * 0.4,
-          r = [0.5, 0.42, 0.22][ring],
-          y = [0.86, 1.14, 1.36][ring];
-        // The front stays open, like a fringe.
-        if (ring === 0 && Math.cos(a) > 0.75) continue;
-        k.ball(g, 0.22, i % 2 ? '#ff7a2f' : '#ff9142', Math.cos(a) * r, y, Math.sin(a) * r);
-      }
-    for (const s of [-1, 1]) for (const y of [0.62, 0.4]) k.ball(g, 0.19, '#ff9142', -0.04, y, s * 0.52);
+    // Long hair with a fringe on a white shop head, and nobody under it.
+    k.drum(g, 0.36, 0.44, 0.12, '#8a5a34', 0, 0.06, 0, 24);
+    k.drum(g, 0.13, 0.17, 0.4, '#f4f1ec', 0, 0.3, 0, 18);
+    k.egg(g, '#f4f1ec', [0, 0.86, 0], [0.78, 0.92, 0.74]);
+    k.egg(g, '#e2ddd4', [0.4, 0.8, 0], [0.12, 0.18, 0.12]);
+    k.egg(g, '#ff7a2f', [-0.1, 1.08, 0], [0.98, 0.86, 1.02]);
+    for (const s of [-1, 1]) {
+      k.limb(g, '#ff7a2f', [0, 1.05, s * 0.42], [0.04, 0.42, s * 0.52], 0.19);
+      k.ball(g, 0.23, '#ff9142', 0.05, 0.36, s * 0.56);
+    }
+    for (let i = 0; i < 5; i += 1) k.egg(g, i % 2 ? '#ff7a2f' : '#ff9142', [0.33, 1.14, (i - 2) * 0.15], [0.2, 0.34, 0.2]);
+    k.limb(g, '#ff7a2f', [-0.3, 0.9, 0], [-0.3, 0.4, 0], 0.3);
   },
   net(k, g) {
-    k.limb(g, '#b98147', [0, 0.06, 0.85], [0, 0.98, -0.06], 0.065);
-    k.hoop(g, 0.5, 0.06, '#2f8cff', 0, 1.32, -0.4).rotation.set(0, Math.PI / 2, 0);
-    for (let i = -2; i <= 2; i += 1) {
-      const half = Math.sqrt(0.25 - (i * 0.18) ** 2) * 0.96;
-      k.limb(g, '#ffffff', [-0.06, 1.32 + i * 0.18, -0.4 - half], [-0.06, 1.32 + i * 0.18, -0.4 + half], 0.018);
-      k.limb(g, '#ffffff', [-0.06, 1.32 - half, -0.4 + i * 0.18], [-0.06, 1.32 + half, -0.4 + i * 0.18], 0.018);
+    // A fishing net: a long handle, a ring, and a deep bag that hangs down.
+    k.limb(g, '#b98147', [0, 1.13, 0.4], [0, 1.5, 1.4], 0.07);
+    k.hoop(g, 0.52, 0.065, '#2f8cff', 0, 1.3, -0.1).rotation.set(Math.PI / 2 + 0.33, 0, 0);
+    const down = [
+      [0.5, 1.3],
+      [0.47, 1],
+      [0.38, 0.66],
+      [0.24, 0.34],
+      [0.05, 0.12],
+    ];
+    for (let i = 0; i < 12; i += 1) {
+      const a = (i / 12) * Math.PI * 2,
+        at = ([r, y]) => [Math.cos(a) * r, y - (y > 1.2 ? Math.sin(a) * 0.17 : 0), Math.sin(a) * r - 0.1];
+      for (let j = 1; j < down.length; j += 1) k.limb(g, '#ffffff', at(down[j - 1]), at(down[j]), 0.022);
     }
+    for (const [r, y] of down.slice(1, 4)) k.hoop(g, r, 0.02, '#ffffff', 0, y, -0.1).rotation.set(Math.PI / 2, 0, 0);
+  },
+  box(k, g) {
+    // An open box, and nothing in it.
+    for (const s of [-1, 1]) {
+      k.box(g, 0.08, 0.86, 1.2, '#d99a5b', s * 0.56, 0.45, 0, 0.02);
+      k.box(g, 1.2, 0.86, 0.08, '#d99a5b', 0, 0.45, s * 0.56, 0.02);
+      k.box(g, 1.1, 0.05, 0.46, '#edb77c', 0, 0.78, s * 0.78, 0.02).rotation.x = s * 0.5;
+    }
+    k.box(g, 0.05, 0.42, 1.1, '#edb77c', 0.7, 0.74, 0, 0.02).rotation.z = 0.5;
+    k.box(g, 1.1, 0.06, 1.1, '#8a5a34', 0, 0.06, 0, 0.02);
+    k.box(g, 0.02, 0.86, 0.2, '#f6d9a8', 0.605, 0.45, 0, 0.005);
   },
   coat(k, g) {
     k.box(g, 0.5, 1.15, 0.95, '#ffc21f', 0, 0.72, 0, 0.16);

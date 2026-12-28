@@ -1,5 +1,5 @@
 import { V, row } from '../../carnival/acts/actTools.js';
-import { makeRounds } from './trickBits.js';
+import { makeRounds, touched } from './trickBits.js';
 import { TRICK_SAY, rhymeWith, startLike, yuck, yum } from './trickWords.js';
 
 const FUR = '#8d5cf6',
@@ -57,10 +57,11 @@ export function feedTrick(ctx, plan, lend, kept) {
   };
   const rounds = makeRounds(ctx, plan, {
     kept,
-    line: () => [TRICK_SAY.more, want()],
-    begin(one) {
+    line: () => [want()],
+    // `had`: what it has eaten of these already.
+    begin(one, n, had) {
       round = one;
-      left = one.good.length;
+      left = one.good.length - (had?.length ?? 0);
       const like = rounds.own(lend.thing(one.like)),
         glass = rounds.own(lend.bubble());
       like.position.copy(dream).setY(dream.y - 0.72);
@@ -83,8 +84,10 @@ export function feedTrick(ctx, plan, lend, kept) {
         const g = rounds.own(lend.thing(id));
         g.position.set(x, 0.16, z);
         ctx.box.add(g);
-        ctx.hop(g, 0.4);
-        return { id, g, home: [x, 0.16, z], good: one.good.includes(id), at: V(x, 0.8, z), eaten: false };
+        const eaten = Boolean(had?.includes(id));
+        if (eaten) g.visible = false;
+        else ctx.hop(g, 0.4);
+        return { id, g, home: [x, 0.16, z], good: one.good.includes(id), at: V(x, 0.8, z), eaten };
       });
     },
   });
@@ -114,7 +117,7 @@ export function feedTrick(ctx, plan, lend, kept) {
         ctx.later(0.25, () => ctx.sfx('success'));
         ctx.burst(V(0, 2, 2.4), 16, { speed: 3.6 });
         if (left) {
-          ctx.tell(yum(one.id));
+          ctx.tell(yum(one.id), TRICK_SAY.more);
           ctx.later(1, () => rounds.wait(false));
           return;
         }
@@ -137,17 +140,17 @@ export function feedTrick(ctx, plan, lend, kept) {
       back: -0.4,
       lean: two ? 0.6 : ctx.tall ? 0.4 : 0.28,
     },
-    ask: () => [rounds.n() ? TRICK_SAY.more : TRICK_SAY.feed, want()],
+    ask: () => [...(rounds.n() ? [] : [TRICK_SAY.feed]), want()],
     again: () => [want()],
     down(px, py) {
       if (!rounds.open()) return false;
-      const hit = ctx.pick(px, py, there(), 0.15);
+      const hit = touched(ctx, px, py, there(), 0.15);
       if (hit) give(hit);
       return Boolean(hit);
     },
     step: () => rounds.open() && give(right()),
     targets: () => (rounds.open() && right() ? [ctx.project(right().at)] : []),
-    keep: rounds.keep,
+    keep: () => rounds.keep(food.filter((one) => one.eaten).map(({ id }) => id)),
     state: () => ({ ...rounds.state(round.good.length - left), like: round.like, good: round.good }),
     tick(dt, clock) {
       chew = Math.max(0, chew - dt);

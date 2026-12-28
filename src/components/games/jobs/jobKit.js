@@ -1,3 +1,4 @@
+import { Box3, Matrix4, Vector3 } from 'three';
 import { unbake } from '../../little/games/train/trainModels.js';
 
 // What belongs to one picture or one puzzle, and goes away before the next one comes.
@@ -16,6 +17,26 @@ export function makeSet() {
     drop,
     clear: () => [...mine].forEach(drop),
   };
+}
+// Which of these things did he touch? All of a thing counts, up to its edges; a little beside it is still good.
+// `list`: [{ g, at }].
+export function touched(ctx, px, py, list, reach) {
+  const back = new Matrix4().copy(ctx.box.matrixWorld).invert(),
+    on = list.flatMap((one) => {
+      const { min, max } = new Box3().setFromObject(one.g),
+        spots = [min.x, max.x].flatMap((x) =>
+          [min.y, max.y].flatMap((y) => [min.z, max.z].map((z) => ctx.project(new Vector3(x, y, z).applyMatrix4(back)))),
+        ),
+        xs = spots.map(({ x }) => x),
+        ys = spots.map(({ y }) => y),
+        off = (p, all) => {
+          const [low, high] = [Math.min(...all), Math.max(...all)];
+          return Math.abs(p - (low + high) / 2) / Math.max(1, (high - low) / 2);
+        },
+        far = Math.max(off(px, xs), off(py, ys));
+      return far <= 1 ? [{ one, far }] : [];
+    });
+  return on.sort((a, b) => a.far - b.far)[0]?.one ?? ctx.pick(px, py, list, reach);
 }
 // Jumping for joy.
 export const cheer = (ctx, g, times = 3) => {

@@ -45,7 +45,8 @@ export function swapTrick(ctx, plan, lend, kept) {
   // The place is empty now, and the letters which could go there come up.
   function offer() {
     phase = 'pick';
-    const gap = ctx.tall ? Math.min(1.75, 6 / many) : 1.9;
+    const gap = ctx.tall ? Math.min(1.75, 6 / many) : 1.9,
+      big = Math.min(1, gap / 1.75);
     stones = row(round.choices.length, gap).map((x, i) => {
       const letter = round.choices[i],
         g = new Group();
@@ -62,6 +63,7 @@ export function swapTrick(ctx, plan, lend, kept) {
       g.add(l);
       g.rotation.x = 0.55; // turned a little towards him
       g.position.set(x, 0.3, front);
+      g.scale.setScalar(big);
       ctx.box.add(rounds.own(g));
       ctx.hop(g, 0.4);
       return { letter, x, g, at: V(x, 0.5, front) };
@@ -74,7 +76,8 @@ export function swapTrick(ctx, plan, lend, kept) {
   const rounds = makeRounds(ctx, plan, {
     kept,
     line: () => ask(),
-    begin(one) {
+    // `had`: he has found the letter that goes.
+    begin(one, n, had) {
       round = one;
       stones = [];
       him = rounds.own(lend.thing(one.from));
@@ -89,8 +92,8 @@ export function swapTrick(ctx, plan, lend, kept) {
       round3.scale.setScalar(1.42);
       ctx.box.add(wish, round3);
       blocks = [...one.from].map(block);
-      phase = one.find ? 'find' : 'pick';
-      if (one.find) return;
+      phase = one.find && had !== 'pick' ? 'find' : 'pick';
+      if (phase === 'find') return;
       const gone = blocks[one.at];
       rounds.drop(gone.g);
       blocks = blocks.filter((other) => other !== gone);
@@ -168,7 +171,7 @@ export function swapTrick(ctx, plan, lend, kept) {
     },
     step: () => rounds.open() && (phase === 'find' ? find : pick)(right()),
     targets: () => (rounds.open() && right() ? [ctx.project(right().at)] : []),
-    keep: rounds.keep,
+    keep: () => rounds.keep(phase),
     state: () => ({ ...rounds.state(phase === 'find' ? 0 : 1), little, from: round.from, to: round.to }),
     tick(dt, clock) {
       hole.visible = phase === 'pick' && blocks.length < 3;
