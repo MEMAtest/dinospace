@@ -89,3 +89,17 @@
 }
 .saved-picture-story small {display:block;font-size:1rem;font-weight:700}
 .saved-picture-story img {width:clamp(4rem,18vw,6rem)}
+/* A phone held sideways: a lower book, so that "Make a film" and the other books can be seen under it. */
+@media (max-height:500px) and (orientation:landscape){
+  .stories-focus-shelf .open-spread {display:grid;grid-template-columns:1fr 1fr;width:calc(100% - 48px)}
+  .stories-focus-shelf .illustration,.stories-focus-shelf .book-invite {height:auto;min-height:clamp(6rem,33dvh,9rem);margin:0 0 10px}
+  .stories-focus-shelf .illustration {border-radius:9% 15% 0 6%}
+  .stories-focus-shelf .book-invite {border-radius:15% 9% 6% 0;padding:.3rem 1.4rem;gap:.35rem}
+  .stories-focus-shelf .book-invite p {display:none}
+  .stories-focus-shelf .book-invite h2 {font-size:1.15rem}
+  .stories-focus-shelf .storybook-stage > button {top:auto}
+  .stories-focus-shelf .pick-book {font-size:1rem}
+  .stories-focus-shelf {gap:6px!important}
+  .stories-focus-shelf .stories-focus-library {grid-template-columns:repeat(8,minmax(0,1fr));gap:.4rem}
+  .stories-focus-shelf .stories-focus-library:not(.ss-films) .stories-focus-book {font-size:clamp(.62rem,1.6vw,.85rem)}
+}
