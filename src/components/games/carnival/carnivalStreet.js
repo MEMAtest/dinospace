@@ -4,6 +4,7 @@ import { plant } from '../dinos/jungle.js';
 import { odd } from '../dinos/stage.js';
 import { bigWheel, bunting, tent, wheelStand } from './carnivalModels.js';
 import { FRIENDS, STOPS } from './carnivalPlan.js';
+import { ground as grain } from '../../shared/texture.js';
 
 // The road from the start, past five stages, to the fairground.
 export const GAP = 36,
@@ -66,6 +67,7 @@ export function buildCarnivalStreet(stage, place, friend) {
     const shape = new PlaneGeometry(w, d),
       paint = new MeshStandardMaterial({ color: colour, roughness: 1 }),
       m = new Mesh(shape, paint);
+    grain((one) => (made.push(one), one), paint);
     made.push(shape, paint);
     m.rotation.x = -Math.PI / 2;
     m.position.set(x, y, z);

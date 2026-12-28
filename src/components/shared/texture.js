@@ -1,5 +1,5 @@
 // Fine texture for big plain things: grass on the ground, sand and paths, and a grain in leaves and bark.
-import { CanvasTexture, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace } from 'three';
+import { CanvasTexture, LinearMipmapLinearFilter, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace } from 'three';
 
 const SIZE = 512;
 const dice = (seed) => () => {
@@ -84,11 +84,16 @@ const PLACE = {
 };
 // Lays grass or sand over a flat material. It is fixed to the ground, so pieces that touch go on without a seam.
 export function ground(own, material, colour) {
-  const { r, g, b } = colour ?? material.color,
-    kind = g > r * 1.02 && g > b ? 'grass' : 'sand',
-    map = sheetOf(own, kind);
+  const { r, g, b } = colour ?? material.color;
+  if (b > g * 1.3) return material; // water stays smooth
+  const grain = { value: null };
+  // When a place changes its colour, the grass may become sand or snow.
+  material.userData.lay = ({ r, g, b }) => {
+    grain.value = sheetOf(own, g > r * 1.02 && g > b ? 'grass' : 'sand');
+  };
+  material.userData.lay({ r, g, b });
   material.onBeforeCompile = (made) => {
-    made.uniforms.uGrain = { value: map };
+    made.uniforms.uGrain = grain;
     made.vertexShader = made.vertexShader
       .replace('#include <common>', PLACE.head)
       .replace('#include <project_vertex>', PLACE.body);
@@ -105,4 +110,34 @@ diffuseColor.rgb *= mix( 1.0, blades, 0.55 * near ) * mix( 1.0, wide, 0.5 );`,
   };
   material.customProgramCacheKey = () => 'ground';
   return material;
+}
+// The paint of trees, leaves and stones: bark has long streaks, leaves and stones have soft spots.
+export function wild(own) {
+  const map = sheetOf(own, 'sand'),
+    blades = sheetOf(own, 'grass'),
+    paint = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0 }));
+  paint.onBeforeCompile = (made) => {
+    Object.assign(made.uniforms, { uGrain: { value: map }, uBark: { value: blades } });
+    made.vertexShader = made.vertexShader
+      .replace('#include <common>', `${PLACE.head}\nvarying vec3 vOut;`)
+      .replace('#include <project_vertex>', `${PLACE.body}\nvOut = mat3( modelMatrix ) * objectNormal;`);
+    made.fragmentShader = made.fragmentShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying vec3 vSpot;\nvarying vec3 vOut;\nuniform sampler2D uGrain;\nuniform sampler2D uBark;',
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+vec3 facing = abs( normalize( vOut ) );
+vec2 side = facing.x > facing.z ? vSpot.zy : vSpot.xy;
+vec2 lie = facing.y > max( facing.x, facing.z ) ? vSpot.xz : side;
+float seen = 1.0 - smoothstep( 30.0, 90.0, length( vSpot - cameraPosition ) );
+float bark = step( diffuseColor.g, diffuseColor.r * 0.8 ) * step( diffuseColor.b, diffuseColor.g ) * step( diffuseColor.r, 0.5 );
+float spots = mix( texture2D( uGrain, lie * 0.42 ).r, texture2D( uBark, side * vec2( 0.5, 0.17 ) ).r, bark ) / 0.216;
+diffuseColor.rgb *= mix( 1.0, spots, ( 0.42 + bark * 0.5 ) * seen );`,
+      );
+  };
+  paint.customProgramCacheKey = () => 'wild';
+  return paint;
 }

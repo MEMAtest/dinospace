@@ -14,6 +14,7 @@ import {
 import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { plant } from '../dinos/jungle.js';
 import { clamp, lerp, odd, smooth } from '../dinos/stage.js';
+import { ground as grain } from '../../shared/texture.js';
 
 // The street of the day: the ground, the road, the hills, and a sky that knows what time it is.
 export const GAP = 24;
@@ -92,7 +93,7 @@ export function buildStreet(stage, day) {
     own = (one) => (made.push(one), one),
     snowy = day === 'snow';
   const flat = (colour, w, d, x, y, z) => {
-    const m = new Mesh(own(new PlaneGeometry(w, d)), own(new MeshStandardMaterial({ color: colour, roughness: 1 })));
+    const m = new Mesh(own(new PlaneGeometry(w, d)), grain(own, own(new MeshStandardMaterial({ color: colour, roughness: 1 }))));
     m.rotation.x = -Math.PI / 2;
     m.position.set(x, y, z);
     m.receiveShadow = true;
@@ -133,7 +134,8 @@ export function buildStreet(stage, day) {
   for (let i = 0; i < 36; i += 1)
     list.push([theme.small[i % 2], -30 + i * 5.4 + odd(i) * 2, i % 2 ? 5.1 : 1.6, 0.4 + odd(i + 2) * 0.15, i + 200]);
   // On a tall screen he sees far more of the ground in front.
-  for (let i = 0; i < 44; i += 1) list.push([theme.small[(i + 1) % 2], -30 + i * 4.3 + odd(i) * 2, 6.6 + odd(i + 9) * 8, 0.5 + odd(i) * 0.25, i + 300]);
+  for (let i = 0; i < 44; i += 1)
+    list.push([theme.small[(i + 1) % 2], -30 + i * 4.3 + odd(i) * 2, 6.6 + odd(i + 9) * 8, 0.5 + odd(i) * 0.25, i + 300]);
   // Nothing small may stand in front of a place.
   all.push(
     ...plant(

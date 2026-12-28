@@ -11,7 +11,7 @@ import {
 import { bake } from '../../little/games/train/trainModels.js';
 import { TAU } from '../worldquest/questKit.js';
 import { buildThing } from '../worldquest/questModels.js';
-import { ground } from '../../shared/texture.js';
+import { ground, wild } from '../../shared/texture.js';
 import { odd } from './stage.js';
 
 // A track that goes round and comes back to where it began. `s` is how far along it is.
@@ -283,9 +283,10 @@ export function landOf(stage, { far = 190, hill = 60, volcano = [-70, -150], siz
 // Plants a wood. `list` is [plant, x, z, size, seed]. It becomes a few big pieces, so it is quick to draw
 // and what is behind the camera is not drawn at all.
 export function plant(stage, list, tile = 46) {
-  const { low, solid, glow, scene } = stage,
+  const { low, glow, scene } = stage,
     made = new Map(),
-    beds = new Map();
+    beds = new Map(),
+    solid = (stage.wild ??= wild(stage.own));
   list.forEach(([id, x, z, size, seed]) => {
     const kind = `${id}${Math.floor(odd(seed) * 3)}`;
     if (!made.has(kind)) {

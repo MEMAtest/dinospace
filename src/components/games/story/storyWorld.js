@@ -28,6 +28,7 @@ import { placeOf } from './storyPlan.js';
 import { SETS, buildSet, stars } from './storySets.js';
 import { buildStar } from './storyModels.js';
 import { glossy, brightRoom } from '../../shared/polish.js';
+import { ground as grain } from '../../shared/texture.js';
 
 const PARTY = ['#ff5d6c', '#ffe04a', '#5fe07a', '#4fc3ff', '#c78bff'];
 const NIGHT = ['#10164a', '#4b3f9e'],
@@ -99,8 +100,8 @@ export function createStoryWorld(canvas, { reduced = false, onLost } = {}) {
     skies.set(id, map);
     return map;
   };
-  const landPaint = own(new MeshStandardMaterial({ roughness: 0.95 })),
-    hillPaint = own(new MeshStandardMaterial({ roughness: 0.95 })),
+  const landPaint = grain(own, own(new MeshStandardMaterial({ roughness: 0.95 }))),
+    hillPaint = grain(own, own(new MeshStandardMaterial({ roughness: 0.95 }))),
     round = own(new SphereGeometry(1, 56, 30));
   const ground = new Group();
   scene.add(ground);
@@ -141,8 +142,8 @@ export function createStoryWorld(canvas, { reduced = false, onLost } = {}) {
     place = id;
     set = bake(buildSet(k, low, id), solid, glow);
     scene.add(set);
-    landPaint.color.set(SETS[id].land);
-    hillPaint.color.set(SETS[id].hill);
+    landPaint.userData.lay(landPaint.color.set(SETS[id].land));
+    hillPaint.userData.lay(hillPaint.color.set(SETS[id].hill));
     hills.forEach((one) => {
       one.visible = !['sea', 'city'].includes(id);
     });

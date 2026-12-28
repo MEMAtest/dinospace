@@ -4,6 +4,7 @@ import { plant } from '../dinos/jungle.js';
 import { odd } from '../dinos/stage.js';
 import { TAU } from '../worldquest/questKit.js';
 import { STOPS } from './eaglePlan.js';
+import { ground as grain } from '../../shared/texture.js';
 
 // Every place is a long strip of land. The stops are along it, one after another.
 export const GAP = 40;
@@ -200,7 +201,7 @@ export function buildLand(stage, id, { tall = false } = {}) {
   stage.sky(`eagle-${id}`, land.sky);
   [scene.fog.near, scene.fog.far] = land.fog ?? [70, 230];
   const flat = (colour, w, d, x, y, z) => {
-    const m = new Mesh(own(new PlaneGeometry(w, d)), own(new MeshStandardMaterial({ color: colour, roughness: 1 })));
+    const m = new Mesh(own(new PlaneGeometry(w, d)), grain(own, own(new MeshStandardMaterial({ color: colour, roughness: 1 }))));
     m.rotation.x = -Math.PI / 2;
     m.position.set(x, y, z);
     m.receiveShadow = true;

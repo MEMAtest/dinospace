@@ -56,6 +56,7 @@ import {
   slotAt,
 } from './streetModels.js';
 import { glossy, brightRoom } from '../../../shared/polish.js';
+import { ground } from '../../../shared/texture.js';
 
 const lerp = (a, b, t) => a + (b - a) * t,
   clamp = (v, low, high) => Math.min(high, Math.max(low, v)),
@@ -244,7 +245,7 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
     scene.backgroundIntensity = 1;
     const slab = (colour, z, deep, y) => {
       const paint = flat.clone();
-      paint.color.set(colour);
+      ground(own, paint, paint.color.set(colour));
       street.kept.push(paint);
       const m = new Mesh(
         k.shape(`slab${long},${deep}`, () => new PlaneGeometry(long, deep)),

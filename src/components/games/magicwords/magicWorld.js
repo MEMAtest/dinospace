@@ -28,6 +28,7 @@ import { buildAny } from '../critters/things.js';
 import { SIDE, UP, WHEELS, WINGS } from './facing.js';
 import { artOf, TINTS } from './magicPlan.js';
 import { glossy, brightRoom } from '../../shared/polish.js';
+import { ground as grain } from '../../shared/texture.js';
 
 const lerp = (a, b, t) => a + (b - a) * t,
   ease = (t) => t * t * (3 - 2 * t),
@@ -110,8 +111,8 @@ export function createMagicWorld(canvas, { reduced = false, onLost } = {}) {
   scene.fog = new Fog('#d8f3ff', 26, 60);
 
   // The meadow. The ground is plain paint, so snow can turn it white.
-  const landPaint = own(new MeshStandardMaterial({ color: LAND.day, roughness: 0.95 })),
-    hillPaint = own(new MeshStandardMaterial({ color: HILL.day, roughness: 0.95 })),
+  const landPaint = grain(own, own(new MeshStandardMaterial({ color: LAND.day, roughness: 0.95 }))),
+    hillPaint = grain(own, own(new MeshStandardMaterial({ color: HILL.day, roughness: 0.95 }))),
     round = own(new SphereGeometry(1, 56, 36)),
     stage = new Group();
   scene.add(stage);

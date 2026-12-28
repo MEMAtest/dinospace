@@ -3,13 +3,14 @@ import { bake } from '../../little/games/train/trainModels.js';
 import { buildThing } from '../worldquest/questModels.js';
 import { TAU } from '../worldquest/questKit.js';
 import { LOOP, buildFlowers, buildGate, buildHut, odd } from './parkModels.js';
+import { ground as grain } from '../../shared/texture.js';
 
 const WIDE = 2.7; // the road
 // Everything around the homes: the road, the lake, the woods, the hut and the gate.
 export function buildLand({ scene, k, low, own, solid, glow, light, road }) {
   const gap = road.long / LOOP.homes;
   // ---- the land ------------------------------------------------------------------------------
-  const paint = (colour, more) => own(new MeshStandardMaterial({ color: colour, roughness: 1, ...more }));
+  const paint = (colour, more) => grain(own, own(new MeshStandardMaterial({ color: colour, roughness: 1, ...more })));
   const flat = (shape, colour, x, y, z, more) => {
     const m = new Mesh(own(shape), paint(colour, more));
     m.rotation.x = -Math.PI / 2;

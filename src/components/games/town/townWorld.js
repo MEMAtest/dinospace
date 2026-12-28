@@ -145,7 +145,7 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', on 
     },
     v4 = new Vector3();
   const wide = (plot, x, y, z) => plot.group.localToWorld(new Vector3(x, y, z));
-  const land = makeLand({ scene, air, low, solid, glow, light, make }),
+  const land = makeLand({ scene, air, low, solid, glow, light, make, own }),
     { dress } = land;
   // An empty place: a building site that waits for him.
   const bare = plots.map((plot) => {

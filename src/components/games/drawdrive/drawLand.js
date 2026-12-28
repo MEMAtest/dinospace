@@ -14,6 +14,7 @@ import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { odd } from '../dinos/stage.js';
 import { LOOKS, buildSide } from '../racer/raceModels.js';
 import { clearOf } from './drawPath.js';
+import { ground as grain } from '../../shared/texture.js';
 
 const SKY = {
   sky: ['#3f9df0', '#dff4ff'],
@@ -36,7 +37,10 @@ export function makeLand(stage) {
     skies = new Map(),
     made = new Map(),
     beds = new Map(),
-    ground = new Mesh(own(new CircleGeometry(230, 48).rotateX(-Math.PI / 2)), own(new MeshStandardMaterial({ roughness: 1 }))),
+    ground = new Mesh(
+      own(new CircleGeometry(230, 48).rotateX(-Math.PI / 2)),
+      grain(own, own(new MeshStandardMaterial({ roughness: 1 }))),
+    ),
     puffs = new InstancedMesh(
       own(new SphereGeometry(1, 12, 9)),
       own(new MeshStandardMaterial({ color: '#ffffff', roughness: 1, emissive: '#9fc4e8', emissiveIntensity: 0.28 })),
@@ -97,7 +101,7 @@ export function makeLand(stage) {
     return own1;
   }
   const bed = (colour) => {
-    if (!beds.has(colour)) beds.set(colour, own(new MeshStandardMaterial({ color: colour, roughness: 1 })));
+    if (!beds.has(colour)) beds.set(colour, grain(own, own(new MeshStandardMaterial({ color: colour, roughness: 1 }))));
     return beds.get(colour);
   };
   const patch = own(new CircleGeometry(1, 30).rotateX(-Math.PI / 2));
@@ -109,7 +113,7 @@ export function makeLand(stage) {
       const look = lookOf(land),
         air = !LOOKS[land];
       sky(land, look);
-      ground.material.color.set(look.land[0]);
+      ground.material.userData.lay(ground.material.color.set(look.land[0]));
       ground.position.y = air ? -20 : -0.02;
       puffs.visible = air;
       stage.light3(look.air, look.sun);

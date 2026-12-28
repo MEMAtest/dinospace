@@ -17,6 +17,7 @@ import { bake } from '../../little/games/train/trainModels.js';
 import { TAU } from '../worldquest/questKit.js';
 import { GATES, LANE, LENGTH, gateAt, trackOf } from './racePlan.js';
 import { LOOKS, buildSide, roadStar } from './raceModels.js';
+import { ground as grain } from '../../shared/texture.js';
 
 export const lerp = (a, b, t) => a + (b - a) * t,
   clamp = (v, low, high) => Math.min(high, Math.max(low, v)),
@@ -167,7 +168,7 @@ export function makeRoad({ scene, air, sun, k, low, own, solid, glow, light }) {
     air.intensity = c;
     sun.color.set(look.sun[0]);
     sun.intensity = look.sun[1];
-    const flat = road.hold(new MeshStandardMaterial({ vertexColors: true, roughness: 0.92 })),
+    const flat = grain(road.hold, road.hold(new MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }))),
       plain = road.hold(new MeshBasicMaterial({ vertexColors: true }));
     const lump = (s, side) =>
       -0.12 - Math.max(0, Math.abs(side) - 8) * 0.05 + (Math.abs(side) > 9 ? Math.sin(s * 0.11 + side) * 0.5 : 0);

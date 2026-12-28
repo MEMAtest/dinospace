@@ -3,6 +3,7 @@ import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { buildThing } from '../worldquest/questModels.js';
 import { TAU } from '../worldquest/questKit.js';
 import { CAR, LOOK, buildCar, skyMap } from './townModels.js';
+import { ground as grain } from '../../shared/texture.js';
 
 // The same "random" number every time for the same n.
 export const odd = (n) => {
@@ -11,7 +12,7 @@ export const odd = (n) => {
 };
 
 // The land round the town: ground, ring road, garden, trees, hills, clouds and cars. It changes with every new town.
-export function makeLand({ scene, air, low, solid, glow, light, make }) {
+export function makeLand({ scene, air, low, solid, glow, light, make, own }) {
   let land = null,
     look = null;
   const inner = new Group(),
@@ -42,7 +43,7 @@ export function makeLand({ scene, air, low, solid, glow, light, make }) {
     scene.fog.color.set(c.sky[1]);
     air.groundColor.set(c.ring);
     const flat = (shape, colour, y, more) => {
-      const m = new Mesh(shape, new MeshStandardMaterial({ color: colour, roughness: 1, ...more }));
+      const m = new Mesh(shape, grain(own, new MeshStandardMaterial({ color: colour, roughness: 1, ...more })));
       m.rotation.x = -Math.PI / 2;
       m.position.y = y;
       m.receiveShadow = true;
