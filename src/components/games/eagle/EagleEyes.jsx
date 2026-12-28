@@ -150,7 +150,8 @@ function Game(props) {
 
   const steady = useSteadyTaps(`${ui.round}-${ui.phase === 'end'}`);
   const taps = useWholeTaps(`${ui.round}`, (x, y) => {
-    if (ui.phase !== 'find') return;
+    // Not while the eagle is still flying there.
+    if (ui.phase !== 'find' || !world.current?.settled()) return;
     const box = host.current.getBoundingClientRect(),
       at = world.current?.touch(x - box.left, y - box.top);
     if (at !== null && at !== undefined) press('touch', at);
@@ -164,6 +165,8 @@ function Game(props) {
       data-phase={ui.phase}
       data-kind={ui.kind ?? undefined}
       data-ready-game={ready || undefined}
+      onPointerDownCapture={steady.onPointerDownCapture}
+      onClickCapture={steady.onClickCapture}
     >
       <header className="little-focus-header game-back-bar">
         <GameBackButton onClick={back} label="Back" />
@@ -174,21 +177,21 @@ function Game(props) {
           onClick={() => {
             cancelNarration?.();
             onToggleSound?.();
+            // Now he can read what he would have heard.
+            if (soundOn && onTrip) setTimeout(() => act('ask'), 60);
           }}
           aria-label={soundOn ? 'Turn sound off' : 'Turn sound on'}
         >
           {soundOn ? <Volume2 /> : <VolumeX />}
         </button>
       </header>
-      {!soundOn && <p className="ea-words">{talk.words}</p>}
+      {!soundOn && talk.words && <p className="ea-words">{talk.words}</p>}
       <main
         ref={host}
         className="ea-stage"
         data-before={ui.before || undefined}
         aria-label="Eagle Eyes"
         {...taps}
-        onPointerDownCapture={steady.onPointerDownCapture}
-        onClickCapture={steady.onClickCapture}
         onContextMenu={(event) => event.preventDefault()}
       >
         {broken && (

@@ -402,7 +402,7 @@
   aspect-ratio: 1;
   padding: 5px;
   border-radius: 24%;
-  background: #fffef6;
+  background: #dff0ff;
   border: clamp(3px, 0.7vmin, 6px) solid #ffc52e;
   box-shadow: 0 5px 0 #b97f0a;
 }
