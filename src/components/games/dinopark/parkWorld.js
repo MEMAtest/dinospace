@@ -72,7 +72,12 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     feast = makeFeast(stage, PATCHES, HUNGRY),
     dig = makeDig(stage, SITE),
     babies = makeBabies(stage, HUNGRY),
-    wonders = makeWonders(stage, { on: (name, id) => on(name, id) }),
+    wonders = makeWonders(stage, {
+      on(name, id) {
+        looks = 4.5;
+        on(name, id);
+      },
+    }),
     life = makeLife(stage, EDGE),
     glade = new Group();
   glade.position.set(GLADE[0], 0, GLADE[1]);
@@ -192,6 +197,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     mode = 'home', // home, ride, shadows, dig
     task = null, // find, feed or dig
     busy = false,
+    looks = 0, // he has just found something: the arrow waits
     seek = null, // the wonder that the arrow shows him
     strayed = 0, // how long he has been away from the footprints
     pointer = null,
@@ -222,6 +228,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       return pointer || lead ? babies.next(mount) : far(HUNGRY) > LOST ? HUNGRY : null;
     }
     if (task === 'roam') {
+      if (looks > 0) return null;
       const next = wonders.next(mount.x, mount.z);
       // It does not change its mind at every step.
       if (!seek || wonders.has(seek.id) || (next && far(next.at) < far(seek.at) * 0.55)) seek = next;
@@ -245,6 +252,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     hit.setFromCamera(on2, camera);
     if (hit.ray.intersectPlane(ground, where) && where.distanceTo(camera.position) < 90) steer = where.clone();
   }
+  // The further away he touches, the faster he goes.
+  const paceFor = (long) => Math.min(task === 'roam' ? PACE * 1.4 : PACE, 2.5 + long * 1.4);
   function ride(dt, clock) {
     if (finger && mode === 'ride') follow();
     const p = mode === 'ride' && !busy ? steer : null;
@@ -254,12 +263,12 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
         long = Math.hypot(dx, dz);
       if (long > 0.9) {
         mount.to = [clamp(p.x, EDGE[0], EDGE[1]), clamp(p.z, EDGE[2], EDGE[3])];
-        mount.speed = Math.min(PACE, 2.5 + long * 1.4);
+        mount.speed = paceFor(long);
         mount.onArrive = null;
       } else mount.to = null;
     }
     mount.tick(dt, clock);
-    wonders.keepOut(mount);
+    wonders.keepOut(mount, dt);
     // Nobody rides through the one that is hungry.
     if ((task === 'feed' || task === 'babies') && far(HUNGRY) < 4.4) {
       const away = Math.atan2(mount.x - HUNGRY[0], mount.z - HUNGRY[1]);
@@ -393,6 +402,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
   }
   function tick(dt, clock) {
     if (!mount) return;
+    looks = Math.max(0, looks - dt);
     ride(dt, clock);
     camp.tick(dt, clock, mode === 'home' || (mount.x < 34 && mount.z > -26));
     trail.tick(dt, clock);
@@ -493,7 +503,10 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       if (mode !== 'ride' || busy) return;
       follow();
       // Even the quickest tap counts.
-      if (steer) mount.to = [clamp(steer.x, EDGE[0], EDGE[1]), clamp(steer.z, EDGE[2], EDGE[3])];
+      if (!steer) return;
+      mount.to = [clamp(steer.x, EDGE[0], EDGE[1]), clamp(steer.z, EDGE[2], EDGE[3])];
+      mount.speed = paceFor(far([steer.x, steer.z]));
+      mount.onArrive = null;
     },
     lift() {
       finger = steer = null;

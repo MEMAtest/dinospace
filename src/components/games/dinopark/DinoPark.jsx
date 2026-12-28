@@ -338,7 +338,7 @@ function Park(props) {
       <header className="little-focus-header game-back-bar">
         <GameBackButton onClick={view === 'home' ? onBack : game.toHome} label={view === 'home' ? 'Back' : 'Back to the park'} />
         <h1 className="sr-only">Dino Park</h1>
-        <ol className="dr-steps" aria-label={`Job ${at + 1} of ${JOBS}`}>
+        <ol className="dr-steps" hidden={view === 'roam'} aria-label={`Job ${at + 1} of ${JOBS}`}>
           {game.kinds.map((kind, i) => (
             <li key={kind} data-state={i < at ? 'done' : i === at ? 'now' : 'next'}>
               {i < at ? <Check aria-hidden="true" /> : <i aria-hidden="true">{STEP_PIC[kind]}</i>}

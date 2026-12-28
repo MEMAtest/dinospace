@@ -119,9 +119,9 @@ export function makeWonders(stage, { on }) {
       const babies = ['trike', 'para', 'stego'].map((id, i) => {
         const x = (i - 1) * 1.7,
           z = i % 2 ? 0.7 : -0.3,
-          one = dino(root, id, 0.4, [x, z], -Math.PI / 2 + (1 - i) * 0.3, i),
+          one = dino(root, id, 0.62, [x, z], -Math.PI / 2 + (1 - i) * 0.3, i),
           egg = bit(root, (g) => k.egg(g, ['#fff1d6', '#d8f2ff', '#ffe0ee'][i], [0, 0.85, 0], [1.35, 1.75, 1.35]), [x, 0.2, z]),
-          hat = bit(root, (g) => k.egg(g, ['#fff1d6', '#d8f2ff', '#ffe0ee'][i], [0, 0, 0], [0.9, 0.5, 0.9]), [x, 0.2, z]);
+          hat = bit(root, (g) => k.egg(g, ['#fff1d6', '#d8f2ff', '#ffe0ee'][i], [0, 0, 0], [1.1, 0.6, 1.1]), [x, 0.2, z]);
         hat.visible = one.body.visible = false;
         return { one, egg, hat, x, z, i };
       });
@@ -145,7 +145,7 @@ export function makeWonders(stage, { on }) {
             }
             if (t < 0) return;
             // A bit of shell stays on its head.
-            hat.position.set(x + Math.cos(one.turn) * 0.4, one.body.position.y + 1.05, z - Math.sin(one.turn) * 0.4);
+            hat.position.set(x + Math.cos(one.turn) * 0.62, one.body.position.y + 1.62, z - Math.sin(one.turn) * 0.62);
             one.y = 0.35;
           });
         },
@@ -356,7 +356,7 @@ export function makeWonders(stage, { on }) {
     tick(dt, clock, rider, free) {
       for (const one of all) {
         const far = Math.hypot(one.at[0] - rider.x, one.at[1] - rider.z);
-        one.root.visible = far < 130;
+        one.root.visible = far < 72;
         if (far > AWAKE) continue;
         const near = clamp((one.near + 9 - far) / 9, 0, 1);
         if (free && far < one.near && !one.inside) {
@@ -373,14 +373,19 @@ export function makeWonders(stage, { on }) {
         one.mine.forEach((it) => it.tick(dt, clock));
       }
     },
-    // The middle of a wonder is no place to ride through.
-    keepOut(rider) {
+    // The middle of a wonder is no place to ride through: he goes round it, on the side where he wants to be.
+    keepOut(rider, dt) {
       for (const one of all) {
         const [x, z] = one.at,
           far = Math.hypot(rider.x - x, rider.z - z),
           least = one.near - 2.6;
         if (far >= least) continue;
-        const a = Math.atan2(rider.x - x, rider.z - z);
+        let a = Math.atan2(rider.x - x, rider.z - z);
+        if (rider.to) {
+          let d = Math.atan2(rider.to[0] - x, rider.to[1] - z) - a;
+          d -= Math.round(d / TAU) * TAU;
+          if (Math.abs(d) > 0.12) a += (Math.sign(d) * dt * rider.speed * 0.8) / least;
+        }
         rider.x = x + Math.sin(a) * least;
         rider.z = z + Math.cos(a) * least;
       }

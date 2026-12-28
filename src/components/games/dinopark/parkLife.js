@@ -143,7 +143,7 @@ export function makeLife(stage, edge) {
           z = -9 + Math.sin(a) * (34 + i * 8);
         one.body.visible = dark.visible = riding;
         if (!riding) continue;
-        Object.assign(one, { x, z, y: 5.4, turn: -a - Math.PI / 2, face: null });
+        Object.assign(one, { x, z, y: 7.6, turn: -a - Math.PI / 2, face: null });
         one.tick(dt, clock);
         dark.position.set(x, 0.09, z);
         dark.rotation.z = one.turn + Math.PI / 2;

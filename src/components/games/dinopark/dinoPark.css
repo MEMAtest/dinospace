@@ -124,3 +124,7 @@
     border-radius: 24px;
   }
 }
+.dp-game .dr-steps[hidden] {
+  display: flex;
+  visibility: hidden;
+}

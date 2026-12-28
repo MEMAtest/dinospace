@@ -26,9 +26,10 @@ export function makeGuide(stage) {
         clearcoatRoughness: 0.1,
         emissive: '#ff9d00',
         emissiveIntensity: 0.35,
+        transparent: true,
       }),
     ),
-    white = own(new MeshBasicMaterial({ color: '#ffffff' })),
+    white = own(new MeshBasicMaterial({ color: '#ffffff', transparent: true })),
     body = new Mesh(
       own(
         new ExtrudeGeometry(arrow(1.15, 1.25), {
@@ -48,6 +49,10 @@ export function makeGuide(stage) {
     lying = new Group(),
     g = new Group();
   body.castShadow = true;
+  // It is drawn last and in front of everything, so that no tent and no dinosaur ever hides it.
+  rim.renderOrder = 98;
+  body.renderOrder = 99;
+  rim.onBeforeRender = (renderer) => renderer.clearDepth();
   rim.position.z = -0.12;
   lying.add(body, rim);
   // Its tip to +z, its face up, and a little towards who is looking.
@@ -69,7 +74,8 @@ export function makeGuide(stage) {
         turn += shown < 0.1 ? d : d * Math.min(1, dt * 7);
       }
       const push = reduced ? 0 : Math.sin(clock * 5) * 0.45,
-        r = 4.9 + push;
+        // On a narrow screen it stays closer, or it would be out of the picture.
+        r = (stage.size.width < stage.size.height * 0.7 ? 3.4 : 4.9) + push;
       g.position.set(from.x + Math.sin(turn) * r, 1.3, from.z + Math.cos(turn) * r);
       g.rotation.y = turn;
       g.scale.setScalar(shown * 1.12);
