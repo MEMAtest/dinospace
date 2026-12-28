@@ -28,6 +28,7 @@ function Game(props) {
     tray = useRef(null),
     cursor = useRef(null);
   const [ready, setReady] = useState(false),
+    [faces, setFaces] = useState([]),
     [broken, setBroken] = useState(false),
     [spots, setSpots] = useState([]),
     [hint, setHint] = useState(null),
@@ -54,7 +55,11 @@ function Game(props) {
       });
       canvas.table = made;
       world.current = made;
-      queueMicrotask(() => setReady(true));
+      const both = made.faces();
+      queueMicrotask(() => {
+        setFaces(both);
+        setReady(true);
+      });
     } catch (error) {
       console.warn('The Games Table needs 3D pictures', error);
       canvas.remove();
@@ -266,7 +271,7 @@ function Game(props) {
             }}
             aria-label={ui.rival === 'dino' ? 'Play with your brother' : 'Play with the dinosaur'}
           >
-            <span aria-hidden="true">{ui.rival === 'dino' ? '🦖' : '👦'}</span>
+            <img src={faces[ui.rival === 'dino' ? 0 : 1]} alt="" draggable={false} data-who={ui.rival} />
           </button>
         )}
         {ui.open === 'chess' && ui.back && !ui.end && (

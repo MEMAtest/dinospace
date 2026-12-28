@@ -66,6 +66,14 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## v231: Games Table
+
+- One table with every board on it (`gamestable`) in place of Chess, Tic-Tac-Toe and Picture Sudoku. `chess`, `tictactoe` and `sudoku` lead to it (`MERGED` in `src/data/journeys.js`).
+- Three in a row, a toy puzzle (sudoku with toys, 4 by 4 up to 6 by 6), Star path (one chess piece fetches the stars, which teaches how it moves) and, for Amari, real chess. He plays against a small dinosaur or his brother; the other side only moves after he has moved.
+- `src/components/games/gamestable/`: rules without pictures in `threeRow.js`, `toyGrid.js`, `starChess.js`; order, levels and the save in `tablePlan.js`; what happens next in `rowGame.js`, `gridGame.js`, `starGame.js`, `chessGame.js` and `useTable.js`; 3D in `tableWorld.js`, `tableBoard.js`, `tablePieces.js`; every line said in `tableWords.js`.
+- Save: `<id>_games_table_v1`. A chess game that was not finished comes along the first time; the old saves are only read.
+- The album shows the old chess and space badges only to a child who has already earned them.
+
 ## v230: Draw and Drive
 
 - One tracing game (`bigtrace`, for both boys) in place of Letter Trace, Big Tracing and Sky Shapes (`trace` and `jet` lead to it through `MERGED`). The line he draws becomes a road, then he holds his finger down and drives along it; the picture the letter stands for waits at the end.

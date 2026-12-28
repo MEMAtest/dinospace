@@ -151,11 +151,11 @@ export function createTableWorld(canvas, { who = 'amari', little = false, reduce
       add(x, z);
       add(x, z - WIDE * 0.36, WIDE * 0.12, 1.1);
       if (open === 'row' || open === 'chess') {
-        points.push(new Vector3(sx + 1.1, TOP, sz), new Vector3(sx, TOP + 2.9, sz));
+        points.push(new Vector3(sx + 1.4, TOP, sz), new Vector3(sx, TOP + 3.7, sz));
       }
       mid = new Vector3(x, TOP, z);
       lean = open === 'grid' ? 1.12 : 0.95;
-    } else spots().forEach(([x, z]) => add(x, z));
+    } else spots().forEach(([x, z]) => (add(x, z), add(x, z - WIDE * 0.36, WIDE * 0.12, 1.1)));
     view = fitView({ points, mid, way: 0, lean, aspect: width / height, free, from: 7, to: 90 });
   }
   function tick(dt, clock) {
@@ -244,6 +244,21 @@ export function createTableWorld(canvas, { who = 'amari', little = false, reduce
         stage.burst(middle.copy(boards[id].spot(i, 0.6)).add(boards[id].root.position), many, { speed: 4.5, size: 0.9 }),
       );
     },
+    // The face on the button for who plays: the dinosaur or his brother.
+    faces: () =>
+      ['dino', 'friend'].map((one) => {
+        const url = snapThing(stage.renderer, k, `gt-face-${one}`, {
+          ratio: stage.ratio(),
+          px: 200,
+          build: () => {
+            const g = new Group();
+            g.add(one === 'dino' ? buildAny(k, 'dinosaur') : buildKid(k, who === 'askia' ? 'amari' : 'askia'));
+            return g;
+          },
+        });
+        stage.renderer.setClearColor('#000000', 1);
+        return url;
+      }),
     // A little picture of a piece for a button.
     picture(kind, px = 200) {
       const url = snapThing(stage.renderer, k, `gt-${kind}`, { ratio: stage.ratio(), px, build: () => pieces.straight(kind) });

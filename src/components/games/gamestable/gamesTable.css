@@ -134,10 +134,22 @@
   height: 56%;
   stroke-width: 3;
 }
-.gt-ask span,
-.gt-side span {
+.gt-ask span {
   font-size: calc(var(--big) * 0.52);
   line-height: 1;
+}
+.gt-side img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+/* His brother's face, not the whole of him. */
+.gt-game .gt-side {
+  overflow: hidden;
+}
+.gt-side img[data-who='friend'] {
+  transform: scale(1.9);
+  transform-origin: 50% 4%;
 }
 .gt-ask svg {
   position: absolute;
