@@ -598,3 +598,37 @@
     padding-block: 4px;
   }
 }
+
+/* The pictures he took */
+.wp-photos {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  pointer-events: none;
+}
+.wp-photos img {
+  width: clamp(56px, 11vmin, 110px);
+  padding: 6px 6px 16px;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.28);
+  transform: rotate(-4deg);
+  animation: wp-photo 0.45s ease-out;
+}
+.wp-photos img:nth-child(2) {
+  transform: rotate(3deg);
+}
+@keyframes wp-photo {
+  from {
+    opacity: 0;
+    scale: 1.8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wp-photos img {
+    animation: none;
+  }
+}

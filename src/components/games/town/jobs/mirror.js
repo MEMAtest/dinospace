@@ -1,7 +1,7 @@
 import { JOB_SAY } from '../townWords.js';
 import { DEEP, WIDE, windowX } from '../townModels.js';
 import { V, row } from '../../carnival/acts/actTools.js';
-import { makeChoose } from './jobKit.js';
+import { makeChoose } from '../../jobs/jobKit.js';
 
 const BUILD = {
   rose(k, g) {

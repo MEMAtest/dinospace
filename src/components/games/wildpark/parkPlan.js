@@ -1,3 +1,4 @@
+import { SCENES, fits, isScene, kindsOf } from './jobs/wildPlan.js';
 // The wildlife park: who lives there, what each day's jobs are, and the save.
 // `herd` is [model, size]. `not` is never something the animal could live on or eat.
 const H = (id, herd, ground, not, food, notFood, helped = []) => Object.freeze({ id, herd, ground, not, food, notFood, helped });
@@ -43,14 +44,19 @@ const makers = {
   },
   count: (id, level, r, little) => { const n = little ? between(r, 2, 4) : level ? between(r, 4, 7) : between(r, 3, 5); return { n, choices: near(n, r) }; },
   wash: () => ({ spots: 6 }),
+  scene: (kind, r, little, level, pool) => SCENES[kind]({ r, mix: (list) => mix(list, r), little, level, pool }),
 };
 // Three jobs a day. The same day always has the same jobs, so he can stop and come back.
 export function planDay({ homes, day, level: reached }, helped = {}, little = false) {
   const level = little ? 0 : reached, r = roll(day * 31 + 7), fresh = nextAnimal(homes, helped), jobs = [];
-  const add = (kind, id) => jobs.push({ kind, id, ...makers[kind](id, level, r, little) });
+  const pool = fresh ? [...homes, fresh] : homes, family = pool.filter((id) => fits('family', ANIMALS[id])); // who has a mum and a baby here
+  const add = (kind, id) => jobs.push({ kind, id, ...(isScene(kind) ? makers.scene(kind, r, little, level, family) : makers[kind](id, level, r, little)) });
   if (fresh) add('home', fresh);
-  const queue = mix(homes, r), kinds = day % 2 ? ['feed', 'wash', 'count'] : ['count', 'feed', 'wash'];
-  while (jobs.length < JOBS) { const i = jobs.length - (fresh ? 1 : 0); add(kinds[i % 3], queue[i % queue.length]); }
+  const queue = mix(homes, r), used = [];
+  for (const kind of kindsOf(day, fresh ? JOBS - 1 : JOBS)) {
+    const able = queue.filter((id) => fits(kind, ANIMALS[id])), id = able.find((one) => !used.includes(one)) ?? able[0];
+    used.push(id); add(kind, id);
+  }
   return jobs;
 }
 // Everyone who lives there now, with the home finished earlier today.

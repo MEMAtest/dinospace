@@ -27,26 +27,19 @@ import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { isLightDevice, sharpness } from '../../shared/graphics.js';
 import { buildThing, snapThing } from '../worldquest/questModels.js';
 import { TAU, questKit } from '../worldquest/questKit.js';
+import { createJobStage } from '../jobs/jobStage.js';
+import { makeSparks } from '../town/townSparks.js';
 import { ANIMALS, FENCE } from './parkPlan.js';
-import {
-  FOOD_MODEL,
-  LOOP,
-  PANELS,
-  buildFlowers,
-  buildGate,
-  buildHut,
-  buildPanel,
-  dressHome,
-  makeRoad,
-  odd,
-  skyMap,
-} from './parkModels.js';
+import { makeParkFit, tilt } from './parkFit.js';
+import { buildLand } from './parkLand.js';
+import { spotsOn } from './parkSpots.js';
+import { PARK_JOBS } from './jobs/parkJobs.js';
+import { FOOD_MODEL, LOOP, PANELS, buildPanel, dressHome, makeRoad, odd, skyMap } from './parkModels.js';
 
 const lerp = (a, b, t) => a + (b - a) * t,
   clamp = (v, low, high) => Math.min(high, Math.max(low, v)),
   smooth = (t) => t * t * (3 - 2 * t);
-const WIDE = 2.7,
-  STOP = -5.2; // On a tall screen the truck waits in front of the home, where there is room to see it.
+const STOP = -5.2; // On a tall screen the truck waits in front of the home, where there is room to see it.
 
 export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false }),
@@ -88,197 +81,9 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
   Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 90 });
   scene.add(air, sun, sun.target);
 
-  // ---- hearts, dust and bubbles -----------------------------------------------------------
-  const N = 200,
-    bits = new InstancedMesh(own(new SphereGeometry(0.13, 7, 5)), own(new MeshBasicMaterial()), N),
-    spark = Array.from({ length: N }, () => ({ t: 9, life: 1, p: new Vector3(), v: new Vector3(), size: 1, fall: 4 }));
-  bits.frustumCulled = false;
-  scene.add(bits);
-  let nextSpark = 0;
-  const tint = new Color(),
-    m4 = new Matrix4(),
-    still = new Quaternion(),
+  const { burst, sparks, bits } = makeSparks(scene, own, reduced),
     v3 = new Vector3();
-  function burst(
-    p,
-    n,
-    { speed = 5, colours = ['#ffd23c', '#ff7ab0', '#6de0ff', '#8dff9e'], life = 0.9, size = 1, fall = 9, up = 1.3 } = {},
-  ) {
-    for (let i = 0; i < (reduced ? Math.min(4, n) : n); i += 1) {
-      const b = spark[nextSpark],
-        a = Math.random() * TAU;
-      b.t = 0;
-      b.life = life * (0.7 + Math.random() * 0.5);
-      b.p.copy(p);
-      b.fall = fall;
-      b.size = size * (0.6 + Math.random() * 0.8);
-      b.v.set(Math.cos(a) * speed * Math.random(), speed * up * (0.3 + Math.random() * 0.7), Math.sin(a) * speed * Math.random());
-      bits.setColorAt(nextSpark, tint.set(colours[i % colours.length]));
-      nextSpark = (nextSpark + 1) % N;
-    }
-    if (bits.instanceColor) bits.instanceColor.needsUpdate = true;
-  }
-  function sparks(dt) {
-    spark.forEach((b, i) => {
-      b.t += dt;
-      const left = 1 - b.t / b.life;
-      if (left > 0) {
-        b.v.y -= b.fall * dt;
-        b.p.addScaledVector(b.v, dt);
-      }
-      m4.compose(b.p, still, v3.setScalar(left > 0 ? b.size * Math.min(1, left * 2) : 0.0001));
-      bits.setMatrixAt(i, m4);
-    });
-    bits.instanceMatrix.needsUpdate = true;
-  }
-
-  // ---- the land ------------------------------------------------------------------------------
-  const paint = (colour, more) => own(new MeshStandardMaterial({ color: colour, roughness: 1, ...more }));
-  const flat = (shape, colour, x, y, z, more) => {
-    const m = new Mesh(own(shape), paint(colour, more));
-    m.rotation.x = -Math.PI / 2;
-    m.position.set(x, y, z);
-    m.receiveShadow = true;
-    scene.add(m);
-    return m;
-  };
-  flat(new CircleGeometry(300, 48), '#86cb58', 0, -0.06, 0);
-  function ribbon(from, to, y, colour) {
-    const n = 360,
-      at = [],
-      index = [];
-    for (let i = 0; i <= n; i += 1)
-      for (const side of [from, to]) {
-        const p = road.spot((i / n) * road.long, side);
-        at.push(p.x, y, p.z);
-      }
-    for (let i = 0; i < n; i += 1) {
-      const a = i * 2;
-      index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-    }
-    const g = own(new BufferGeometry());
-    g.setAttribute('position', new BufferAttribute(new Float32Array(at), 3));
-    g.setIndex(index);
-    g.computeVertexNormals();
-    const m = new Mesh(g, paint(colour, { side: 2 }));
-    m.receiveShadow = true;
-    scene.add(m);
-  }
-  ribbon(-WIDE - 0.5, WIDE + 0.5, 0.02, '#c79a63');
-  ribbon(-WIDE, WIDE, 0.05, '#ecd2a0');
-  const lake = flat(new CircleGeometry(1, 48), '#57bdf0', -13, 0.05, 2, { roughness: 0.25 });
-  lake.scale.set(10.5, 8, 1);
-  const shore = flat(new CircleGeometry(1, 48), '#f3dfa8', -13, 0.02, 2);
-  shore.scale.set(11.6, 9.1, 1);
-  const hutAt = [13, 0, 1],
-    hut = bake(
-      (() => {
-        const g = new Group();
-        buildHut(k, g);
-        return g;
-      })(),
-      solid,
-      glow,
-    );
-  hut.position.set(...hutAt);
-  hut.scale.setScalar(1.9);
-  scene.add(hut);
-  const wood = new Group();
-  {
-    const made = new Map(),
-      put = (id, x, z, size, turn) => {
-        if (!made.has(id)) {
-          const one = buildThing(low, id);
-          one.userData.wheels = undefined;
-          made.set(id, one);
-        }
-        const one = made.get(id).clone();
-        one.position.set(x, 0, z);
-        one.scale.setScalar(size);
-        one.rotation.y = turn;
-        wood.add(one);
-      };
-    for (let i = 0; i < (light ? 70 : 110); i += 1) {
-      const a = i * 2.39996,
-        r = 1.62 + odd(i) * 1.5;
-      put(
-        ['oak', 'pine', 'acacia', 'oak', 'bigtree', 'sakura'][i % 6],
-        Math.cos(a) * LOOP.a * r,
-        Math.sin(a) * (LOOP.b + 8) * r,
-        1 + odd(i + 9) * 0.8,
-        a,
-      );
-    }
-    for (let i = 0; i < 40; i += 1) {
-      const a = i * 2.39996,
-        r = 0.28 + odd(i + 40) * 0.42,
-        x = Math.cos(a) * LOOP.a * r,
-        z = Math.sin(a) * LOOP.b * r;
-      if (Math.hypot((x + 13) / 13, (z - 2) / 10.5) < 1 || Math.hypot(x - 13, z - 1) < 9) continue;
-      put(['oak', 'fern', 'sakura', 'stone', 'pine'][i % 5], x, z, 0.8 + odd(i) * 0.5, a);
-    }
-    for (let i = 0; i < LOOP.homes; i += 1) {
-      const p = road.spot((i + 0.5) * gap, 10 + odd(i) * 2);
-      put(['oak', 'pine', 'sakura'][i % 3], p.x, p.z, 0.95, i);
-      const q = road.spot((i + 0.5) * gap, 5);
-      put('fern', q.x, q.z, 0.8, i);
-    }
-    for (let i = 0; i < 44; i += 1) {
-      const p = road.spot((i / 44) * road.long, i % 2 ? -4.6 - odd(i) : 4.3);
-      if (
-        Array.from({ length: LOOP.homes }, (_, n) => road.spot(((n + 0.02) * road.long) / LOOP.homes, LOOP.out)).some(
-          (at) => Math.hypot(at.x - p.x, at.z - p.z) < 10.5,
-        )
-      )
-        continue;
-      const bed = new Group();
-      buildFlowers(low, bed, i);
-      bed.position.set(p.x, 0, p.z);
-      bed.rotation.y = i;
-      wood.add(bed);
-    }
-    for (let i = 0; i < 26; i += 1) {
-      const a = (i / 26) * TAU,
-        hill = low.egg(
-          wood,
-          ['#79bd52', '#6fb34f', '#8acb62'][i % 3],
-          [Math.cos(a) * 178, -6, Math.sin(a) * 168],
-          [62, 34 + odd(i) * 26, 62],
-        );
-      hill.castShadow = false;
-    }
-    bake(wood, solid, glow);
-    scene.add(wood);
-    made.clear();
-  }
-  for (let i = 0; i < 12; i += 1) {
-    const cloud = new Group(),
-      white = low.paint('#ffffff', true);
-    for (let j = 0; j < 4; j += 1) low.ball(cloud, 2.4, white, j * 2.7 - 4, Math.sin(j * 2) * 0.8, 0).scale.y = 0.6;
-    bake(cloud, solid, glow);
-    const a = (i / 12) * TAU;
-    cloud.position.set(Math.cos(a) * 130, 40 + odd(i) * 16, Math.sin(a) * 130);
-    cloud.rotation.y = -a + Math.PI / 2;
-    cloud.scale.setScalar(1.7);
-    scene.add(cloud);
-  }
-  const gate = bake(
-    (() => {
-      const g = new Group();
-      buildGate(k, g);
-      return g;
-    })(),
-    solid,
-    glow,
-  );
-  {
-    const p = road.spot(gap * 11.5 - 7);
-    gate.position.set(p.x, 0, p.z);
-    gate.rotation.y = Math.atan2(p.dx, p.dz);
-    gate.scale.set(1.15, 1.5, 1);
-    scene.add(gate);
-  }
-
+  const { hutAt, hut, wood, gate } = buildLand({ scene, k, low, own, solid, glow, light, road });
   // ---- the homes ---------------------------------------------------------------------------------
   const plots = Array.from({ length: LOOP.homes }, (_, i) => {
     const s = (i + 0.02) * gap,
@@ -349,6 +154,11 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
       plot.fence.add(one);
     });
   }
+  // The front of the fence would hide what lies there to be picked up.
+  const front = (plot, there) =>
+    plot.fence.children.forEach((one) => {
+      if (one.position.z > 4) one.visible = there;
+    });
   // Where each one stands: spread out, so they can always be counted.
   const PLACES = {
     2: [
@@ -408,17 +218,18 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
     const at = PLACES[herd.length] ?? grid(herd.length);
     plot.herd = herd.map((one, i) => creature(plot, one, ...at[i], plot.i * 9 + i));
   }
-  const swing = (one, dt, fast) =>
-    one.g.userData.wheels?.forEach((part) => {
+  // Legs, arms, ears and tails which move by themselves.
+  const sweep = (g, at, fast, joy) =>
+    g.userData.wheels?.forEach((part) => {
       const { swing: s, leg, arm, knee, roll, spin } = part.userData;
       if (roll || spin || !s || reduced) return;
       const [axis, by, rate, when] = s;
       if (knee) {
-        part.rotation.z = -Math.max(0, Math.cos(clock * rate * 1.5 + when)) * by * Math.min(1, fast / 1.4);
+        part.rotation.z = -Math.max(0, Math.cos(at * rate * 1.5 + when)) * by * Math.min(1, fast / 1.4);
         return;
       }
       part.rotation[axis] =
-        Math.sin(clock * rate * (leg ? 1.5 : 1) + when) * by * (leg ? Math.min(1, fast / 1.4) : one.joy > 0 && arm ? 1.6 : 1);
+        Math.sin(at * rate * (leg ? 1.5 : 1) + when) * by * (leg ? Math.min(1, fast / 1.4) : joy && arm ? 1.6 : 1);
     });
   let grow = 1; // The animals are drawn bigger on the map of the whole park.
   function wander(plot, dt, busy) {
@@ -474,7 +285,7 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
       one.body.rotation.set(0, one.turn, one.eat > 0 && !reduced ? -Math.abs(Math.sin(clock * 5 + one.seed)) * 0.1 : 0);
       one.body.scale.setScalar(one.size * 1.3 * smooth(one.shown) * grow);
       one.eat = Math.max(0, one.eat - dt);
-      swing(one, dt, plot.ground === 'sea' ? 1 : fast);
+      sweep(one.g, clock, plot.ground === 'sea' ? 1 : fast, one.joy > 0);
     });
   }
 
@@ -554,6 +365,77 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
     }
   }
 
+  // ---- the jobs in a scene of their own: see jobs/ ---------------------------------------------------
+  const back4 = new Matrix4(),
+    size = {
+      get width() {
+        return width;
+      },
+      get height() {
+        return height;
+      },
+    };
+  const scene3 = createJobStage(
+    {
+      k,
+      solid,
+      glow,
+      own,
+      camera,
+      reduced,
+      project: (p) => project(here.group.localToWorld(p)),
+      burst: (p, n, opts) => burst(here.group.localToWorld(p.clone()), n, opts),
+      local: (line) => line.applyMatrix4(back4.copy(here.group.matrixWorld).invert()),
+    },
+    { rig: () => here.group, size, makers: PARK_JOBS, on: (name, what) => on('scene', { name, what }) },
+  );
+  // An animal just so wide or so high, standing at a place.
+  function animal(ctx, model, [x, y, z], most, high, turn) {
+    const g = buildThing(k, model),
+      box = new Box3().setFromObject(g).getSize(new Vector3()),
+      holder = new Group();
+    const fit = Math.min(most / Math.max(box.x, 0.1), high / Math.max(box.y, 0.1));
+    bake(g, solid, glow);
+    g.traverse((m) => {
+      if (m.isSkinnedMesh) m.frustumCulled = false;
+    });
+    g.scale.setScalar(fit);
+    g.rotation.y = turn;
+    holder.userData = { fit, inner: g, joy: 0 };
+    holder.add(g);
+    holder.position.set(x, y, z);
+    ctx.box.add(holder);
+    return holder;
+  }
+  const sway = (holder, at, joy) => sweep(holder.userData.inner, at, 0, joy);
+  let photo = null;
+  // The picture he took: the part of the screen inside his frame.
+  function develop() {
+    const { at, half } = photo,
+      mid = project(here.group.localToWorld(at.clone())),
+      side = project(here.group.localToWorld(at.clone().add(new Vector3(half, 0, 0)))),
+      r = Math.max(20, Math.hypot(side.x - mid.x, side.y - mid.y)),
+      sharp = renderer.domElement.width / width,
+      out = document.createElement('canvas');
+    photo = null;
+    out.width = out.height = 200;
+    out
+      .getContext('2d')
+      .drawImage(renderer.domElement, (mid.x - r) * sharp, (mid.y - r) * sharp, r * 2 * sharp, r * 2 * sharp, 0, 0, 200, 200);
+    on('photo', out.toDataURL('image/jpeg', 0.85));
+  }
+  const lookAtJob = () => {
+    const see = scene3.look();
+    if (!see) return {};
+    const { x0, x1, y1, z, back } = see;
+    return {
+      name: scene3.key() + here.i,
+      points: [x0, x1].flatMap((x) => [
+        [x, 0, z],
+        [x, y1, back],
+      ]),
+    };
+  };
   // ---- the jobs --------------------------------------------------------------------------------------
   const foods = new Map(),
     food = (id) => {
@@ -567,6 +449,7 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
   const mudShape = own(new SphereGeometry(1, 14, 10)),
     brown = own(new MeshStandardMaterial({ color: '#6f4526', roughness: 0.95 }));
   const clearJob = () => {
+    scene3.clear();
     thrown.forEach(({ g }) => g.removeFromParent());
     thrown.length = 0;
     flying.length = 0;
@@ -607,106 +490,12 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
   let turn = 0,
     facing = 0,
     under0 = 0.25;
-  // The nearest the map can be with every home still on the screen.
-  const tilt = (aspect) => (aspect < 0.9 ? [0.42, 0.91] : [0.72, 0.7]),
-    scout = new PerspectiveCamera(),
-    fit = { key: '', far: 100, slide: 0 };
-  function fitted(aspect) {
-    const key = `${facing}-${aspect.toFixed(3)}`;
-    if (fit.key === key) return fit;
-    fit.key = key;
-    scout.fov = camera.fov;
-    scout.aspect = aspect;
-    scout.updateProjectionMatrix();
-    const sin = Math.sin(facing),
-      cos = Math.cos(facing);
-    for (let far = 50; far < 260; far += 4) {
-      let slide = 0,
-        low,
-        high,
-        side;
-      for (let go = 0; go < 8; go += 1) {
-        low = 9;
-        high = -9;
-        side = 0;
-        const [flat, rise] = tilt(aspect);
-        scout.position.set(sin * (far * flat + slide), far * rise, cos * (far * flat + slide));
-        scout.lookAt(sin * slide, 0, cos * slide);
-        scout.updateMatrixWorld();
-        plots.forEach((plot) =>
-          [-5, 5].forEach((x) =>
-            [-4, 4].forEach((z) => {
-              v3.copy(wide(plot, x, 0.5, z)).project(scout);
-              low = Math.min(low, v3.y);
-              high = Math.max(high, v3.y);
-              side = Math.max(side, Math.abs(v3.x));
-            }),
-          ),
-        );
-        slide -= ((low + high + 0.12) / 2) * far * 0.5;
-      }
-      fit.far = far;
-      fit.slide = slide;
-      if (side < 0.97 && high - low < 1.76) break;
-    }
-    return fit;
-  }
-  // The nearest a home can be with its fence, its animals and nothing under the buttons.
-  const close = { key: '', far: 14, up: 1, lean: 0.3 };
-  function fittedHome(aspect) {
-    const tall = here.id === 'giraffe' ? 5.3 : here.id === 'camel' ? 3.6 : 2.9,
-      key = `${tall}-${aspect.toFixed(3)}-${under0.toFixed(3)}`;
-    if (close.key === key) return close;
-    close.key = key;
-    close.lean = aspect < 0.9 ? 0.72 : 0.54;
-    scout.fov = camera.fov;
-    scout.aspect = aspect;
-    scout.updateProjectionMatrix();
-    const low0 = -1 + under0 * 2 + 0.03,
-      high0 = 0.93,
-      points = [
-        [-6.3, 0, 4.9],
-        [6.3, 0, 4.9],
-        [-6.3, 1.4, 4.9],
-        [6.3, 1.4, 4.9],
-        [-6.2, 1.3, -4],
-        [6.2, 1.3, -4],
-        [-2, tall, 0],
-        [2, tall, 0],
-      ],
-      flat = Math.cos(close.lean),
-      rise = Math.sin(close.lean);
-    for (let far = 9; far < 90; far += 0.5) {
-      let up = 1,
-        low,
-        high,
-        side;
-      for (let go = 0; go < 9; go += 1) {
-        low = 9;
-        high = -9;
-        side = 0;
-        scout.position.set(0, up + rise * far, 0.4 + flat * far);
-        scout.lookAt(0, up, 0.4);
-        scout.updateMatrixWorld();
-        points.forEach(([x, y, z]) => {
-          v3.set(x, y, z).project(scout);
-          low = Math.min(low, v3.y);
-          high = Math.max(high, v3.y);
-          side = Math.max(side, Math.abs(v3.x));
-        });
-        up += ((low + high) / 2 - (low0 + high0) / 2) * far * 0.36;
-      }
-      close.far = far;
-      close.up = up;
-      if (side < 0.975 && high - low <= high0 - low0) break;
-    }
-    return close;
-  }
+  const { fitted, fittedHome } = makeParkFit(plots, wide, camera);
   function aim() {
     const aspect = width / height;
     if (mode === 'park') {
       turn += reduced ? 0 : 0.0012;
-      const { far, slide } = fitted(aspect),
+      const { far, slide } = fitted(aspect, facing),
         a = facing + Math.sin(turn) * 0.05;
       const [flat, rise] = tilt(aspect);
       wantP.set(Math.sin(a) * (far * flat + slide), far * rise, Math.cos(a) * (far * flat + slide));
@@ -721,12 +510,12 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
       wantL.set(q.x, 0.5, q.z);
       return 'drive';
     }
-    const { far, up, lean } = fittedHome(aspect);
+    const { far, up, lean } = fittedHome(aspect, { id: here.id, under: scene3.look() ? 0.02 : under0, ...lookAtJob() });
     wantP.copy(
       wide(here, mode === 'visit' ? Math.sin(clock * 0.25) * 0.5 : 0, up + Math.sin(lean) * far, 0.4 + Math.cos(lean) * far),
     );
     wantL.copy(wide(here, 0, up, 0.4));
-    return `home${here.i}`;
+    return `home${here.i}${scene3.key()}`;
   }
   function look(dt) {
     const key = aim();
@@ -782,6 +571,7 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
     placeTruck(dt);
     gate.visible = !here || here.i !== 11;
     jobs(dt);
+    scene3.tick(dt, clock);
     const eye = mode === 'park' ? null : mode === 'drive' ? truck.position : here.group.position;
     plots.forEach((plot) => {
       const near = !eye || plot.group.position.distanceTo(eye) < (light ? 34 : 46);
@@ -793,6 +583,7 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
     look(dt);
     sparks(dt);
     renderer.render(scene, camera);
+    if (photo) develop();
   };
   const resize = () => {
     const box = canvas.parentElement?.getBoundingClientRect();
@@ -991,6 +782,8 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
       }
     },
     regroup() {
+      scene3.clear();
+      if (here) front(here, true);
       if (here?.id) settle(here);
       busy = false;
     },
@@ -1016,21 +809,7 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
         if (m.isSkinnedMesh) skin = m;
       });
       washed = big;
-      const { position: at, normal: way } = skin.geometry.attributes,
-        picks = [],
-        box = new Box3().setFromBufferAttribute(at).getSize(new Vector3()),
-        flat = box.y < box.x * 0.45 && here.id !== 'seal',
-        size = Math.max(0.1, Math.min(0.24, box.y * 0.085, Math.max(box.x, box.z) * 0.13));
-      for (let t = 0; t < 6000 && picks.length < n; t += 1) {
-        const i = Math.floor(odd(t + here.i * 31) * at.count),
-          p = new Vector3().fromBufferAttribute(at, i);
-        if (
-          (flat ? way.getY(i) > 0.55 && way.getZ(i) > -0.1 : way.getZ(i) > 0.6) &&
-          p.y > box.y * 0.14 &&
-          !picks.some((q) => q.p.distanceTo(p) < size * (2.7 - t / 2600))
-        )
-          picks.push({ i, p, way: new Vector3().fromBufferAttribute(way, i).normalize() });
-      }
+      const { picks, size } = spotsOn(skin, n, here.i * 31, { belly: here.id === 'seal' });
       mud = picks.map(({ i, way: face }, j) => {
         const m = new Group();
         [
@@ -1079,6 +858,29 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
       busy = false;
       this.cheer(1.6);
     },
+    // A job with a scene of its own. The ones who live here step aside until it is done.
+    scene: {
+      begin(kind, plan) {
+        clearJob();
+        clearHerd(here);
+        front(here, false);
+        const { herd } = ANIMALS[here.id];
+        return scene3.begin(kind, plan, {
+          y: home(here),
+          herd: herd.map(([model]) => model),
+          herdOf: (id) => ANIMALS[id].herd.map(([model]) => model),
+          animal,
+          sway,
+          seed: here.i * 17 + 5,
+          camera: (what) => (photo = what),
+        });
+      },
+      ask: () => scene3.ask(),
+      down: (x, y) => scene3.down(x, y),
+      move: (x, y) => scene3.move(x, y),
+      up: () => scene3.up(),
+      step: () => scene3.step(),
+    },
     // Things to touch: homes, gaps, mud, or the road.
     targets() {
       if (mode === 'park')
@@ -1087,6 +889,7 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
           { id: 'hut', ...project(new Vector3(hutAt[0], 4, hutAt[2])) },
         ];
       if (mode === 'drive') return [{ id: 'truck', ...project(truck.position.clone().setY(1.4)) }];
+      if (scene3.look()) return scene3.targets();
       if (here?.gaps?.length) return here.gaps.map((one) => ({ id: one.i, ...project(one.at) }));
       if (washed)
         return mud.filter(({ left }) => left > 0).map(({ m }, i) => ({ id: i, ...project(m.getWorldPosition(new Vector3())) }));
@@ -1121,6 +924,7 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
       settled: view.t >= 1,
       ratio,
       herd: here?.herd.length ?? 0,
+      scene: scene3.state(),
       info: { ...renderer.info.render },
     }),
     dispose() {

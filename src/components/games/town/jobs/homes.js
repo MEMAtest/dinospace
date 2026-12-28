@@ -1,7 +1,7 @@
 import { JOB_SAY, homeSum, livesOn } from '../townWords.js';
 import { DEEP, HIGH, WIDE } from '../townModels.js';
 import { V, row } from '../../carnival/acts/actTools.js';
-import { makeChoose } from './jobKit.js';
+import { makeChoose } from '../../jobs/jobKit.js';
 
 // The animals wait in front with the number of their floor, or a sum for it. Each one goes to its own floor.
 export function homesJob(ctx, plan, { floors, floorY }, kept = []) {

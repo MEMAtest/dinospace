@@ -31,11 +31,12 @@ import {
   groundSaid,
 } from './parkWords.js';
 import { FOOD_MODEL, GROUND_PIC } from './parkModels.js';
+import { isScene } from './jobs/wildPlan.js';
 import { createParkWorld } from './parkWorld.js';
 
 const FACE = { penguin: 'emperor', fox: 'redfox' },
   face = (id) => FACE[id] ?? id,
-  JOB_PIC = { home: '🔨', feed: '🍎', count: '🔢', wash: '🫧' };
+  JOB_PIC = { home: '🔨', feed: '🍎', count: '🔢', wash: '🫧', hide: '👀', photo: '📷', family: '❤️', vet: '🩹' };
 
 const Card = ({ name, word, off, right, ground, image, pick }) => (
   <button
@@ -85,6 +86,7 @@ function Park({
     [touches, setTouches] = useState(0),
     [hut, setHut] = useState(null),
     [asked, setAsked] = useState(''),
+    [photos, setPhotos] = useState([]),
     [locked, setLocked] = useState(false);
   const host = useRef(null),
     world = useRef(null),
@@ -284,6 +286,13 @@ function Park({
       setWrong([]);
       misses.current = 0;
     }
+    setPhotos([]);
+    if (isScene(the.kind)) {
+      const lines = w.scene.begin(the.kind, the);
+      open({ do: 'scene' }, lines[0]);
+      setAsked(lines.join(' '));
+      lines.slice(1).forEach((line) => then(line));
+    }
     if (the.kind === 'feed') open({ do: 'food' }, askFood(the.id));
     if (the.kind === 'count') {
       w.count(the.id, the.n);
@@ -344,9 +353,15 @@ function Park({
     },
     [depart, helped, left, little, playSfx, say, soon, then],
   );
+  // The question once more. A scene knows itself what it is asking now.
+  const tell = useCallback(() => {
+    const [first, ...rest] = step?.do === 'scene' ? world.current.scene.ask() : [asked];
+    if (first) say(first);
+    rest.forEach((line) => then(line));
+  }, [asked, say, step, then]);
   const miss = (key, line) => {
     misses.current += 1;
-    setWrong((all) => [...all, key]);
+    if (key !== null) setWrong((all) => [...all, key]);
     playSfx?.('boing');
     store({ ...now.current, wrong: Math.min(9999, now.current.wrong + 1) });
     say(line);
@@ -467,6 +482,20 @@ function Park({
       } else if (event === 'arrive') {
         playSfx?.('success');
         begin();
+      } else if (event === 'photo') setPhotos((all) => [...all, detail]);
+      else if (event === 'scene') {
+        const { name, what } = detail;
+        if (name === 'sfx') playSfx?.(what);
+        else if (name === 'say') {
+          say(what[0]);
+          what.slice(1).forEach((line) => then(line));
+          setAsked(world.current.scene.ask().join(' '));
+        } else if (name === 'missed') miss(null, what);
+        else if (name === 'finished') {
+          bank();
+          setLocked(true);
+          finish(what.line);
+        }
       } else if (event === 'spot') {
         playSfx?.('pop');
         if (!detail) {
@@ -490,13 +519,13 @@ function Park({
           setTouches((n) => n + 1);
           return;
         }
-        if (hint === 1 && view === 'job') say(asked);
+        if (hint === 1 && view === 'job') tell();
         setHint((n) => n + 1);
       },
       hint ? (little ? 5000 : 9000) : view === 'drive' ? 3000 : 7000,
     );
     return () => clearTimeout(timer);
-  }, [active, asked, hint, little, say, step, tally, touches, view]);
+  }, [active, hint, little, step, tally, tell, touches, view]);
   useEffect(() => {
     if (!ready) return undefined;
     const put = () => {
@@ -522,7 +551,7 @@ function Park({
     return () => clearInterval(timer);
   }, [job.id, ready, view]);
   const pointing = active && hint > 0,
-    onCanvas = view === 'drive' || ['mend', 'wash'].includes(step?.do),
+    onCanvas = view === 'drive' || ['mend', 'wash', 'scene'].includes(step?.do),
     rightKey =
       step?.do === 'ground'
         ? ANIMALS[job.id].ground
@@ -553,7 +582,8 @@ function Park({
       if (i !== null) mend(i);
     } else if (step?.do === 'wash') {
       if (w.rub(x, y)) playSfx?.('swish');
-    } else if (step?.do === 'give') throwOne();
+    } else if (step?.do === 'scene' && !locked) w.scene.down(x, y);
+    else if (step?.do === 'give') throwOne();
   };
   // The park and a visit answer a whole tap, so nothing new can appear under a finger that is still down.
   const tap = (clientX, clientY) => {
@@ -574,6 +604,7 @@ function Park({
     if (!event.isPrimary || !event.buttons || !world.current) return;
     const [x, y] = spotOf(event);
     if (view === 'drive') world.current.hold(true, x);
+    else if (step?.do === 'scene') world.current.scene.move(x, y);
     else if (step?.do === 'wash') {
       if (hint) setHint(0);
       world.current.rub(x, y);
@@ -583,6 +614,7 @@ function Park({
     if (event.pointerId !== finger.current) return;
     finger.current = null;
     world.current?.hold(false);
+    world.current?.scene.up();
     setTouches((n) => n + 1);
   };
   useEffect(() => {
@@ -600,7 +632,8 @@ function Park({
     } else if (step?.do === 'mend' && !locked && !event.repeat) {
       const [one] = w.targets();
       if (one) mend(one.id);
-    } else if (step?.do === 'give' && !event.repeat) throwOne();
+    } else if (step?.do === 'scene' && !locked && !event.repeat) w.scene.step();
+    else if (step?.do === 'give' && !event.repeat) throwOne();
     else if (step?.do === 'wash') {
       const [one] = w.targets();
       if (one) w.rub(one.x, one.y);
@@ -758,7 +791,7 @@ function Park({
             disabled={locked}
             onClick={() => {
               setTouches((n) => n + 1);
-              say(asked);
+              tell();
             }}
             aria-label={`Hear it again: ${asked}`}
           >
@@ -768,6 +801,13 @@ function Park({
             </span>
             {!soundOn && <em>{asked}</em>}
           </button>
+        )}
+        {view === 'job' && photos.length > 0 && (
+          <p className="wp-photos" aria-hidden="true">
+            {photos.map((src, i) => (
+              <img key={i} src={src} alt="" />
+            ))}
+          </p>
         )}
         {view === 'job' && cards && (
           <div className="wp-tray" role="group" aria-label="Choose one" data-numbers={typeof rightKey === 'number' || undefined}>

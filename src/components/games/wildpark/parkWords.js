@@ -1,4 +1,5 @@
 import { ANIMALS, FENCE, ORDER } from './parkPlan.js';
+import { HIDES } from './jobs/wildPlan.js';
 
 // Everything the park says. Short, spoken and true.
 export const NAME = Object.freeze({
@@ -66,6 +67,49 @@ export const give = (n) => `Give them ${COUNT[n]}!`;
 export const askShare = (there, each) => `There are ${COUNT[there]} of them. Give them ${COUNT[each]} each. How many is that?`;
 export const askCount = (id) => `How many ${many(id)} can you see?`;
 export const askWash = (id) => `This ${NAME[id][0]} is all muddy! Rub it clean.`;
+
+// The jobs with a scene of their own.
+export const JOB_SAY = Object.freeze({
+  hide: 'Somebody is hiding! Listen, and find them.',
+  hideNext: 'You found one! Where is the next one?',
+  hideNo: 'Nobody here! Listen again.',
+  hideDone: 'You found them all!',
+  photoNo: 'Count them, and try again.',
+  photoDone: 'What lovely pictures!',
+  family: 'The babies are lost! Take each one to its mum.',
+  familyNo: 'That is not my baby!',
+  familyDone: 'Every baby is with its mum!',
+  vet: 'Ouch! Put on the plasters. Find the same shape.',
+  vetSums: 'Ouch! Put on the plasters. Work out the sums!',
+  vetNo: 'Find the same shape.',
+  vetDone: 'All better! Thank you, doctor!',
+});
+// `clue`: what it is, what it is and how big, or only what it is not.
+export const behind = (what, size) => `It is behind the ${size ? `${size} ` : ''}${what}!`;
+export const notBehind = (a, b) => `It is not behind a ${a}, and not behind a ${b}.`;
+export const something = (size) => `It is behind something ${size}.`;
+export const hideClue = ({ what, size }, clue) =>
+  clue === 'what'
+    ? [behind(what)]
+    : clue === 'both'
+      ? [behind(what, size)]
+      : [notBehind(...HIDES.filter((one) => one !== what)), something(size)];
+export const sumSaid = ([a, op, b]) => `${big(COUNT[a])} ${op === '+' ? 'add' : 'take away'} ${COUNT[b]}.`;
+export const askPhoto = ({ n, sum }) =>
+  sum ? `Take a picture of ${COUNT[sum[0]]} add ${COUNT[sum[2]]}!` : `Take a picture of ${COUNT[n]}!`;
+export const BABY = Object.freeze({
+  zebra: 'A baby zebra is called a foal.',
+  giraffe: 'A baby giraffe is called a calf.',
+  elephant: 'A baby elephant is called a calf.',
+  lion: 'A baby lion is called a cub.',
+  penguin: 'A baby penguin is called a chick.',
+  camel: 'A baby camel is called a calf.',
+  monkey: 'A baby snow monkey rides on its mum’s back.',
+  seal: 'A baby seal is called a pup.',
+  macaw: 'A baby macaw is called a chick.',
+  fox: 'A baby fox is called a cub.',
+  jaguar: 'A baby jaguar is called a cub.',
+});
 
 // Three facts for every animal. Most were already recorded for World Quest.
 export const FACT = Object.freeze({
@@ -140,6 +184,9 @@ export const NATURE = Object.freeze(
   ].map(([id, name, fact]) => Object.freeze({ id, name, fact })),
 );
 
+// Every two numbers from one that make at most `top`.
+const pairs = (top) =>
+  Array.from({ length: top - 1 }, (_, i) => i + 1).flatMap((a) => Array.from({ length: top - a }, (_, j) => [a, j + 1]));
 const each = (make) => ORDER.map(make);
 export const PARK_LINES = Object.freeze([
   ...new Set([
@@ -160,6 +207,14 @@ export const PARK_LINES = Object.freeze([
       [3, 3],
     ].map(([a, b]) => askShare(a, b)),
     ...each(askCount),
+    ...Object.values(JOB_SAY),
+    ...Object.values(BABY),
+    ...HIDES.flatMap((what) => [behind(what), behind(what, 'big'), behind(what, 'small')]),
+    ...HIDES.map((what) => notBehind(...HIDES.filter((one) => one !== what))),
+    ...['big', 'small'].map(something),
+    ...[1, 2, 3, 4, 5].map((n) => askPhoto({ n })),
+    ...pairs(5).map(([a, b]) => askPhoto({ sum: [a, '+', b] })),
+    ...pairs(10).flatMap(([a, b]) => [sumSaid([a, '+', b]), ...(a > 1 ? [sumSaid([a + b, '−', b])] : [])]),
     ...each(askWash),
     ...Object.values(FACT).flat(),
     ...NATURE.map(({ fact }) => fact),

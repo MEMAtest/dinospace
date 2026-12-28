@@ -31,7 +31,8 @@ import { makeLand } from './townLand.js';
 import { makeStars } from './townStars.js';
 import { makeSparks } from './townSparks.js';
 import { makePanes } from './townPanes.js';
-import { createJobStage } from './jobs/jobStage.js';
+import { createJobStage } from '../jobs/jobStage.js';
+import { TOWN_JOBS } from './jobs/townJobs.js';
 import {
   BASE,
   DEEP,
@@ -670,7 +671,8 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', on 
         local: (line) => line.applyMatrix4(back4.copy(rig.matrixWorld).invert()),
       },
       {
-        rig,
+        rig: () => rig,
+        makers: TOWN_JOBS,
         on: (name, what) => on('job', { name, what }),
         size: {
           get width() {
