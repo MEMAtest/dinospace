@@ -95,6 +95,7 @@ export function useTalk(soundOn) {
   const stop = useCallback(() => {
     queue.current = [];
     drop();
+    setWords('');
     jobs.current.forEach(clearTimeout);
     jobs.current.clear();
   }, [drop]);

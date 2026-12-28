@@ -15,6 +15,51 @@ export const WONDERS = Object.freeze([
   W('mud', 90, -22, 9, '🟤', 'Splish, splosh! Somebody is having a mud bath!'),
   W('lava', 90, -55, 11, '🌋', 'Hot lava! Look at it glow, but do not touch!'),
 ]);
+// Behind the tall ones he would be out of sight. [how far to each side of the middle, how far back] nobody can ride.
+const HIDES = {
+  mushrooms: [2, 7],
+  amber: [0, 3],
+  geysers: [1, 3],
+  fossil: [0, 4],
+  waterfall: [8, 40],
+  crystals: [1, 7],
+  flower: [0, 6],
+  lava: [2, 8],
+};
+// Where he is, seen from the nearest part of the wonder.
+export function besideWonder({ id, at: [x, z] }, px, pz) {
+  const [wide, back] = HIDES[id] ?? [0, 0],
+    dx = px - Math.min(x + wide, Math.max(x - wide, px)),
+    dz = pz - Math.min(z, Math.max(z - back, pz));
+  return { dx, dz, far: Math.hypot(dx, dz), mid: [x, z - back / 2] };
+}
+// Moves him round it on the side where he wants to be. `rider`: x, z, to (or nothing) and speed.
+export function roundWonder(one, rider, dt) {
+  const least = one.near - 2.6;
+  let { dx, dz, far, mid } = besideWonder(one, rider.x, rider.z);
+  if (far >= least) return;
+  if (rider.to) {
+    const [mx, mz] = mid;
+    let d = Math.atan2(rider.to[0] - mx, rider.to[1] - mz) - Math.atan2(rider.x - mx, rider.z - mz);
+    d -= Math.round(d / (Math.PI * 2)) * Math.PI * 2;
+    // He is behind it and wants to come to the front: straight through does not work, so round the nearest side.
+    if (dz < 0 && rider.to[1] > rider.z + 2 && Math.abs(d) < 0.6) d = rider.x < mx ? 1 : -1;
+    if (Math.abs(d) > 0.12) {
+      const a = Math.atan2(dx, dz),
+        go = Math.sign(d) * dt * rider.speed * 0.8;
+      rider.x += Math.cos(a) * go;
+      rider.z -= Math.sin(a) * go;
+      ({ dx, dz, far } = besideWonder(one, rider.x, rider.z));
+    }
+  }
+  // Right in the middle of it: out at the front.
+  if (far < 0.01) {
+    rider.z = one.at[1] + least;
+    return;
+  }
+  rider.x += (dx / far) * (least - far);
+  rider.z += (dz / far) * (least - far);
+}
 export const WONDER_IDS = Object.freeze(WONDERS.map(({ id }) => id));
 export const wonderOf = (id) => WONDERS.find((one) => one.id === id);
 // The nearest one that he has not found yet.

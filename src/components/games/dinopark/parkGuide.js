@@ -78,7 +78,9 @@ export function makeGuide(stage) {
         size = narrow ? 0.72 : 0.92,
         // In front of its nose. Further away when it points up the picture, where his head would hide it.
         r = from.big * 1.75 + size * 1.6 + Math.max(0, -Math.cos(turn)) * 1.7 + push,
-        x = from.x + Math.sin(turn) * r,
+        // On a narrow screen it stays inside the picture.
+        side = ((1.05 * stage.size.width) / stage.size.height) * 8.4 - 1.3,
+        x = from.x + Math.min(side, Math.max(-side, Math.sin(turn) * r)),
         z = from.z + Math.cos(turn) * r,
         free = others.every(([a, b]) => Math.hypot(a - x, b - z) > ROOM && !(Math.abs(a - x) < 1.6 && b > z && b - z < 5));
       clear += ((free ? 1 : 0) - clear) * Math.min(1, dt * 9);

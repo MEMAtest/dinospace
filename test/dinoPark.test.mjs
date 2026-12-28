@@ -19,7 +19,7 @@ import { FIRST, FOODS, ORDER, PARK, PRINTS, SKELETONS } from '../src/components/
 import { ALL, GOOD, OTHERS, WORDS, isScene, kindsOf } from '../src/components/games/dinopark/jobs/dinoPlan.js';
 import { JOB_SAY, PARK_LINES, bring, iWant, wants } from '../src/components/games/dinopark/parkSay.js';
 import { wayFor } from '../src/components/games/dinopark/parkWay.js';
-import { WONDERS, WONDER_IDS, nextWonder } from '../src/components/games/dinopark/wonderList.js';
+import { WONDERS, WONDER_IDS, besideWonder, nextWonder, roundWonder } from '../src/components/games/dinopark/wonderList.js';
 import { DINO_IDS } from '../src/components/games/dinos/dinos.js';
 
 const box = () => {
@@ -295,4 +295,31 @@ test('The arrow brings a lost child back to the footprints, and never gives the 
   // A trail that turned out wrong is no way any more.
   legs[1].done = true;
   assert.deepEqual(wayFor(legs, at, 11, -24), at);
+});
+
+test('he can ride round every wonder, but never behind a tall one where nobody sees him', () => {
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
+    spot = ({ at: [x, z] }, i) => [clamp(x + Math.sin((i * Math.PI) / 8) * 20, -64, 100), clamp(z + Math.cos((i * Math.PI) / 8) * 20, -62, 44)],
+    free = ([x, z]) => WONDERS.every((one) => besideWonder(one, x, z).far >= one.near - 2.5);
+  for (const one of WONDERS)
+    for (let i = 0; i < 16; i += 1)
+      for (let j = 0; j < 16; j += 1) {
+        const [from, to] = [spot(one, i), spot(one, j)];
+        if (i === j || !free(from) || !free(to)) continue;
+        const rider = { x: from[0], z: from[1], to, speed: 9.5 };
+        let steps = 0;
+        for (; steps < 900; steps += 1) {
+          const [dx, dz] = [to[0] - rider.x, to[1] - rider.z],
+            far = Math.hypot(dx, dz);
+          if (far < 1) break;
+          rider.x += (dx / far) * (9.5 / 60);
+          rider.z += (dz / far) * (9.5 / 60);
+          for (const each of WONDERS) roundWonder(each, rider, 1 / 60);
+        }
+        assert.ok(steps < 900, `${one.id}: stuck between ${from} and ${to}`);
+      }
+  const fall = WONDERS.find(({ id }) => id === 'waterfall'),
+    behind = { x: -50, z: -61, to: null, speed: 0 };
+  roundWonder(fall, behind, 1 / 60);
+  assert.ok(besideWonder(fall, behind.x, behind.z).far > 8);
 });

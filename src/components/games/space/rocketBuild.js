@@ -159,11 +159,11 @@ const BODY = (k, g, id, c, paint) => {
   g.add(porthole(k, id));
   for (let i = 0; i < 3; i += 1) leg(k, g, (i / 3) * TAU + TAU / 3);
   if (id === 'ring') {
-    const o = k.hoop(g, 1.9, 0.16, GOLD, 0, 2.3, 0);
+    const o = k.hoop(g, 1.9, 0.16, GOLD, 0, 2.02, 0);
     // It hangs low and leans, so that from the front it is a ring and not a stick.
     o.rotation.set(Math.PI / 2 - 0.42, 0.16, 0);
     o.scale.z = 0.5;
-    const p = k.hoop(g, 2.24, 0.09, WHITE, 0, 2.3, 0);
+    const p = k.hoop(g, 2.24, 0.09, WHITE, 0, 2.02, 0);
     p.rotation.copy(o.rotation);
     p.scale.z = 0.5;
   }

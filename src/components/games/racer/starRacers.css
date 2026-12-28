@@ -628,3 +628,12 @@
     transition: none !important;
   }
 }
+/* An upright tablet: smaller buttons, so that they stand under the kart and not on it. */
+@media (min-aspect-ratio: 3/5) and (max-aspect-ratio: 4/5) {
+  .sr-game .sr-dock .sr-go {
+    width: clamp(110px, 20vmin, 160px);
+  }
+  .sr-game .sr-dock .sr-kart {
+    width: clamp(66px, 16vmin, 130px);
+  }
+}

@@ -354,8 +354,9 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
     let fov = clamp(Math.max(54, wide), 54, 86);
     if (mode === 'garage') {
       fov = aspect < 0.8 ? 58 : 42;
-      wantAt.set(0, 502.6, 9.4);
-      wantLook.set(0, stage.lift, 0);
+      const low = aspect < 0.8 ? clamp(aspect * 7 - 1.9, 1, 3.4) : 0; // higher in the picture, above the button
+      wantAt.set(0, 502.6 - low * 0.4, 9.4 + low * 1.3);
+      wantLook.set(0, stage.lift - low, 0);
     } else if (mode === 'won') {
       view += dt;
       const a = 0.55 + Math.sin(view * 0.35) * 0.35;

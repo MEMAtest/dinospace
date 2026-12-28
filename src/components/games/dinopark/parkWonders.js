@@ -4,7 +4,7 @@ import { buildAny } from '../critters/things.js';
 import { createDino } from '../dinos/dinoActor.js';
 import { clamp, odd, smooth } from '../dinos/stage.js';
 import { TAU } from '../worldquest/questKit.js';
-import { WONDERS, nextWonder } from './wonderList.js';
+import { WONDERS, nextWonder, besideWonder, roundWonder } from './wonderList.js';
 import { STANDS } from './wonderModels.js';
 
 const WATER = ['#ffffff', '#bff0ff', '#6fd8f7'],
@@ -355,7 +355,7 @@ export function makeWonders(stage, { on }) {
     // `free`: he is riding, and nothing else is going on.
     tick(dt, clock, rider, free) {
       for (const one of all) {
-        const far = Math.hypot(one.at[0] - rider.x, one.at[1] - rider.z);
+        const { far } = besideWonder(one, rider.x, rider.z);
         one.root.visible = far < 72;
         if (far > AWAKE) continue;
         const near = clamp((one.near + 9 - far) / 9, 0, 1);
@@ -375,20 +375,7 @@ export function makeWonders(stage, { on }) {
     },
     // The middle of a wonder is no place to ride through: he goes round it, on the side where he wants to be.
     keepOut(rider, dt) {
-      for (const one of all) {
-        const [x, z] = one.at,
-          far = Math.hypot(rider.x - x, rider.z - z),
-          least = one.near - 2.6;
-        if (far >= least) continue;
-        let a = Math.atan2(rider.x - x, rider.z - z);
-        if (rider.to) {
-          let d = Math.atan2(rider.to[0] - x, rider.to[1] - z) - a;
-          d -= Math.round(d / TAU) * TAU;
-          if (Math.abs(d) > 0.12) a += (Math.sign(d) * dt * rider.speed * 0.8) / least;
-        }
-        rider.x = x + Math.sin(a) * least;
-        rider.z = z + Math.cos(a) * least;
-      }
+      for (const one of all) roundWonder(one, rider, dt);
     },
     spots: () => WONDERS.map(({ id, at, near }) => ({ id, at, near, found: found.includes(id) })),
     dispose: () => dinos.forEach((one) => one.leave()),
