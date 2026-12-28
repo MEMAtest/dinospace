@@ -61,10 +61,10 @@
 .ms-words {
   position: absolute;
   left: 50%;
-  bottom: 12px;
+  top: 12px;
   transform: translateX(-50%);
   z-index: 3;
-  max-width: 92%;
+  max-width: 60%;
   margin: 0;
   padding: 8px 16px;
   border-radius: 14px;
@@ -112,5 +112,11 @@
 @media (prefers-reduced-motion: reduce) {
   .ms-next {
     animation: none;
+  }
+}
+@media (max-height: 460px) {
+  .ms-end {
+    justify-content: flex-end;
+    padding-right: max(18px, env(safe-area-inset-right));
   }
 }

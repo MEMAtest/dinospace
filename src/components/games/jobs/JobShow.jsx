@@ -9,7 +9,7 @@ const EARLY = 600; // a finger that is still on the cards does not ring the bell
 
 // One trick on a stage of its own: the screen that every game with such tricks shares.
 // `plan.kind`: which one. `makeWorld(canvas, options)`: its stage (see showStage.js). `phaseOf(state)`: what he is doing now;
-// `isOpen(phase)`: is it his turn? `onDone(misses)`: it is done, before the button comes. `onNext()`: he goes on.
+// `isOpen(phase)`: is it his turn? `faceOf(state)`: a picture of what is asked for, if there is one. `onDone(misses)`: it is done, before the button comes. `onNext()`: he goes on.
 export default function JobShow({
   plan,
   makeWorld,
@@ -21,6 +21,7 @@ export default function JobShow({
   soundOn,
   phaseOf,
   isOpen,
+  faceOf,
   playSfx,
   onMissed,
   onDone,
@@ -33,12 +34,14 @@ export default function JobShow({
     hear = useRef(null),
     finger = useRef(null),
     began = useRef(0),
-    misses = useRef(0);
+    misses = useRef(0),
+    lost = useRef(0);
   const [ready, setReady] = useState(false),
     [done, setDone] = useState(false),
     [hint, setHint] = useState(0),
     [touches, setTouches] = useState(0),
-    [phase, setPhase] = useState('');
+    [phase, setPhase] = useState(''),
+    [face, setFace] = useState(null);
   const talk = useTalk(soundOn),
     { say } = talk;
   useEffect(() => keepVoices(lines), [lines]);
@@ -111,10 +114,11 @@ export default function JobShow({
         if (one) Object.assign(mark.current.style, { left: `${one.x}px`, top: `${one.y}px` });
       }
       setPhase(phaseOf(now));
+      setFace(faceOf?.(now) ?? null);
       onRound?.(now.round);
     }, 100);
     return () => clearInterval(timer);
-  }, [done, onRound, phaseOf, ready]);
+  }, [done, faceOf, onRound, phaseOf, ready]);
   // First he hears it once more, and then a hand shows him where. It never does it for him.
   const [was, setWas] = useState('');
   if (was !== phase) {
@@ -131,7 +135,8 @@ export default function JobShow({
     if (!waits || hint > 1) return undefined;
     const timer = setTimeout(
       () => {
-        if (hint === 0) again();
+        // In the middle of his song it does not start again: then only the hand helps.
+        if (hint === 0 && !world.current?.state().done) again();
         setHint((n) => n + 1);
       },
       hint ? (little ? 5000 : 8000) : little ? 7000 : 10000,
@@ -153,15 +158,24 @@ export default function JobShow({
         if (performance.now() - began.current < EARLY) return;
         finger.current = event.pointerId;
         const box = event.currentTarget.getBoundingClientRect();
-        setHint(0);
-        setTouches((n) => n + 1);
-        world.current?.down(event.clientX - box.left, event.clientY - box.top);
+        if (world.current?.down(event.clientX - box.left, event.clientY - box.top)) {
+          lost.current = 0;
+          setHint(0);
+          setTouches((n) => n + 1);
+          return;
+        }
+        // He touches something that does nothing: soon the hand shows him the right place.
+        if (!world.current || !isOpen(phaseOf(world.current.state()))) return;
+        lost.current += 1;
+        if (lost.current < 3) return;
+        lost.current = 0;
+        setHint(2);
       },
       onPointerUp: lift,
       onPointerCancel: lift,
       onPointerLeave: lift,
     };
-  }, []);
+  }, [isOpen, phaseOf]);
 
   return (
     <div
@@ -192,7 +206,7 @@ export default function JobShow({
             again();
           }}
         >
-          <i aria-hidden="true">{picture}</i>
+          <i aria-hidden="true">{face ?? picture}</i>
           <Volume2 aria-hidden="true" />
         </button>
       )}

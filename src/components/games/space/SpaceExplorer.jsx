@@ -52,6 +52,7 @@ function Space({
     bar = useRef(null),
     finger = useRef(null),
     misses = useRef(0),
+    lost = useRef(0),
     wanted = useRef(null),
     { say, then, left, soon, stop } = useCrew(soundOn);
   const store = useCallback(
@@ -425,8 +426,15 @@ function Space({
     setHint(0);
     if (view === 'yard') return;
     if (holding) w.hold(true, x, y);
-    else if (step === 'camp') w.camp.down(x, y);
-    else if (view === 'walk') w.walkTo(x, y);
+    else if (step === 'camp') {
+      if (w.camp.down(x, y)) lost.current = 0;
+      else lost.current += 1;
+      // Again and again he touches something that does nothing: the hand shows him where.
+      if (lost.current > 2) {
+        lost.current = 0;
+        setHint(2);
+      }
+    } else if (view === 'walk') w.walkTo(x, y);
   };
   // The map answers a whole tap, so nothing new can appear under a finger that is still down.
   const wholeTap = useWholeTaps(view, (clientX, clientY) => {
