@@ -70,7 +70,7 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 
 It was always the same: build a word, watch it appear. Now after every three words there is one trick on a little stage, and then the words go on.
 
-- **Four tricks take turns** (`games/magicwords/tricks/`): `swap.js` (change one letter and the thing turns into another), `hop.js` (cross the river on the right words or letters), `feed.js` (who eats what sounds the same?), `card.js` (read the card, then find the thing). Each has three rounds.
+- **Four tricks take turns** (`games/magicwords/tricks/`): `swap.js` (change one letter and the thing turns into another), `hop.js` (help a friend over the water, letter by letter, in the order of the word), `feed.js` (the monster eats what starts the same; for Amari, what rhymes), `card.js` ("big red bus": find it; Amari reads the card himself). Each has three rounds.
 - **Code:** `trickPlan.js` decides (pure, tested), with the save `words_tricks_v1` (`n`, `level`, `streak`, `words`). `trickWords.js` has every line, `wordThings.js` the extra models, `trickWorld.js` the wooden stage, `WordTricks.jsx` the screen. `Turns` in `MagicWords.jsx` goes from words to trick and back.
 - **One stage for all such tricks:** `games/jobs/showStage.js` (the 3D stage) and `games/jobs/JobShow.jsx` with `jobShow.css` (his fingers, the hint, the speaker button, the end). The memory show uses them as well. `faceOf(state)` puts a picture of what is asked for on the speaker button.
 - `down()` of a trick says whether the touch did something. Three touches in a row that did nothing bring the hand.
