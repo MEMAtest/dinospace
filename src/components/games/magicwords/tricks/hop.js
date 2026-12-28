@@ -42,9 +42,10 @@ export function hopTrick(ctx, plan, lend, kept) {
   const rounds = makeRounds(ctx, plan, {
     kept,
     line: () => ask(),
-    begin(one) {
+    // `had`: so many letters he had hopped already.
+    begin(one, n, had) {
       round = one;
-      at = 0;
+      at = had ?? 0;
       sunk = null;
       const first = -((one.word.length - 1) / 2) * along;
       stones = one.steps.flatMap((letters, step) =>
@@ -75,7 +76,8 @@ export function hopTrick(ctx, plan, lend, kept) {
           };
         }),
       );
-      him = rounds.own(ctx.friend(one.who, ...start, 0.92));
+      const on = here();
+      him = rounds.own(ctx.friend(one.who, ...(on ? [on.home[0], 0.32, on.home[2]] : start), 0.92));
       goal = rounds.own(lend.thing(one.word));
       goal.position.set(...place(shore + 0.35, 0, 0.05));
       goal.scale.setScalar(up ? 1 : 1.1);
@@ -147,7 +149,7 @@ export function hopTrick(ctx, plan, lend, kept) {
     },
     step: () => rounds.open() && hopTo(right()),
     targets: () => (rounds.open() && right() ? [ctx.project(right().at)] : []),
-    keep: rounds.keep,
+    keep: () => rounds.keep(at),
     state: () => ({ ...rounds.state(at), word: round.word, sunk: sunk?.letter ?? null }),
     tick(dt, clock) {
       ctx.swing(him, clock, 1);

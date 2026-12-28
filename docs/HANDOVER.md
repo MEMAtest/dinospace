@@ -74,6 +74,9 @@ It was always the same: build a word, watch it appear. Now after every three wor
 - **Code:** `trickPlan.js` decides (pure, tested), with the save `words_tricks_v1` (`n`, `level`, `streak`, `words`). `trickWords.js` has every line, `wordThings.js` the extra models, `trickWorld.js` the wooden stage, `WordTricks.jsx` the screen. `Turns` in `MagicWords.jsx` goes from words to trick and back.
 - **One stage for all such tricks:** `games/jobs/showStage.js` (the 3D stage) and `games/jobs/JobShow.jsx` with `jobShow.css` (his fingers, the hint, the speaker button, the end). The memory show uses them as well. `faceOf(state)` puts a picture of what is asked for on the speaker button.
 - `down()` of a trick says whether the touch did something. Three touches in a row that did nothing bring the hand.
+- **Turning the screen** builds the stage again: `keep()` gives how far he is inside a round, `begin(round, n, had)` puts it back (`jobs/rounds.js`).
+- `touched()` in `jobs/jobKit.js`: all of a thing can be touched up to its edges, not only its middle.
+- **Feeding is fair for Askia:** he gets only things he can name at once (`FOOD.start`), and nothing that would be right by another name (`ALSO`). A mug and a cup never come together.
 - **To add a trick:** `TRICKS` and its plan in `trickPlan.js`, a maker in `trickWorld.js`, words in `trickWords.js`, then the voices.
 
 ## Space Explorer: four missions with the aliens (v244)

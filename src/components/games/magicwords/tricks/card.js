@@ -1,5 +1,5 @@
 import { V, row } from '../../carnival/acts/actTools.js';
-import { cheer, makeRounds } from './trickBits.js';
+import { cheer, makeRounds, touched } from './trickBits.js';
 import { TRICK_SAY, called } from './trickWords.js';
 import { phrase } from './trickPlan.js';
 
@@ -78,7 +78,7 @@ export function cardTrick(ctx, plan, lend, kept) {
     ask,
     down(px, py) {
       if (!rounds.open()) return false;
-      const hit = ctx.pick(px, py, them, 0.16);
+      const hit = touched(ctx, px, py, them, 0.16);
       if (hit) choose(hit);
       return Boolean(hit);
     },

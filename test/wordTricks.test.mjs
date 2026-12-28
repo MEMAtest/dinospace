@@ -95,6 +95,8 @@ test('feed: what is good is good, and nothing else on the plates is', () => {
       assert.equal(all.length, little ? 2 + Math.min(1, level) : 4);
       different(all);
       assert.ok(!all.includes(like));
+      // They look the same, so one of them would be a riddle.
+      assert.ok(![like, ...all].includes('mug') || ![like, ...all].includes('cup'), all.join());
       const lists = by === 'rhyme' ? RHYMES : STARTS;
       all.forEach((one) => {
         assert.equal(

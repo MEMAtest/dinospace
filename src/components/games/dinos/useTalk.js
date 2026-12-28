@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { speakGuide, stopGuide } from '../../../data/guideVoice.js';
 
 // Says things one after another. Each one waits until the one before it has really ended.
-// An item is a line, or { sound: a clip }, or { run: something to do }, or { wait: seconds }.
+// An item is a line, or { sound: a clip, words: what to show with the sound off }, or { run: something to do }, or { wait: seconds }.
 // With the sound off, `words` is the line he would have heard, to be shown instead.
 export function useTalk(soundOn) {
   const [words, setWords] = useState('');
@@ -54,8 +54,9 @@ export function useTalk(soundOn) {
       }
       const long = item.sound ? 1 : item.split(/\s+/).length;
       if (!loud.current) {
-        if (!item.sound) setWords(item);
-        within(item.sound ? 0.5 : 0.5 + long * 0.26);
+        const text = item.words ?? (item.sound ? '' : item);
+        if (text) setWords(text);
+        within(item.words ? 1.6 : item.sound ? 0.5 : 0.5 + long * 0.26);
         return;
       }
       // A recording that never says it has ended must not hold up the game.
