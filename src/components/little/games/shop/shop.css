@@ -13,7 +13,7 @@
 .sh-top:disabled{opacity:.4}
 .sh-ask{background:#0ea5e9;border-color:#fff;color:#fff}
 .sh-ask i{font:900 clamp(23px,4vmin,34px)/1 system-ui;font-style:normal}
-.sh-stage{position:relative;flex:1;min-height:0;overflow:hidden;background:var(--air)}
+.sh-stage{position:relative;flex:1;min-height:0;overflow:hidden;overflow:clip;background:var(--air)}
 .sh-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .sh-spot{position:absolute;pointer-events:none}
 .sh-game .sh-good{position:absolute;translate:-50% -50%;border-radius:22px;touch-action:none;cursor:grab}
