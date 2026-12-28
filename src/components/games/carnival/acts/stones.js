@@ -44,7 +44,7 @@ export function stonesAct(ctx, plan, big) {
       return { i, r, id, g, sign, sink: 0, at: V(...place3(i, r, 0.4)) };
     }),
   );
-  const start = up ? [0, 0.1, mid + deep / 2 + 0.8] : [-wide / 2 - 0.75, 0.1, mid],
+  const start = up ? [0, 0.1, mid + deep / 2 + 1.9] : [-wide / 2 - 0.75, 0.1, mid],
     end = up ? [0, 0.1, mid - deep / 2 - 0.8] : [wide / 2 + 0.75, 0.1, mid],
     frog = ctx.friend('frog', ...start, 1.05);
   let n = 0,
@@ -108,7 +108,8 @@ export function stonesAct(ctx, plan, big) {
     look: {
       wide: up ? Math.max(wide, shown.length * 1.35) + 1.2 : wide + 2.6,
       high: 4.2,
-      near: mid + deep / 2 + (up ? 1.6 : 0.2),
+      lean: up ? undefined : 0.6, // from higher up, so the rows are well apart
+      near: mid + deep / 2 + (up ? 2.7 : 0.2),
     },
     ask: () => [ASK.stones],
     down(px, py) {

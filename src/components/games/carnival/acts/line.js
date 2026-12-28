@@ -56,7 +56,14 @@ export function lineAct(ctx, plan) {
     return true;
   };
   const free = () => (over ? [] : things.filter((one) => one.g)),
-    carry = makeCarry(ctx, { things: free, spots, give, lift: 0.8 * large, touch: () => ctx.sfx('tap') });
+    carry = makeCarry(ctx, {
+      things: free,
+      spots,
+      give,
+      fits: (one, spot) => one.id === at(unit, spot.id),
+      lift: 0.8 * large,
+      touch: () => ctx.sfx('tap'),
+    });
   const next = () => {
     const spot = spots()[0];
     return spot && { thing: free().find((one) => one.id === at(unit, spot.id)), spot };
