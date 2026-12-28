@@ -70,6 +70,7 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 
 The parent's bar for every game is the look of the old Rocket Builder: glossy paint, gold trim, rivets, a rich painted place around it. Polish comes before new features.
 
+- **Game cards are painted pictures, never a picture of the game** (`public/art/catalog-v3/game-<id>.webp`, 640 x 427, see-through, the thing on a cloud with golden stars). A new card is put together from the painted things we have: `src/assets/memory-match`, and older cards in the git history (`git log --all -- public/art/catalog-v3`).
 - **One paint and one room for all 3D games:** `shared/polish.js`. `glossy()` is the paint (a clear coat, but not on ground, dark things, skin or hair); `brightRoom(renderer, scene, air)` gives it something to reflect. A new 3D game uses both.
 - **Round shapes:** `questKit({ low: true })` is now "soft" (rounder) on good devices and stays light on weak ones (`isLightDevice`). `makeKit({ low: true })` by itself is still the lightest, for the train board.
 - **`shared/stagePad.js`:** the blue stage with rings of light under the rocket, the racing car and (flat, `floorPad`) in the German Garage.
