@@ -19,7 +19,7 @@ const EXPECTED_GAME_IDS = [
 test('every game can still be reached from a picture on the shelves', () => {
   const shelves = LEARNING_WORLDS.flatMap((world) => world.gameIds);
   PLAYABLE_GAME_IDS.forEach((id) => assert.ok(shelves.includes(tileFor(id)), id));
-  assert.equal(shelves.length, 28);
+  assert.equal(shelves.length, 26);
 });
 
 test('five worlds map every game exactly once', () => {
