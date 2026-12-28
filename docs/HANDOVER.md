@@ -73,6 +73,7 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - **Five kinds of asking**, taking turns: turn the hands to the time; choose the clock that fits; stop the running clock at the right moment; what do we do at this time?; so many hours later. Five levels: o'clock, half past, quarters, digital time, "3 hours later". Askia has the short hand only. A level goes up after four good moments and down after two poor ones.
 - Nothing starts by itself: the clock runs only after the green button, and he goes on himself.
 - Code: `src/components/games/time/` — `dayPlan.js` (days, hours, questions, save `<id>_time_days_v1`; no pictures, tested in `test/timeDays.test.mjs`), `dayWords.js`, `dayKids.js` (the brothers and their clothes), `daySets.js` (19 places), `dayScenes.js` (what can be done there), `dayStreet.js` (road, hills, sky by the hour), `dayWorld.js`, `dayGame.js` (what happens next), `useDay.js`, `TimeTeller.jsx`, `DayAsk.jsx`, `DayPicker.jsx`, `DayClock.jsx` + `Hands.jsx` + `dayMaths.js` (the clock itself), `time.css`. Postcards: `public/art/days/`.
+- A clock stopped too late starts again from where it began, a second tap on Play within 0.7 s is not a stop, and a touch that turns no hand is not an answer. Photos are not saved: after a break small signs stand in for them at the party.
 - The old progress sets the first level. Clock badges come after the first, third and sixth day; old ones stay.
 
 ## Eagle Eyes is a safari (v234, 28 December 2026)
