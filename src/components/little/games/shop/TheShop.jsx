@@ -13,12 +13,16 @@ import { Icon } from './ShopIcons.jsx';
 import { Coin, Count, Slots } from './ShopPay.jsx';
 import { Shops, Treats } from './ShopCards.jsx';
 import ShopHelp from './ShopHelp.jsx';
+import { isJob, jobDone, jobKind } from './jobs/jobPlan.js';
+import { JOB_NAMES } from './jobs/jobWords.js';
+import { useShopJob } from './jobs/useShopJob.js';
 import TogetherShop from './TogetherShop.jsx';
 import TogetherButton from '../../together/TogetherButton.jsx';
 import './shop.css';
 import './togetherShop.css';
 
 const petArt = (pet) => `/art/rescue-animals-v2/animal-${pet}.webp`;
+const JOB_PIC = { scales: '⚖️', shelf: '🧺', gift: '🎁', bags: '🛍️' };
 const centreOf = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 
 const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange, onTogether }) => {
@@ -26,7 +30,7 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
   const [save, setSave] = useState(() => readShop(playerId, big));
   const now = useRef(save);
   const [round, setRound] = useState(null), play = useRef(null);
-  // enter → serve → pay → bye, and at the end of the day treat → bring.
+  // enter → serve → pay → bye, with a job in between, and at the end of the day treat → bring.
   const [stage, setStage] = useState('enter'), stageNow = useRef('enter');
   const [spots, setSpots] = useState(null), [pictures, setPictures] = useState({});
   const [broken, setBroken] = useState(false), [worlds, setWorlds] = useState(0);
@@ -53,7 +57,7 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
   const show = useCallback((next) => { play.current = next; setRound(next); }, []);
   const go = useCallback((next) => { stageNow.current = next; setStage(next); }, []);
   const awake = useRef(false);
-  const touched = () => { awake.current = true; setNudge(0); setTouches((n) => n + 1); };
+  const touched = useCallback(() => { awake.current = true; setNudge(0); setTouches((n) => n + 1); }, []);
   useEffect(() => { onPhaseChange?.('play'); }, [onPhaseChange]);
 
   // ---- the next customer -----------------------------------------------------
@@ -63,12 +67,27 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
     const v = now.current, w = world.current;
     if (!w) return;
     if (dayDone(v, big)) { flow.current.evening(); return; }
+    if (isJob(v)) { flow.current.job(v); return; }
     const customer = makeCustomer({ big, level: v.level, atLevel: v.atLevel, shop: v.shop, stock: v.stock[v.shop], day: v.day, served: v.served });
     show(newRound(customer)); go('enter'); setNudge(0); w.write('');
     playSfx?.('doorbell');
     if (few('open', 1) && !v.served) say(SAY.open);
     w.enter(customer.pet, () => { go('serve'); sayNext(asks(customer)); });
   }, [big, few, go, playSfx, say, sayNext, show]);
+
+  // Another customer or job is done. A day nobody played earns no stars.
+  const moveOn = useCallback((after) => {
+    store(after);
+    if (!dayDone(after, big) || !awake.current) return;
+    awake.current = false;
+    onCelebrate?.('The shop had a lovely day!', 2, 0, 'shop', { quiet: true, rewardToken: rewardClaimToken('shop', `day-${after.day}`) });
+    onGameEvent?.('shop', 'level_completed');
+  }, [big, onCelebrate, onGameEvent, store]);
+
+  // ---- the other jobs: weighing, tidying, wrapping and sharing out --------------
+  const jobOver = useCallback(() => moveOn(jobDone(now.current)), [moveOn]);
+  const chore = useShopJob({ world, on: stage === 'job', big, paused: Boolean(panel) || broken, say, sayTime, playSfx, soon, touched, onDone: jobOver, onLeft: next });
+  const { begin: beginJob, event: jobEvent, mark: jobMark, pointing: jobHand, job, table, again } = chore;
 
   const finish = useCallback((done) => {
     const v = now.current, w = world.current;
@@ -78,15 +97,9 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
     w.mood('happy'); w.cheer();
     say(THANKS[v.served % THANKS.length]);
     const after = banked(v, { total: earned(done), wrong: done.wrong }, big);
-    store(after);
-    // A day nobody played earns no stars.
-    if (dayDone(after, big) && awake.current) {
-      awake.current = false;
-      onCelebrate?.('The shop had a lovely day!', 2, 0, 'shop', { quiet: true, rewardToken: rewardClaimToken('shop', `day-${v.day}`) });
-      onGameEvent?.('shop', 'level_completed');
-    }
+    moveOn(after);
     soon(1150, () => w.leave(() => soon(700, next)));
-  }, [big, go, next, onCelebrate, onGameEvent, playSfx, say, soon, store]);
+  }, [big, go, moveOn, next, playSfx, say, soon]);
 
   const toPay = useCallback((after) => {
     const { customer } = after, w = world.current, { kind } = customer;
@@ -146,7 +159,7 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
     playSfx?.('levelup-big'); world.current?.party();
     say(SAY.treat);
   }, [go, playSfx, say, show]);
-  useEffect(() => { flow.current.evening = evening; flow.current.next = next; }, [evening, next]);
+  useEffect(() => { flow.current.evening = evening; flow.current.next = next; flow.current.job = (v) => { show(null); go('job'); setNudge(0); playSfx?.('whoosh'); beginJob(v); }; }, [beginJob, evening, go, next, playSfx, show]);
   const choose = (treat) => {
     if (stageNow.current !== 'treat') return;
     touched();
@@ -159,7 +172,7 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
   const visit = (id) => {
     touched(); setPanel(null);
     if (id === now.current.shop || ['treat', 'bring'].includes(stageNow.current)) { stopGuide(); return; }
-    stopJobs(); playSfx?.('doorbell');
+    stopJobs(); world.current?.job.leave(); playSfx?.('doorbell');
     store({ ...now.current, shop: id }); dress(now.current);
     say(`${SHOP_NAMES[id]}!`); show(null); go('enter');
     soon(900, next);
@@ -175,11 +188,12 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
     try {
       made = createShopWorld(canvas, {
         big, reduced,
+        onJob: jobEvent,
         onPoke: (id) => act.current.poke?.(id),
         onFrame: (moved) => { if (moved) setSpots(world.current?.spots() ?? null); },
         onLost: () => { if (worlds < 2) setWorlds(worlds + 1); else setBroken(true); },
       });
-      world.current = made;
+      world.current = made; canvas.shop = made;
       made.setInset(drawer.current.offsetHeight);
       dress(now.current);
       const all = Object.fromEntries([...MONEY.map((value) => [`coin-${value}`, made.snap('coin', value)])]);
@@ -192,7 +206,7 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
     const watch = new ResizeObserver(() => made?.setInset(drawer.current?.offsetHeight ?? 0));
     watch.observe(drawer.current);
     return () => { watch.disconnect(); stopJobs(); world.current = null; made?.dispose(); canvas.remove(); };
-  }, [big, dress, reduced, stopJobs, worlds]);
+  }, [big, dress, jobEvent, reduced, stopJobs, worlds]);
 
   // Pictures are taken of the real toys, once each.
   useEffect(() => {
@@ -282,7 +296,7 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
       <GameBackButton onClick={onBack} label={big ? 'Back to Maths Missions' : 'Back to home'} />
       <h1 className="sr-only">The Shop</h1>
       <div className="sh-day" data-tell="day" role="img" aria-label={`${save.today} of ${long} customers served today${big ? `, ${price(save.taken)} in the till` : ''}`}>
-        {Array.from({ length: long }, (_, i) => <img key={i} src={petArt(petFor(first + i))} alt="" data-on={i < save.today || undefined} />)}<Icon id="gift" />
+        {Array.from({ length: long }, (_, i) => (isJob({ day: save.day, today: i }) ? <span key={i} data-on={i < save.today || undefined}>{JOB_PIC[jobKind({ day: save.day, today: i })]}</span> : <img key={i} src={petArt(petFor(first + i))} alt="" data-on={i < save.today || undefined} />))}<Icon id="gift" />
         {big && <b>{price(save.taken)}</b>}
       </div>
       <button type="button" className="sh-top" data-tell="shops" disabled={stage === 'treat' || stage === 'bring' || broken} onClick={() => { touched(); playSfx?.('tap'); setPanel('shops'); say(SAY.shops); }} aria-label="Choose a shop"><Icon id="shops" /><b aria-hidden="true">Shops</b></button>
@@ -291,7 +305,12 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
     </header>
     <main className="sh-stage" ref={host}>
       {broken && <div className="sh-broken"><Icon id="shops" /><p>The shop is resting on this tablet.</p></div>}
-      {spots && !broken && <>
+      {stage === 'job' && !broken && <>
+        <div className="sh-table" role="button" tabIndex={0} aria-label={job ? `${JOB_NAMES[job.kind]}. ${job.line}` : ''} {...table} />
+        <button type="button" className="sh-hear" data-tell="job" onClick={again} aria-label="Hear it again"><i aria-hidden="true">{JOB_PIC[job?.kind]}</i><Icon id="on" /></button>
+        <i className="sh-mark" ref={jobMark} />
+      </>}
+      {spots && !broken && stage !== 'job' && <>
         <i className="sh-spot" data-tell="goods" style={{ left: spots.goods[0].x - spots.unit * 0.6, top: spots.shelfTop, width: spots.unit * 3.6, height: spots.shelfFoot - spots.shelfTop }} />
         {inShop && spots && <button type="button" className="sh-order" data-tell="order" data-wide={spots.wide || undefined} data-nudge={level || undefined} key={`${save.served}-${round.wrong > 0 && !coinsOut ? round.wrong : ''}`} onClick={hear} aria-label={`Hear again: ${asks(customer)}`} style={{ '--x': `${spots.bubble.x}px`, '--y': `${spots.wide ? spots.bubble.y : spots.shelfFoot + 5}px`, '--tip': `${spots.bubble.y - spots.shelfFoot}px`, '--unit': `${spots.unit}px` }}>{bubble()}</button>}
         {spots.goods.map(({ id, x, y, foot }) => <button key={id} ref={(el) => { goodButtons.current[id] = el; }} type="button" className="sh-good" aria-label={`${goodName(id)}${big && customer ? `, ${price(customer.tags[id])}` : ''}`} data-faint={(fadeGoods && !wanted(round).includes(id)) || undefined}
@@ -300,8 +319,8 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
         <i className="sh-spot" data-tell="till" style={{ left: spots.till.x - spots.unit * 0.5, top: spots.till.y - spots.unit * 0.55, width: spots.unit, height: spots.unit * 1.1 }} />
         <i className="sh-spot" ref={paySpot} style={{ left: (big ? spots.rack.x : spots.till.x) - 20, top: (big ? spots.rack.y : spots.till.y) - 20, width: 40, height: 40 }} />
       </>}
-      {!broken && !coinsOut && stage !== 'treat' && stage !== 'bring' && <TogetherButton label="Play together: Askia and Amari" onClick={() => { cancelNarration?.(); playSfx?.('tap'); onTogether(); }} />}
-      <div key={save.shop} className="sh-curtain" aria-hidden="true" style={{ '--a': look.edge[0], '--b': look.edge[1] }} />
+      {!broken && !coinsOut && !['treat', 'bring', 'job'].includes(stage) && <TogetherButton label="Play together: Askia and Amari" onClick={() => { cancelNarration?.(); playSfx?.('tap'); onTogether(); }} />}
+      <div key={`${save.shop}${stage === 'job'}`} className="sh-curtain" aria-hidden="true" style={{ '--a': look.edge[0], '--b': look.edge[1] }} />
       <div ref={drawer} className="sh-drawer" data-open={coinsOut || undefined} inert={!coinsOut || undefined}>
         {round && customer.kind === 'match' && <Slots round={round} pictures={pictures} />}
         {round && big && <div className="sh-tally">
@@ -316,6 +335,7 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
     {stage === 'treat' && !broken && <Treats list={treatsFor(save)} pictures={pictures} paint={look.wall[0]} onPick={choose} />}
     {panel === 'shops' && <Shops at={save.shop} open={save.open} pictures={pictures} onPick={visit} onLocked={() => { playSfx?.('oops'); say(SAY.locked); }} onClose={() => { setPanel(null); stopGuide(); }} />}
     {panel === 'help' && <ShopHelp root={root} say={say} onClose={() => { setPanel(null); stopGuide(); }} />}
+    <HandHint key={`job${jobHand}`} show={jobHand} mode="tap" from={() => (jobMark.current?.hidden ? null : jobMark.current)} />
     <HandHint key={`${hand}-${right?.good ?? right?.coin}-${round?.paid.length}-${round?.bag.length}`} show={Boolean(hand)} mode="drag"
       from={() => (hand === 'good' ? goodButtons.current[right?.good] : coinButtons.current[right?.coin])} to={() => (hand === 'good' ? bagSpot.current : paySpot.current)} />
   </div>;

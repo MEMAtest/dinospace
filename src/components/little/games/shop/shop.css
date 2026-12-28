@@ -168,3 +168,14 @@
 .sh-count.is-sum .is-answer{background:#22c55e;color:#fff}
 .sh-game[data-big] .sh-coins[data-many="2"] button,.sh-game[data-big] .sh-coins[data-many="3"] button{--c:clamp(64px,15vmin,124px)}
 .sh-row:has([data-note]){--thing:clamp(56px,10vmin,92px)}
+
+/* The other jobs, on the big table. */
+.sh-table{position:absolute;inset:0;z-index:1;touch-action:none;outline:0}
+.sh-table:focus-visible{box-shadow:inset 0 0 0 5px #facc15}
+.sh-mark{position:absolute;width:0;height:0;pointer-events:none}
+.sh-game .sh-hear{position:absolute;left:clamp(6px,2vmin,18px);top:clamp(6px,2vmin,18px);z-index:3;display:grid;place-items:center;width:clamp(58px,13vmin,92px);aspect-ratio:1;border-radius:50%;background:#fff;border:4px solid #38bdf8;box-shadow:0 4px 12px #18304d3d}
+.sh-hear i{font:normal clamp(28px,6.4vmin,48px)/1 system-ui}
+.sh-hear svg{position:absolute;right:-6px;bottom:-4px;width:38%;height:auto;padding:4px;border-radius:50%;background:#0284c7;color:#fff}
+.sh-hear:active{scale:.94}
+.sh-day span{display:grid;place-items:center;width:var(--face);height:var(--face);font-size:calc(var(--face)*.74);line-height:1;filter:grayscale(1);opacity:.4;transition:.5s}
+.sh-day span[data-on]{filter:none;opacity:1;animation:sh-hop .7s}

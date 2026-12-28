@@ -1,3 +1,4 @@
+import { JOB_LINES } from './jobs/jobWords.js';
 import { GOODS } from './shopPlan.js';
 
 // What every button and every part of the shop is called, what it does and
@@ -14,6 +15,7 @@ export const TELL = Object.freeze({
   undo: { word: 'Undo', line: 'This takes the last coin back, if you change your mind.' },
   day: { word: 'Today', line: 'These are today’s customers. Serve them all to choose something new!' },
   shops: { word: 'Shops', line: 'This opens your shops, so you can play in a different one.' },
+  job: { word: 'Job', line: 'This is a job for you. Tap it to hear it again.' },
   help: { word: 'Help', line: 'What does everything do? Tap a picture and I will tell you.' },
   sound: { word: 'Sound', line: 'This turns the sound on, or off when you want quiet.' },
 });
@@ -83,9 +85,9 @@ export function asks(customer) {
 }
 
 const goods = Object.values(GOODS).flat();
-export const SHOP_LINES = Object.freeze([
+export const SHOP_LINES = Object.freeze([...new Set([
   ...Object.values(TELL).map(({ line }) => line), ...Object.values(SAY), ...THANKS, ...COUNT, ...POUNDS,
-  ...goods.map(oneOf), ...goods.map(someOf), ...Object.values(SHOP_NAMES).map((name) => `${name}!`),
-]);
+  ...goods.map(oneOf), ...goods.map(someOf), ...Object.values(SHOP_NAMES).map((name) => `${name}!`), ...JOB_LINES,
+])]);
 // Long enough to hear a line before moving on.
 export const sayTime = (line) => 900 + line.split(/\s+/).length * 285;

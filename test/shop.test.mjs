@@ -200,7 +200,7 @@ test('each child has their own save, and a damaged one becomes a fresh shop', ()
 
 test('everything said is one short recorded line, and nothing is spoken that is not listed', () => {
   assert.equal(new Set(SHOP_LINES).size, SHOP_LINES.length);
-  assert.ok(SHOP_LINES.length < 140, String(SHOP_LINES.length));
+  assert.ok(SHOP_LINES.length < 175, String(SHOP_LINES.length));
   for (const line of SHOP_LINES) { assert.ok(SPOKEN_LINES.includes(line)); assert.match(line, /^[A-Z].*[.!?]$/); assert.ok(line.split(/\s+/).length <= 17, line); assert.ok(line.replace(/[^a-z]/gi, '').length > 2); assert.ok(sayTime(line) < 6500); }
   const listed = (text) => (SHOP_LINES.includes(text) ? text : null);
   for (const big of [true, false]) for (let level = 0; level < levelsFor(big).length; level += 1) for (const customer of crowd(big, level, 400)) assert.ok(clipsFor(asks(customer), listed), asks(customer));

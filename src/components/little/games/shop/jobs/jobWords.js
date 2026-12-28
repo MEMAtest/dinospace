@@ -1,0 +1,40 @@
+// What is said in the shop's other jobs. All of it is recorded; nothing has to be read.
+export const JOB_SAY = Object.freeze({
+  scales: 'Make both sides the same! Put some on, or take some off.',
+  scalesBig: 'Make both sides weigh the same. Which weights do you need?',
+  heavy: 'Now this side is too heavy. Take one off!',
+  scalesDone: 'Both sides are the same! Great weighing!',
+  shelf: 'The new things are here! Put each one in its own basket.',
+  shelfNo: 'Look at the picture on the basket.',
+  shelfDone: 'Everything is tidy!',
+  dear: 'Put these in order. The cheapest one goes first!',
+  dearNo: 'Look at the prices again.',
+  dearDone: 'From cheap to dear, all in order!',
+  gift: 'Make a present just like this one! Which paper?',
+  giftHide: 'Look carefully at this present. Then make one just like it! Which paper?',
+  bow: 'Now the bow!',
+  shape: 'Now the sticker!',
+  giftNo: 'Look at the present. Which one is the same?',
+  giftLook: 'Have another look!',
+  giftDone: 'It is just the same! What a lovely present!',
+  bags: 'Fill the party bags. Everybody gets the same!',
+  bagsNo: 'That one has more already. Give one to somebody else!',
+  bagsAsk: 'How many does each one get?',
+  bagsCount: 'Count what is in front of one bag.',
+  bagsDone: 'Everybody has the same! Now the party can start!',
+});
+export const NUMBERS = Object.freeze([
+  'Zero!',
+  'One!',
+  'Two!',
+  'Three!',
+  'Four!',
+  'Five!',
+  'Six!',
+  'Seven!',
+  'Eight!',
+  'Nine!',
+  'Ten!',
+]);
+export const JOB_NAMES = Object.freeze({ scales: 'The scales', shelf: 'The new things', gift: 'A present', bags: 'Party bags' });
+export const JOB_LINES = Object.freeze([...Object.values(JOB_SAY), ...NUMBERS.slice(1)]);

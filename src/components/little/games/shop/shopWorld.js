@@ -9,6 +9,7 @@ import { GOODS, PETS } from './shopPlan.js';
 import { buildGood } from './shopGoods.js';
 import { LOOKS, PITCH, RACK, buildBag, buildDecor, buildDoor, buildFront, buildLedge, buildRack, buildShelf, buildSigns, buildTill, buildWagon, coinFaces, coinShape, noteFace, noteShape, counterFront, shopKit, wallPaper } from './shopModels.js';
 
+import { createJobRoom } from './jobs/jobRoom.js';
 import { shadowSize, sharpness } from '../../../shared/graphics.js';
 const V = (x, y, z) => new Vector3(x, y, z);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -34,7 +35,7 @@ const LAYOUTS = {
 LAYOUTS.flat = { ...LAYOUTS.wide, till: V(4.25, 1, 1.35), tillSize: 0.95, balloons: [V(5.7, 1, 0.8), 1], fish: [V(5.55, 1, 1.35), 0.8], see: [[-4.2, 0.86, 2.2], [5, 0.86, 2.2], ...LAYOUTS.wide.see.slice(2)] };
 const besides = (layout) => layout !== LAYOUTS.tall;
 
-export function createShopWorld(canvas, { big, reduced = false, faces: visitors = {}, onPoke, onFrame, onLost }) {
+export function createShopWorld(canvas, { big, reduced = false, faces: visitors = {}, onPoke, onFrame, onLost, onJob }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
@@ -186,7 +187,7 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
   }
 
   // Whoever is in the shop goes at once, and nothing is left in the air.
-  function dismiss() { for (const f of flights) if (f.thing.geometry && f.thing.material === metal) f.thing.removeFromParent(); flights.clear(); later.clear(); for (const who of [guest, ...leaving]) if (who) { who.sprite.removeFromParent(); drop(who.bag); } guest = null; leaving.clear(); drop(train.cargo); train.cargo = null; train.going = null; train.x = layout.park; halo.visible = false; }
+  function dismiss() { table.clear(); aim(); for (const f of flights) if (f.thing.geometry && f.thing.material === metal) f.thing.removeFromParent(); flights.clear(); later.clear(); for (const who of [guest, ...leaving]) if (who) { who.sprite.removeFromParent(); drop(who.bag); } guest = null; leaving.clear(); drop(train.cargo); train.cargo = null; train.going = null; train.x = layout.park; halo.visible = false; }
 
   // ---- opening a shop, and new things in it ------------------------------------
   function setShop({ shop, stock, decor: pretty, paint }) {
@@ -227,10 +228,17 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
   const puff = () => { const mesh = puffs[puffAt = (puffAt + 1) % puffs.length], c = engine.userData.chimney; mesh.position.set(engine.position.x + c.x * TRAIN, engine.position.y + c.y * TRAIN, engine.position.z); mesh.userData.t = 0; mesh.visible = true; };
   const openDoor = () => { if (parts.door) parts.door.userData.open = performance.now(); };
 
+  // ---- the table where the other jobs are done -------------------------------------
+  const view = { width: 1, height: 1 }, shopThings = () => [room, slab, front, engine, wagon, halo, ...puffs, guest?.sprite, ...[...leaving].map((who) => who.sprite), ...laid.map(({ mesh }) => mesh)].filter(Boolean);
+  let away = null;
+  const table = createJobRoom({ kit, scene, camera, toy, glow, own, reduced, sparkle, petPaint, size: view, on: (name, what) => onJob?.(name, what),
+    hide(yes) { if (yes) { away = shopThings().map((thing) => [thing, thing.visible]); away.forEach(([thing]) => { thing.visible = false; }); } else { away?.forEach(([thing, was]) => { thing.visible = was; }); away = null; } } });
+
   // ---- the camera ----------------------------------------------------------------
   let width = 1, height = 1, inset = 0, crown = 0;
   const eye = V(0, 3, 12);
   function aim() {
+    if (table.on()) { table.aim(); return; }
     const p = layout.pitch, ty = Math.tan(camera.fov * Math.PI / 360), tx = ty * camera.aspect * 0.985, T = ty * (1 - 2 * crown / height), B = ty * (1 - 2 * inset / height);
     let U = -Infinity, D = Infinity, L = -Infinity, R = Infinity;
     for (const [x, y, z] of layout.see) { const f = -y * Math.sin(p) - z * Math.cos(p), up = y * Math.cos(p) - z * Math.sin(p); U = Math.max(U, up - T * f); D = Math.min(D, up + B * f); L = Math.max(L, x - tx * f); R = Math.min(R, x + tx * f); }
@@ -242,6 +250,7 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
   function resize() {
     const box = canvas.parentElement.getBoundingClientRect(); width = Math.max(1, box.width); height = Math.max(1, box.height);
     renderer.setPixelRatio(ratio); renderer.setSize(width, height, false);
+    Object.assign(view, { width, height });
     camera.aspect = width / height; camera.updateProjectionMatrix();
     const shape = width / Math.max(1, height - inset), next = shape < 1.3 ? LAYOUTS.tall : shape < 2.7 ? LAYOUTS.wide : LAYOUTS.flat;
     if (next !== layout) { layout = next; arrange(); }
@@ -255,6 +264,7 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
   function under(x, y, z) { cast(x, y); sheet.constant = -z; return ray.ray.intersectPlane(sheet, hit)?.clone() ?? V(0, 1, z); }
   const pokes = () => [['till', parts.till, 0.6, 0.62], ['bag', bag, 0.4, 0.5], ['pet', guest?.sprite, 0, 0.75], ['train', engine, 0.3, 0.5], ...(parts.door?.visible ? [['door', parts.door, 1.5, 0.95]] : []), ...[...decor].map(([id, group]) => [id, group, { bunting: 0, lamps: 0, balloons: 1.1 }[id] ?? 0.5, { bunting: 1.5, lamps: 1.6 }[id] ?? 0.55])];
   const down = (event) => {
+    if (table.on()) return;
     cast(event.clientX, event.clientY);
     // The thing whose middle is closest to the finger, for its size.
     let best = null, near = 1;
@@ -284,6 +294,7 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
   }
   const jolt = (group, now, seconds = 700) => { const t = (now - (group.userData.jolt ?? -9999)) / seconds; return t < 1 && !reduced ? Math.sin(t * Math.PI * 5) * (1 - t) : 0; };
   function update(now, dt) {
+    table.tick(dt, now / 1000);
     for (const job of [...later]) { job.left -= dt; if (job.left <= 0) { later.delete(job); job.run(); } }
     for (const f of [...flights]) {
       if (f.wait > 0) { f.wait -= dt; continue; }
@@ -352,6 +363,8 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
   const good = (id) => goods.find((one) => one?.id === id);
   return {
     setShop, bring, enter, leave, give, layCoin, refuseCoin, liftCoin, clearRack, openTill, write, shine, fade, snap, sparkle,
+    // One of the other jobs, on the big table. `leave` brings the shop back.
+    job: { begin: (kind, plan, pets) => table.begin(kind, plan, { shop: shopId, pets }), leave() { table.clear(); aim(); }, on: table.on, down: table.down, move: table.move, up: table.up, step: table.step, ask: table.ask, targets: table.targets, state: table.state },
     setInset: (bottom, top = 0) => { if (bottom === inset && top === crown) return; inset = bottom; crown = top; resize(); },
     // Dragging: the real toy follows the finger.
     hold(id, x, y) { const one = good(id); if (!one) return; one.busy = true; for (const f of flights) if (f.thing === one.group) flights.delete(f); one.group.position.lerp(under(x, y, 2.05).add(V(0, -0.36, 0)), 0.7); one.group.scale.setScalar(goodSize * 0.8); },
