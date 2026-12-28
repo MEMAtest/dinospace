@@ -260,6 +260,14 @@
   cursor: grab;
   filter: drop-shadow(0 8px 10px #0004);
 }
+/* The touched clock has no box round it; a keyboard still shows one. */
+.tt-clock:focus {
+  outline: none;
+}
+.tt-clock:focus-visible {
+  outline: 5px solid #facc15;
+  border-radius: 50%;
+}
 .tt-clock[data-still] {
   cursor: inherit;
   pointer-events: none;
@@ -322,7 +330,8 @@
   align-items: center;
 }
 .tt-game .tt-choices[data-clocks] button {
-  --size: min(48cqw, (100cqh - clamp(56px, 17cqh, 124px) - 30px) / 2);
+  --high: calc(100cqh - clamp(56px, 17cqh, 124px) - 30px);
+  --size: max(min(48cqw, var(--high) / 2), min(31cqw, var(--high)));
   flex: none;
   width: var(--size);
   height: var(--size);
@@ -388,6 +397,15 @@
   width: 100%;
   border-radius: 3px;
 }
+.tt-photos .tt-icon {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.25;
+  background: #dbeafe;
+  border-radius: 3px;
+  font-size: clamp(22px, 5vmin, 44px);
+}
 .tt-photos .tt-digits em {
   padding: 1px 5px;
   border-radius: 6px;
@@ -398,7 +416,8 @@
   width: 55%;
 }
 .tt-photos[data-party] li {
-  flex: 1;
+  flex: 0 1 16.6%;
+  min-width: 0;
   margin: 0;
   pointer-events: auto;
 }
