@@ -23,8 +23,10 @@ export function lineAct(ctx, plan) {
       { ask: ctx.sign('ask', '#ff5fae', xs[i], 1.55, Z + 0.2, 0.52), hoop: ctx.put(ring('#ffffff'), xs[i], Y + 0.06, Z) },
     ]),
   );
-  const homes = row(waiting.length, 2.3);
-  const things = waiting.map((id, i) => ({ id, home: [homes[i], 0.05, 3], g: ctx.friend(id, homes[i], 0.05, 3) }));
+  const homes = row(waiting.length, ctx.tall ? Math.min(4, (wide - 1.4) / waiting.length) : 2.3),
+    front = ctx.tall ? 4.6 : 3,
+    large = ctx.tall ? 1.6 : 1;
+  const things = waiting.map((id, i) => ({ id, home: [homes[i], 0.05, front], g: ctx.friend(id, homes[i], 0.05, front, large) }));
   let over = false;
   const spots = () => [...open.keys()].sort((a, b) => a - b).map((i) => ({ id: i, at: V(xs[i], 1.3, Z) }));
   const give = (thing, { id: i }) => {
@@ -38,14 +40,14 @@ export function lineAct(ctx, plan) {
     gap.ask.visible = gap.hoop.visible = false;
     const g = thing.g;
     stand[i] = g;
-    ctx.go(g, [xs[i], Y, Z], 0.4, { arc: 0.9 });
+    ctx.go(g, [xs[i], Y, Z], 0.4, { arc: 0.9, big: 1 });
     ctx.sfx('success');
     // Somebody just like him steps forward, if he is needed again.
     thing.g = null;
-    if ([...open.keys()].some((j) => at(unit, j) === thing.id)) thing.g = ctx.friend(thing.id, ...thing.home);
+    if ([...open.keys()].some((j) => at(unit, j) === thing.id)) thing.g = ctx.friend(thing.id, ...thing.home, large);
     if (!open.size) {
       over = true;
-      things.forEach((one) => one.g && ctx.go(one.g, [one.home[0], 0.05, 1.6], 0.4, { arc: 0.4 }));
+      things.forEach((one) => one.g && ctx.go(one.g, [one.home[0], 0.05, front - 1.4], 0.4, { arc: 0.4 }));
       ctx.sing(
         line.map((id, j) => ({ n: kinds.indexOf(id), run: () => ctx.hop(stand[j]) })),
         () => ctx.finish(DONE.line),
@@ -54,13 +56,13 @@ export function lineAct(ctx, plan) {
     return true;
   };
   const free = () => (over ? [] : things.filter((one) => one.g)),
-    carry = makeCarry(ctx, { things: free, spots, give, lift: 0.8, touch: () => ctx.sfx('tap') });
+    carry = makeCarry(ctx, { things: free, spots, give, lift: 0.8 * large, touch: () => ctx.sfx('tap') });
   const next = () => {
     const spot = spots()[0];
     return spot && { thing: free().find((one) => one.id === at(unit, spot.id)), spot };
   };
   return {
-    look: { wide: wide + 0.6, high: 3.9, near: 4 },
+    look: { wide: wide + 0.6, high: 3.9, near: front + 1 },
     ask: () => [gaps.length > 1 ? ASK.lineTwo : ASK.line],
     ...carry,
     step() {

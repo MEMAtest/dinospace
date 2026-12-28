@@ -31,12 +31,14 @@ export function paintAct(ctx, plan) {
   const colours = xs.map((_, i) => (i < given ? at(unit, i) : null)),
     show = (i) => ctx.colour(walls[i], colours[i] ? COLOUR[colours[i]] : BARE),
     kinds = [...new Set(unit)],
-    homes = row(paints.length, 2.5),
+    large = ctx.tall ? 1.45 : 1,
+    front = ctx.tall ? 4.4 : 3.3,
+    homes = row(paints.length, 2.5 * large),
     pots = paints.map((id, i) => ({
       id,
-      g: ctx.put(pot(COLOUR[id]), homes[i], 0, 3.3),
-      brush: ctx.put(brush(COLOUR[id]), homes[i], 1, 3.3),
-      at: V(homes[i], 0.8, 3.6),
+      g: ctx.put(pot(COLOUR[id]), homes[i], 0, front, null, large),
+      brush: ctx.put(brush(COLOUR[id]), homes[i], 1, front, null, large),
+      at: V(homes[i], 0.8 * large, front + 0.3),
     }));
   xs.forEach((_, i) => show(i));
   let held = null, // the brush that he is using
@@ -103,7 +105,7 @@ export function paintAct(ctx, plan) {
         };
   };
   return {
-    look: { wide, high: 3.4, near: 4.4 },
+    look: { wide, high: 3.4, near: front + 1.1 },
     ask: () => [ASK.paint],
     down(px, py) {
       if (over) return false;
@@ -128,10 +130,12 @@ export function paintAct(ctx, plan) {
     tick(dt, clock) {
       pots.forEach((one, i) => {
         const mine = one === held,
-          high = mine ? 1.75 + Math.sin(clock * 4) * (ctx.reduced ? 0 : 0.08) : 1.05;
+          high = large * (mine ? 1.75 + Math.sin(clock * 4) * (ctx.reduced ? 0 : 0.08) : 1.05);
         one.brush.position.y += (high - one.brush.position.y) * Math.min(1, dt * 9);
         one.brush.rotation.z = mine ? Math.sin(clock * 3) * 0.12 : 0.2;
-        one.g.scale.setScalar(mine ? 1.12 : 1 + (held || ctx.reduced ? 0 : Math.max(0, Math.sin(clock * 3 - i)) * 0.05));
+        one.g.scale.setScalar(
+          large * (mine ? 1.12 : 1 + (held || ctx.reduced ? 0 : Math.max(0, Math.sin(clock * 3 - i)) * 0.05)),
+        );
       });
     },
   };

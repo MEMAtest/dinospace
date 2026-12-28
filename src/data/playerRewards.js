@@ -3,6 +3,13 @@
 import { STICKERS } from './index.js';
 import { playerStorageKey } from './players.js';
 
+// Every newer game that gives stars. A new game is added here, and nowhere else.
+const DINO_GAMES = Object.freeze([
+  'shadowmatch', 'rescuestreet', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'band', 'jigsaws',
+  'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'storymaker', 'magicwords', 'wildpark',
+  'buildtown', 'spaceexplorer', 'dinorescue', 'dinopark', 'gamestable', 'codecadets', 'eagleeyes', 'pattern',
+]);
+
 export const rewardKey = (playerId) => playerStorageKey(playerId, 'rewards_v2');
 const record = (value) => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 const count = (value) => Number.isFinite(value) && value >= 0 ? value : 0;
@@ -31,12 +38,12 @@ export const rewardClaimToken = (gameId, receiptId) => (
                             : gameId === 'timeteller' ? `dino:timeteller:${receiptId}`
                               : gameId === 'phonics' ? `dino:phonics:${receiptId}`
                                 : gameId === 'colormix' ? `dino:colormix:${receiptId}`
-                                  : ['shadowmatch', 'rescuestreet', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'band', 'jigsaws', 'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'storymaker', 'magicwords', 'wildpark', 'buildtown', 'spaceexplorer', 'dinorescue', 'dinopark', 'gamestable', 'codecadets', 'eagleeyes'].includes(gameId) ? `dino:${gameId}:${receiptId}` : `${gameId}:${receiptId}`
+                                  : DINO_GAMES.includes(gameId) ? `dino:${gameId}:${receiptId}` : `${gameId}:${receiptId}`
 );
 const normalizeClaimToken = (key) => {
   const alias = key.match(/^(chess|dinojigsaw):/i);
   if (alias) return rewardClaimToken(alias[1].toLowerCase(), key.slice(alias[0].length));
-  const reserved = key.match(/^dino:(chess|jigsaw|german|curriculum|letters|puzzle|spot|jet|math|counting|addition|subtraction|numberline|timeteller|phonics|colormix|shadowmatch|rescuestreet|trainbuilder|blockbuilder|marblerun|shop|band|jigsaws|journey|firstletters|bigtrace|racer|tunes|storymaker|magicwords|wildpark|buildtown|spaceexplorer|dinorescue|dinopark|gamestable|codecadets|eagleeyes):/i);
+  const reserved = key.match(new RegExp(`^dino:(chess|jigsaw|german|curriculum|letters|puzzle|spot|jet|math|counting|addition|subtraction|numberline|timeteller|phonics|colormix|${DINO_GAMES.join('|')}):`, 'i'));
   if (reserved) return `dino:${reserved[1].toLowerCase()}:${key.slice(reserved[0].length)}`;
   return key;
 };
@@ -56,7 +63,7 @@ const claimGame = (key) => key.startsWith('dino:chess:') ? 'chess'
                           : key.startsWith('dino:timeteller:') ? 'timeteller'
                             : key.startsWith('dino:phonics:') ? 'phonics'
                               : key.startsWith('dino:colormix:') ? 'colormix'
-                                : key.startsWith('dino:shadowmatch:') ? 'shadowmatch' : key.startsWith('dino:rescuestreet:') ? 'rescuestreet' : key.startsWith('dino:trainbuilder:') ? 'trainbuilder' : key.startsWith('dino:blockbuilder:') ? 'blockbuilder' : key.startsWith('dino:marblerun:') ? 'marblerun' : key.startsWith('dino:shop:') ? 'shop' : key.startsWith('dino:band:') ? 'band' : key.startsWith('dino:jigsaws:') ? 'jigsaws' : key.startsWith('dino:journey:') ? 'journey' : key.startsWith('dino:firstletters:') ? 'firstletters' : key.startsWith('dino:bigtrace:') ? 'bigtrace' : key.startsWith('dino:racer:') ? 'racer' : key.startsWith('dino:tunes:') ? 'tunes' : key.startsWith('dino:storymaker:') ? 'storymaker' : key.startsWith('dino:magicwords:') ? 'magicwords' : key.startsWith('dino:wildpark:') ? 'wildpark' : key.startsWith('dino:buildtown:') ? 'buildtown' : key.startsWith('dino:spaceexplorer:') ? 'spaceexplorer' : key.startsWith('dino:dinorescue:') ? 'dinorescue' : key.startsWith('dino:dinopark:') ? 'dinopark' : key.startsWith('dino:gamestable:') ? 'gamestable' : key.startsWith('dino:codecadets:') ? 'codecadets' : key.startsWith('dino:eagleeyes:') ? 'eagleeyes' : key.split(':')[0];
+                                : DINO_GAMES.find((id) => key.startsWith(`dino:${id}:`)) ?? key.split(':')[0];
 const read = (storage, key, fallback) => {
   try { return JSON.parse(storage?.getItem(key) ?? 'null') ?? fallback; } catch { return fallback; }
 };
@@ -106,7 +113,7 @@ const commitClaimedReward = (playerId, current, amount, gameId, storage, rewardT
   const failed = (error) => ({ ...before, persisted: false, awardedPoints: 0, recovered: false, error });
   if (typeof rewardToken !== 'string') return failed('Reward claim is invalid.');
   rewardToken = normalizeClaimToken(rewardToken);
-  if (!['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', 'shadowmatch', 'rescuestreet', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'band', 'jigsaws', 'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'storymaker', 'magicwords', 'wildpark', 'buildtown', 'spaceexplorer', 'dinorescue', 'dinopark', 'gamestable', 'codecadets', 'eagleeyes'].includes(gameId) || claimGame(rewardToken) !== gameId || !validClaim(rewardToken, amount)) return failed('Reward claim is invalid.');
+  if (!['dino', 'hangman', 'words', 'storybooks', 'chess', 'dinojigsaw', 'german', 'worldmap', 'letters', 'puzzle', 'spot', 'jet', 'math', 'counting', 'addition', 'subtraction', 'numberline', 'timeteller', 'phonics', 'colormix', ...DINO_GAMES].includes(gameId) || claimGame(rewardToken) !== gameId || !validClaim(rewardToken, amount)) return failed('Reward claim is invalid.');
   if (!storage || typeof storage.getItem !== 'function' || typeof storage.setItem !== 'function') return failed('Reward storage is unavailable.');
   let canonical, canonicalRaw;
   try {

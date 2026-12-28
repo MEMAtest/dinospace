@@ -74,6 +74,8 @@ export function actTools(stage, { on, size }) {
       };
       return {
         box,
+        // An upright screen is narrow: what he touches is made bigger there.
+        tall: size.width < size.height,
         reduced,
         active,
         swing,

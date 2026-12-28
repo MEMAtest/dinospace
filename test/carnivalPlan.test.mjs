@@ -10,6 +10,10 @@ import {
   readShow,
   writeShow,
 } from '../src/components/games/carnival/carnivalPlan.js';
+import { ACT_MAKERS } from '../src/components/games/carnival/acts/index.js';
+import { ASK, DONE } from '../src/components/games/carnival/carnivalWords.js';
+import { PATTERN_PROGRESS_KEY, earnPatternBadge, readPatternProgress } from '../src/data/patternAdventureProgress.js';
+import { commitPlayerReward, readPlayerRewards, rewardClaimToken } from '../src/data/playerRewards.js';
 
 const shows = Array.from({ length: 80 }, (_, i) => i + 1);
 const all = (kind, big) => shows.flatMap((n) => planShow(n, big).filter((act) => act.kind === kind));
@@ -72,4 +76,37 @@ test('his place is kept for each child, and a damaged save starts a fresh carniv
   assert.deepEqual(readShow('amari', store), newShow(3));
   kept.set('amari_carnival_v1', '{oops');
   assert.deepEqual(readShow('amari', store), newShow());
+});
+
+test('a carnival earns the old parade badges after the first, third and sixth time', () => {
+  const box = new Map(),
+    storage = { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, v) };
+  assert.deepEqual(earnPatternBadge('askia', 1, storage), ['colour-courtyard']);
+  assert.deepEqual(earnPatternBadge('askia', 2, storage), []);
+  assert.deepEqual(earnPatternBadge('askia', 3, storage), ['festival-friends']);
+  assert.deepEqual(earnPatternBadge('askia', 6, storage), ['grand-finale']);
+  assert.equal(readPatternProgress('askia', storage).completedChapterIds.length, 3);
+  assert.equal(readPatternProgress('amari', storage).completedChapterIds.length, 0);
+  // What he won in the days of the quiz stays.
+  box.set(`${PATTERN_PROGRESS_KEY}:amari`, JSON.stringify({ version: 2, completedChapterIds: ['colour-courtyard', 'festival-friends'] }));
+  assert.deepEqual(earnPatternBadge('amari', 1, storage), []);
+  assert.equal(readPatternProgress('amari', storage).completedChapterIds.length, 2);
+});
+
+test('every act has a maker, a question and a kind word', () => {
+  assert.deepEqual(Object.keys(ACT_MAKERS).sort(), [...ACTS].sort());
+  for (const act of ACTS) assert.ok(ASK[act] && DONE[act], act);
+});
+
+test('stars for a carnival are kept, once for each carnival', () => {
+  const box = new Map(),
+    storage = { getItem: (k) => box.get(k) ?? null, setItem: (k, v) => box.set(k, v) },
+    give = (n) =>
+      commitPlayerReward('askia', readPlayerRewards('askia', storage), 2, 'pattern', storage, {
+        rewardToken: rewardClaimToken('pattern', `carnival-${n}`),
+      });
+  assert.equal(give(1).persisted, true);
+  give(1);
+  give(2);
+  assert.equal(readPlayerRewards('askia', storage).points, 4);
 });

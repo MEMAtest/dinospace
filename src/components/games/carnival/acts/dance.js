@@ -26,11 +26,12 @@ export function danceAct(ctx, plan) {
         size,
       ),
     );
-  const places = row(moves.length, 3),
+  const large = ctx.tall ? 1.35 : 1,
+    places = row(moves.length, 3 * large),
     dancers = moves.map((move, i) => {
-      ctx.put(podium(MOVE_COLOUR[move]), places[i], 0.3, -0.5, 0, 0.95);
-      ctx.sign(move, MOVE_COLOUR[move], places[i], 0.42, 1.05, 0.5);
-      return { move, g: ctx.friend(WHO[move], places[i], 0.72, -0.5, 1.15), t: 0, at: V(places[i], 1.6, -0.2) };
+      ctx.put(podium(MOVE_COLOUR[move]), places[i], 0.3, -0.5, 0, 0.95 * large);
+      ctx.sign(move, MOVE_COLOUR[move], places[i], 0.42, 1.05, 0.5 * large);
+      return { move, g: ctx.friend(WHO[move], places[i], 0.72, -0.5, 1.15 * large), t: 0, at: V(places[i], 1.6, -0.2) };
     });
   let n = given,
     over = false,

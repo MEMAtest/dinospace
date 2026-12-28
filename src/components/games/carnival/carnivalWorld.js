@@ -9,7 +9,7 @@ import { FAIR, RING, ROAD, SNOW_SKY, buildCarnivalStreet, middleOf } from './car
 import { buildFloat } from './floats.js';
 
 export const STEPS = 8; // beats of the drum from one stop to the next
-const FIRST = 4.4, // from the boys to the first wagon, and from wagon to wagon
+const FIRST = 5, // from the boys to the first wagon, and from wagon to wagon
   NEXT = 5.4,
   START = 6;
 
@@ -172,7 +172,7 @@ export function createCarnivalWorld(canvas, { reduced = false, onLost, on } = {}
           ...box(x - wide / 2, x + wide / 2, high, -1.6, -1.6),
         ];
         mid = new Vector3(x, high / 2, 0);
-        lean = up ? 0.42 : 0.33;
+        lean = up ? 0.5 : 0.33;
       } else if (mode === 'fair') {
         points = up ? box(FAIR - 7.5, FAIR + 7.5, 7.5, -3, 7) : box(FAIR - 11, FAIR + 11, 9, -6, 7);
         mid = new Vector3(FAIR, 3, 0);
@@ -187,10 +187,11 @@ export function createCarnivalWorld(canvas, { reduced = false, onLost, on } = {}
     return views.get(key);
   }
   const spotOf = (i) => {
-    if (mode === 'act') return p.set(px + (i ? 0.4 : -0.2), 0, i ? 3.5 : 1.7);
-    way(px + (i ? 0.1 : -0.1), p);
+    if (mode === 'act') return p.set(px + (i ? 0.6 : -0.6), 0, i ? 3.4 : 1.6);
+    // Askia walks in front, so that each of them can be seen.
+    way(px + (i ? 0.75 : -0.75), p);
     const a = heading(px),
-      side = i ? 0.75 : -0.75;
+      side = i ? 0.5 : -0.4;
     return p.set(p.x + Math.sin(a) * side, 0, p.z + Math.cos(a) * side);
   };
   function tick(dt, clock) {
@@ -206,7 +207,7 @@ export function createCarnivalWorld(canvas, { reduced = false, onLost, on } = {}
     kids.forEach((kid, i) => {
       kid.to.copy(spotOf(i));
       kid.speed = 16;
-      kid.face = mode === 'act' ? (i ? 0.4 : 0.1) : heading(px);
+      kid.face = mode === 'act' ? -0.45 : heading(px);
       if (mode === 'fair' || (mode === 'march' && !left)) kid.face -= Math.PI / 2 - 0.35;
       if (joy > 1) kid.joy = 0.2;
       kid.tick(dt, clock);

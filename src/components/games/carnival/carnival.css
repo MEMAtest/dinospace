@@ -161,6 +161,9 @@
   align-items: center;
   gap: 7px;
   margin: 0;
+  padding: 4px 10px;
+  border-radius: 14px;
+  background: #24305c73;
   z-index: 2;
   pointer-events: none;
 }

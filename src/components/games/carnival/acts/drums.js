@@ -23,7 +23,12 @@ export function drumsAct(ctx, plan) {
     phase = 'wait', // wait for the bear to be touched, show, mine, over
     at = 0;
   const light = (i, on) => ctx.colour(lamps[i], on ?? '#ffffff', true),
-    dark = () => lamps.forEach((lamp, i) => ((lamp.visible = i < n), light(i))),
+    dark = () =>
+      lamps.forEach((lamp, i) => {
+        lamp.visible = i < n;
+        lamp.parent.position.x = (i - (n - 1) / 2) * 0.8;
+        light(i);
+      }),
     hit = (i, wait = 0) => {
       hits[i] = 1;
       ctx.play('drums', kinds[i].note, wait);

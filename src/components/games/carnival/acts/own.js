@@ -13,13 +13,17 @@ export function ownAct(ctx, plan) {
     wide = 12.6,
     xs = row(OWN_SIZE, 2.6),
     all = row(OWN_SIZE * TIMES, 1.36),
-    homes = row(friends.length, 2);
+    large = ctx.tall ? 1.6 : 1,
+    // Two rows on an upright screen.
+    homes = friends.map((_, i) =>
+      ctx.tall ? [row(3, 3.9)[i % 3], 0.05, i < 3 ? 4.8 : 8] : [row(friends.length, 2)[i], 0.05, 2.9],
+    );
   ctx.put(stageBox('#46c04d', wide), 0, 0, Z);
   ctx.put(curtain('#ffa3cb', '#ff7ab0', wide + 0.5, 3.8), 0, 0, -2.2);
   const stands = xs.map((x, i) => ctx.put(podium(Object.values(COLOUR)[i]), x, Y - 0.1, Z, 0, 0.75)),
     hoops = xs.map((x) => ctx.put(ring('#ffffff'), x, Y + 0.34, Z)),
     asks = xs.map((x) => ctx.sign('ask', '#ff5fae', x, 1.75, Z + 0.2, 0.52)),
-    things = friends.map((id, i) => ({ id, home: [homes[i], 0.05, 2.9], g: ctx.friend(id, homes[i], 0.05, 2.9) })),
+    things = friends.map((id, i) => ({ id, home: homes[i], g: ctx.friend(id, ...homes[i], large) })),
     mine = xs.map(() => null);
   let over = false,
     show = [];
@@ -52,10 +56,10 @@ export function ownAct(ctx, plan) {
     });
   }
   const free = () => (over ? [] : things),
-    carry = makeCarry(ctx, { things: free, spots, give, lift: 0.8, touch: () => ctx.sfx('tap') });
+    carry = makeCarry(ctx, { things: free, spots, give, lift: 0.8 * large, touch: () => ctx.sfx('tap') });
   const next = () => spots()[0] && { thing: things[(spots()[0].id * 2) % things.length], spot: spots()[0] };
   return {
-    look: { wide: wide + 0.5, high: 4, near: 3.9 },
+    look: { wide: wide + 0.5, high: 4, near: ctx.tall ? 8.8 : 3.9 },
     ask: () => [ASK.own],
     ...carry,
     step: () => next() && give(next().thing, next().spot),

@@ -12,10 +12,14 @@ export function stonesAct(ctx, plan, big) {
     rows = grid[0].length,
     dx = 1.95,
     dz = 1.95,
-    xs = row(long, dx),
-    zs = row(rows, dz).map((z) => z + Z),
-    wide = long * dx + 0.4;
-  ctx.put(pond(wide, rows * dz + 0.7), 0, 0, Z);
+    up = ctx.tall, // on an upright screen he hops away from himself
+    along = row(long, dx),
+    across = row(rows, dz),
+    wide = up ? rows * dz + 0.7 : long * dx + 0.4,
+    deep = up ? long * dx + 0.4 : rows * dz + 0.7,
+    mid = up ? deep / 2 - 0.9 : Z,
+    place3 = (i, r, y) => (up ? [across[r], y, mid - along[i]] : [along[i], y, across[r] + mid]);
+  ctx.put(pond(wide, deep), 0, 0, mid);
   // The little one sees every step, the big one only the part that comes again.
   const shown = big ? [...unit, ...unit.slice(0, 1)] : run(unit, long),
     cards = row(shown.length, 1.35);
@@ -34,13 +38,14 @@ export function stonesAct(ctx, plan, big) {
   });
   const pads = grid.flatMap((ids, i) =>
     ids.map((id, r) => {
-      const g = ctx.put(lily, xs[i], 0.04, zs[r], 0, 1.05),
-        sign = ctx.sign(id, SHAPE_COLOUR[id], xs[i], 0.42, zs[r] + 0.05, 0.6);
+      const g = ctx.put(lily, ...place3(i, r, 0.04), 0, 1.05),
+        sign = ctx.sign(id, SHAPE_COLOUR[id], ...place3(i, r, 0.42), 0.6);
       sign.rotation.x = -0.75;
-      return { i, r, id, g, sign, sink: 0, at: V(xs[i], 0.4, zs[r]) };
+      return { i, r, id, g, sign, sink: 0, at: V(...place3(i, r, 0.4)) };
     }),
   );
-  const start = [-wide / 2 - 0.75, 0.1, Z],
+  const start = up ? [0, 0.1, mid + deep / 2 + 0.8] : [-wide / 2 - 0.75, 0.1, mid],
+    end = up ? [0, 0.1, mid - deep / 2 - 0.8] : [wide / 2 + 0.75, 0.1, mid],
     frog = ctx.friend('frog', ...start, 1.05);
   let n = 0,
     place = start,
@@ -54,9 +59,9 @@ export function stonesAct(ctx, plan, big) {
       return;
     }
     busy = true;
-    frog.rotation.y = 0;
+    frog.rotation.y = up ? Math.PI / 2 : 0;
     ctx.sfx('jump');
-    const to = [xs[pad.i], 0.26, zs[pad.r]];
+    const to = place3(pad.i, pad.r, 0.26);
     ctx.go(frog, to, 0.42, {
       arc: 1.3,
       then() {
@@ -80,7 +85,7 @@ export function stonesAct(ctx, plan, big) {
   }
   function home() {
     over = true;
-    ctx.go(frog, [wide / 2 + 0.75, 0.1, Z], 0.5, {
+    ctx.go(frog, end, 0.5, {
       arc: 1.3,
       then() {
         frog.rotation.y = FRONT;
@@ -100,7 +105,11 @@ export function stonesAct(ctx, plan, big) {
   }
   const next = () => (busy || over ? null : pads.find((pad) => pad.i === n && pad.id === at(unit, n)));
   return {
-    look: { wide: wide + 2.6, high: 4.2, near: Z + (rows * dz) / 2 + 0.5 },
+    look: {
+      wide: up ? Math.max(wide, shown.length * 1.35) + 1.2 : wide + 2.6,
+      high: 4.2,
+      near: mid + deep / 2 + (up ? 1.6 : 0.2),
+    },
     ask: () => [ASK.stones],
     down(px, py) {
       const pad = ctx.pick(px, py, pads, 0.12);

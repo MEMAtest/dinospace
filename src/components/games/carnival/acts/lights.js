@@ -10,6 +10,7 @@ export function lightsAct(ctx, plan, big) {
     xs = row(long, step),
     wide = long * step + 1,
     kinds = [...new Set(unit)],
+    large = ctx.tall ? 1.6 : 1,
     sag = (x) => 3.25 - (1 - (x / (wide / 2)) ** 2) * 0.7;
   ctx.put(
     (k, g) => {
@@ -60,10 +61,10 @@ export function lightsAct(ctx, plan, big) {
     over = false,
     rest = 0;
   if (big) {
-    ctx.put(bulbBox, 0, 0, 2.9, 0, Math.max(1, kinds.length / 3));
+    ctx.put(bulbBox, 0, 0, 2.9, 0, Math.max(1, kinds.length / 3) * large);
     spares = kinds.map((id, i) => {
-      const x = row(kinds.length, 1.75)[i];
-      return { id, x, ...bulb(id, x, 1.05, 2.9, 1.15), at: V(x, 1.05, 3) };
+      const x = row(kinds.length, 1.75 * large)[i];
+      return { id, x, ...bulb(id, x, 1.05 * large, 2.9, 1.15 * large), at: V(x, 1.05 * large, 3) };
     });
   }
   function put(i) {
@@ -113,7 +114,7 @@ export function lightsAct(ctx, plan, big) {
     ctx.go(one.g, [lamps[i].x, sag(lamps[i].x), 0], 0.45, {
       arc: 0.7,
       then() {
-        one.g.position.set(one.x, 1.05, 2.9);
+        one.g.position.set(one.x, 1.05 * large, 2.9);
         rest = 0;
         hole = null;
         put(i);
@@ -126,7 +127,7 @@ export function lightsAct(ctx, plan, big) {
     return { ...lamps[Math.min(...wrong.keys())], run: touch };
   };
   return {
-    look: { wide: wide + 0.7, high: 4.4, near: big ? 3.8 : 1.4 },
+    look: { wide: wide + 0.7, high: 4.4, near: big ? 3 + large : 1.4 },
     ask: () => [hole !== null ? ASK.bulb : wrong.size > 1 ? ASK.lightsTwo : ASK.lights],
     down(px, py) {
       const spare = hole !== null && ctx.pick(px, py, spares, 0.14),

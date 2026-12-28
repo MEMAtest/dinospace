@@ -66,6 +66,15 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## Pattern Parade is a carnival (v237, 28 December 2026)
+
+- **It is now one 3D game** (id still `pattern`; the picture quiz is gone). One carnival is a march past five stops to a fairground. At each stop he makes something, and it joins the parade as a wagon. Nothing marches by itself: each tap on the drum is one step and the next beat of a real tune.
+- **Eight kinds of act**, never the same twice in one carnival: who comes next, copy the bear's drums, paint the wagon, build the next tower, dance the next move, mend the lights, hop the frog over the stones, and a pattern of his own. Askia gets shorter and simpler patterns; they grow every few carnivals. Four places take turns: town, sunset, night and snow.
+- **Code:** `src/components/games/carnival/`. `carnivalPlan.js` decides what is asked (seeded by the number of the carnival) and holds the save (`<player>_carnival_v1`), `acts/` has one file for each act, `carnivalWorld.js` the one 3D scene, `floats.js` the wagons, `carnivalWords.js` every spoken line.
+- **To add an act:** add its plan to `carnivalPlan.js`, a maker to `acts/index.js`, its words to `carnivalWords.js`, its wagon to `floats.js`, then make the voices.
+- **Badges:** the three old parade badges come after the 1st, 3rd and 6th carnival. Badges won in the old quiz stay.
+- **Stars:** `DINO_GAMES` in `src/data/playerRewards.js` is now the one list of newer games that give stars. A game that is not on it shows "could not save your reward".
+
 ## Rescue Street has eight kinds of rescue (v236, 28 December 2026)
 
 Every street used to be fire, ladder, fire, ladder, fire. Now five of eight kinds come up, never the same kind twice in one street, and every kind comes round again soon.

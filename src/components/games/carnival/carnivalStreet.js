@@ -21,14 +21,14 @@ const LANDS = {
     small: ['bloom', 'grass'],
   },
   sunset: {
-    ground: '#b7c667',
+    ground: '#a9da7c',
     road: '#f0cf9c',
     hills: ['#c9975f', '#b98a63', '#d6a566'],
     tall: ['oak', 'cottage', 'hedge'],
     small: ['bloom', 'bloom'],
   },
   night: {
-    ground: '#5f9f74',
+    ground: '#6db384',
     road: '#c9bfa3',
     hills: ['#3f7d74', '#4a8a7c', '#376f6c'],
     tall: ['pine', 'cottage', 'oak'],
@@ -123,8 +123,13 @@ export function buildCarnivalStreet(stage, place, friend) {
     const x = -30 + i * 6.4 + odd(i) * 3;
     if (Math.abs(x - FAIR) > 20) list.push([land.tall[i % 3], x, -18 - odd(i * 3 + 1) * 26, 1.4 + odd(i + 4) * 0.5, i + 90]);
   }
-  for (let i = 0; i < 64; i += 1)
-    list.push([land.small[i % 2], -26 + i * 4.2 + odd(i) * 2, 9.6 + odd(i + 9) * 9, 0.5 + odd(i) * 0.3, i + 300]);
+  for (let i = 0; i < 64; i += 1) {
+    const x = -26 + i * 4.2 + odd(i) * 2,
+      z = 9.6 + odd(i + 9) * 9;
+    // On an upright screen a stage may reach over the road.
+    if (z > 15.5 || Math.abs(x - Math.round(x / GAP) * GAP) > 7)
+      list.push([land.small[i % 2], x, z, 0.5 + odd(i) * 0.3, i + 300]);
+  }
   all.push(...plant(stage, list));
 
   // The fairground: the parade goes round the big tent.

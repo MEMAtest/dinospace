@@ -9,7 +9,7 @@ const HIGH = 0.45,
 // Three towers which grow or shrink. He builds the fourth, and rings the bell when it is right.
 export function towerAct(ctx, plan) {
   const { steps, need } = plan,
-    xs = row(5, 2.5),
+    xs = row(5, 2.3),
     z = -0.6,
     mine = [];
   const top = (n) => 0.44 + n * HIGH;
@@ -21,8 +21,9 @@ export function towerAct(ctx, plan) {
   const count = ctx.sign('ask', '#46c04d', xs[3], 0.62, z + 1.35, 0.5);
   ctx.put(bell, xs[4], 0, z, 0, 1.15);
   const cup = ctx.put(bellCup, xs[4], 2.62, z, 0, 1.15);
-  const pileAt = [xs[2] + 0.4, 0, 3.1];
-  ctx.put(pile, ...pileAt, 0, 1.05);
+  const large = ctx.tall ? 1.6 : 1.05,
+    pileAt = [xs[2] + 0.4, 0, ctx.tall ? 4 : 3.1];
+  ctx.put(pile, ...pileAt, 0, large);
   let over = false,
     ringing = 0;
   const label = () => count.userData.show(mine.length || 'ask', '#46c04d');
@@ -74,7 +75,7 @@ export function towerAct(ctx, plan) {
   const next = () =>
     over ? null : things().find(({ id }) => id === (mine.length === need ? 'bell' : mine.length < need ? 'pile' : 'tower'));
   return {
-    look: { wide: 13, high: Math.max(3.4, top(Math.max(...steps, need)) + 0.3), near: 4.4 },
+    look: { wide: 11.6, high: Math.max(3.4, top(Math.max(...steps, need)) + 0.3), near: ctx.tall ? 6 : 4.4 },
     ask: () => [plan.by < 0 ? ASK.shrink : ASK.tower],
     down(px, py) {
       const one = ctx.pick(px, py, things(), 0.13);
