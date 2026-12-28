@@ -1,7 +1,8 @@
-import { AdditiveBlending, BoxGeometry, CylinderGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial } from 'three';
+import { AdditiveBlending, BoxGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial } from 'three';
 import { TAU } from '../worldquest/questKit.js';
 import { bake, unbake } from '../../little/games/train/trainModels.js';
-import { FIRES, buildRocket, wide } from './rocketBuild.js';
+import { buildRocket, wide } from './rocketBuild.js';
+import { STEAM, makeFire, makeSmoke } from './rocketFire.js';
 import { LOOK } from './spaceModels.js';
 import { clamp, lerp, odd } from './spaceTools.js';
 
@@ -14,17 +15,8 @@ export function makeShip({ S, scene, reduced, tools }) {
   const { k, own, solid, glow } = tools;
   const rocket = new Group(),
     hull = new Group(),
-    flame = new Group(),
-    shapes = [
-      [0.52, 2.6],
-      [0.34, 1.9],
-      [0.16, 1.2],
-    ].map(([r, h]) => own(new CylinderGeometry(r, 0.02, h, 16))),
-    paints = new Map();
-  const paint = (c) => {
-    if (!paints.has(c)) paints.set(c, own(new MeshBasicMaterial({ color: c, transparent: true, opacity: 0.92 })));
-    return paints.get(c);
-  };
+    { flame, light } = makeFire(own),
+    smoke = makeSmoke(scene, own, reduced);
   flame.position.y = 0.72;
   rocket.add(hull, flame);
   scene.add(rocket);
@@ -39,17 +31,7 @@ export function makeShip({ S, scene, reduced, tools }) {
     fans = (shape.userData.wheels ?? []).filter((one) => one.userData.fan);
     worn = bake(shape, solid, glow);
     hull.add(worn);
-    flame.clear();
-    const { at, colours } = FIRES[design.engine] ?? FIRES.one,
-      side = design.wings === 'boosters' ? wide(design.body, 2.3) + 0.36 : 0,
-      all = side ? [...at, [-side, 0, 0.5, 0.25], [side, 0, 0.5, 0.25]] : at;
-    for (const [x, z, w, up = 0] of all)
-      colours.forEach((c, i) => {
-        const f = new Mesh(shapes[i], paint(c));
-        f.scale.set(w, 1, w);
-        f.position.set(x, up - [1.3, 0.95, 0.6][i], z);
-        flame.add(f);
-      });
+    light(design.engine, design.wings === 'boosters' ? wide(design.body, 2.3) + 0.36 : 0);
   };
   let fire = 0;
   const burn = (want, dt) => {
@@ -60,13 +42,13 @@ export function makeShip({ S, scene, reduced, tools }) {
 
   // A windmill nose turns with the wind of the flight.
   const spin = (by) => fans.forEach((one) => (one.rotation.y += by));
-  return { rocket, hull, flame, burn, wear, spin };
+  return { rocket, hull, flame, burn, wear, spin, smoke };
 }
 
 // Flying there, landing and taking off. It only ever moves while he holds the screen.
 export function makeFlight({ S, scene, reduced, on, go, tools, sky, ship }) {
   const { own, low, make, star, gold, m4, q0, v3, v4, burst } = tools,
-    { rocket, hull, flame, burn } = ship;
+    { rocket, hull, flame, burn, smoke } = ship;
   const lane = new Group(),
     gems = [],
     stones = new Group(),
@@ -151,7 +133,10 @@ export function makeFlight({ S, scene, reduced, on, go, tools, sky, ship }) {
     if (S.mode === 'leave') {
       S.drop += dt * (2 + S.drop * 1.7);
       burn(1.2, dt);
-      if (S.drop < 6) burst(v4.set(0, 0.3, 0), 2, { colours: FIRE, speed: 7, up: 0.3, life: 0.6, size: 2 });
+      if (S.drop < 6) {
+        smoke.puff(34, dt, STEAM);
+        burst(v4.set(0, 0.3, 0), 1, { colours: FIRE, speed: 8, up: 0.5, life: 0.6, size: 0.8 });
+      }
       if (S.drop > 60) {
         S.mode = 'gone';
         on('gone');
@@ -160,26 +145,12 @@ export function makeFlight({ S, scene, reduced, on, go, tools, sky, ship }) {
       const fast = go.held ? lerp(2.2, 6.4, clamp(S.drop / 14, 0, 1)) : 0;
       S.drop = Math.max(0, S.drop - fast * dt);
       burn(go.held ? 1.15 : 0.55, dt);
-      if (S.drop < 7 && go.held)
-        burst(v4.set((Math.random() - 0.5) * 2, 0.2, (Math.random() - 0.5) * 2), 2, {
-          colours: [LOOK[S.place].soil, LOOK[S.place].dark, '#ffffff'],
-          speed: 7,
-          up: 0.3,
-          life: 0.8,
-          size: 2.2,
-          fall: 1,
-        });
+      if (S.drop < 7 && go.held) smoke.puff(26, dt, [LOOK[S.place].soil, LOOK[S.place].dark, '#ffffff']);
       if (S.drop <= 0) {
         S.mode = 'landed';
         S.shake = 0.7;
-        burst(v4.set(0, 0.2, 0), 40, {
-          colours: [LOOK[S.place].soil, LOOK[S.place].dark],
-          speed: 9,
-          up: 0.35,
-          life: 1.1,
-          size: 2.6,
-          fall: 2,
-        });
+        smoke.puff(400, 0.05, [LOOK[S.place].soil, LOOK[S.place].dark, '#ffffff'], { strong: 1.5 });
+        burst(v4.set(0, 0.2, 0), 14, { colours: [LOOK[S.place].soil, LOOK[S.place].dark], speed: 9, up: 0.5, life: 1, fall: 6 });
         on('down');
       }
     }

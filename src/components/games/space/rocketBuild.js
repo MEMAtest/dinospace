@@ -5,7 +5,8 @@ import { PARTS, partOf } from './rocketParts.js';
 const WHITE = '#f7f8fc',
   GREY = '#b9c1d6',
   DARK = '#4a5270',
-  GOLD = '#ffc42e',
+  GOLD = '#ffb81f',
+  NAVY = '#1c46b8',
   BANDS = ['#f0433f', '#ff8a2e', '#ffd23c', '#35b45a', '#2f7df0', '#8b4fe0'];
 // How wide each body is on the way up. Every body stands from 1 to 4.6, so every nose and engine fits every body.
 const SIDE = {
@@ -69,7 +70,7 @@ const cut = (k, id, points, deep = 0.12, smooth = false) =>
     s.moveTo(way[0].x, way[0].y);
     if (smooth) s.splineThru([...way.slice(1), way[0]]);
     else way.slice(1).forEach((p) => s.lineTo(p.x, p.y));
-    return new ExtrudeGeometry(s, { depth: deep, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 20 });
+    return new ExtrudeGeometry(s, { depth: deep, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 4, curveSegments: 20 });
   });
 // Three things standing round the body, between the legs.
 const around = (g, n, r, build) => {
@@ -94,7 +95,38 @@ const pair = (g, r, build) => {
 const leg = (k, g, a) => {
   const [c, s] = [Math.cos(a), Math.sin(a)];
   k.limb(g, GREY, [c * 0.7, 1.5, s * 0.7], [c * 1.75, 0.24, s * 1.75], 0.09);
-  k.drum(g, 0.36, 0.42, 0.14, DARK, c * 1.75, 0.1, s * 1.75, 16);
+  k.drum(g, 0.34, 0.42, 0.16, NAVY, c * 1.75, 0.1, s * 1.75, 22);
+  k.hoop(g, 0.36, 0.035, GOLD, c * 1.75, 0.17, s * 1.75).rotation.x = Math.PI / 2;
+};
+
+// A thin golden ring right round the body.
+const hem = (k, g, id, y, thick = 0.04) => {
+  k.hoop(g, wide(id, y) + 0.015, thick, GOLD, 0, y, 0).rotation.x = Math.PI / 2;
+};
+// A painted band that follows the shape of the body.
+const belt = (k, g, id, from, to, colour) => {
+  const at = Array.from({ length: 7 }, (_, i) => from + ((to - from) * i) / 6);
+  k.turned(
+    g,
+    `belt-${id}-${from}`,
+    colour,
+    at.map((y) => [wide(id, y) + 0.022, y]),
+    48,
+  );
+};
+// A round window: a golden frame with rivets, deep blue glass and a glint of light.
+const porthole = (k, id) => {
+  const port = new Group();
+  k.ball(port, 0.6, GOLD, 0, 0, -0.02).scale.z = 0.22;
+  k.hoop(port, 0.5, 0.075, GOLD, 0, 0, 0.08);
+  k.ball(port, 0.49, '#0b2c8f', 0, 0, 0.05).scale.z = 0.28;
+  k.ball(port, 0.42, '#1677f2', 0, 0, 0.09).scale.z = 0.28;
+  const glint = k.egg(port, '#e8ffff', [-0.15, 0.17, 0.2], [0.21, 0.11, 0.03], 0.6);
+  glint.rotation.x = -0.2;
+  for (let i = 0; i < 8; i += 1)
+    k.ball(port, 0.034, '#fff6d8', Math.sin((i / 8) * TAU) * 0.545, Math.cos((i / 8) * TAU) * 0.545, 0.135);
+  lay(port, id, 3.36, 0.02);
+  return port;
 };
 
 const BODY = (k, g, id, c, paint) => {
@@ -106,7 +138,7 @@ const BODY = (k, g, id, c, paint) => {
         `band-${id}-${i}`,
         colour,
         all.slice(i * 8, i * 8 + 9).map((p) => [p.x, p.y]),
-        32,
+        48,
       ),
     );
   } else
@@ -114,16 +146,17 @@ const BODY = (k, g, id, c, paint) => {
       g,
       `hull-${id}`,
       c.main,
-      curves[id].filter((_, i) => i % 4 === 0).map((p) => [p.x, p.y]),
-      32,
+      curves[id].filter((_, i) => i % 3 === 0).map((p) => [p.x, p.y]),
+      48,
     );
   k.drum(g, wide(id, 1), wide(id, 1), 0.06, DARK, 0, 1, 0, 28);
   k.drum(g, wide(id, 4.6), wide(id, 4.6), 0.05, DARK, 0, 4.6, 0, 28);
-  const port = new Group();
-  k.hoop(port, 0.46, 0.1, c.trim, 0, 0, 0);
-  k.ball(port, 0.42, '#9fe4ff', 0, 0, -0.05).scale.z = 0.36;
-  lay(port, id, 3.4, 0.02);
-  g.add(port);
+  if (paint !== 'rainbow') {
+    belt(k, g, id, 4.12, 4.5, c.trim);
+    belt(k, g, id, 1.14, 1.42, c.trim);
+  }
+  for (const y of [4.1, 4.54, 1.46]) hem(k, g, id, y);
+  g.add(porthole(k, id));
   for (let i = 0; i < 3; i += 1) leg(k, g, (i / 3) * TAU + TAU / 3);
   if (id === 'ring') {
     const o = k.hoop(g, 1.9, 0.16, GOLD, 0, 2.3, 0);
@@ -272,42 +305,58 @@ const NOSE = {
   },
 };
 
+// White on every colour, and the colour of the body on white wings.
+const stripe = (c) => (c.trim === '#ffffff' ? c.main : WHITE);
 const WINGS = {
   fins: (k, g, c, body) =>
     around(g, 3, wide(body, 1.7) - 0.14, (one) => {
       const f = k.put(
         one,
-        cut(k, 'fin', [
-          [0, 0],
-          [1.15, -0.85],
-          [1.2, -0.1],
-          [0.52, 1.1],
-          [0, 1.5],
-        ]),
+        cut(
+          k,
+          'fin',
+          [
+            [0, 0],
+            [1.15, -0.85],
+            [1.2, -0.1],
+            [0.52, 1.1],
+            [0, 1.5],
+          ],
+          0.18,
+        ),
         c.trim,
         0,
         1.45,
-        -0.06,
+        -0.09,
       );
+      // A white stripe on both sides, and a golden foot.
+      for (const z of [-0.15, 0.15]) k.egg(one, stripe(c), [0.72, 1.62, z], [0.16, 0.86, 0.05], 0.62);
+      k.egg(one, GOLD, [1.17, 0.68, 0], [0.16, 0.26, 0.34]);
       return f;
     }),
   plane: (k, g, c, body) =>
     pair(g, wide(body, 2.4) - 0.16, (one) => {
       k.put(
         one,
-        cut(k, 'plane', [
-          [0, 0],
-          [2.1, -0.75],
-          [2.3, -0.4],
-          [2.2, 0],
-          [0, 1.6],
-        ]),
+        cut(
+          k,
+          'plane',
+          [
+            [0, 0],
+            [2.1, -0.75],
+            [2.3, -0.4],
+            [2.2, 0],
+            [0, 1.6],
+          ],
+          0.18,
+        ),
         c.trim,
         0,
         1.9,
-        -0.06,
+        -0.09,
       );
-      k.ball(one, 0.13, '#ff5a5a', 2.2, 1.7, 0);
+      for (const z of [-0.15, 0.15]) k.egg(one, stripe(c), [1.2, 2, z], [1.3, 0.15, 0.05], -0.52);
+      k.egg(one, GOLD, [2.26, 1.55, 0], [0.18, 0.5, 0.34]);
     }),
   boosters: (k, g, c, body) =>
     pair(g, wide(body, 2.3) + 0.36, (one) => {
@@ -380,9 +429,15 @@ const WINGS = {
     }),
 };
 const jet = (k, g, x, z, s, c) => {
-  k.drum(g, 0.4 * s, 0.76 * s, 0.6, '#dfe5f2', x, 0.72, z, 24);
-  k.drum(g, 0.82 * s, 0.82 * s, 0.14, c.trim, x, 0.42, z, 24);
-  k.drum(g, 0.46 * s, 0.46 * s, 0.1, DARK, x, 1, z, 20);
+  k.drum(g, 0.46 * s, 0.78 * s, 0.56, '#3a4775', x, 0.7, z, 32);
+  k.drum(g, 0.58 * s, 0.64 * s, 0.16, NAVY, x, 0.8, z, 32);
+  k.drum(g, 0.8 * s, 0.8 * s, 0.08, c.trim, x, 0.44, z, 32);
+  // Seen from behind it glows inside.
+  k.drum(g, 0.68 * s, 0.68 * s, 0.06, '#26315c', x, 0.415, z, 32);
+  k.drum(g, 0.5 * s, 0.5 * s, 0.06, k.paint('#ff9a3c', true), x, 0.4, z, 32);
+  k.drum(g, 0.28 * s, 0.28 * s, 0.06, k.paint('#fff0b0', true), x, 0.385, z, 32);
+  k.hoop(g, 0.79 * s, 0.075 * s, GOLD, x, 0.4, z).rotation.x = Math.PI / 2;
+  k.hoop(g, 0.5 * s, 0.045 * s, GOLD, x, 0.98, z).rotation.x = Math.PI / 2;
 };
 // Side by side, so that they can be counted from the front.
 const duo = [
@@ -476,7 +531,7 @@ function badge(k, g, id, body) {
   // A white round plate, so the picture shows on every colour.
   const plate = k.drum(one, 0.56, 0.56, 0.08, WHITE, 0, 0, 0, 30);
   plate.rotation.x = Math.PI / 2;
-  k.hoop(one, 0.56, 0.05, DARK, 0, 0, 0.02);
+  k.hoop(one, 0.56, 0.06, GOLD, 0, 0, 0.02);
   if (BADGE[id]) k.put(one, BADGE[id](k), PIC[id], 0, 0, 0.04).scale.setScalar(0.78);
   if (id === 'print') {
     k.ball(one, 0.2, '#35b45a', 0, -0.17, 0.06).scale.z = 0.4;
@@ -493,7 +548,7 @@ function badge(k, g, id, body) {
     o.scale.y = 0.36;
     o.rotation.z = 0.35;
   }
-  lay(one, body, 2.18, 0);
+  lay(one, body, 2.12, 0);
   g.add(one);
 }
 
@@ -508,6 +563,7 @@ export function buildPart(k, g, kind, id, design) {
     const top = new Group(),
       r = wide(body, 4.6);
     NOSE[id](k, top, c);
+    k.hoop(top, 1.0, 0.045, GOLD, 0, 0.02, 0).rotation.x = Math.PI / 2;
     top.scale.setScalar(r * 1.03);
     top.position.y = 4.58;
     if (top.userData.wheels) (g.userData.wheels ??= []).push(...top.userData.wheels);

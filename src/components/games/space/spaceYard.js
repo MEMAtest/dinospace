@@ -1,67 +1,53 @@
-import { Group, MeshBasicMaterial } from 'three';
+import { CircleGeometry, Group, Mesh, MeshBasicMaterial } from 'three';
 import { bake, unbake } from '../../little/games/train/trainModels.js';
+import { launchSite, softShade } from './launchSite.js';
 import { buildPart, firstOf } from './rocketBuild.js';
+import { STEAM } from './rocketFire.js';
 import { NEEDED, nextKind } from './rocketParts.js';
 import { lerp } from './spaceTools.js';
 
 const FIRE = ['#ffd23c', '#ff8a2e', '#ffffff'];
 // How high up each part is, for its sparkles.
 const HIGH = { body: 2.6, nose: 5.2, wings: 2, engine: 0.8, paint: 3, badge: 2.3 };
-const GIFT = [2.6, 0, 2.1];
+const R = 2.9, // how big the stage is
+  DEEP = -0.58, // and how far down the ground of the painting
+  GIFT = [2.95, DEEP, 2.9];
 
 // The launch pad at home, where he puts his rocket together and where every trip takes off.
-export function makeYard({ S, scene, reduced, on, tools, sky, ship }) {
-  const { k, low, own, make, v4, burst } = tools,
-    { rocket, burn } = ship,
+export function makeYard({ S, scene, camera, reduced, on, tools, ship }) {
+  const { k, own, make, v4, burst } = tools,
+    { rocket, burn, smoke } = ship,
     yard = new Group(),
-    glass = own(new MeshBasicMaterial({ color: '#a9d8ff', transparent: true, opacity: 0.3, depthWrite: false })),
+    glass = own(new MeshBasicMaterial({ color: '#d8f4ff', transparent: true, opacity: 0.4, depthWrite: false })),
     now = { yaw: 0.25, want: 0.25, hop: 0, gone: 0, power: 0, puff: 0 };
   let ghost = null,
     ghostKind = null;
   scene.add(yard);
+  // A blue stage with rings of light. Everything round it is a painting.
   yard.add(
     make((g) => {
-      k.drum(g, 60, 60, 0.4, '#2c6b55', 0, -0.9, 0, 60);
-      k.drum(g, 9, 9.6, 0.4, '#3f4a78', 0, -0.52, 0, 48);
-      k.drum(g, 5, 5.3, 0.34, '#69759f', 0, -0.17, 0, 44);
-      k.hoop(g, 4.5, 0.09, '#ffd23c', 0, 0, 0).rotation.x = Math.PI / 2;
-      k.hoop(g, 2.5, 0.07, '#ffffff', 0, 0, 0).rotation.x = Math.PI / 2;
-      for (let i = 0; i < 12; i += 1) {
-        const a = (i / 12) * Math.PI * 2;
-        k.ball(g, 0.16, i % 2 ? '#ffd23c' : '#6de0ff', Math.cos(a) * 7.2, -0.24, Math.sin(a) * 7.2, true);
-      }
-      // The tower that stands beside every rocket.
-      const [x, z] = [-5.6, -3];
-      for (const [dx, dz] of [
-        [-0.7, -0.7],
-        [0.7, -0.7],
-        [-0.7, 0.7],
-        [0.7, 0.7],
-      ])
-        k.drum(g, 0.11, 0.13, 8.6, '#e5483f', x + dx, 4, z + dz, 10);
-      for (let i = 0; i < 5; i += 1) k.box(g, 1.7, 0.18, 1.7, i % 2 ? '#ffffff' : '#e5483f', x, 0.8 + i * 1.8, z, 0.05);
-      k.ball(g, 0.26, '#ff5a5a', x, 8.7, z, true);
-      k.box(g, 2.6, 0.24, 0.6, '#ffffff', x + 1.7, 6.2, z + 0.5, 0.06).rotation.y = -0.4;
-      // Two sheds with lit windows.
-      for (const [sx, sz, c] of [
-        [-15, -18, '#5e6aa5'],
-        [14, -20, '#7a5fa8'],
-      ]) {
-        k.box(g, 8, 4.4, 5, c, sx, 1.4, sz, 0.3);
-        for (let i = -1; i < 2; i += 1) k.box(g, 1.2, 1.2, 0.1, '#ffe48a', sx + i * 2.3, 1.8, sz + 2.5, 0.05);
-      }
-      for (let i = 0; i < 16; i += 1) {
-        const a = Math.PI + (i / 15) * Math.PI,
-          r = 24 + (i % 4) * 3;
-        low.drum(g, 0.24, 0.34, 1.6, '#7a4a2c', Math.cos(a) * r, 0, Math.sin(a) * r);
-        low.ball(g, 1.5 + (i % 3) * 0.3, i % 2 ? '#2f8f5b' : '#3aa66a', Math.cos(a) * r, 1.8, Math.sin(a) * r);
+      const light = (c) => k.paint(c, true);
+      k.drum(g, R * 1.0, R * 1.08, 0.36, '#1d35a4', 0, -0.4, 0, 64);
+      k.drum(g, R * 0.95, R, 0.14, '#6d8dff', 0, -0.17, 0, 64);
+      k.drum(g, R * 0.9, R * 0.93, 0.1, '#162a8c', 0, -0.06, 0, 64);
+      k.hoop(g, R * 0.86, 0.055, light('#57f8ff'), 0, 0, 0).rotation.x = Math.PI / 2;
+      k.hoop(g, R * 0.46, 0.04, light('#ffc21a'), 0, 0, 0).rotation.x = Math.PI / 2;
+      for (let i = 0; i < 20; i += 1) {
+        const a = ((i + 0.5) / 20) * Math.PI * 2;
+        k.egg(
+          g,
+          light(i % 2 ? '#ffdb3c' : '#4cffff'),
+          [Math.sin(a) * R * 1.05, -0.38, Math.cos(a) * R * 1.05],
+          [0.26, 0.17, 0.26],
+        );
       }
     }),
   );
-  const moon = sky.globe('moon');
-  moon.scale.setScalar(5);
-  moon.position.set(9, 23, -60);
-  yard.add(moon);
+  const shade = new Mesh(own(new CircleGeometry(R * 1.35, 48)), own(softShade(own)));
+  shade.rotation.x = -Math.PI / 2;
+  shade.position.y = DEEP;
+  yard.add(shade);
+  const site = launchSite({ S, scene, own, camera });
 
   // ---- a present from a planet
   const gift = new Group(),
@@ -119,7 +105,10 @@ export function makeYard({ S, scene, reduced, on, tools, sky, ship }) {
       rocket.position.set(0, now.gone, 0);
       S.high = now.gone;
       burn(now.gone ? 1.25 : 0.25 + now.power * 0.5, dt);
-      if (now.gone < 8) burst(v4.set(0, 0.3, 0), now.gone ? 3 : 1, { colours: FIRE, speed: 6, up: 0.25, life: 0.7, size: 2 });
+      if (now.gone < 9) {
+        smoke.puff(now.gone ? 40 : 6 + now.power * 16, dt, STEAM, { strong: now.gone ? 1.35 : 0.8 });
+        if (now.gone) burst(v4.set(0, 0.3, 0), 1, { colours: FIRE, speed: 8, up: 0.5, life: 0.7, size: 0.8 });
+      }
     } else {
       rocket.position.set(0, 0, 0);
       // A new engine is tried out for a moment.
@@ -128,8 +117,8 @@ export function makeYard({ S, scene, reduced, on, tools, sky, ship }) {
     }
     rocket.rotation.set(0, now.yaw, 0);
     if (ghost) ghost.visible = S.mode === 'yard';
-    glass.opacity = reduced ? 0.32 : 0.28 + Math.sin(S.clock * 3) * 0.09;
-    moon.children[0].rotation.y += dt * 0.03;
+    glass.opacity = reduced ? 0.42 : 0.4 + Math.sin(S.clock * 3) * 0.12;
+    site.tick();
     if (gift.visible) {
       if (opened) {
         opened += dt;
@@ -139,7 +128,7 @@ export function makeYard({ S, scene, reduced, on, tools, sky, ship }) {
         if (opened > 0.95) gift.visible = false;
       } else {
         const t = reduced ? 0 : Math.abs(Math.sin(S.clock * 2.6)) ** 3;
-        gift.position.y = t * 0.3;
+        gift.position.y = DEEP + t * 0.3;
         lid.position.set(0, 1.2 + t * 0.12, 0);
       }
     }
@@ -170,7 +159,7 @@ export function makeYard({ S, scene, reduced, on, tools, sky, ship }) {
     open() {
       if (!gift.visible || opened) return false;
       opened = 0.01;
-      burst(v4.set(GIFT[0], 1.4, GIFT[2]), 40, { speed: 8, fall: 5, life: 1.3 });
+      burst(v4.set(GIFT[0], 0.9, GIFT[2]), 40, { speed: 8, fall: 5, life: 1.3 });
       return true;
     },
     spin(by) {
@@ -184,7 +173,7 @@ export function makeYard({ S, scene, reduced, on, tools, sky, ship }) {
     lift() {
       now.gone = 0.02;
     },
-    giftAt: () => (gift.visible && !opened ? v4.set(GIFT[0], 0.8, GIFT[2]) : null),
+    giftAt: () => (gift.visible && !opened ? v4.set(GIFT[0], 0.2, GIFT[2]) : null),
     state: () => ({ gone: now.gone, yaw: now.want, gift: gift.visible, ghost: ghostKind }),
   };
 }

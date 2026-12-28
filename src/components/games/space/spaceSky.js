@@ -1,5 +1,17 @@
-import { Group, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, Vector3 } from 'three';
+import {
+  AdditiveBlending,
+  Group,
+  InstancedMesh,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  SphereGeometry,
+  Sprite,
+  SpriteMaterial,
+  Vector3,
+} from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { deepSky, softRound, sunFace } from './spaceArt.js';
 import { LOOK, moonMap, skyMap } from './spaceModels.js';
 import { odd } from './spaceTools.js';
 
@@ -45,17 +57,29 @@ export function makeSky({ S, scene, tools }) {
       spin = new Group();
     g.add(spin);
     if (id === 'sun' || id === 'star') {
-      spin.add(new Mesh(ball, own(new MeshBasicMaterial({ color: id === 'sun' ? '#ffd75a' : '#fff8e0', fog: false }))));
+      const [hot, far] = id === 'sun' ? ['#ffffff', '#ff9d2e'] : ['#fff8e0', '#ffd9a0'],
+        face = own(new MeshBasicMaterial({ color: hot, map: id === 'sun' ? own(sunFace()) : null, fog: false }));
+      spin.add(new Mesh(ball, face));
+      // Its light fades softly into the dark.
       for (const [s, o] of [
-        [1.16, 0.34],
-        [1.4, 0.16],
+        [3.1, 0.75],
+        [4.6, 0.4],
       ]) {
-        const h = new Mesh(
-          ball,
-          own(new MeshBasicMaterial({ color: '#ffb52e', transparent: true, opacity: o, fog: false, depthWrite: false })),
+        const h = new Sprite(
+          own(
+            new SpriteMaterial({
+              map: own(softRound(0.3)),
+              color: far,
+              transparent: true,
+              opacity: o,
+              fog: false,
+              depthWrite: false,
+              blending: AdditiveBlending,
+            }),
+          ),
         );
         h.scale.setScalar(s);
-        spin.add(h);
+        g.add(h);
       }
       return g;
     }
@@ -103,17 +127,21 @@ export function makeSky({ S, scene, tools }) {
       m.material.dispose();
     });
 
-  const spaceSky = own(skyMap(['#050720', '#231d58'])),
+  const spaceSky = own(deepSky()),
     skyCache = new Map();
   const skies = (id) => {
     if (!skyCache.has(id)) skyCache.set(id, own(skyMap(LOOK[id].sky)));
     return skyCache.get(id);
   };
   // Space on the map and in flight; the place's own sky once he lands.
-  const setSky = (id) => {
+  const setSky = (id, open = true) => {
     const c = id ? LOOK[id] : null;
+    // The deep sky fills the screen without being stretched.
+    const wide = (S.width / S.height || 1.6) / 1.6;
+    spaceSky.repeat.set(Math.min(1, wide), Math.min(1, 1 / wide));
+    spaceSky.offset.set((1 - spaceSky.repeat.x) / 2, (1 - spaceSky.repeat.y) / 2);
     scene.background = c ? skies(id) : spaceSky;
-    stars.visible = !c || c.stars > 0;
+    stars.visible = open && (!c || c.stars > 0);
     scene.fog.color.set(c ? c.sky[1] : '#000000');
     scene.fog.near = c ? 46 : 400;
     scene.fog.far = c ? 150 : 900;

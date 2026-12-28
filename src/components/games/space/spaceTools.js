@@ -1,13 +1,4 @@
-import {
-  Color,
-  Group,
-  InstancedMesh,
-  Matrix4,
-  MeshBasicMaterial,
-  Quaternion,
-  SphereGeometry,
-  Vector3,
-} from 'three';
+import { Color, Group, InstancedMesh, Matrix4, MeshBasicMaterial, Quaternion, SphereGeometry, Vector3 } from 'three';
 import { bake, starShape } from '../../little/games/train/trainModels.js';
 import { TAU, questKit } from '../worldquest/questKit.js';
 import { buildProp } from './spaceModels.js';

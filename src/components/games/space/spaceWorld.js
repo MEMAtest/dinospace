@@ -98,10 +98,12 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
     const landed = !AWAY.has(S.mode),
       home = S.mode === 'yard' || S.mode === 'launch';
     yard.yard.visible = home;
+    if (S.mode === 'map' || S.mode === 'fly') ship.smoke.clear();
     map.chart.visible = S.mode === 'map';
     trip.lane.visible = S.mode === 'fly';
     ground.land.visible = landed;
-    sky.setSky(landed ? S.place : null);
+    // Behind the rocket yard there is a painting with stars of its own.
+    sky.setSky(landed ? S.place : null, !home);
     renderer.shadowMap.enabled = !light && (landed || home) && S.ratio > 0.8;
   };
   const tick = (now) => {
@@ -162,6 +164,7 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
     walker.shown(['walk', 'drill', 'camp'].includes(S.mode));
     eye.lookAt(dt);
     tools.sparks(dt);
+    ship.smoke.tick(dt);
     renderer.render(scene, camera);
   };
   const resize = () => {

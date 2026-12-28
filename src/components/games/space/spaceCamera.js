@@ -26,8 +26,8 @@ export function makeCamera({ S, camera, reduced, go, walk, tools, map, walker })
       const { bottom, right } = S.mode === 'yard' ? S.under : { bottom: 0, right: 0 },
         free = { w: 1 - right / S.width, h: 1 - bottom / S.height },
         gift = S.mode === 'yard' && S.present, // the present stands in front, so there is more to see below
-        span = Math.max((gift ? 9.2 : 7.6) / free.h, 9.2 / free.w / camera.aspect),
-        off = { x: (right / S.width / 2) * span * camera.aspect, y: (bottom / S.height / 2) * span + (gift ? 0.7 : 0) },
+        span = Math.max((gift ? 9.6 : 9) / free.h, 9.2 / free.w / camera.aspect),
+        off = { x: (right / S.width / 2) * span * camera.aspect, y: (bottom / S.height / 2) * span + (gift ? 0.7 : 0.35) },
         far = span / 2 / Math.tan((19 / 180) * Math.PI);
       S.lens = 38;
       wantP.set(off.x, 3.1 - off.y + far * 0.12, far);
