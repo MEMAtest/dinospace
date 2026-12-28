@@ -72,7 +72,7 @@ Every building used to be the same five steps. Choosing, the floors and the roof
 
 - **Old jobs:** floors off or the lift (`change`), and the windows at night (`lights`).
 - **New jobs** (`town/jobs/`): `pipes.js` (tap to turn the pipes until the water runs to the house; blue shows how far it comes), `homes.js` (each animal to its own floor; Amari's floors are small sums), `wash.js` (rub off the mud and see who is behind it), `mirror.js` (make the right side like the left).
-- **Code:** `jobs/jobPlan.js` decides (pure, tested), `jobStage.js` runs one job at a time inside the town's world, `jobKit.js` is choosing and dragging. They use the Carnival's `actTools.js`. Turning the screen lays a job out again.
+- **Code:** `jobs/jobPlan.js` decides (pure, tested), `jobStage.js` runs one job at a time inside the town's world, `jobKit.js` is choosing and dragging. They use the Carnival's `actTools.js`. Turning the screen lays a job out again and keeps what he has done (`keep()` in each job).
 - **To add a job:** a plan in `jobPlan.js` (`JOBS`, `isScene`, `PLANS`), a maker in `jobStage.js`, words in `JOB_SAY`, a picture in `STEP_PIC`, then the voices. The save is the same as before.
 
 ## Star Racers has more kinds of drive (v238, 28 December 2026)

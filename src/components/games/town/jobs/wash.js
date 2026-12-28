@@ -6,7 +6,7 @@ const MUD = ['#8a5a34', '#7a4d2b', '#96653c'],
   X = [-1.2, 0.2, 1.6];
 
 // Mud all over the house. He rubs it off, and finds out who is behind it.
-export function washJob(ctx, plan, { floorY }) {
+export function washJob(ctx, plan, { floorY }, kept = []) {
   const { rows, spots, peek } = plan,
     z = DEEP / 2 + 0.55;
   const mud = spots.map(({ f, x }, i) => {
@@ -22,7 +22,8 @@ export function washJob(ctx, plan, { floorY }) {
         },
         ...at.toArray(),
       );
-    return { i, g, at, left: 1 };
+    g.visible = !kept.includes(i);
+    return { i, g, at, left: g.visible ? 1 : 0 };
   });
   // Behind three of the patches somebody looks out of the window.
   const faces = peek
@@ -43,7 +44,7 @@ export function washJob(ctx, plan, { floorY }) {
       ...home.toArray(),
     );
   let over = false,
-    clean = 0,
+    clean = kept.length,
     last = null,
     want = home.clone();
   const bubbles = (at, n) =>
@@ -102,6 +103,7 @@ export function washJob(ctx, plan, { floorY }) {
       want = home.clone();
     },
     targets: () => (next() ? [ctx.project(next().at)] : []),
+    keep: () => mud.filter(({ g }) => !g.visible).map(({ i }) => i),
     state: () => ({ clean, over }),
     tick(dt, clock) {
       sponge.position.lerp(want, Math.min(1, dt * 16));

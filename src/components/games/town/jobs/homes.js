@@ -4,7 +4,7 @@ import { V, row } from '../../carnival/acts/actTools.js';
 import { makeChoose } from './jobKit.js';
 
 // The animals wait in front with the number of their floor, or a sum for it. Each one goes to its own floor.
-export function homesJob(ctx, plan, { floors, floorY }) {
+export function homesJob(ctx, plan, { floors, floorY }, kept = []) {
   const { list } = plan,
     front = ctx.tall ? 4.6 : 3.9,
     big = ctx.tall ? 1.3 : 1.25,
@@ -24,6 +24,27 @@ export function homesJob(ctx, plan, { floors, floorY }) {
   }));
   let over = false,
     shake = null;
+  function balcony(id, x) {
+    ctx.put(
+      (k, g) => {
+        k.box(g, 1.5, 0.12, 0.9, '#ffffff', 0, 0, 0, 0.03);
+        for (let i = 0; i < 5; i += 1) k.box(g, 0.07, 0.36, 0.07, '#ffcf2e', -0.68 + i * 0.34, 0.22, 0.4, 0.02);
+        k.box(g, 1.5, 0.08, 0.09, '#ffcf2e', 0, 0.42, 0.4, 0.02);
+      },
+      x,
+      floorY(id - 1) + 0.08,
+      DEEP / 2 + 0.5,
+    );
+  }
+  all.forEach((one) => {
+    if (!kept.includes(one.id)) return;
+    const { x } = ledges[one.floor - 1];
+    one.in = true;
+    one.sign.visible = false;
+    balcony(one.floor, x);
+    one.g.position.set(x, floorY(one.floor - 1) + 0.14, DEEP / 2 + 0.42);
+    one.g.scale.setScalar(0.66);
+  });
   const tell = (one) => (one.sum ? homeSum(one.sum) : livesOn(one.floor));
   const choose = makeChoose(ctx, {
     things: () => (over ? [] : all.filter((one) => !one.in && !ctx.moving(one.g))),
@@ -44,17 +65,7 @@ export function homesJob(ctx, plan, { floors, floorY }) {
       }
       one.in = true;
       one.sign.visible = false;
-      // Somebody may live there already? No: every floor in the plan is another one.
-      ctx.put(
-        (k, g) => {
-          k.box(g, 1.5, 0.12, 0.9, '#ffffff', 0, 0, 0, 0.03);
-          for (let i = 0; i < 5; i += 1) k.box(g, 0.07, 0.36, 0.07, '#ffcf2e', -0.68 + i * 0.34, 0.22, 0.4, 0.02);
-          k.box(g, 1.5, 0.08, 0.09, '#ffcf2e', 0, 0.42, 0.4, 0.02);
-        },
-        x,
-        floorY(id - 1) + 0.08,
-        DEEP / 2 + 0.5,
-      );
+      balcony(id, x);
       ctx.go(one.g, [x, floorY(id - 1) + 0.14, DEEP / 2 + 0.42], 0.45, { arc: 0.6, big: 0.66 });
       ctx.sfx('doorbell');
       ctx.burst(V(x, floorY(id - 1) + 0.8, DEEP / 2 + 0.9), 14, { speed: 3 });
@@ -87,6 +98,7 @@ export function homesJob(ctx, plan, { floors, floorY }) {
       choose.up();
     },
     targets: () => (next() ? [ctx.project(next().at)] : []),
+    keep: () => all.filter((one) => one.in).map((one) => one.id),
     state: () => ({ in: all.filter((one) => one.in).length, held: choose.held()?.floor ?? null, over }),
     tick(dt, clock) {
       if (shake && (shake.t -= dt * 2) <= 0) shake = null;

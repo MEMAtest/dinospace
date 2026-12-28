@@ -28,7 +28,7 @@ const BUILD = {
 };
 
 // The left side of the house has flowers and lamps. The right side must become just the same, like in a mirror.
-export function mirrorJob(ctx, plan, { floorY }) {
+export function mirrorJob(ctx, plan, { floorY }, kept = []) {
   const { rows, kinds, spots } = plan,
     z = DEEP / 2 + 0.3,
     front = ctx.tall ? 4.6 : 4,
@@ -53,6 +53,12 @@ export function mirrorJob(ctx, plan, { floorY }) {
       ask: ctx.sign('ask', '#ff5fae', p[0], p[1] + 0.36, z + 0.1, 0.3),
       full: false,
     };
+  });
+  places.forEach((one) => {
+    if (!kept.includes(one.id)) return;
+    one.full = true;
+    one.ask.visible = false;
+    ctx.put(BUILD[one.kind], ...one.p, 0, 1.15);
   });
   const tray = kinds.map((id, i) => ({
     id,
@@ -111,6 +117,7 @@ export function mirrorJob(ctx, plan, { floorY }) {
       choose.up();
     },
     targets: () => (over || !again() ? [] : [ctx.project(again().at)]),
+    keep: () => places.filter((one) => one.full).map((one) => one.id),
     state: () => ({ open: open().length, held: choose.held()?.id ?? null, over }),
     tick(dt, clock) {
       const calm = ctx.reduced ? 0 : 1;

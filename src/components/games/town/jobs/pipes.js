@@ -7,9 +7,9 @@ const SIZE = 1.3,
   WET = '#2f9dff';
 
 // Pipes between the water tank and the house. A tap turns one; blue shows how far the water comes.
-export function pipesJob(ctx, plan) {
+export function pipesJob(ctx, plan, house, kept) {
   const { cols, rows, start, end } = plan,
-    tiles = plan.tiles.map((one) => ({ ...one })),
+    tiles = plan.tiles.map((one, i) => ({ ...one, turn: kept?.[i] ?? one.turn })),
     wide = cols * SIZE,
     x0 = ctx.tall ? 0 : -3.1 - wide / 2,
     z = ctx.tall ? 4.4 : 1.7,
@@ -133,6 +133,7 @@ export function pipesJob(ctx, plan) {
     },
     step: () => next() !== null && turn(next()),
     targets: () => (next() === null ? [] : [ctx.project(at[next()])]),
+    keep: () => tiles.map((one) => one.turn),
     state: () => ({ wet: reached, over }),
     tick(dt) {
       views.forEach(({ g, turn: want }) => {

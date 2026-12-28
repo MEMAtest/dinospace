@@ -12,9 +12,10 @@ export function createJobStage(stage, { rig, size, on }) {
   const tools = actTools(stage, { on, size }),
     tall = () => size.width < size.height;
   let now = null;
-  function build(kind, plan, house) {
+  // `kept`: what he had done already, when the screen was turned.
+  function build(kind, plan, house, kept) {
     const ctx = tools.forAct(rig, 0);
-    now = { kind, plan, house, ctx, up: tall(), act: MAKERS[kind](ctx, plan, house) };
+    now = { kind, plan, house, ctx, up: tall(), act: MAKERS[kind](ctx, plan, house, kept) };
   }
   function clear() {
     if (!now) return;
@@ -34,9 +35,10 @@ export function createJobStage(stage, { rig, size, on }) {
       if (!now) return;
       // Turned round: laid out again for the new shape, unless it is done already.
       if (now.up !== tall() && now.ctx.turns && !now.ctx.closing) {
-        const { kind, plan, house } = now;
+        const { kind, plan, house, act } = now,
+          kept = act.keep();
         clear();
-        build(kind, plan, house);
+        build(kind, plan, house, kept);
       }
       now.ctx.tick(dt);
       now.act.tick(dt, clock);
