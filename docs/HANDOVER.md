@@ -74,6 +74,8 @@ It was always: build a car, race it, or find a picture. A lorry button now leads
 - **Code:** `jobPlan.js` decides (pure, tested) and picks mostly words he knows, with a new one now and then. `jobWords.js` has the English lines; the German words are always the recordings (`de(word)`), and a new word says what it means (`teach`). `jobWorld.js` is the yard, `townModels.js` and `foodModels.js` the models, `GarageJob.jsx` the screen on the shared `games/jobs/JobShow.jsx`.
 - **The save** is the garage's own (`jobs`, `skill`, `run` are new; old saves stay good). What he gets right at once counts for the word, as in the races.
 - `games/jobs/rounds.js` is shared by the word tricks and these jobs. `keep({ ... })` brings him back into the middle of a round when the screen is turned.
+- **Fixed on the way:** the two buttons after the German race could not be seen (`.sr-next` is only shown with `data-calm`, since the calmer finish of Star Racers). Always look at a button in a picture; a script finds invisible ones too.
+- `keep(more, true)` when `more` is right at every moment; a round that is won never comes back when the screen is turned. `recall` on `JobShow`: with the sound off, what is asked comes back after a short answer.
 - **To add a job:** `JOBS` and `MAKE` in `jobPlan.js`, a maker in `MAKERS` in `jobWorld.js`, words and a picture in `jobWords.js`, then the voices.
 
 ## Magic Words has four tricks between the words (v245, 28 December 2026)
