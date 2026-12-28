@@ -23,6 +23,9 @@ import {
 } from './parkSay.js';
 
 const GAME = 'dinopark';
+// Who is lost just now? Nobody can ride that one before it is found.
+const lostNow = ({ jobs, at }) => (jobs?.[at]?.do === 'find' ? jobs[at].dino : null),
+  mountOf = (save, all) => (save.ride === lostNow(save) ? all.find((id) => id !== save.ride) : save.ride);
 
 // A day in the park: which job he is on, what he has chosen, and what happens next.
 export function usePark({ playerId, little, world, ready, talk, playSfx, onCelebrate, onGameEvent }) {
@@ -69,8 +72,9 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
   const everybody = useCallback(() => livesHere(now.current, rescued.saved), [rescued]);
   // Everybody at home, but not the one who is lost just now.
   const gather = useCallback(() => {
-    const { jobs, at, ride, day, wonders } = now.current,
-      gone = jobs?.[at]?.do === 'find' ? jobs[at].dino : null;
+    const { day, wonders } = now.current,
+      gone = lostNow(now.current),
+      ride = mountOf(now.current, everybody());
     world.current?.home(
       everybody().filter((id) => id !== gone),
       rescued.eggs,
@@ -457,9 +461,10 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     [gather, playSfx, say, store, world],
   );
   // His own dinosaur is on the button.
+  const riding = mountOf(save, livesHere(save, rescued.saved));
   useEffect(() => {
-    if (ready) queueMicrotask(() => draw([`dino:${save.ride}`]));
-  }, [draw, ready, save.ride]);
+    if (ready) queueMicrotask(() => draw([`dino:${riding}`]));
+  }, [draw, ready, riding]);
 
   const greeted = useRef(false);
   useEffect(() => {
@@ -489,6 +494,8 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     kinds: out?.kinds ?? dayKinds(save, livesHere(save, rescued.saved)),
     at: out?.at ?? save.at,
     level: out?.level ?? save.level,
+    riding,
+    lost: lostNow(save),
     here: livesHere(save, rescued.saved).length + rescued.eggs.length,
     start,
     roam,

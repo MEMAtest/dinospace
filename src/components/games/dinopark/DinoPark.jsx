@@ -87,7 +87,7 @@ const Found = ({ list }) => (
 );
 
 // All the dinosaurs that he can ride.
-const Stable = ({ pictures, now, onPick, onClose }) => (
+const Stable = ({ pictures, now, lost, onPick, onClose }) => (
   <div
     className="dp-stable"
     role="dialog"
@@ -102,6 +102,7 @@ const Stable = ({ pictures, now, onPick, onClose }) => (
             type="button"
             autoFocus={id === now}
             aria-pressed={id === now}
+            disabled={id === lost}
             aria-label={DINO_NAME[id]}
             onClick={() => onPick(id)}
           >
@@ -476,14 +477,15 @@ function Park(props) {
             }}
             aria-label="Choose your dinosaur"
           >
-            {pictures[`dino:${save.ride}`] && <img src={pictures[`dino:${save.ride}`]} alt="" draggable={false} />}
+            {pictures[`dino:${game.riding}`] && <img src={pictures[`dino:${game.riding}`]} alt="" draggable={false} />}
             <i aria-hidden="true">⇄</i>
           </button>
         )}
         {choosing && (
           <Stable
             pictures={pictures}
-            now={save.ride}
+            now={game.riding}
+            lost={game.lost}
             onClose={() => setChoosing(false)}
             onPick={(id) => {
               setChoosing(false);

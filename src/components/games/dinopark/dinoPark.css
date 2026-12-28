@@ -118,10 +118,16 @@
   background: radial-gradient(circle at 35% 25%, #fffbe0, #fcd34d);
   box-shadow: 0 0 0 2px #f59e0b;
 }
-@media (max-width: 480px) {
+/* On an upright screen it is two short rows, beside the button with his dinosaur. */
+@media (max-aspect-ratio: 1/1) {
   .dp-found {
     grid-template-columns: repeat(6, auto);
     border-radius: 24px;
+  }
+}
+@media (max-width: 480px) {
+  .dp-found {
+    left: calc(50% - 44px);
   }
 }
 .dp-game .dr-steps[hidden] {
@@ -235,4 +241,8 @@
 .dp-game .dr-stars {
   right: auto;
   left: clamp(8px, 1.6vmin, 16px);
+}
+/* The one who is lost: he sees who it is, and has to find it first. */
+.dp-stable button:disabled img {
+  filter: brightness(0) opacity(0.28);
 }

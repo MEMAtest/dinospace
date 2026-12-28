@@ -41,10 +41,12 @@ function sheet(kind) {
   const many = kind === 'grass' ? 2600 : 3400;
   for (let i = 0; i < many; i += 1) {
     const light = random() > 0.48,
-      long = kind === 'grass' ? 9 + random() * 15 : 0,
+      long = kind === 'grass' ? 7 + random() * 9 : 0,
       lean = (random() - 0.5) * 11,
       wide = kind === 'grass' ? 1.4 + random() * 2 : 1.5 + random() * 2.6;
-    p.strokeStyle = p.fillStyle = light ? `rgba(255,255,255,${0.12 + random() * 0.2})` : `rgba(0,0,0,${0.09 + random() * 0.15})`;
+    p.strokeStyle = p.fillStyle = light
+      ? `rgba(255,255,255,${0.08 + random() * (long ? 0.13 : 0.2)})`
+      : `rgba(0,0,0,${0.09 + random() * 0.15})`;
     p.lineWidth = wide;
     all(
       (x, y) => {

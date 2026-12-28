@@ -190,7 +190,9 @@ export function chessGame(ctx) {
         play(nameOf(held), nameOf(to));
         return;
       }
-      const take = own(piece) ? piece : own(cell) ? cell : null;
+      // The king's crown stands in front of the square behind him: a finger there means the piece that can go.
+      const free = (i) => own(i) && legalMovesFrom(game, nameOf(i)).length > 0,
+        take = [piece, cell].find(free) ?? [piece, cell].find(own) ?? null;
       if (take === null || take === held) held = null;
       else if (legalMovesFrom(game, nameOf(take)).length) {
         held = take;

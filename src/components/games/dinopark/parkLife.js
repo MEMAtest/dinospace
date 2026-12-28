@@ -137,10 +137,10 @@ export function makeLife(stage, edge) {
         one.tick(dt, clock);
       }
       for (const { one, dark, i } of flyers) {
-        // Round and round in a wide ring over the place where he is.
+        // Round and round over the land in front of him, and never between him and the one who looks.
         const a = clock * 0.16 * still + i * Math.PI,
-          x = 18 + Math.cos(a) * (52 + i * 12),
-          z = -9 + Math.sin(a) * (34 + i * 8);
+          x = rider.x + Math.cos(a) * (40 + i * 10),
+          z = rider.z - 34 + Math.sin(a) * (15 + i * 4);
         one.body.visible = dark.visible = riding;
         if (!riding) continue;
         Object.assign(one, { x, z, y: 7.6, turn: -a - Math.PI / 2, face: null });
