@@ -38,3 +38,23 @@ export function bagOf(kinds, each, n, seed) {
   }
   return line.slice((n - 1) * each, n * each);
 }
+
+// The same, in one long line: `many` kinds from place `from` on. Any (all but one) in a row are different,
+// so with two or three a day nothing comes back on the next day.
+export function takeTurns(kinds, from, many) {
+  const n = kinds.length,
+    skip = Math.floor(from / n) * n;
+  const bag = (before, seed) => {
+    const roll = dice(seed),
+      left = [...kinds];
+    return kinds.map((_, i) => {
+      const late = before.slice(i + 2),
+        one = roll.one(left.filter((kind) => !late.includes(kind)));
+      left.splice(left.indexOf(one), 1);
+      return one;
+    });
+  };
+  let now = [...kinds];
+  for (let round = 1; round * n <= skip; round += 1) now = bag(now, round * 11 + 3);
+  return [...now, ...bag(now, (skip / n + 1) * 11 + 3)].slice(from - skip, from - skip + many);
+}

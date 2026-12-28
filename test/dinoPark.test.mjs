@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   JOBS,
+  dayKinds,
   finishJob,
   livesHere,
   keepPart,
@@ -15,7 +16,8 @@ import {
 } from '../src/components/games/dinopark/parkDays.js';
 import { DISCOVERY_CREATURES } from '../src/data/dinosaurDiscovery.js';
 import { FIRST, FOODS, ORDER, PARK, PRINTS, SKELETONS } from '../src/components/games/dinopark/parkList.js';
-import { PARK_LINES, bring, iWant, wants } from '../src/components/games/dinopark/parkSay.js';
+import { ALL, GOOD, OTHERS, WORDS, isScene, kindsOf } from '../src/components/games/dinopark/jobs/dinoPlan.js';
+import { JOB_SAY, PARK_LINES, bring, iWant, wants } from '../src/components/games/dinopark/parkSay.js';
 import { DINO_IDS } from '../src/components/games/dinos/dinos.js';
 
 const box = () => {
@@ -40,30 +42,94 @@ test('Every day can be finished, and what is right is always there once', () => 
   for (const little of [true, false])
     for (const level of [0, 1, 2])
       for (const save of days(little, level)) {
-        const [find, feed, dig] = save.jobs;
         assert.equal(save.jobs.length, JOBS);
-        for (const fork of find.forks) {
-          assert.equal(fork.filter((id) => id === PARK[find.dino].print).length, 1);
-          assert.equal(new Set(fork).size, little ? 2 : 3);
-        }
-        assert.equal(find.shadows.filter((id) => id === find.dino).length, 1);
-        assert.equal(new Set(find.shadows).size, little ? 2 : 3);
-        assert.ok(
-          !(find.shadows.includes('trex') && find.shadows.includes('babyrex') && ['trex', 'babyrex'].includes(find.dino)),
+        assert.deepEqual(
+          save.jobs.map((job) => job.do),
+          dayKinds({ ...save, jobs: null }, livesHere(save)),
+          'the pictures at the top are what comes',
         );
-        assert.deepEqual([...feed.foods].sort(), [...FOODS].sort());
-        assert.ok(feed.have >= 0 && feed.want - feed.have >= 2 && feed.want <= (little ? 4 : 10));
-        assert.ok(PARK_LINES.includes(feed.have ? wants(feed.have, feed.want) : iWant(feed.want)));
-        for (let n = 1; n <= feed.want; n += 1) assert.ok(PARK_LINES.includes(bring(PARK[feed.dino].food, n)));
-        assert.equal(new Set(dig.steps.map(({ bone }) => bone)).size, little ? 3 : 5);
-        dig.steps.forEach(({ bone, cards }, i) => {
-          assert.equal(new Set(cards).size, little ? 2 : 3);
-          assert.equal(cards.filter((id) => id === `${dig.dino}-${bone}`).length, 1);
-          // A bone that already lies in its place is never offered again.
-          const laid = dig.steps.slice(0, i).map((one) => `${dig.dino}-${one.bone}`);
-          assert.ok(!cards.some((id) => laid.includes(id)));
-        });
+        const of = (kind) => save.jobs.find((job) => job.do === kind);
+        check(of('find'), of('feed'), of('dig'), little);
       }
+});
+const check = (find, feed, dig, little) => {
+  if (find) {
+    for (const fork of find.forks) {
+      assert.equal(fork.filter((id) => id === PARK[find.dino].print).length, 1);
+      assert.equal(new Set(fork).size, little ? 2 : 3);
+    }
+    assert.equal(find.shadows.filter((id) => id === find.dino).length, 1);
+    assert.equal(new Set(find.shadows).size, little ? 2 : 3);
+    assert.ok(!(find.shadows.includes('trex') && find.shadows.includes('babyrex') && ['trex', 'babyrex'].includes(find.dino)));
+  }
+  if (feed) {
+    assert.deepEqual([...feed.foods].sort(), [...FOODS].sort());
+    assert.ok(feed.have >= 0 && feed.want - feed.have >= 2 && feed.want <= (little ? 4 : 10));
+    assert.ok(PARK_LINES.includes(feed.have ? wants(feed.have, feed.want) : iWant(feed.want)));
+    for (let n = 1; n <= feed.want; n += 1) assert.ok(PARK_LINES.includes(bring(PARK[feed.dino].food, n)));
+  }
+  if (dig) {
+    assert.equal(new Set(dig.steps.map(({ bone }) => bone)).size, little ? 3 : 5);
+    dig.steps.forEach(({ bone, cards }, i) => {
+      assert.equal(new Set(cards).size, little ? 2 : 3);
+      assert.equal(cards.filter((id) => id === `${dig.dino}-${bone}`).length, 1);
+      // A bone that already lies in its place is never offered again.
+      const laid = dig.steps.slice(0, i).map((one) => `${dig.dino}-${one.bone}`);
+      assert.ok(!cards.some((id) => laid.includes(id)));
+    });
+  }
+};
+
+test('No job comes back on the next day, and all seven come by', () => {
+  for (const [away, kinds] of [
+    [true, OTHERS],
+    [false, ALL],
+  ]) {
+    let last = [];
+    const seen = new Set();
+    for (let day = 1; day <= 300; day += 1) {
+      const now = kindsOf(day, away, JOBS);
+      assert.equal(new Set(now).size, JOBS);
+      if (away) assert.equal(now[0], 'find');
+      const turn = away ? now.slice(1) : now;
+      turn.forEach((kind) => assert.ok(!last.includes(kind), `day ${day} ${kind}`));
+      turn.forEach((kind) => day <= 5 && seen.add(kind));
+      last = turn;
+    }
+    kinds.forEach((kind) => assert.ok(seen.has(kind), `${kind} in the first five days`));
+  }
+});
+
+test('The new jobs can always be solved', () => {
+  Object.values(JOB_SAY).forEach((line) => assert.ok(PARK_LINES.includes(line)));
+  for (const little of [true, false])
+    for (const level of [0, 1, 2])
+      for (const { ride, jobs } of days(little, level, 200))
+        for (const job of jobs.filter((one) => GOOD[one.do])) {
+          assert.ok(ORDER.includes(job.dino) && job.dino !== ride, job.do);
+          assert.ok(GOOD[job.do](job), JSON.stringify(job));
+          if (job.do === 'eggs') {
+            job.eggs.forEach((id, i) => assert.notEqual(id, job.nests[i], 'no egg lies in front of its own nest'));
+            if (!little) job.nests.forEach((n) => assert.ok(WORDS[n]));
+          }
+          if (job.do === 'bridge')
+            job.laid.forEach((n) => assert.equal(job.logs.filter((log) => log === job.long - n).length, 1));
+          if (job.do === 'line') {
+            assert.ok(
+              job.sizes.some((one, i) => i && one < job.sizes[i - 1]),
+              'not in order yet',
+            );
+            if (little) assert.ok(job.sizes.length === 3 && !job.down);
+          }
+          if (job.do === 'babies') assert.equal(job.tags === null, little);
+        }
+  // A saved day with a job that makes no sense starts again.
+  const save = startDay({ ...newPark(), day: 1 }, FIRST, {});
+  assert.deepEqual(mendPark(save), save);
+  const at = save.jobs.findIndex((job) => isScene(job.do));
+  assert.ok(at > 0);
+  const torn = { ...save, jobs: save.jobs.map((job, i) => (i === at ? { do: job.do, dino: job.dino } : job)) };
+  assert.equal(mendPark(torn).jobs, null);
 });
 
 test('The lost dinosaur is somebody new until everybody lives in the park', () => {
@@ -129,6 +195,7 @@ test('A job he left half done goes on where it was', () => {
   for (const little of [true, false])
     for (let at = 0; at < 3; at += 1) {
       const day = { ...startDay(newPark(), livesHere(newPark()), { little }), at };
+      if (GOOD[day.jobs[at].do]) continue; // the short jobs simply begin again
       const kept = mendPark(JSON.parse(JSON.stringify(keepPart(day, 1))));
       assert.equal(kept.jobs[at].part, 1);
       assert.equal(kept.jobs.filter(({ part }) => part).length, 1);

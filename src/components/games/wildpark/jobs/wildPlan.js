@@ -1,4 +1,4 @@
-import { dice } from '../../../../data/dice.js';
+import { takeTurns } from '../../../../data/dice.js';
 // The park's jobs that take turns. Pure: which ones today, what is asked, and what is right.
 // feed, wash, count: in the park itself. hide: listen and look. photo: a picture of just so many.
 // family: each baby to its mum. vet: the right plaster on every sore spot.
@@ -7,23 +7,7 @@ export const isScene = (kind) => ['hide', 'photo', 'family', 'vet'].includes(kin
 export const FILLING = 10; // days on which somebody new moves in, so that only two other jobs fit
 
 // All seven come by before one comes again, and any six in a row are different: never the same on two days running.
-function bag(before, seed) {
-  const roll = dice(seed),
-    left = [...KINDS];
-  return KINDS.map((_, i) => {
-    const late = before.slice(i + 2),
-      one = roll.one(left.filter((kind) => !late.includes(kind)));
-    left.splice(left.indexOf(one), 1);
-    return one;
-  });
-}
-export function kindsOf(day, many) {
-  const before = Math.min(day - 1, FILLING) * 2 + Math.max(0, day - 1 - FILLING) * 3,
-    from = Math.floor(before / KINDS.length) * KINDS.length;
-  let now = [...KINDS];
-  for (let round = 1; round * KINDS.length <= from; round += 1) now = bag(now, round * 11 + 3);
-  return [...now, ...bag(now, (from / KINDS.length + 1) * 11 + 3)].slice(before - from, before - from + many);
-}
+export const kindsOf = (day, many) => takeTurns(KINDS, Math.min(day - 1, FILLING) * 2 + Math.max(0, day - 1 - FILLING) * 3, many);
 // Where a job can be: nobody hides behind a tree on the ice, and a turtle's mum does not stay with her babies.
 export const fits = (kind, { ground, id }) =>
   kind === 'hide' ? !['ice', 'sea'].includes(ground) : kind === 'family' ? ground !== 'sea' && id !== 'turtle' : true;

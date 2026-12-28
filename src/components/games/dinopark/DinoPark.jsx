@@ -14,7 +14,16 @@ import { PARK_LINES, SAY, TELL } from './parkSay.js';
 import { createParkWorld } from './parkWorld.js';
 import { usePark } from './usePark.js';
 
-const STEP_PIC = ['🐾', '🍽️', '🦴'];
+const STEP_PIC = { find: '🐾', feed: '🍽️', dig: '🦴', eggs: '🥚', babies: '🐣', bridge: '🪵', line: '📏' },
+  STEP_WORD = {
+    find: 'Find a lost dinosaur',
+    feed: 'Feed a dinosaur',
+    dig: 'Dig up bones',
+    eggs: 'Help the eggs',
+    babies: 'Fetch the babies',
+    bridge: 'Mend the bridge',
+    line: 'Stand in a line',
+  };
 
 const Print = ({ kind }) => (
   <svg className="dp-print" viewBox="-0.85 -1.1 1.7 2.1" aria-hidden="true">
@@ -153,11 +162,19 @@ function Park(props) {
   const stuck = slips >= 2 || hint >= (little ? 2 : 3),
     glow = active && stuck ? rightKey : null,
     lead =
-      !active || view !== 'ride' || !stuck ? null : job.do === 'find' ? 'way' : job.do === 'feed' ? PARK[job.dino].food : null;
+      !active || view !== 'ride' || !stuck
+        ? null
+        : job.do === 'find'
+          ? 'way'
+          : job.do === 'feed'
+            ? PARK[job.dino].food
+            : job.do === 'babies'
+              ? 'baby'
+              : null;
   useEffect(() => {
     world.current?.point(meal.held ? null : lead);
   }, [lead, meal.held, sceneNow]);
-  const pointing = active && hint > 0 && (view === 'ride' || glow !== null);
+  const pointing = active && hint > 0 && (view === 'ride' || (view === 'scene' ? stuck : glow !== null));
 
   // ---- where things are on the screen ------------------------------------------------------------------
   useEffect(() => {
@@ -210,19 +227,25 @@ function Park(props) {
     return [event.clientX - box.left, event.clientY - box.top];
   };
   const down = (event) => {
-    if (view !== 'ride' || finger.current !== null || event.button > 0 || event.target.closest('button') || help) return;
+    const onScene = view === 'scene' && !locked;
+    if ((view !== 'ride' && !onScene) || finger.current !== null || event.button > 0) return;
+    if (event.target.closest('button') || help) return;
     finger.current = event.pointerId;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     setHint(0);
     setTouches((n) => n + 1);
-    world.current?.touch(...spotOf(event));
+    if (onScene) world.current?.job.down(...spotOf(event));
+    else world.current?.touch(...spotOf(event));
   };
   const move = (event) => {
-    if (view === 'ride' && event.pointerId === finger.current) world.current?.touch(...spotOf(event));
+    if (event.pointerId !== finger.current) return;
+    if (view === 'ride') world.current?.touch(...spotOf(event));
+    if (view === 'scene') world.current?.job.move(...spotOf(event));
   };
   const up = (event) => {
     if (event.pointerId !== finger.current) return;
     finger.current = null;
+    if (view === 'scene') world.current?.job.up();
     world.current?.lift();
     setTouches((n) => n + 1);
   };
@@ -251,6 +274,17 @@ function Park(props) {
   const keys = (event, on) => {
     const way_ = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
     if (view === 'home' && on && way_?.[0] && !event.repeat && event.target === event.currentTarget) game.turn(way_[0]);
+    if (
+      view === 'scene' &&
+      on &&
+      !locked &&
+      !event.repeat &&
+      event.target === event.currentTarget &&
+      ['Enter', ' '].includes(event.key)
+    ) {
+      event.preventDefault();
+      world.current?.job.step();
+    }
     if (view !== 'ride' || !way_) return;
     event.preventDefault();
     held.current[on ? 'add' : 'delete'](event.key);
@@ -291,9 +325,9 @@ function Park(props) {
         <GameBackButton onClick={view === 'home' ? onBack : game.toHome} label={view === 'home' ? 'Back' : 'Back to the park'} />
         <h1 className="sr-only">Dino Park</h1>
         <ol className="dr-steps" aria-label={`Job ${save.at + 1} of ${JOBS}`}>
-          {STEP_PIC.map((pic, i) => (
-            <li key={pic} data-state={i < save.at ? 'done' : i === save.at ? 'now' : 'next'}>
-              {i < save.at ? <Check aria-hidden="true" /> : <i aria-hidden="true">{pic}</i>}
+          {game.kinds.map((kind, i) => (
+            <li key={kind} data-state={i < save.at ? 'done' : i === save.at ? 'now' : 'next'}>
+              {i < save.at ? <Check aria-hidden="true" /> : <i aria-hidden="true">{STEP_PIC[kind]}</i>}
             </li>
           ))}
         </ol>
@@ -366,7 +400,7 @@ function Park(props) {
             data-keep-going=""
             disabled={!ready}
             onClick={game.start}
-            aria-label={['Find a lost dinosaur', 'Feed a dinosaur', 'Dig up bones'][save.at]}
+            aria-label={STEP_WORD[game.kinds[save.at]]}
           >
             <ArrowRight aria-hidden="true" />
           </button>
@@ -377,6 +411,7 @@ function Park(props) {
             {!(view === 'ride' && job.do === 'find') && pictures[`dino:${job.dino}`] && (
               <img src={pictures[`dino:${job.dino}`]} alt="" />
             )}
+            {view === 'ride' && job.do === 'babies' && <Wanted job={job} meal={meal} dots />}
             {view === 'ride' && job.do === 'feed' && (
               <>
                 {meal.told ? <img src={pictures[`food:${PARK[job.dino].food}`]} alt="" /> : <b>?</b>}
@@ -419,7 +454,7 @@ function Park(props) {
           show={pointing}
           mode={view === 'ride' ? 'hold' : 'tap'}
           from={() =>
-            view === 'ride'
+            view === 'ride' || view === 'scene'
               ? mark.current?.hidden
                 ? null
                 : mark.current

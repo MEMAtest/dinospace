@@ -1,5 +1,6 @@
 // Dino Park without any pictures: what each day brings, what counts as right, and the save.
 import { readRescue } from '../dinorescue/rescuePlan.js';
+import { ALL, GOOD, MAKE, kindsOf } from './jobs/dinoPlan.js';
 import { BONES, FIRST, FOODS, ORDER, PARK, PRINT_IDS, SKELETONS } from './parkList.js';
 
 export const JOBS = 3,
@@ -85,15 +86,30 @@ const makers = {
     return { do: 'dig', dino, steps };
   },
 };
+// Which jobs today. He sees their pictures before he sets off.
+export const dayKinds = ({ day, jobs }, home) =>
+  jobs
+    ? jobs.map((job) => job.do)
+    : kindsOf(
+        day,
+        ORDER.some((id) => !home.includes(id)),
+        JOBS,
+      );
 export function planDay(save, home, { little = false, random = Math.random } = {}) {
-  const level = little ? 0 : save.level,
-    find = makers.find(home, save.ride, { little, random }),
-    all = home.includes(find.dino) ? home : [...home, find.dino];
-  return [
-    find,
-    makers.feed(all, save.ride, { little, level, random, first: find.dino }),
-    makers.dig(all, save.ride, { little, level, random, day: save.day }),
-  ];
+  const level = little ? 0 : save.level;
+  let lost = null;
+  return dayKinds({ ...save, jobs: null }, home).map((kind) => {
+    const all = lost && !home.includes(lost) ? [...home, lost] : home,
+      more = { little, level, random, first: lost, day: save.day, mix: (list) => mix(list, random) };
+    if (makers[kind]) {
+      const job = makers[kind](all, save.ride, more);
+      if (kind === 'find') lost = job.dino;
+      return job;
+    }
+    // Where they stand in a line or hatch, they walk: nobody who only flies.
+    const who = all.filter((id) => id !== save.ride && id !== 'ptero');
+    return { do: kind, dino: mix(who.length ? who : ['stego'], random)[0], ...MAKE[kind](more) };
+  });
 }
 export const startDay = (save, home, more) => (save.jobs ? save : { ...save, at: 0, wrong: 0, jobs: planDay(save, home, more) });
 
@@ -160,10 +176,16 @@ const good = {
       (s) => BONES.includes(s?.bone) && every(s.cards, 2, 3, boneCard) && s.cards.includes(`${j.dino}-${s.bone}`),
     ),
 };
-const validDay = (jobs) => every(jobs, JOBS, JOBS, (j, i) => Boolean(j) && j.do === ['find', 'feed', 'dig'][i] && good[j.do](j));
+const validDay = (jobs) =>
+  every(
+    jobs,
+    JOBS,
+    JOBS,
+    (j) => Boolean(j) && ALL.includes(j.do) && (good[j.do]?.(j) ?? (ORDER.includes(j.dino) && GOOD[j.do](j))),
+  ) && new Set(jobs.map((j) => j.do)).size === JOBS;
 // How far he had come in a job, or nothing if that makes no sense.
 const last = { find: () => FORKS, feed: (j) => j.want - 1, dig: (j) => j.steps.length - 1 };
-const mendPart = ({ part, ...job }) => (whole(part, 1, last[job.do](job)) ? { ...job, part } : job);
+const mendPart = ({ part, ...job }) => (last[job.do] && whole(part, 1, last[job.do](job)) ? { ...job, part } : job);
 export function mendPark(v) {
   const clean = newPark();
   if (!v || typeof v !== 'object' || v.version !== 1) return clean;

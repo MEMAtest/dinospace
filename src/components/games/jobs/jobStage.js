@@ -2,7 +2,7 @@ import { unbake } from '../../little/games/train/trainModels.js';
 import { actTools } from '../carnival/acts/actTools.js';
 
 // One job at a time, standing in the world of a game (`rig()`). Used by Build the Town and the Wildlife Park.
-// `makers`: { kind: (ctx, plan, house, kept) => job }. A job has look, ask, down, move, up, step, targets, keep, state, tick.
+// `makers`: { kind: (ctx, plan, house, kept) => job }. A job has look, ask, down, move, up, step, targets, keep, state, tick, and may have leave.
 export function createJobStage(stage, { rig, size, on, makers }) {
   const tools = actTools(stage, { on, size }),
     tall = () => size.width < size.height;
@@ -15,6 +15,7 @@ export function createJobStage(stage, { rig, size, on, makers }) {
   function clear() {
     if (!now) return;
     now.ctx.calm();
+    now.act.leave?.();
     unbake(now.ctx.box);
     now.ctx.box.removeFromParent();
     now = null;

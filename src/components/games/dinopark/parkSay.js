@@ -18,6 +18,33 @@ export const bring = (food, n) =>
 export const iWant = (n) => `What do I eat? I want ${NAMES[n]}!`;
 export const wants = (have, want) => `There are ${NAMES[have]} already. I want ${NAMES[want]}. How many more?`;
 
+// The jobs that take turns with the old ones. `...Go` is said when he sets off.
+export const JOB_SAY = Object.freeze({
+  eggsGo: 'The eggs have rolled out of their nests! Let’s go and help!',
+  eggs: 'Put each egg in the nest that looks the same.',
+  eggsWords: 'Read the egg. Then find the nest with that many dots.',
+  eggsNo: 'That is not its nest!',
+  eggsTap: 'They are ready to hatch! Tap the eggs!',
+  eggsDone: 'Look at all the babies! Welcome to Dino Park!',
+  bridgeGo: 'The bridge is broken, and they cannot get home! Let’s go and help!',
+  bridge: 'Which log fits in the gap?',
+  bridgeLong: 'That one is too long!',
+  bridgeShort: 'That one is too short!',
+  bridgeDone: 'You mended the bridge! Here they come!',
+  lineGo: 'They want to stand in a line for a picture. Let’s go and help!',
+  lineUp: 'Who is the smallest? Tap the smallest one first!',
+  lineDown: 'Who is the biggest? Tap the biggest one first!',
+  nextUp: 'Now the next smallest!',
+  nextDown: 'Now the next biggest!',
+  lineNo: 'Not that one. Look again!',
+  lineDone: 'What a lovely line!',
+  babiesGo: 'The babies have run away! Ride to them, and take them back to their mum!',
+  babiesOrder: 'Smallest number first!',
+  babiesNo: 'Not yet! Look for the smallest number.',
+  babiesAll: 'That is all of them! Now take them to their mum!',
+  babiesDone: 'Thank you! All my babies are back!',
+});
+
 export const SAY = Object.freeze({
   hello: 'Welcome to Dino Park! Press the green arrow.',
   back: 'There is more to do in the park! Press the green arrow.',
@@ -43,6 +70,7 @@ export const TELL = Object.freeze({
 export const PARK_LINES = Object.freeze([
   ...new Set([
     ...Object.values(SAY),
+    ...Object.values(JOB_SAY),
     ...ORDER.flatMap((id) => [lost(id), shadowOf(id), found(id), factOf(id), hello(id), rideOn(id), hungry(id)]),
     ...SKELETONS.map(digFor),
     ...NAMES.slice(1).map((_, i) => count(i + 1)),

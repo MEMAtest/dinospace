@@ -1,9 +1,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { readRescue } from '../dinorescue/rescuePlan.js';
-import { FORKS, JOBS, finishJob, keepPart, livesHere, readPark, serve, startDay, writePark } from './parkDays.js';
+import { isScene } from './jobs/dinoPlan.js';
+import { FORKS, JOBS, dayKinds, finishJob, keepPart, livesHere, readPark, serve, startDay, writePark } from './parkDays.js';
 import { BONES, PARK } from './parkList.js';
-import { SAY, bring, count, digFor, factOf, found, hello, hungry, iWant, lost, rideOn, shadowOf, wants } from './parkSay.js';
+import {
+  JOB_SAY,
+  SAY,
+  bring,
+  count,
+  digFor,
+  factOf,
+  found,
+  hello,
+  hungry,
+  iWant,
+  lost,
+  rideOn,
+  shadowOf,
+  wants,
+} from './parkSay.js';
 
 const GAME = 'dinopark';
 
@@ -128,6 +144,11 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     (one, have = eaten.current) => {
       if (one.do === 'find') return [lost(one.dino)];
       if (one.do === 'dig') return [digFor(one.dino)];
+      if (one.do === 'babies') {
+        if (have >= one.want) return [JOB_SAY.babiesAll];
+        return have ? [one.tags ? JOB_SAY.babiesOrder : JOB_SAY.babiesGo] : [JOB_SAY.babiesGo, one.tags && JOB_SAY.babiesOrder];
+      }
+      if (isScene(one.do)) return [JOB_SAY[`${one.do}Go`]];
       const { food } = PARK[one.dino],
         more = one.want - have;
       if (little || told.current) return [hungry(one.dino), bring(food, more)];
@@ -166,6 +187,12 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
       draw([`food:${PARK[one.dino].food}`]);
       w.feed({ ...one, have }, little ? one.want - have : 99);
     }
+    if (one.do === 'babies') {
+      eaten.current = 0;
+      setMeal({ have: 0, held: 0, told: true });
+      w.babies(one, little);
+    }
+    if (isScene(one.do)) w.scene(one);
     if (one.do === 'dig') {
       const names = one.steps.slice(part).map(({ bone }) => bone);
       setStep(part);
@@ -191,9 +218,10 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     if (!job) return;
     if (view === 'shadows') say(shadowOf(job.dino));
     else if (view === 'dig') say(SAY.bones);
+    else if (view === 'scene') say(...world.current.job.ask());
     else if (job.do === 'find' && way > 0) say(SAY.which);
     else say(...asking(job));
-  }, [asking, job, say, view, way]);
+  }, [asking, job, say, view, way, world]);
 
   // ---- what happens out in the park -----------------------------------------------------------------
   const event = useCallback(
@@ -248,6 +276,44 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
         } else {
           store(keepPart(now.current, eaten.current));
           say(SAY.more);
+        }
+      }
+      if (name === 'follow') {
+        eaten.current = detail;
+        setSlips(0);
+        setMeal((m) => ({ ...m, held: detail }));
+        playSfx?.(`bell${detail}`);
+        if (detail >= one.want) say(count(detail), JOB_SAY.babiesAll);
+        else say(count(detail));
+      }
+      if (name === 'notyet') {
+        miss();
+        playSfx?.('boing');
+        say(JOB_SAY.babiesNo);
+      }
+      if (name === 'home') {
+        setMeal((m) => ({ ...m, have: one.want, held: 0 }));
+        playSfx?.('levelup-big');
+        finish(JOB_SAY.babiesDone, { wait: 1 });
+      }
+      if (name === 'scene') {
+        setView('scene');
+        say(...w.job.ask());
+      }
+      if (name === 'job') {
+        const { name: what, what: more } = detail;
+        if (what === 'sfx') playSfx?.(more);
+        if (what === 'say') {
+          setSlips(0);
+          say(...more);
+        }
+        if (what === 'missed') {
+          miss();
+          say(more);
+        }
+        if (what === 'finished') {
+          playSfx?.('levelup-big');
+          finish(more.line, { wait: 1 });
         }
       }
       if (name === 'dig') {
@@ -357,6 +423,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     way,
     pictures,
     rightKey,
+    kinds: dayKinds(save, livesHere(save, rescued.saved)),
     here: livesHere(save, rescued.saved).length + rescued.eggs.length,
     start,
     toHome,

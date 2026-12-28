@@ -1,4 +1,5 @@
-import { CircleGeometry, ConeGeometry, Group, Mesh, MeshBasicMaterial, Plane, Raycaster, Vector2, Vector3 } from 'three';
+import { Box3, CanvasTexture, CircleGeometry, ConeGeometry, Group, Mesh, MeshBasicMaterial, Plane } from 'three';
+import { PlaneGeometry, Raycaster, SRGBColorSpace, Vector2, Vector3 } from 'three';
 import { bake } from '../../little/games/train/trainModels.js';
 import { buildKid } from '../worldquest/crewModels.js';
 import { snapThing } from '../worldquest/questModels.js';
@@ -6,6 +7,9 @@ import { createDino, DINO_SIZE } from '../dinos/dinoActor.js';
 import { disc, landOf, plant } from '../dinos/jungle.js';
 import { clamp, createStage, fitView, odd } from '../dinos/stage.js';
 import { DEEP, WIDE, makeCamp } from '../dinorescue/rescueCamp.js';
+import { createJobStage } from '../jobs/jobStage.js';
+import { DINO_JOBS } from './jobs/dinoJobs.js';
+import { makeBabies } from './parkBabies.js';
 import { buildBone } from './parkBones.js';
 import { makeDig } from './parkDig.js';
 import { buildFood } from './parkFood.js';
@@ -35,6 +39,7 @@ const START = [22, 3],
     [52, 13],
   ],
   SITE = [60, -1],
+  GLADE = [58, -36], // eggs, the bridge and the line
   EDGE = [-14, 71, -56, 32],
   SKY = ['day', 'sunset', 'day', 'night'],
   PACE = 9.5;
@@ -60,7 +65,68 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     camp = makeCamp(stage, new Vector3(0, 0, 0), 0, { fence: false }),
     trail = makeTrail(stage, START, FIRST),
     feast = makeFeast(stage, PATCHES, HUNGRY),
-    dig = makeDig(stage, SITE);
+    dig = makeDig(stage, SITE),
+    babies = makeBabies(stage, HUNGRY),
+    glade = new Group();
+  glade.position.set(GLADE[0], 0, GLADE[1]);
+  scene.add(glade);
+  const jobs = createJobStage(
+    {
+      ...stage,
+      project: (p) => stage.project(p.clone().add(glade.position)),
+      burst: (p, n, more) => burst(p.clone().add(glade.position), n, more),
+      local: (line) => line.origin.sub(glade.position),
+    },
+    { rig: () => glade, size: stage.size, makers: DINO_JOBS, on: (name, what) => on('job', { name, what }) },
+  );
+  // What the glade lends to a job: a dinosaur of just this size, a word on a card, and a light.
+  const raw = new Map(),
+    cards = new Map(),
+    paper = own(new PlaneGeometry(1, 0.46)),
+    lend = {
+      light: own(new MeshBasicMaterial({ color: '#ffe14d' })),
+      dino(ctx, id, { high, wide, at: [x, y, z], face }) {
+        if (!raw.has(id)) {
+          const one = createDino(stage, id);
+          raw.set(id, new Box3().setFromObject(one.body).getSize(new Vector3()));
+          one.leave();
+        }
+        const { x: long, y: tall, z: deep } = raw.get(id),
+          broad = Math.abs(Math.cos(face)) * long + Math.abs(Math.sin(face)) * deep,
+          big = Math.min(high / tall, wide / broad),
+          one = createDino(stage, id, { size: big / DINO_SIZE[id], seed: x * 3 + 7 });
+        Object.assign(one, { x, y, z, face, turn: face, wait: 999, high: tall * big, wide: broad * big });
+        ctx.box.add(one.body);
+        return one;
+      },
+      label(text, [x, y, z], big) {
+        if (!cards.has(text)) {
+          const c = document.createElement('canvas');
+          [c.width, c.height] = [256, 118];
+          const p = c.getContext('2d');
+          p.fillStyle = '#ffffff';
+          p.beginPath();
+          p.roundRect(3, 3, 250, 112, 34);
+          p.fill();
+          p.lineWidth = 7;
+          p.strokeStyle = '#c2410c';
+          p.stroke();
+          p.fillStyle = '#24305c';
+          p.font = `800 ${text.length > 5 ? 66 : 80}px system-ui, sans-serif`;
+          p.textAlign = 'center';
+          p.textBaseline = 'middle';
+          p.fillText(text, 128, 60);
+          const map = own(new CanvasTexture(c));
+          map.colorSpace = SRGBColorSpace;
+          cards.set(text, own(new MeshBasicMaterial({ map, transparent: true })));
+        }
+        const m = new Mesh(paper, cards.get(text));
+        m.position.set(x, y, z);
+        m.rotation.x = -0.25;
+        m.scale.setScalar(big);
+        return m;
+      },
+    };
   {
     // Where he can ride, nothing tall may stand in the way or hide him.
     const open = [
@@ -70,12 +136,13 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
         ...PATCHES.map(([x, z]) => [x, z, 9]),
         [HUNGRY[0], HUNGRY[1], 12],
         [SITE[0], SITE[1], 13],
+        [GLADE[0], GLADE[1], 14],
         [38, -4, 10],
       ],
       list = [],
       tall = (x, z) => !open.some(([a, b, r]) => Math.abs(a - x) < r + 3 && z > b - r - 2 && z < b + r + 17),
       low = (x, z) =>
-        ![[0, 0, 15], ...PATCHES.map(([a, b]) => [a, b, 9]), [...HUNGRY, 5], [...SITE, 11], [...START, 4]].some(
+        ![[0, 0, 15], ...PATCHES.map(([a, b]) => [a, b, 9]), [...HUNGRY, 5], [...SITE, 11], [...GLADE, 10], [...START, 4]].some(
           ([a, b, r]) => Math.hypot(a - x, b - z) < r,
         ) &&
         !(z < -10 && z > -44 && odd(x * 3 + z) > 0.35) &&
@@ -112,7 +179,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     task = null, // find, feed or dig
     busy = false,
     back = false, // he took a wrong way and must ride back
-    pointer = null;
+    pointer = null,
+    lead = false; // the arrow shows a small child the nearest baby
   function saddle(id) {
     if (mount?.id === id) return;
     const was = mount;
@@ -148,8 +216,13 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
   const far = ([x, z]) => Math.hypot(x - mount.x, z - mount.z);
   function goal() {
     if (mode !== 'ride' || busy) return null;
+    if (task === 'babies') {
+      if (babies.all()) return HUNGRY;
+      return pointer || lead ? babies.next(mount) : null;
+    }
     if (pointer) return far(pointer) > 7 ? pointer : null;
     if (task === 'dig') return SITE;
+    if (task === 'scene') return GLADE;
     if (task === 'find') {
       const at = trail.at();
       return far(at) > (back ? 6 : 21) ? at : null;
@@ -178,7 +251,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     }
     mount.tick(dt, clock);
     // Nobody rides through the one that is hungry.
-    if (task === 'feed' && far(HUNGRY) < 4.4) {
+    if ((task === 'feed' || task === 'babies') && far(HUNGRY) < 4.4) {
       const away = Math.atan2(mount.x - HUNGRY[0], mount.z - HUNGRY[1]);
       [mount.x, mount.z] = [HUNGRY[0] + Math.sin(away) * 4.4, HUNGRY[1] + Math.cos(away) * 4.4];
     }
@@ -217,6 +290,24 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
         mount.speed = 7;
         on('give', { food: feast.kind(), n: feast.carried() });
       }
+    }
+    if (task === 'babies') {
+      const met = babies.meet(mount);
+      if (met) on(met === 'yes' ? 'follow' : 'notyet', babies.count());
+      if (babies.all() && far(HUNGRY) < 6.4) {
+        busy = true;
+        mount.to = [HUNGRY[0] + (mount.x < HUNGRY[0] ? -6 : 6), HUNGRY[1] + 1.6];
+        mount.speed = 7;
+        babies.arrive();
+        on('home');
+      }
+    }
+    if (task === 'scene' && far(GLADE) < 11.5) {
+      mode = 'scene';
+      finger = steer = null;
+      mount.to = [GLADE[0] - 10.5, GLADE[1] - 5];
+      mount.speed = 6;
+      on('scene');
     }
     if (task === 'dig' && far(SITE) < 9.5) {
       mode = 'dig';
@@ -264,10 +355,22 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
         way: 0,
         lean: dig.standing() ? 0.22 : 1.02,
       }));
+    if (mode === 'scene')
+      view = fitted('scene', () => {
+        const { x0, x1, y1, z, back = 0, lean = 0.42 } = jobs.look(),
+          mid = (x0 + x1) / 2,
+          at = (x, y, deep) => new Vector3(GLADE[0] + x, y, GLADE[1] + deep);
+        return {
+          points: [at(x0, 0, z), at(x1, 0, z), at(x0, y1, back), at(x1, y1, back)],
+          mid: at(mid, y1 / 3, (z + back) / 2),
+          way: 0,
+          lean,
+        };
+      });
     if (view) {
       wantP.copy(view.p);
       wantL.copy(view.l);
-      return mode === 'dig' ? `dig${dig.standing()}` : mode;
+      return mode === 'dig' ? `dig${dig.standing()}` : mode === 'scene' ? jobs.key() : mode;
     }
     const tall = aspect < 0.8 ? 1.32 : aspect > 1.9 ? 0.82 : 1;
     wantL.set(mount.x, 1.4, mount.z - 3.2);
@@ -281,6 +384,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     trail.tick(dt, clock);
     feast.tick(dt, clock, mount, SEAT[mount.id]);
     dig.tick(dt, clock);
+    babies.tick(dt, clock, mount);
+    jobs.tick(dt, clock);
     const to = goal();
     guide.visible = Boolean(to);
     if (to) {
@@ -292,7 +397,15 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     if (!reduced && Math.random() < dt * 3)
       burst(smoke, 1, { colours: ['#d9d3d0', '#b9b3b3'], speed: 2, fall: -3.2, life: 4, size: 26 });
     stage.look(aim(), wantP, wantL, dt, { seconds: 1.3 });
-    stage.shine(mode === 'home' ? camp.wide(0, 0, 0) : mode === 'dig' ? dig.mid() : wantL.clone().setY(0));
+    stage.shine(
+      mode === 'home'
+        ? camp.wide(0, 0, 0)
+        : mode === 'dig'
+          ? dig.mid()
+          : mode === 'scene'
+            ? glade.position
+            : wantL.clone().setY(0),
+    );
   }
   return {
     // At home with everybody. `look` changes the sky from day to day.
@@ -306,9 +419,11 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       trail.clear();
       feast.clear();
       dig.clear();
+      babies.clear();
+      jobs.clear();
       mode = 'home';
       task = null;
-      busy = back = false;
+      busy = back = lead = false;
       finger = steer = pointer = null;
       [mount.x, mount.z, mount.turn, mount.to] = [4, 10.5, -0.7, null];
       mount.face = -0.7;
@@ -339,6 +454,22 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       dig.begin(job.dino, placed);
       for (const key of [...fits.keys()]) if (key.startsWith('d')) fits.delete(key);
     },
+    babies(job, little) {
+      task = 'babies';
+      mode = 'ride';
+      lead = little;
+      [mount.x, mount.z, mount.turn, mount.face] = [HUNGRY[0] + 1, HUNGRY[1] + 8.5, Math.PI / 2, null];
+      babies.begin(job, mount);
+    },
+    // Off to the glade. The job stands there already when he comes.
+    scene(job) {
+      task = 'scene';
+      mode = 'ride';
+      [mount.x, mount.z, mount.turn, mount.face] = [GLADE[0] - 19, GLADE[1] + 8, 0.2, null];
+      jobs.begin(job.do, job, lend);
+      fits.delete('scene');
+    },
+    job: jobs,
     // His finger on the picture, and off it again. The one he rides stops where he let go.
     touch(x, y) {
       finger = [x, y];
@@ -356,7 +487,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     },
     // Shows him where to go, when he has waited long or tried twice.
     point(what) {
-      pointer = !what ? null : what === 'way' ? trail.rightEnd() : feast.placeOf(what);
+      pointer = !what ? null : what === 'baby' ? true : what === 'way' ? trail.rightEnd() : feast.placeOf(what);
     },
     shadows(list) {
       finger = steer = null;
@@ -400,6 +531,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     mountAt: () => stage.project(new Vector3(mount.x, 1.6 * (DINO_SIZE[mount.id] ?? 1), mount.z)),
     // A place on the screen that leads the right way, for the hand that shows him.
     ahead() {
+      if (mode === 'scene') return jobs.targets()[0] ?? null;
       const to = goal() ?? (task === 'find' && mode === 'ride' ? trail.at() : null);
       if (!to || !mount) return null;
       const long = far(to) || 1,
@@ -441,6 +573,9 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       patches: feast.places(),
       hungry: HUNGRY,
       site: SITE,
+      glade: GLADE,
+      babies: babies.places(),
+      job: jobs.state(),
       ratio: stage.ratio(),
       herd: camp.herd().map(({ key }) => key),
       info: { ...stage.renderer.info.render },
