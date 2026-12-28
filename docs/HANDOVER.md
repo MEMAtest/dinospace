@@ -81,7 +81,8 @@ Every day used to be find, feed, dig. Now seven kinds take turns. While somebody
 
 - **New jobs:** `eggs` (each egg to its nest, then he knocks until they hatch; colours for Askia, number words and dots for Amari), `babies` (ride round and fetch them, they follow one behind the other to their mum; Amari takes the smallest number first), `bridge` (the log that is as long as the gap; for Amari the two make ten), `line` (from small to big, later also from big to small).
 - **Code:** `dinopark/jobs/dinoPlan.js` decides (pure, tested): `kindsOf`, `MAKE`, `GOOD` (a saved job that makes no sense). `eggs.js`, `bridge.js` and `line.js` stand in the glade (`GLADE` in `parkWorld.js`) on the shared `games/jobs/jobStage.js`; `parkBabies.js` is out in the park. The turns come from `takeTurns` in `data/dice.js`, which the Wildlife Park uses too.
-- **To add a job:** `OTHERS`, `isScene`, `MAKE` and `GOOD` in `dinoPlan.js`, a maker in `dinoJobs.js`, words in `JOB_SAY` (with `...Go`), a picture in `STEP_PIC`, then the voices. The save is the same as before.
+- **Half-way work is kept:** a job's `keep()` goes into the save as `part` after every step, and `KEPT` in `dinoPlan.js` says whether it makes sense. `usePark.js` shows `doing` (the job he set off for) until he is home again; the save may have gone on to the next one by then. Reading `save.jobs[save.at]` for the screen crashed the party after a dig.
+- **To add a job:** `OTHERS`, `isScene`, `MAKE`, `GOOD` and `KEPT` in `dinoPlan.js`, a maker in `dinoJobs.js`, words in `JOB_SAY` (with `...Go`), a picture in `STEP_PIC`, then the voices. The save is the same as before.
 
 ## Wildlife Park has four new jobs (v240, 28 December 2026)
 

@@ -45,8 +45,8 @@ export function bridgeJob(ctx, plan, { dino, light }, kept = 0) {
   laid.forEach((n, i) => {
     const g = ctx.put(log(n, step, OLD), left(n / 2), TOP - 0.2, LINES[i]);
     if (numbers) {
-      const s = ctx.sign(n, '#5c4326', 0, 0.5, 0.2, 0.36);
-      s.rotation.x = -0.5;
+      const s = ctx.sign(n, '#5c4326', 0, 0.44, 0.02, 0.38);
+      s.rotation.x = -1.05;
       g.add(s);
     }
   });
@@ -74,8 +74,8 @@ export function bridgeJob(ctx, plan, { dino, light }, kept = 0) {
         g = ctx.put(log(n, step, NEW), ...home);
       x += n * step + 0.7;
       if (numbers) {
-        const s = ctx.sign(n, '#c2410c', 0, 0.55, 0.2, 0.42);
-        s.rotation.x = -0.5;
+        const s = ctx.sign(n, '#c2410c', 0, 0.46, 0.04, 0.44);
+        s.rotation.x = -1.05;
         g.add(s);
       }
       return { n, g, home, at: V(home[0], 0.4, home[2]), laid: false, dip: 0 };
@@ -135,7 +135,7 @@ export function bridgeJob(ctx, plan, { dino, light }, kept = 0) {
   const busy = () => all.some((one) => ctx.moving(one.g)),
     next = () => (over ? null : all.find((one) => !one.laid && one.n === missing(line)));
   return {
-    look: { x0: -edge, x1: edge, y1: 2.1, z: 4.4 + (rows.length - 1) * 1.35, back: -1.8, lean: tall ? 0.72 : 0.62 },
+    look: { x0: -edge, x1: edge, y1: 2.1, z: 4.4 + (rows.length - 1) * 1.35, back: -1.8, lean: tall ? 0.8 : 0.74 },
     ask: () => (over ? [] : [JOB_SAY.bridge]),
     down(px, py) {
       if (busy()) return false;

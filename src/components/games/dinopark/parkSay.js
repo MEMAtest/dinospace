@@ -11,8 +11,9 @@ export const hello = camper;
 export const rideOn = (id) => `Hop on! Let’s ride the ${DINO_NAME[id]}!`;
 export const hungry = (id) => `The ${DINO_NAME[id]} is hungry!`;
 export const digFor = (id) => `Let’s dig up ${an(id)} ${DINO_NAME[id]}!`;
-const NAMES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-export const count = (n) => `${NAMES[n][0].toUpperCase()}${NAMES[n].slice(1)}!`;
+const NAMES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
+  MORE = [...NAMES, 'eleven', 'twelve'];
+export const count = (n) => `${MORE[n][0].toUpperCase()}${MORE[n].slice(1)}!`;
 export const bring = (food, n) =>
   `Bring ${NAMES[n]} ${{ plants: n === 1 ? 'leaf' : 'leaves', meat: n === 1 ? 'piece of meat' : 'pieces of meat', fish: 'fish' }[food]}.`;
 export const iWant = (n) => `What do I eat? I want ${NAMES[n]}!`;
@@ -73,7 +74,7 @@ export const PARK_LINES = Object.freeze([
     ...Object.values(JOB_SAY),
     ...ORDER.flatMap((id) => [lost(id), shadowOf(id), found(id), factOf(id), hello(id), rideOn(id), hungry(id)]),
     ...SKELETONS.map(digFor),
-    ...NAMES.slice(1).map((_, i) => count(i + 1)),
+    ...MORE.slice(1).map((_, i) => count(i + 1)),
     ...NAMES.slice(1).map((_, i) => iWant(i + 1)),
     ...FOODS.flatMap((food) => NAMES.slice(1).map((_, i) => bring(food, i + 1))),
     ...Array.from({ length: 5 }, (_, i) => i + 6).flatMap((want) =>

@@ -306,8 +306,9 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     if (task === 'scene' && far(GLADE) < 11.5) {
       mode = 'scene';
       finger = steer = null;
-      mount.to = [GLADE[0] - 10.5, GLADE[1] - 5];
-      mount.speed = 6;
+      // The one he rides goes out of the picture, so that nothing hides the job.
+      mount.to = [GLADE[0] - 27, GLADE[1] - 4];
+      mount.speed = 9;
       on('scene');
     }
     if (task === 'dig' && far(SITE) < 9.5) {
@@ -455,19 +456,19 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       dig.begin(job.dino, placed);
       for (const key of [...fits.keys()]) if (key.startsWith('d')) fits.delete(key);
     },
-    babies(job, little) {
+    babies(job, little, kept) {
       task = 'babies';
       mode = 'ride';
       lead = little;
       [mount.x, mount.z, mount.turn, mount.face] = [HUNGRY[0] + 1, HUNGRY[1] + 8.5, Math.PI / 2, null];
-      babies.begin(job, mount);
+      babies.begin(job, mount, kept);
     },
     // Off to the glade. The job stands there already when he comes.
-    scene(job) {
+    scene(job, kept) {
       task = 'scene';
       mode = 'ride';
       [mount.x, mount.z, mount.turn, mount.face] = [GLADE[0] - 19, GLADE[1] + 8, 0.2, null];
-      jobs.begin(job.do, job, lend);
+      jobs.begin(job.do, job, lend, kept);
       fits.delete('scene');
     },
     job: jobs,

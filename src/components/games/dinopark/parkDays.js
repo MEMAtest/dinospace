@@ -1,6 +1,6 @@
 // Dino Park without any pictures: what each day brings, what counts as right, and the save.
 import { readRescue } from '../dinorescue/rescuePlan.js';
-import { ALL, GOOD, MAKE, kindsOf } from './jobs/dinoPlan.js';
+import { ALL, GOOD, KEPT, MAKE, kindsOf } from './jobs/dinoPlan.js';
 import { BONES, FIRST, FOODS, ORDER, PARK, PRINT_IDS, SKELETONS } from './parkList.js';
 
 export const JOBS = 3,
@@ -134,7 +134,7 @@ export function finishJob(save, slips) {
   return { ...next, level, streak, wrong: 0, at: 0, day: next.day + 1, jobs: null };
 }
 
-// Part of a job is done: the way he has come, what has been eaten, or the bones in place.
+// Part of a job is done: the way he has come, what has been eaten, the bones in place, or what a job keeps.
 export const keepPart = (save, part) => ({
   ...save,
   jobs: save.jobs.map((job, i) => (i === save.at ? { ...job, part } : job)),
@@ -184,8 +184,13 @@ const validDay = (jobs) =>
     (j) => Boolean(j) && ALL.includes(j.do) && (good[j.do]?.(j) ?? (ORDER.includes(j.dino) && GOOD[j.do](j))),
   ) && new Set(jobs.map((j) => j.do)).size === JOBS;
 // How far he had come in a job, or nothing if that makes no sense.
-const last = { find: () => FORKS, feed: (j) => j.want - 1, dig: (j) => j.steps.length - 1 };
-const mendPart = ({ part, ...job }) => (last[job.do] && whole(part, 1, last[job.do](job)) ? { ...job, part } : job);
+const kept = {
+  find: (j, part) => whole(part, 1, FORKS),
+  feed: (j, part) => whole(part, 1, j.want - 1),
+  dig: (j, part) => whole(part, 1, j.steps.length - 1),
+  ...KEPT,
+};
+const mendPart = ({ part, ...job }) => (part !== undefined && kept[job.do](job, part) ? { ...job, part } : job);
 export function mendPark(v) {
   const clean = newPark();
   if (!v || typeof v !== 'object' || v.version !== 1) return clean;

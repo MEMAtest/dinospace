@@ -1,4 +1,4 @@
-import { JOB_SAY } from '../parkSay.js';
+import { JOB_SAY, count } from '../parkSay.js';
 import { V, row } from '../../carnival/acts/actTools.js';
 import { makeChoose } from '../../jobs/jobKit.js';
 import { WORDS } from './dinoPlan.js';
@@ -24,16 +24,16 @@ const nest = (coat) => (k, g) => {
   k.egg(g, coat ? COAT[coat][0] : '#e3bd7c', [0, 0.18, 0], [2, 0.3, 1.8]);
 };
 // A board with dots in rows of five, so that he can see how many there are.
-const board = (n) => (k, g) => {
+const board = (n, post) => (k, g) => {
   const rows = Math.ceil(n / 5);
   k.box(g, 2.1, 0.34 + rows * 0.4, 0.14, k.paint('#fffaf0', true), 0, 0.17 + rows * 0.2, 0, 0.06);
-  k.box(g, 0.16, 0.7, 0.12, '#8a5a34', 0, -0.4, 0, 0.03);
+  if (post) k.box(g, 0.16, 0.7, 0.12, '#8a5a34', 0, -0.4, 0, 0.03);
   for (let i = 0; i < n; i += 1)
     k.ball(g, 0.16, '#24305c', ((i % 5) - 2) * 0.39, 0.37 + (rows - 1 - Math.floor(i / 5)) * 0.4, 0.09);
 };
-const flag = (coat) => (k, g) => {
+const flag = (coat, post) => (k, g) => {
   k.box(g, 1.1, 1.2, 0.14, k.paint('#fffaf0', true), 0, 0.6, 0, 0.06);
-  k.box(g, 0.16, 0.7, 0.12, '#8a5a34', 0, -0.4, 0, 0.03);
+  if (post) k.box(g, 0.16, 0.7, 0.12, '#8a5a34', 0, -0.4, 0, 0.03);
   egg(coat)(k, g, 0.62, [0, 0.12, 0.12]);
 };
 const egg =
@@ -61,24 +61,45 @@ const crack = (k, g) => {
 export function eggsJob(ctx, plan, { dino, label }, kept = { safe: [], open: [] }) {
   const { nests, eggs } = plan,
     words = typeof nests[0] === 'number',
-    xs = row(nests.length, ctx.tall ? 2.35 : 3.1),
-    rear = -1.5,
-    front = ctx.tall ? 3 : 2.4;
+    tall = ctx.tall,
+    // On an upright screen four of them stand two by two, which makes them much bigger.
+    pairs = tall && nests.length === 4,
+    xs = pairs ? [-1.75, 1.75, -1.75, 1.75] : row(nests.length, tall ? 2.35 : 3.1),
+    second = (i) => pairs && i > 1,
+    rearOf = (i) => (pairs ? (second(i) ? -1.9 : -6) : tall ? -2.2 : -1.5),
+    frontOf = (i) => (pairs ? (second(i) ? 4.6 : 2.3) : tall ? 2.7 : 2.4);
   const homes = nests.map((id, i) => {
+    const rear = rearOf(i),
+      // Behind the nest on a post, or lying in front of it.
+      sign = ctx.put((words ? board : flag)(id, !tall), xs[i], tall ? 0.1 : 1.9, tall ? rear + 2.3 : rear - 1.5);
+    if (tall) sign.rotation.x = -0.85;
+    if (pairs) sign.scale.setScalar(1.3);
     ctx.put(nest(words ? null : id), xs[i], 0, rear);
-    ctx.put(words ? board(id) : flag(id), xs[i], 1.9, rear - 1.5);
-    return { id, x: xs[i], at: V(xs[i], 0.6, rear) };
+    return { id, x: xs[i], z: rear, at: V(xs[i], 0.6, rear), sign: V(xs[i], tall ? 0.5 : 2.5, tall ? rear + 1.9 : rear - 1.5) };
   });
-  const place = (id) => [xs[nests.indexOf(id)], 0.3, rear + 0.05];
+  const place = (id) => [xs[nests.indexOf(id)], 0.3, rearOf(nests.indexOf(id)) + 0.05];
+  // His finger may touch the nest, or the sign that belongs to it.
+  const touched = [...homes, ...homes.map((one) => ({ ...one, at: one.sign }))];
   const all = eggs.map((id, i) => {
     const safe = kept.safe.includes(id),
-      home = [xs[i], 0.05, front],
+      home = [xs[i], 0.05, frontOf(i)],
       g = ctx.put((k, box) => egg(words ? null : id)(k, box), ...(safe ? place(id) : home)),
       line = ctx.put(crack, 0, 0, 0);
-    if (words) g.add(label(WORDS[id], [0, 0.68, 0.62], 1.3));
+    if (words) g.add(label(WORDS[id], [0, 0.68, 0.64], pairs ? 1.75 : 1.5));
     g.add(line);
     line.visible = false;
-    return { id, g, line, home, at: V(xs[i], 0.8, front), safe, knocks: 0, open: kept.open.includes(id), baby: null, shake: 0 };
+    return {
+      id,
+      g,
+      line,
+      home,
+      at: V(xs[i], 0.8, frontOf(i)),
+      safe,
+      knocks: 0,
+      open: kept.open.includes(id),
+      baby: null,
+      shake: 0,
+    };
   });
   const babyOf = (one) => {
     one.g.visible = false;
@@ -91,12 +112,14 @@ export function eggsJob(ctx, plan, { dino, label }, kept = { safe: [], open: [] 
   const choose = makeChoose(ctx, {
     things: () => (phase === 'nest' ? all.filter((one) => !one.safe && !ctx.moving(one.g)) : []),
     spots: () => (phase === 'nest' ? homes : []),
+    hit: (px, py) => (phase === 'nest' ? ctx.pick(px, py, touched, 0.13) : null),
     lift: (one) => one.g,
     wall: 2.2,
     low: 0.8,
     chosen(one) {
       ctx.sfx('pop');
       ctx.hop(one.g, 0.4);
+      if (words) ctx.tell(count(one.id));
     },
     give(one, to) {
       if (to.id !== one.id) {
@@ -107,7 +130,7 @@ export function eggsJob(ctx, plan, { dino, label }, kept = { safe: [], open: [] 
       one.safe = true;
       ctx.go(one.g, place(one.id), 0.45, { arc: 0.9 });
       ctx.sfx(`bell${all.filter((other) => other.safe).length}`);
-      ctx.burst(V(to.x, 1.4, rear + 1), 12, { speed: 3 });
+      ctx.burst(V(to.x, 1.4, to.z + 1), 12, { speed: 3 });
       if (all.every((other) => other.safe)) {
         phase = 'wait';
         ctx.later(1.1, () => {
@@ -120,7 +143,7 @@ export function eggsJob(ctx, plan, { dino, label }, kept = { safe: [], open: [] 
     back: (one) => ctx.go(one.g, one.home, 0.4, { arc: 0.5 }),
   });
   const shut = () => all.filter((one) => !one.open),
-    shutAt = (one) => V(place(one.id)[0], 1.1, rear + 0.4);
+    shutAt = (one) => V(place(one.id)[0], 1.1, place(one.id)[2] + 0.35);
   function knock(one) {
     one.knocks += 1;
     one.shake = 1;
@@ -143,10 +166,12 @@ export function eggsJob(ctx, plan, { dino, label }, kept = { safe: [], open: [] 
     const held = choose.held();
     return held ? homes.find((one) => one.id === held.id) : all.find((one) => !one.safe);
   };
-  const edge = xs.at(-1) + 1.4,
+  const edge = xs.at(-1) + 1.3,
     ask = () => (phase === 'hatch' ? [JOB_SAY.eggsTap] : [words ? JOB_SAY.eggsWords : JOB_SAY.eggs]);
   return {
-    look: { x0: -edge, x1: edge, y1: 3.3, z: front + 0.9, back: rear - 1.5 },
+    look: tall
+      ? { x0: -edge, x1: edge, y1: 1.4, z: frontOf(3) + 0.8, back: rearOf(0) - 0.8, lean: 0.85 }
+      : { x0: -edge, x1: edge, y1: 3.3, z: 3.3, back: -3 },
     ask,
     ...choose,
     down(px, py) {

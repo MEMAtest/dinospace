@@ -75,6 +75,14 @@ export const MAKE = Object.freeze({ eggs, bridge, line, babies });
 const whole = (v, low, high) => Number.isInteger(v) && v >= low && v <= high,
   list = (v, low, high, ok) => Array.isArray(v) && whole(v.length, low, high) && v.every(ok) && new Set(v).size === v.length,
   same = (a, b) => a.length === b.length && a.every((one) => b.includes(one));
+// How far he had come in one of them (`keep()`).
+const inside = (v, all) => Array.isArray(v) && new Set(v).size === v.length && v.every((one) => all.includes(one));
+export const KEPT = Object.freeze({
+  eggs: (j, part) => inside(part?.safe, j.nests) && inside(part.open, part.safe) && part.open.length < j.nests.length,
+  bridge: (j, part) => whole(part, 1, j.laid.length - 1),
+  line: (j, part) => whole(part, 1, j.sizes.length - 1),
+  babies: (j, part) => whole(part, 1, j.want),
+});
 export const GOOD = Object.freeze({
   eggs: (j) =>
     (list(j.nests, 3, 4, (one) => COATS.includes(one)) || list(j.nests, 3, 4, (one) => whole(one, 1, 12))) &&

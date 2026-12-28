@@ -178,6 +178,8 @@ export function actTools(stage, { on, size }) {
         },
         sfx: (name) => on('sfx', name),
         say: (...lines) => on('say', lines),
+        // The name of what he picked up. It is no new question, so his slips still count.
+        tell: (...lines) => on('tell', lines),
         missed: (line) => on('missed', line),
         finish(line, keep) {
           this.closing = true;

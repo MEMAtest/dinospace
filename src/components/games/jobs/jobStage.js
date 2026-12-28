@@ -21,12 +21,15 @@ export function createJobStage(stage, { rig, size, on, makers }) {
     now = null;
   }
   return {
-    begin(kind, plan, house) {
+    // `kept`: what he had done before he went away (`keep()`).
+    begin(kind, plan, house, kept) {
       clear();
-      build(kind, plan, house);
+      build(kind, plan, house, kept);
       return now.act.ask();
     },
     clear,
+    // What he has done so far, or nothing when there is nothing left to do.
+    keep: () => (now && !now.ctx.closing ? now.act.keep() : null),
     tick(dt, clock) {
       if (!now) return;
       // Turned round: laid out again for the new shape, unless it is done already.
