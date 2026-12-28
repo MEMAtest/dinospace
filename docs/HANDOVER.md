@@ -66,6 +66,10 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## Star Racers: nothing stays behind (v239, 28 December 2026)
+
+After "Again!" the trailer, the letters and the other cars of the last drive were still there. `race()` now calls `drop()` first. `state().things` counts what stands in the world; it must be the same for the same kind of drive. The Carnival no longer measures its screen after it has closed.
+
 ## Star Racers has more kinds of drive (v238, 28 December 2026)
 
 Every second go used to be the same race. Now the green Go button plays the next kind in a round of six, shown by the picture beside it (tap the picture to choose another).

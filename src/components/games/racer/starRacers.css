@@ -530,10 +530,10 @@
 .sr-next[data-calm] button {
   pointer-events: auto;
 }
-/* On a wide screen they keep clear of the car. */
+/* On a wide screen they keep clear of the car, and of a new sticker at the right. */
 @media (min-aspect-ratio: 6/5) {
   .sr-next {
-    justify-content: flex-end;
+    justify-content: flex-start;
   }
 }
 .sr-game .sr-home {

@@ -535,6 +535,7 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
     },
     // `job` is one of the other drives: no gates and nobody to race, but things to fetch or a way to find.
     race({ track, kart, driver, things, big, calm, job = null }) {
+      drop(); // whatever the last drive has left
       build(track);
       me = newKart(kart, driver, 0, 0);
       rivals = (job ? [] : RIDERS).map(([who, own], i) =>
@@ -653,6 +654,7 @@ export function createRaceWorld(canvas, { reduced = false, on = () => {}, onLost
       gates: R.road?.gates.map(({ s, done, asked, q }) => ({ s, done, asked, right: q?.right })),
       off: rivals.map((one) => Math.round(one.off)),
       run: extra?.state(),
+      things: scene.children.length, // nothing may stay behind from the drive before
       ratio,
       info: { ...renderer.info.render },
     }),
