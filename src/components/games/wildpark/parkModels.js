@@ -113,7 +113,9 @@ const DRESS = {
     ['starfish', -5, 1.6, 0.8],
   ],
 };
+// Gives back what stands beside the animals: it goes away when a job needs the room.
 export function dressHome(k, g, ground) {
+  const beside = new Group();
   k.box(g, 12, 0.3, 9, GROUND_TOP[ground], 0, -0.02, 0.1, 0.12);
   for (const [id, x, z, size] of DRESS[ground] ?? []) {
     const one = buildThing(k, id);
@@ -121,7 +123,7 @@ export function dressHome(k, g, ground) {
     one.position.set(x, 0.12, z);
     one.scale.setScalar(size);
     one.rotation.y = odd(x * 7 + z) * 5;
-    g.add(one);
+    (z > -2.5 ? beside : g).add(one);
   }
   if (ground !== 'bare')
     for (let i = 0; i < 12; i += 1) {
@@ -142,6 +144,7 @@ export function dressHome(k, g, ground) {
       [5.6, 0.6, 0.4, 7],
     ])
       k.box(g, w, 0.62, d, '#e6eef8', x, 0.28, z, 0.12);
+  return beside;
 }
 // Ten pieces: four along the front and three on each side.
 export const PANELS = Object.freeze([

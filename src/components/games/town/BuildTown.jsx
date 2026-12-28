@@ -231,7 +231,7 @@ function Town({
       const asks = scene && w.jobs.begin(job, p.scenes[job], { floors: p.floors, floorY });
       w.look(scene ? 'job' : job === 'change' && p.change.do === 'lift' ? 'lift' : job === 'lights' ? 'windows' : 'site');
       w.night(job === 'lights');
-      if (scene) open({ do: 'job' }, asks);
+      if (scene) open({ do: 'job', rub: job === 'wash' }, asks);
       if (n === 1) {
         if (p.up.choices) open({ do: 'ask', right: p.up.add }, [need(p.up.need), have(p.up.have), SAY.more]);
         else bring(p, need(p.up.need));
@@ -572,7 +572,10 @@ function Town({
       if (!w || !mark.current) return;
       if (step?.do === 'job') {
         const [one] = w.jobs.targets();
-        if (one) Object.assign(mark.current.style, { left: `${one.x}px`, top: `${one.y}px` });
+        if (!one) return;
+        Object.assign(mark.current.style, { left: `${one.x}px`, top: `${one.y}px` });
+        // Rubbing is shown as a hand that goes to and fro.
+        Object.assign(aim.current.style, { left: `${one.x + 80}px`, top: `${one.y + 10}px` });
         return;
       }
       const spots = w.spots(),
@@ -941,7 +944,7 @@ function Town({
         )}
         <HandHint
           show={pointing}
-          mode={carrying ? 'drag' : 'tap'}
+          mode={carrying || step?.rub ? 'drag' : 'tap'}
           from={() =>
             carrying || ['lamps', 'job'].includes(step?.do)
               ? mark.current

@@ -15,17 +15,17 @@ const DOTS = {
     [0.9, 0.8],
   ],
   4: [
-    [-0.9, -1.1],
-    [0.9, -1.1],
-    [-0.9, 1],
-    [0.9, 1],
+    [-0.78, -0.75],
+    [0.78, -0.75],
+    [-0.78, 0.85],
+    [0.78, 0.85],
   ],
   5: [
-    [-1.15, -1.5],
-    [1.15, -1.5],
-    [0, 0],
-    [-1.15, 1.5],
-    [1.15, 1.5],
+    [-0.98, -0.95],
+    [0.98, -0.95],
+    [0, 0.08],
+    [-0.98, 1.1],
+    [0.98, 1.1],
   ],
 };
 const HALF = 2,
@@ -50,7 +50,7 @@ export function photoJob(ctx, plan, { y, herd, animal, sway, camera }, kept) {
     // A mat for every group, so that he sees which ones belong together.
     ctx.put((k, g) => (k.drum(g, 1.88, 1.88, 0.06, MATS[i], 0, 0, 0, 40).castShadow = false), x, y + 0.03, z);
     const list = DOTS[n].map(([dx, dz], j) =>
-      animal(ctx, herd[(i + j) % herd.length], [x + dx, y, z + dz], 1.4, 1.35, -0.8 + (j % 2) * 0.3),
+      animal(ctx, herd[(i + j) % herd.length], [x + dx, y, z + dz], 1.08, 1.08, -0.8 + (j % 2) * 0.3),
     );
     return { n, i, x, z, list, at: V(x, y + 0.7, z) };
   });
@@ -68,10 +68,15 @@ export function photoJob(ctx, plan, { y, herd, animal, sway, camera }, kept) {
   let turn = kept ?? 0,
     over = false,
     held = false,
+    seen = false, // the frame comes with his finger: before that it would look like the answer
     wait = false,
     want = V(...[spots[1][0], y + 1, spots[1][1] + 0.9]);
   frame.position.copy(want);
-  const put = (one) => (want = V(one.x, y + 0.85, one.z + 0.9));
+  const put = (one) => {
+    if (!seen) frame.position.set(one.x, y + 0.85, one.z + 0.9);
+    seen = true;
+    want = V(one.x, y + 0.85, one.z + 0.9);
+  };
   const near = (px, py) => {
     const p = ctx.reach(px, py, { y: y + 0.7 });
     if (!p) return null;
@@ -86,6 +91,7 @@ export function photoJob(ctx, plan, { y, herd, animal, sway, camera }, kept) {
       ctx.sfx('boing');
       one.list.forEach((g) => ctx.hop(g, 0.3));
       ctx.missed(JOB_SAY.photoNo);
+      ctx.later(0.7, () => (seen = held));
       return;
     }
     wait = true;
@@ -101,7 +107,7 @@ export function photoJob(ctx, plan, { y, herd, animal, sway, camera }, kept) {
         ctx.later(1.5, () => ctx.finish(JOB_SAY.photoDone));
       } else
         ctx.later(0.8, () => {
-          wait = false;
+          wait = seen = false;
           ctx.say(...ask());
         });
     });
@@ -132,7 +138,7 @@ export function photoJob(ctx, plan, { y, herd, animal, sway, camera }, kept) {
     state: () => ({ turn, over }),
     tick(dt, clock) {
       frame.position.lerp(want, ctx.reduced ? 1 : Math.min(1, dt * 14));
-      frame.visible = !over;
+      frame.visible = seen && !over;
       herds.forEach(({ list }, i) => list.forEach((g, j) => sway(g, clock + i + j * 0.7, false)));
     },
   };

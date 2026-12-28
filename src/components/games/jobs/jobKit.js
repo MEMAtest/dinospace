@@ -1,12 +1,18 @@
 // Something in front goes to a place on the house: drag it there, or touch it and then the place.
 // `things()`: [{ id, at }]. `spots()`: [{ id, at }]. `lift(thing)` gives what follows his finger.
+// `hit(px, py)`: his own way to find the place under the finger.
 // `give(thing, spot, g)` says whether it stays there; otherwise `back(thing, g)`.
-export function makeChoose(ctx, { things, spots, lift, give, back, chosen, wall = 3.2, low = 0.5 }) {
+export function makeChoose(ctx, { things, spots, hit, lift, give, back, chosen, wall = 3.2, low = 0.5 }) {
   let held = null, // the thing he has chosen
     g = null, // what hangs on his finger
     from = null,
     now = null,
     moved = false;
+  const under = (px, py) => (hit ? hit(px, py, held) : ctx.pick(px, py, spots(), 0.13)),
+    beside = (one, px, py) => {
+      const p = ctx.project(one.at);
+      return Math.hypot(p.x - px, p.y - py) > 38;
+    };
   const put = (spot) => {
     const thing = held,
       one = g ?? lift(thing);
@@ -16,8 +22,10 @@ export function makeChoose(ctx, { things, spots, lift, give, back, chosen, wall 
   };
   return {
     down(px, py) {
-      const one = ctx.pick(px, py, things(), 0.13),
-        spot = held && ctx.pick(px, py, spots(), 0.13);
+      const near = ctx.pick(px, py, things(), 0.13),
+        spot = held && under(px, py),
+        // With something in his hand, a place counts more than another thing close by.
+        one = near && hit && spot && beside(near, px, py) ? null : near;
       from = now = [px, py];
       moved = false;
       if (one) {
@@ -44,7 +52,7 @@ export function makeChoose(ctx, { things, spots, lift, give, back, chosen, wall 
       const far = Math.hypot(now[0] - from[0], now[1] - from[1]);
       from = null;
       if (!g) return;
-      const spot = ctx.pick(...now, spots(), 0.13);
+      const spot = under(...now);
       if (spot) put(spot);
       else {
         back(held, g);

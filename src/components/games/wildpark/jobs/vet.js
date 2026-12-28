@@ -39,7 +39,7 @@ export function vetJob(ctx, plan, { y, herd, animal, sway, seed }, kept = []) {
     strip.rotation.z = i % 2 ? 0.35 : -0.3;
     strip.visible = full;
     onTop(strip, 5);
-    const sign = ctx.sign(one.sum ? one.sum.join('') : one.is, '#e2413b', 0, 0, 0, badge);
+    const sign = ctx.sign(one.sum ? one.sum.join('') : one.is, one.sum ? '#e2413b' : tint(one), 0, 0, 0, badge);
     onTop(sign, 6);
     return { ...one, id: i, full, strip, sign, vertex: picks[i].i, at: V(0, 0, 0) };
   });
