@@ -21,15 +21,17 @@ const HIDING = new Set(['hide', 'peek']),
   HALF = 1.15; // half of a bush
 
 // Where everybody stands: one row, or two or three with the ones behind in the gaps.
-export function standing(n, tall, wide) {
-  const cols = tall ? (n <= 2 ? n : n <= 4 ? 2 : 3) : n <= 5 ? n : Math.ceil(n / 2),
+export function standing(n, tall, wide, most = 4) {
+  const cols = tall ? (n <= 2 ? n : n <= 4 ? 2 : 3) : n <= most ? n : Math.ceil(n / 2),
     rows = Math.ceil(n / cols),
     deep = tall ? 4.9 : 4.6;
   return Array.from({ length: n }, (_, i) => {
     const row = Math.floor(i / cols),
       here = row === rows - 1 ? n - row * cols : cols,
-      shift = rows > 1 && here === cols ? (row % 2 ? 0.24 : -0.24) * wide : 0;
-    return [((i % cols) - (here - 1) / 2) * wide + shift, 1.5 - row * deep + (odd(i + n) - 0.5) * 0.5];
+      // Everybody in a row behind looks out between two in front.
+      off = row % 2 ? 0.25 : -0.25,
+      first = rows > 1 ? Math.round(-(here - 1) / 2 - off) + off : -(here - 1) / 2;
+    return [((i % cols) + first) * wide, 1.5 - row * deep + (odd(i + n) - 0.5) * 0.5];
   });
 }
 
@@ -56,7 +58,8 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
     mid = new Vector3(),
     p = new Vector3(),
     q = new Vector3();
-  const tall = () => size.width < size.height;
+  const tall = () => size.width < size.height,
+    most = () => (size.width > size.height * 1.8 ? 5 : 4);
 
   // ---- the eagle flies in front of the camera, wherever the camera goes --------------------------------------
   const eagle = bake(buildEagle(k), solid, glow);
@@ -74,7 +77,7 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
     glee = Math.max(0, glee - dt);
     const far = 9,
       high = Math.tan((camera.fov * Math.PI) / 360) * far,
-      s = tall() ? 0.42 : 0.5;
+      s = tall() ? 0.4 : 0.44;
     p.set((fly.x * 2 - 1) * high * camera.aspect, (1 - fly.y * 2) * high + Math.sin(clock * 2.2) * 0.1 * calm, -far);
     eagle.position.copy(p.applyMatrix4(camera.matrixWorld));
     eagle.quaternion.copy(camera.quaternion);
@@ -164,7 +167,7 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
     const bushes = HIDING.has(kind),
       x0 = stopX(at),
       wide = bushes ? 4.7 : kind === 'shuffle' ? 3.5 : 3.7;
-    slots = standing(stop.n, tall(), wide).map(([x, z]) => ({ x: x0 + x, z }));
+    slots = standing(stop.n, tall(), wide, most()).map(([x, z]) => ({ x: x0 + x, z }));
     if (bushes)
       slots.forEach((slot, i) => {
         const seed = trip * 7 + i,
@@ -230,6 +233,10 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
     }
     slots.forEach((slot) => {
       if (!slot.basket) return;
+      if (slot.peep > 0) {
+        slot.peep -= dt;
+        if (slot.peep <= 0 && slot.up < 1) slot.up = 0;
+      }
       slot.lift = lerp(slot.lift, slot.up, Math.min(1, dt * 8));
       slot.basket.position.set(slot.bx, slot.lift * 2.9, slot.bz - slot.lift * 1.3);
       slot.basket.rotation.x = -slot.lift * 0.7;
@@ -237,6 +244,7 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
       slot.actor.put(slot.bx, 0, slot.bz);
       // Small enough for the basket while it is covered.
       slot.actor.show = 0.62 + slot.lift * 0.38;
+      slot.actor.float = Math.min(1, slot.lift);
     });
   }
   const raise = (slot) => (slots[slot].up = 1);
@@ -292,6 +300,16 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
     if (one) one.wiggle = 0.9;
   }
 
+  // A small sign, if he has been looking for a long time.
+  function hint(slot) {
+    if (kind !== 'shuffle') {
+      wiggle(slot);
+      return;
+    }
+    slots[slot].up = 0.4;
+    slots[slot].peep = 0.8;
+  }
+
   // ---- photos ---------------------------------------------------------------------------------------------------------
   const lens = new PerspectiveCamera(30, 4 / 3, 0.3, 400);
   // A real photo of what is there now, without the eagle and without anything on the screen.
@@ -308,6 +326,11 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
     lens.position.set(look.x - back * 0.12, look.y + back * 0.16, look.z + back);
     lens.lookAt(look);
     eagle.visible = false;
+    // Nobody stands in front of him in his own photo.
+    const inWay = slots
+      .map(({ actor }) => actor)
+      .filter((one) => one?.body.visible && one.at.z > look.z + 1.5 && Math.abs(one.at.x - look.x) < 3.4);
+    inWay.forEach((one) => (one.body.visible = false));
     renderer.setViewport(0, 0, w / ratio, h / ratio);
     renderer.setScissor(0, 0, w / ratio, h / ratio);
     renderer.setScissorTest(true);
@@ -316,6 +339,7 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, size.width, size.height);
     eagle.visible = true;
+    inWay.forEach((one) => (one.body.visible = true));
     // Back to what he was looking at, so that nothing jumps.
     renderer.render(scene, camera);
     return picture.toDataURL('image/webp', 0.86);
@@ -325,7 +349,7 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
     if (!one) return null;
     q.copy(one.at);
     q.y += one.high * 0.52 + one.lift;
-    return shoot(q.clone(), Math.max(6.2, Math.max(one.high, one.long) * 2.5));
+    return shoot(q.clone(), Math.max(3.6, Math.max(one.high, one.long) * 2.5));
   }
   // Everybody who was found on this trip stands together.
   function together(list) {
@@ -333,7 +357,7 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
     kind = 'party';
     trip += 1;
     const x0 = stopX(here),
-      set = standing(list.length, tall(), 3.5);
+      set = standing(list.length, tall(), 3.5, most());
     slots = set.map(([x, z]) => ({ x: x0 + x, z }));
     group = list.map((id, i) => {
       const one = someone({ id }, i);
@@ -367,7 +391,7 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
       points,
       mid,
       way: 0,
-      lean: tall() ? 0.42 : rows > 1 ? 0.3 : 0.15,
+      lean: tall() ? 0.42 : rows > 1 ? 0.35 : 0.16,
       aspect: size.width / size.height,
       free,
       from: 11,
@@ -444,7 +468,7 @@ export function createEagleWorld(canvas, { reduced = false, onLost } = {}) {
     pop,
     joy,
     no,
-    wiggle,
+    hint,
     photo,
     together,
     confetti,

@@ -66,6 +66,15 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## Eagle Eyes is a safari (v234, 28 December 2026)
+
+- Eagle Eyes used to be a map with two flat games behind it (Spot the Difference, Odd One Out). It is one 3D game now, for both boys: an eagle with goggles flies to a place, there are five stops on each trip, and everybody who is found is photographed. The photos are real pictures of the scene.
+- **Eight places** (savanna, farm, sea, dinosaurs, jungle, night woods, snow, Japan), 45 animals. Three are open at first and each trip opens one more. The album shows who has been found; the rest are shadows.
+- **Seven kinds of looking**, taking turns so that no two trips are the same: hiding behind things, find by picture (and balloon colour), odd one out, baskets that change places, be quick with the camera, what changed, who has gone. Five levels each, which go up after four good stops and down after two poor ones.
+- Nothing starts by itself: whatever moves waits for the big eye button. After a long wait somebody wiggles, and only then does a hand point.
+- Code: `src/components/games/eagle/` — `eaglePlan.js` (places, puzzles, save `<id>_eagle_eyes_v1`; no pictures, tested in `test/eagleEyes.test.mjs`), `eagleWords.js`, `eagleModels.js` (eagle, hiding places, baskets), `eagleLand.js`, `eagleActors.js`, `eagleWorld.js`, `eagleGame.js` (what happens next), `useEagle.js`, `EagleEyes.jsx`, `EagleAlbum.jsx`, `eagle.css`. Postcards: `public/art/eagle/`.
+- `spot` and `oddoneout` lead to it (MERGED in `journeys.js`). Their screens are gone; their old progress is still read by the sticker album.
+
 ## v233: Story Movies lives in Storybook Studio
 
 - One picture for stories (`storybooks`). `storymaker` and `writingdesk` lead to it. Storybook Studio looks as before; the first card on its shelf is "Make a film" ("Carry on" while a film is half made), and his finished films stand below the books.

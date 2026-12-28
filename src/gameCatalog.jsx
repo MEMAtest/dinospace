@@ -33,9 +33,8 @@ import { ArtIcon, GameIcon } from './components/shared/GameIcons.jsx';
 const GermanGarage = lazyGame(() => import('./components/games/garage/GermanGarage.jsx'));
 const MemoryMatch = lazyGame(() => import('./components/games/MemoryMatch.jsx'));
 const PatternParade = lazyGame(() => import('./components/games/PatternParade.jsx'));
-const SpotDifference = lazyGame(() => import('./components/games/SpotDifference.jsx'));
+const EagleEyes = lazyGame(() => import('./components/games/eagle/EagleEyes.jsx'));
 const ColorMixingLab = lazyGame(() => import('./components/games/ColorMixingLab.jsx'));
-const OddOneOut = lazyGame(() => import('./components/games/OddOneOut.jsx'));
 const TimeTeller = lazyGame(() => import('./components/games/TimeTeller.jsx'));
 const GamesTable = lazyGame(() => import('./components/games/gamestable/GamesTable.jsx'));
 const WorldQuest = lazyGame(() => import('./components/games/worldquest/WorldQuest.jsx'));
@@ -118,13 +117,14 @@ const GAME_MENU_DEFINITIONS = [
     ownsScreen: true,
   },
   {
-    id: 'spot',
-    icon: icon(ScanSearch, 'text-indigo-700', 'Find the difference', 'spot'),
-    title: 'Spot the Difference',
-    desc: 'Find what changed',
-    color: 'bg-gradient-to-br from-indigo-400 to-blue-600',
+    id: 'eagleeyes',
+    title: 'Eagle Eyes',
+    desc: 'Fly on safari and find who is hiding!',
+    color: 'bg-gradient-to-br from-amber-400 to-emerald-600',
     category: 'Quick Think',
-    component: SpotDifference,
+    badge: 'NEW',
+    component: EagleEyes,
+    ownsScreen: true,
   },
   {
     id: 'buildtown',
@@ -199,15 +199,6 @@ const GAME_MENU_DEFINITIONS = [
     color: 'bg-gradient-to-br from-fuchsia-500 to-purple-600',
     category: 'Create',
     component: ColorMixingLab,
-  },
-  {
-    id: 'oddoneout',
-    icon: icon(Search, 'text-cyan-700', 'Find the odd one out', 'oddoneout'),
-    title: 'Odd One Out',
-    desc: 'Which one does not belong?',
-    color: 'bg-gradient-to-br from-cyan-500 to-blue-600',
-    category: 'Quick Think',
-    component: OddOneOut,
   },
   {
     id: 'timeteller',

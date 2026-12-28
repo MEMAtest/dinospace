@@ -1,0 +1,592 @@
+.ea-game {
+  --gap: clamp(8px, 1.6vmin, 16px);
+  --face: clamp(48px, 11vmin, 96px);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  background: #8fd3f5;
+  color: #24305c;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.ea-game button {
+  touch-action: manipulation;
+}
+.ea-game button:focus-visible {
+  outline: 5px solid #facc15;
+  outline-offset: 2px;
+}
+.ea-game button:active:not(.ea-spot) {
+  scale: 0.95;
+}
+.ea-game .little-focus-header {
+  max-width: none;
+}
+.ea-round {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  margin-left: auto;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #cfdcf5;
+}
+.ea-words {
+  margin: 0;
+  padding: 6px 14px;
+  min-height: 38px;
+  background: #fffef6;
+  text-align: center;
+  font-size: clamp(17px, 3vmin, 24px);
+  font-weight: 700;
+}
+.ea-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+.ea-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: filter 0.3s;
+}
+/* How it was before: like an old photo. */
+.ea-stage[data-before] .ea-canvas {
+  filter: sepia(0.75) saturate(0.8);
+}
+.ea-broken {
+  position: absolute;
+  inset: 30% 10% auto;
+  padding: 24px;
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+  font-size: 22px;
+  z-index: 9;
+}
+
+/* ---- the eagle's eyelids ---- */
+.ea-lids {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 5;
+}
+.ea-lids i {
+  position: absolute;
+  inset: -6% -10% auto;
+  height: 62%;
+  background: linear-gradient(#54321c, #7a4c2c 88%, #ffb51e 89%);
+  border-radius: 0 0 50% 50% / 0 0 16% 16%;
+  translate: 0 -112%;
+  transition: translate 0.42s ease-in;
+}
+.ea-lids i + i {
+  inset: auto -10% -6%;
+  background: linear-gradient(#ffb51e 11%, #7a4c2c 12%, #54321c);
+  border-radius: 50% 50% 0 0 / 16% 16% 0 0;
+  translate: 0 112%;
+}
+.ea-lids[data-shut] i {
+  translate: 0 0;
+}
+
+/* ---- the postcards ---- */
+.ea-map {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+  padding: var(--gap);
+  z-index: 2;
+}
+.ea-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(10px, 2.4vmin, 26px);
+}
+.ea-game .ea-card {
+  position: relative;
+  width: min(19.5vw, 48vh);
+  aspect-ratio: 1.12;
+  padding: 4% 4% 0;
+  display: flex;
+  flex-direction: column;
+  background: #fffef6;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 7px 18px #0005;
+  rotate: var(--tilt);
+}
+.ea-card img {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  object-fit: cover;
+  border-radius: 5px;
+  pointer-events: none;
+}
+.ea-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5%;
+  height: 21%;
+}
+.ea-dots i {
+  width: 8.5%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #dfe5ef;
+}
+.ea-dots i[data-on] {
+  background: #ff9326;
+}
+.ea-card[data-shut] img {
+  filter: grayscale(0.9) brightness(1.15) opacity(0.45);
+}
+.ea-card b {
+  position: absolute;
+  inset: 0 0 21%;
+  display: grid;
+  place-items: center;
+  font-size: min(9vw, 20vh);
+}
+.ea-card[data-shut] {
+  padding-bottom: 14%;
+}
+.ea-card[data-next] {
+  outline: clamp(4px, 0.9vmin, 8px) solid #ffe14d;
+  animation: ea-beat 1.5s ease-in-out infinite;
+}
+.ea-game .ea-book {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(60px, 13vmin, 116px);
+  aspect-ratio: 1;
+  border-radius: 28%;
+  background: #e5388a;
+  color: #fff;
+  border: clamp(4px, 0.7vmin, 6px) solid #fff;
+  box-shadow: 0 6px 16px #0004;
+}
+.ea-book svg {
+  width: 62%;
+  height: 62%;
+}
+
+/* ---- what the eagle is thinking of ---- */
+.ea-game .ea-ask {
+  position: absolute;
+  top: var(--gap);
+  left: clamp(126px, 29vmin, 270px);
+  display: flex;
+  gap: 4px;
+  padding: 5px 10px;
+  background: #fffef6;
+  border: clamp(3px, 0.6vmin, 6px) solid #fff;
+  border-radius: calc(var(--face) * 0.42);
+  box-shadow: 0 5px 14px #0003;
+  z-index: 3;
+}
+.ea-ask::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  bottom: 22%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fffef6;
+  box-shadow: -14px 9px 0 -5px #fffef6;
+}
+.ea-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--face);
+  height: var(--face);
+}
+.ea-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+/* Several at once: smaller, so that they all fit. */
+.ea-ask:is([data-n='3'], [data-n='4'], [data-n='5']) {
+  --face: clamp(34px, 9vmin, 84px);
+  padding-right: 14px;
+}
+.ea-face[data-got]::after {
+  content: '✓';
+  position: absolute;
+  right: -2px;
+  bottom: -4px;
+  width: 42%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #22c55e;
+  color: #fff;
+  font-weight: 900;
+  font-size: calc(var(--face) * 0.3);
+}
+.ea-face[data-shadow] img {
+  filter: brightness(0) opacity(0.82);
+}
+.ea-face i {
+  position: absolute;
+  right: -2px;
+  top: -2px;
+  width: 34%;
+  height: 40%;
+  border-radius: 50%;
+  border: 2px solid #24305c55;
+}
+.ea-eyes {
+  font-size: calc(var(--face) * 0.7);
+  line-height: 1;
+}
+.ea-ask .ea-ear {
+  position: absolute;
+  right: -9px;
+  bottom: -9px;
+  width: 27px;
+  height: 27px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #2f7df0;
+  color: #fff;
+}
+.ea-shots {
+  position: absolute;
+  bottom: max(var(--gap), env(safe-area-inset-bottom));
+  left: var(--gap);
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  z-index: 3;
+}
+.ea-shots i {
+  font-style: normal;
+  font-size: clamp(30px, 7vmin, 60px);
+  line-height: 1;
+  filter: grayscale(1) opacity(0.5);
+}
+.ea-shots i[data-on] {
+  filter: none;
+}
+
+/* ---- his photos ---- */
+.ea-photos {
+  position: absolute;
+  top: var(--gap);
+  right: var(--gap);
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  z-index: 4;
+  pointer-events: none;
+}
+.ea-photos li {
+  width: clamp(54px, 13vmin, 116px);
+  margin-left: calc(clamp(54px, 13vmin, 116px) * -0.34);
+  padding: 4px 4px 12px;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px #0004;
+  rotate: -4deg;
+  animation: ea-photo 1.5s cubic-bezier(0.5, 0, 0.2, 1) backwards;
+}
+.ea-photos li:nth-child(even) {
+  rotate: 5deg;
+}
+.ea-photos img {
+  display: block;
+  width: 100%;
+  border-radius: 2px;
+}
+.ea-photos[data-party] {
+  left: var(--gap);
+  justify-content: center;
+  gap: 8px;
+}
+.ea-photos[data-party] li {
+  width: clamp(58px, 15vmin, 150px);
+  margin: 0;
+  animation: none;
+}
+.ea-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  animation: ea-flash 0.45s ease-out;
+}
+
+/* ---- buttons ---- */
+.ea-game .ea-spot {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  translate: -50% -50%;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.ea-game .ea-eye {
+  position: absolute;
+  left: 50%;
+  bottom: max(var(--gap), env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: clamp(76px, 18vmin, 150px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ff9326;
+  color: #fff;
+  border: clamp(4px, 0.8vmin, 7px) solid #fff;
+  box-shadow:
+    0 6px 0 #c4610a,
+    0 11px 20px #0003;
+  animation: ea-beat 1.4s ease-in-out infinite;
+  z-index: 3;
+}
+.ea-eye svg {
+  width: 66%;
+  height: 66%;
+}
+.ea-game .ea-eye[data-again] {
+  left: var(--gap);
+  translate: none;
+  width: clamp(58px, 13vmin, 104px);
+  background: #b98a5a;
+  box-shadow: 0 5px 0 #7d5832;
+  animation: none;
+}
+.ea-choose {
+  position: absolute;
+  bottom: max(var(--gap), env(safe-area-inset-bottom));
+  left: calc(clamp(58px, 13vmin, 104px) + 2 * var(--gap));
+  right: var(--gap);
+  display: flex;
+  justify-content: center;
+  gap: clamp(8px, 1.8vmin, 18px);
+  z-index: 3;
+}
+.ea-choose button {
+  width: clamp(58px, 18vmin, 146px);
+  aspect-ratio: 1;
+  padding: 5px;
+  border-radius: 24%;
+  background: #fffef6;
+  border: clamp(3px, 0.7vmin, 6px) solid #ffc52e;
+  box-shadow: 0 5px 0 #b97f0a;
+}
+.ea-choose img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.ea-game .ea-go {
+  position: absolute;
+  right: clamp(14px, 3vw, 44px);
+  bottom: clamp(18px, 4vmin, 44px);
+  display: grid;
+  place-items: center;
+  width: clamp(88px, 21vmin, 160px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #22c55e;
+  color: #fff;
+  border: clamp(4px, 0.8vmin, 7px) solid #fff;
+  box-shadow:
+    0 6px 0 #15803d,
+    0 11px 20px #0003;
+  animation: ea-beat 1.4s ease-in-out infinite;
+  z-index: 6;
+}
+.ea-go svg {
+  width: 62%;
+  height: 62%;
+  stroke-width: 3.5;
+}
+.ea-steps {
+  position: absolute;
+  right: 0;
+  left: 0;
+  bottom: 3px;
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.ea-steps i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ffffff99;
+}
+.ea-steps i[data-on] {
+  background: #ff9326;
+}
+.ea-steps i[data-now] {
+  outline: 2px solid #fff;
+}
+.ea-game:is([data-kind='changed'], [data-kind='gone'], [data-kind='shuffle'], [data-kind='peek']) .ea-steps {
+  display: none;
+}
+
+/* ---- the album ---- */
+.ea-album {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: var(--gap);
+  background: #a9632f;
+  z-index: 6;
+}
+.ea-tabs {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: clamp(4px, 1vmin, 10px);
+}
+.ea-tabs button {
+  height: clamp(46px, 11vmin, 92px);
+  padding: 3px;
+  border-radius: 10px;
+  background: #fffef6;
+  border: 0;
+  overflow: hidden;
+}
+.ea-tabs button[aria-pressed='true'] {
+  outline: 5px solid #ffe14d;
+}
+.ea-tabs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 7px;
+  pointer-events: none;
+}
+.ea-tabs [data-shut] img {
+  filter: grayscale(0.9) opacity(0.5);
+}
+.ea-page {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 1fr;
+  gap: clamp(8px, 1.8vmin, 18px);
+  padding: clamp(10px, 2.2vmin, 24px);
+  border-radius: 20px;
+  background:
+    linear-gradient(#fffef6b8, #fffef6b8),
+    var(--view) center / cover;
+}
+.ea-page[data-n='5'],
+.ea-page[data-n='6'] {
+  grid-template-columns: repeat(3, 1fr);
+}
+.ea-page button {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  min-width: 0;
+  padding: 3%;
+  border-radius: 14px;
+  background: #ffffffd9;
+  border: 0;
+  box-shadow: 0 4px 12px #0003;
+}
+.ea-page img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  pointer-events: none;
+}
+.ea-page button:not([data-seen]) img {
+  filter: brightness(0) opacity(0.28);
+}
+
+@media (orientation: portrait) {
+  .ea-map {
+    flex-direction: column;
+  }
+  .ea-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ea-game .ea-card {
+    width: min(43vw, 21dvh);
+  }
+  .ea-card b {
+    font-size: 17vw;
+  }
+  .ea-tabs {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .ea-page[data-n] {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  /* The photos lie under the bubble. */
+  .ea-photos:not([data-party]) {
+    top: calc(var(--gap) * 2 + var(--face) + 26px);
+  }
+  .ea-photos[data-party] li {
+    width: 17vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ea-game * {
+    animation: none !important;
+  }
+}
+@keyframes ea-beat {
+  50% {
+    scale: 1.06;
+  }
+}
+@keyframes ea-flash {
+  from {
+    opacity: 0.95;
+  }
+}
+/* A photo is shown big first, and then goes to the others. */
+@keyframes ea-photo {
+  0%,
+  55% {
+    translate: calc(-50vw + 60%) 30vh;
+    scale: 3;
+    rotate: 0deg;
+  }
+}

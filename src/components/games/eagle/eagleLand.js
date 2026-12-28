@@ -211,7 +211,7 @@ export function buildLand(stage, id, { tall = false } = {}) {
   const spots = new Group();
   for (let i = 0; i < 40; i += 1) {
     const wide = 5 + odd(i + 21) * 8;
-    low.egg(spots, land.path, [-36 + i * 6.2, 0, 9 - odd(i * 2 + 5) * 40], [wide, 0.05, wide * 0.42]);
+    stage.k.egg(spots, land.path, [-36 + i * 6.2, 0, 9 - odd(i * 2 + 5) * 40], [wide, 0.05, wide * 0.42]);
   }
   bake(spots, solid, glow);
   spots.traverse((m) => (m.castShadow = false));

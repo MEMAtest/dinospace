@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import {
   ODD_ONE_OUT_CHAPTERS, ODD_ONE_OUT_NARRATION, ODD_ONE_OUT_ROUNDS,
   ODD_ONE_OUT_ROUNDS_BY_CHAPTER, seededOddOneOutRun,
@@ -10,7 +9,6 @@ import {
   recordOddOneOutRound, recentOddOneOutRoundIds,
 } from '../src/data/oddOneOutProgress.js';
 
-const oddOneOutComponentSource = readFileSync(new URL('../src/components/games/OddOneOut.jsx', import.meta.url), 'utf8');
 
 const memoryStorage = () => {
   const values = new Map();
@@ -59,19 +57,6 @@ test('rule examples have the declared exception and all four option records stay
   assert.equal(byId['rule-letters'].items.find(({ id }) => id === byId['rule-letters'].oddItemId).text, 'CAT');
   assert.equal(byId['visual-sides'].explanation, byId['rule-shapes'].explanation, 'the same accurate triangle recording supports both classification scenes');
   assert.equal(byId['rule-even'].items.find(({ id }) => id === byId['rule-even'].oddItemId).value, 5);
-});
-
-test('every art id reachable from round data has an explicit SVG branch and no text placeholder fallback', () => {
-  const reachableArtIds = new Set(ODD_ONE_OUT_ROUNDS.flatMap(({ items }) => items.map(({ art }) => art)));
-  const explicitBranchIds = new Set([...oddOneOutComponentSource.matchAll(/art === '([^']+)'/g)].map(([, id]) => id));
-  for (const [, groupedIds] of oddOneOutComponentSource.matchAll(/\[([^\]]+)\]\.includes\(art\)/g)) {
-    for (const [, id] of groupedIds.matchAll(/'([^']+)'/g)) explicitBranchIds.add(id);
-  }
-  assert.deepEqual([...reachableArtIds].filter((id) => !explicitBranchIds.has(id)), []);
-  assert.match(oddOneOutComponentSource, /else throw new Error\(`Odd One Out has no illustration for art id:/);
-  assert.doesNotMatch(oddOneOutComponentSource, /String\(art\)\.slice/);
-  assert.match(oddOneOutComponentSource, /art === 'kite'\) image = <><path[^\n]+fill=\{fill\}/);
-  assert.match(oddOneOutComponentSource, /type === 'fish' \? fill[^\n]+fill=\{type === 'fish' \? fill/);
 });
 
 test('seeded run freezes round, card, and because ordering and avoids an eligible recent first round', () => {
@@ -148,5 +133,4 @@ test('the travel clue asks for the exception, never a passenger vehicle', () => 
   const travel = ODD_ONE_OUT_ROUNDS.find(round => round.id === 'semantic-vehicles');
   assert.equal(travel.oddItemId, 'tulip');
   assert.equal(travel.clue, 'Which one does not belong?');
-  assert.match(oddOneOutComponentSource, /Look for something that grows/);
 });

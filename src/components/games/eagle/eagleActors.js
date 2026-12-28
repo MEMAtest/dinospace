@@ -10,7 +10,7 @@ import { buildAnimalFor, buildBalloon } from './eagleModels.js';
 const TALL = 2.15,
   LONG = 2.9;
 const SIZE = {
-  elephant: 1.2,
+  elephant: 1.08,
   giraffe: 1.3,
   brachio: 1.25,
   trex: 1.15,
@@ -28,7 +28,7 @@ const SIZE = {
   bluefish: 0.85,
   cub: 0.85,
 };
-export const SWIMS = new Set(['turtle', 'clownfish', 'bluefish', 'jelly', 'squid', 'petrel', 'macaw']);
+export const SWIMS = new Set(['turtle', 'clownfish', 'bluefish', 'jelly', 'squid', 'petrel']);
 export const FACING = -0.62; // Turned a little towards whoever is looking.
 
 // One animal that can stand, hide, walk, jump for joy and pose.
@@ -78,6 +78,7 @@ export function createActor(stage, { id, balloon = null, paint = null, size = 1,
     wiggle: 0,
     shown: 1,
     show: 1,
+    float: 1, // how high swimmers and flyers are
   };
   one.put = (x, y, z) => {
     one.at.set(x, y, z);
@@ -102,7 +103,7 @@ export function createActor(stage, { id, balloon = null, paint = null, size = 1,
       wag = one.wiggle > 0 ? Math.sin(clock * 22) * 0.16 : one.shake > 0 ? Math.sin(clock * 30) * 0.12 : 0;
     body.position.set(
       one.at.x + (one.shake > 0 ? wag * 0.7 : 0),
-      one.at.y + lift + hop + (lift ? Math.sin(clock * 1.7 + seed) * 0.14 * calm : 0),
+      one.at.y + hop + (lift ? (lift + Math.sin(clock * 1.7 + seed) * 0.14 * calm) * one.float : 0),
       one.at.z,
     );
     body.rotation.set(0, one.turn + (one.shake > 0 ? wag : 0), one.wiggle > 0 ? wag : 0);

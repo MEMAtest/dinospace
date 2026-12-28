@@ -16,7 +16,7 @@ export const LITTLE_MATHS_GAME_IDS = Object.freeze(['counting', ...MATHS_LESSON_
 // run on their starter level for this profile).
 export const LITTLE_EXPLORER_GAME_IDS = Object.freeze([
   'worldmap', 'wildpark', 'dinopark', 'jigsaws', 'trainbuilder', 'blockbuilder', 'racer', 'spaceexplorer', 'german', 'marblerun', 'rescuestreet', 'buildtown', 'shop', 'timeteller',
-  'dinorescue', 'bigtrace', 'magicwords', 'storybooks', 'codecadets', 'tunes', 'memory', 'pattern', 'gamestable', 'artstudio',
+  'dinorescue', 'bigtrace', 'magicwords', 'storybooks', 'codecadets', 'tunes', 'memory', 'eagleeyes', 'pattern', 'gamestable', 'artstudio',
 ]);
 // His alone: these have no picture on the older child's shelves. There are none just now.
 export const LITTLE_ONLY_GAME_IDS = Object.freeze([]);
