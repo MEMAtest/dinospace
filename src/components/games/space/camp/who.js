@@ -20,11 +20,14 @@ export function whoJob(ctx, plan, lend, kept = 0) {
     over = false;
   const them = all.map((one, i) => {
     const [x, y, z] = spots[i],
-      big = tall * one.big,
+      // Further away everything looks smaller: the ones behind are made bigger, so that the biggest is the biggest.
+      big = tall * one.big * (z < 0 ? 1.2 : 1),
       g = set.own(putAlien(ctx, one, [x, y, z], big)),
       card = one.name ? lend.card(one.name, [x, y + 0.42, z + 1.25], two || !ctx.tall ? 1.9 : 1.7) : null;
     if (card) ctx.box.add(card);
-    return { ...one, g, card, x, y, z, at: V(x, y + 1.35 * big, z + 0.5), gone: false };
+    // From his boots to his horns, all of him can be touched.
+    const parts = [0.35, 1.35, 2.5].map((up) => V(x, y + up * big, z + 0.5));
+    return { ...one, g, card, x, y, z, at: parts[1], parts, head: V(x, y + 2.2 * big, z + 0.5), gone: false };
   });
   const here = () => them.filter((one) => !one.gone),
     asked = () => them[list[n]?.i],
@@ -82,13 +85,15 @@ export function whoJob(ctx, plan, lend, kept = 0) {
     ask: () => (n ? [line()] : [CAMP_SAY.who, line()]),
     again: () => [line()],
     down(px, py) {
-      const near = open() ? here().flatMap((one) => [one, ...(one.card ? [{ one, at: V(one.x, one.y + 0.42, one.z + 1.25) }] : [])]) : [], // prettier-ignore
+      const card = (one) => (one.card ? [V(one.x, one.y + 0.42, one.z + 1.25)] : []),
+        near = open() ? here().flatMap((one) => [...one.parts, ...card(one)].map((at) => ({ one, at }))) : [],
         hit = ctx.pick(px, py, near, 0.16);
-      if (hit) choose(hit.one ?? hit);
+      if (hit) choose(hit.one);
       return Boolean(hit);
     },
     step: () => open() && choose(asked()),
-    targets: () => (open() ? [ctx.project(asked().at)] : []),
+    // The hand never covers a name.
+    targets: () => (open() ? [ctx.project(named ? asked().head : asked().at)] : []),
     keep: () => Math.min(wait ? n + 1 : n, list.length - 1),
     state: () => ({ n, asked: asked()?.name ?? list[n]?.by ?? null, over, wait }),
     tick(dt, clock) {
