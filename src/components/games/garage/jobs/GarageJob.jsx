@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { rewardClaimToken } from '../../../../data/playerRewards.js';
 import { GameBackButton } from '../../../shared/Navigation.jsx';
@@ -22,25 +22,23 @@ export default function GarageJob({ game, save, store, car, onHome }) {
     [plan] = useState(() =>
       planJob(jobOf(save.jobs), { little, level: save.skill, seed: save.jobs * 7919 + (little ? 13 : 7), words: save.words }),
     ),
-    // Which words he heard here, and which of them he got at once.
-    learned = useRef({});
-  const house = useMemo(
-      () => ({
+    // What the yard needs to know. `learned`: which words he heard here, and which of them he got at once.
+    [house] = useState(() => {
+      const learned = {};
+      return {
         car,
         driver: playerId === 'askia' ? 'askia' : 'amari',
-        met: (word) => Boolean(save.words[word]) || word in learned.current,
+        learned,
+        met: (word) => Boolean(save.words[word]) || word in learned,
         heard: (word, ok) => {
-          if (!(word in learned.current)) learned.current[word] = ok;
+          if (!(word in learned)) learned[word] = ok;
         },
-      }),
-      // The words are those from before this job.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-      [],
-    ),
-    makeWorld = useCallback((canvas, options) => createJobWorld(canvas, { ...options, house }), [house]),
+      };
+    });
+  const makeWorld = useCallback((canvas, options) => createJobWorld(canvas, { ...options, house }), [house]),
     seen = useCallback((n) => setRound(n), []);
   const done = (misses) => {
-    const next = finishJob(save, misses, learned.current);
+    const next = finishJob(save, misses, house.learned);
     store(next);
     setRound(ROUNDS);
     onGameEvent?.('german', 'level_completed', { level: next.jobs });
