@@ -273,7 +273,8 @@ export function plate(name, colour) {
   p.fillStyle = colour;
   if (DRAW[name]) DRAW[name](p);
   else {
-    p.font = '900 78px system-ui, sans-serif';
+    // A sum is longer than a number.
+    p.font = `900 ${[78, 78, 78, 54, 42][String(name).length] ?? 40}px system-ui, sans-serif`;
     p.textAlign = 'center';
     p.textBaseline = 'middle';
     p.fillText(name, 64, 69);

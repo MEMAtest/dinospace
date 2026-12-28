@@ -10,6 +10,8 @@ export const WIDE = 4.7,
   HIGH = 1.25,
   BASE = 1.9,
   SPACE = 0.84,
+  PAD = -6.5, // where the lorry puts things down
+  LIFT = WIDE / 2 + 1.05,
   GLASS = '#8fdcff',
   LIT = '#ffe27a';
 export const windowX = (i) => (i - 2) * SPACE + 0.12;

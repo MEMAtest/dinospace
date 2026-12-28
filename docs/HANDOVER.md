@@ -66,6 +66,15 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## Build the Town has six kinds of job (v239, 28 December 2026)
+
+Every building used to be the same five steps. Choosing, the floors and the roof stay; the two jobs in the middle now change. In three buildings all six kinds come by, and never the same kind in two buildings running.
+
+- **Old jobs:** floors off or the lift (`change`), and the windows at night (`lights`).
+- **New jobs** (`town/jobs/`): `pipes.js` (tap to turn the pipes until the water runs to the house; blue shows how far it comes), `homes.js` (each animal to its own floor; Amari's floors are small sums), `wash.js` (rub off the mud and see who is behind it), `mirror.js` (make the right side like the left).
+- **Code:** `jobs/jobPlan.js` decides (pure, tested), `jobStage.js` runs one job at a time inside the town's world, `jobKit.js` is choosing and dragging. They use the Carnival's `actTools.js`. Turning the screen lays a job out again.
+- **To add a job:** a plan in `jobPlan.js` (`JOBS`, `isScene`, `PLANS`), a maker in `jobStage.js`, words in `JOB_SAY`, a picture in `STEP_PIC`, then the voices. The save is the same as before.
+
 ## Star Racers has more kinds of drive (v238, 28 December 2026)
 
 Every second go used to be the same race. Now the green Go button plays the next kind in a round of six, shown by the picture beside it (tap the picture to choose another).

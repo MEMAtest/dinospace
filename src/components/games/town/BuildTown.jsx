@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, DoorOpen, Map as MapIcon, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Map as MapIcon, Volume2, VolumeX } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import HandHint from '../../little/HandHint.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
@@ -26,9 +26,21 @@ import {
   takeOff,
   visit as visitLines,
 } from './townWords.js';
-import { createTownWorld } from './townWorld.js';
+import { isScene } from './jobs/jobPlan.js';
+import { createTownWorld, floorY } from './townWorld.js';
+import { Cards, LiftButtons } from './TownTray.jsx';
 
-const STEP_PIC = ['🏗️', '🧱', '🛗', '💡', '🏠'];
+const STEP_PIC = {
+  kind: '🏗️',
+  up: '🧱',
+  change: '🛗',
+  lights: '💡',
+  pipes: '🚰',
+  homes: '🐾',
+  wash: '🧽',
+  mirror: '🦋',
+  roof: '🏠',
+};
 // What stands on the plot he has started, for the picture of the town.
 const half = (save, little) => {
   if (!save.site) return null;
@@ -76,7 +88,8 @@ function Town({
     finger = useRef(null),
     roofPick = useRef(null),
     doorSoon = useRef(false),
-    { say, then, left, soon, stop } = useCrew(soundOn);
+    { say, then, left, soon, stop } = useCrew(soundOn),
+    job = plan.steps[at];
   const store = useCallback(
     (next) => {
       now.current = next;
@@ -209,17 +222,21 @@ function Town({
   );
   const enter = useCallback(
     (n, p) => {
-      const w = world.current;
+      const w = world.current,
+        job = p.steps[n],
+        scene = isScene(job);
       setAt(n);
       setTally(null);
-      w.look(n === 2 && p.change.do === 'lift' ? 'lift' : n === 3 ? 'windows' : 'site');
-      w.night(n === 3);
-      if (n === 3) w.sweep();
+      if (scene || job === 'lights') w.sweep();
+      const asks = scene && w.jobs.begin(job, p.scenes[job], { floors: p.floors, floorY });
+      w.look(scene ? 'job' : job === 'change' && p.change.do === 'lift' ? 'lift' : job === 'lights' ? 'windows' : 'site');
+      w.night(job === 'lights');
+      if (scene) open({ do: 'job' }, asks);
       if (n === 1) {
         if (p.up.choices) open({ do: 'ask', right: p.up.add }, [need(p.up.need), have(p.up.have), SAY.more]);
         else bring(p, need(p.up.need));
       }
-      if (n === 2 && p.change.do === 'off') {
+      if (job === 'change' && p.change.do === 'off') {
         if (p.change.choices) open({ do: 'ask', right: p.change.off }, [SAY.tooTall, need(p.change.need), SAY.offAsk]);
         else {
           takeAway(p);
@@ -227,7 +244,7 @@ function Town({
           tell([SAY.tooTall, takeOff(p.change.off)]);
         }
       }
-      if (n === 2 && p.change.do === 'lift') {
+      if (job === 'change' && p.change.do === 'lift') {
         const { from, to } = p.change,
           lines = lives(p.who, to);
         w.lift(p.who, from);
@@ -238,7 +255,7 @@ function Town({
           tell([...lines, SAY.ride]);
         }
       }
-      if (n === 3) {
+      if (job === 'lights') {
         const { on, all, fives, rows: high, choices } = p.lights,
           lit = Array.from({ length: choices ? on : WINDOWS - all }, (_, i) => (choices ? i : WINDOWS - 1 - i));
         w.windows(high, lit);
@@ -381,19 +398,20 @@ function Town({
   const together = () => {
     const { up, change, lights } = plan,
       w = world.current,
-      n = at === 3 && lights.fives ? lights.rows : step.right;
+      dark = job === 'lights',
+      n = dark && lights.fives ? lights.rows : step.right;
     setLocked(true);
     setTally(null);
     say(SAY.together);
     Array.from({ length: n }, (_, i) =>
-      then(NUMBER[at === 3 && lights.fives ? (i + 1) * WINDOWS : i + 1], () => {
+      then(NUMBER[dark && lights.fives ? (i + 1) * WINDOWS : i + 1], () => {
         playSfx?.('pop');
         if (at === 1) w.mark(i, up.have + 1 + i);
-        else if (at === 2)
+        else if (!dark)
           w.mark(i, change.do === 'off' ? change.have - i : change.from + (change.to > change.from ? i + 1 : -i - 1));
         else if (lights.fives) w.mark(i, i + 1);
         else w.count(lights.on + i);
-        setTally(at === 3 && lights.fives ? (i + 1) * WINDOWS : i + 1);
+        setTally(dark && lights.fives ? (i + 1) * WINDOWS : i + 1);
       }),
     );
     soon(left() + 300, () => {
@@ -419,7 +437,7 @@ function Town({
     setHint(0);
     say(SAY.right);
     soon(left() + 250, () =>
-      at === 1 ? bring(plan) : at === 3 ? lamps(plan) : plan.change.do === 'off' ? takeAway(plan) : ride(plan),
+      at === 1 ? bring(plan) : job === 'lights' ? lamps(plan) : plan.change.do === 'off' ? takeAway(plan) : ride(plan),
     );
   };
   const lamp = (i) => {
@@ -505,6 +523,18 @@ function Town({
       } else if (event === 'roof') {
         playSfx?.('clack');
         finish();
+      } else if (event === 'job') {
+        const { name, what } = detail;
+        if (name === 'sfx') playSfx?.(what);
+        else if (name === 'say') say(what[0]);
+        else if (name === 'missed') {
+          store({ ...now.current, wrong: Math.min(9999, now.current.wrong + 1) });
+          onGameEvent?.('buildtown', 'answer_incorrect', { correct: false, masteryEligible: false });
+          say(what);
+        } else if (name === 'finished') {
+          say(what.line);
+          next(left() + 300);
+        }
       } else if (event === 'lift' && step?.do === 'ride' && !locked) {
         playSfx?.('chime');
         if (doorSoon.current) {
@@ -540,6 +570,11 @@ function Town({
     const put = () => {
       const w = world.current;
       if (!w || !mark.current) return;
+      if (step?.do === 'job') {
+        const [one] = w.jobs.targets();
+        if (one) Object.assign(mark.current.style, { left: `${one.x}px`, top: `${one.y}px` });
+        return;
+      }
       const spots = w.spots(),
         from = step?.do === 'lamps' ? spots.dark : step?.do === 'take' ? spots.top : spots.pad,
         to = step?.do === 'take' ? spots.pad : spots.tower;
@@ -578,6 +613,12 @@ function Town({
     setTouches((n) => n + 1);
     // The map and a visit answer a whole tap (see `tap`), so nothing new can appear under his finger.
     if (['map', 'visit'].includes(view) || locked) return;
+    if (step?.do === 'job') {
+      w.jobs.down(x, y);
+      finger.current = { id: event.pointerId, job: true };
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+      setHint(0);
+    }
     if (carrying) {
       if (w.touch(x, y)) {
         finger.current = { id: event.pointerId, x, y, t: performance.now(), moved: false };
@@ -612,6 +653,10 @@ function Town({
     const f = finger.current;
     if (!f || f.id !== event.pointerId) return;
     const [x, y] = spotOf(event);
+    if (f.job) {
+      world.current?.jobs.move(x, y);
+      return;
+    }
     if (Math.hypot(x - f.x, y - f.y) > 14) f.moved = true;
     world.current?.move(x, y);
   };
@@ -619,14 +664,17 @@ function Town({
     const f = finger.current;
     if (!f || f.id !== event.pointerId) return;
     finger.current = null;
-    world.current?.release(!f.moved);
+    if (f.job) world.current?.jobs.up();
+    else world.current?.release(!f.moved);
     setTouches((n) => n + 1);
   };
   useEffect(() => {
     const rest = () => {
-      if (!finger.current) return;
+      const f = finger.current;
+      if (!f) return;
       finger.current = null;
-      world.current?.release(false);
+      if (f.job) world.current?.jobs.up();
+      else world.current?.release(false);
     };
     window.addEventListener('blur', rest);
     return () => window.removeEventListener('blur', rest);
@@ -638,6 +686,7 @@ function Town({
     setTouches((n) => n + 1);
     if (view === 'map') build();
     else if (locked) return;
+    else if (step?.do === 'job') w.jobs.step();
     else if (carrying) {
       if (w.touch(0, 0)) w.release(true);
     } else if (step?.do === 'lamps') {
@@ -652,8 +701,8 @@ function Town({
       : step?.do === 'roof'
         ? plan.roofs.map((id) => ({ id, word: ROOF_WORD[id], image: pictures[`roof:${id}:${save.site?.k}`], run: pickRoof }))
         : asking
-          ? step.right && [1, 2, 3].includes(at)
-            ? (at === 1 ? plan.up : at === 2 ? plan.change : plan.lights).choices.map((n) => ({
+          ? step.right && plan[job]?.choices
+            ? plan[job].choices.map((n) => ({
                 id: n,
                 word: String(n),
                 run: pickNumber,
@@ -695,13 +744,13 @@ function Town({
   }, [ready, tray, view]);
   const { up: u, change: c, lights: l } = plan,
     solved = step?.do !== 'ask',
-    pics = STEP_PIC.map((pic, i) => (i === 2 && c.do === 'off' ? '⬇️' : pic)),
+    pics = plan.steps.map((id) => (id === 'change' && c.do === 'off' ? '⬇️' : STEP_PIC[id])),
     sum =
       at === 1
         ? [u.have, '+', u.add, u.need]
-        : at === 2 && c.do === 'off'
+        : job === 'change' && c.do === 'off'
           ? [c.have, '−', c.off, c.need]
-          : at === 3 && !l.fives
+          : job === 'lights' && !l.fives
             ? [l.on, '+', l.add, l.all]
             : null,
     folk = pictures[`folk:${plan.who}`];
@@ -809,12 +858,12 @@ function Town({
             className="wp-ask"
             onClick={() => {
               setTouches((n) => n + 1);
-              tell(asked);
+              tell(step.do === 'job' ? world.current.jobs.ask() : asked);
             }}
             aria-label={`Hear it again: ${asked.join(' ')}`}
           >
             <span className="wp-ear">
-              {at === 2 && lift && folk ? (
+              {job === 'change' && lift && folk ? (
                 <img src={folk} alt="" />
               ) : (
                 <em className="bt-pic" aria-hidden="true">
@@ -831,7 +880,7 @@ function Town({
             <b>{sum[0]}</b> {sum[1]} <b className={solved ? 'is-new' : 'is-gap'}>{solved ? sum[2] : '?'}</b> = <b>{sum[3]}</b>
           </p>
         )}
-        {view === 'site' && !little && asking && at === 3 && l.fives && (
+        {view === 'site' && !little && asking && job === 'lights' && l.fives && (
           <p className="wp-sum bt-sum" aria-hidden="true">
             {Array.from({ length: l.rows }, (_, i) => (
               <span key={i} className="bt-five">
@@ -842,7 +891,7 @@ function Town({
             = <b className="is-gap">?</b>
           </p>
         )}
-        {view === 'site' && at === 2 && lift && ['ask', 'ride'].includes(step?.do) && (
+        {view === 'site' && job === 'change' && lift && ['ask', 'ride'].includes(step?.do) && (
           <p className="wp-sum bt-sum" aria-hidden="true">
             🛗 <b>{tally !== null && !asking ? tally : lift.from}</b> → {folk && <img src={folk} alt="" />}
             <b className="is-new">{lift.to}</b>
@@ -853,70 +902,16 @@ function Town({
             <b key={tally}>{tally}</b>
           </p>
         )}
-        {view === 'site' && cards && (
-          <div className="wp-tray" role="group" aria-label="Choose one">
-            {cards.map(({ id, word, image, run, off, right }) => (
-              <button
-                key={id}
-                type="button"
-                className="wp-card"
-                data-key={id}
-                data-off={off || undefined}
-                data-right={right || undefined}
-                disabled={off}
-                aria-label={word}
-                onClick={() => {
-                  setTouches((n) => n + 1);
-                  run(id);
-                }}
-              >
-                {typeof id === 'number' ? <b>{id}</b> : image && <img src={image} alt="" />}
-              </button>
-            ))}
-          </div>
-        )}
+        {view === 'site' && cards && <Cards cards={cards} touch={() => setTouches((n) => n + 1)} />}
         {view === 'site' && step?.do === 'ride' && (
-          <div className="wp-tray" role="group" aria-label="The lift">
-            <button
-              type="button"
-              className="wp-card bt-arrow"
-              data-key="up"
-              disabled={locked || tally === plan.floors}
-              aria-label="Up one floor"
-              onClick={() => {
-                setTouches((n) => n + 1);
-                go(1);
-              }}
-            >
-              <ArrowUp aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="wp-card bt-door"
-              data-key="door"
-              disabled={locked}
-              aria-label={`Open the door on floor ${tally}`}
-              onClick={() => {
-                setTouches((n) => n + 1);
-                door();
-              }}
-            >
-              <DoorOpen aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="wp-card bt-arrow"
-              data-key="down"
-              disabled={locked || tally === 0}
-              aria-label="Down one floor"
-              onClick={() => {
-                setTouches((n) => n + 1);
-                go(-1);
-              }}
-            >
-              <ArrowDown aria-hidden="true" />
-            </button>
-          </div>
+          <LiftButtons
+            floor={tally}
+            top={plan.floors}
+            locked={locked}
+            go={go}
+            door={door}
+            touch={() => setTouches((n) => n + 1)}
+          />
         )}
         {view === 'visit' && seen && (
           <>
@@ -947,7 +942,11 @@ function Town({
         <HandHint
           show={pointing}
           mode={carrying ? 'drag' : 'tap'}
-          from={() => (carrying || step?.do === 'lamps' ? mark.current : host.current?.querySelector(`[data-key="${rightKey}"]`))}
+          from={() =>
+            carrying || ['lamps', 'job'].includes(step?.do)
+              ? mark.current
+              : host.current?.querySelector(`[data-key="${rightKey}"]`)
+          }
           to={() => aim.current}
         />
       </main>

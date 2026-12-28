@@ -9,13 +9,13 @@ const after = (n, level) => { const towns = [[]]; for (let i = 0; i < n; i += 1)
 
 test('every sum on the building site is right, and never too hard for him', () => {
   for (const little of [false, true]) for (const level of [0, 1, 2, 3]) for (let n = 0; n < 160; n += 1) {
-    const { up, change, lights, floors, kinds, roofs, who } = planBuilding(after(n, level), little), most = little ? 4 : [6, 10, 10, TOP][level];
+    const plan = planBuilding(after(n, level), little), { up, change, lights, floors, kinds, roofs, who, steps } = plan, off = steps.includes('change'), most = little ? 4 : [6, 10, 10, TOP][level];
     assert.equal(up.have + up.add, up.need); assert.ok(up.need >= 2 && up.need <= most, `${level} ${n} ${up.need}`); assert.ok(up.add >= 1);
     assert.equal(new Set(kinds).size, 3); assert.equal(new Set(roofs).size, 3); assert.ok(FOLK.includes(who));
-    if (change.do === 'off') { assert.equal(change.have - change.off, change.need); assert.ok(change.off >= 1 && change.need >= 2); assert.equal(floors, change.need); } else { assert.ok(change.to >= 1 && change.to <= floors && change.from >= 0 && change.from <= floors && change.to !== change.from); if (change.choices) assert.equal(change.hops, Math.abs(change.to - change.from)); assert.equal(floors, up.need); }
+    if (change.do === 'off') { assert.equal(change.have - change.off, change.need); assert.ok(change.off >= 1 && change.need >= 2); assert.equal(floors, off ? change.need : up.need); } else { assert.ok(change.to >= 1 && change.to <= floors && change.from >= 0 && change.from <= floors && change.to !== change.from); if (change.choices) assert.equal(change.hops, Math.abs(change.to - change.from)); assert.equal(floors, up.need); }
     assert.equal(lights.on + lights.add, lights.all); assert.ok(lights.all <= lights.rows * 5); assert.ok(lights.rows <= floors, `${level} ${n} rows ${lights.rows} of ${floors}`);
     for (const [one, right] of [[up, up.add], [change, change.off ?? change.hops], [lights, lights.add]]) { if (little) assert.equal(one.choices, null); else if (one.choices) { assert.equal(new Set(one.choices).size, 3); assert.ok(one.choices.includes(right)); assert.ok(one.choices.every((c) => c > 0)); } }
-    assert.deepEqual([0, 1, 2, 3].map((at) => floorsAt({ up, change, floors }, at)), [0, up.have, up.need, floors]);
+    assert.deepEqual([0, 1, 2, 3].map((at) => floorsAt(plan, at)), [0, up.have, up.need, floors]);
   }
 });
 test('the same building always asks the same things', () => { for (let n = 0; n < 30; n += 1) assert.deepEqual(planBuilding(after(n, 2)), planBuilding(after(n, 2))); });

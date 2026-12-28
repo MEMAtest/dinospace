@@ -1,4 +1,5 @@
 import { PerspectiveCamera, Vector3 } from 'three';
+import { BASE, LIFT, PAD, WIDE } from './townModels.js';
 
 // Works out where the camera should stand.
 export function makeFit() {
@@ -44,4 +45,20 @@ export function makeFit() {
     }
     return fit;
   };
+}
+
+const flat = (x0, x1, y0, y1, z, z1 = z) => [
+  [x0, y0, z],
+  [x1, y0, z],
+  [x0, y1, z1],
+  [x1, y1, z1],
+];
+// What has to be on the screen, and from how high it is seen.
+export function framePoints(frame, { top, z, tower, rows, job }) {
+  const left = -WIDE / 2 - 0.9;
+  if (frame === 'visit') return { lean: 0.13, points: [...flat(-3.4, 4.6, 0, 0, 2.6), [0, top, 0], [-3, top, 0]] };
+  if (frame === 'job' && job) return { lean: 0.1, points: flat(job.x0, job.x1, 0, job.y1, job.z, 0) };
+  if (frame === 'windows') return { lean: 0.05, points: flat(left, WIDE / 2 + 0.5, BASE - 0.5, rows + 0.35, z) };
+  if (frame === 'lift') return { lean: 0.08, points: [...flat(left, LIFT + 1, 0, tower + 0.6, z), [LIFT + 1, tower + 1.4, 0]] };
+  return { lean: 0.13, points: flat(PAD - WIDE / 2 - 0.4, WIDE / 2 + 0.6, 0, top + 1.6, 2.6, 0) };
 }

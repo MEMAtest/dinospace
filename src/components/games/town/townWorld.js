@@ -6,7 +6,6 @@ import {
   Fog,
   Group,
   HemisphereLight,
-  InstancedMesh,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
@@ -14,8 +13,6 @@ import {
   PCFShadowMap,
   PerspectiveCamera,
   Plane,
-  PlaneGeometry,
-  Quaternion,
   Raycaster,
   Scene,
   SphereGeometry,
@@ -28,18 +25,21 @@ import { isLightDevice, sharpness } from '../../shared/graphics.js';
 import { snapThing } from '../worldquest/questModels.js';
 import { questKit } from '../worldquest/questKit.js';
 import { LOOKS, PLOTS, WINDOWS } from './townPlan.js';
-import { makeFit } from './townFit.js';
+import { framePoints, makeFit } from './townFit.js';
 import { makeFolk, swingParts } from './townFolk.js';
 import { makeLand } from './townLand.js';
 import { makeStars } from './townStars.js';
 import { makeSparks } from './townSparks.js';
+import { makePanes } from './townPanes.js';
+import { createJobStage } from './jobs/jobStage.js';
 import {
   BASE,
   DEEP,
   FOLK_MODEL,
   HIGH,
-  LIT,
+  LIFT,
   LOOK,
+  PAD,
   PIECE,
   WIDE,
   buildArm,
@@ -54,16 +54,13 @@ import {
   buildTrolley,
   buildWhole,
   plateMap,
-  windowX,
 } from './townModels.js';
 
 const lerp = (a, b, t) => a + (b - a) * t,
   clamp = (v, low, high) => Math.min(high, Math.max(low, v)),
   smooth = (t) => t * t * (3 - 2 * t);
 const RING = { a: 21, b: 20 },
-  PAD = -6.5,
   MAST = [-3.3, -3],
-  LIFT = WIDE / 2 + 1.05,
   PAD_TOP = 0.36,
   ROOM = 3.4;
 export const floorY = (n) => BASE + n * HIGH;
@@ -114,9 +111,6 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', on 
     };
 
   const { burst, sparks, bits } = makeSparks(scene, own, reduced),
-    tint = new Color(),
-    m4 = new Matrix4(),
-    still = new Quaternion(),
     v3 = new Vector3(),
     DUST = ['#f3e6cc', '#e6d5b2', '#ffffff'];
 
@@ -231,11 +225,6 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', on 
       rig.add(m);
       return m;
     });
-  const paneSkin = own(new MeshBasicMaterial({ transparent: true, toneMapped: false })),
-    panes = new InstancedMesh(own(new PlaneGeometry(0.52, 0.72)), paneSkin, 4 * WINDOWS);
-  panes.visible = false;
-  panes.frustumCulled = false;
-  rig.add(panes);
   const site = {
       plot: null,
       kind: null,
@@ -255,6 +244,8 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', on 
       cabinY: 0,
     },
     at = { x: PAD, y: 9, sway: 0, swayV: 0, vx: 0 };
+  const panes = makePanes({ rig, own, site, floorY }),
+    paneAt = panes.at;
   let load = null,
     finger = null;
   const topY = () => floorY(site.floors.length),
@@ -299,7 +290,9 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', on 
     ghosts.forEach((m) => {
       m.visible = false;
     });
-    panes.visible = cabin.visible = false;
+    panes.hide();
+    cabin.visible = false;
+    jobs.clear();
     rails.forEach((m) => {
       m.visible = false;
     });
@@ -440,26 +433,6 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', on 
     const s = reduced ? 0 : Math.sin(site.bounce * 14) * site.bounce * 0.035;
     tower.scale.set(1 - s * 0.6, 1 + s, 1 - s * 0.6);
   }
-  function drawPanes() {
-    panes.visible = site.rows > 0 && dark > 0.02;
-    if (!panes.visible) return;
-    paneSkin.opacity = Math.min(1, dark * 1.5);
-    for (let i = 0; i < 4 * WINDOWS; i += 1) {
-      const f = Math.floor(i / WINDOWS),
-        shown = f < site.rows;
-      m4.compose(
-        v3.set(windowX(i % WINDOWS), floorY(f) + 0.7, DEEP / 2 + 0.1),
-        still,
-        new Vector3().setScalar(shown ? 1 : 0.0001),
-      );
-      panes.setMatrixAt(i, m4);
-      panes.setColorAt(i, tint.set(site.lit.has(i) ? LIT : site.counted.has(i) ? '#7fd8ff' : '#26305c'));
-    }
-    panes.instanceMatrix.needsUpdate = true;
-    panes.instanceColor.needsUpdate = true;
-  }
-  const paneAt = (i) =>
-    rig.localToWorld(new Vector3(windowX(i % WINDOWS), floorY(Math.floor(i / WINDOWS)) + 0.7, DEEP / 2 + 0.12));
   const cabinAt = (f) => (f ? floorY(f - 1) + 0.04 : 0.1);
   function lift(dt) {
     if (!cabin.visible) return;
@@ -535,39 +508,19 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', on 
     const plot = mode === 'visit' ? seen : site.plot,
       top = mode === 'visit' ? plot.high : site.top,
       z = DEEP / 2 + 0.5;
-    let points,
-      lean = 0.13;
-    if (mode === 'visit')
-      points = [
-        [-3.4, 0, 2.6],
-        [4.6, 0, 2.6],
-        [0, top, 0],
-        [-3, top, 0],
-      ];
-    else if (frame === 'windows') {
-      lean = 0.05;
-      points = [
-        [-WIDE / 2 - 0.9, BASE - 0.5, z],
-        [WIDE / 2 + 0.5, BASE - 0.5, z],
-        [-WIDE / 2, floorY(site.rows) + 0.35, z],
-        [WIDE / 2, floorY(site.rows) + 0.35, z],
-      ];
-    } else if (frame === 'lift') {
-      lean = 0.08;
-      points = [
-        [-WIDE / 2 - 0.9, 0, z],
-        [LIFT + 1, 0, z],
-        [-WIDE / 2 - 0.9, topY() + 0.6, z],
-        [LIFT + 1, topY() + 1.4, 0],
-      ];
-    } else
-      points = [
-        [PAD - WIDE / 2 - 0.4, 0, 2.6],
-        [WIDE / 2 + 0.6, 0, 2.6],
-        [PAD, top + 1.6, 0],
-        [WIDE / 2, top + 1.6, 0],
-      ];
-    const f = fitted(`${mode}${plot.i}${frame}${top.toFixed(1)}${frame === 'lift' ? topY() : ''}${site.rows}`, points, lean, 2),
+    const { points, lean } = framePoints(mode === 'visit' ? 'visit' : frame, {
+      top,
+      z,
+      tower: topY(),
+      rows: floorY(site.rows),
+      job: jobs.look(),
+    });
+    const f = fitted(
+        `${mode}${plot.i}${frame}${top.toFixed(1)}${frame === 'lift' ? topY() : ''}${site.rows}${jobs.key()}`,
+        points,
+        lean,
+        2,
+      ),
       sway = mode === 'visit' && !reduced ? Math.sin(clock * 0.3) * 1.6 : 0;
     wantP.copy(wide(plot, f.side + sway, f.up + Math.sin(lean) * f.far, Math.cos(lean) * f.far));
     wantL.copy(wide(plot, f.side, f.up, 0));
@@ -666,7 +619,8 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', on 
         site.rider.joy = Math.max(0, site.rider.joy - dt);
         swing(site.rider, 0);
       }
-      drawPanes();
+      panes.draw(dark);
+      jobs.tick(dt, clock);
     }
     night(dt);
     lookAt(dt);
@@ -702,6 +656,32 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', on 
       const p = ray.ray.intersectPlane(face, new Vector3());
       return p ? rig.worldToLocal(p).x : at.x;
     };
+  const back4 = new Matrix4(),
+    jobs = createJobStage(
+      {
+        k,
+        solid,
+        glow,
+        own,
+        camera,
+        reduced,
+        project: (p) => project(rig.localToWorld(p)),
+        burst: (p, n, opts) => burst(rig.localToWorld(p.clone()), n, opts),
+        local: (line) => line.applyMatrix4(back4.copy(rig.matrixWorld).invert()),
+      },
+      {
+        rig,
+        on: (name, what) => on('job', { name, what }),
+        size: {
+          get width() {
+            return width;
+          },
+          get height() {
+            return height;
+          },
+        },
+      },
+    );
   dress(LOOKS[0]);
   raf = requestAnimationFrame(tick);
 
@@ -801,7 +781,9 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', on 
       let_();
     },
     busy: () => Boolean(load),
+    jobs,
     look(name) {
+      if (name !== 'job') jobs.clear();
       frame = name;
       site.floors.forEach((one) => {
         if (one.userData.plate) one.userData.plate.visible = true;
@@ -951,6 +933,7 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', on 
       load: load?.phase ?? null,
       hook: { x: at.x, y: at.y },
       lift: site.ride && { ...site.ride },
+      scene: jobs.state(),
       lit: site.lit.size,
       rows: site.rows,
       dark,

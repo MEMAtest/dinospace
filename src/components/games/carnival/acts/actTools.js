@@ -111,6 +111,7 @@ export function actTools(stage, { on, size }) {
         // Where the finger is, on a wall (z) or on the ground (y).
         reach(px, py, { z, y }) {
           ray.setFromCamera(new Vector2((px / size.width) * 2 - 1, 1 - (py / size.height) * 2), camera);
+          stage.local?.(ray.ray); // the stage may stand turned in its world
           if (z === undefined) plane.set(new Vector3(0, 1, 0), -y);
           else plane.set(new Vector3(0, 0, 1), -z);
           const p = ray.ray.intersectPlane(plane, new Vector3());

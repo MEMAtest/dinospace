@@ -1,5 +1,7 @@
+import { isScene, jobsFor, planScene } from './jobs/jobPlan.js';
+
 // Build the Town: what gets built, the sums on the way, and the save.
-// One building is five steps: choose it, put floors on, change it, light the windows, give it a roof.
+// One building is five steps: choose it, put floors on, two jobs that change every time (see jobs/), give it a roof.
 export const KINDS = Object.freeze(['bakery', 'toys', 'school', 'hotel', 'music', 'clinic', 'library', 'flats']);
 export const ROOFS = Object.freeze(['point', 'dome', 'garden', 'rocket', 'star', 'castle']);
 export const FOLK = Object.freeze([
@@ -75,37 +77,57 @@ export function planBuilding(save, little = false) {
     r = roll(n * 37 + 11),
     level = little ? 0 : save.level,
     before = n % KINDS.length,
+    turn = Math.floor(n / 3) % 2 === 1, // floors off, or the lift
     kinds = mix(KINDS, roll(Math.floor(n / KINDS.length) + 5));
   const plan = {
     kinds: [0, 1, 2].map((i) => kinds[(before + i * 3) % KINDS.length]),
     roofs: mix(ROOFS, r).slice(0, 3),
     who: mix(FOLK, roll(Math.floor(n / FOLK.length) + 3))[n % FOLK.length],
   };
+  // Two of the six jobs, different ones each time.
+  const jobs = jobsFor(n, (list, seed) => mix(list, roll(seed))),
+    steps = ['kind', 'up', ...jobs, 'roof'],
+    off = jobs.includes('change'),
+    // The new jobs are drawn up with their own dice, so the sums stay as they were.
+    whole = (made) => {
+      const floors = off ? made.floors : made.up.need,
+        r2 = roll(n * 53 + 29);
+      return {
+        ...made,
+        steps,
+        floors,
+        scenes: Object.fromEntries(
+          jobs
+            .filter(isScene)
+            .map((kind) => [kind, planScene(kind, { r: r2, mix: (list) => mix(list, r2), little, level, floors })]),
+        ),
+      };
+    };
   if (little) {
     const need = between(r, 2, 4),
       up = { do: 'up', have: 0, need, add: need, choices: null },
-      less = need > 2 && n % 2 === 0,
-      off = less ? between(r, 1, need - 2) : 0,
-      floors = need - off,
+      less = need > 2 && turn,
+      less1 = less ? between(r, 1, need - 2) : 0,
+      floors = need - less1,
       lit = between(r, 3, 5);
-    return {
+    return whole({
       ...plan,
       up,
       change: less
-        ? { do: 'off', have: need, need: floors, off, choices: null }
+        ? { do: 'off', have: need, need: floors, off: less1, choices: null }
         : { do: 'lift', from: 0, to: between(r, 1, floors), hops: null, choices: null },
       lights: { do: 'lights', on: 0, all: lit, add: lit, rows: 1, choices: null },
       floors,
-    };
+    });
   }
   const [have, need] = ups[level](r),
     up = { do: 'up', have, need, add: need - have, choices: near(need - have, r) };
   let floors = need,
     change;
-  if (n % 2) {
-    const off = between(r, 1, Math.min(level ? 5 : 2, need - 2));
-    floors = need - off;
-    change = { do: 'off', have: need, need: floors, off, choices: near(off, r) };
+  if (turn) {
+    const less = between(r, 1, Math.min(level ? 5 : 2, need - 2));
+    floors = need - less;
+    change = { do: 'off', have: need, need: floors, off: less, choices: near(less, r) };
   } else {
     const down = level > 1 && r() < 0.4,
       a = between(r, 1, Math.max(1, need - 3)),
@@ -132,10 +154,11 @@ export function planBuilding(save, little = false) {
       on = level ? between(r, 3, 8) : between(r, 1, 3);
     lights = { do: 'lights', on, all, add: all - on, rows: all / WINDOWS, choices: near(all - on, r) };
   }
-  return { ...plan, up, change, lights, floors };
+  return whole({ ...plan, up, change, lights, floors });
 }
 // How many floors stand there when a step begins.
-export const floorsAt = (plan, at) => (at < 1 ? 0 : at === 1 ? plan.up.have : at === 2 ? plan.up.need : plan.floors);
+export const floorsAt = ({ up, floors, steps }, at) =>
+  at < 1 ? 0 : at === 1 ? up.have : steps[at] === 'change' || steps[2] !== 'change' ? up.need : floors;
 
 // The building is finished: it stays in the town, and a full town starts a new one.
 export function finishBuilding(save, plan, roof) {

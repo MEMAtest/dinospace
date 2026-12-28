@@ -1,4 +1,5 @@
 import { FOLK, KINDS, TOP } from './townPlan.js';
+import { ADDS, MOST_HOMES, TAKES } from './jobs/jobPlan.js';
 
 // Everything said on the building site. Short, spoken and true.
 const COUNT = [
@@ -101,10 +102,32 @@ export const lightUp = (n) => `Turn on ${COUNT[n]} lights!`;
 export const rows = (n) => `Look at ${floors(n)}.`;
 export const visit = (who, n) => [`The ${FOLK_WORD[who]} lives here.`, `It has ${floors(n)}.`];
 
+// The jobs in between.
+export const JOB_SAY = Object.freeze({
+  pipes: 'Turn the pipes, so the water can run to the house!',
+  pipesDone: 'The water is running! Well done!',
+  homes: 'Take the animals home! Touch one to hear its floor.',
+  homesYes: 'That is the right floor!',
+  homesNo: 'Oh no, that is not its floor.',
+  homesDone: 'Everybody is home! Well done!',
+  wash: 'Oh dear, so much mud! Rub it all off!',
+  washDone: 'So clean and shiny! Well done!',
+  mirror: 'Make both sides the same, just like a mirror!',
+  mirrorNo: 'Look at the other side.',
+  mirrorDone: 'Both sides are the same! Well done!',
+});
+export const livesOn = (n) => `Home is on floor ${COUNT[n]}.`;
+export const homeSum = ([a, op, b]) => `Home is on floor ${COUNT[a]} ${op === '+' ? 'add' : 'take away'} ${COUNT[b]}.`;
+
 const to = (low, high, make) => Array.from({ length: high - low + 1 }, (_, i) => make(low + i));
 export const TOWN_LINES = Object.freeze([
   ...new Set([
     ...Object.values(SAY),
+    ...Object.values(JOB_SAY),
+    ...to(1, MOST_HOMES, (n) => [
+      ...ADDS.filter((b) => n - b >= 1).map((b) => homeSum([n - b, '+', b])),
+      ...TAKES.filter((b) => n + b <= 10).map((b) => homeSum([n + b, '−', b])),
+    ]).flat(),
     ...NUMBER.slice(1),
     ...KINDS.map((id) => `${KIND_WORD[id]}!`),
     ...Object.values(ROOF_WORD).map((word) => `${word}!`),
