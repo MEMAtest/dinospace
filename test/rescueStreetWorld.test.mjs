@@ -20,7 +20,7 @@ test('every fire has its own window, and every floor is above the last', () => {
       const windows = home.fires.map(({ slot }) => slotAt(slot).join());
       assert.equal(new Set(windows).size, windows.length);
       assert.ok(home.fires.every(({ slot }) => slotAt(slot).every(Number.isFinite)));
-    } else {
+    } else if (home.kind === 'ladder') {
       assert.ok(home.targetFloor >= 1 && home.targetFloor <= home.animals.length);
       assert.equal(home.animals[home.targetFloor - 1].id, home.pet.id);
       home.animals.forEach((_, floor) => assert.ok(floor === 0 || floorAt(floor) > floorAt(floor - 1)));

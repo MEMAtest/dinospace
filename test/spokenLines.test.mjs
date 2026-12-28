@@ -39,16 +39,15 @@ test('Nothing plays itself: the way on glows, and only a finger presses it', () 
   assert.doesNotMatch(read('components/little/games/RescueStreet.jsx'), /setTimeout\([^\n]*(\.help\(\)|rescue\()/);
 });
 
-test('Every rescue street alternates fire and ladder and can be finished', () => {
+test('Every fire and every ladder on the rescue streets can be finished', () => {
   for (const big of [false, true]) for (let street = 1; street <= 60; street += 1) {
     const homes = planStreet(street, big);
     assert.equal(homes.length, HOMES);
-    homes.forEach((home, i) => {
-      assert.equal(home.kind, i % 2 ? 'ladder' : 'fire');
+    homes.forEach((home) => {
       if (home.kind === 'fire') {
         assert.equal(new Set(home.fires.map(({ slot }) => slot)).size, home.fires.length);
         assert.ok(home.fires.length >= 1 && home.fires.length <= (big ? 5 : 3));
-      } else {
+      } else if (home.kind === 'ladder') {
         assert.equal(home.animals[home.targetFloor - 1].id, home.pet.id);
         assert.equal(home.animals.filter(({ id }) => id === home.pet.id).length, 1);
         assert.equal(new Set(home.animals.map(({ id }) => id)).size, home.animals.length);
@@ -60,9 +59,12 @@ test('Every rescue street alternates fire and ladder and can be finished', () =>
 
 test('A street resumes where it stopped and rejects damaged saves', () => {
   const s = store();
-  const slot = planStreet(2)[2].fires[0].slot;
-  writeStreet('askia', { ...newStreet(2), stop: 2, arrived: true, out: [slot] }, s);
-  assert.deepEqual(readStreet('askia', false, s), { version: 1, street: 2, stop: 2, arrived: true, out: [slot], safe: [] });
+  const stop = planStreet(3).findIndex(({ kind }) => kind === 'fire'), slot = planStreet(3)[stop].fires[0].slot;
+  writeStreet('askia', { ...newStreet(3), stop, arrived: true, out: [slot] }, s);
+  assert.deepEqual(readStreet('askia', false, s), { version: 1, street: 3, stop, arrived: true, out: [slot], safe: [] });
+  // A street saved before the new kinds of rescue came: he keeps his street and his place.
+  writeStreet('askia', { ...newStreet(2), stop: (stop + 1) % HOMES, arrived: true, out: [slot] }, s);
+  assert.deepEqual(readStreet('askia', false, s), { ...newStreet(2), stop: (stop + 1) % HOMES });
   assert.deepEqual(readStreet('amari', true, s), newStreet());
   writeStreet('askia', { ...newStreet(2), stop: 99 }, s);
   assert.deepEqual(readStreet('askia', false, s), newStreet());

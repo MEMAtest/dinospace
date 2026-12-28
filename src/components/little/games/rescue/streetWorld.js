@@ -26,9 +26,13 @@ import {
 } from 'three';
 import { bake, unbake } from '../train/trainModels.js';
 import { isLightDevice, sharpness } from '../../../shared/graphics.js';
-import { TAU, questKit } from '../../../games/worldquest/questKit.js';
+import { questKit } from '../../../games/worldquest/questKit.js';
 import { buildCritter } from '../../../games/critters/critters.js';
 import { HOMES, rollOn } from '../rescueStreetPlan.js';
+import { JOBS } from './jobs/index.js';
+import { jobTools } from './jobs/jobTools.js';
+import { createBits } from './streetBits.js';
+import { LOOK, paintSky, setDusk } from './streetLook.js';
 import {
   FLOOR,
   FRONT,
@@ -63,45 +67,6 @@ const GAP = 36,
   HOUSE_Z = -5.2,
   LANE_Z = 1.5,
   KIND = { kitten: 'cat', puppy: 'dog', bunny: 'bunny', chick: 'chick', panda: 'panda' };
-const LOOK = {
-  day: {
-    sky: ['#4bb2f5', '#d3f1ff'],
-    fog: '#d6f1ff',
-    land: '#86cf5f',
-    path: '#e9e2d3',
-    road: '#5d6680',
-    sun: ['#fff4d8', 2.6],
-    air: ['#ffffff', '#c9d8a8', 1.8],
-  },
-  sunset: {
-    sky: ['#8a6fd6', '#ffcf9e'],
-    fog: '#ffd9b8',
-    land: '#a9b85a',
-    path: '#f0d9c0',
-    road: '#665f7c',
-    sun: ['#ffc48a', 2.6],
-    air: ['#ffe9dc', '#c0a07a', 1.7],
-  },
-  snow: {
-    sky: ['#7db8ee', '#eef8ff'],
-    fog: '#eaf5ff',
-    land: '#f4f9ff',
-    path: '#dfeaf6',
-    road: '#7c8db0',
-    sun: ['#ffffff', 2],
-    air: ['#ffffff', '#cfe2f5', 1.9],
-  },
-  night: {
-    sky: ['#101a4d', '#44489c'],
-    fog: '#3a3f8a',
-    land: '#4f8a68',
-    path: '#8a90b8',
-    road: '#434a70',
-    sun: ['#b9c8ff', 1.7],
-    air: ['#c6d0ff', '#4b5a8c', 1.7],
-  },
-};
-
 // One long street. Nothing is swapped when the engine stops: the camera only
 // moves closer, so the same engine sprays, lifts and drives on.
 export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLost } = {}) {
@@ -143,70 +108,14 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
   scene.add(air, sun, sun.target);
   const skies = new Map(),
     sky = (id) => {
-      if (skies.has(id)) return skies.get(id);
-      const c = document.createElement('canvas');
-      c.width = 256;
-      c.height = 512;
-      const g = c.getContext('2d'),
-        paint = g.createLinearGradient(0, 0, 0, 512);
-      paint.addColorStop(0, LOOK[id].sky[0]);
-      paint.addColorStop(0.7, LOOK[id].sky[1]);
-      g.fillStyle = paint;
-      g.fillRect(0, 0, 256, 512);
-      for (let i = 0; i < 70 && id === 'night'; i += 1) {
-        g.fillStyle = '#ffffff';
-        g.globalAlpha = 0.4 + odd(i) * 0.6;
-        g.fillRect(odd(i + 7) * 256, odd(i + 31) * 260, 1.5, 1.5);
-      }
-      const map = own(new CanvasTexture(c));
-      map.colorSpace = SRGBColorSpace;
-      skies.set(id, map);
-      return map;
+      if (!skies.has(id)) skies.set(id, own(paintSky(id, odd)));
+      return skies.get(id);
     };
 
-  // ---- drops, steam and confetti ---------------------------------------------------
-  const N = 220,
-    bits = new InstancedMesh(own(new SphereGeometry(0.13, 7, 5)), own(new MeshBasicMaterial()), N),
-    spark = Array.from({ length: N }, () => ({ t: 9, life: 1, p: new Vector3(), v: new Vector3(), size: 1, fall: 4 }));
-  bits.frustumCulled = false;
-  scene.add(bits);
-  let nextSpark = 0;
-  const tint = new Color(),
+  const { burst, sparks, ...bits } = createBits(scene, reduced),
     m4 = new Matrix4(),
     still = new Quaternion(),
     v3 = new Vector3();
-  function burst(
-    p,
-    n,
-    { speed = 5, colours = ['#ffd23c', '#ff7ab0', '#6de0ff', '#8dff9e'], life = 0.9, size = 1, fall = 9, up = 1.3 } = {},
-  ) {
-    for (let i = 0; i < (reduced ? Math.min(4, n) : n); i += 1) {
-      const b = spark[nextSpark],
-        a = Math.random() * TAU;
-      b.t = 0;
-      b.life = life * (0.7 + Math.random() * 0.5);
-      b.p.copy(p);
-      b.fall = fall;
-      b.size = size * (0.6 + Math.random() * 0.8);
-      b.v.set(Math.cos(a) * speed * Math.random(), speed * up * (0.3 + Math.random() * 0.7), Math.sin(a) * speed * Math.random());
-      bits.setColorAt(nextSpark, tint.set(colours[i % colours.length]));
-      nextSpark = (nextSpark + 1) % N;
-    }
-    if (bits.instanceColor) bits.instanceColor.needsUpdate = true;
-  }
-  function sparks(dt) {
-    spark.forEach((b, i) => {
-      b.t += dt;
-      const left = 1 - b.t / b.life;
-      if (left > 0) {
-        b.v.y -= b.fall * dt;
-        b.p.addScaledVector(b.v, dt);
-      }
-      m4.compose(b.p, still, v3.setScalar(left > 0 ? b.size * Math.min(1, left * 2) : 0.0001));
-      bits.setMatrixAt(i, m4);
-    });
-    bits.instanceMatrix.needsUpdate = true;
-  }
   const JET = 34,
     jet = new InstancedMesh(own(new SphereGeometry(0.17, 8, 6)), own(new MeshBasicMaterial({ color: '#8fe0ff' })), JET);
   jet.frustumCulled = false;
@@ -301,9 +210,7 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
       street.group.removeFromParent();
       street = null;
     }
-    spark.forEach((b) => {
-      b.t = 9;
-    });
+    bits.still();
     jet.visible = false;
   }
   const stand = (group, g, x, y, z, turn = 0, size = 1) => {
@@ -331,6 +238,8 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
     air.intensity = look.air[2];
     sun.color.set(look.sun[0]);
     sun.intensity = look.sun[1];
+    dusk = 0;
+    scene.backgroundIntensity = 1;
     const slab = (colour, z, deep, y) => {
       const paint = flat.clone();
       paint.color.set(colour);
@@ -412,7 +321,16 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
   }
   function makeHome(group, home, i, safe, out) {
     const x = homeX(i),
-      one = { x, home, fires: [], pets: [], safe };
+      one = { x, home, fires: [], pets: [], safe, job: null };
+    if (JOBS[home.kind]) {
+      one.job = JOBS[home.kind](
+        tools.forHome(group, x, () => here() === one && mode === 'job', street),
+        home,
+        safe,
+      );
+      stand(group, bake(buildHouse(k, home.colour, one.job.busyWindows ?? []), solid, glow), x, 0, HOUSE_Z);
+      return one;
+    }
     if (home.kind === 'fire') {
       const slots = home.fires.map(({ slot }) => slot);
       stand(group, bake(buildHouse(k, home.colour, slots), solid, glow), x, 0, HOUSE_Z);
@@ -483,6 +401,7 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
   let aim = null,
     spraying = false,
     climb = null,
+    dusk = 0,
     hop = null,
     party = 0,
     wet = 0;
@@ -661,16 +580,20 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
   function run(dt) {
     if (!hop) return;
     hop.t += dt;
-    const one = here(),
-      a = [one.x + 4.55, 0, HOUSE_Z + 2.2],
+    const a = hop.from,
       b = [engine.position.x - 2.2, 0, -0.6],
       c = [engine.position.x - 2.2, 1.45, LANE_Z],
       t = hop.t,
       g = hop.g;
     if (t < 1.5) {
       const s = t / 1.5;
-      g.position.set(lerp(a[0], b[0], s), Math.abs(Math.sin(s * 15)) * 0.34, lerp(a[2], b[2], s));
+      g.position.set(
+        lerp(a[0], b[0], s),
+        lerp(a[1], 0, Math.min(1, s * 3)) + Math.abs(Math.sin(s * 15)) * 0.34,
+        lerp(a[2], b[2], s),
+      );
       g.rotation.y = Math.PI * 1.06;
+      g.scale.setScalar(lerp(g.scale.x, 0.85, Math.min(1, dt * 5)));
     } else {
       const s = clamp((t - 1.5) / 0.5, 0, 1);
       g.position.set(lerp(b[0], c[0], s), lerp(b[1], c[1], s) + Math.sin(s * Math.PI) * 1.4, lerp(b[2], c[2], s));
@@ -689,12 +612,25 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
     const aspect = width / height,
       half = Math.tan((camera.fov * Math.PI) / 360),
       x = engine.position.x;
-    let mid, wide, high, up;
+    let mid,
+      wide,
+      high,
+      up,
+      over = 0.16;
+    const job = here()?.job;
     if (mode === 'home') {
       mid = homeX(HOMES) - x;
       wide = aspect < 1 ? 15 : 16;
       high = 11.5;
       up = 2.6;
+    } else if (job && mode !== 'drive') {
+      const tall = aspect < 0.8,
+        { look: eye } = job;
+      mid = trip.to - x + eye.mid + (tall ? 0.7 : 0);
+      wide = tall ? eye.tall : eye.wide;
+      high = eye.high;
+      up = eye.up;
+      over = eye.over ?? over;
     } else if (mode === 'fire' || (mode === 'wait' && here()?.home.kind === 'fire') || hop) {
       mid = trip.to - x + (aspect < 0.8 ? 4.6 : 3.8);
       wide = aspect < 0.8 ? 12.6 : 17;
@@ -712,8 +648,10 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
       high = 9.4;
       up = 2.7;
     }
+    // On a tall screen the street stands lower, where his fingers are.
+    if (aspect < 0.8 && mode !== 'home') up += 1.9;
     const far = Math.max(wide / 2 / half / aspect, high / 2 / half),
-      want = { x: mid - 1.2, y: up + far * 0.16, z: far - 1.6, lx: mid, ly: up, lz: -2.4 },
+      want = { x: mid - 1.2, y: up + far * over, z: far - 1.6, lx: mid, ly: up, lz: -2.4 },
       e = cam.fresh ? 1 : 1 - Math.exp(-dt * 2.6);
     for (const key of Object.keys(want)) cam[key] = lerp(cam[key], want[key], e);
     cam.fresh = false;
@@ -738,8 +676,11 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
       if (mode !== 'home')
         g.position.y = SEATS[i % SEATS.length][1] + (trip.rolling > 1 && !reduced ? Math.abs(Math.sin(clock * 7 + i)) * 0.07 : 0);
     });
+    let gloom = 0;
     street.homes.forEach((one, i) => {
       if (Math.abs(i - trip.stop) > 1) return;
+      one.job?.tick(dt, clock);
+      if (one === here() && mode !== 'drive') gloom = one.job?.dark?.() ?? 0;
       one.fires.forEach((f) => {
         if (f.heat <= 0) return;
         const big = 0.45 + f.heat * 0.6;
@@ -766,6 +707,10 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
         p.g.rotation.y = -Math.PI / 2 + (p.no > 0 ? Math.sin(clock * 20) * 0.35 : Math.sin(clock * 1.4 + p.floor) * 0.16);
       });
     });
+    if (Math.abs(gloom - dusk) > 0.002) {
+      dusk = lerp(dusk, gloom, Math.min(1, dt * 3.4));
+      setDusk({ scene, air, sun }, look, dusk);
+    }
     if (mode === 'home') {
       party += dt;
       street.doors.forEach((d) => {
@@ -850,6 +795,30 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
       const q = p.clone().project(camera);
       return { x: ((q.x + 1) / 2) * width, y: ((1 - q.y) / 2) * height };
     };
+  const tools = jobTools({
+    k,
+    solid,
+    glow,
+    scene,
+    pet,
+    swing,
+    burst,
+    project,
+    reduced,
+    engine,
+    size: () => ({ width, height }),
+    ray: (x, y) => {
+      ray.setFromCamera(new Vector2((x / width) * 2 - 1, 1 - (y / height) * 2), camera);
+      return ray.ray;
+    },
+    gentle: () => gentle,
+    tell: (text, sfx) => on('tell', { text, sfx }),
+    missed: () => on('missed'),
+    finish(text, sfx = 'success') {
+      mode = 'wait';
+      on('done', { text, sfx });
+    },
+  });
   const nearest = (list, x, y) =>
     list
       .map((one) => {
@@ -865,9 +834,11 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
           .map((f) => ({ id: f.slot, ...project(f.at) }))
       : mode === 'ladder'
         ? here().pets.map((p) => ({ id: p.floor, ...project(p.at) }))
-        : mode === 'drive'
-          ? [{ id: 'engine', ...project(engine.position.clone().setY(1.7)) }]
-          : [];
+        : mode === 'job'
+          ? here().job.targets()
+          : mode === 'drive'
+            ? [{ id: 'engine', ...project(engine.position.clone().setY(1.7)) }]
+            : [];
   return {
     begin({ street: n, name, homes, stop, arrived, out, driver, little }) {
       gentle = little;
@@ -897,7 +868,11 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
         party = 0;
         return;
       }
-      mode = one.home.kind;
+      mode = one.job ? 'job' : one.home.kind;
+      if (one.job && one.safe) {
+        mode = 'wait';
+        on('clear');
+      }
       if (mode === 'fire' && one.fires.every(({ heat }) => heat <= 0)) {
         mode = 'wait';
         on('clear');
@@ -925,6 +900,11 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
       }
       spraying = true;
     },
+    // A finger on one of the newer rescues.
+    touch(what, x, y) {
+      if (mode === 'job') here().job[what](...(what === 'up' ? [performance.now()] : [x, y, performance.now()]));
+    },
+    ask: () => here()?.job?.ask() ?? [],
     floorAt(x, y) {
       if (mode !== 'ladder') return null;
       const near = nearest(here().pets, x, y);
@@ -935,11 +915,17 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
       climb = { t: 0, floor, ok, at: here().pets[floor].at, back: ok ? 3.3 : 2.5 };
     },
     welcome() {
-      const g = pet(here().home.pet.id);
-      scene.add(g);
-      g.scale.setScalar(0.85);
-      g.position.set(here().x + 4.55, 0, HOUSE_Z + 2.2);
-      hop = { t: 0, g };
+      // Whoever was being rescued comes from where they are; after a fire somebody runs out of the door.
+      const g = here().job?.guest ?? pet(here().home.pet.id);
+      if (g.parent) {
+        g.visible = true;
+        scene.attach(g);
+      } else {
+        scene.add(g);
+        g.scale.setScalar(0.85);
+        g.position.set(here().x + 4.55, 0, HOUSE_Z + 2.2);
+      }
+      hop = { t: 0, g, from: g.position.toArray() };
     },
     shine(floor) {
       here()?.pets.forEach((p) => {
@@ -954,7 +940,8 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
           aim = f.at.clone();
           spraying = true;
         }
-      } else if (mode === 'drive') trip.until = performance.now() + 6000;
+      } else if (mode === 'job') here().job.step();
+      else if (mode === 'drive') trip.until = performance.now() + 6000;
     },
     targets,
     state: () => ({
@@ -963,6 +950,7 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
       stop: trip.stop,
       x: engine.position.x,
       rolling: trip.rolling,
+      job: here()?.job?.state(),
       cam: [camera.position.x, camera.position.y, camera.position.z],
       riders: riders.length,
       ratio,
@@ -977,6 +965,7 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
       for (const g of [body, cannon, ladder, ...lamps]) if (g) unbake(g);
       owned.forEach((one) => one.dispose());
       bits.dispose();
+      tools.dispose();
       jet.dispose();
       sun.shadow.map?.dispose();
       k.dispose();
