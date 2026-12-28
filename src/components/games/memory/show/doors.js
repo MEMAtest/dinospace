@@ -8,7 +8,8 @@ const WIDE = 1.95,
 const columns = (many, tall) => (tall ? (many > 3 ? 2 : 3) : many === 4 ? 4 : many > 6 ? 4 : 3);
 
 // A house with a friend behind every door. The doors close, and he remembers who lives where.
-export function doorsTrick(ctx, plan, _house, kept = 0) {
+// `kept`: { n, asked }: how many he had found in this round when the screen was turned.
+export function doorsTrick(ctx, plan, _house, kept = { n: 0, asked: 0 }) {
   const shape = (many) => {
       const cols = columns(many, ctx.tall);
       return { cols, rows: Math.ceil(many / cols) };
@@ -22,11 +23,11 @@ export function doorsTrick(ctx, plan, _house, kept = 0) {
     asked = 0;
   const show = makeRounds(ctx, plan, {
     at: [0, 3],
-    kept,
-    begin(one) {
+    kept: kept.n,
+    begin(one, first) {
       round = one;
       phase = 'bell';
-      asked = 0;
+      asked = first ? kept.asked : 0;
       const mine = shape(one.who.length),
         xs = row(mine.cols, WIDE);
       show.own(
@@ -61,9 +62,9 @@ export function doorsTrick(ctx, plan, _house, kept = 0) {
               0.2,
             ),
           ),
-          shut: 0.06,
-          wants: 0.06,
-          found: false,
+          shut: asked && !one.asks.slice(0, asked).includes(id) ? 1 : 0.06,
+          wants: asked && !one.asks.slice(0, asked).includes(id) ? 1 : 0.06,
+          found: one.asks.slice(0, asked).includes(id),
           at: V(x, y + HIGH / 2, 0.3),
         };
       });
@@ -111,21 +112,34 @@ export function doorsTrick(ctx, plan, _house, kept = 0) {
     show.won(2.8);
   }
   show.put(true);
+  if (asked) {
+    show.rang();
+    phase = 'ask';
+  }
   const right = () => homes.find((one) => one.id === round.asks[Math.min(asked, round.asks.length - 1)]),
     edge = (cols * WIDE) / 2 + 0.55;
   return {
     look: { x0: -edge, x1: edge, y1: rows * HIGH + 0.9, z: 3.8, back: -0.4, lean: 0.2 },
     ask: () => [show.waits() ? (show.n() ? SHOW_SAY.more : SHOW_SAY.doors) : whereIs(right().id)],
     down(px, py) {
-      if (show.waits()) return ctx.pick(px, py, [{ at: show.bellAt }], 0.17) ? show.ring() : undefined;
-      const hit = ctx.pick(px, py, homes, 0.15);
+      if (show.waits()) return show.hello(px, py, homes);
+      // The whole door counts, up to its corners.
+      const p = ctx.reach(px, py, { z: 0.25 }),
+        hit = p && homes.find((one) => Math.abs(p.x - one.x) < WIDE / 2 && p.y > one.y && p.y < one.y + HIGH);
       if (hit) choose(hit);
       return Boolean(hit);
     },
     step: () => (show.waits() ? show.ring() : phase === 'ask' && choose(right())),
     targets: () => (show.waits() ? [ctx.project(show.bellAt)] : phase === 'ask' ? [ctx.project(right().at)] : []),
-    keep: () => show.n(),
-    state: () => ({ phase, round: show.n() + (show.over() ? 1 : 0), over: show.over(), asked, asks: round.asks }),
+    keep: () => ({ n: show.n(), asked: asked < round.asks.length ? asked : 0 }),
+    state: () => ({
+      phase,
+      round: show.n() + (show.over() ? 1 : 0),
+      over: show.over(),
+      asked,
+      asks: round.asks,
+      who: phase === 'ask' ? right().id : null,
+    }),
     tick(dt, clock) {
       show.tick(dt, clock);
       homes.forEach((one, i) => {

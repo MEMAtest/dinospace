@@ -45,13 +45,26 @@ export function makeRounds(ctx, plan, { at: [x, z], begin, rung, kept = 0, more 
     waits: () => waits,
     over: () => over,
     n: () => n,
+    // He had rung already before the screen was turned.
+    rang: () => (waits = false),
+    // Before the bell: a friend says hello when he is touched. Only the bell counts.
+    hello(px, py, friends) {
+      if (ctx.pick(px, py, [{ at }], 0.17)) return this.ring();
+      const one = ctx.pick(px, py, friends, 0.13);
+      if (one) {
+        ctx.sfx('pop');
+        ctx.hop(one.g, 0.45);
+      }
+      return false;
+    },
     ring() {
-      if (!waits || over) return;
+      if (!waits || over) return false;
       waits = false;
       shake = 1;
       ctx.sfx('doorbell');
       ctx.burst(V(x, 1, z), 10, { speed: 3 });
       ctx.later(0.45, rung);
+      return true;
     },
     // This round is right. The next one comes, or the trick is over.
     won(seconds = 1.6) {

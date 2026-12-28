@@ -80,11 +80,12 @@ export function songTrick(ctx, plan, _house, kept = 0) {
   }
   show.put(true);
   const edge = Math.max(...spots.map(([x]) => x)) + 1.25;
+  const ask = () => [show.waits() ? (show.n() ? SHOW_SAY.songMore : SHOW_SAY.song) : SHOW_SAY.songGo];
   return {
     look: { x0: -edge, x1: edge, y1: two ? 4 : 2.7, z: 4.2, back: two ? -1.9 : 0.4, lean: 0.34 },
-    ask: () => [show.waits() ? (show.n() ? SHOW_SAY.songMore : SHOW_SAY.song) : SHOW_SAY.songGo],
+    ask,
     down(px, py) {
-      if (show.waits()) return ctx.pick(px, py, [{ at: show.bellAt }], 0.17) ? show.ring() : undefined;
+      if (show.waits()) return show.hello(px, py, all);
       const one = ctx.pick(px, py, all, 0.17);
       if (one) choose(one);
       return Boolean(one);
@@ -93,7 +94,7 @@ export function songTrick(ctx, plan, _house, kept = 0) {
     targets: () => (show.waits() ? [ctx.project(show.bellAt)] : phase === 'ask' ? [ctx.project(all[round.notes[done]].at)] : []),
     // Once more from the start: the song itself, and not only the words.
     again() {
-      if (phase !== 'ask') return this.ask();
+      if (phase !== 'ask') return ask();
       sing('again');
       return [];
     },

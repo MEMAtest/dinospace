@@ -5,7 +5,7 @@ import { rewardClaimToken } from '../../../../data/playerRewards.js';
 import HandHint from '../../../little/HandHint.jsx';
 import { useTalk } from '../../dinos/useTalk.js';
 import { ROUNDS, planTrick, readShow, saveShow, trickDone, trickOf } from './showPlan.js';
-import { SHOW_LINES, TRICK_PIC } from './showWords.js';
+import { FACE, SHOW_LINES, TRICK_PIC } from './showWords.js';
 import { createShowWorld } from './showWorld.js';
 import './memoryShow.css';
 
@@ -19,7 +19,8 @@ export default function MemoryShow({ playerId, little, soundOn, playSfx, onCeleb
     hear = useRef(null),
     finger = useRef(null),
     began = useRef(0),
-    misses = useRef(0);
+    misses = useRef(0),
+    lost = useRef(0);
   const [plan] = useState(() => {
       const show = readShow(playerId),
         kind = trickOf(show.n);
@@ -29,7 +30,8 @@ export default function MemoryShow({ playerId, little, soundOn, playSfx, onCeleb
     [done, setDone] = useState(false),
     [hint, setHint] = useState(0),
     [touches, setTouches] = useState(0),
-    [phase, setPhase] = useState('');
+    [phase, setPhase] = useState(''),
+    [who, setWho] = useState(null);
   const talk = useTalk(soundOn),
     { say } = talk;
   useEffect(() => keepVoices(SHOW_LINES), []);
@@ -113,6 +115,7 @@ export default function MemoryShow({ playerId, little, soundOn, playSfx, onCeleb
         if (one) Object.assign(mark.current.style, { left: `${one.x}px`, top: `${one.y}px` });
       }
       setPhase(`${now.phase}${now.round}`);
+      setWho(now.who ?? null);
       onRound?.(now.round);
     }, 100);
     return () => clearInterval(timer);
@@ -133,7 +136,8 @@ export default function MemoryShow({ playerId, little, soundOn, playSfx, onCeleb
     if (!waits || hint > 1) return undefined;
     const timer = setTimeout(
       () => {
-        if (hint === 0) again();
+        // In the middle of his song it does not start again: then only the hand helps.
+        if (hint === 0 && !world.current?.state().done) again();
         setHint((n) => n + 1);
       },
       hint ? (little ? 5000 : 8000) : little ? 7000 : 10000,
@@ -155,9 +159,18 @@ export default function MemoryShow({ playerId, little, soundOn, playSfx, onCeleb
         if (performance.now() - began.current < EARLY) return;
         finger.current = event.pointerId;
         const box = event.currentTarget.getBoundingClientRect();
-        setHint(0);
-        setTouches((n) => n + 1);
-        world.current?.down(event.clientX - box.left, event.clientY - box.top);
+        if (world.current?.down(event.clientX - box.left, event.clientY - box.top)) {
+          lost.current = 0;
+          setHint(0);
+          setTouches((n) => n + 1);
+          return;
+        }
+        // He touches something that does nothing: soon the hand shows him the right place.
+        if (!/^(bell|ask)/.test(world.current?.state().phase)) return;
+        lost.current += 1;
+        if (lost.current < 3) return;
+        lost.current = 0;
+        setHint(2);
       },
       onPointerUp: lift,
       onPointerCancel: lift,
@@ -194,7 +207,7 @@ export default function MemoryShow({ playerId, little, soundOn, playSfx, onCeleb
             again();
           }}
         >
-          <i aria-hidden="true">{TRICK_PIC[plan.kind]}</i>
+          <i aria-hidden="true">{FACE[who] ?? TRICK_PIC[plan.kind]}</i>
           <Volume2 aria-hidden="true" />
         </button>
       )}
