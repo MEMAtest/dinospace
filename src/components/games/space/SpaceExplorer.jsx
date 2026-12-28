@@ -416,9 +416,11 @@ function Space({
   };
   const down = (event) => {
     if (view === 'map' || view === 'yard') wholeTap.onPointerDown(event);
-    if (!event.isPrimary || event.target.closest('button') || !world.current) return;
+    if (event.target.closest('button') || !world.current) return;
     const [x, y] = spotOf(event),
       w = world.current;
+    // With the aliens a thumb that rests on the screen does not get in the way.
+    if (!event.isPrimary && step !== 'camp') return;
     setTouches((n) => n + 1);
     if (view === 'map' || locked) return;
     event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -427,8 +429,12 @@ function Space({
     if (view === 'yard') return;
     if (holding) w.hold(true, x, y);
     else if (step === 'camp') {
-      if (w.camp.down(x, y)) lost.current = 0;
-      else lost.current += 1;
+      if (w.camp.down(x, y)) {
+        lost.current = 0;
+        // What he has to do now, for reading with the sound off.
+        const next = w.camp.ask();
+        if (next.length) setAsked(next);
+      } else lost.current += 1;
       // Again and again he touches something that does nothing: the hand shows him where.
       if (lost.current > 2) {
         lost.current = 0;
@@ -473,7 +479,7 @@ function Space({
     if (view !== 'walk' || step === 'camp' || holding) return undefined;
     const timer = setInterval(() => {
       const f = finger.current;
-      if (!f || performance.now() - f.t < 380) return;
+      if (!f || performance.now() - f.t < 900) return;
       f.led = true;
       world.current?.keep(f.x, f.y);
     }, 120);

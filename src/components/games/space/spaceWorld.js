@@ -182,6 +182,7 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
   raf = requestAnimationFrame(tick);
 
   // Where the pointing hand goes: on the thing, or at the edge nearest to it when it is out of view.
+  let still = { x: 0, y: 0 }; // where his finger is
   const handAt = (one) => {
     const p = eye.thingSpot(one);
     if (p.back) return { x: S.width / 2, y: Math.min(S.height - 92, S.height * 0.86), away: true };
@@ -258,6 +259,10 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
       S.drop = 17;
       go.held = false;
       Object.assign(walk, { x: 2.4, z: 3.8, yaw: 0.6, cam: 0.6, goal: null, moving: 0, hop: 0, joy: 0 });
+      if (p.camp) walk.x = 1.4;
+      // He looks at what he has come for, and never has it behind him.
+      const first = walker.wanted();
+      if (first) walk.yaw = walk.cam = Math.atan2(first.z - walk.z, first.x - walk.x);
       S.gaze = 0;
       S.facing = false;
       show();
@@ -277,6 +282,7 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
     walkTo(x, y) {
       if (S.mode !== 'walk') return null;
       S.gaze = 0;
+      still = { x, y };
       const near = S.things
         .filter((t) => t.on)
         .map((t) => ({ t, ...eye.thingSpot(t) }))
@@ -303,11 +309,16 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
       walk.goal = eye.heading(eye.groundAt(x, y));
       return 'ground';
     },
+    // While his finger lies still he goes on to where it pointed at first: the picture turns with him, and the same
+    // place on the screen would soon be another place on the ground.
     keep(x, y) {
-      if (S.mode === 'walk') walk.goal = eye.heading(eye.groundAt(x, y));
+      if (S.mode !== 'walk' || (Math.hypot(x - still.x, y - still.y) < 16 && walk.goal)) return;
+      still = { x, y };
+      walk.goal = eye.heading(eye.groundAt(x, y));
     },
+    // On his way to a thing he goes on when the finger is lifted.
     stop() {
-      walk.goal = null;
+      if (!walk.goal?.thing) walk.goal = null;
     },
     // The job.
     take: ground.take,
