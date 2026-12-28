@@ -84,7 +84,7 @@ export function nextUp(save, who, little) {
   return fresh.find((id) => order.indexOf(id) > from) ?? fresh[0];
 }
 
-export const LIMIT = 9; // lines in a road of his own
+export const LIMIT = 30; // lines in a road of his own
 const VERSION = 1;
 const keyOf = (who) => `${who}_draw_drive_v1`;
 const store = () => {
@@ -94,17 +94,23 @@ const store = () => {
     return null;
   }
 };
-export const emptyDraw = () => ({ v: VERSION, at: 'road', done: {}, car: 'racer', trips: 0, own: [] });
+export const emptyDraw = () => ({ v: VERSION, at: 'road', done: {}, car: 'racer', trips: 0, own: [], now: null });
 const cleanOwn = (own) =>
   Array.isArray(own)
     ? own
-        .filter((line) => Array.isArray(line) && line.length > 1 && line.length < 400)
+        .filter((line) => Array.isArray(line) && line.length > 1 && line.length < 1200)
         .filter((line) =>
           line.every((p) => Array.isArray(p) && p.length === 2 && p.every((v) => Number.isFinite(v) && Math.abs(v) < 500)),
         )
         .slice(0, LIMIT)
     : [];
 const count = (n) => Number.isInteger(n) && n > 0;
+// What he has begun: which one, and how many of its lines are there.
+const cleanNow = (now) => {
+  if (now?.id === 'own') return { id: 'own', lines: 0 };
+  const one = BY_ID.get(now?.id);
+  return one ? { id: one.id, lines: count(now.lines) ? Math.min(now.lines, one.strokes.length) : 0 } : null;
+};
 export function mendDraw(saved) {
   if (!saved || typeof saved !== 'object' || saved.v !== VERSION) return null;
   const done = saved.done && typeof saved.done === 'object' ? saved.done : {};
@@ -115,6 +121,7 @@ export function mendDraw(saved) {
     car: CARS.includes(saved.car) ? saved.car : 'racer',
     trips: count(saved.trips) ? saved.trips : 0,
     own: cleanOwn(saved.own),
+    now: cleanNow(saved.now),
   };
 }
 const parse = (text) => {
@@ -152,5 +159,6 @@ export const finishDraw = (save, id) => ({
   ...save,
   at: id === 'own' ? save.at : id,
   trips: save.trips + 1,
+  now: null,
   done: id === 'own' ? save.done : { ...save.done, [id]: (save.done[id] ?? 0) + 1 },
 });

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { CARS, PAGES, pageItems, pageOf, shownWord } from './drawPlan.js';
 
@@ -28,13 +28,20 @@ const Line = ({ strokes }) => {
 export default function DrawBook({ playerId, little, save, item, pictures, onPick, onCar, onPage, onClose }) {
   const [page, setPage] = useState(item.kind === 'own' ? 'road' : pageOf(item));
   const list = page === 'car' ? [] : pageItems(page, playerId, little);
+  const first = useRef(null);
+  useEffect(() => first.current?.focus({ preventScroll: true }), []);
   const turn = (next) => {
     setPage(next);
     onPage(next);
   };
   return (
-    <div className="dd-book" role="dialog" aria-label="What shall we draw?">
-      <div className="dd-tabs">
+    <div
+      className="dd-book"
+      role="dialog"
+      aria-label="What shall we draw?"
+      onKeyDown={(event) => event.key === 'Escape' && onClose()}
+    >
+      <div ref={first} className="dd-tabs" tabIndex={-1}>
         {PAGES.map(({ id, pic, name }) => (
           <button
             key={id}

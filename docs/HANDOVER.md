@@ -72,6 +72,8 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 - Roads, shapes (rainbow roads in the sky), every letter big and small, 0 to 9, short words and his own name, and ✏️ a road of his own. What he has drawn least comes next, and he can pick anything from the picture book.
 - `src/components/games/drawdrive/`: `drawShapes.js` (the lines), `drawPlan.js` (order, book, save), `drawPath.js` (following a line, the trip), `drawWords.js` (every line said), `useDraw.js` (what happens next), `drawWorld.js` + `drawRoad.js` + `drawLand.js` + `drawEnds.js` (3D), `DrawBook.jsx`, `DrawDrive.jsx`.
 - Save: `<id>_draw_drive_v1`. What was traced in Big Tracing comes along the first time; the old saves are only read.
+- `now` in the save is what he has begun and how many of its lines are drawn, so leaving in the middle loses nothing. His own road is kept with every third point.
+- A hand that rests on the picture gives way to the finger that draws. After a few quiet seconds a hand shows where to start; it never draws by itself.
 
 ## v229: Build your rocket, then fly it
 

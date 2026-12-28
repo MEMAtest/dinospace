@@ -280,6 +280,16 @@
   line-height: 1;
   padding-bottom: 0.14em;
 }
+/* A word is wider than a letter. */
+.dd-page[data-page='word'] {
+  grid-template-columns: repeat(auto-fill, minmax(clamp(112px, 24vmin, 230px), 1fr));
+}
+.dd-page button[data-kind='word'] {
+  aspect-ratio: 1.5;
+}
+.dd-tabs:focus {
+  outline: none;
+}
 .dd-page button[data-kind='word'] b {
   font-size: clamp(23px, 5.4vmin, 46px);
 }

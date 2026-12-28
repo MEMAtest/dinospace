@@ -18,6 +18,7 @@ import { buildKart } from '../racer/raceModels.js';
 import { buildEnd } from './drawEnds.js';
 import { lookOf, makeLand } from './drawLand.js';
 import { advance, boxOf, clearOf, isDot, layOut, lengthOf, makeTrip, reached, smoothLine } from './drawPath.js';
+import { LIMIT } from './drawPlan.js';
 import { STEP, makeRoads, samples } from './drawRoad.js';
 
 const CAR = 1.35;
@@ -38,13 +39,17 @@ export function createDrawWorld(canvas, { reduced = false, who = 'amari', on = (
     v3 = new Vector3(),
     wantP = new Vector3(),
     wantL = new Vector3();
+  // A whole name on a narrow screen is seen from very far away.
+  camera.near = 1;
+  camera.far = 1000;
+  camera.updateProjectionMatrix();
 
   // ---- the car, the road roller and the light that shows the way ----------------------------------
   const cars = new Map(),
     car = new Group(),
-    lamp = new Mesh(own(starShape()), own(new MeshBasicMaterial({ color: '#ffffff' }))),
+    lamp = new Mesh(own(starShape()), own(new MeshBasicMaterial({ color: '#ff7a1a' }))),
     here = new Group(),
-    ring = new Mesh(own(new TorusGeometry(1, 0.13, 8, 30)), own(new MeshBasicMaterial({ color: '#22c55e' }))),
+    ring = new Mesh(own(new TorusGeometry(1, 0.18, 8, 30)), own(new MeshBasicMaterial({ color: '#22c55e' }))),
     roller = new Group();
   k.drum(roller, 0.62, 0.62, 1.7, '#7c879c', 0.9, 0.62, 0).rotation.x = Math.PI / 2;
   k.box(roller, 1.7, 0.7, 1.3, '#ffc52e', -0.5, 0.95, 0, 0.12);
@@ -55,7 +60,7 @@ export function createDrawWorld(canvas, { reduced = false, who = 'amari', on = (
   roller.scale.setScalar(1.7);
   ring.rotation.x = -Math.PI / 2;
   here.add(ring);
-  lamp.scale.setScalar(1.5);
+  lamp.scale.setScalar(2.6);
   scene.add(car, roller, here, lamp);
   car.visible = roller.visible = here.visible = lamp.visible = false;
   function wear(id) {
@@ -150,6 +155,9 @@ export function createDrawWorld(canvas, { reduced = false, who = 'amari', on = (
 
   // ---- the end of the road, stars and boosts ----------------------------------------------------------
   function endSpot(last) {
+    // Under a word on a tall screen there is much room, and beside it there is none.
+    if (kind === 'word' && size.width < size.height)
+      return { x: clamp(last[0], box.left + 16, box.right - 16), z: box.bottom + 48, big: 36 };
     const wide = kind === 'road' || kind === 'own' ? 7 : kind === 'word' ? 13 : 8;
     let best = null;
     for (let i = 0; i < 24; i += 1) {
@@ -168,7 +176,7 @@ export function createDrawWorld(canvas, { reduced = false, who = 'amari', on = (
     trip = makeTrip(lines);
     const last = lines.at(-1).at(-1),
       at = endSpot(last);
-    const built = buildEnd(stage, item, kind === 'word' ? 17 : 8.5);
+    const built = buildEnd(stage, item, at.big ?? (kind === 'word' ? 20 : 8.5));
     end = { ...built, at, t: -1 };
     end.g.position.set(at.x, 0.1, at.z);
     end.g.visible = false;
@@ -207,9 +215,17 @@ export function createDrawWorld(canvas, { reduced = false, who = 'amari', on = (
     }
   }
 
+  // Nothing stands where the camera will be when he sets off.
+  function behind() {
+    const a = lines[0][0],
+      b = lines[0][Math.min(8, lines[0].length - 1)],
+      d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [a[0] - ((b[0] - a[0]) / d) * 8, a[1] - ((b[1] - a[1]) / d) * 8, 15];
+  }
+
   // ---- driving -------------------------------------------------------------------------------------------
   function drive(dt) {
-    const top = trip.long > 220 ? 23 : 17,
+    const top = trip.long > 480 ? 34 : trip.long > 220 ? 23 : 17,
       left = trip.long - go.s,
       was = trip.spot(go.s);
     go.turbo = Math.max(0, go.turbo - dt);
@@ -279,7 +295,7 @@ export function createDrawWorld(canvas, { reduced = false, who = 'amari', on = (
       const aspect = size.width / size.height,
         id = [key, shown, aspect.toFixed(3), ...Object.values(free).map((v) => v.toFixed(3))].join('|');
       if (fits.get(key)?.id !== id)
-        fits.set(key, { id, view: fitView({ aspect, free, fov: 42, from: 16, to: 280, ...make(aspect) }) });
+        fits.set(key, { id, view: fitView({ aspect, free, fov: 42, from: 16, to: 700, ...make(aspect) }) });
       return fits.get(key).view;
     };
   const flat = (b, out = 0, y = 0) => [
@@ -305,14 +321,15 @@ export function createDrawWorld(canvas, { reduced = false, who = 'amari', on = (
       return;
     }
     if (mode === 'end') {
-      const all = {
-        left: Math.min(box.left, end.at.x - 4),
-        right: Math.max(box.right, end.at.x + 4),
-        top: Math.min(box.top, end.at.z - 3),
-        bottom: Math.max(box.bottom, end.at.z + 2),
-      };
+      const big = end.at.big ?? 8.5,
+        all = {
+          left: Math.min(box.left, end.at.x - big / 2),
+          right: Math.max(box.right, end.at.x + big / 2),
+          top: Math.min(box.top, end.at.z - 3),
+          bottom: Math.max(box.bottom, end.at.z + 2),
+        };
       const view = fitted('end', () => ({
-        points: [...flat(all, 2.6), new Vector3(end.at.x, 9, end.at.z)],
+        points: [...flat(all, 2.6), new Vector3(end.at.x, big + 0.5, end.at.z)],
         mid: new Vector3((all.left + all.right) / 2, 0, (all.top + all.bottom) / 2),
         way: 0,
         lean: 0.8,
@@ -456,7 +473,8 @@ export function createDrawWorld(canvas, { reduced = false, who = 'amari', on = (
   wear('racer');
   return {
     // A picture to draw. `lay` is the land it is on.
-    show(item, { place = 'meadow', seed = 1 } = {}) {
+    // `done` of its lines are there already.
+    show(item, { place = 'meadow', seed = 1, done = 0 } = {}) {
       wipe();
       shown += 1;
       kind = item.kind;
@@ -469,11 +487,19 @@ export function createDrawWorld(canvas, { reduced = false, who = 'amari', on = (
       box = boxOf(lines);
       const last = lines.at(-1).at(-1),
         spot = endSpot(last);
-      land.lay(kind === 'shape' ? 'sky' : place, lines, box, [[spot.x, spot.z, 6]], seed);
+      land.lay(kind === 'shape' ? 'sky' : place, lines, box, [[spot.x, spot.z, spot.big ? 15 : 6], behind()], seed);
       roads = makeRoads(stage, { rainbow: kind === 'shape', look: lookOf(place) });
       lines.forEach((line) => roads.add(line));
-      mode = 'draw';
-      ready();
+      for (let i = 0; i < done; i += 1) roads.full(i);
+      now = done;
+      if (now < lines.length) {
+        mode = 'draw';
+        ready();
+      } else {
+        now = 0;
+        mode = 'rest';
+        roads.bare();
+      }
     },
     // An empty land for a road of his own; `old` are the lines he left there.
     blank({ place = 'meadow', seed = 1, old = [] } = {}) {
@@ -492,7 +518,7 @@ export function createDrawWorld(canvas, { reduced = false, who = 'amari', on = (
       );
       roads = makeRoads(stage, { look: lookOf(place) });
       own1 = -1;
-      old.forEach((line) => {
+      old.map(samples).forEach((line) => {
         lines.push(line);
         roads.full(roads.add(line, { guide: false }));
       });
@@ -504,6 +530,10 @@ export function createDrawWorld(canvas, { reduced = false, who = 'amari', on = (
       if (mode === 'free') {
         const at = groundAt(x, y);
         if (!at) return;
+        if (lines.length >= LIMIT) {
+          on('full');
+          return;
+        }
         held = true;
         raw = [at];
         return;
@@ -564,7 +594,7 @@ export function createDrawWorld(canvas, { reduced = false, who = 'amari', on = (
         // Trees and friends come once he has drawn his own road, so that they are never under it.
         if (kind === 'own') box = boxOf(lines);
         furnish(item);
-        if (kind === 'own') land.lay(where[0], lines, box, [[end.at.x, end.at.z, 6]], where[1]);
+        if (kind === 'own') land.lay(where[0], lines, box, [[end.at.x, end.at.z, 6], behind()], where[1]);
       }
       stars.forEach((one) => {
         one.gone = false;
@@ -602,12 +632,28 @@ export function createDrawWorld(canvas, { reduced = false, who = 'amari', on = (
     },
     wear,
     lines: () => lines,
+    // His own lines as they are kept: fewer points, and they are filled in again later.
+    kept: () =>
+      lines.map((line) =>
+        line.filter((_, i) => i % 3 === 0 || i === line.length - 1).map(([x, z]) => [+x.toFixed(1), +z.toFixed(1)]),
+      ),
+    // Is a finger really drawing? A resting hand is not.
+    busy: () => held && (mode !== 'free' || lengthOf(raw) >= 4),
     settled: stage.settled,
     // Where the hand should point: the start of the line, or the car.
     mark() {
+      if (mode === 'free') return project(new Vector3(box.left * 0.45, 0, 0));
       const p = mode === 'draw' ? [lines[now][cursor][0], 0.3, lines[now][cursor][1]] : [car.position.x, 1.4, car.position.z];
       return project(new Vector3(...p));
     },
+    // Where the hand slides to: a little further along the line, or across the empty land.
+    ahead() {
+      if (mode === 'free') return project(new Vector3(box.right * 0.45, 0, 0));
+      const line = lines[now] ?? [[0, 0]],
+        p = line[Math.min(line.length - 1, cursor + Math.round(15 / STEP))];
+      return project(new Vector3(p[0], 0.3, p[1]));
+    },
+    dot: () => mode === 'draw' && isDot(lines[now]),
     picture(id, px = 220) {
       const url = snapThing(stage.renderer, k, `kart-${id}`, { ratio: stage.ratio(), px, build: () => buildKart(k, id, who) });
       stage.renderer.setClearColor('#000000', 1);

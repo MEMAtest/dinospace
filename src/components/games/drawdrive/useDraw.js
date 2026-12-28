@@ -16,9 +16,9 @@ const nameOf = (item) => {
 export function useDraw({ playerId, little, world, ready, talk, playSfx, onCelebrate, onGameEvent }) {
   const [save, setSave] = useState(() => readDraw(playerId)),
     now = useRef(save),
-    [id, setId] = useState(() => nextUp(save, playerId, little)),
+    [id, setId] = useState(() => save.now?.id ?? nextUp(save, playerId, little)),
     [turn, setTurn] = useState(0),
-    [view, setView] = useState('draw'),
+    [view, setView] = useState(id === 'own' ? 'free' : 'draw'),
     [stars, setStars] = useState(0),
     [own, setOwn] = useState(save.own.length);
   const { say, then, soon, stop } = talk,
@@ -40,13 +40,26 @@ export function useDraw({ playerId, little, world, ready, talk, playSfx, onCeleb
       say(SAY.free);
       return;
     }
-    const one = getItem(id);
-    w.show(one, place);
+    const one = getItem(id),
+      begun = now.current.now,
+      done = begun?.id === id ? begun.lines : 0;
+    w.show(one, { ...place, done });
+    // He had drawn all of it before he left: the car is waiting.
+    if (done === one.strokes.length) {
+      say(SAY.drive);
+      soon(650, () => {
+        setStars(0);
+        setView('drive');
+        w.start(one);
+      });
+      return;
+    }
     say(...nameOf(one), trips < 3 ? SAY.draw : null);
-  }, [id, ready, say, turn, world]);
+  }, [id, ready, say, soon, turn, world]);
 
   const open = (next) => {
     stop();
+    store({ ...now.current, now: { id: next, lines: 0 } });
     setId(next);
     setTurn((n) => n + 1);
     setStars(0);
@@ -62,6 +75,7 @@ export function useDraw({ playerId, little, world, ready, talk, playSfx, onCeleb
     if (event === 'grab') playSfx?.('pop');
     if (event === 'line') {
       playSfx?.('chime');
+      store({ ...now.current, now: { id, lines: item.strokes.length - detail.left } });
       if (detail.left) return;
       say(SAY.drive);
       soon(650, drive);
@@ -69,8 +83,10 @@ export function useDraw({ playerId, little, world, ready, talk, playSfx, onCeleb
     if (event === 'own') {
       playSfx?.('pop');
       setOwn(detail);
-      store({ ...now.current, own: world.current.lines().map((line) => line.map(([x, z]) => [+x.toFixed(1), +z.toFixed(1)])) });
+      store({ ...now.current, own: world.current.kept() });
     }
+    // There is no more room: the green button is next.
+    if (event === 'full') say(SAY.free);
     if (event === 'landed') playSfx?.('clank');
     if (event === 'jump') playSfx?.('whee');
     if (event === 'boost') playSfx?.('whoosh');

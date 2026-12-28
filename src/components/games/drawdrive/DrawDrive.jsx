@@ -22,6 +22,7 @@ function Game(props) {
     world = useRef(null),
     hum = useRef(null),
     mark = useRef(null),
+    goal = useRef(null),
     act = useRef({}),
     finger = useRef(null);
   const [ready, setReady] = useState(false),
@@ -29,7 +30,8 @@ function Game(props) {
     [book, setBook] = useState(false),
     [pictures, setPictures] = useState({}),
     [hint, setHint] = useState(0),
-    [touches, setTouches] = useState(0);
+    [touches, setTouches] = useState(0),
+    [dot, setDot] = useState(false);
   const talk = useTalk(soundOn);
 
   useEffect(() => {
@@ -106,6 +108,9 @@ function Game(props) {
       if (!w) return;
       const at = w.mark();
       if (mark.current) Object.assign(mark.current.style, { left: `${at.x}px`, top: `${at.y}px` });
+      const to = w.ahead();
+      if (goal.current) Object.assign(goal.current.style, { left: `${to.x}px`, top: `${to.y}px` });
+      setDot(w.dot());
       const { mode, v } = w.state();
       hum.current?.set(mode === 'drive' ? v : 0);
     }, 60);
@@ -138,7 +143,12 @@ function Game(props) {
     return [event.clientX - box.left, event.clientY - box.top];
   };
   const down = (event) => {
-    if (finger.current !== null || event.target.closest('button') || book || view === 'end') return;
+    if (event.target.closest('button') || book || view === 'end') return;
+    if (finger.current !== null) {
+      // A hand that only rests on the picture gives way to the finger that draws.
+      if (view === 'drive' || world.current?.busy()) return;
+      world.current?.release();
+    }
     finger.current = event.pointerId;
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
@@ -148,10 +158,16 @@ function Game(props) {
     hum.current?.wake();
     setHint(0);
     if (view === 'drive') world.current?.hold(true);
-    else world.current?.press(...spotOf(event));
+    else {
+      world.current?.press(...spotOf(event));
+      // Too far from the start: the hand shows where it is.
+      if (view === 'draw' && !world.current?.busy()) setHint(world.current?.dot() === dot ? 1 : 0);
+    }
   };
   const move = (event) => {
-    if (event.pointerId === finger.current && view !== 'drive') world.current?.slide(...spotOf(event));
+    if (event.pointerId !== finger.current || view === 'drive') return;
+    world.current?.slide(...spotOf(event));
+    if (hint && world.current?.busy()) setHint(0);
   };
   const rest = useCallback(() => {
     finger.current = null;
@@ -175,7 +191,7 @@ function Game(props) {
     setHint(0);
   };
   useEffect(() => {
-    if (view === 'drive' && document.activeElement === document.body) host.current?.focus({ preventScroll: true });
+    if (view === 'drive' && !document.activeElement?.closest('[role="dialog"]')) host.current?.focus({ preventScroll: true });
   }, [view]);
 
   const openBook = () => {
@@ -233,6 +249,7 @@ function Game(props) {
           </p>
         )}
         <i ref={mark} className="dd-mark" aria-hidden="true" />
+        <i ref={goal} className="dd-mark" aria-hidden="true" />
         <button
           type="button"
           className="dd-ask"
@@ -272,7 +289,13 @@ function Game(props) {
             </button>
           </>
         )}
-        <HandHint show={active && hint > 0 && view === 'drive'} mode="hold" from={() => mark.current} />
+        <HandHint
+          key={`${view}-${dot}`}
+          show={active && hint > 0}
+          mode={view === 'drive' ? 'hold' : dot ? 'tap' : 'drag'}
+          from={() => mark.current}
+          to={() => goal.current}
+        />
         {book && (
           <DrawBook
             playerId={playerId}

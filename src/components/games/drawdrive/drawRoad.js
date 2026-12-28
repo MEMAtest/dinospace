@@ -81,7 +81,7 @@ export function makeRoads(stage, { rainbow = false, look }) {
     ROAD = rainbow ? '#ffe04a' : look.road,
     layers = {
       bed: [[-half - 0.55, half + 0.55, 0.05, rainbow ? '#ffffff' : '#fff2c9']],
-      hollow: [[-half + 0.25, half - 0.25, 0.09, rainbow ? '#cfe6ff' : '#e9cf96']],
+      hollow: [[-half + 0.25, half - 0.25, 0.09, rainbow ? '#7f93ea' : '#e9cf96']],
       edge: [[-half - 0.45, half + 0.45, 0.13, EDGE]],
       road: rainbow
         ? RAINBOW.map((c, i) => [-half + (i * WIDE) / 6, -half + ((i + 1) * WIDE) / 6, 0.18, c])

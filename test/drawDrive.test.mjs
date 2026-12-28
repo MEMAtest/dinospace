@@ -176,3 +176,19 @@ test('the three old tracing games lead here, and a drive is paid for once', () =
   assert.equal(first.persisted, true);
   assert.equal(first.gamesPlayed.bigtrace, 1);
 });
+
+test('what he has begun, and a very long road of his own, are there when he comes back', () => {
+  const storage = memory(),
+    long = Array.from({ length: 800 }, (_, i) => [Math.sin(i / 20) * 20, Math.cos(i / 20) * 20]);
+  writeDraw('askia', { ...emptyDraw(), now: { id: 'K', lines: 1 }, own: Array(12).fill(long) }, storage);
+  const save = readDraw('askia', storage);
+  assert.deepEqual(save.now, { id: 'K', lines: 1 });
+  assert.equal(save.own.length, 12);
+  assert.equal(save.own[0].length, 800);
+  assert.equal(finishDraw(save, 'K').now, null);
+  assert.equal(mendDraw({ ...emptyDraw(), now: { id: 'nothing', lines: 3 } }).now, null);
+  assert.equal(
+    mendDraw({ ...emptyDraw(), now: { id: 'K', lines: 99 } }).now.lines,
+    ITEMS.find(({ id }) => id === 'K').strokes.length,
+  );
+});
