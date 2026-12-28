@@ -434,8 +434,7 @@ function Space({
         lost.current = 0;
         setHint(2);
       }
-    }
-    else if (view === 'walk') w.walkTo(x, y);
+    } else if (view === 'walk') w.walkTo(x, y);
   };
   // The map answers a whole tap, so nothing new can appear under a finger that is still down.
   const wholeTap = useWholeTaps(view, (clientX, clientY) => {
