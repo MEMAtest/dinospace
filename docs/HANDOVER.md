@@ -66,6 +66,16 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## Magic Words has four tricks between the words (v245, 28 December 2026)
+
+It was always the same: build a word, watch it appear. Now after every three words there is one trick on a little stage, and then the words go on.
+
+- **Four tricks take turns** (`games/magicwords/tricks/`): `swap.js` (change one letter and the thing turns into another), `hop.js` (cross the river on the right words or letters), `feed.js` (who eats what sounds the same?), `card.js` (read the card, then find the thing). Each has three rounds.
+- **Code:** `trickPlan.js` decides (pure, tested), with the save `words_tricks_v1` (`n`, `level`, `streak`, `words`). `trickWords.js` has every line, `wordThings.js` the extra models, `trickWorld.js` the wooden stage, `WordTricks.jsx` the screen. `Turns` in `MagicWords.jsx` goes from words to trick and back.
+- **One stage for all such tricks:** `games/jobs/showStage.js` (the 3D stage) and `games/jobs/JobShow.jsx` with `jobShow.css` (his fingers, the hint, the speaker button, the end). The memory show uses them as well. `faceOf(state)` puts a picture of what is asked for on the speaker button.
+- `down()` of a trick says whether the touch did something. Three touches in a row that did nothing bring the hand.
+- **To add a trick:** `TRICKS` and its plan in `trickPlan.js`, a maker in `trickWorld.js`, words in `trickWords.js`, then the voices.
+
 ## Space Explorer: four missions with the aliens (v244)
 
 Every other trip there is a landing pad with aliens beside the rocket instead of the job of the place. He walks to the
