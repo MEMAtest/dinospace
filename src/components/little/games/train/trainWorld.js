@@ -3,6 +3,7 @@ import {
   HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, Plane,
   PlaneGeometry, Points, PointsMaterial, Quaternion, Raycaster, Scene, SphereGeometry, SpotLight, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, TorusGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
+import { ground as grain } from '../../../shared/texture.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { CAR_GAP, CELL, COLS, ROWS, cellAt, centre, piece, pieceFrom } from './track.js';
 import { ahead, extend, network, placeOn, startRoute, stationsAfter, stopsOn, trim, turnOf } from './network.js';
@@ -62,11 +63,11 @@ export function createTrainWorld(canvas, { big, reduced = false, onCell, onRelea
     // Sky dome, far ground, island and the painted squares.
     dome = keep(new SphereGeometry(120, 24, 16)); dome.setAttribute('color', new BufferAttribute(new Float32Array(dome.attributes.position.count * 3), 3));
     scenery.add(new Mesh(dome, keep(new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: false }))));
-    const far = new Mesh(keep(new CircleGeometry(118, 40)), keep(new MeshStandardMaterial({ color: look3.far, roughness: 1 })));
+    const far = new Mesh(keep(new CircleGeometry(118, 40)), grain(keep, keep(new MeshStandardMaterial({ color: look3.far, roughness: 1 }))));
     far.rotation.x = -Math.PI / 2; far.position.y = -0.62; far.receiveShadow = true; scenery.add(far);
-    const island = new Mesh(keep(new RoundedBoxGeometry(W + 1.1, 0.7, D + 1.1, 4, 0.3)), keep(new MeshStandardMaterial({ color: look3.ground, roughness: 0.95 })));
+    const island = new Mesh(keep(new RoundedBoxGeometry(W + 1.1, 0.7, D + 1.1, 4, 0.3)), grain(keep, keep(new MeshStandardMaterial({ color: look3.ground, roughness: 0.95 }))));
     island.position.y = -0.36; island.receiveShadow = true; scenery.add(island);
-    const top3 = new Mesh(keep(new PlaneGeometry(W, D)), keep(new MeshStandardMaterial({ map: keep(groundTexture(look3, land)), roughness: 0.92 })));
+    const top3 = new Mesh(keep(new PlaneGeometry(W, D)), grain(keep, keep(new MeshStandardMaterial({ map: keep(groundTexture(look3, land)), roughness: 0.92 })), new Color(look3.light)));
     top3.rotation.x = -Math.PI / 2; top3.receiveShadow = true; scenery.add(top3);
     const place = (make, x, z, turn = 0, scale = 1, y = 0) => { const g = new Group(); make(g); bake(g, toy, glow); g.position.set(x, y, z); g.rotation.y = turn; g.scale.setScalar(scale); scenery.add(g); return g; };
     // Far away hills and clouds make the world feel wide from the cab.

@@ -183,11 +183,11 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
       // Behind it and a little to the side, from where he sees his train and the way.
       const by = STOPS.find((one) => one.line === line && way.s > stopAt(one) - 45 && way.s < stopAt(one) + 22);
       // On a bridge it goes out to the side, so that no tower or arch stands in the way.
-      const over = bridgeAt(line, way.s, 16) ? 14 : 5;
+      const over = bridgeAt(line, way.s, 16) ? (tall ? 9 : 14) : 5;
       lean += ((by ? by.side * -over : lean > 0 ? over : -over) - lean) * Math.min(1, dt * 1.2);
       behind(way, tall ? 17 : 14, lean, 0, q);
       wantEye.set(q.x, p.y + (tall ? 8.6 : 6.4), q.z);
-      const ahead = goOn(way, 9, pick);
+      const ahead = goOn(way, tall && over > 5 ? 1 : 9, pick);
       behind(ahead, 0, 0, 1.4, q);
       wantTo.set(q.x, q.y, q.z);
     }

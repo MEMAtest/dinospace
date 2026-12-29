@@ -2,9 +2,10 @@
 // squares are melted together in six blocks, so a full board is only a handful
 // of things to draw, and a change rebuilds only the block it is in.
 import {
-  CanvasTexture, CircleGeometry, BackSide, BufferAttribute, DoubleSide, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFShadowMap,
+  CanvasTexture, CircleGeometry, BackSide, Color, BufferAttribute, DoubleSide, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PCFShadowMap,
   PerspectiveCamera, Plane, PlaneGeometry, Quaternion, Raycaster, RingGeometry, Scene, SphereGeometry, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from 'three';
+import { ground as grain } from '../../../shared/texture.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { sharpness, shadowSize } from '../../../shared/graphics.js';
@@ -144,11 +145,11 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
     scene.fog = new Fog(look.sky[1], 90, 180);
     dome = keep(new SphereGeometry(120, 20, 12)); dome.setAttribute('color', new BufferAttribute(new Float32Array(dome.attributes.position.count * 3), 3));
     world.add(new Mesh(dome, keep(new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: false }))));
-    const far = new Mesh(keep(new CircleGeometry(118, 32)), keep(new MeshStandardMaterial({ color: look.far, roughness: 1 })));
+    const far = new Mesh(keep(new CircleGeometry(118, 32)), grain(keep, keep(new MeshStandardMaterial({ color: look.far, roughness: 1 }))));
     far.rotation.x = -Math.PI / 2; far.position.y = -0.62; world.add(far);
-    const island = new Mesh(keep(new RoundedBoxGeometry(W + 0.9, 0.7, D + 0.9, 2, 0.3)), keep(new MeshStandardMaterial({ color: look.ground, roughness: 0.95 })));
+    const island = new Mesh(keep(new RoundedBoxGeometry(W + 0.9, 0.7, D + 0.9, 2, 0.3)), grain(keep, keep(new MeshStandardMaterial({ color: look.ground, roughness: 0.95 }))));
     island.position.y = -0.36; world.add(island);
-    const top = new Mesh(keep(new PlaneGeometry(W, D)), keep(new MeshStandardMaterial({ map: keep(groundTexture(look)), roughness: 0.92 })));
+    const top = new Mesh(keep(new PlaneGeometry(W, D)), grain(keep, keep(new MeshStandardMaterial({ map: keep(groundTexture(look)), roughness: 0.92 })), new Color(look.light)));
     top.rotation.x = -Math.PI / 2; top.receiveShadow = true; world.add(top);
     world.add(surroundings(land));
     for (const [cell, entry] of built) { clear(entry); built.delete(cell); }
@@ -348,14 +349,14 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
   }
 
   // ---- touch ---------------------------------------------------------------
-  const ray = new Raycaster(), ground = new Plane(new Vector3(0, 1, 0), 0), mark = new Vector2(), hit = new Vector3();
+  const ray = new Raycaster(), floor = new Plane(new Vector3(0, 1, 0), 0), mark = new Vector2(), hit = new Vector3();
   let finger = null, last = -1, was = null, start = null;
   const under = (event, lift = 0) => {
     const box = canvas.getBoundingClientRect();
     mark.set((event.clientX - box.left) / box.width * 2 - 1, 1 - (event.clientY - box.top) / box.height * 2);
     ray.setFromCamera(mark, camera);
-    ground.constant = -lift;
-    return ray.ray.intersectPlane(ground, hit) ? { x: hit.x, z: hit.z } : null;
+    floor.constant = -lift;
+    return ray.ray.intersectPlane(floor, hit) ? { x: hit.x, z: hit.z } : null;
   };
   const down = (event) => {
     if (finger !== null) return;

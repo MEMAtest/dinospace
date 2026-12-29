@@ -63,7 +63,7 @@ export function makeTrain(stage) {
     nextPuff = (nextPuff + 1) % PUFFS;
     one.t = 0;
     one.life = kind === 'steam' ? 2.1 : 1;
-    one.size = (kind === 'steam' ? 0.95 : 0.36) * strong;
+    one.size = (kind === 'steam' ? 0.78 : 0.36) * strong;
     one.m.material.color.set(kind === 'steam' ? '#ffffff' : '#c9ced9');
     one.m.position.set(...from);
     engine.updateMatrixWorld();
