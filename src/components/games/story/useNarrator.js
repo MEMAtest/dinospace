@@ -57,7 +57,8 @@ export function useNarrator(soundOn) {
       const mine = turn.current,
         live = () => mine === turn.current,
         later = (seconds, run) => jobs.current.push(setTimeout(() => live() && run(), seconds * 1000));
-      const pieces = piecesOf(pageId, story),
+      // A page of a film, or any list of sentences.
+      const pieces = Array.isArray(pageId) ? pageId : piecesOf(pageId, story),
         clips = pieces.map((text) => getOfflineVoiceClip(text, 'en-US')),
         whole = clips.every(Boolean),
         long = whole ? await Promise.all(clips.map(lengthOf)) : [];

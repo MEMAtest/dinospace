@@ -33,8 +33,8 @@ const FRONT = -Math.PI / 2,
   TAKES = { jump: 1.8, dance: 4, spin: 1.5, run: 3.2, swim: 4, sing: 4, hide: 4, fly: 4.4, nod: 0.9, cheer: 2.2, eat: 2.4 };
 export const takes = (kind) => TAKES[kind] ?? 2;
 
-export function createActor(k, { id, tint, size, solid, glow, at = [0, 0, 0] }) {
-  const body = bake(buildStar(k, id), solid, glow),
+export function createActor(k, { id, tint, size, solid, glow, at = [0, 0, 0], build = buildStar }) {
+  const body = bake(build(k, id), solid, glow),
     turn = new Group(),
     group = new Group();
   turn.add(body);

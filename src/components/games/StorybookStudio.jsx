@@ -157,7 +157,7 @@ const validateCompleteStoryAssets = async (book, controller) => {
 
 const continuityPrompt = (book) => book.characters.map((character) => `${character.name}: ${character.visualDescription}`).join('; ');
 
-const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}, cancelNarration, soundOn, onToggleSound, onCelebrate, onGameEvent, makeCard = null, myFilms = null }) => {
+const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}, cancelNarration, soundOn, onToggleSound, onCelebrate, onGameEvent, makeCard = null, popUps = null, myFilms = null }) => {
   const askia = playerId === 'askia';
   const loadReaders = askia ? getAskiaStoryReaderInventory : getChildProfilesInventory;
   const [library, setLibrary] = useState(STORYBOOK_CATALOG);
@@ -1332,6 +1332,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
               </div>
               {visibleBooks.length > 1 && <button type="button" aria-label="Next book" onClick={() => browse(1)}><ChevronRight/></button>}
             </div>}
+            {!inMyStories && popUps}
             {visibleBooks.length > 0 && <h2 className="pick-book">Pick a book</h2>}
             <section className="stories-focus-library" aria-label="Storybook library">
               {!inMyStories && makeCard}

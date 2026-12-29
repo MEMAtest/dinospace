@@ -2,10 +2,13 @@ import { Suspense, useEffect, useState } from 'react';
 import { Clapperboard, Pencil, Play } from 'lucide-react';
 import { lazyGame } from '../../../lazyGame.js';
 import { pictureOf, readStories, shelfOf, titleOf } from './storyPlan.js';
+import { PopUpCards } from '../popup/PopUpCards.jsx';
+import { taleOf } from '../popup/popPlan.js';
 import './storyStudio.css';
 
 const Books = lazyGame(() => import('../StorybookStudio.jsx'));
 const Movies = lazyGame(() => import('./StoryMovies.jsx'));
+const PopUps = lazyGame(() => import('../popup/PopUps.jsx'));
 
 const Scene = ({ story }) => (
   <span
@@ -62,7 +65,7 @@ const MyFilms = ({ films, onOpen }) =>
     </>
   );
 
-// Storybook Studio: books to read, and films he makes himself.
+// Storybook Studio: books to read, pop-up books to play in, and films he makes himself.
 export default function StoryStudio(props) {
   // `films` is null among the books; in the film studio it says which film to show first, if any.
   const [films, setFilms] = useState(null),
@@ -71,9 +74,22 @@ export default function StoryStudio(props) {
       props.playSfx?.('whoosh');
       setFilms({ watch: id ?? null });
     };
+  // The pop-up book that is open.
+  const [tale, setTale] = useState(null),
+    openTale = (id) => {
+      props.cancelNarration?.();
+      props.playSfx?.('whoosh');
+      setTale(id);
+    };
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [films]);
+  }, [films, tale]);
+  if (tale)
+    return (
+      <Suspense fallback={null}>
+        <PopUps {...props} key={tale} tale={taleOf(tale)} onBack={() => setTale(null)} />
+      </Suspense>
+    );
   if (films)
     return (
       <Suspense fallback={null}>
@@ -86,6 +102,7 @@ export default function StoryStudio(props) {
       <Books
         {...props}
         makeCard={<MakeCard draft={save.draft} onOpen={open} />}
+        popUps={<PopUpCards playerId={props.playerId} onOpen={openTale} />}
         myFilms={<MyFilms films={shelfOf(save)} onOpen={open} />}
       />
     </Suspense>

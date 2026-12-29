@@ -1,0 +1,94 @@
+/* The pop-up books. */
+.pu-game { --ink: #2b2350; display: flex; flex-direction: column; width: 100%; height: 100dvh; background: #cfe6ff; color: var(--ink); overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pu-game button { touch-action: manipulation; }
+.pu-game button:focus-visible { outline: 5px solid #facc15; outline-offset: 2px; }
+.pu-game button:active { scale: 0.95; }
+.pu-game .little-focus-header { max-width: none; gap: clamp(6px, 1vw, 14px); position: relative; z-index: 4; flex-wrap: nowrap; background: linear-gradient(#fff, #f0eaff); }
+.pu-title { flex: 1; min-width: 0; margin: 0; text-align: center; font-size: clamp(17px, 3.6vmin, 32px); font-weight: 900; line-height: 1.1; color: #4b2f9b; }
+.pu-mice { display: flex; align-items: center; gap: 4px; flex: none; padding: 2px 12px 2px 4px; height: clamp(46px, 7.8vmin, 60px); border-radius: 30px; background: #fff; border: 3px solid #ffd1e3; }
+.pu-mice img { height: 100%; aspect-ratio: 1; object-fit: contain; }
+.pu-mice b { font-size: clamp(16px, 2.6vmin, 22px); font-weight: 900; }
+.pu-mice[data-some] { animation: pu-pop 0.5s; }
+.pu-game .pu-top { display: grid; place-items: center; flex: none; width: clamp(48px, 8.2vmin, 62px); height: clamp(46px, 7.8vmin, 60px); border-radius: 18px; background: #fff; border: 3px solid #d9ccff; color: #4b2f9b; }
+.pu-top svg { width: 52%; height: 52%; }
+.pu-game .pu-help { background: #0ea5e9; border-color: #fff; color: #fff; }
+.pu-help i { font: 900 clamp(23px, 4vmin, 34px)/1 system-ui; }
+
+.pu-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; }
+.pu-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pu-mark { position: absolute; left: 0; top: 0; width: 2px; height: 2px; pointer-events: none; }
+.pu-broken { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 20px; background: #eaf4ff; font-weight: 800; text-align: center; }
+/* How far he is with a job */
+.pu-dots, .pu-bar { position: absolute; left: 50%; bottom: clamp(8px, 1.6dvh, 16px); translate: -50% 0; pointer-events: none; }
+.pu-dots { display: flex; gap: clamp(5px, 0.9vmin, 9px); padding: 7px 12px; border-radius: 30px; background: #ffffffd9; }
+.pu-dots i { width: clamp(15px, 2.8vmin, 24px); aspect-ratio: 1; border-radius: 50%; background: #e3dbf5; border: 2px solid #fff; }
+.pu-dots i[data-on] { background: #ffc21f; box-shadow: 0 2px 0 #e08f00; animation: pu-pop 0.35s; }
+.pu-bar { width: min(56%, 380px); height: clamp(20px, 3.6vmin, 30px); padding: 4px; border-radius: 30px; background: #ffffffd9; box-sizing: border-box; }
+.pu-bar i { display: block; height: 100%; min-width: 14px; border-radius: 30px; background: linear-gradient(#ffe27a, #ffb01f); transition: width 0.15s; }
+
+/* The words */
+.pu-desk { flex: none; display: flex; align-items: center; gap: clamp(8px, 1.4vw, 20px); padding: clamp(10px, 1.8dvh, 18px) clamp(10px, 1.8vw, 26px) max(clamp(12px, 2dvh, 20px), env(safe-area-inset-bottom)); min-height: clamp(124px, 23.5dvh, 200px); box-sizing: border-box; background: linear-gradient(#fffdf6, #fff1d2); border-top: 6px solid #ffcf2e; position: relative; z-index: 3; }
+.pu-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(8px, 1.4dvh, 14px); }
+.pu-game .pu-words { display: block; width: 100%; padding: 4px 6px; border: 0; background: none; color: inherit; text-align: center; font-size: clamp(22px, 4.9vmin, 44px); font-weight: 800; line-height: 1.24; border-radius: 16px; }
+.pu-line { margin: 0 0.18em; }
+.pu-line > span { display: inline-block; margin: 0 0.02em; padding: 0 0.12em; border-radius: 10px; transition: background 0.15s; }
+.pu-line > span[data-lit] { background: #ffe04a; box-shadow: 0 0 0 3px #ffe04a; }
+[data-part='job'] .pu-words { color: #b4400a; }
+.pu-game .pu-next, .pu-game .pu-back { display: grid; place-items: center; flex: none; border-radius: 50%; border: 5px solid #fff; color: #fff; }
+.pu-game .pu-next { width: clamp(78px, 14.6vmin, 124px); aspect-ratio: 1; background: linear-gradient(#5fdc74, #1fa94c); box-shadow: 0 6px 0 #14803a, 0 0 26px 6px #b6f5c0; animation: pu-beat 1.1s infinite; }
+.pu-game .pu-back { width: clamp(52px, 8.8vmin, 72px); aspect-ratio: 1; background: linear-gradient(#b49bff, #7a52dd); box-shadow: 0 5px 0 #5a37b4; }
+.pu-next svg, .pu-back svg { width: 58%; height: 58%; stroke-width: 3.4; }
+.pu-gap { flex: none; width: clamp(52px, 8.8vmin, 72px); }
+
+/* What happens next? */
+.pu-picks { display: flex; justify-content: center; gap: clamp(10px, 2.2vw, 30px); width: 100%; }
+.pu-game .pu-pick { flex: 0 1 clamp(110px, 25vmin, 230px); min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 6px 8px; border-radius: 24px; border: 5px solid #fff; background: linear-gradient(#ffffff, #d9efff); box-shadow: 0 6px 0 #79aee0, 0 10px 18px #2b235033; animation: pu-pop 0.45s backwards; }
+.pu-pick:nth-child(2) { background: linear-gradient(#fff, #ffe3ef); box-shadow: 0 6px 0 #e790b4, 0 10px 18px #2b235033; animation-delay: 0.08s; }
+.pu-pick:nth-child(3) { background: linear-gradient(#fff, #fff0b8); box-shadow: 0 6px 0 #e5b53e, 0 10px 18px #2b235033; animation-delay: 0.16s; }
+.pu-game .pu-pick[data-lit] { border-color: #ffc21f; scale: 1.06; }
+.pu-pick img, .pu-pick i { width: 100%; height: clamp(76px, 15.5vmin, 140px); object-fit: contain; pointer-events: none; }
+.pu-pick b { font-size: clamp(18px, 3.4vmin, 30px); font-weight: 900; line-height: 1.1; }
+
+/* The end */
+.pu-over { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: clamp(8px, 1.8vw, 22px); }
+.pu-over > button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: clamp(58px, 9.6vmin, 80px); padding: 0 clamp(16px, 2.6vw, 34px); border-radius: 40px; border: 4px solid #fff; color: #fff; font-size: clamp(18px, 3.3vmin, 28px); font-weight: 900; }
+.pu-over svg { width: 1.3em; height: 1.3em; }
+.pu-game .pu-again { background: linear-gradient(#ff9a5c, #ef5f1d); box-shadow: 0 5px 0 #b64410; }
+.pu-game .pu-books { background: linear-gradient(#59b9ff, #1b7fd6); box-shadow: 0 5px 0 #125a9b; }
+.pu-stars { display: inline-flex; gap: 2px; }
+.pu-stars svg { width: clamp(34px, 7vmin, 58px); height: auto; aspect-ratio: 1; fill: #e6dccb; stroke: #cbbd9f; stroke-width: 2.5; stroke-linejoin: round; }
+.pu-stars svg[data-on] { fill: #ffc821; stroke: #e89200; animation: pu-pop 0.6s; }
+
+/* On a wide screen the choices stand beside the words, so the book keeps its size. */
+@media (orientation: landscape) {
+  .pu-mid:has(> div) { flex-direction: row; justify-content: center; }
+  .pu-mid:has(> div) .pu-words { flex: 1; width: auto; font-size: clamp(20px, 4.2vmin, 38px); }
+  .pu-picks { flex: none; width: auto; gap: clamp(8px, 1.2vw, 18px); }
+  .pu-game .pu-pick { flex: none; width: clamp(96px, 20vmin, 180px); border-radius: 20px; }
+  .pu-pick img, .pu-pick i { height: clamp(60px, 12.6vmin, 116px); }
+  .pu-over { flex: none; max-width: 46%; }
+  .pu-over .pu-stars { flex: 1 0 100%; justify-content: center; }
+  .pu-desk[data-asking] > .pu-gap:last-child { display: none; }
+}
+@media (orientation: portrait) {
+  .pu-desk { min-height: 30dvh; }
+  .pu-game .pu-words { font-size: clamp(23px, 5.2vmin, 46px); }
+  .pu-game .pu-pick { flex-basis: clamp(100px, 27vmin, 240px); }
+  .pu-pick img, .pu-pick i { height: clamp(76px, 19vmin, 160px); }
+}
+@media (max-width: 560px) {
+  .pu-game .pu-desk { flex-wrap: wrap; justify-content: space-between; }
+  .pu-mid { flex: 1 0 100%; order: -1; }
+  .pu-gap { display: none; }
+  .pu-game .pu-next { margin-left: auto; }
+  .pu-title { font-size: 16px; }
+}
+@media (max-height: 480px) {
+  .pu-desk { min-height: 0; padding-block: 6px; }
+  .pu-pick img, .pu-pick i { height: 52px; }
+}
+@keyframes pu-beat { 50% { scale: 1.07; } }
+@keyframes pu-pop { 0% { scale: 0.6; } 60% { scale: 1.1; } 100% { scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .pu-game * { animation: none !important; transition: none !important; }
+}
