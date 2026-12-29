@@ -21,16 +21,16 @@ export const LAKE = 7.4; // how wide the lakes are, from the middle
 const lake = LAKE + 4.4;
 export const TREASURES = Object.freeze([
   T('rockhome', 'smash', -9, 38, 6.4, [1, 5], 'slide', 'A big slide for your camp!'),
-  T('palmbeach', 'reach', 9, 50, 6.2, [0, 3], 'balloon', 'A hot air balloon for your camp!'),
+  T('palmbeach', 'reach', 9, 50, 6.2, [1, 9], 'balloon', 'A hot air balloon for your camp!'),
   T('lakered', 'swim', -66, 24, lake, [0, 0], 'fountain', 'A fountain for your camp!'),
   T('logwood', 'small', -46, -34, 6.6, [2, 3], 'treehouse', 'A tree house for your camp!'),
-  T('towersnow', 'fly', -84, -34, 6.6, [1, 7], 'rainbow', 'A rainbow for your camp!'),
+  T('towersnow', 'fly', -84, -34, 6.6, [2, 10], 'rainbow', 'A rainbow for your camp!'),
   T('rockcrystal', 'smash', -84, 6, 6.4, [1, 5], 'windmill', 'A windmill for your camp!'),
   T('lakesea', 'swim', 89, 53, lake, [0, 0], 'swing', 'A swing for your camp!'),
-  T('palmswamp', 'reach', 112, 32, 6.2, [0, 3], 'lamps', 'Coloured lamps for your camp!'),
+  T('palmswamp', 'reach', 112, 32, 6.2, [1, 9], 'lamps', 'Coloured lamps for your camp!'),
   T('caveswamp', 'small', 114, 2, 6.6, [2, 3], 'fire', 'A camp fire for your camp!'),
   T('rockash', 'smash', 114, -36, 6.4, [1, 5], 'statue', 'A golden dinosaur for your camp!'),
-  T('towerash', 'fly', 74, -46.5, 6.6, [1, 7], 'kite', 'A kite for your camp!'),
+  T('towerash', 'fly', 74, -46.5, 6.6, [2, 10], 'kite', 'A kite for your camp!'),
   T('cavered', 'small', -60, 50, 6.6, [2, 3], 'jumper', 'A trampoline for your camp!'),
 ]);
 export const TREASURE_IDS = Object.freeze(TREASURES.map(({ id }) => id));

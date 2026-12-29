@@ -5,7 +5,7 @@ import { TREASURE_IDS, canDo, treasureOf, whoCan } from './treasureList.js';
 
 const GAME = 'dinopark';
 
-// A treasure when he rides about. `step`: who (which dinosaur can?), do (his turn), chest (tap it), won (what it was).
+// A treasure when he rides about. `step`: who (which dinosaur can?), gone (that one is lost today), do (his turn), chest (tap it), won (what it was).
 // Nothing happens by itself: he chooses, he taps, and he may ride away at any time.
 export function useTreasures({ little, world, now, store, lost, saddle, say, playSfx, draw, onCelebrate, soon }) {
   const [one, setOne] = useState(null),
@@ -25,7 +25,9 @@ export function useTreasures({ little, world, now, store, lost, saddle, say, pla
       }
       const choices = whoCan(gift, { lost: lost(), little });
       if (!choices) {
-        put(null);
+        // He sees who it would be: the one that is lost.
+        draw([`dino:${lost()}`]);
+        put({ id, gift, step: 'gone', choices: [lost()], wrong: [] });
         say(SAY.gone);
         return;
       }
@@ -41,6 +43,7 @@ export function useTreasures({ little, world, now, store, lost, saddle, say, pla
     if (at.step === 'who') say(WHO_CAN[at.gift]);
     if (at.step === 'do') say(DO_IT[at.gift]);
     if (at.step === 'chest') say(SAY.chest);
+    if (at.step === 'gone') say(SAY.gone);
     return at.step !== 'won';
   }, [say]);
   // One of the pictures: can that dinosaur do it?
@@ -89,8 +92,8 @@ export function useTreasures({ little, world, now, store, lost, saddle, say, pla
   const event = useCallback(
     (name, id) => {
       if (name === 'treasure') meet(id);
-      if (name === 'chest' && live.current?.id === id) {
-        put({ ...live.current, step: 'chest' });
+      if (name === 'chest') {
+        put({ id, gift: treasureOf(id).gift, step: 'chest', wrong: [] });
         say(SAY.chest);
       }
       if (name === 'left' && live.current?.id === id && live.current.step !== 'won') put(null);

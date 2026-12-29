@@ -5,18 +5,18 @@ import { TAU } from '../worldquest/questKit.js';
 
 // Where each prize stands in the camp: [across, to the front, how big]. The dinosaurs walk about in front of them.
 export const STAND = Object.freeze({
-  slide: [5.6, -12.6, 1],
+  slide: [5.2, -12.6, 1],
   treehouse: [-8.6, -13.6, 1],
-  windmill: [11.4, -13.4, 1],
-  balloon: [17.6, -13.5, 1],
+  windmill: [9.4, -13.4, 1],
+  balloon: [1.8, -19.5, 1],
   fire: [-13.4, 0.9, 1],
   fountain: [9.6, 4.6, 1],
   lamps: [0, -9.6, 1],
   rainbow: [0, -24, 1],
   swing: [14.4, -0.6, 1],
   statue: [-1.6, -12.4, 1],
-  kite: [-16.5, -12, 1],
-  jumper: [-15.6, 6.4, 1],
+  kite: [-4.8, -17.5, 1],
+  jumper: [-5.6, 10, 1],
 });
 const WOOD = '#a06a3e',
   BOW = ['#ff5d6c', '#ff9f3d', '#ffd93d', '#5fd06a', '#4db8ff', '#9a7bff'];
@@ -325,7 +325,7 @@ export function makePrizes(stage, camp) {
         if (all.has(id)) continue;
         const group = new Group(),
           [x, z, size] = STAND[id],
-          one = { id, group, size, up: seen ? 0 : 1, glad: 0, tick: build(stage, id, group) };
+          one = { id, group, size, up: seen ? 0 : 1, out: 0, glad: 0, tick: build(stage, id, group) };
         group.position.set(x, 0, z);
         camp.add(group);
         all.set(id, one);
@@ -334,16 +334,18 @@ export function makePrizes(stage, camp) {
     },
     any: () => all.size > 0,
     list: () => [...all.keys()],
-    tick(dt, clock, near, home) {
+    // `clear`: he follows footprints that run past the back of the camp, so what stands there goes away.
+    tick(dt, clock, near, home, clear) {
       const calm = stage.reduced ? 0 : 1;
       for (const one of all.values()) {
-        one.group.visible = near;
-        if (!near) continue;
+        one.out += ((clear && one.group.position.z < -9 ? 1 : 0) - one.out) * Math.min(1, dt * 6);
+        one.group.visible = near && one.out < 0.97;
+        if (!one.group.visible) continue;
         if (home) one.up = Math.min(1, one.up + dt * 0.9);
         one.glad = Math.max(0, one.glad - dt * 0.8);
         const t = one.up,
           grown = t >= 1 ? 1 : Math.max(0.001, 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2);
-        one.group.scale.setScalar(one.size * grown * (1 + Math.sin(one.glad * 12) * 0.06 * one.glad * calm));
+        one.group.scale.setScalar(one.size * grown * (1 - one.out) * (1 + Math.sin(one.glad * 12) * 0.06 * one.glad * calm));
         one.tick(clock * calm, one.glad * calm);
       }
     },

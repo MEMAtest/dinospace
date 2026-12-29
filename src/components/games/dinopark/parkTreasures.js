@@ -9,7 +9,9 @@ import { besideWonder, roundWonder } from './wonderList.js';
 const SHUT = 'shut',
   CHEST = 'chest', // it stands there and waits for a tap
   OPEN = 'open',
-  LAND = [0, 0, 3.4]; // where the chest comes down, in front of the place
+  // Where the chest comes down: in front of the place, or beside it when he stands in front.
+  FRONT = [0, 0, 3.4],
+  SIDE = 3.3;
 
 // The treasures out in the park. `on('treasure', id)`: he is near a closed one. `on('chest', id)`: the chest is free.
 // `on('left', id)`: he has gone away again. `work(id)` is one tap: it answers 'more', 'chest' or 'open'.
@@ -68,13 +70,16 @@ export function makeTreasures(stage, { on }) {
     one.broken = state === SHUT ? 0 : 1;
     one.lidUp = state === OPEN ? 1 : 0;
     one.from = null;
-    one.at3.set(...(state === SHUT || one.gift === 'swim' ? home[one.gift] : LAND));
+    one.at3.set(...(state === SHUT || one.gift === 'swim' ? home[one.gift] : FRONT));
   }
   all.forEach((one) => settle(one, SHUT));
   const spotOf = (one, up = 0) => v.set(one.at[0] + one.at3.x, one.at3.y + up, one.at[1] + one.at3.z).clone();
   // The chest comes down in front of the place.
-  function free(one) {
+  function free(one, rider) {
     one.state = CHEST;
+    const dx = rider.x - one.at[0],
+      dz = rider.z - one.at[1];
+    one.land = Math.hypot(dx, dz - FRONT[2]) < 4 ? [dx > 0 ? -SIDE : SIDE, 0, 1.9] : FRONT;
     if (one.gift !== 'swim') {
       one.from = one.at3.clone();
       one.fall = 0.001;
@@ -99,7 +104,7 @@ export function makeTreasures(stage, { on }) {
       const one = all.find((each) => each.inside && each.state === SHUT && each.gift === 'swim');
       return one && canDo('swim', rider.id) ? one.at : null;
     },
-    work(id) {
+    work(id, rider) {
       const one = byId(id);
       if (one.state === CHEST) {
         if (one.fall && one.fall < 1) return 'wait';
@@ -125,7 +130,7 @@ export function makeTreasures(stage, { on }) {
       one.broken = 0.001;
       if (one.gift === 'smash')
         burst(new Vector3(one.at[0], 1.8, one.at[1]), 60, { colours: [...rock, '#ffe06a'], speed: 9, life: 1.3, size: 2.6 });
-      free(one);
+      free(one, rider);
       return 'chest';
     },
     // How far he has come at this one: 0 to 1.
@@ -133,6 +138,7 @@ export function makeTreasures(stage, { on }) {
     // The place to tap: the thing, or the chest.
     spot(id) {
       const one = byId(id);
+      if (!one.inside) return null;
       if (one.state === CHEST) return spotOf(one, 0.6);
       if (one.state === OPEN) return null;
       if (one.gift === 'swim') return null;
@@ -148,12 +154,17 @@ export function makeTreasures(stage, { on }) {
         if (free_ && one.state !== OPEN) {
           if (!one.inside && far < one.near) {
             one.inside = true;
-            on('treasure', one.id);
+            on(one.state === CHEST ? 'chest' : 'treasure', one.id);
           } else if (one.inside && far > one.near + 4.5) {
             one.inside = false;
             on('left', one.id);
           }
-          if (one.inside && one.gift === 'swim' && one.state === SHUT && canDo('swim', rider.id) && far < 4.6) free(one);
+          // The chest on the island is only his as long as he is there.
+          if (one.inside && one.gift === 'swim' && one.state === SHUT && canDo('swim', rider.id) && far < 4.6) free(one, rider);
+          else if (one.inside && one.gift === 'swim' && one.state === CHEST && far > 6) {
+            one.state = SHUT;
+            on('treasure', one.id);
+          }
         } else if (!free_ || far > one.near + 4.5) one.inside = false;
         if (!one.root.visible) continue;
         one.shake = Math.max(0, one.shake - dt);
@@ -161,7 +172,7 @@ export function makeTreasures(stage, { on }) {
         if (one.fall && one.fall < 1) {
           one.fall = Math.min(1, one.fall + dt * 1.5);
           const t = smooth(one.fall),
-            [x, y, z] = LAND;
+            [x, y, z] = one.land;
           one.at3.set(
             one.from.x + (x - one.from.x) * t,
             Math.max(0, one.from.y * (1 - one.fall * one.fall) + Math.sin(one.fall * Math.PI) * 1.4),

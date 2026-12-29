@@ -230,7 +230,8 @@ function Park(props) {
   }, [lead, meal.held, sceneNow]);
   // At a treasure: the right dinosaur glows after a while, and the hand shows where to tap.
   const pickOne = active && chest?.step === 'who' && (chest.wrong.length > 1 || hint >= (little ? 2 : 3)) ? chest.right : null,
-    handAt = !chest ? null : chest.step === 'who' ? pickOne : ['do', 'chest'].includes(chest.step) ? 'tap' : null,
+    // The right card glows. A hand on it would hide the picture.
+    handAt = ['do', 'chest'].includes(chest?.step) ? 'tap' : null,
     swims = chest?.gift === 'swim' && chest.step === 'do';
   const pointing =
     active && hint > 0 && (chest && !swims ? handAt !== null : riding || (view === 'scene' ? stuck : glow !== null));
@@ -283,7 +284,7 @@ function Park(props) {
     eye.observe(box);
     box.querySelectorAll('.dr-tray, .dr-ask').forEach((el) => eye.observe(el));
     return () => eye.disconnect();
-  }, [ready, view, at]);
+  }, [ready, view, at, chest?.step]);
 
   // ---- fingers --------------------------------------------------------------------------------------------
   const spotOf = (event) => {

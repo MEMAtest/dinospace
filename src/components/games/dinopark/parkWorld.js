@@ -23,7 +23,7 @@ import { makeAir, makeGround, makeSteps } from './parkGround.js';
 import { EDGE as LAND_EDGE, landAt } from './parkLands.js';
 import { makeTreasures } from './parkTreasures.js';
 import { TOP } from './treasureModels.js';
-import { TREASURES, canDo, openTo } from './treasureList.js';
+import { TREASURES, canDo, openTo, whoCan } from './treasureList.js';
 import { WONDERS, nextWonder, roundWonder } from './wonderList.js';
 import { makeWonders } from './parkWonders.js';
 
@@ -217,7 +217,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     lead = false, // the arrow shows a small child the nearest baby
     gone = null, // who is lost just now: nobody can ride that one
     got = [], // the treasures that he has
-    act = null; // what the one he rides does at a treasure: { gift, t }
+    act = null, // what the one he rides does at a treasure: { gift, t }
+    quiet = 0; // so long a quick finger that tapped the ring does not send him away
   function saddle(id) {
     if (mount?.id === id) return;
     const was = mount;
@@ -253,7 +254,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     if (task === 'roam') {
       const island = treasures.island(mount);
       if (island) return island;
-      if (looks > 0 || treasures.here()) return null;
+      const at = treasures.here();
+      if (looks > 0 || (at && whoCan(at.gift, { lost: gone }))) return null;
       const next = nextWonder(wonders.list(), mount.x, mount.z, openTo(got, gone));
       // It does not change its mind at every step.
       if (!seek || wonders.has(seek.id) || got.includes(seek.id) || (next && far(next.at) < far(seek.at) * 0.55)) seek = next;
@@ -467,7 +469,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
         room = Math.min(7, 5.2 * aspect * tall),
         x = clamp(ax + (mount.x - ax) * 0.5, mount.x - room, mount.x + room),
         far = clamp(mount.z - az, -9, 9),
-        z = az + (Math.min(far, at.gift === 'swim' ? 0 : -2.4) + Math.max(far, 4.6)) / 2,
+        // The cards cover the lower part: then everything moves up.
+        z = az + (Math.min(far, at.gift === 'swim' ? 0 : -2.4) + Math.max(far, 4.6)) / 2 + (free.bottom - 0.03) * 13,
         wide = 1 + Math.max(0, Math.abs(far) - 6) * 0.04;
       wantL.set(x, high ? (aspect > 1.9 ? 3.2 : 2.6) : 1, z - 0.4);
       wantP.set(x, (high ? 12 : 13.5) * tall * wide, z + (high ? 18 : 15) * tall * wide);
@@ -488,12 +491,14 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     babies.tick(dt, clock, mount);
     jobs.tick(dt, clock);
     wonders.tick(dt, clock, mount, mode === 'ride' && !busy);
-    treasures.tick(dt, clock, mount, mode === 'ride' && task === 'roam' && !busy && !act);
+    treasures.tick(dt, clock, mount, mode === 'ride' && task === 'roam' && !busy);
+    quiet = Math.max(0, quiet - dt);
     prizes.tick(
       dt,
       clock,
       mode === 'home' || (Math.abs(mount.x) < 52 && mount.z > -30 && mount.z < 46),
       mode === 'home' && stage.settled(),
+      task === 'find',
     );
     life.tick(dt, clock, mount, mode === 'ride');
     land.tick(clock);
@@ -574,8 +579,9 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       const { gift, at } = TREASURES.find((one) => one.id === id),
         first = treasures.here()?.state === 'shut';
       if (act) return 'wait';
+      quiet = 0.8;
       if (!first) {
-        const did = treasures.work(id);
+        const did = treasures.work(id, mount);
         if (did === 'open') {
           got.push(id);
           looks = 4.5;
@@ -587,7 +593,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       finger = steer = null;
       mount.face = Math.atan2(-(at[1] - mount.z), at[0] - mount.x);
       act = { gift, t: 0, to: at, long: gift === 'small' ? 1.5 : 0.55 };
-      return treasures.work(id);
+      quiet += act.long;
+      return treasures.work(id, mount);
     },
     treasureSpot(id) {
       const p = treasures.spot(id);
@@ -626,6 +633,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     job: jobs,
     // His finger on the picture, and off it again. The one he rides stops where he let go.
     touch(x, y) {
+      if (quiet) return;
       finger = [x, y];
       if (mode !== 'ride' || busy) return;
       treasures.part();
@@ -707,7 +715,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       const long = far(to) || 1,
         s = Math.min(1, 7 / long);
       const at = stage.project(new Vector3(mount.x + (to[0] - mount.x) * s, 0, mount.z + (to[1] - mount.z) * s));
-      return { ...at, x: clamp(at.x, 40, stage.size.width - 40), y: clamp(at.y, 40, stage.size.height - 40) };
+      // The whole hand must be on the screen, and it hangs down from its finger.
+      return { ...at, x: clamp(at.x, 40, stage.size.width - 70), y: clamp(at.y, 40, stage.size.height - 96) };
     },
     settled: stage.settled,
     under(bottom, top) {

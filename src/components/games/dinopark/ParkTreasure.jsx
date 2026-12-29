@@ -5,9 +5,15 @@ import { GIFTS, canDo } from './treasureList.js';
 export default function ParkTreasure({ one, pictures, glow, spot, onChoose, onTap }) {
   if (!one) return null;
   const { id, gift, step, choices, wrong, prize } = one;
-  if (step === 'who')
+  if (step === 'who' || step === 'gone')
     return (
-      <div className="dr-tray dp-who" data-gift={gift} role="group" aria-label="Which dinosaur can do it?">
+      <div
+        className="dr-tray dp-who"
+        data-gift={gift}
+        data-gone={step === 'gone' || undefined}
+        role="group"
+        aria-label="Which dinosaur can do it?"
+      >
         {choices.map((dino) => (
           <button
             key={dino}
@@ -17,7 +23,7 @@ export default function ParkTreasure({ one, pictures, glow, spot, onChoose, onTa
             data-can={canDo(gift, dino) || undefined}
             data-off={wrong.includes(dino) || undefined}
             data-right={glow === dino || undefined}
-            disabled={wrong.includes(dino)}
+            disabled={step === 'gone' || wrong.includes(dino)}
             aria-label={DINO_NAME[dino]}
             onClick={() => onChoose(dino)}
           >

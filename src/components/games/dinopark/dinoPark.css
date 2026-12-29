@@ -264,6 +264,10 @@
   scale: 0.72;
   translate: 0 14%;
 }
+/* The one who could do it is lost today. */
+.dp-game .dp-who[data-gone] .dr-key img {
+  filter: brightness(0) opacity(0.28);
+}
 .dp-game .dp-tap {
   position: absolute;
   translate: -50% -50%;
