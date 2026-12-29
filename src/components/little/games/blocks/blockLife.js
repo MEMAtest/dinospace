@@ -87,25 +87,38 @@ export function wanderer(box, solid, size, random = Math.random, r = 0) {
   };
 }
 
-// Up a little, then slowly round above the board, like a helicopter.
-export function hover(t, box, size, n = 0) {
-  const up = ease((t - n * 0.4) / 1.4),
-    out = ease((t - 1.2) / 1.6),
-    R = size * 0.3,
-    a = Math.max(0, t - 1.2) * 0.6 + n * 2;
-  const x = size / 2 + Math.cos(a) * R,
-    z = size / 2 + Math.sin(a) * R;
-  return {
-    dx: (x - box.cx) * out,
-    dy: up * 2.6 + Math.sin(t * 2.4) * 0.14 * up,
-    dz: (z - box.cz) * out,
-    turn: headingTurn(box, -Math.sin(a), Math.cos(a)) * out,
+// Up a little, then slowly round above the board, like a helicopter. When it is held it comes
+// back over its own place and down again.
+export function hoverer(box, size, n = 0) {
+  const R = size * 0.3;
+  let up = -0.3 * n,
+    out = 0,
+    angle = n * 2,
+    clock = 0;
+  return (dt, held) => {
+    clock += dt;
+    if (held) {
+      out = Math.max(0, out - dt / 1.6);
+      if (!out) up = Math.max(0, up - dt / 1.4);
+    } else {
+      up = Math.min(1, up + dt / 1.4);
+      if (up === 1) out = Math.min(1, out + dt / 1.6);
+    }
+    angle += dt * 0.6 * out;
+    const high = ease(up),
+      wide = ease(out);
+    return {
+      dx: (size / 2 + Math.cos(angle) * R - box.cx) * wide,
+      dy: high * 2.6 + Math.sin(clock * 2.4) * 0.14 * high,
+      dz: (size / 2 + Math.sin(angle) * R - box.cz) * wide,
+      turn: headingTurn(box, -Math.sin(angle), Math.cos(angle)) * wide,
+    };
   };
 }
 
 // Driven by a finger: it goes to where he points, round anything in the way.
 // `high` is how far off the ground it stays, and `blocked` says where it can't go.
-export function guided(box, size, from, { high = 0, speed = 3.6, blocked = () => false } = {}) {
+export function guided(box, size, from, { high = 0, speed = 3.6, bump = 0.05, blocked = () => false } = {}) {
   let x = box.cx + from.dx,
     z = box.cz + from.dz,
     y = from.dy,
@@ -113,7 +126,9 @@ export function guided(box, size, from, { high = 0, speed = 3.6, blocked = () =>
     goal = null,
     moving = 0,
     side = 0,
-    pace = speed;
+    pace = speed,
+    stuck = 0; // seconds without getting anywhere
+  let last = { x, z };
   const far = flyRadius(size);
   return {
     to(gx, gz) {
@@ -121,10 +136,12 @@ export function guided(box, size, from, { high = 0, speed = 3.6, blocked = () =>
         k = Math.min(1, far / r);
       goal = { x: size / 2 + (gx - size / 2) * k, z: size / 2 + (gz - size / 2) * k };
       side = 0;
+      stuck = 0;
+      last = { x, z };
     },
     step(dt, t) {
       const gap = goal ? Math.hypot(goal.x - x, goal.z - z) : 0;
-      moving += ((gap > 0.25 ? 1 : 0) - moving) * Math.min(1, dt * 6);
+      let went = false;
       if (gap > 0.12) {
         const want = Math.atan2(goal.z - z, goal.x - x),
           go = Math.min(gap, pace * dt * Math.max(0.25, moving));
@@ -134,6 +151,7 @@ export function guided(box, size, from, { high = 0, speed = 3.6, blocked = () =>
           [go, go + 0.3].every((far) => !blocked(x + Math.cos(want + w) * far, z + Math.sin(want + w) * far)),
         );
         if (open !== undefined) {
+          went = gap > 0.25;
           if (open) side = Math.sign(open);
           const a = want + open;
           x += Math.cos(a) * go;
@@ -142,15 +160,25 @@ export function guided(box, size, from, { high = 0, speed = 3.6, blocked = () =>
           turn += Math.atan2(Math.sin(face - turn), Math.cos(face - turn)) * Math.min(1, dt * 7);
         }
       }
+      // Only what really goes somewhere is moving. After a while with no way through, it forgets where it was going.
+      if (Math.hypot(x - last.x, z - last.z) > 0.4) {
+        last = { x, z };
+        stuck = 0;
+      } else if (gap > 0.25) stuck += dt;
+      moving += ((went && stuck < 0.6 ? 1 : 0) - moving) * Math.min(1, dt * 6);
+      if (stuck > 2) goal = null;
       y += (high - y) * Math.min(1, dt * 2.5);
       return {
         dx: x - box.cx,
-        dy: y + (high ? Math.sin(t * 2.4) * 0.12 : Math.abs(Math.sin(t * 9)) * 0.05 * moving),
+        dy: y + (high ? Math.sin(t * 2.4) * 0.12 : Math.abs(Math.sin(t * 9)) * bump * moving),
         dz: z - box.cz,
         turn,
         flame: high > 0,
         moving,
       };
+    },
+    stop() {
+      goal = null;
     },
     hurry(on) {
       pace = on ? speed : speed * 0.6;

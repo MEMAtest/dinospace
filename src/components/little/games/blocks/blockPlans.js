@@ -2,7 +2,7 @@
 // lists of blocks in the order they are built, drawn on a small corner and
 // moved to the middle of whichever board is in use.
 import { PIECE } from './blockCatalog.js';
-import { harbour, railway, town } from './blockTowns.js';
+import { harbour, playground, railway, town } from './blockTowns.js';
 
 const b = (k, x, y, z, c = 'white') => ({ k, x, y, z, c: PIECE[k].fixed ?? c, r: 0 });
 const row = (k, xs, y, zs, c) => zs.flatMap((z) => xs.map((x) => b(k, x, y, z, c)));
@@ -144,6 +144,7 @@ const copter = () => [
 ];
 
 export const STARTS = Object.freeze([
+  { id: 'playground', word: 'Play', make: playground },
   { id: 'railway', word: 'Railway', make: railway },
   { id: 'town', word: 'Town', make: town },
   { id: 'harbour', word: 'Boats', make: harbour },
@@ -168,6 +169,18 @@ export const CHALLENGES = Object.freeze(
         b('block', 1, 1, 0, 'yellow'),
         b('block', 2, 1, 0, 'yellow'),
         b('block', 2, 2, 0, 'orange'),
+      ],
+    },
+    {
+      id: 'bike',
+      blocks: [
+        b('wheel', 0, 0, 0),
+        b('block', 1, 0, 0, 'red'),
+        b('wheel', 2, 0, 0),
+        roof(0, 1, 0, 'yellow', 2),
+        b('lamp', 2, 1, 0),
+        b('person', 1, 1, 0, 'blue'),
+        b('dog', 4, 0, 1),
       ],
     },
     {

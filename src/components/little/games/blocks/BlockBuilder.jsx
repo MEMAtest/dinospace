@@ -67,6 +67,7 @@ export default function BlockBuilder({
   const [thumbs, setThumbs] = useState({});
   const [undoable, setUndoable] = useState(0);
   const [touched, setTouched] = useState(false);
+  const [clearing, setClearing] = useState(false); // he tapped Clear once
   const root = useRef(null),
     host = useRef(null),
     act = useRef({});
@@ -74,7 +75,8 @@ export default function BlockBuilder({
     dropIn = useRef(false),
     last = useRef(-1),
     told = useRef(new Set()),
-    waking = useRef(null);
+    waking = useRef(null),
+    noisy = useRef(0);
   const { world, broken } = useBlockWorld(host, act, size);
 
   const blocks = copying ? copying.blocks : (shelfOf.currentBlocks(save) ?? NONE);
@@ -138,9 +140,10 @@ export default function BlockBuilder({
     } else store(shelfOf.withBlocks(saved.current, next));
   };
   const wake = () => {
-    const found = world.current?.live(true) ?? { acts: [], rides: 0, buttons: 0 };
+    const found = world.current?.live(true) ?? { acts: [], rides: 0, buttons: 0, folk: 0, fun: 0 };
     setAlive(found);
     const lines = [
+      found.folk && found.fun && SAY.friend,
       found.buttons && SAY.button,
       found.rides && (found.acts.some((a) => a === 'ride' || a === 'drive') ? SAY.ride : SAY.steer),
     ];
@@ -149,6 +152,7 @@ export default function BlockBuilder({
       (net) => blocks.some((b) => PIECE[b.k].rides === net) && !blocks.some((b) => b.k === net),
     );
     if (lost) lines.push(SAY.needs[lost]);
+    if (!found.folk && found.fun) lines.push(SAY.lonely);
     if (!lines.some((line) => tell(line)) && found.acts.length) tell(SAY.alive);
     return found.acts;
   };
@@ -177,6 +181,7 @@ export default function BlockBuilder({
     setPicks(after);
     setAlive(null);
     setTouched(true);
+    setClearing(false);
     if (byHand && next[at]) setHand({ k: next[at].k, r: next[at].r });
     setBlocks(next);
     if (copying && compare(copying.target, next, size).done) win(copying, next);
@@ -203,6 +208,20 @@ export default function BlockBuilder({
       horn: (kind) => playSfx?.(kind === 'track' ? 'whistle' : 'boing'),
       station: () => playSfx?.('chime'),
       couple: () => playSfx?.('clank'),
+      // His friends make a little noise as they play, but never all at once.
+      folk: (what, i) => {
+        if (what === 'picked') {
+          playSfx?.('chime');
+          tell(SAY.where);
+        } else if (what === 'sent') playSfx?.('sparkle');
+        else if (what === 'cannot') playSfx?.('oops');
+        else {
+          if (what !== 'press' && performance.now() - noisy.current < 900) return;
+          noisy.current = performance.now();
+          const jet = what === 'press' && board.current.blocks[i]?.k === 'switch';
+          playSfx?.(jet ? 'clank' : { board: 'pop', off: 'pop', slide: 'swish', bounce: 'boing', hello: 'chime' }[what]);
+        }
+      },
       close: (on) => setClose(on),
     };
   });
@@ -296,6 +315,26 @@ export default function BlockBuilder({
     playSfx?.(next ? noise : 'oops');
     if (next) change(next.blocks, { picks: next.picks });
     else world.current?.refuse(picks);
+  };
+  // All of it goes, but only on the second tap; Undo brings it back.
+  useEffect(() => {
+    if (!clearing) return undefined;
+    const timer = setTimeout(() => setClearing(false), 4500);
+    return () => clearTimeout(timer);
+  }, [clearing, blocks]);
+  const clear = () => {
+    if (!blocks.length) return;
+    if (!clearing) {
+      rest();
+      setClearing(true);
+      playSfx?.('tap');
+      say(SAY.clear);
+      return;
+    }
+    setClearing(false);
+    setTool('add');
+    playSfx?.('whoosh');
+    change(NONE);
   };
   const undo = () => {
     const before = history.current[context]?.pop();
@@ -574,7 +613,20 @@ export default function BlockBuilder({
         )}
       </main>
 
-      <SideTools {...{ tool, going, undoable }} onUndo={undo} onTool={chooseTool} onGo={toggleGo} />
+      <SideTools
+        {...{ tool, going, undoable, clearing }}
+        empty={!blocks.length || done}
+        onUndo={undo}
+        onClear={clear}
+        onTool={(id) => {
+          setClearing(false);
+          chooseTool(id);
+        }}
+        onGo={() => {
+          setClearing(false);
+          toggleGo();
+        }}
+      />
       <BlockShelf
         tabs={!copying}
         pieces={shownPieces}

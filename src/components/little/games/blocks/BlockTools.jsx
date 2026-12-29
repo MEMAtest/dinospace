@@ -8,6 +8,7 @@ import {
   RotateCw,
   Square,
   SquareDashedMousePointer,
+  Trash2,
   Undo2,
 } from 'lucide-react';
 
@@ -23,7 +24,8 @@ export const Tool = ({ icon, word, label, className = '', ...rest }) => {
 
 // The buttons beside the board. Turn, Paint and Off work on what he has picked,
 // or else on the next block he taps.
-export function SideTools({ tool, going, undoable, onUndo, onTool, onGo }) {
+// Clear wants two taps, and Undo brings it all back.
+export function SideTools({ tool, going, undoable, empty, clearing, onUndo, onTool, onClear, onGo }) {
   return (
     <nav className="bk-right" aria-label="Tools">
       <Tool icon={Undo2} word="Undo" className="bk-undo" disabled={!undoable} onClick={onUndo} />
@@ -43,6 +45,15 @@ export function SideTools({ tool, going, undoable, onUndo, onTool, onGo }) {
         className="bk-off"
         aria-pressed={tool === 'off'}
         onClick={() => onTool('off')}
+      />
+      <Tool
+        icon={Trash2}
+        word={clearing ? 'Sure?' : 'Clear'}
+        label={clearing ? 'Yes, clear it all' : 'Clear it all'}
+        className="bk-clear"
+        data-armed={clearing || undefined}
+        disabled={empty}
+        onClick={onClear}
       />
       <Tool
         icon={going ? Square : Play}

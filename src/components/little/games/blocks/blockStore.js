@@ -9,7 +9,7 @@ export const firstKey = (playerId) => playerStorageKey(playerId, 'blocks_v1');
 
 export const newSave = () => ({ world: 'meadow', night: false, items: {}, now: {}, copies: {}, done: [], cheered: false });
 
-const pack = (blocks) => blocks.map((b) => [b.k, b.x, b.y, b.z, b.c, b.r, ...(b.l === undefined ? [] : [b.l])]);
+export const pack = (blocks) => blocks.map((b) => [b.k, b.x, b.y, b.z, b.c, b.r, ...(b.l === undefined ? [] : [b.l])]);
 const isJoins = (l) => Number.isInteger(l) && l >= 0 && l < 16;
 
 // Anything damaged or out of place is dropped, block by block.

@@ -14,6 +14,8 @@
 .bk-right{grid-area:right;display:flex;flex-direction:column;justify-content:center;gap:7px;min-height:0}
 .bk-right .bk-tool{flex:0 1 var(--tool)}
 .bk-off[aria-pressed=true]{background:#ef4444;border-color:#991b1b;color:#fff}
+.bk-clear[data-armed]{background:#ef4444;border-color:#991b1b;color:#fff;animation:bk-sure .45s ease-in-out infinite alternate}
+@keyframes bk-sure{to{scale:1.1}}
 .bk-go,.bk-done{background:#22c55e;border-color:#15803d;color:#fff;box-shadow:0 3px 0 #15803d}
 .bk-go[aria-pressed=true]{background:#f97316;border-color:#c2410c}
 .bk-go svg{fill:currentColor}

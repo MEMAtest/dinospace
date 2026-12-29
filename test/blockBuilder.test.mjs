@@ -144,11 +144,16 @@ test('catalogue, art and the line budget', () => {
 });
 
 test('a car or plane points the way it is going', async () => {
-  const { guided, headingTurn, hover } = await import('../src/components/little/games/blocks/blockLife.js');
-  for (const box of [{ cx: 5, cz: 5, wide: 4, deep: 2 }, { cx: 5, cz: 5, wide: 2, deep: 4 }]) for (const move of [hover]) for (let t = 4; t < 14; t += 0.9) {
-    const a = move(t, box, 10), b = move(t + 0.01, box, 10), way = Math.atan2(b.dz - a.dz, b.dx - a.dx), nose = headingTurn(box, Math.cos(way), Math.sin(way));
-    assert.ok(Math.abs(Math.atan2(Math.sin(nose - a.turn), Math.cos(nose - a.turn))) < 0.1, `${move.name} ${t}`);
+  const { guided, headingTurn, hoverer } = await import('../src/components/little/games/blocks/blockLife.js');
+  for (const box of [{ cx: 5, cz: 5, wide: 4, deep: 2 }, { cx: 5, cz: 5, wide: 2, deep: 4 }]) for (let t = 4; t < 14; t += 0.9) {
+    const move = hoverer(box, 10); for (let s = 0; s < t; s += 0.02) move(0.02, false);
+    const a = move(0.01, false), b = move(0.01, false), way = Math.atan2(b.dz - a.dz, b.dx - a.dx), nose = headingTurn(box, Math.cos(way), Math.sin(way));
+    assert.ok(Math.abs(Math.atan2(Math.sin(nose - a.turn), Math.cos(nose - a.turn))) < 0.1, `hover ${t}`);
   }
+  // Asked to come down, it lands on the very place it left.
+  const down = hoverer({ cx: 3, cz: 3, wide: 2, deep: 1 }, 10); for (let s = 0; s < 9; s += 0.02) down(0.02, false);
+  let last = null; for (let s = 0; s < 4; s += 0.02) last = down(0.02, true);
+  assert.ok(Math.hypot(last.dx, last.dy, last.dz, last.turn) < 0.01);
   // It goes where it is sent, round a wall that is in the way.
   const wall = (x, z) => x > 6 && x < 7 && z > 3 && z < 7, one = guided({ cx: 3, cz: 5, wide: 2, deep: 1 }, 10, { dx: 0, dy: 0, dz: 0, turn: 0 }, { blocked: wall });
   one.to(9, 5); for (let i = 0; i < 500; i += 1) { one.step(0.016, i * 0.016); const { x, z } = one.at(); assert.equal(wall(x, z), false); }

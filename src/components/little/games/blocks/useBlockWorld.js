@@ -37,6 +37,7 @@ export function useBlockWorld(host, act, size) {
         onHorn: call('horn'),
         onStation: call('station'),
         onCouple: call('couple'),
+        onFolk: call('folk'),
         onClose: call('close'),
         onLost: () => setBroken(true),
       });

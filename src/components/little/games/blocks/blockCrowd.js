@@ -8,6 +8,11 @@ const X = new THREE.Vector3(1, 0, 0),
   Z = new THREE.Vector3(0, 0, 1);
 const UNLIT = new THREE.Color('#5b5470'),
   PALE = new THREE.Color('#e8f7ff');
+const PIVOT = 1.74; // the bar a swing hangs from
+// On a bed that runs along x, with the pillow at -x: his head that way, and his face up.
+const LYING = new THREE.Matrix4()
+  .makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0))
+  .setPosition(0.4, 0, 0);
 
 export function createCrowd(parent, { ghost = false, shadows = false } = {}) {
   const meshes = {};
@@ -54,6 +59,15 @@ export function createCrowd(parent, { ghost = false, shadows = false } = {}) {
 
   // Where the whole block is: on its own square, or carried along by its group.
   function placeBlock(block, m, half) {
+    if (m?.at) {
+      // A friend goes wherever he likes. Lying down, he is on his back with his feet to the front.
+      const { x, y, z, turn: way, size, lean, lie } = m.at;
+      blockMatrix.makeTranslation(x - half, y, z - half).multiply(spare.makeRotationY(way));
+      if (lie) blockMatrix.multiply(LYING);
+      else if (lean) blockMatrix.multiply(spare.makeRotationX(lean));
+      blockMatrix.multiply(spare.makeScale(size, size, size));
+      return;
+    }
     const quarter = m?.quarter ?? block.r;
     turn.setFromAxisAngle(Y, (-quarter * Math.PI) / 2);
     position.set(
@@ -61,7 +75,7 @@ export function createCrowd(parent, { ghost = false, shadows = false } = {}) {
       block.y - (block.sink ?? 0) + (m?.drop ?? 0),
       block.z + 0.5 - half + (block.oz ?? 0),
     );
-    blockMatrix.compose(position, turn, scale.setScalar(block.size ?? 1));
+    blockMatrix.compose(position, turn, scale.setScalar((block.size ?? 1) * (m?.size ?? 1)));
     if (block.tilt) blockMatrix.multiply(spare.makeRotationZ(block.tilt));
     if (!m?.pose) return;
     const { cx, cz, y = 0 } = m.box;
@@ -98,7 +112,15 @@ export function createCrowd(parent, { ghost = false, shadows = false } = {}) {
       position.x = -0.33 + (px + 0.33) * Math.cos(m.door) - (pz - 0.36) * Math.sin(m.door);
       position.z = 0.36 + (px + 0.33) * Math.sin(m.door) + (pz - 0.36) * Math.cos(m.door);
     } else if (how === 'spin' && m?.spin) turn.setFromAxisAngle(Y, m.spin);
-    else if (how === 'sway' && m?.sway) position.x += m.sway * (py - 0.4);
+    else if (how === 'swing' && m?.swing) {
+      turn.setFromAxisAngle(X, -m.swing);
+      const down = PIVOT - py;
+      position.set(
+        px,
+        PIVOT - down * Math.cos(m.swing) - pz * Math.sin(-m.swing),
+        pz * Math.cos(m.swing) + down * Math.sin(m.swing),
+      );
+    } else if (how === 'sway' && m?.sway) position.x += m.sway * (py - 0.4);
     else if (how === 'wave' && m?.wave) {
       turn.setFromAxisAngle(Z, m.wave);
       position.y += Math.abs(m.wave) * 0.1;

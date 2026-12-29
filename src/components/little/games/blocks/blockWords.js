@@ -19,9 +19,35 @@ export const BLOCK_LINES = Object.freeze([
   'Press the red button!',
   'Tap the bin again to throw it away.',
   'Your shelf is full. Throw one away first.',
+  'Tap again to clear it all!',
+  'Tap a friend, then tap where to go!',
+  'Where shall I go?',
+  'Add a friend to play with it!',
 ]);
-const [start, off, paint, alive, copied, hint, steer, together, turn, pick, line, train, car, boat, ride, button, bin, full] =
-  BLOCK_LINES;
+const [
+  start,
+  off,
+  paint,
+  alive,
+  copied,
+  hint,
+  steer,
+  together,
+  turn,
+  pick,
+  line,
+  train,
+  car,
+  boat,
+  ride,
+  button,
+  bin,
+  full,
+  clear,
+  friend,
+  where,
+  lonely,
+] = BLOCK_LINES;
 
 export const SAY = Object.freeze({
   start,
@@ -39,6 +65,10 @@ export const SAY = Object.freeze({
   button,
   bin,
   full,
+  clear,
+  friend,
+  where,
+  lonely,
   needs: { track: train, road: car, water: boat },
   choose: 'Pick a picture to build!',
   copy: 'Let’s build this picture!',

@@ -583,3 +583,15 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The save** is `<player>_chess_land_v1`. The first time, the stars and an unfinished chess game come over from `<player>_games_table_v1` or `<player>_chess_game_v1`; those two are only read.
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
+
+## v254: Block Builder's friends use what he builds, and Clear
+
+- **Clear** (beside Off): two taps, the second within 4.5 seconds, and Undo brings it all back.
+- **Friends** (`blockFolk.js`, pure): once it is alive, everyone standing on the ground picks something to do, walks there and does it: rides, a swing, a slide, a bed, a button, or saying hello. Each one tries new things first, and only half of them ride at once. He can tap a friend and then tap where to go (`pick`, `send`).
+- **Where they can walk** is `blockWays.js`: round walls and water, through doors, over a road only if they must.
+- **What they can use** is the table `USES` in `blockThings.js`. A new thing needs a line there and nothing else.
+- **What they can ride** is `blockTaxis.js`: anything that goes, bought or built. A ride is asked to come (`ask`), waits (`here`) and is let go (`leave`). Trains, cars and boats on a line are called along it by `call` and `release` in `blockRides.js`. Nobody gets on or off while the child is inside or has just sent it somewhere (`mine`).
+- **Anything can be built on water now, and it floats**: a group whose lowest blocks all stand on water sails (`sail`). With one block on land it is a pier. Only the duck and the penguin can be put in the water themselves.
+- **New pieces:** bike (waits for a rider), sail, swing, bounce. Whatever stands on a moving thing rides along, trees too.
+- Cars and people mind each other: a car stops for anyone in front of it, and people wait for a car to pass.
+- Tests: `test/blockFolk.test.mjs` runs whole boards for minutes with a steady dice.

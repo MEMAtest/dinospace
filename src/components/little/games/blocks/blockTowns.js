@@ -111,3 +111,29 @@ export const harbour = () => [
   b('penguin', 4, 0, 7),
   b('campfire', 6, 0, 9),
 ];
+
+// Somewhere for his friends to play: a pond with a boat he could have built, a bike, a swing...
+const pond = () =>
+  Array.from({ length: 35 }, (_, i) => b('water', i % 7, 0, Math.floor(i / 7))).filter(({ x, z }) => !(x === 6 && z === 0));
+export const playground = () => [
+  ...pond(),
+  b('block', 2, 0, 2, 'orange'),
+  b('block', 3, 0, 2, 'orange'),
+  b('block', 4, 0, 2, 'orange'),
+  b('sail', 3, 1, 2, 'red'),
+  b('swing', 8, 0, 2, 'purple'),
+  b('slide', 8, 0, 5, 'sky', 3),
+  b('bounce', 1, 0, 7, 'pink'),
+  b('campfire', 9, 0, 9),
+  b('wheel', 4, 0, 8),
+  b('block', 5, 0, 8, 'green'),
+  b('wheel', 6, 0, 8),
+  b('chair', 5, 1, 8, 'yellow', 3),
+  b('tree', 9, 0, 0),
+  b('tree', 0, 0, 9),
+  b('flower', 7, 0, 7, 'pink'),
+  b('person', 5, 0, 6, 'blue'),
+  b('person', 3, 0, 9, 'red'),
+  b('robot', 7, 0, 3, 'sky'),
+  b('dog', 2, 0, 5),
+];

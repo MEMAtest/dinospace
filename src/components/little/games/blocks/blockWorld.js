@@ -8,21 +8,24 @@ import { createGlow, createHalos } from './blockGlow.js';
 import { createLife, PRESSABLE, RIDEABLE } from './blockLive.js';
 import { pick, tall } from './blockLogic.js';
 import { drawnOf } from './blockLook.js';
+import { createMarks } from './blockMarks.js';
 import { createScene } from './blockScene.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DROP = 0.09; // seconds between blocks of a ready-made build
 const FALL = 0.22;
 const now = () => performance.now() / 1000;
-const STEERED = new Set(['drive', 'fly', 'hover']);
+const AWAY = 0.45; // seconds it takes to sweep the board clean
+const STEERED = new Set(['drive', 'sail', 'fly', 'hover']);
 
 // onFinger(phase, hit)  a finger while building; returns what to show: { ghosts, marks }
 // onPress(what)         he pressed a button, door, lamp or light while it is alive
 // onRide(riding)        he got into something, or out again
 // onHorn(act)           he tapped the screen from the driver's seat
+// onFolk(what)          what his friends get up to, and what he tells them: picked, sent, cannot...
 export function createBlockWorld(
   canvas,
-  { size, reduced = false, onFinger, onDrop, onPress, onRide, onHorn, onStation, onCouple, onClose, onLost },
+  { size, reduced = false, onFinger, onDrop, onPress, onRide, onHorn, onStation, onCouple, onFolk, onClose, onLost },
 ) {
   const half = size / 2;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -43,7 +46,8 @@ export function createBlockWorld(
     marked = createGlow(scene, half, '#ff3b30', 0.5),
     flash = createGlow(scene, half, '#ffffff', 0.65),
     refused = createGlow(scene, half, '#ff3b30', 0.7);
-  const halos = createHalos(scene, keep);
+  const halos = createHalos(scene, keep),
+    marks = createMarks(scene, half);
   // Shows where he has sent his car.
   const flag = new THREE.Mesh(
     keep(new THREE.TorusGeometry(0.42, 0.09, 8, 28)),
@@ -52,6 +56,11 @@ export function createBlockWorld(
   flag.rotation.x = Math.PI / 2;
   flag.visible = false;
   scene.add(flag);
+  // Round the friend he has picked.
+  const ring = new THREE.Mesh(flag.geometry, keep(new THREE.MeshBasicMaterial({ color: '#ff4fa3' })));
+  ring.rotation.x = Math.PI / 2;
+  ring.visible = false;
+  scene.add(ring);
 
   let blocks = [],
     drawn = [],
@@ -60,6 +69,8 @@ export function createBlockWorld(
     life = null,
     riding = null,
     led = null,
+    chosen = null,
+    sweeping = null,
     flashing = 0,
     refusing = 0,
     falling = new Map();
@@ -88,7 +99,9 @@ export function createBlockWorld(
   // Where a block is now, on screen terms: carried along if something carries it.
   function middleOf(i) {
     const b = drawn[i],
-      actor = life?.actors.get(i);
+      actor = life?.actors.get(i),
+      friend = life?.folk.get(i)?.at;
+    if (friend) return [friend.x - half, friend.y + friend.size * 0.5, friend.z - half];
     let x = b.x + 0.5 + (b.ox ?? 0),
       y = b.y - (b.sink ?? 0) + tall(b.k) / 2,
       z = b.z + 0.5 + (b.oz ?? 0);
@@ -111,7 +124,12 @@ export function createBlockWorld(
     halos.fill(spots);
   }
   function render(t) {
-    if (life) {
+    if (sweeping) {
+      const u = clamp((t - sweeping.began) / AWAY, 0, 1);
+      still.fill(sweeping.drawn, half, { night, motion: () => ({ size: 1 - u, drop: u * u * 3 }) });
+      moving.fill([], half);
+      if (u === 1) sweeping = null;
+    } else if (life) {
       if (refill) still.fill(drawn, half, { night, only: (i) => !movers.has(i) });
       moving.fill(drawn, half, { motion, night, only: (i) => movers.has(i) });
     } else if (refill || falling.size) {
@@ -120,6 +138,10 @@ export function createBlockWorld(
     }
     if (refill || life || falling.size) lights();
     refill = false;
+    marks.show(life?.folk.marks);
+    const who = chosen === null ? null : life?.folk.get(chosen)?.at;
+    ring.visible = Boolean(who);
+    if (who) ring.position.set(who.x - half, 0.1, who.z - half);
     flash.show(flashing > t);
     refused.show(refusing > t);
     renderer.render(scene, camera);
@@ -145,7 +167,7 @@ export function createBlockWorld(
       landed = refill = true;
       onDrop?.(falling.size);
     }
-    if (turning || life || falling.size || landed || dirty || flashing > t || refusing > t) {
+    if (turning || life || sweeping || falling.size || landed || dirty || flashing > t || refusing > t) {
       dirty = false;
       frame = requestAnimationFrame(loop);
     }
@@ -204,28 +226,37 @@ export function createBlockWorld(
 
   // What he is pointing at while things are alive: easy to hit, even when it moves.
   function targetAt(x, y) {
-    const r = canvas.getBoundingClientRect();
+    const r = canvas.getBoundingClientRect(),
+      { folk } = life;
+    const useful = (i) => folk.things.some((o) => o.i === i) || folk.taxis.some((o) => o.has(i));
     let best = null,
       near = Infinity;
     blocks.forEach((b, i) => {
       const actor = life.actors.get(i);
       const canRide = !riding && actor && RIDEABLE.has(actor.act) && life.goes(actor);
-      if (!PRESSABLE.has(b.k) && !canRide) return;
+      const friend = !riding && folk.canPick(i);
+      const wanted = chosen === null ? PRESSABLE.has(b.k) || canRide || friend : i === chosen || folk.canMeet(i) || useful(i);
+      if (!wanted) return;
       spot.set(...middleOf(i));
       const away = spot.distanceTo(camera.position);
       spot.project(camera);
       if (spot.z > 1) return;
-      const reach = clamp((r.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * away)) * 0.75, 30, 90);
+      const reach = clamp(
+        (r.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * away)) * 0.75,
+        chosen === null ? 30 : 20,
+        90,
+      );
       const gap = Math.hypot(r.left + ((spot.x + 1) / 2) * r.width - x, r.top + ((1 - spot.y) / 2) * r.height - y) / reach;
       if (gap < 1 && gap < near) {
         near = gap;
-        best = { i, press: PRESSABLE.has(b.k), actor };
+        best = { i, friend, press: PRESSABLE.has(b.k), actor };
       }
     });
     return best;
   }
   // A finger on the ground tells the nearest car or plane he built where to go.
   function lead(x, y, first) {
+    if (chosen !== null) return false;
     const movers = life.groups.filter((g) => STEERED.has(g.act) && (!riding || g === riding));
     if (!movers.length) return false;
     const [gx, gz] = groundAt(x, y);
@@ -237,10 +268,35 @@ export function createBlockWorld(
     return true;
   }
   let pointing = null;
+  const choose = (i) => {
+    if (chosen !== null) life?.folk.drop(chosen);
+    chosen = i;
+    if (i === null) return;
+    life.folk.pick(i);
+    onFolk?.('picked');
+  };
+  // One tap picks a friend, the next one says where to go. Told to go nowhere, he stays picked.
+  function tell(target, x, y) {
+    if (chosen === null) {
+      if (!target?.friend) return false;
+      choose(target.i);
+      return true;
+    }
+    if (target?.i === chosen) {
+      choose(null);
+      return true;
+    }
+    const [gx, gz] = groundAt(x, y).map(Math.floor);
+    const can = life.folk.send(chosen, target ? { block: target.i } : { cell: [gx, gz] });
+    if (can) chosen = null;
+    onFolk?.(can ? 'sent' : 'cannot');
+    return true;
+  }
   function play(phase, x, y) {
     if (phase === 'down') {
       pointing = targetAt(x, y);
       if (pointing) Object.assign(pointing, { x, y });
+      else if (chosen !== null) return;
       else if (!lead(x, y, true) && riding) onHorn?.(riding.act === 'ride' ? riding.car.train.kind : riding.act);
     } else if (phase === 'move') {
       if (pointing && Math.hypot(x - pointing.x, y - pointing.y) < 26) return;
@@ -250,7 +306,12 @@ export function createBlockWorld(
     } else {
       const target = pointing;
       pointing = null;
-      if (phase === 'cancel' || !target) return;
+      if (phase === 'cancel') return;
+      if (!riding && tell(target, x, y)) {
+        need();
+        return;
+      }
+      if (!target) return;
       if (target.press) {
         const done = life.press(target.i);
         flash.fill(done.list.filter((i) => !life.actors.has(i)).map((i) => blocks[i]));
@@ -293,6 +354,7 @@ export function createBlockWorld(
   const getOut = () => {
     if (!riding) return;
     riding = null;
+    life?.take(null);
     set.setRiding(false);
     view.ride(null);
     view.forget();
@@ -303,6 +365,7 @@ export function createBlockWorld(
     if (life) drawn = drawnOf(blocks);
     life = null;
     led = null;
+    chosen = null;
     flag.visible = false;
     refill = true;
     lookAgain();
@@ -312,7 +375,8 @@ export function createBlockWorld(
 
   // Small pictures of lists of blocks, drawn with the same pieces as the board.
   function pictures(lists, px = 160, angle = 0.55) {
-    const hidden = [set.board, halos.points, flag].map((thing) => [thing, thing.visible]);
+    marks.show();
+    const hidden = [set.board, halos.points, flag, ring].map((thing) => [thing, thing.visible]);
     hidden.forEach(([thing]) => {
       thing.visible = false;
     });
@@ -367,6 +431,8 @@ export function createBlockWorld(
     setBlocks(next, build = false) {
       if (next === blocks) return;
       falling = new Map();
+      // All gone: the old ones fly up and away.
+      sweeping = !next.length && blocks.length && !build && !reduced ? { drawn, began: now() } : null;
       if (build && !reduced) {
         const t = now(),
           gap = Math.min(DROP, 6 / Math.max(1, next.length));
@@ -400,11 +466,17 @@ export function createBlockWorld(
       falling = new Map();
       show(null);
       drawn = drawnOf(blocks, true);
-      life = createLife(blocks, size, { onStation: () => riding?.act === 'ride' && onStation?.(), onCouple });
+      life = createLife(blocks, size, { onStation: () => riding?.act === 'ride' && onStation?.(), onCouple, onFolk });
       movers = new Set(blocks.map((_, i) => i).filter((i) => life.motion(i)));
       refill = true;
       lookAgain();
-      return { acts: life.acts, rides: life.vehicles().length, buttons: blocks.filter((b) => b.k === 'switch').length };
+      return {
+        acts: life.acts,
+        rides: life.vehicles().length,
+        buttons: blocks.filter((b) => b.k === 'switch').length,
+        folk: life.folk.folk.length,
+        fun: life.folk.things.length + life.folk.taxis.length,
+      };
     },
     // Gets into something that moves, or the next one along. Null gets out.
     ride(group = undefined) {
@@ -417,6 +489,8 @@ export function createBlockWorld(
       const next = group ?? all[(all.indexOf(riding) + 1) % all.length];
       if (!next) return;
       riding = next;
+      choose(null);
+      life.take(next);
       led = null;
       flag.visible = false;
       set.setRiding(true);
@@ -453,7 +527,7 @@ export function createBlockWorld(
       stopWatching();
       document.removeEventListener('visibilitychange', wake);
       canvas.removeEventListener('webglcontextlost', lost);
-      [still, moving, ghost, picked, marked, flash, refused, set].forEach((thing) => thing.dispose());
+      [still, moving, ghost, picked, marked, flash, refused, marks, set].forEach((thing) => thing.dispose());
       renderer.dispose();
     },
   };
@@ -461,6 +535,14 @@ export function createBlockWorld(
   // Numbers for checking from outside.
   canvas.blockStats = () => ({
     poses: life?.groups.map((g) => ({ act: g.act, led: Boolean(g.guide), kind: blocks[g.list[0]].k, ...g.pose })),
+    folk: life?.folk.folk.map((f) => ({
+      i: f.i,
+      k: blocks[f.i].k,
+      state: f.state,
+      on: f.plan?.thing?.b.k ?? f.plan?.taxi?.id,
+      ...f.at,
+    })),
+    chosen,
     riding: riding && { act: riding.act, ...life.seat(riding) },
     calls: renderer.info.render.calls,
     triangles: renderer.info.render.triangles,

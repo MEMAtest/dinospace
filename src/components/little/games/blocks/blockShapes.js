@@ -87,6 +87,7 @@ export const SHAPES = {
   cone: () => new THREE.CylinderGeometry(0.22, 0.5, 1, 12),
   tip: () => new THREE.ConeGeometry(0.5, 1, 10),
   ball: () => new THREE.SphereGeometry(0.5, 12, 9),
+  ring: () => new THREE.TorusGeometry(0.44, 0.075, 8, 22),
   wedge,
   spike,
   bridge,

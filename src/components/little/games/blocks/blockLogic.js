@@ -9,6 +9,8 @@ const key = (x, y, z) => `${x},${y},${z}`;
 // Flat pieces have a layer of their own, so a train can stand on its track.
 export const flatKey = (x, y, z) => `~${x},${y},${z}`;
 const shares = (kind) => Boolean(PIECE[kind]?.rides || PIECE[kind]?.open);
+// Anything can be built on water, and it floats. Only friends who cannot swim stay out of it.
+const together = (kind, flat) => shares(kind) || (flat === 'water' && (!PIECE[kind].friend || Boolean(PIECE[kind].swims)));
 
 export function occupied(blocks) {
   const map = new Map();
@@ -26,11 +28,12 @@ export function fits(blocks, b, size, used = occupied(blocks)) {
   if (b.x < 0 || b.z < 0 || b.y < 0 || b.x >= size || b.z >= size || b.y + tall(b.k) > MAX_HEIGHT) return false;
   if (piece.flat) {
     const there = blocks[used.get(key(b.x, b.y, b.z))];
-    return !used.has(flatKey(b.x, b.y, b.z)) && (!there || (there.y === b.y && shares(there.k)));
+    return !used.has(flatKey(b.x, b.y, b.z)) && (!there || (there.y === b.y && together(there.k, b.k)));
   }
   for (let h = 0; h < tall(b.k); h += 1) {
     if (used.has(key(b.x, b.y + h, b.z))) return false;
-    if (used.has(flatKey(b.x, b.y + h, b.z)) && (h > 0 || !shares(b.k))) return false;
+    const under = used.get(flatKey(b.x, b.y + h, b.z));
+    if (under !== undefined && (h > 0 || !together(b.k, blocks[under]?.k))) return false;
   }
   return true;
 }
@@ -165,7 +168,7 @@ export function touching(blocks, start, glue = () => true, used = occupied(block
 }
 
 // Blocks that touch move as one thing. Friends, trees and trains never glue things
-// together, but friends sitting on top ride along.
+// together, but whatever stands on top rides along. What stands only on water sails.
 export function groups(blocks) {
   const used = occupied(blocks);
   const glued = (b) => !PIECE[b.k].friend && !PIECE[b.k].loose;
@@ -179,7 +182,7 @@ export function groups(blocks) {
   });
   blocks
     .map((b, i) => [b, i])
-    .filter(([b]) => PIECE[b.k].friend)
+    .filter(([b]) => PIECE[b.k].friend || (PIECE[b.k].loose && !PIECE[b.k].flat && !PIECE[b.k].rides))
     .sort(([a], [b]) => a.y - b.y)
     .forEach(([b, i]) => {
       const under = used.get(key(b.x, b.y - 1, b.z));
@@ -187,16 +190,23 @@ export function groups(blocks) {
       if (group) group.push(i);
     });
   return out.map((list) => {
-    const kinds = new Set(list.map((i) => blocks[i].k));
+    const kinds = new Set(list.map((i) => blocks[i].k)),
+      low = Math.min(...list.map((i) => blocks[i].y));
+    const afloat = list.every((i) => {
+      const { x, y, z } = blocks[i];
+      return y > low || blocks[used.get(flatKey(x, y, z))]?.k === 'water';
+    });
     const act = kinds.has('jet')
       ? 'fly'
       : kinds.has('prop')
         ? 'hover'
-        : kinds.has('wheel')
-          ? 'drive'
-          : kinds.has('face')
-            ? 'walk'
-            : 'stay';
+        : afloat
+          ? 'sail'
+          : kinds.has('wheel')
+            ? 'drive'
+            : kinds.has('face')
+              ? 'walk'
+              : 'stay';
     return { list, act };
   });
 }

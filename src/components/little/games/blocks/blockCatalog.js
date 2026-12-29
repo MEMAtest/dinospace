@@ -39,6 +39,7 @@ export const SHELVES = Object.freeze([
 // bed     how high the thing on top sits, when that is not the top of the square
 // loose   never glues its neighbours together
 // friend  walks about
+// swims   is happy in the water
 // works   what a switch can do with it
 const shelf = (id, list) => list.map((piece) => ({ shelf: id, ...piece }));
 export const PIECES = Object.freeze([
@@ -67,10 +68,12 @@ export const PIECES = Object.freeze([
     { id: 'signal', word: 'Light', tall: 2, fixed: 'white', loose: true, works: 'signal' },
     { id: 'road', word: 'Road', fixed: 'black', flat: true, loose: true },
     { id: 'car', word: 'Car', rides: 'road', loose: true, bed: 0.72 },
+    { id: 'bike', word: 'Bike', rides: 'road', loose: true, bed: 0.62 },
     { id: 'bus', word: 'Bus', rides: 'road', loose: true },
     { id: 'lorry', word: 'Truck', rides: 'road', loose: true, bed: 0.42 },
     { id: 'water', word: 'Water', fixed: 'sky', flat: true, loose: true },
     { id: 'boat', word: 'Boat', rides: 'water', loose: true, bed: 0.36 },
+    { id: 'sail', word: 'Sail', tall: 2 },
     { id: 'wheel', word: 'Wheel', fixed: 'white' },
     { id: 'wing', word: 'Wing' },
     { id: 'jet', word: 'Jet', fixed: 'white', works: 'jet' },
@@ -96,6 +99,8 @@ export const PIECES = Object.freeze([
     { id: 'bath', word: 'Bath', fixed: 'white', bed: 0.3 },
     { id: 'books', word: 'Books', fixed: 'brown' },
     { id: 'slide', word: 'Slide' },
+    { id: 'swing', word: 'Swing', tall: 2, loose: true },
+    { id: 'bounce', word: 'Bounce', loose: true },
     { id: 'gift', word: 'Present' },
   ]),
   ...shelf('friend', [
@@ -103,8 +108,8 @@ export const PIECES = Object.freeze([
     { id: 'dog', word: 'Dog', fixed: 'brown', friend: true },
     { id: 'cat', word: 'Cat', fixed: 'orange', friend: true },
     { id: 'cow', word: 'Cow', fixed: 'white', friend: true },
-    { id: 'duck', word: 'Duck', fixed: 'yellow', friend: true },
-    { id: 'penguin', word: 'Penguin', fixed: 'black', friend: true },
+    { id: 'duck', word: 'Duck', fixed: 'yellow', friend: true, swims: true },
+    { id: 'penguin', word: 'Penguin', fixed: 'black', friend: true, swims: true },
     { id: 'dino', word: 'Dino', friend: true },
     { id: 'robot', word: 'Robot', friend: true },
     { id: 'face', word: 'Face' },

@@ -22,10 +22,12 @@ const cellAt = (line, y, size) => {
 export function landing({ blocks, size, piece, colour, hand }, hit) {
   if (!hit) return null;
   const kind = PIECE[piece];
+  // Put on something that goes, a friend looks the way it goes.
+  const ride = kind.friend && hit.index >= 0 && PIECE[blocks[hit.index].k].rides ? (blocks[hit.index].r + 3) % 4 : null;
   const make = ([x, y, z]) => {
     const b = { k: piece, x, y, z, c: kind.fixed ?? colour, r: 0, ...(kind.flat && piece !== 'water' ? { l: 0 } : {}) };
     const turned = hand?.k === piece ? hand.r : null;
-    b.r = (kind.rides ? facing(blocks, b) : null) ?? turned ?? turnFor(blocks, piece, x, y, z, size);
+    b.r = (kind.rides ? facing(blocks, b) : null) ?? turned ?? ride ?? turnFor(blocks, piece, x, y, z, size);
     return canPlace(blocks, b, size) ? b : null;
   };
   const first = make(hit.cell);

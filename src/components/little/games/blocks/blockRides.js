@@ -4,6 +4,7 @@ import { flatKey, occupied, tall } from './blockLogic.js';
 import { facing, formOf, joins, WAYS } from './blockTracks.js';
 
 const SPEED = { track: 1.9, road: 1.7, water: 1.1 };
+const HELD = 0.15; // seconds between looks, while it is asked to wait
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const angleBetween = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const wayOf = (from, to) => WAYS.findIndex(([dx, dz]) => dx === Math.sign(to.x - from.x) && dz === Math.sign(to.z - from.z));
@@ -126,6 +127,14 @@ export function createRides(blocks, { closed = () => false, onStation, onCouple,
   };
   const busy = (cell, me) => trains.some((other) => other !== me && cellsOf(other).has(cell));
 
+  // How many squares it is from this one to every other one on the same line.
+  function farFrom(flat) {
+    const far = new Map([[flat, 0]]);
+    for (const at of far.keys())
+      for (const next of net.get(at)) if (next !== undefined && !far.has(next)) far.set(next, far.get(at) + 1);
+    return far;
+  }
+
   // Straight on if it can, and now and then a turning.
   function wayOn(train, at) {
     const list = net.get(at),
@@ -136,6 +145,8 @@ export function createRides(blocks, { closed = () => false, onStation, onCouple,
     const ways = [0, 1, 2, 3].filter((d) => d !== from && list[d] !== undefined);
     if (!ways.length) return before === undefined ? list[from] : undefined;
     const straight = (from + 2) % 4;
+    // Somebody is waiting for it: the shortest way there.
+    if (train.call?.has(at)) return list[ways.reduce((a, d) => (train.call.get(list[d]) < train.call.get(list[a]) ? d : a))];
     const stay = train.kind === 'water' ? 0.8 : 0.6;
     if (ways.includes(straight) && (ways.length === 1 || random() < stay)) return list[straight];
     const turns = ways.filter((d) => d !== straight);
@@ -215,7 +226,14 @@ export function createRides(blocks, { closed = () => false, onStation, onCouple,
         }
         // In the middle of a square: a station, a red light, or something in the way?
         const cell = train.trail[j];
+        train.here = false;
         if (train.s < middle + 1e-6) {
+          if (train.parked || train.call?.get(cell) === 0) {
+            train.held = undefined;
+            train.here = true;
+            train.wait = HELD;
+            break;
+          }
           if (stations.has(cell) && !train.seen.has(cell)) {
             train.seen.add(cell);
             train.wait = 1.7;
@@ -294,5 +312,22 @@ export function createRides(blocks, { closed = () => false, onStation, onCouple,
     }
   }
   const canGo = (train) => train.cars.some((car) => net.get(under.get(car.i)).some((j) => j !== undefined));
-  return { trains, parked, step, canGo, onNet: (i) => under.has(i) };
+  return {
+    trains,
+    parked,
+    step,
+    canGo,
+    farFrom,
+    onNet: (i) => under.has(i),
+    flatOf: (train) => train.trail[Math.floor(train.s)],
+    // Asks it to come to this square and wait there, until it is let go.
+    call(train, flat) {
+      train.call = farFrom(flat);
+      train.wait = Math.min(train.wait, HELD);
+    },
+    isHeld: (train) => Boolean(train.here && train.call?.get(train.trail[Math.floor(train.s)]) === 0),
+    release(train) {
+      train.call = undefined;
+    },
+  };
 }
