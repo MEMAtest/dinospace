@@ -18,18 +18,59 @@ const cellAt = (line, y, size) => {
   return x >= 0 && z >= 0 && x < size && z < size ? [x, y, z] : null;
 };
 
+// How far along his finger's line it meets this box, or Infinity.
+const meets = ({ origin, dir }, [x, y, z], high = 1, more = 0) => {
+  let near = -Infinity,
+    far = Infinity;
+  [x, y, z].forEach((low, i) => {
+    const d = Math.abs(dir[i]) < 1e-6 ? 1e-6 : dir[i];
+    const a = (low - more - origin[i]) / d,
+      b = (low + (i === 1 ? high : 1) + more - origin[i]) / d;
+    near = Math.max(near, Math.min(a, b));
+    far = Math.min(far, Math.max(a, b));
+  });
+  return near <= far && far > 0 ? near : Infinity;
+};
+
+// A hole he has to mend, or the place the bulb shows: pointing at it means that place, and not what is behind it.
+function meant({ blocks, piece, gaps = [], shown }, hit, line, make) {
+  const under = blocks[hit?.index];
+  const first = under ? meets(line, [under.x, under.y, under.z], tall(under.k)) : Infinity;
+  if (shown?.k === piece) {
+    const at = [shown.x, shown.y, shown.z];
+    // Even when something stands in front of it: the bulb shines through.
+    const b = meets(line, at, tall(piece), 0.25) < Infinity && make(at);
+    if (b) return b;
+  }
+  const [near] = gaps
+    .map((at) => [meets(line, at), at])
+    .filter(([far]) => far < Infinity && far <= first)
+    .sort((a, z) => a[0] - z[0]);
+  if (!near) return null;
+  // What is in the middle of a hole has nothing to hold on to yet, so the nearest one that has comes first.
+  const away = (at) => Math.hypot(...at.map((v, i) => v - near[1][i]));
+  for (const at of [...gaps].sort((a, z) => away(a) - away(z))) {
+    const b = make(at);
+    if (b) return b;
+  }
+  return null;
+}
+
 // The block that would go down here. If it does not fit where he points, it goes on top.
-export function landing({ blocks, size, piece, colour, hand }, hit) {
-  if (!hit) return null;
+export function landing(state, hit, line) {
+  const { blocks, size, piece, colour, hand } = state;
+  if (!hit && !line) return null;
   const kind = PIECE[piece];
   // Put on something that goes, a friend looks the way it goes.
-  const ride = kind.friend && hit.index >= 0 && PIECE[blocks[hit.index].k].rides ? (blocks[hit.index].r + 3) % 4 : null;
+  const ride = kind.friend && hit?.index >= 0 && PIECE[blocks[hit.index].k].rides ? (blocks[hit.index].r + 3) % 4 : null;
   const make = ([x, y, z]) => {
     const b = { k: piece, x, y, z, c: kind.fixed ?? colour, r: 0, ...(kind.flat && piece !== 'water' ? { l: 0 } : {}) };
     const turned = hand?.k === piece ? hand.r : null;
     b.r = (kind.rides ? facing(blocks, b) : null) ?? turned ?? ride ?? turnFor(blocks, piece, x, y, z, size);
     return canPlace(blocks, b, size) ? b : null;
   };
+  const close = line && meant(state, hit, line, make);
+  if (close || !hit) return close || null;
   const first = make(hit.cell);
   if (first || hit.index < 0) return first;
   const under = blocks[hit.index];
@@ -46,13 +87,13 @@ export function createHand({ now, change, setPicks, sound, touched }) {
   let stroke = null;
 
   const build = {
-    down: (hit) => {
-      const b = landing(now(), hit);
+    down: (hit, line) => {
+      const b = landing(now(), hit, line);
       if (b && LINES.has(b.k)) stroke = { cell: [b.x, b.y, b.z], laid: false, piece: b };
       return { ghosts: b ? [b] : [] };
     },
     move: (hit, line) => {
-      if (!stroke) return build.down(hit);
+      if (!stroke) return build.down(hit, line);
       const { blocks, size } = now();
       const under = blocks[hit?.index];
       let to = cellAt(line, stroke.cell[1], size);
@@ -73,7 +114,7 @@ export function createHand({ now, change, setPicks, sound, touched }) {
       stroke.cell = [end.x, end.y, end.z];
       return { ghosts: [] };
     },
-    up: (hit) => {
+    up: (hit, line) => {
       const state = now();
       if (stroke?.laid) {
         const [x, y, z] = stroke.cell;
@@ -82,7 +123,7 @@ export function createHand({ now, change, setPicks, sound, touched }) {
         if (joined !== state.blocks) change(joined, { same: true });
         return null;
       }
-      const b = stroke?.piece ?? landing(state, hit);
+      const b = stroke?.piece ?? landing(state, hit, line);
       const next = b && (LINES.has(b.k) ? add(state.blocks, b, state.size) : [...state.blocks, b]);
       if (!next) {
         sound('oops');

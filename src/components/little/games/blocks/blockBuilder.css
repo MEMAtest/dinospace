@@ -155,10 +155,11 @@
 @media (max-width:480px) and (orientation:portrait){
   .bk{--tool:58px}
   .bk-right{gap:4px}
-  .bk-places{gap:3px}
-  .bk-places .bk-tool{width:56px;flex:0 1 56px;border-radius:16px}
-  .bk-top{gap:3px}
-  .bk-top .game-back-button{min-width:48px;padding-inline:4px;gap:2px}
+  .bk-places{gap:2px;flex:1 1 auto;justify-content:center}
+  .bk-places .bk-tool{width:56px;min-width:44px;flex:0 1 56px;border-radius:14px;border-width:2px}
+  .bk-places .bk-tool b{font-size:10.5px;letter-spacing:-.2px}
+  .bk-top{gap:2px}
+  .bk-top .game-back-button{min-width:44px;max-width:64px;padding-inline:3px;gap:1px;font-size:12px}
   .bk-sound{width:44px;height:44px}
   .bk-colour{width:50px;height:48px}
   .bk-colour i{width:34px;height:34px}

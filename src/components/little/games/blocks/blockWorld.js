@@ -47,7 +47,8 @@ export function createBlockWorld(
   const picked = createGlow(scene, half, '#ffe600', 0.5),
     marked = createGlow(scene, half, '#ff3b30', 0.5),
     flash = createGlow(scene, half, '#ffffff', 0.65),
-    refused = createGlow(scene, half, '#ff3b30', 0.7);
+    refused = createGlow(scene, half, '#ff3b30', 0.7),
+    bulb = createGlow(scene, half, '#ffe600', 0.55, true);
   const halos = createHalos(scene, keep),
     marks = createMarks(scene, half);
   // Shows where he has sent his car.
@@ -191,7 +192,7 @@ export function createBlockWorld(
     }
   };
   const lookAgain = () => {
-    view.watch(blocks, {
+    view.watch([...blocks, ...(shown?.lit ?? [])], {
       flying: Boolean(life?.groups.some((g) => g.act === 'fly' || g.act === 'hover')),
     });
     need();
@@ -227,6 +228,8 @@ export function createBlockWorld(
     shown = preview;
     ghost.fill(drawnOf(preview?.ghosts ?? []), half);
     marked.fill((preview?.marks ?? []).map((i) => blocks[i]).filter(Boolean));
+    bulb.fill(preview?.lit ?? []);
+    if (preview?.lit) lookAgain(); // it may be up in the air, out of sight
     need();
   };
   const build = (phase, x, y) => {
@@ -396,6 +399,7 @@ export function createBlockWorld(
     ghost.fill([], half);
     moving.fill([], half);
     marked.fill([]);
+    bulb.fill([]);
     renderer.setPixelRatio(1);
     renderer.setSize(px, px, false);
     camera.aspect = 1;
@@ -510,8 +514,9 @@ export function createBlockWorld(
       onRide?.(true);
       need();
     },
-    preview(block) {
-      show({ ghosts: block ? [block] : [] });
+    // `bright`: the bulb shows it, so it has to stand out from everything round it.
+    preview(block, bright) {
+      show({ ghosts: block ? [block] : [], lit: block && bright ? [block] : undefined });
     },
     flag(index) {
       show({ marks: [index] });
@@ -539,7 +544,7 @@ export function createBlockWorld(
       stopWatching();
       document.removeEventListener('visibilitychange', wake);
       canvas.removeEventListener('webglcontextlost', lost);
-      [still, moving, ghost, picked, marked, flash, refused, marks, set].forEach((thing) => thing.dispose());
+      [still, moving, ghost, picked, marked, bulb, flash, refused, marks, set].forEach((thing) => thing.dispose());
       renderer.dispose();
     },
   };

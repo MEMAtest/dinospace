@@ -1,7 +1,8 @@
 // Little missions, easiest first. Each one has a place with something missing, one way to do it
 // (`plan`, in the order it is built), and what must happen (`goal`, see blockGoals.js).
+import { PIECE } from './blockCatalog.js';
 import { castle, b, globe, lake, span } from './blockKitPlans.js';
-import { fits } from './blockLogic.js';
+import { fits, flatKey, occupied, tall } from './blockLogic.js';
 import { isLive, progress } from './blockGoals.js';
 import { MISSION_LINES } from './blockWords.js';
 import { lay } from './blockTracks.js';
@@ -454,10 +455,31 @@ const has = (blocks, o) => blocks.some((a) => same(a, o));
 // What the mission needs stays where it is: he can paint it and build on it, but not lose it.
 export const keepsScene = (mission, blocks) => mission.scene.every((o) => has(blocks, o));
 
-// How far he is. `missing` is what is left of one way to do it, as far as it still fits.
+// Something else stands where this has to go.
+function inTheWay(used, o) {
+  if (PIECE[o.k].flat) return used.get(flatKey(o.x, o.y, o.z));
+  for (let h = 0; h < tall(o.k); h += 1) if (used.has(`${o.x},${o.y + h},${o.z}`)) return used.get(`${o.x},${o.y + h},${o.z}`);
+  return undefined;
+}
+
+// How far he is. `missing` is what is left of one way to do it, as far as it still fits, and `extra` what is
+// in the way of that. `spare` is everything else he added: fine, unless it does not work.
 export function standing(mission, blocks, size, won) {
   const missing = mission.plan.filter((o) => !has(blocks, o) && fits(blocks, o, size));
   const seen = progress(mission.goal, blocks, size);
   const [found, total] = seen ?? [0, 0];
-  return { found, total, missing, extra: [], live: isLive(mission.goal), done: won || Boolean(seen && found === total) };
+  const live = isLive(mission.goal),
+    used = occupied(blocks);
+  const added = (i) => i !== undefined && !has(mission.scene, blocks[i]) && !has(mission.plan, blocks[i]);
+  const blocked = mission.plan.filter((o) => !has(blocks, o)).map((o) => inTheWay(used, o));
+  return {
+    found,
+    total,
+    missing,
+    // While he can still do it in his own way, nobody complains.
+    extra: live || !missing.length ? [...new Set(blocked.filter(added))] : [],
+    spare: blocks.map((_, i) => i).filter(added),
+    live,
+    done: won || Boolean(seen && found === total),
+  };
 }

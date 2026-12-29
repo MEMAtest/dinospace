@@ -79,6 +79,8 @@ export default function BlockBuilder({
   const history = useRef({}),
     dropIn = useRef(false),
     last = useRef(-1),
+    shown = useRef(null), // the block the bulb shows
+    tried = useRef(false), // he pressed Go, and it is still like this
     told = useRef(new Set()),
     waking = useRef(null),
     noisy = useRef(0);
@@ -98,9 +100,15 @@ export default function BlockBuilder({
   const going = Boolean(alive);
   // Building together: the next block glows, and a tap anywhere adds it.
   const together = Boolean(copying) && !big;
+  // Holes he can put anything in; his blocks go in there, and never through them.
+  const gaps = useMemo(() => {
+    const goal = !together && !done && mission?.goal;
+    if (goal?.do !== 'fill' || goal.k) return undefined;
+    return goal.cells.filter(([x, y, z]) => !copying.blocks.some((b) => b.x === x && b.y === y && b.z === z));
+  }, [together, done, mission, copying]);
   const nextOne = (together && !done && result.missing[0]) || null;
   // Everything is there; now it has to come alive.
-  const ready = Boolean(mission) && !done && result.live && !result.missing.length;
+  const ready = Boolean(mission) && !done && result.live && !result.missing.length && !result.extra.length;
 
   const sound = useRef(soundOn);
   useEffect(() => {
@@ -141,6 +149,7 @@ export default function BlockBuilder({
   };
 
   const rest = () => {
+    shown.current = null;
     clearTimeout(waking.current);
     world.current?.live(false);
     setAlive(null);
@@ -193,8 +202,8 @@ export default function BlockBuilder({
 
   // Every change can be undone, and is saved at once. A line drawn in one go is one change.
   const change = (next, { same = false, last: at = -1, picks: after = NONE, turned: byHand = false } = {}) => {
-    // What a mission is about cannot be thrown away.
-    if (mission && !keepsScene(mission, next)) {
+    // What a mission is about cannot be thrown away, and what is finished stays as it is.
+    if (done || (mission && !keepsScene(mission, next))) {
       playSfx?.('oops');
       return;
     }
@@ -204,6 +213,8 @@ export default function BlockBuilder({
       setUndoable(history.current[context].length);
     }
     last.current = at;
+    shown.current = null;
+    tried.current = false;
     board.current = { blocks: next, picks: after };
     setPicks(after);
     setAlive(null);
@@ -214,16 +225,30 @@ export default function BlockBuilder({
     if (!copying) return;
     const now = mission ? standing(mission, next, size) : compare(copying.target, next, size);
     if (now.done) win(copying, next);
-    else if (mission && now.live && !now.missing.length && result.missing.length) say(SAY.press);
+    else if (mission && now.live && !now.missing.length && !now.extra.length && result.missing.length) say(SAY.press);
   };
 
   useEffect(() => {
     act.current = {
-      now: () => ({ ...board.current, size, tool, piece, colour, hand, next: nextOne, locked: done }),
+      now: () => ({
+        ...board.current,
+        size,
+        tool,
+        piece,
+        colour,
+        hand,
+        next: nextOne,
+        gaps,
+        shown: shown.current,
+        locked: done || (together && !nextOne),
+      }),
       change,
       picks: choosePicks,
       sound: (name) => playSfx?.(name),
-      touched: () => setTouched(true),
+      touched: () => {
+        setTouched(true);
+        if (together && ready) say(SAY.press);
+      },
       drop: (left) => {
         if (left % 4 === 0) playSfx?.(left ? 'tap' : 'sparkle');
       },
@@ -395,6 +420,7 @@ export default function BlockBuilder({
       playSfx?.('tap');
       return;
     }
+    tried.current = true;
     if (!blocks.length) {
       playSfx?.('oops');
       say(SAY.start);
@@ -528,16 +554,17 @@ export default function BlockBuilder({
   // The bulb shows the next block to add, or the one that does not belong.
   const hint = () => {
     if (!result || done) return;
-    if (mission && !result.missing.length) {
+    const wrong = [...result.extra, ...(tried.current && !result.missing.length ? result.spare : [])].at(-1);
+    if (mission && !result.missing.length && wrong === undefined) {
       say(result.live ? SAY.press : mission.say);
       return;
     }
     rest();
     say(SAY.hint);
     playSfx?.('sparkle');
-    if (result.extra.length) {
+    if (wrong !== undefined) {
       setTool('off');
-      world.current?.flag(result.extra[0]);
+      world.current?.flag(wrong);
       return;
     }
     const next = result.missing[0];
@@ -546,7 +573,8 @@ export default function BlockBuilder({
     if (mission) setShelf(PIECE[next.k].shelf);
     setHand(mission ? { k: next.k, r: next.r } : null);
     if (!PIECE[next.k].fixed) setColour(next.c);
-    world.current?.preview(next);
+    shown.current = next;
+    world.current?.preview(next, true);
   };
   const turnView = (by) => () => {
     world.current?.turn(by * (Math.PI / 4));
@@ -710,7 +738,8 @@ export default function BlockBuilder({
       </main>
 
       <SideTools
-        {...{ tool, going, undoable, ready }}
+        {...{ tool, going, ready }}
+        undoable={done ? 0 : undoable}
         clearing={clearing > 0}
         empty={!blocks.length || done || blocks.length === mission?.scene.length}
         onUndo={undo}

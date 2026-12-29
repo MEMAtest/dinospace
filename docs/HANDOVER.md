@@ -592,6 +592,8 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **Four new places** (castle, sky, sea, snow). Their pictures are drawn, not photographed or generated.
 - **Ready-made places** for each box are in `blockKitPlans.js`, and open in their own place.
 - **Missions** (`blockMissions.js`): a place with something missing, one way to do it (`plan`) and a goal (`blockGoals.js`). Anything that meets the goal counts, not only the plan. `eager` sends the one it is about there first. The little one gets the plan block by block, as in Build; the big one builds freely and has the bulb. What the mission is about (`scene`) cannot be taken away, and Clear goes back to it. Nothing plays by itself: he presses Go.
+- **The bulb** glows yellow through everything, stays in view, and a tap near it lands exactly there. It points out what is in the way, and after a Go that did not work also whatever else he added. In a hole to mend, blocks go into the hole and never through it (`meant` in `blockHand.js`).
+- The little one can only add what belongs, so he can never get stuck; when all is there, a tap says to press Go. A won board is locked.
 - A finished mission joins his builds, like a copied picture. The shelf now holds 40.
 - Tests: `test/blockMissions.test.mjs` plays every mission on both boards.
 

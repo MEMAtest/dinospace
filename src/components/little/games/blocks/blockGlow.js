@@ -3,9 +3,16 @@ import * as THREE from 'three';
 import { PIECE } from './blockCatalog.js';
 import { tall } from './blockLogic.js';
 
-export function createGlow(parent, half, colour, opacity) {
+// `through`: seen even when something stands in front of it.
+export function createGlow(parent, half, colour, opacity, through = false) {
   const geometry = new THREE.BoxGeometry(1.1, 1, 1.1);
-  const material = new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity, depthWrite: false });
+  const material = new THREE.MeshBasicMaterial({
+    color: colour,
+    transparent: true,
+    opacity,
+    depthWrite: false,
+    depthTest: !through,
+  });
   let mesh = null,
     room = 0;
   const spot = new THREE.Matrix4();
