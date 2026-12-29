@@ -5,7 +5,7 @@ import { createKid } from '../time/dayKids.js';
 import { ACT_MAKERS } from './acts/index.js';
 import { actTools } from './acts/actTools.js';
 import { STOPS } from './carnivalPlan.js';
-import { FAIR, RING, ROAD, SNOW_SKY, buildCarnivalStreet, middleOf } from './carnivalStreet.js';
+import { FAIR, LATE_SKY, RING, ROAD, SNOW_SKY, buildCarnivalStreet, middleOf } from './carnivalStreet.js';
 import { buildFloat } from './floats.js';
 
 export const STEPS = 8; // beats of the drum from one stop to the next
@@ -94,7 +94,7 @@ export function createCarnivalWorld(canvas, { reduced = false, onLost, on } = {}
     big = amari;
     stop = at;
     views = new Map();
-    stage.sky(place === 'snow' ? 'snowy' : place, place === 'snow' ? SNOW_SKY : undefined);
+    stage.sky(place === 'snow' ? 'snowy' : place, { snow: SNOW_SKY, night: LATE_SKY }[place]);
     street = buildCarnivalStreet(stage, place, (id) => {
       const g = tools.friend(id);
       g.userData = {};
