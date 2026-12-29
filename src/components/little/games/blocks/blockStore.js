@@ -88,7 +88,7 @@ export function without(save, id) {
 
 // A picture he is copying is kept as he goes. Once finished it joins his shelf.
 export const withCopy = (save, id, blocks) => ({ copies: { ...save.copies, [id]: blocks } });
-export function withFinished(save, id, blocks, at = Date.now()) {
+export function withFinished(save, id, blocks, at = Date.now(), world = 'meadow') {
   const copies = { ...save.copies },
     plain = JSON.stringify(blocks);
   delete copies[id];
@@ -96,7 +96,7 @@ export function withFinished(save, id, blocks, at = Date.now()) {
   // One he has changed since is his; the new one goes beside it.
   let name = `copy-${id}`;
   for (let n = 2; save.items[name]; n += 1) name = `copy-${id}-${n}`;
-  return { copies, items: { ...save.items, [name]: { world: 'meadow', at, blocks } } };
+  return { copies, items: { ...save.items, [name]: { world, at, blocks } } };
 }
 
 // ---- reading and writing -----------------------------------------------------
@@ -104,7 +104,7 @@ function common(raw, save) {
   if (Object.hasOwn(WORLD, raw.world)) save.world = raw.world;
   save.night = raw.night === true;
   save.cheered = raw.cheered === true;
-  if (Array.isArray(raw.done)) save.done = raw.done.filter((id) => typeof id === 'string').slice(0, 40);
+  if (Array.isArray(raw.done)) save.done = raw.done.filter((id) => typeof id === 'string').slice(0, 120);
   return save;
 }
 // Before the shelf there was one build in each world, and the one before it.
@@ -139,7 +139,7 @@ export function readSave(playerId, size, storage) {
     const blocks = unpack(item.blocks, size);
     if (blocks.length) save.items[id] = { world: item.world, at: Number.isFinite(item.at) ? item.at : 0, blocks };
   }
-  for (const [id, list] of Object.entries(raw.copies ?? {}).slice(0, 40)) {
+  for (const [id, list] of Object.entries(raw.copies ?? {}).slice(0, 120)) {
     const blocks = unpack(list, size);
     if (/^[a-z0-9-]{1,40}$/.test(id) && blocks.length) save.copies[id] = blocks;
   }

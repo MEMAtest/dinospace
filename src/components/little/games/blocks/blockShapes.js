@@ -77,6 +77,24 @@ const ties = () =>
     }),
   );
 
+// The front of a ship: straight at the back, and a rounded point along +x.
+const bow = () => {
+  const geo = cut((s) => {
+    s.moveTo(-0.5, -0.5);
+    s.quadraticCurveTo(0.3, -0.5, 0.5, 0);
+    s.quadraticCurveTo(0.3, 0.5, -0.5, 0.5);
+    s.closePath();
+  }, 12);
+  geo.rotateX(-Math.PI / 2);
+  return geo;
+};
+const upsideDown = (geo) => geo.rotateX(Math.PI);
+const facets = (geo) => {
+  const flat = geo.index ? geo.toNonIndexed() : geo;
+  flat.computeVertexNormals();
+  return flat;
+};
+
 export const SHAPES = {
   box: () => new THREE.BoxGeometry(1, 1, 1),
   glow: () => new THREE.BoxGeometry(1, 1, 1),
@@ -96,6 +114,12 @@ export const SHAPES = {
   bend,
   ties,
   line: () => quarter(0.48, 0.54),
+  bow,
+  gem: () => facets(new THREE.OctahedronGeometry(0.5)),
+  point: () => upsideDown(spike()),
+  fang: () => upsideDown(new THREE.ConeGeometry(0.5, 1, 10)),
+  funnel: () => upsideDown(new THREE.CylinderGeometry(0.22, 0.5, 1, 12)),
+  bowl: () => upsideDown(dome()),
 };
 export const BRIGHT = new Set(['glow', 'flame', 'bulb']); // shine by themselves
 export const CLEAR = new Set(['glass']); // can be seen through

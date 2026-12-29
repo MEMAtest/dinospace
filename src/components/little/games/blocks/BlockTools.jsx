@@ -25,7 +25,7 @@ export const Tool = ({ icon, word, label, className = '', ...rest }) => {
 // The buttons beside the board. Turn, Paint and Off work on what he has picked,
 // or else on the next block he taps.
 // Clear wants two taps, and Undo brings it all back.
-export function SideTools({ tool, going, undoable, empty, clearing, onUndo, onTool, onClear, onGo }) {
+export function SideTools({ tool, going, ready, undoable, empty, clearing, onUndo, onTool, onClear, onGo }) {
   return (
     <nav className="bk-right" aria-label="Tools">
       <Tool icon={Undo2} word="Undo" className="bk-undo" disabled={!undoable} onClick={onUndo} />
@@ -61,6 +61,7 @@ export function SideTools({ tool, going, undoable, empty, clearing, onUndo, onTo
         label={going ? 'Stop' : 'Bring it to life'}
         className="bk-go"
         aria-pressed={going}
+        data-ready={(ready && !going) || undefined}
         onClick={onGo}
       />
     </nav>

@@ -90,7 +90,7 @@ test('what he cleared waits among his builds, and never takes their room', () =>
   assert.ok(!currentId(opened).startsWith('gone'), 'it is an ordinary build again');
   assert.equal(onShelf({ ...save, ...withoutCleared(save, made(5)) }).length, 2, 'taken back with Undo');
   assert.deepEqual(withCleared(save, [b('block', 0, 0, 0)]), {}, 'one block is not a build');
-  const full = { ...newSave(), items: Object.fromEntries(Array.from({ length: 23 }, (_, i) => [`b${i}`, { world: 'meadow', at: i, blocks: made(1) }])) };
+  const full = { ...newSave(), items: Object.fromEntries(Array.from({ length: MAX_BUILDS - 1 }, (_, i) => [`b${i}`, { world: 'meadow', at: i, blocks: made(1) }])) };
   assert.ok(hasRoom({ ...full, ...withCleared(full, made(4), 50) }));
 });
 

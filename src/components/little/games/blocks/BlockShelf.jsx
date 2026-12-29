@@ -1,14 +1,26 @@
 import { useEffect, useRef } from 'react';
-import { SHELVES } from './blockCatalog.js';
 
 // Little pictures of pieces and colours to choose from.
-export default function BlockShelf({ tabs, shelf, pieces, colours, icons, iconOf, piece, colour, onShelf, onPiece, onColour }) {
+export default function BlockShelf({
+  tabs,
+  shelves,
+  shelf,
+  pieces,
+  colours,
+  icons,
+  iconOf,
+  piece,
+  colour,
+  onShelf,
+  onPiece,
+  onColour,
+}) {
   // What he has chosen is always in sight, also after turning the tablet round.
   const root = useRef(null);
   useEffect(() => {
     const show = () =>
       root.current
-        ?.querySelectorAll('[aria-pressed=true]')
+        ?.querySelectorAll('[aria-pressed=true],[aria-selected=true]')
         .forEach((one) => one.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
     show();
     const later = () => requestAnimationFrame(show);
@@ -19,7 +31,7 @@ export default function BlockShelf({ tabs, shelf, pieces, colours, icons, iconOf
     <div className="bk-shelf" ref={root}>
       {tabs && (
         <div className="bk-tabs" role="tablist" aria-label="Kinds of piece">
-          {SHELVES.map((s) => (
+          {shelves.map((s) => (
             <button
               key={s.id}
               type="button"

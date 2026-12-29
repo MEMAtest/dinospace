@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { WORLDS, worldArt } from './blockCatalog.js';
+import { missionKey, MISSIONS } from './blockMissions.js';
 import { CHALLENGES, STARTS } from './blockPlans.js';
 import { currentId, onShelf } from './blockStore.js';
 
@@ -78,6 +79,7 @@ export default function BlockPickers({
   onArm,
   onWorld,
   onCopy,
+  onMission,
   onClose,
 }) {
   if (!open) return null;
@@ -90,9 +92,11 @@ export default function BlockPickers({
           </span>
         </Card>
         <MyShelf {...{ thumbs, save, onOpen, onBin, onArm }} />
-        {STARTS.map((s) => (
-          <Card key={s.id} word={s.word} img={thumbs[s.id]} onClick={() => onStart(s)} />
-        ))}
+        {[...STARTS]
+          .sort((a, z) => (z.world === save.world) - (a.world === save.world))
+          .map((s) => (
+            <Card key={s.id} word={s.word} img={thumbs[s.id]} onClick={() => onStart(s)} />
+          ))}
       </Sheet>
     );
   }
@@ -108,6 +112,28 @@ export default function BlockPickers({
             className="is-world"
             onClick={() => onWorld(w.id)}
           />
+        ))}
+      </Sheet>
+    );
+  }
+  if (open === 'missions') {
+    // The next one he has not done yet stands out.
+    const next = MISSIONS.find((m) => !save.done.includes(missionKey(m.id)));
+    return (
+      <Sheet label="Missions" onClose={onClose}>
+        {MISSIONS.map((m, i) => (
+          <Card
+            key={m.id}
+            label={`Mission ${i + 1}: ${m.say}`}
+            star={save.done.includes(missionKey(m.id))}
+            className="is-mission"
+            data-next={m === next || undefined}
+            onClick={() => onMission(m)}
+          >
+            <span className="bk-scene" data-night={m.night || undefined} style={{ backgroundImage: `url(${worldArt(m.world)})` }}>
+              {thumbs[missionKey(m.id)] && <img src={thumbs[missionKey(m.id)]} alt="" draggable={false} />}
+            </span>
+          </Card>
         ))}
       </Sheet>
     );

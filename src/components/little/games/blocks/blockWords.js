@@ -23,7 +23,35 @@ export const BLOCK_LINES = Object.freeze([
   'Tap a friend, then tap where to go!',
   'Where shall I go?',
   'Add a friend to play with it!',
+  'Now press Go!',
 ]);
+// What each mission asks for.
+export const MISSION_LINES = Object.freeze({
+  star: 'Can you build up to the star?',
+  bed: 'The cat is sleepy. Make a bed!',
+  boat: 'The dog wants to sail. Build a boat!',
+  rail: 'The track is broken. Can you mend it?',
+  king: 'Build a wall! Keep the king safe from the dragon.',
+  rocket: 'The alien wants to go home. Build a rocket!',
+  igloo: 'The penguin is cold. Build a little house!',
+  pirate: 'The pirate needs a ship!',
+  round: 'The panda wants to go round and round!',
+  trex: 'Close the fence, before the dinosaur gets out!',
+  torch: 'It is dark! Put a light on every tower.',
+  gifts: 'Put five presents by the tree!',
+  fly: 'Build something that can fly!',
+  slide: 'The seal wants to slide. Whee!',
+  road: 'The road has a hole. Help the bus!',
+  volcano: 'Put a red button by the volcano. Then press Go!',
+  stars: 'Three stars! Can you build up to them all?',
+  rover: 'The spaceman needs a moon car. Give it wheels!',
+  cannon: 'Put a cannon on the ship. Press Go, then tap it!',
+  light: 'The boat cannot see! Build a tall light.',
+  mend: 'Oh no, the castle has holes! Can you mend it?',
+  places: 'Build four places from around the world!',
+  mydino: 'Build your own dinosaur. Give it a face!',
+  world: 'The world has a hole! Can you mend it?',
+});
 const [
   start,
   off,
@@ -47,6 +75,7 @@ const [
   friend,
   where,
   lonely,
+  press,
 ] = BLOCK_LINES;
 
 export const SAY = Object.freeze({
@@ -69,6 +98,8 @@ export const SAY = Object.freeze({
   friend,
   where,
   lonely,
+  did: 'Hooray! You did it!',
+  press,
   needs: { track: train, road: car, water: boat },
   choose: 'Pick a picture to build!',
   copy: 'Let’s build this picture!',

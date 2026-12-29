@@ -174,22 +174,37 @@ export function groups(blocks) {
   const glued = (b) => !PIECE[b.k].friend && !PIECE[b.k].loose;
   const seen = new Set();
   const out = [];
-  blocks.forEach((first, start) => {
-    if (seen.has(start) || !glued(first)) return;
-    const list = touching(blocks, start, glued, used);
+  const turners = new Map(), // what stands on a turner -> the turner
+    lifted = new Set();
+  const gather = (start, glue) => {
+    const list = touching(blocks, start, glue, used).filter((i) => !seen.has(i));
     list.forEach((i) => seen.add(i));
     out.push(list);
+    return list;
+  };
+  blocks.forEach((b, i) => {
+    const start = b.k === 'spin' ? used.get(key(b.x, b.y + 1, b.z)) : undefined;
+    if (start === undefined || seen.has(start) || blocks[start].k === 'spin') return;
+    turners.set(
+      gather(start, (o) => glued(o) && o.y > b.y),
+      i,
+    );
+  });
+  blocks.forEach((first, start) => {
+    if (seen.has(start) || !glued(first)) return;
+    gather(start, (o) => glued(o) && !lifted.has(o));
   });
   blocks
     .map((b, i) => [b, i])
     .filter(([b]) => PIECE[b.k].friend || (PIECE[b.k].loose && !PIECE[b.k].flat && !PIECE[b.k].rides))
     .sort(([a], [b]) => a.y - b.y)
     .forEach(([b, i]) => {
+      if (seen.has(i)) return;
       const under = used.get(key(b.x, b.y - 1, b.z));
       const group = out.find((list) => list.includes(under));
       if (group) group.push(i);
     });
-  return out.map((list) => {
+  const found = out.map((list) => {
     const kinds = new Set(list.map((i) => blocks[i].k)),
       low = Math.min(...list.map((i) => blocks[i].y));
     const afloat = list.every((i) => {
@@ -198,16 +213,25 @@ export function groups(blocks) {
     });
     const act = kinds.has('jet')
       ? 'fly'
-      : kinds.has('prop')
+      : kinds.has('prop') || kinds.has('ufo')
         ? 'hover'
-        : afloat
-          ? 'sail'
-          : kinds.has('wheel')
-            ? 'drive'
-            : kinds.has('face')
-              ? 'walk'
-              : 'stay';
-    return { list, act };
+        : turners.has(list)
+          ? 'turn'
+          : afloat
+            ? 'sail'
+            : kinds.has('wheel')
+              ? 'drive'
+              : kinds.has('face')
+                ? 'walk'
+                : 'stay';
+    return { list, act, on: act === 'turn' ? turners.get(list) : undefined };
+  });
+  // On something that drives away, it goes along.
+  return found.filter((group) => {
+    const host = group.on === undefined ? null : found.find((g) => g.list.includes(group.on));
+    if (!host || host.act === 'stay' || host === group) return true;
+    host.list.push(...group.list);
+    return false;
   });
 }
 

@@ -9,6 +9,8 @@ const LOADS = {
   lorry: { size: 0.66, along: -0.16 },
   boat: { size: 0.52, along: 0.12 },
   car: { size: 0.6, along: -0.05 },
+  rover: { size: 0.66, along: 0.05 },
+  sledge: { size: 0.72, along: -0.04 },
 };
 
 // Something waiting on a slope stands on it. Once it moves, blockRides.js takes care of that.

@@ -2,6 +2,7 @@
 // lists of blocks in the order they are built, drawn on a small corner and
 // moved to the middle of whichever board is in use.
 import { PIECE } from './blockCatalog.js';
+import { castle, dinopark, globe, moonbase, pirates, roundabout, village } from './blockKitPlans.js';
 import { harbour, playground, railway, town } from './blockTowns.js';
 
 const b = (k, x, y, z, c = 'white') => ({ k, x, y, z, c: PIECE[k].fixed ?? c, r: 0 });
@@ -75,37 +76,6 @@ const rocket = () => [
   b('person', 5, 0, 2, 'orange'),
 ];
 
-const castle = () => {
-  const out = [];
-  const towers = [
-    [1, 1],
-    [5, 1],
-    [1, 5],
-    [5, 5],
-  ];
-  for (let y = 0; y < 2; y += 1) {
-    for (let i = 2; i <= 4; i += 1) {
-      out.push(b('block', i, y, 1, 'white'), b('block', 1, y, i, 'white'), b('block', 5, y, i, 'white'));
-      if (i !== 3) out.push(b('block', i, y, 5, 'white'));
-    }
-    if (y === 0) out.push(b('door', 3, 0, 5, 'brown'));
-  }
-  out.push(b('window', 3, 2, 5, 'blue'));
-  for (let y = 0; y < 4; y += 1)
-    for (const [x, z] of towers)
-      out.push(b(y === 2 && z === 5 ? 'window' : 'block', x, y, z, y === 2 && z === 5 ? 'blue' : 'white'));
-  for (const [x, z] of towers) out.push(roof(x, 4, z, 'purple', x === 1 ? 0 : 2));
-  out.push(
-    b('lamp', 2, 2, 5),
-    b('lamp', 4, 2, 5),
-    b('person', 1, 2, 3, 'red'),
-    b('person', 5, 2, 3, 'blue'),
-    b('dino', 3, 0, 7, 'green'),
-    b('tree', 7, 0, 3),
-  );
-  return out;
-};
-
 const car = () => [
   b('wheel', 2, 0, 3),
   b('wheel', 5, 0, 3),
@@ -143,7 +113,15 @@ const copter = () => [
   b('lamp', 7, 0, 1),
 ];
 
+// `world`: the place it belongs in.
 export const STARTS = Object.freeze([
+  { id: 'castle', word: 'Castle', make: castle, world: 'castle' },
+  { id: 'globe', word: 'Globe', make: globe, world: 'globe' },
+  { id: 'roundabout', word: 'Roundabout', make: roundabout, world: 'globe' },
+  { id: 'moonbase', word: 'Space', make: moonbase, world: 'moon' },
+  { id: 'pirates', word: 'Pirates', make: pirates, world: 'sea' },
+  { id: 'village', word: 'Snow', make: village, world: 'snow' },
+  { id: 'dinopark', word: 'Dinosaurs', make: dinopark, world: 'dino' },
   { id: 'playground', word: 'Play', make: playground },
   { id: 'railway', word: 'Railway', make: railway },
   { id: 'town', word: 'Town', make: town },
@@ -151,7 +129,6 @@ export const STARTS = Object.freeze([
   { id: 'house', word: 'House', make: house },
   { id: 'dinosaur', word: 'Dinosaur', make: dinosaur },
   { id: 'rocket', word: 'Rocket', make: rocket },
-  { id: 'castle', word: 'Castle', make: castle },
   { id: 'car', word: 'Car', make: car },
   { id: 'copter', word: 'Helicopter', make: copter },
 ]);

@@ -3,6 +3,8 @@
 // Buildings, furniture and the outdoors are here; blockVehicles.js and blockFriends.js have the rest.
 import { COLOUR } from './blockCatalog.js';
 import { FRIENDS } from './blockFriends.js';
+import { KIT_PARTS } from './blockKitParts.js';
+import { KIT_PARTS2 } from './blockKitParts2.js';
 import { DARK, GLASS, GOLD, WHITE, WOOD } from './blockPaint.js';
 import { VEHICLES } from './blockVehicles.js';
 
@@ -228,7 +230,7 @@ const OUTSIDE = {
   ],
 };
 
-const PARTS = { ...BUILDINGS, ...HOME, ...OUTSIDE, ...VEHICLES, ...FRIENDS };
+const PARTS = { ...BUILDINGS, ...HOME, ...OUTSIDE, ...VEHICLES, ...FRIENDS, ...KIT_PARTS, ...KIT_PARTS2 };
 
 export const partsOf = (kind) => PARTS[kind] ?? PARTS.block;
 export const colourOf = (part, block) => part[7] || COLOUR[block.c];

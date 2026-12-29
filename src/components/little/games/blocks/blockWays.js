@@ -20,7 +20,7 @@ export function createWays(blocks, size, carried = new Set()) {
       if (b.y || land.has(at)) return;
       const hill = b.k !== 'water' && joins(blocks, i, used).some((j) => j !== undefined && blocks[j].y > 0);
       land.set(at, hill ? 'wall' : b.k === 'water' ? 'wet' : 'road');
-    } else if (b.k === 'door' && !b.y) {
+    } else if (PIECE[b.k].works === 'door' && !b.y) {
       doors.set(at, i);
       land.set(at, 'door');
     } else land.set(at, 'wall');
@@ -35,8 +35,8 @@ export function createWays(blocks, size, carried = new Set()) {
     free: (x, z) => inside(x, z) && !land.has(cellKey(x, z)),
     doorAt: (x, z) => doors.get(cellKey(x, z)),
     // Every square that can be reached from here, round anything that is parked in `parked`.
-    // `to(x, z)` gives the squares to walk over.
-    from(x0, z0, swims = false, parked = new Set()) {
+    // `to(x, z)` gives the squares to walk over. Somebody wild cannot open a door.
+    from(x0, z0, swims = false, parked = new Set(), wild = false) {
       const cost = new Map([[cellKey(x0, z0), 0]]),
         back = new Map(),
         open = [[x0, z0]];
@@ -52,6 +52,7 @@ export function createWays(blocks, size, carried = new Set()) {
           if (
             what === 'wall' ||
             (what === 'wet' && !swims) ||
+            (what === 'door' && wild) ||
             parked.has(cellKey(nx, nz)) ||
             !along(x, z, d) ||
             !along(nx, nz, d)

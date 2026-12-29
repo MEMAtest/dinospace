@@ -584,6 +584,17 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v255: Block Builder's boxes of bricks, and missions
+
+- **Boxes** (`blockKits.js`, looks in `blockKitParts.js` and `blockKitParts2.js`, moves in `blockKitMoves.js`): castle, globe, space, pirates, snow, dinosaurs. Each belongs with a place, whose box comes first there (`shelvesIn`), but every brick can be used everywhere. A new brick needs a line in the catalogue and a list of shapes; `loose` never glues, `perch: false` is no seat, `wild` cannot open doors, `roams` drives without a road.
+- **`works: 'pop'`** (cannon, treasure, egg, volcano): pressed, it does something for `POP` seconds. A red button works it as well.
+- **Turner** (`spin`): whatever stands on it goes round (`act: 'turn'` in `groups`). Friends can ride it when it is low enough.
+- **Four new places** (castle, sky, sea, snow). Their pictures are drawn, not photographed or generated.
+- **Ready-made places** for each box are in `blockKitPlans.js`, and open in their own place.
+- **Missions** (`blockMissions.js`): a place with something missing, one way to do it (`plan`) and a goal (`blockGoals.js`). Anything that meets the goal counts, not only the plan. `eager` sends the one it is about there first. The little one gets the plan block by block, as in Build; the big one builds freely and has the bulb. What the mission is about (`scene`) cannot be taken away, and Clear goes back to it. Nothing plays by itself: he presses Go.
+- A finished mission joins his builds, like a copied picture. The shelf now holds 40.
+- Tests: `test/blockMissions.test.mjs` plays every mission on both boards.
+
 ## v254: Block Builder's friends use what he builds, and Clear
 
 - **Clear** (beside Off): two taps, the second within 4.5 seconds, and Undo brings it all back. Anything else he does in between cancels it, and two quick taps are only one. What he cleared also waits in Mine (`withCleared`, the last three, outside the 24).

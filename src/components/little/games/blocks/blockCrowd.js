@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { colourOf, partsOf } from './blockParts.js';
 import { BRIGHT, CLEAR, SHAPES } from './blockShapes.js';
+import { kitPart } from './blockKitMoves.js';
 
 const X = new THREE.Vector3(1, 0, 0),
   Y = new THREE.Vector3(0, 1, 0),
@@ -95,7 +96,7 @@ export function createCrowd(parent, { ghost = false, shadows = false } = {}) {
   // How one part of it moves. Returns false when it cannot be seen just now.
   function placePart(part, m, i) {
     const [, px, py, pz, w, h, d, , how, quarter] = part;
-    if ((how === 'flame' && !m?.flame) || (how === 'puff' && !m?.puff)) return false;
+    if ((how === 'flame' && !m?.flame) || (how === 'puff' && !m?.puff) || (how === 'fire' && m?.lit === false)) return false;
     position.set(px, py, pz);
     scale.set(w, h, d);
     turn.identity();
@@ -131,7 +132,7 @@ export function createCrowd(parent, { ghost = false, shadows = false } = {}) {
       const u = (m.puff * 1.3 + (py > 1.2 ? 0.5 : 0)) % 1;
       position.set(px - u * 0.5, 1 + u * 0.75, pz);
       scale.multiplyScalar(0.35 + u * 0.8);
-    }
+    } else if (how && !kitPart(how, part, m, i, { position, turn, scale })) return false;
     partMatrix.compose(position, turn, scale);
     if (quarter) partMatrix.premultiply(spare.makeRotationY((-quarter * Math.PI) / 2));
     partMatrix.premultiply(blockMatrix);
@@ -150,6 +151,7 @@ export function createCrowd(parent, { ghost = false, shadows = false } = {}) {
     } else if (how === 'red' && m?.red !== true) colour.multiplyScalar(0.3);
     else if (how === 'green' && m?.red === true) colour.multiplyScalar(0.3);
     else if (how === 'screen' && m?.screen) colour.setHSL((m.screen * 0.15) % 1, 0.75, 0.62);
+    else if (how === 'twinkle' && m?.time) colour.multiplyScalar(0.55 + 0.45 * Math.sin(m.time * 3 + part[2] * 9));
   }
 
   // `motion(i)` says how block i is moving; `only(i)` leaves some of them out.

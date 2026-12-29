@@ -13,8 +13,9 @@ const { PI, abs, sin, min, max, hypot, floor } = Math;
 const ease = (u) => u * u * (3 - 2 * u);
 
 // `life`: { groups, rides, wheelOf, goes, mine(group), press(i), openDoor(i) }
+// `eager(i, { group, thing })`: this is just what he came for, so he goes there first.
 // `on(what, i)` hears what they do: board, off, slide, bounce, hello, press.
-export function createFolk(blocks, size, { life, random = Math.random, on = () => {} }) {
+export function createFolk(blocks, size, { life, random = Math.random, on = () => {}, eager = () => false }) {
   const carried = new Set(life.groups.filter((g) => ['ride', 'drive', 'sail', 'walk'].includes(g.act)).flatMap((g) => g.list));
   const aboard = new Set(life.groups.flatMap((g) => g.list));
   const ways = createWays(blocks, size, carried);
@@ -27,6 +28,7 @@ export function createFolk(blocks, size, { life, random = Math.random, on = () =
     folk.push({
       i,
       swims: Boolean(PIECE[b.k].swims),
+      wild: Boolean(PIECE[b.k].wild),
       at: { x: b.x + 0.5, y: 0, z: b.z + 0.5, turn: (-b.r * PI) / 2, size: 1, lean: 0, lie: false },
       want: (-b.r * PI) / 2,
       state: 'idle',
@@ -315,7 +317,7 @@ export function createFolk(blocks, size, { life, random = Math.random, on = () =
     return best;
   };
   function choose(f) {
-    const paths = ways.from(...f.cell, f.swims, parked());
+    const paths = ways.from(...f.cell, f.swims, parked(), f.wild);
     const all = [];
     // With some of them riding already, the others find something else to do.
     const busy = folk.filter((o) => o.plan?.taxi).length / folk.length;
@@ -324,11 +326,14 @@ export function createFolk(blocks, size, { life, random = Math.random, on = () =
     for (const taxi of taxis) {
       if (taxi.mine() || !taxi.room()) continue;
       const order = taxi.offer(paths, (x, z) => taken(f, x, z));
-      if (order) add(taxi.id, ride, order.cost * 1.4, () => takeRide(f, taxi, order, paths.to(...order.cell)));
+      if (order)
+        add(taxi.id, eager(f.i, { group: taxi.group }) ? 99 : ride, order.cost * 1.4, () =>
+          takeRide(f, taxi, order, paths.to(...order.cell)),
+        );
     }
     for (const thing of things) {
       const spot = thing.who ? null : beside(f, thing, paths);
-      const worth = thing.use.on ? 5 : thing.use.press ? 4 : 2;
+      const worth = eager(f.i, { thing }) ? 99 : thing.use.on ? 5 : thing.use.press ? 4 : 2;
       if (spot) add(thing.id, worth, spot.cost, () => goPlay(f, thing, spot.cell, paths.to(...spot.cell)));
     }
     for (const pal of folk) {
@@ -426,7 +431,7 @@ export function createFolk(blocks, size, { life, random = Math.random, on = () =
     // Sends the one he picked to a thing, a ride, another friend or a square. Says whether he can go.
     send(i, { block, cell }) {
       const f = byIndex.get(i),
-        paths = ways.from(...f.cell, f.swims, parked());
+        paths = ways.from(...f.cell, f.swims, parked(), f.wild);
       const taxi = taxis.find((t) => t.has(block)),
         thing = things.find((t) => t.i === block),
         pal = byIndex.get(block);

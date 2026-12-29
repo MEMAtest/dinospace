@@ -5,7 +5,7 @@ import { JOURNEYS } from './journeys.js';
 import { TRAIN_LINES } from '../components/little/games/train/trainWords.js';
 import { MARBLE_LINES } from '../components/little/games/marble/marbleWords.js';
 import { JIGSAW_LINES } from '../components/little/games/jigsaw/jigsawWords.js';
-import { BLOCK_LINES } from '../components/little/games/blocks/blockWords.js';
+import { BLOCK_LINES, MISSION_LINES } from '../components/little/games/blocks/blockWords.js';
 import { SHOP_LINES } from '../components/little/games/shop/shopWords.js';
 import { DRAW_LINES } from '../components/games/drawdrive/drawWords.js';
 import { LETTER_LINES } from '../components/little/games/letters/letterWords.js';
@@ -54,6 +54,7 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...STREET_LINES,
   ...DAY_LINES,
   ...BLOCK_LINES,
+  ...Object.values(MISSION_LINES),
   ...LETTER_LINES,
   ...DRAW_LINES,
   ...QUEST_LINES,

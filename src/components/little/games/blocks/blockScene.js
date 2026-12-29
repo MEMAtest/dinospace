@@ -4,7 +4,7 @@ import { isLightDevice, shadowSize } from '../../../shared/graphics.js';
 import { WORLD } from './blockCatalog.js';
 
 const NIGHT = '#141a3a';
-const TREES = { dino: '#4f9d4a', moon: '#8f9ab3' };
+const TREES = { dino: '#4f9d4a', moon: '#8f9ab3', snow: '#dcecf8', sea: '#4fae6a', globe: '#f4fbff' };
 
 export function createScene(size) {
   const half = size / 2;

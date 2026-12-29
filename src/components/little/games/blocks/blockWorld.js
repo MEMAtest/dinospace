@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { sharpness } from '../../../shared/graphics.js';
 import { createView } from './blockCamera.js';
+import { PIECE } from './blockCatalog.js';
 import { createCrowd } from './blockCrowd.js';
 import { watchFingers } from './blockFingers.js';
 import { createGlow, createHalos } from './blockGlow.js';
@@ -22,10 +23,11 @@ const STEERED = new Set(['drive', 'sail', 'fly', 'hover']);
 // onPress(what)         he pressed a button, door, lamp or light while it is alive
 // onRide(riding)        he got into something, or out again
 // onHorn(act)           he tapped the screen from the driver's seat
+// onBeat(life)          a few times a second while it is alive
 // onFolk(what)          what his friends get up to, and what he tells them: picked, sent, cannot...
 export function createBlockWorld(
   canvas,
-  { size, reduced = false, onFinger, onDrop, onPress, onRide, onHorn, onStation, onCouple, onFolk, onClose, onLost },
+  { size, reduced = false, onFinger, onDrop, onPress, onRide, onHorn, onStation, onCouple, onFolk, onClose, onBeat, onLost },
 ) {
   const half = size / 2;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -79,6 +81,7 @@ export function createBlockWorld(
     frame = 0,
     disposed = false,
     lastTime = 0,
+    beat = 0,
     width = 1,
     height = 1;
 
@@ -117,9 +120,12 @@ export function createBlockWorld(
   function lights() {
     const spots = [];
     blocks.forEach((b, i) => {
-      if ((b.k !== 'lamp' && b.k !== 'window') || falling.has(i)) return;
-      const lit = b.k === 'lamp' && life ? life.motion(i)?.lit : undefined;
-      if (lit === true || (night && lit !== false)) spots.push(middleOf(i));
+      const lamp = PIECE[b.k].works === 'lamp';
+      if ((!lamp && b.k !== 'window') || falling.has(i)) return;
+      const lit = lamp && life ? life.motion(i)?.lit : undefined;
+      if (lit !== true && (!night || lit === false)) return;
+      const [x, y, z] = middleOf(i);
+      spots.push([x, y + (tall(b.k) - 1) * 0.35, z]);
     });
     halos.fill(spots);
   }
@@ -155,6 +161,11 @@ export function createBlockWorld(
     if (life) {
       life.step(dt);
       if (led?.guide && led.pose.moving < 0.1) flag.visible = false;
+      beat -= dt;
+      if (beat < 0) {
+        beat = 0.25;
+        onBeat?.(life);
+      }
     }
     let turning = false;
     if (riding) view.ride(life.seat(riding), dt);
@@ -458,7 +469,8 @@ export function createBlockWorld(
       need();
     },
     // Bring it to life. Returns what there is: rides, cars, rockets, friends...
-    live(on) {
+    // `eager`: see blockFolk.js.
+    live(on, eager) {
       if (!on) {
         if (life) stop();
         return { acts: [], rides: 0, buttons: 0 };
@@ -466,7 +478,7 @@ export function createBlockWorld(
       falling = new Map();
       show(null);
       drawn = drawnOf(blocks, true);
-      life = createLife(blocks, size, { onStation: () => riding?.act === 'ride' && onStation?.(), onCouple, onFolk });
+      life = createLife(blocks, size, { onStation: () => riding?.act === 'ride' && onStation?.(), onCouple, onFolk, eager });
       movers = new Set(blocks.map((_, i) => i).filter((i) => life.motion(i)));
       refill = true;
       lookAgain();

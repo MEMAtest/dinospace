@@ -39,6 +39,7 @@ export function useBlockWorld(host, act, size) {
         onCouple: call('couple'),
         onFolk: call('folk'),
         onClose: call('close'),
+        onBeat: call('beat'),
         onLost: () => setBroken(true),
       });
       world.current = made;

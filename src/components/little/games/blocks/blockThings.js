@@ -22,6 +22,14 @@ const SLIDE = 2.3; // once down the slide and up again
 const JUMP = 0.8;
 export const USES = {
   chair: { on: true, time: 5, mark: 'note', pose: (t) => ({ up: 0.2 + abs(sin(t * 3)) * 0.03, size: 0.86, look: 'front' }) },
+  throne: { on: true, time: 5, mark: 'star', pose: (t) => ({ up: 0.36 + abs(sin(t * 3)) * 0.03, size: 0.82, look: 'front' }) },
+  spin: { on: true, time: 6, mark: 'star', pose: (t) => ({ up: 0.99, look: 'front', twist: t * 2.4 }) },
+  cannon: { time: 2.4, press: 0.7 },
+  egg: { time: 3.4, press: 0.7, mark: 'heart' },
+  chest: { time: 3.4, press: 0.7, mark: 'star' },
+  xmas: { time: 4, mark: 'heart', hop: 0.25 },
+  helm: { time: 4, mark: 'note', ahead: true },
+  igloo: { time: 3, mark: 'heart', ahead: true },
   bed: { on: true, time: 7, mark: 'zzz', pose: () => ({ up: 0.55, size: 0.8, lie: true, look: 'front' }) },
   bath: {
     on: true,

@@ -13,6 +13,8 @@ const SEAT = {
   boat: [0.12, 0.34, 0.62],
   lorry: [-0.16, 0.42, 0.66],
   wagon: [0, 0.42, 0.8],
+  rover: [0, 0.56, 0.7],
+  sledge: [-0.06, 0.33, 0.76],
   bus: [0, 0.9, 0.62],
   coach: [0, 0.86, 0.62],
   engine: [-0.29, 0.88, 0.56],
@@ -56,7 +58,7 @@ function seatsIn(blocks, group) {
       y: b.y + (kind.bed ?? (NO_SEAT.has(b.k) ? tall(b.k) - 0.3 : tall(b.k) - 0.04)),
       size: 1,
       who: null,
-      taken: kind.friend || NEVER.has(b.k),
+      taken: kind.friend || kind.perch === false || NEVER.has(b.k),
       worth: (kind.bed ? -5 : 0) + (NO_SEAT.has(b.k) ? 20 : 0) + (b.k === 'wheel' ? 3 : 0) + away,
     };
   });
@@ -160,7 +162,7 @@ export function createTaxis(blocks, { groups, rides, ways, wheelOf, goes, mine, 
             if (!ways.free(x, z) || !outside(group, x, z) || skip(x, z)) continue;
             const walk = paths ? paths.cost(x, z) : 0,
               far = hypot(x + 0.5 - mx, z + 0.5 - mz);
-            if (walk === undefined || ((air || this.job) && far > reach(group))) continue;
+            if (walk === undefined || ((air || group.act === 'turn' || this.job) && far > reach(group))) continue;
             if (group.act === 'sail' && far > reach(group) && !nearWater(x, z)) continue;
             const cost = walk + far * 0.8;
             if (!best || cost < best.cost) best = { cell: [x, z], cost };
@@ -174,6 +176,7 @@ export function createTaxis(blocks, { groups, rides, ways, wheelOf, goes, mine, 
       },
       here(cell = this.goal) {
         if (air) return group.pose.dy < 0.1 && !group.pose.flame;
+        if (group.act === 'turn') return group.pose.moving < 0.1;
         const [mx, mz] = middle(group),
           far = hypot(cell[0] + 0.5 - mx, cell[1] + 0.5 - mz);
         const guide = wheelOf(group);
@@ -196,7 +199,9 @@ export function createTaxis(blocks, { groups, rides, ways, wheelOf, goes, mine, 
 
   const taxis = groups.flatMap((g) => {
     if (g.act === 'ride') return goes(g) && g.car.train.cars[0] === g.car ? [onLine(g)] : [];
-    return ['drive', 'sail', 'fly', 'hover'].includes(g.act) ? [built(g)] : [];
+    // Nobody climbs to the top of something tall that goes round.
+    if (g.act === 'turn' && seatsIn(blocks, g).some((s) => s.y > 4)) return [];
+    return ['drive', 'sail', 'fly', 'hover', 'turn'].includes(g.act) ? [built(g)] : [];
   });
   const list = taxis.filter((t) => t.seats.length);
   for (const taxi of list) {

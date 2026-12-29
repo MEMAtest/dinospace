@@ -1,7 +1,8 @@
 // "Go!": everything on the board comes alive. Trains, cars and boats travel, rockets fly,
 // friends walk about, and buttons, doors, lamps and lights can be pressed.
-import { PIECE } from './blockCatalog.js';
+import { PIECE, PIECES } from './blockCatalog.js';
 import { createFolk } from './blockFolk.js';
+import { POP } from './blockPop.js';
 import { extent, fly, flyRadius, guided, hoverer, noseOf, wanderer } from './blockLife.js';
 import { groups } from './blockLogic.js';
 import { createOutline } from './blockOutline.js';
@@ -10,6 +11,7 @@ import { wires } from './blockSwitch.js';
 import { WAYS } from './blockTracks.js';
 
 const FLIGHT = 9; // seconds
+const ROUND = 0.7; // how fast a turner goes round
 const START = 1.7; // with friends about, everything waits this long, so that they can get in
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // Where the driver's eyes are: along the ride, and above the ground.
@@ -20,13 +22,16 @@ const SEATS = {
   bike: [0.1, 1.25],
   lorry: [0.1, 1.2],
   boat: [-0.35, 1.2],
+  rover: [0.1, 1.25],
+  sledge: [0.1, 1.15],
 };
-export const PRESSABLE = new Set(['switch', 'door', 'lamp', 'signal']);
+const SPEEDS = { mill: 1.1, ufo: 3 };
+export const PRESSABLE = new Set(['switch', ...PIECES.filter((p) => p.works && p.works !== 'jet').map((p) => p.id)]);
 export const RIDEABLE = new Set(['ride', 'drive', 'sail', 'fly', 'hover']);
 
 const leadOf = (train) => train.cars.find((c) => c.engine) ?? train.cars[0];
 
-export function createLife(blocks, size, { onStation, onCouple, onFolk, random = Math.random } = {}) {
+export function createLife(blocks, size, { onStation, onCouple, onFolk, eager, random = Math.random } = {}) {
   const actors = new Map(),
     list = [];
   let clock = 0,
@@ -46,7 +51,7 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, random =
   const state = new Map();
   blocks.forEach((b, i) => {
     if (b.k === 'switch' || PIECE[b.k].works)
-      state.set(i, { on: b.k === 'door' && !wired.has(i), amount: 0, touched: wired.has(i) });
+      state.set(i, { on: PIECE[b.k].works === 'door' && !wired.has(i), amount: 0, touched: wired.has(i) });
   });
   const redBy = (flat) => {
     const f = blocks[flat];
@@ -105,6 +110,21 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, random =
         const to = hoverer(box, size, n);
         return (s, dt) => to(dt, group.hold || early());
       });
+    } else if (found.act === 'turn') {
+      const { x, z } = blocks[found.on],
+        far = Math.max(...indexes.map((i) => Math.max(Math.abs(blocks[i].x - x), Math.abs(blocks[i].z - z)))) * 2 + 1;
+      let pace = 0,
+        turn = 0;
+      const group = add(
+        indexes,
+        'turn',
+        () => (s, dt) => {
+          pace += ((group.hold ? 0 : 1) - pace) * Math.min(1, dt * 2.5);
+          turn += dt * ROUND * pace;
+          return { turn, moving: pace };
+        },
+        { box: { cx: x + 0.5, cz: z + 0.5, wide: far, deep: far }, on: found.on },
+      );
     } else if (found.act === 'sail') add(indexes, 'sail');
     else if (found.act === 'walk')
       add(indexes, 'walk', (box) =>
@@ -255,7 +275,8 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, random =
         if (blocks[j].k === 'jet') {
           const group = actors.get(j);
           if (group?.act === 'fly' && (group.launched === undefined || clock - group.launched > FLIGHT)) group.launched = clock;
-        } else if (blocks[j].k === 'lamp' && k !== 'switch') one.on = !(one.lamp ?? wired.has(j) === false);
+        } else if (PIECE[blocks[j].k].works === 'pop') one.since = clock;
+        else if (PIECE[blocks[j].k].works === 'lamp' && k !== 'switch') one.on = !(one.lamp ?? wired.has(j) === false);
         else one.on = !one.on;
         one.lamp = one.on;
       }
@@ -278,15 +299,19 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, random =
         if (b.k === 'engine') out.puff = (actor.car.train?.moving ?? 0) > 0.3 ? clock + 0.01 : 0;
       } else if (actor?.act === 'drive' && (b.k === 'wheel' || PIECE[b.k].rides))
         out.roll = actor.guide ? (actor.rolled ?? 0) : -clock * 7;
-      if (b.k === 'door') out.door = one.amount * 1.5;
-      else if (b.k === 'lamp') out.lit = one.touched ? one.on : undefined;
+      const { works } = PIECE[b.k];
+      out.time = clock + 0.01;
+      if (works === 'door') out.door = one.amount * 1.5;
+      else if (works === 'pop') out.pop = one.since !== undefined && clock - one.since < POP ? clock - one.since : undefined;
+      else if (works === 'lamp') out.lit = one.touched ? one.on : undefined;
       else if (b.k === 'signal') out.red = one.on;
       else if (b.k === 'switch') out.press = Math.max(one.amount, one.pushed ?? 0);
       else if (b.k === 'tv') out.screen = clock + 0.01;
       else if (b.k === 'campfire') out.flicker = clock + 0.01;
       else if (PIECE[b.k].friend) out.wave = Math.sin(clock * 6 + i) * 0.4;
-      else if (b.k === 'flag') out.wave = Math.sin(clock * 3 + i) * 0.16;
-      else if (PIECE[b.k].shelf === 'land') out.sway = Math.sin(clock * 2 + i) * 0.05;
+      else if (b.k === 'flag' || b.k === 'jolly') out.wave = Math.sin(clock * 3 + i) * 0.16;
+      else if (PIECE[b.k].shelf === 'land' || b.k === 'xmas' || b.k === 'fern') out.sway = Math.sin(clock * 2 + i) * 0.05;
+      out.round = list.find((g) => g.act === 'turn' && g.on === i)?.pose.turn ?? clock * (SPEEDS[b.k] ?? ROUND);
       if (b.k === 'prop') out.spin = clock * (actor?.act === 'hover' ? 16 : 5);
       if (actor?.act === 'fly' && b.k === 'jet' && actor.pose.flame) out.flame = clock + 0.01;
       return out;
@@ -357,6 +382,7 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, random =
   folk = createFolk(blocks, size, {
     random,
     on: onFolk,
+    eager,
     life: {
       groups: list,
       rides,

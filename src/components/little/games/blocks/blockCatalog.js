@@ -1,9 +1,11 @@
 // What a child can build with, and where. Pure data.
+import { KIT_PIECES, KITS } from './blockKits.js';
+
 export const MAX_HEIGHT = 12;
 export const MAX_BLOCKS = 900;
 export const GRID = Object.freeze({ little: 10, big: 12 });
 export const FIRST_GRID = Object.freeze({ little: 8, big: 10 }); // the boards before v222
-export const MAX_BUILDS = 24;
+export const MAX_BUILDS = 40;
 
 export const COLOURS = Object.freeze([
   { id: 'red', hex: '#ef4444' },
@@ -29,7 +31,14 @@ export const SHELVES = Object.freeze([
   { id: 'land', word: 'Outside', show: 'pine' },
   { id: 'home', word: 'Home', show: 'bed' },
   { id: 'friend', word: 'Friends', show: 'dog' },
+  ...KITS,
 ]);
+// The box that belongs with a place comes first there.
+export const kitOf = (world) => KITS.find((k) => k.world === world)?.id;
+export const shelvesIn = (world) => {
+  const first = kitOf(world);
+  return [...SHELVES.filter((s) => s.id === first), ...SHELVES.filter((s) => s.id !== first)];
+};
 
 // tall    how many levels it fills
 // fixed   always keeps its own colour
@@ -40,7 +49,7 @@ export const SHELVES = Object.freeze([
 // loose   never glues its neighbours together
 // friend  walks about
 // swims   is happy in the water
-// works   what a switch can do with it
+// works   what a switch can do with it: door, lamp, signal, jet, or pop (it does something for a moment)
 const shelf = (id, list) => list.map((piece) => ({ shelf: id, ...piece }));
 export const PIECES = Object.freeze([
   ...shelf('build', [
@@ -114,6 +123,7 @@ export const PIECES = Object.freeze([
     { id: 'robot', word: 'Robot', friend: true },
     { id: 'face', word: 'Face' },
   ]),
+  ...KIT_PIECES,
 ]);
 export const PIECE = Object.freeze(Object.fromEntries(PIECES.map((p) => [p.id, p])));
 
@@ -121,6 +131,10 @@ export const WORLDS = Object.freeze([
   { id: 'meadow', word: 'Meadow', plate: '#7fc862', stud: '#8fd872', rim: '#8d6e4e', sky: '#a9dcff' },
   { id: 'river', word: 'River', plate: '#66c3a0', stud: '#78d4b0', rim: '#2f7d8c', sky: '#b8ecf5' },
   { id: 'dino', word: 'Island', plate: '#e4c176', stud: '#f0d28c', rim: '#8a5a2c', sky: '#ffe0b0' },
+  { id: 'castle', word: 'Castle', plate: '#86bf5a', stud: '#98d06c', rim: '#7c6a58', sky: '#bfe0f7' },
+  { id: 'globe', word: 'Sky', plate: '#8fd0f5', stud: '#a5dcf9', rim: '#5f93c9', sky: '#c6e8ff' },
+  { id: 'sea', word: 'Sea', plate: '#f0d58f', stud: '#f7e2aa', rim: '#b98a4e', sky: '#bfeef7' },
+  { id: 'snow', word: 'Snow', plate: '#eaf4fc', stud: '#ffffff', rim: '#9dc3de', sky: '#cfe6f7' },
   { id: 'moon', word: 'Moon', plate: '#bcc6d8', stud: '#ced7e6', rim: '#5b6685', sky: '#1d2450' },
 ]);
 export const WORLD = Object.freeze(Object.fromEntries(WORLDS.map((w) => [w.id, w])));

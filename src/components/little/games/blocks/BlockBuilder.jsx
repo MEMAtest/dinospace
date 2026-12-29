@@ -12,6 +12,7 @@ import {
   Shrink,
   SkipForward,
   Star,
+  Target,
   Sun,
   Volume2,
   VolumeX,
@@ -20,9 +21,11 @@ import { GameBackButton } from '../../../shared/Navigation.jsx';
 import HandHint from '../../HandHint.jsx';
 import { stopGuide } from '../../../../data/guideVoice.js';
 import { rewardClaimToken } from '../../../../data/playerRewards.js';
-import { COLOURS, GRID, PIECE, PIECES, worldArt } from './blockCatalog.js';
+import { COLOURS, GRID, kitOf, PIECE, PIECES, shelvesIn, worldArt } from './blockCatalog.js';
+import { eagerFor, happens } from './blockGoals.js';
 import { LINES } from './blockHand.js';
 import { compare } from './blockLogic.js';
+import { keepsScene, laidOut, missionKey, MISSIONS, pictureOf, standing } from './blockMissions.js';
 import { copied, painted, removed, spun, turned, whole } from './blockPick.js';
 import { centred, CHALLENGES, STARTS } from './blockPlans.js';
 import * as shelfOf from './blockStore.js';
@@ -34,6 +37,7 @@ import { iconOf, useBlockWorld, useIcons } from './useBlockWorld.js';
 
 const NONE = [];
 const UNDOS = 60;
+const firstOf = (shelf) => PIECES.find((p) => p.shelf === shelf).id;
 
 export default function BlockBuilder({
   playerId,
@@ -52,10 +56,11 @@ export default function BlockBuilder({
   const size = big ? GRID.big : GRID.little;
   const [save, setSave] = useState(() => shelfOf.readSave(playerId, size));
   const saved = useRef(save);
-  const [copying, setCopying] = useState(null); // { id, target, blocks, picture }
+  // A picture he copies: { id, target, blocks, picture }. A mission: { id, mission, blocks, picture, won }.
+  const [copying, setCopying] = useState(null);
   const [tool, setTool] = useState('add');
-  const [shelf, setShelf] = useState('build');
-  const [piece, setPiece] = useState('block');
+  const [shelf, setShelf] = useState(() => kitOf(save.world) ?? 'build');
+  const [piece, setPiece] = useState(() => firstOf(kitOf(save.world) ?? 'build'));
   const [colour, setColour] = useState('red');
   const [hand, setHand] = useState(null); // { k, r }: he turned this piece, so the next one goes the same way
   const [picks, setPicks] = useState(NONE);
@@ -81,12 +86,21 @@ export default function BlockBuilder({
 
   const blocks = copying ? copying.blocks : (shelfOf.currentBlocks(save) ?? NONE);
   const context = copying ? 'copy' : shelfOf.currentId(save);
-  const result = useMemo(() => (copying ? compare(copying.target, copying.blocks, size) : null), [copying, size]);
+  const mission = copying?.mission;
+  const place = mission?.world ?? (copying ? 'meadow' : save.world),
+    night = copying ? Boolean(mission?.night) : save.night;
+  const result = useMemo(() => {
+    if (!copying) return null;
+    if (copying.mission) return standing(copying.mission, copying.blocks, size, copying.won);
+    return compare(copying.target, copying.blocks, size);
+  }, [copying, size]);
   const done = Boolean(result?.done);
   const going = Boolean(alive);
   // Building together: the next block glows, and a tap anywhere adds it.
   const together = Boolean(copying) && !big;
-  const nextOne = together && !done ? result.missing[0] : null;
+  const nextOne = (together && !done && result.missing[0]) || null;
+  // Everything is there; now it has to come alive.
+  const ready = Boolean(mission) && !done && result.live && !result.missing.length;
 
   const sound = useRef(soundOn);
   useEffect(() => {
@@ -136,12 +150,18 @@ export default function BlockBuilder({
 
   const setBlocks = (next) => {
     if (copying) {
-      setCopying({ ...copying, blocks: next });
+      setCopying((now) => ({ ...now, blocks: next }));
       store(shelfOf.withCopy(saved.current, copying.id, next));
     } else store(shelfOf.withBlocks(saved.current, next));
   };
   const wake = () => {
-    const found = world.current?.live(true) ?? { acts: [], rides: 0, buttons: 0, folk: 0, fun: 0 };
+    const found = world.current?.live(true, eagerFor(mission?.goal, board.current.blocks)) ?? {
+      acts: [],
+      rides: 0,
+      buttons: 0,
+      folk: 0,
+      fun: 0,
+    };
     setAlive(found);
     const lines = [
       found.folk && found.fun && SAY.friend,
@@ -150,7 +170,7 @@ export default function BlockBuilder({
     ];
     // A train on the grass, or a boat on dry land, says what it needs.
     const lost = ['track', 'water'].find(
-      (net) => blocks.some((b) => PIECE[b.k].rides === net) && !blocks.some((b) => b.k === net),
+      (net) => blocks.some((b) => PIECE[b.k].rides === net && !PIECE[b.k].roams) && !blocks.some((b) => b.k === net),
     );
     if (lost) lines.push(SAY.needs[lost]);
     if (!found.folk && found.fun) lines.push(SAY.lonely);
@@ -159,19 +179,25 @@ export default function BlockBuilder({
   };
   const win = (state, built) => {
     playSfx?.('complete');
-    say(SAY.copied);
+    say(state.mission ? SAY.did : SAY.copied);
     clearTimeout(waking.current);
-    waking.current = setTimeout(wake, 1900);
-    store(shelfOf.withFinished(saved.current, state.id, built));
+    if (!going) waking.current = setTimeout(wake, 1900);
+    if (state.mission) setCopying((now) => ({ ...now, won: true }));
+    store(shelfOf.withFinished(saved.current, state.id, built, Date.now(), state.mission?.world));
     if (saved.current.done.includes(state.id)) return;
     store({ done: [...saved.current.done, state.id] });
     const rewardToken = rewardClaimToken('blockbuilder', `copy-${state.id}`);
-    onCelebrate?.('You copied it!', 3, 0, 'blockbuilder', { quiet: true, rewardToken });
+    onCelebrate?.(state.mission ? 'You did it!' : 'You copied it!', 3, 0, 'blockbuilder', { quiet: true, rewardToken });
     onGameEvent?.('blockbuilder', 'level_completed');
   };
 
   // Every change can be undone, and is saved at once. A line drawn in one go is one change.
   const change = (next, { same = false, last: at = -1, picks: after = NONE, turned: byHand = false } = {}) => {
+    // What a mission is about cannot be thrown away.
+    if (mission && !keepsScene(mission, next)) {
+      playSfx?.('oops');
+      return;
+    }
     if (!same) {
       const stack = history.current[context] ?? [];
       history.current[context] = [...stack.slice(1 - UNDOS), board.current.blocks];
@@ -185,7 +211,10 @@ export default function BlockBuilder({
     setClearing(0);
     if (byHand && next[at]) setHand({ k: next[at].k, r: next[at].r });
     setBlocks(next);
-    if (copying && compare(copying.target, next, size).done) win(copying, next);
+    if (!copying) return;
+    const now = mission ? standing(mission, next, size) : compare(copying.target, next, size);
+    if (now.done) win(copying, next);
+    else if (mission && now.live && !now.missing.length && result.missing.length) say(SAY.press);
   };
 
   useEffect(() => {
@@ -224,6 +253,9 @@ export default function BlockBuilder({
         }
       },
       close: (on) => setClose(on),
+      beat: (life) => {
+        if (mission && !done && happens(mission.goal, board.current.blocks, life)) win(copying, board.current.blocks);
+      },
     };
   });
 
@@ -238,11 +270,11 @@ export default function BlockBuilder({
   }, [blocks.length, say]);
 
   useEffect(() => {
-    world.current?.setWorld(save.world);
-  }, [world, save.world]);
+    world.current?.setWorld(place);
+  }, [world, place]);
   useEffect(() => {
-    world.current?.setNight(save.night);
-  }, [world, save.night]);
+    world.current?.setNight(night);
+  }, [world, night]);
   useEffect(() => {
     world.current?.setBlocks(blocks, dropIn.current);
     dropIn.current = false;
@@ -255,10 +287,12 @@ export default function BlockBuilder({
   }, [world, picks, blocks]);
 
   const shownPieces = useMemo(
-    () => (copying ? PIECES.filter((p) => copying.target.some((b) => b.k === p.id)) : PIECES.filter((p) => p.shelf === shelf)),
-    [copying, shelf],
+    () => PIECES.filter((p) => (copying?.target ? copying.target.some((b) => b.k === p.id) : p.shelf === shelf)),
+    [copying?.target, shelf],
   );
-  const shownColours = copying ? COLOURS.filter((c) => copying.target.some((b) => b.c === c.id && !PIECE[b.k].fixed)) : COLOURS;
+  const shownColours = copying?.target
+    ? COLOURS.filter((c) => copying.target.some((b) => b.c === c.id && !PIECE[b.k].fixed))
+    : COLOURS;
   const icons = useIcons(world, shownPieces, colour, hand);
 
   // ---- the shelf of pieces and the tools ------------------------------------
@@ -270,8 +304,8 @@ export default function BlockBuilder({
     setHand(null);
     setTool('add');
     playSfx?.('tap');
-    const { rides } = PIECE[id];
-    if (rides && !blocks.some((b) => b.k === rides)) tell(SAY.needs[rides]);
+    const { rides, roams } = PIECE[id];
+    if (rides && !roams && !blocks.some((b) => b.k === rides)) tell(SAY.needs[rides]);
     else if (LINES.has(id)) tell(SAY.line);
   };
   const chooseColour = (id) => {
@@ -336,7 +370,7 @@ export default function BlockBuilder({
     if (performance.now() - clearing < 450) return; // two quick taps are only one
     setTool('add');
     playSfx?.('whoosh');
-    change(NONE);
+    change(mission ? mission.scene : NONE);
     // What he cleared waits among his builds, in case he wants it after all.
     if (!copying && !isPlain(blocks)) store(shelfOf.withCleared(saved.current, blocks));
   };
@@ -389,26 +423,32 @@ export default function BlockBuilder({
     rest();
     choosePicks(NONE);
     playSfx?.('tap');
-    if (world.current && which !== 'worlds') {
+    if (world.current && which !== 'worlds' && !(which === 'missions' && thumbs[missionKey(MISSIONS[0].id)])) {
       const ground = new Set(['tree', 'pine', 'dino', 'person', 'lamp']);
       const list =
         which === 'copy'
           ? CHALLENGES.map((c) => [c.id, c.blocks])
-          : [
-              ...STARTS.map((s) => [s.id, s.make().filter((b) => b.y > 0 || !ground.has(b.k))]),
-              ...shelfOf.onShelf(save).map((item) => [item.id, item.blocks]),
-            ];
+          : which === 'missions'
+            ? MISSIONS.map((m) => [missionKey(m.id), pictureOf(m)])
+            : [
+                ...STARTS.map((s) => [s.id, s.make().filter((b) => b.y > 0 || !ground.has(b.k))]),
+                ...shelfOf.onShelf(save).map((item) => [item.id, item.blocks]),
+              ];
       const urls = world.current.pictures(
         list.map(([, items]) => items),
         220,
       );
-      setThumbs(Object.fromEntries(list.map(([id], i) => [id, urls[i]])));
+      setThumbs((had) => ({ ...had, ...Object.fromEntries(list.map(([id], i) => [id, urls[i]])) }));
     }
     setFull(false);
     setOpen(which);
     say(which === 'worlds' ? SAY.worlds : SAY.choose);
   };
-  const fresh = () => {
+  const fresh = (box) => {
+    if (box) {
+      setShelf(box);
+      setPiece(firstOf(box));
+    }
     setTool('add');
     setHand(null);
     last.current = -1;
@@ -423,8 +463,8 @@ export default function BlockBuilder({
       : saved.current;
   };
   // Something new goes beside what he had; nothing he made is ever replaced.
-  const begin = (next, animate) => {
-    const from = tidied();
+  const begin = (next, animate, to) => {
+    const from = { ...tidied(), ...(to ? { world: to } : {}) };
     if (!shelfOf.hasRoom(from)) {
       playSfx?.('oops');
       say(SAY.full);
@@ -432,7 +472,7 @@ export default function BlockBuilder({
       return;
     }
     setOpen(null);
-    fresh();
+    fresh(to && kitOf(to));
     dropIn.current = animate;
     store({ ...from, ...shelfOf.withNew(from, next) });
     setUndoable(0);
@@ -440,7 +480,7 @@ export default function BlockBuilder({
   };
   const goTo = (from, more) => {
     setOpen(null);
-    fresh();
+    fresh(more.world === saved.current.world ? undefined : (kitOf(more.world) ?? 'build'));
     store({ ...from, ...more });
     setUndoable(history.current[shelfOf.currentId(saved.current)]?.length ?? 0);
     playSfx?.('pop');
@@ -460,15 +500,38 @@ export default function BlockBuilder({
     if (first) setColour(first.c);
     say(big ? SAY.copy : SAY.together);
   };
+  const startMission = (one) => {
+    rest();
+    setOpen(null);
+    history.current.copy = [];
+    setUndoable(0);
+    const laid = laidOut(one, size),
+      id = missionKey(one.id),
+      begun = saved.current.copies[id];
+    const from = begun && keepsScene(laid, begun) ? begun : laid.scene;
+    setCopying({ id, mission: laid, blocks: from, picture: thumbs[id] });
+    fresh(one.shelf);
+    say(one.say);
+  };
+  // After the last one he has not done, it starts again from the first.
+  const nextMission = () => {
+    const here = MISSIONS.findIndex((m) => missionKey(m.id) === copying.id);
+    const rest = [...MISSIONS.slice(here + 1), ...MISSIONS.slice(0, here)];
+    startMission(rest.find((m) => !saved.current.done.includes(missionKey(m.id))) ?? rest[0]);
+  };
   const leaveCopy = () => {
     rest();
     setCopying(null);
-    fresh();
+    fresh(kitOf(save.world) ?? 'build');
     setUndoable(history.current[shelfOf.currentId(saved.current)]?.length ?? 0);
   };
   // The bulb shows the next block to add, or the one that does not belong.
   const hint = () => {
     if (!result || done) return;
+    if (mission && !result.missing.length) {
+      say(result.live ? SAY.press : mission.say);
+      return;
+    }
     rest();
     say(SAY.hint);
     playSfx?.('sparkle');
@@ -480,7 +543,8 @@ export default function BlockBuilder({
     const next = result.missing[0];
     setTool('add');
     setPiece(next.k);
-    setHand(null);
+    if (mission) setShelf(PIECE[next.k].shelf);
+    setHand(mission ? { k: next.k, r: next.r } : null);
     if (!PIECE[next.k].fixed) setColour(next.c);
     world.current?.preview(next);
   };
@@ -513,22 +577,28 @@ export default function BlockBuilder({
         <nav className="bk-places" aria-label="Builds and places">
           {!copying && <Tool icon={House} word="Mine" label="My builds" onClick={() => openPicker('start')} />}
           {!copying && <Tool icon={Globe2} word="World" onClick={() => openPicker('worlds')} />}
-          <Tool
-            icon={big ? Copy : Blocks}
-            word={big ? 'Pictures' : 'Build'}
-            label={big ? 'Copy a picture' : 'Build a picture together'}
-            aria-pressed={Boolean(copying)}
-            onClick={() => (copying ? leaveCopy() : openPicker('copy'))}
-          />
-          <Tool
-            icon={save.night ? Sun : Moon}
-            word={save.night ? 'Day' : 'Night'}
-            onClick={() => {
-              store({ night: !save.night });
-              playSfx?.('chime');
-              say(save.night ? SAY.day : SAY.night);
-            }}
-          />
+          {!copying && <Tool icon={Target} word="Missions" className="bk-missions" onClick={() => openPicker('missions')} />}
+          {!mission && (
+            <Tool
+              icon={big ? Copy : Blocks}
+              word={big ? 'Pictures' : 'Build'}
+              label={big ? 'Copy a picture' : 'Build a picture together'}
+              aria-pressed={Boolean(copying)}
+              onClick={() => (copying ? leaveCopy() : openPicker('copy'))}
+            />
+          )}
+          {mission && <Tool icon={Target} word="Missions" className="bk-missions" onClick={() => openPicker('missions')} />}
+          {!copying && (
+            <Tool
+              icon={save.night ? Sun : Moon}
+              word={save.night ? 'Day' : 'Night'}
+              onClick={() => {
+                store({ night: !save.night });
+                playSfx?.('chime');
+                say(save.night ? SAY.day : SAY.night);
+              }}
+            />
+          )}
         </nav>
         <button type="button" className="bk-sound" aria-label={soundOn ? 'Mute sound' : 'Turn sound on'} onClick={onToggleSound}>
           {soundOn ? <Volume2 aria-hidden="true" /> : <VolumeX aria-hidden="true" />}
@@ -538,9 +608,9 @@ export default function BlockBuilder({
       <main
         ref={host}
         className="bk-stage"
-        data-night={save.night || undefined}
+        data-night={night || undefined}
         data-tool={tool}
-        style={{ backgroundImage: `url(${worldArt(copying ? 'meadow' : save.world)})` }}
+        style={{ backgroundImage: `url(${worldArt(place)})` }}
       >
         {broken && <p className="bk-broken">The blocks cannot be drawn just now. Go back and try again.</p>}
         {!riding && (
@@ -597,16 +667,36 @@ export default function BlockBuilder({
         )}
         {copying && !riding && (
           <div className="bk-target" data-done={done || undefined}>
-            <img src={copying.picture} alt="The picture to copy" draggable={false} />
-            <span className="bk-pips" aria-label={`${result.found} of ${result.total} blocks right`}>
-              {copying.target.map((_, i) => (
+            {mission ? (
+              <button
+                type="button"
+                className="bk-ask"
+                aria-label="Tell me again"
+                onClick={() => {
+                  say(mission.say);
+                  playSfx?.('tap');
+                }}
+              >
+                <img src={copying.picture} alt="" draggable={false} />
+                <Volume2 aria-hidden="true" />
+              </button>
+            ) : (
+              <img src={copying.picture} alt="The picture to copy" draggable={false} />
+            )}
+            <span className="bk-pips" aria-label={`${result.found} of ${result.total} right`}>
+              {Array.from({ length: result.total > 1 ? result.total : 0 }, (_, i) => (
                 <i key={i} data-on={i < result.found || undefined} />
               ))}
             </span>
             {done ? (
-              <button type="button" className="bk-next" aria-label="More pictures" onClick={() => openPicker('copy')}>
+              <button
+                type="button"
+                className="bk-next"
+                aria-label={mission ? 'Next mission' : 'More pictures'}
+                onClick={() => (mission ? nextMission() : openPicker('copy'))}
+              >
                 <Star aria-hidden="true" />
-                <b aria-hidden="true">More</b>
+                <b aria-hidden="true">{mission ? 'Next' : 'More'}</b>
               </button>
             ) : (
               big && (
@@ -620,9 +710,9 @@ export default function BlockBuilder({
       </main>
 
       <SideTools
-        {...{ tool, going, undoable }}
+        {...{ tool, going, undoable, ready }}
         clearing={clearing > 0}
-        empty={!blocks.length || done}
+        empty={!blocks.length || done || blocks.length === mission?.scene.length}
         onUndo={undo}
         onClear={clear}
         onTool={(id) => {
@@ -635,7 +725,8 @@ export default function BlockBuilder({
         }}
       />
       <BlockShelf
-        tabs={!copying}
+        tabs={!copying?.target}
+        shelves={shelvesIn(place)}
         pieces={shownPieces}
         colours={shownColours}
         iconOf={iconOf(colour, hand)}
@@ -652,7 +743,7 @@ export default function BlockBuilder({
       <BlockPickers
         {...{ open, full, thumbs, save }}
         onClose={() => setOpen(null)}
-        onStart={(s) => begin(centred(s.make(), size), true)}
+        onStart={(s) => begin(centred(s.make(), size), true, s.world)}
         onEmpty={() => begin(NONE, false)}
         onOpen={(id) => {
           const from = id === shelfOf.currentId(saved.current) ? saved.current : tidied();
@@ -669,6 +760,7 @@ export default function BlockBuilder({
         }}
         onWorld={(id) => goTo(tidied(), { world: id })}
         onCopy={startCopy}
+        onMission={startMission}
       />
       <HandHint show={!touched && !blocks.length && !open} mode="tap" from={() => root.current?.querySelector('.bk-spot')} />
     </div>
