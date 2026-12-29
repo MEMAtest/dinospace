@@ -1,13 +1,18 @@
 import {
   AmbientLight, Box3, CanvasTexture, CircleGeometry, Color, DirectionalLight, Group, HemisphereLight, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  PCFShadowMap, PerspectiveCamera, Plane, PlaneGeometry, Quaternion, Raycaster, Scene, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer,
+  PCFShadowMap, PerspectiveCamera, Plane, PlaneGeometry, Quaternion, Raycaster, RepeatWrapping, Scene, SphereGeometry, SRGBColorSpace, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { bake, buildEngine, unbake } from '../train/trainModels.js';
 import { COINS, NOTES, isNote } from './money.js';
-import { GOODS, PETS } from './shopPlan.js';
+import { questKit } from '../../../games/worldquest/questKit.js';
+import { brightRoom, glossy } from '../../../shared/polish.js';
+import { GOODS, SHELF } from './shopPlan.js';
 import { buildGood } from './shopGoods.js';
-import { LOOKS, PITCH, RACK, buildBag, buildDecor, buildDoor, buildFront, buildLedge, buildRack, buildShelf, buildSigns, buildTill, buildWagon, coinFaces, coinShape, noteFace, noteShape, counterFront, shopKit, wallPaper } from './shopModels.js';
+import { buildGuest, makeGuest } from './shopGuests.js';
+import { CASE, buildCase, buildCupboard, buildPlate, buildShutter, buildWindow, caseGood, caseSpot, viewShape } from './shopPlaces.js';
+import { VIEW, VIEWS } from './shopViews.js';
+import { LOOKS, PITCH, RACK, buildBag, buildDecor, buildDoor, buildFront, buildLedge, buildRack, buildShelf, buildTill, buildWagon, coinFaces, coinShape, noteFace, noteShape, counterFront, shopKit, wallPaper } from './shopModels.js';
 
 import { createJobRoom } from './jobs/jobRoom.js';
 import { shadowSize, sharpness } from '../../../shared/graphics.js';
@@ -20,12 +25,12 @@ const WALL = -2, TRAIN = 0.5;
 // Where everything stands: side by side on a wide screen, stacked on a tall one.
 const LAYOUTS = {
   wide: {
-    pitch: 0.13, shelf: V(1.75, 1.8, -1.05), pet: V(-2.15, 0.78, 0.2), size: 1.95, door: V(-4.35, 0, WALL + 0.12), from: V(-4.4, 0.55, -1.2), bag: V(-0.72, 1, 1.45), rack: V(0.72, 1, 1.42), till: V(3.02, 1, 1.35), tillSize: 0.86, park: 2.7,
+    window: [V(-2.12, 2.5, WALL + 0.02), 2, 1.9], pitch: 0.13, shelf: V(1.75, 1.8, -1.05), pet: V(-2.15, 0.78, 0.2), size: 1.95, door: V(-4.35, 0, WALL + 0.12), from: V(-4.4, 0.55, -1.2), bag: V(-0.72, 1, 1.45), rack: V(0.72, 1, 1.42), till: V(3.02, 1, 1.35), tillSize: 0.86, park: 2.7,
     bubble: { x: -2.15, y: 2.78, z: 0.2 }, bunting: [V(-2.45, 4, WALL + 0.35), 0.86], plant: [V(-3.62, 1, 1.3), 0.82], fish: [V(-2.5, 4.44, -1.64), 0.6], clock: [V(-0.62, 2.45, WALL + 0.12), 0.8], balloons: [V(3.98, 1, 0.8), 1], lamps: [V(1.75, 4.1, -0.86), 1],
     see: [[-3.75, 0.86, 2.2], [3.75, 0.86, 2.2], [-3.3, 4.98, -1.2], [3.85, 4.98, -1.2]],
   },
   tall: {
-    pitch: 0.11, shelf: V(0, 3.02, -1.05), pet: V(-0.95, 1.0, 0.2), size: 1.72, door: V(-4.35, 0, WALL + 0.12), from: V(-3.6, 0.8, -0.2), bag: V(-0.98, 1, 1.5), rack: V(0.22, 1, 1.42), till: V(1.2, 1, 1.15), tillSize: 0.74, park: 1.15,
+    window: [V(-0.1, 1.98, WALL + 0.02), 2.9, 1.5], pitch: 0.11, shelf: V(0, 3.02, -1.05), pet: V(-0.95, 0.74, 0.2), size: 1.82, door: V(-4.35, 0, WALL + 0.12), from: V(-3.6, 0.6, -0.2), bag: V(-0.98, 1, 1.5), rack: V(0.22, 1, 1.42), till: V(1.2, 1, 1.15), tillSize: 0.74, park: 1.15,
     bubble: { x: -0.2, y: 2.24, z: 0.2 }, bunting: [V(0, 2.92, -0.8), 0.78], plant: [V(-1.5, 5.42, -1.62), 0.62], fish: [V(0.75, 5.42, -1.66), 0.62], clock: [V(-0.45, 5.42, -1.66), 0.62], balloons: [V(1.72, 1, 0.75), 0.86], lamps: [V(0, 5.32, -0.86), 1],
     see: [[-1.72, 0.86, 2.1], [1.72, 0.86, 2.1], [-1.95, 6.22, -1.2], [1.95, 6.22, -1.2]],
   },
@@ -35,23 +40,20 @@ const LAYOUTS = {
 LAYOUTS.flat = { ...LAYOUTS.wide, till: V(4.25, 1, 1.35), tillSize: 0.95, balloons: [V(5.7, 1, 0.8), 1], fish: [V(5.55, 1, 1.35), 0.8], see: [[-4.2, 0.86, 2.2], [5, 0.86, 2.2], ...LAYOUTS.wide.see.slice(2)] };
 const besides = (layout) => layout !== LAYOUTS.tall;
 
-export function createShopWorld(canvas, { big, reduced = false, faces: visitors = {}, onPoke, onFrame, onLost, onJob }) {
+export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame, onLost, onJob }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.setClearColor(0, 0);
   const owned = [], own = (thing) => { owned.push(thing); return thing; };
-  const kit = shopKit(), toy = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.46, metalness: 0.04 })), glow = own(new MeshBasicMaterial({ vertexColors: true }));
+  const kit = shopKit(), living = questKit(), toy = own(glossy()), glow = own(new MeshBasicMaterial({ vertexColors: true }));
   const faint = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.8, transparent: true, opacity: 0.3 }));
   const scene = new Scene(), camera = new PerspectiveCamera(34, 1, 0.1, 60);
-  scene.add(new HemisphereLight('#ffffff', '#e8cfae', 1.75), new AmbientLight('#ffffff', 0.5));
-  const sun = new DirectionalLight('#fff4d8', 2.1);
+  const air = new HemisphereLight('#ffffff', '#d9b98f', 1.45), sun = new DirectionalLight('#ffefd0', 1.75);
+  scene.add(air, new AmbientLight('#ffffff', 0.12)); own(brightRoom(renderer, scene, air, 0.34));
   sun.position.set(-2.6, 6.6, 10); sun.target.position.set(0, 2, 0); sun.castShadow = true; sun.shadow.mapSize.setScalar(shadowSize(1536));
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 5.5, bottom: -5, near: 1, far: 18 }); sun.shadow.normalBias = 0.025; sun.shadow.bias = -0.0008;
   scene.add(sun, sun.target);
-  const loader = new TextureLoader(), petPaint = {};
-  // Animals are the usual customers; the brothers can walk in too.
-  for (const [pet, url] of [...PETS.map((one) => [one, `/art/rescue-animals-v2/animal-${one}.webp`]), ...Object.entries(visitors)]) { const map = own(loader.load(url)); map.colorSpace = SRGBColorSpace; petPaint[pet] = own(new SpriteMaterial({ map, alphaTest: 0.3 })); }
   const made = (group) => bake(group, toy, glow);
   const drop = (group) => { if (!group) return; unbake(group); group.removeFromParent(); };
 
@@ -60,12 +62,33 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
   const room = new Group(), wallShape = own(new PlaneGeometry(26, 12)), frontShape = own(new PlaneGeometry(26, 4)); scene.add(room);
   const wallPaint = own(new MeshStandardMaterial({ roughness: 0.95 })), frontPaint = own(new MeshStandardMaterial({ roughness: 0.7 }));
   const wall = new Mesh(wallShape, wallPaint), front = new Mesh(frontShape, frontPaint);
-  wall.position.set(0, 4, WALL); wall.receiveShadow = true; front.position.set(0, -1.12, 2.2); front.receiveShadow = true; scene.add(wall, front);
+  wall.position.set(0, 4, WALL); wall.receiveShadow = true; front.position.set(0, -2.44, 2.2); front.receiveShadow = true; scene.add(wall, front);
   const slab = new Mesh(own(new RoundedBoxGeometry(26, 0.18, 1.75, 3, 0.07)), own(new MeshStandardMaterial({ roughness: 0.5 }))); slab.position.set(0, 0.91, 1.42); slab.receiveShadow = true; slab.castShadow = true; scene.add(slab);
-  const parts = {}, decor = new Map();
+  const parts = {}, decor = new Map(), shutters = new Map();
+  // The view behind the window, and the glass in front of the counter.
+  const view2d = document.createElement('canvas'); Object.assign(view2d, { width: VIEW.w, height: VIEW.h });
+  const viewMap = own(new CanvasTexture(view2d)); viewMap.colorSpace = SRGBColorSpace;
+  const outside = new Mesh(own(new PlaneGeometry(1, 1)), own(new MeshBasicMaterial({ map: viewMap }))); scene.add(outside);
+  const glass = new Mesh(own(new PlaneGeometry(18, CASE.top - CASE.foot)), own(new MeshBasicMaterial({ map: own(streaks()), transparent: true, depthWrite: false }))); glass.position.set(0, (CASE.top + CASE.foot) / 2, CASE.front + 0.04); scene.add(glass);
+  function streaks() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
+    g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(0, 0, 512, 128);
+    for (const [x, w, much] of [[90, 46, 0.2], [150, 16, 0.16], [330, 60, 0.18], [410, 14, 0.14]]) { g.fillStyle = `rgba(255,255,255,${much})`; g.beginPath(); g.moveTo(x + 46, 0); g.lineTo(x + 46 + w, 0); g.lineTo(x + w - 20, 128); g.lineTo(x - 20, 128); g.fill(); }
+    const map = new CanvasTexture(c); map.wrapS = RepeatWrapping; map.repeat.set(3.5, 1); map.colorSpace = SRGBColorSpace; return map;
+  }
+  // The window is built for the shape of the screen.
+  let framed = '';
+  function frameWindow() {
+    const [at, w, h] = layout.window, id = `${shopId}${w}`;
+    if (framed === id) return;
+    framed = id; drop(parts.window); parts.window = made(buildWindow(kit, shopId, w, h)); parts.window.position.copy(at); room.add(parts.window);
+    outside.geometry.dispose(); outside.geometry = viewShape(shopId, w, h); outside.position.copy(at).setZ(at.z + 0.01);
+  }
   const place = (group, at, scale = 1) => { group.position.copy(at); group.scale.setScalar(scale); return group; };
   function arrange() {
     if (!parts.shelf) return;
+    frameWindow(); place(parts.cupboard, V(layout.shelf.x, 0, -1.06)); parts.cupboard.visible = besides(layout);
+    for (const [i, group] of shutters) group.position.copy(homeOf(i)).add(V(0, PITCH - 0.13, 0.27));
     place(parts.shelf, layout.shelf); parts.ledge.position.set(0, layout.shelf.y + PITCH * 2 + 0.1, -1); place(parts.door, layout.door); parts.door.visible = besides(layout);
     place(parts.till, layout.till, layout.tillSize); parts.till.rotation.y = -0.16; place(parts.rack, layout.rack, besides(layout) ? 1.05 : 0.86); parts.rack.visible = big; bagHome();
     for (const [id, group] of decor) { const [at, scale] = layout[id]; place(group, at, scale); group.userData.home = at; group.userData.size = scale; }
@@ -86,6 +109,14 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
     goods[i] = { id, group, body, home: homeOf(i), born: 0, busy: false }; group.position.copy(goods[i].home);
     return goods[i];
   }
+  // What he does not sell yet is behind a little shutter, which rolls up when it comes.
+  function shut() {
+    for (let i = 0; i < SHELF; i += 1) {
+      const need = !goods[i] && i >= opening;
+      if (need && !shutters.has(i)) { const group = made(buildShutter(kit, shopId)); shutters.set(i, group); room.add(group); } else if (!need && shutters.has(i) && !shutters.get(i).userData.up) { drop(shutters.get(i)); shutters.delete(i); }
+    }
+  }
+  let opening = 0;
   // A thing leaves the shelf and another one is behind it.
   function shine(names) { halo.visible = names.length > 0; goods.forEach((good) => { good.shine = names.includes(good.id); if (good.shine) halo.userData.good = good; }); }
   function fade(names) { goods.forEach((good) => good.body.children.forEach((mesh) => { mesh.material = names.includes(good.id) ? faint : mesh.userData.was ?? (mesh.userData.was = mesh.material); })); }
@@ -111,9 +142,9 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
   const leaving = new Set(), petSpot = () => layout.pet.clone().add(V(0, layout.size / 2, 0));
   const doorSpot = () => layout.from.clone().add(V(0, layout.size / 2, 0));
   function walk(who, to, seconds, done) { who.moving = { from: who.sprite.position.clone(), to, t: 0, seconds: reduced ? 0.05 : seconds, done }; }
-  function enter(pet, done) {
-    const sprite = new Sprite(petPaint[pet]); sprite.scale.setScalar(layout.size); sprite.position.copy(doorSpot()); scene.add(sprite);
-    guest = { pet, sprite, joy: 0, no: 0 };
+  function enter(pet, done, hat = null) {
+    const body = makeGuest(living, pet, hat, toy, glow), sprite = body.all; sprite.scale.setScalar(layout.size); sprite.position.copy(doorSpot()); scene.add(sprite);
+    guest = { pet, body, sprite, joy: 0, no: 0, going: 'in' };
     openDoor(); walk(guest, petSpot, 1.35, done);
   }
   function leave(done) {
@@ -122,7 +153,7 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
     const mine = bag; bag = null; mine.userData.away = true;
     who.joy = 1;
     fly(mine, () => who.sprite.position.clone().add(V(0.42, -layout.size / 2 + 0.12, 0.35)), { time: 0.6, arc: 0.5, size: 0.8, done: () => { who.bag = mine; } });
-    after(reduced ? 0.05 : 0.75, () => { newBag(); openDoor(); walk(who, doorSpot, 1.25, () => { drop(mine); who.sprite.removeFromParent(); leaving.delete(who); }); done?.(); });
+    after(reduced ? 0.05 : 0.75, () => { newBag(); openDoor(); who.going = 'out'; walk(who, doorSpot, 1.25, () => { drop(mine); who.body.free(); leaving.delete(who); }); done?.(); });
   }
 
   // ---- coins ---------------------------------------------------------------
@@ -187,22 +218,26 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
   }
 
   // Whoever is in the shop goes at once, and nothing is left in the air.
-  function dismiss() { table.clear(); aim(); for (const f of flights) if (f.thing.geometry && f.thing.material === metal) f.thing.removeFromParent(); flights.clear(); later.clear(); for (const who of [guest, ...leaving]) if (who) { who.sprite.removeFromParent(); drop(who.bag); } guest = null; leaving.clear(); drop(train.cargo); train.cargo = null; train.going = null; train.x = layout.park; halo.visible = false; }
+  function dismiss() { table.clear(); aim(); for (const f of flights) if (f.thing.geometry && f.thing.material === metal) f.thing.removeFromParent(); flights.clear(); later.clear(); for (const who of [guest, ...leaving]) if (who) { who.body.free(); drop(who.bag); } guest = null; leaving.clear(); drop(train.cargo); train.cargo = null; train.going = null; train.x = layout.park; halo.visible = false; }
 
   // ---- opening a shop, and new things in it ------------------------------------
   function setShop({ shop, stock, decor: pretty, paint }) {
     if (shop !== shopId) {
       for (const group of Object.values(parts)) drop(group);
-      goods.forEach((good) => drop(good.group)); goods = []; for (const [, group] of decor) drop(group); decor.clear(); drop(bag); bag = null; dismiss(); laid.forEach(({ mesh }) => mesh.removeFromParent()); laid = [];
+      goods.forEach((good) => drop(good.group)); goods = []; for (const group of shutters.values()) drop(group); shutters.clear(); opening = 0; framed = ''; delete parts.window; for (const [, group] of decor) drop(group); decor.clear(); drop(bag); bag = null; dismiss(); laid.forEach(({ mesh }) => mesh.removeFromParent()); laid = [];
       shopId = shop;
-      Object.assign(parts, { shelf: made(buildShelf(kit, shop)), ledge: made(buildLedge(kit, shop)), door: made(buildDoor(kit, shop)), till: made(buildTill(kit, shop)), rack: new Group(), signs: made(buildSigns(kit, shop)) });
-      parts.signs.position.set(0, 0.06, 2.24); for (const part of [parts.ledge, parts.signs]) part.children.forEach((mesh) => { mesh.castShadow = false; });
+      Object.assign(parts, { shelf: made(buildShelf(kit, shop)), ledge: made(buildLedge(kit, shop)), door: made(buildDoor(kit, shop)), till: made(buildTill(kit, shop)), rack: new Group(), cupboard: made(buildCupboard(kit, shop)), case: made(buildCase(kit, shop)), show: new Group() });
+      for (const part of [parts.ledge, parts.case]) part.children.forEach((mesh) => { mesh.castShadow = false; });
+      // Six different plates, and the same ones again further on.
+      const plates = new Map();
+      for (let i = 0; i < CASE.many; i += 1) { const id = caseGood(shop, i); if (!plates.has(id)) plates.set(id, made(buildPlate(kit, shop, id))); const one = plates.get(id).clone(); one.position.set(...caseSpot(i)); one.userData = { home: caseSpot(i)[1] }; one.children.forEach((mesh) => { mesh.castShadow = false; }); parts.show.add(one); }
+      VIEWS[shop](view2d.getContext('2d')); viewMap.needsUpdate = true;
       parts.rack.add(made(buildRack(kit, shop))); screen.position.set(0, 1.02, -0.105); parts.till.add(screen);
       room.add(...Object.values(parts)); newBag(); slab.material.color.set(LOOKS[shop].top);
       frontPaint.map?.dispose(); frontPaint.map = counterFront(shop); frontPaint.map.repeat.set(26, 4); frontPaint.needsUpdate = true; paintId = null;
     }
     if (paint !== paintId) { paintId = paint; wallPaint.map?.dispose(); wallPaint.map = wallPaper(shop, paint); wallPaint.map.repeat.set(26 / 4, 3); wallPaint.needsUpdate = true; }
-    for (let i = 0; i < stock; i += 1) if (!goods[i]) addGood(i, GOODS[shop][i]);
+    for (let i = 0; i < stock; i += 1) if (!goods[i]) addGood(i, GOODS[shop][i]); shut();
     for (const id of pretty) if (!decor.has(id)) { const group = made(buildDecor(kit, id)); decor.set(id, group); room.add(group); }
     arrange();
   }
@@ -210,9 +245,10 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
   function bring({ type, id }, done) {
     const group = type === 'good' ? new Group() : made(buildDecor(kit, id));
     let to, size, end;
+    const rollUp = () => { if (type !== 'good') return; const shutter = shutters.get(goods.length); if (shutter) { shutter.userData.up = performance.now(); opening = goods.length + 1; } };
     if (type === 'good') { const i = goods.length; group.add(newGood(id)); to = homeOf(i); size = goodSize; end = () => { goods[i] = { id, group, body: group.children[0], home: homeOf(i), born: 0, busy: false }; }; } else { [to, size] = layout[id]; end = () => { decor.set(id, group); group.userData.home = layout[id][0]; group.userData.size = layout[id][1]; }; }
     const x = Math.max(besides(layout) ? -2.6 : -0.9, Math.min(to.x, layout.park - 0.5));
-    deliver(group, x, () => { room.attach(group); fly(group, () => to, { time: 0.9, arc: 0.7, size, done: () => { end(); arrange(); sparkle(to.x, to.y + 0.5, to.z + 0.4, 30); done?.(); } }); });
+    deliver(group, x, () => { rollUp(); room.attach(group); fly(group, () => to, { time: 0.9, arc: 0.7, size, done: () => { end(); arrange(); sparkle(to.x, to.y + 0.5, to.z + 0.4, 30); done?.(); } }); });
   }
 
   // ---- sparkles ----------------------------------------------------------------
@@ -229,9 +265,9 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
   const openDoor = () => { if (parts.door) parts.door.userData.open = performance.now(); };
 
   // ---- the table where the other jobs are done -------------------------------------
-  const view = { width: 1, height: 1 }, shopThings = () => [room, slab, front, engine, wagon, halo, ...puffs, guest?.sprite, ...[...leaving].map((who) => who.sprite), ...laid.map(({ mesh }) => mesh)].filter(Boolean);
+  const view = { width: 1, height: 1 }, shopThings = () => [room, slab, front, outside, glass, engine, wagon, halo, ...puffs, guest?.sprite, ...[...leaving].map((who) => who.sprite), ...laid.map(({ mesh }) => mesh)].filter(Boolean);
   let away = null;
-  const table = createJobRoom({ kit, scene, camera, toy, glow, own, reduced, sparkle, petPaint, size: view, on: (name, what) => onJob?.(name, what),
+  const table = createJobRoom({ kit, scene, camera, toy, glow, own, reduced, sparkle, guest: (id) => makeGuest(living, id, null, toy, glow).all, size: view, on: (name, what) => onJob?.(name, what),
     hide(yes) { if (yes) { away = shopThings().map((thing) => [thing, thing.visible]); away.forEach(([thing]) => { thing.visible = false; }); } else { away?.forEach(([thing, was]) => { thing.visible = was; }); away = null; } } });
 
   // ---- the camera ----------------------------------------------------------------
@@ -262,7 +298,7 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
   const ray = new Raycaster(), spot = new Vector2(), hit = V(0, 0, 0), sheet = new Plane(V(0, 0, 1), 0);
   const cast = (x, y) => { const box = canvas.getBoundingClientRect(); spot.set((x - box.left) / box.width * 2 - 1, 1 - (y - box.top) / box.height * 2); ray.setFromCamera(spot, camera); };
   function under(x, y, z) { cast(x, y); sheet.constant = -z; return ray.ray.intersectPlane(sheet, hit)?.clone() ?? V(0, 1, z); }
-  const pokes = () => [['till', parts.till, 0.6, 0.62], ['bag', bag, 0.4, 0.5], ['pet', guest?.sprite, 0, 0.75], ['train', engine, 0.3, 0.5], ...(parts.door?.visible ? [['door', parts.door, 1.5, 0.95]] : []), ...[...decor].map(([id, group]) => [id, group, { bunting: 0, lamps: 0, balloons: 1.1 }[id] ?? 0.5, { bunting: 1.5, lamps: 1.6 }[id] ?? 0.55])];
+  const pokes = () => [...(parts.show?.children ?? []).map((plate) => ['case', plate, 0.45, 0.5]), ...[...shutters.values()].map((group) => ['shutter', group, -0.5, 0.5]), ['till', parts.till, 0.6, 0.62], ['bag', bag, 0.4, 0.5], ['pet', guest?.sprite, 0, 0.75], ['train', engine, 0.3, 0.5], ...(parts.door?.visible ? [['door', parts.door, 1.5, 0.95]] : []), ...[...decor].map(([id, group]) => [id, group, { bunting: 0, lamps: 0, balloons: 1.1 }[id] ?? 0.5, { bunting: 1.5, lamps: 1.6 }[id] ?? 0.55])];
   const down = (event) => {
     if (table.on()) return;
     cast(event.clientX, event.clientY);
@@ -274,7 +310,7 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
   };
   function poke(id, thing) {
     if (id === 'till') openTill(); else if (id === 'train') { lap(); puff(); } else if (id === 'door') openDoor(); else if (id === 'pet') guest.joy = 1; else thing.userData.jolt = performance.now();
-    const at = id === 'pet' ? guest.sprite.position : thing.position; if (id !== 'door') sparkle(at.x, at.y + 0.6, at.z + 0.3, 6, 0.6);
+    const at = id === 'pet' ? guest.sprite.position : thing.position; if (!['door', 'case', 'shutter'].includes(id)) sparkle(at.x, at.y + 0.6, at.z + 0.3, 6, 0.6);
   }
   canvas.addEventListener('pointerdown', down);
 
@@ -286,10 +322,11 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
     if (moving) {
       moving.t = Math.min(1, moving.t + dt / moving.seconds); const to = moving.to(), t = smooth(moving.t);
       sprite.position.lerpVectors(moving.from, to, t); if (!reduced) sprite.position.y += Math.abs(Math.sin(moving.t * Math.PI * 4)) * 0.2 * (moving.t < 1 ? 1 : 0);
-      if (moving.t >= 1) { who.moving = null; moving.done?.(); }
+      if (moving.t >= 1) { who.moving = null; who.going = null; moving.done?.(); }
     } else { sprite.position.copy(petSpot()); if (!reduced) sprite.position.y += Math.sin(now / 480) * 0.025; }
     who.joy = Math.max(0, who.joy - dt * 0.85); who.no = Math.max(0, who.no - dt * 1.5);
     if (!reduced) { if (who.joy) sprite.position.y += Math.abs(Math.sin(who.joy * Math.PI * 3)) * 0.3; if (who.no) sprite.position.x += Math.sin(who.no * Math.PI * 6) * 0.07; }
+    who.body.move(now, dt, { going: who.going, joy: who.joy, reduced });
     if (who.bag) who.bag.position.copy(sprite.position).add(V(0.42, -layout.size / 2 + 0.12, 0.35));
   }
   const jolt = (group, now, seconds = 700) => { const t = (now - (group.userData.jolt ?? -9999)) / seconds; return t < 1 && !reduced ? Math.sin(t * Math.PI * 5) * (1 - t) : 0; };
@@ -309,6 +346,8 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
       const t = good.born ? Math.min(1, (now - good.born) / 380) : 1;
       group.scale.setScalar(goodSize * (reduced ? 1 : Math.max(0.01, springy(t))) * (good.shine && !reduced ? 1.06 + Math.sin(now / 170) * 0.07 : 1)); group.position.copy(good.home); group.rotation.set(0, reduced ? 0 : Math.sin(now / 1500 + i * 1.7) * 0.16, jolt(group, now, 600) * 0.2);
     });
+    for (const [i, group] of shutters) { const { up } = group.userData; if (!up) { group.rotation.z = jolt(group, now, 500) * 0.04; continue; } const t = Math.min(1, (now - up) / (reduced ? 1 : 520)); group.scale.y = Math.max(0.01, 1 - smooth(t)); if (t >= 1) { drop(group); shutters.delete(i); } }
+    parts.show?.children.forEach((plate) => { const t = (now - (plate.userData.jolt ?? -9999)) / 500; plate.position.y = plate.userData.home + (t < 1 && !reduced ? Math.sin(t * Math.PI) * 0.13 : 0); });
     if (halo.visible) { const good = halo.userData.good; halo.position.copy(good.home).add(V(0, 0.45, 0.02)).setZ(good.home.z - 0.34); halo.scale.setScalar(1 + (reduced ? 0 : Math.sin(now / 170) * 0.09)); }
     if (guest) stand(guest, now, dt); leaving.forEach((who) => stand(who, now, dt));
     if (bag && !bag.userData.away) { const t = Math.min(1, (now - bag.userData.born) / 420); bag.scale.setScalar(bagSize() * (reduced ? 1 : Math.max(0.01, springy(t)))); bag.rotation.z = jolt(bag, now, 420) * 0.09; }
@@ -332,7 +371,7 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
     if (!shopId) return;
     update(now, dt);
     renderer.render(scene, camera);
-    const shape = `${width},${height},${inset},${goods.length},${shopId}`; onFrame?.(shape !== told); told = shape;
+    const shape = `${width},${height},${inset},${goods.length},${shopId},${table.on()}`; onFrame?.(shape !== told); told = shape;
     // An older tablet gets a lighter picture instead of a slow one.
     if (gap < 500) { frames += 1; slow += gap; }
     if (frames >= 50) { if (slow / frames > 34 && (ratio > 1 || renderer.shadowMap.enabled)) { if (ratio > 1) ratio = Math.max(1, ratio - 0.5); else { renderer.shadowMap.enabled = false; sun.castShadow = false; } resize(); } canvas.dataset.draws = `${renderer.info.render.calls} ${renderer.info.render.triangles} ${Math.round(slow / frames)}ms`; frames = 0; slow = 0; }
@@ -343,11 +382,11 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
 
   // Small pictures of the real toys, for bubbles, coins and cards.
   function snap(kind, id) {
-    const group = kind === 'coin' ? new Group() : kind === 'good' ? buildGood(kit, id) : kind === 'decor' ? buildDecor(kit, id) : buildFront(kit, id);
+    const group = kind === 'coin' ? new Group() : kind === 'friend' ? buildGuest(living, id) : kind === 'good' ? buildGood(kit, id) : kind === 'decor' ? buildDecor(kit, id) : buildFront(kit, id);
     if (kind === 'coin') group.add(new Mesh(coinShapes[id], skin(id))); if (id === 'clock') { group.children.filter((c) => c.isGroup).forEach((hand, i) => { hand.rotation.z = i ? 0 : 2.1; }); }
     if (id === 'fish') group.children.filter((c) => c.isGroup).forEach((fish, i) => { fish.position.x = i ? 0.2 : -0.12; });
-    group.rotation.set(kind === 'coin' ? -0.12 : 0.1, kind === 'coin' ? -0.2 : kind === 'shop' ? -0.32 : id === 'car' || id === 'duck' || id === 'dinosaur' ? -0.3 : -0.18, 0); group.updateMatrixWorld(true);
-    const set = new Scene(); set.add(group, new HemisphereLight('#ffffff', '#e9dcc8', 2.2)); const lamp = new DirectionalLight('#fff4d8', 2.2); lamp.position.set(-3, 6, 7); set.add(lamp);
+    group.rotation.set(kind === 'coin' ? -0.12 : 0.1, kind === 'coin' ? -0.2 : kind === 'friend' ? -1.3 : kind === 'shop' ? -0.32 : id === 'car' || id === 'duck' || id === 'dinosaur' ? -0.3 : -0.18, 0); group.updateMatrixWorld(true);
+    const set = new Scene(); set.environment = scene.environment; set.environmentIntensity = 0.4; set.add(group, new HemisphereLight('#ffffff', '#e9dcc8', 1.35)); const lamp = new DirectionalLight('#fff4d8', 2.2); lamp.position.set(-3, 6, 7); set.add(lamp);
     const box = new Box3().setFromObject(group), mid = box.getCenter(V(0, 0, 0)), size = box.getSize(V(0, 0, 0)), cam = new PerspectiveCamera(20, 1, 0.1, 80), span = kind === 'coin' ? Math.max(size.x, size.y) * 1.03 : Math.min(Math.max(size.x, size.y), size.y * 3) * 1.07;
     cam.position.set(mid.x, mid.y, mid.z + span / 2 / Math.tan(Math.PI / 18) + size.z / 2); cam.lookAt(mid);
     const px = Math.floor(Math.min(kind === 'shop' ? 420 : 220, renderer.domElement.width, renderer.domElement.height)), out = document.createElement('canvas'), tall = kind === 'coin' && isNote(id) ? Math.round(px * 0.6) : px; out.width = px; out.height = tall;
@@ -389,7 +428,7 @@ export function createShopWorld(canvas, { big, reduced = false, faces: visitors 
     state: () => ({ shop: shopId, wide: besides(layout), guest: guest?.pet ?? null, laid: laid.map(({ value }) => value), goods: goods.map(({ id }) => id), flights: flights.size, ratio, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
     dispose() {
       alive = false; cancelAnimationFrame(raf); watcher.disconnect(); canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('webglcontextlost', lost);
-      wallPaint.map?.dispose(); frontPaint.map?.dispose(); scene.traverse((node) => { node.geometry?.dispose(); }); owned.forEach((thing) => thing.dispose()); kit.dispose(); renderer.dispose();
+      wallPaint.map?.dispose(); frontPaint.map?.dispose(); scene.traverse((node) => { node.geometry?.dispose(); }); owned.forEach((thing) => thing.dispose()); kit.dispose(); living.dispose(); renderer.dispose(); renderer.forceContextLoss();
     },
   };
 }

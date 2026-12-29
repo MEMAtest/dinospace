@@ -22,11 +22,13 @@ export function shopKit() {
 
 // What makes each shop look like itself.
 export const LOOKS = Object.freeze({
-  fruit: { wall: ['#e4f5d3', '#d3edbd'], pattern: 'stripes', post: '#b9793f', board: '#d39a5c', back: '#fff1cf', edge: ['#3ea85a', '#ffffff'], counter: ['#4fae62', '#5fbd70'], top: '#d9a066', till: '#ff6b57', bag: '#ffb347', door: '#3ea85a', air: '#eaf8ff' },
-  toys: { wall: ['#ffe28a', '#ffd76a'], pattern: 'dots', post: '#ff5d5d', board: '#4a90f0', back: '#fff9e3', edge: ['#ff5d5d', '#ffffff', '#2f9bff', '#ffffff'], counter: ['#ff6b5e', '#ff7d70'], top: '#ffd23c', till: '#3f7fe8', bag: '#6cc5ff', door: '#e84d5b', air: '#fff6dc' },
-  bakery: { wall: ['#ffdbe8', '#ffcbdd'], pattern: 'checks', post: '#ffffff', board: '#fff6ee', back: '#b87b56', edge: ['#ff8fbb', '#ffffff'], counter: ['#8a5a3c', '#97674a'], top: '#fff0dc', till: '#5cc7c0', bag: '#ffd98a', door: '#c2688c', air: '#fff0f6' },
+  fruit: { wall: ['#cdeab0', '#b7de95'], pattern: 'stripes', post: '#b9793f', board: '#d39a5c', back: '#fff1cf', edge: ['#3ea85a', '#ffffff'], counter: ['#4fae62', '#5fbd70'], top: '#d9a066', till: '#ff6b57', bag: '#ffb347', door: '#3ea85a', air: '#eaf8ff' },
+  toys: { wall: ['#ffd873', '#ffcb52'], pattern: 'dots', post: '#ff5d5d', board: '#4a90f0', back: '#fff9e3', edge: ['#ff5d5d', '#ffffff', '#2f9bff', '#ffffff'], counter: ['#ff6b5e', '#ff7d70'], top: '#ffd23c', till: '#3f7fe8', bag: '#6cc5ff', door: '#e84d5b', air: '#fff6dc' },
+  bakery: { wall: ['#ffc3d9', '#ffaeca'], pattern: 'checks', post: '#fff1e4', board: '#f3dcc6', back: '#b87b56', edge: ['#ff8fbb', '#ffffff'], counter: ['#8a5a3c', '#97674a'], top: '#fff0dc', till: '#5cc7c0', bag: '#ffd98a', door: '#c2688c', air: '#fff0f6' },
   space: { wall: ['#1d2460', '#232b70'], pattern: 'stars', post: '#aab6ee', board: '#6f7fd8', back: '#30398a', edge: ['#38e0d0', '#7a5cff'], counter: ['#4a3fa8', '#5548b8'], top: '#c3ccf7', till: '#ff7a3d', bag: '#38cfc0', door: '#7a5cff', air: '#dfe4ff' },
   dino: { wall: ['#f1cd93', '#e8bd7c'], pattern: 'rocks', post: '#fff1d6', board: '#9a6a3f', back: '#7f9a55', edge: ['#5aa544', '#79c25c'], counter: ['#a9835a', '#b58f65'], top: '#7a5433', till: '#5fae4e', bag: '#f08a4b', door: '#6d8a3f', air: '#fff2dc' },
+  ices: { wall: ['#aee6ee', '#93d9e6'], pattern: 'waves', post: '#fff4e8', board: '#ff9fc6', back: '#fff6fb', edge: ['#ff8fc4', '#ffffff', '#6fd3e8', '#ffffff'], counter: ['#3fb9c9', '#53c8d6'], top: '#fff4e2', till: '#ff7fb2', bag: '#8fe3cf', door: '#ff8fc4', air: '#e4fbff' },
+  garden: { wall: ['#f5e2b0', '#e6cd8c'], pattern: 'leaves', post: '#f6eddc', board: '#8fbb6c', back: '#f3f9e4', edge: ['#5fae4e', '#79c25c'], counter: ['#c9744a', '#d5835a'], top: '#e9c08c', till: '#b57bff', bag: '#ffc83c', door: '#5f9f56', air: '#f2ffe4' },
 });
 // Pots of paint for a shop that has everything else. The first is its own.
 export const PAINT_POTS = Object.freeze([null, ['#bfe6ff', '#a9dbfb'], ['#dccbff', '#cfbaff'], ['#ffd3b8', '#ffc5a3'], ['#b9efd9', '#a4e6cb'], ['#ffc2c9', '#ffb0b9']]);
@@ -46,6 +48,8 @@ export function wallPaper(shop, paint) {
     if (pattern === 'checks') for (let i = 0; i < 8; i += 1) for (let j = 0; j < 8; j += 1) if ((i + j) % 2) { g.beginPath(); g.moveTo(i * 64 + 32, j * 64); g.lineTo(i * 64 + 64, j * 64 + 32); g.lineTo(i * 64 + 32, j * 64 + 64); g.lineTo(i * 64, j * 64 + 32); g.fill(); }
     if (pattern === 'dots') for (let i = 0; i < 4; i += 1) for (let j = 0; j < 4; j += 1) { g.fillStyle = paint ? b : ['#ff9d8a', '#8fd0ff', '#a5e3ac', '#ffffff'][(i + j * 3) % 4]; g.beginPath(); g.arc(i * 128 + (j % 2 ? 96 : 32), j * 128 + 64, 17, 0, 7); g.fill(); }
     if (pattern === 'stars') for (let i = 0; i < 46; i += 1) { const x = odd(i) * S, y = odd(i + 50) * S, r = 1.5 + odd(i + 90) * 3.4; g.fillStyle = night ? (i % 5 ? '#ffffffcc' : '#ffe08a') : '#ffffffd0'; g.beginPath(); if (i % 6) g.arc(x, y, r, 0, 7); else for (let k = 0; k < 8; k += 1) g.lineTo(x + Math.cos(k * Math.PI / 4) * (k % 2 ? r * 0.9 : r * 3), y + Math.sin(k * Math.PI / 4) * (k % 2 ? r * 0.9 : r * 3)); g.fill(); }
+    if (pattern === 'waves') for (let j = 0; j < 8; j += 1) { g.lineWidth = 15; g.strokeStyle = b; g.beginPath(); for (let x = 0; x <= S; x += 8) g.lineTo(x, j * 64 + 32 + Math.sin(x / S * TAU * 4) * 11); g.stroke(); }
+    if (pattern === 'leaves') for (let i = 0; i < 4; i += 1) for (let j = 0; j < 4; j += 1) for (const side of [-1, 1]) { g.beginPath(); g.ellipse(i * 128 + (j % 2 ? 96 : 32) + side * 13, j * 128 + 64, 20, 9, side * -0.7, 0, 7); g.fill(); }
     if (pattern === 'rocks') for (let j = 0; j < 4; j += 1) { g.beginPath(); g.moveTo(0, j * 128 + 40); for (let i = 0; i <= 8; i += 1) g.lineTo(i * 64, j * 128 + 40 + Math.sin(i / 8 * TAU + j) * 14); for (let i = 8; i >= 0; i -= 1) g.lineTo(i * 64, j * 128 + 92 + Math.sin(i / 8 * TAU + j + 0.8) * 12); g.fill(); }
   });
   map.wrapS = map.wrapT = RepeatWrapping;
@@ -157,17 +161,8 @@ export function buildLedge(k, shop) {
     const colour = edge[i % edge.length];
     if (shop === 'space') { k.pane(g, 0.3, 0.07, 0.04, k.paint(colour, true), x, -0.06, 0.14); continue; }
     if (shop === 'bakery') { k.pill(g, 0.09, 0.05 + (i % 3) * 0.055, '#ff8fbb', x, -0.12 - (i % 3) * 0.03, 0.12); k.pill(g, 0.09, 0.02, '#ff8fbb', x + 0.18, -0.09, 0.12); continue; }
-    if (shop === 'dino') { const l = k.ball(g, 0.2, colour, x, -0.16, 0.13); l.scale.set(0.75, 1.1, 0.3); l.rotation.z = (i % 2 ? 1 : -1) * 0.5; continue; }
+    if (shop === 'dino' || shop === 'garden') { if (shop === 'garden' && i % 4 === 2) k.ball(g, 0.1, i % 8 === 2 ? '#ff7fb2' : '#fffdf4', x, -0.2, 0.22); const l = k.ball(g, 0.2, colour, x, -0.16, 0.13); l.scale.set(0.75, 1.1, 0.3); l.rotation.z = (i % 2 ? 1 : -1) * 0.5; continue; }
     k.pane(g, 0.36, 0.2, 0.05, colour, x, -0.13, 0.13); const round = k.drum(g, 0.18, 0.18, 0.05, colour, x, -0.23, 0.13, 20); round.rotation.x = Math.PI / 2;
-  }
-  return g;
-}
-// Round signs along the front of the counter.
-export function buildSigns(k, shop) {
-  const g = new Group(), { edge, top } = LOOKS[shop];
-  for (let i = -2; i <= 2; i += 1) {
-    const x = i * 2.1, plate = k.drum(g, 0.5, 0.5, 0.08, '#fffaf0', x, 0, 0, 34), good = buildGood(k, GOODS[shop][(i + 6) % 3]); plate.rotation.x = Math.PI / 2;
-    k.hoop(g, 0.5, 0.05, i % 2 ? edge[0] : shade(top, 0), x, 0, 0.03); good.scale.set(0.74, 0.74, 0.3); good.position.set(x, -0.34, 0.08); g.add(good);
   }
   return g;
 }

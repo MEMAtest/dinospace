@@ -64,12 +64,14 @@ const NAMES = Object.freeze({
   cupcake: ['cupcake', 'cupcakes'], loaf: ['loaf of bread', 'loaves of bread'], doughnut: ['doughnut', 'doughnuts'], biscuit: ['biscuit', 'biscuits'], pretzel: ['pretzel', 'pretzels'], cake: ['cake', 'cakes'],
   rocket: ['rocket', 'rockets'], planet: ['planet', 'planets'], star: ['star', 'stars'], saucer: ['flying saucer', 'flying saucers'], helmet: ['space helmet', 'space helmets'], alien: ['alien', 'aliens'],
   egg: ['dinosaur egg', 'dinosaur eggs'], bone: ['bone', 'bones'], dinosaur: ['toy dinosaur', 'toy dinosaurs'], fossil: ['fossil', 'fossils'], leaf: ['leaf', 'leaves'], volcano: ['volcano', 'volcanoes'],
+  cone: ['ice cream', 'ice creams'], lolly: ['ice lolly', 'ice lollies'], shake: ['milkshake', 'milkshakes'], jelly: ['wobbly jelly', 'wobbly jellies'], waffle: ['waffle', 'waffles'], sundae: ['big sundae', 'big sundaes'],
+  sunflower: ['sunflower', 'sunflowers'], cactus: ['cactus', 'cactus plants'], can: ['watering can', 'watering cans'], tulip: ['tulip', 'tulips'], windmill: ['toy windmill', 'toy windmills'], gnome: ['garden gnome', 'garden gnomes'],
 });
 const big = (text) => text[0].toUpperCase() + text.slice(1);
 export const goodName = (id) => big(NAMES[id][0]);
 export const oneOf = (id) => `One ${NAMES[id][0]}, please!`;
 export const someOf = (id) => `${big(NAMES[id][1])}, please!`;
-export const SHOP_NAMES = Object.freeze({ fruit: 'Fruit shop', toys: 'Toy shop', bakery: 'Bakery', space: 'Space shop', dino: 'Dinosaur shop' });
+export const SHOP_NAMES = Object.freeze({ fruit: 'Fruit shop', toys: 'Toy shop', bakery: 'Bakery', space: 'Space shop', dino: 'Dinosaur shop', ices: 'Ice cream shop', garden: 'Garden shop' });
 export const DECOR_NAMES = Object.freeze({ bunting: 'Flags', plant: 'Plant', lamps: 'Lights', balloons: 'Balloons', clock: 'Clock', fish: 'Fish' });
 
 // Pots of paint, in the order of PAINT_POTS. Seen on their cards, not spoken.

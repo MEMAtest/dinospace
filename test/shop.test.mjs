@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { COINS, MONEY, NOTES, bestCoin, countUp, coinsFor, dice, leftAsCoins, price, sum } from '../src/components/little/games/shop/money.js';
-import { BIG_LEVELS, DECOR, GOODS, LITTLE_LEVELS, SHELF, SHOPS, earned, firstStock, hintLevel, learn, leftToPay, levelsFor, makeCustomer, newRound, nextStep, pay, perDay, petFor, pricesFor, serve, slotsLeft, takeBack, treatsFor, wanted } from '../src/components/little/games/shop/shopPlan.js';
+import { BIG_LEVELS, DECOR, GOODS, LITTLE_LEVELS, SHELF, SHOPS, earned, firstStock, hintLevel, learn, leftToPay, levelsFor, makeCustomer, newRound, nextStep, pay, PETS, hatFor, perDay, petFor, pricesFor, serve, slotsLeft, takeBack, treatsFor, wanted } from '../src/components/little/games/shop/shopPlan.js';
 import { banked, buy, dayDone, newShop, readShop, validShop, writeShop } from '../src/components/little/games/shop/shopStore.js';
 import { SAY, SHOP_LINES, TELL, THANKS, asks, goodName, poundsLine, POUNDS, sayTime } from '../src/components/little/games/shop/shopWords.js';
 import { clipsFor } from '../src/data/speakOut.js';
@@ -200,7 +200,7 @@ test('each child has their own save, and a damaged one becomes a fresh shop', ()
 
 test('everything said is one short recorded line, and nothing is spoken that is not listed', () => {
   assert.equal(new Set(SHOP_LINES).size, SHOP_LINES.length);
-  assert.ok(SHOP_LINES.length < 175, String(SHOP_LINES.length));
+  assert.ok(SHOP_LINES.length < 215, String(SHOP_LINES.length));
   for (const line of SHOP_LINES) { assert.ok(SPOKEN_LINES.includes(line)); assert.match(line, /^[A-Z].*[.!?]$/); assert.ok(line.split(/\s+/).length <= 17, line); assert.ok(line.replace(/[^a-z]/gi, '').length > 2); assert.ok(sayTime(line) < 6500); }
   const listed = (text) => (SHOP_LINES.includes(text) ? text : null);
   for (const big of [true, false]) for (let level = 0; level < levelsFor(big).length; level += 1) for (const customer of crowd(big, level, 400)) assert.ok(clipsFor(asks(customer), listed), asks(customer));
@@ -240,4 +240,22 @@ test('pounds and halves are said out loud, and nothing odd is', () => {
   assert.equal(POUNDS.length, 20);
   assert.deepEqual([50, 100, 150, 200, 350, 1000].map(poundsLine), ['Fifty pence!', 'That is one pound!', 'One pound fifty!', 'Two pounds!', 'Three pounds fifty!', 'Ten pounds!']);
   assert.deepEqual([0, 5, 370, 1050, 1100].map(poundsLine), [null, null, null, null, null]);
+});
+
+test('a shop from before the new ones is kept, and the new shops can be opened', () => {
+  // All five old shops were open. Nothing is lost, and the ice cream shop comes next.
+  const open = ['fruit', 'toys', 'bakery', 'space', 'dino'], all = (v) => Object.fromEntries(open.map((id) => [id, v]));
+  const old = { ...newShop(true), shop: 'dino', open, stock: all(6), decor: all(['plant']), paint: all(2), day: 9, served: 40, till: 9000 };
+  const storage = memory(); writeShop('amari', old, storage);
+  assert.deepEqual(readShop('amari', true, storage), old);
+  assert.deepEqual(treatsFor(old).filter(({ type }) => type === 'shop').map(({ id }) => id)[0], 'ices');
+  const next = buy(old, { type: 'shop', id: 'ices' }, true);
+  assert.ok(validShop(next, true) && next.shop === 'ices' && next.stock.dino === 6);
+});
+
+test('all twelve animals come shopping, and not always with the same hat', () => {
+  const who = new Set(), hats = new Set();
+  for (let served = 0; served < 96; served += 1) { who.add(petFor(served)); hats.add(`${petFor(served)}${hatFor(served)}`); }
+  assert.equal(who.size, PETS.length);
+  assert.ok(hats.size > 40, String(hats.size));
 });

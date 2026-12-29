@@ -7,7 +7,6 @@ import {
   MeshBasicMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
-  Sprite,
   SRGBColorSpace,
   Vector3,
 } from 'three';
@@ -18,10 +17,11 @@ import { buildGood } from '../shopGoods.js';
 import { LOOKS, buildBag, shade } from '../shopModels.js';
 import { bagsJob } from './bags.js';
 import { giftJob } from './gift.js';
+import { makeJob } from './make.js';
 import { scalesJob } from './scales.js';
 import { shelfJob } from './shelf.js';
 
-const MAKERS = { scales: scalesJob, shelf: shelfJob, gift: giftJob, bags: bagsJob };
+const MAKERS = { scales: scalesJob, shelf: shelfJob, gift: giftJob, bags: bagsJob, make: makeJob };
 const AT = new Vector3(0, 1, 0.9),
   UP = new Vector3(0, 1, 0);
 // A thin rod from one place to another.
@@ -47,7 +47,7 @@ const withRods = (kit) => ({
 
 // The big table at the back of the shop, where the other jobs are done. While one is on, `hide(true)` puts the
 // shop itself away; the wall and the light stay.
-export function createJobRoom({ kit, scene, camera, toy, glow, own, reduced, sparkle, petPaint, hide, size, on }) {
+export function createJobRoom({ kit, scene, camera, toy, glow, own, reduced, sparkle, guest, hide, size, on }) {
   const rig = new Group(),
     paper = own(new PlaneGeometry(1, 0.44)),
     cards = new Map(),
@@ -109,7 +109,7 @@ export function createJobRoom({ kit, scene, camera, toy, glow, own, reduced, spa
       return g;
     },
     pet: (ctx, id, at, big) => {
-      const one = new Sprite(petPaint[id]);
+      const one = guest(id);
       one.position.set(...at);
       one.scale.setScalar(big);
       ctx.box.add(one);

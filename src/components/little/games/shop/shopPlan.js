@@ -1,6 +1,8 @@
 import { MONEY, coinsFor, dice, pick, shuffled, sum } from './money.js';
 
-export const PETS = Object.freeze(['kitten', 'puppy', 'bunny', 'chick', 'panda']);
+// Who comes shopping, and what they may wear on their heads.
+export const PETS = Object.freeze(['cat', 'dog', 'bunny', 'chick', 'panda', 'fox', 'cow', 'frog', 'bear', 'pig', 'sheep', 'mouse']);
+export const HATS = Object.freeze([null, 'bow', null, 'straw', 'party', null, 'cap', 'flower']);
 
 // Six things to sell in each shop, in the order they arrive.
 export const GOODS = Object.freeze({
@@ -9,6 +11,8 @@ export const GOODS = Object.freeze({
   bakery: ['cupcake', 'loaf', 'doughnut', 'biscuit', 'pretzel', 'cake'],
   space: ['rocket', 'planet', 'star', 'saucer', 'helmet', 'alien'],
   dino: ['egg', 'bone', 'dinosaur', 'fossil', 'leaf', 'volcano'],
+  ices: ['cone', 'lolly', 'shake', 'jelly', 'waffle', 'sundae'],
+  garden: ['sunflower', 'cactus', 'can', 'tulip', 'windmill', 'gnome'],
 });
 export const SHOPS = Object.freeze(Object.keys(GOODS));
 export const DECOR = Object.freeze(['bunting', 'plant', 'lamps', 'balloons', 'clock', 'fish']);
@@ -57,7 +61,8 @@ export function pricesFor(level, shop, day) {
   return [...shuffled(roll, [a, c, d, f]), ...shuffled(roll, [b, e])];
 }
 
-export const petFor = (served) => PETS[(served * 2) % PETS.length];
+export const petFor = (served) => PETS[(served * 5) % PETS.length];
+export const hatFor = (served) => HATS[(served * 3 + Math.floor(served / 8)) % HATS.length];
 
 // The next customer. The same place in the same day always gives the same one,
 // so closing the app in the middle changes nothing.

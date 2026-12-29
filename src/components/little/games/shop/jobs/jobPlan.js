@@ -3,7 +3,8 @@ import { GOODS } from '../shopPlan.js';
 // The other work in a shop. Pure: when there is some, what is asked, and what is right.
 // scales: make both sides weigh the same. shelf: everything to its own place.
 // gift: a present just like the one in the picture. bags: the same for everybody.
-export const JOBS = Object.freeze(['scales', 'gift', 'bags', 'shelf']);
+// make: an ice cream, a cake or a tower from layers: Askia copies one, Amari goes on with the pattern.
+export const JOBS = Object.freeze(['scales', 'gift', 'make', 'bags', 'shelf']);
 
 // Every other visit is a job: first a customer, then a job. The very first day starts with customers only.
 export const isJob = ({ day, today }) => day > 1 && today % 2 === 1;
@@ -88,7 +89,29 @@ function bags({ little, level, roll, stock }) {
   return { good: roll.one(stock), n, each, ask: !little, place: roll.below(Math.min(3, each)) };
 }
 
-const MAKE = { scales, shelf, gift, bags };
+// Amari's patterns, one for each level and a little more: which layer is which.
+export const PATTERNS = Object.freeze([
+  ['01', '001'],
+  ['012', '011', '001'],
+  ['0121', '0012', '0112'],
+]);
+export const GIVEN = 5;
+export const LAYERS = 8;
+function make({ little, level, roll }) {
+  const colours = roll.mix([...PAPER]);
+  if (little) {
+    // Three or four layers from three colours, and never the same one twice running.
+    const n = between(roll, 3, 4),
+      want = [roll.below(3)];
+    while (want.length < n) want.push((want.at(-1) + 1 + roll.below(2)) % 3);
+    return { want: want.map((i) => colours[i]), given: 0, choices: roll.mix(colours.slice(0, 3)) };
+  }
+  const part = roll.one(PATTERNS[level]),
+    want = Array.from({ length: LAYERS }, (_, i) => colours[+part[i % part.length]]);
+  return { want, given: GIVEN, choices: roll.mix(colours.slice(0, 3)) };
+}
+
+const MAKE = { scales, shelf, gift, bags, make };
 // The same place in the same day always gives the same job.
 export function planJob(save, big, kind = jobKind(save)) {
   const roll = dice(save.served * 7919 + save.day * 131 + 17),

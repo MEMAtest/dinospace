@@ -21,6 +21,12 @@ export const JOB_SAY = Object.freeze({
   bagsNo: 'That one has more already. Give one to somebody else!',
   bagsAsk: 'How many does each one get?',
   bagsCount: 'Count what is in front of one bag.',
+  make: 'Make one just like this! Which one goes first?',
+  makeNo: 'Look at the picture. Which one comes next?',
+  makeBig: 'Look at the pattern. What comes next?',
+  makeBigNo: 'Say the colours out loud. What comes next?',
+  makeDone: 'You made it! It is just right!',
+  makeBigDone: 'You finished the whole pattern!',
   bagsDone: 'Everybody has the same! Now the party can start!',
 });
 export const NUMBERS = Object.freeze([
@@ -36,5 +42,11 @@ export const NUMBERS = Object.freeze([
   'Nine!',
   'Ten!',
 ]);
-export const JOB_NAMES = Object.freeze({ scales: 'The scales', shelf: 'The new things', gift: 'A present', bags: 'Party bags' });
+export const JOB_NAMES = Object.freeze({
+  scales: 'The scales',
+  shelf: 'The new things',
+  gift: 'A present',
+  bags: 'Party bags',
+  make: 'Make one',
+});
 export const JOB_LINES = Object.freeze([...Object.values(JOB_SAY), ...NUMBERS.slice(1)]);

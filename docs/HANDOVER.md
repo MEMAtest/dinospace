@@ -161,7 +161,15 @@ It was only ever the same board of cards. Now the arrow after a board leads to o
 - **Stars with a receipt:** a game that calls `onCelebrate` with a `rewardToken` must be in `DINO_GAMES` in `playerRewards.js`, and in `lessonOwnsRetry` in `App.jsx`. Without it nothing is saved and a warning appears.
 - **To add a trick:** `TRICKS` and `MAKE` in `showPlan.js`, a maker in `MAKERS` in `showWorld.js`, words and a picture in `showWords.js`, then the voices.
 
-## The Shop has four other jobs (v242, 28 December 2026)
+## The Shop is a real place (v251, 29 December 2026)
+
+- **Every shop has its own room.** `shopPlaces.js` builds the window, the cupboard, the glass counter with goods on plates and the shutters in front of what is not sold yet; `shopViews.js` paints what is seen through the window. Paint and light come from `shared/polish.js`. The window is built again when the screen changes its shape (`frameWindow` in `shopWorld.js`).
+- **Customers are 3D.** `shopGuests.js` makes the twelve animals (from `games/critters`) and the two brothers (for the shop for two). They walk in, look at the child, wave their arms when they are happy and walk out. `PETS`, `petFor` and `hatFor` in `shopPlan.js` say who comes and with which hat.
+- **Two new shops**: ice cream (`coldGoods.js`) and garden (`gardenGoods.js`). They are at the end of `GOODS`, so old saves stay valid and the shops come as treats.
+- **A fifth job, `make`** (`jobs/make.js`): an ice cream, a cake, a rocket or a tower from layers. Askia copies one from the bottom up; Amari sees five layers of a pattern and adds three (`PATTERNS` in `jobPlan.js`).
+- **To add a shop:** `GOODS` in `shopPlan.js`, six models, `FIT` for tall ones, `LOOKS`, `PLACE`, `VIEWS`, `LAYER`/`FOOT`/`TOP` in `make.js`, `NAMES` and `SHOP_NAMES`, `MAKE_PIC` in `TheShop.jsx`, then the voices.
+
+## The Shop has other jobs (v242, 28 December 2026)
 
 Askia only ever matched coins, and Amari only ever paid or gave change. From the second day on, every other visit is a job at the big table.
 

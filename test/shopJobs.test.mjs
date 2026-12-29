@@ -3,7 +3,7 @@ import test from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { GOODS, LITTLE_LEVELS, BIG_LEVELS, SHOPS, perDay } from '../src/components/little/games/shop/shopPlan.js';
 import { dayDone, newShop, validShop } from '../src/components/little/games/shop/shopStore.js';
-import { JOBS, isJob, jobDone, jobKind, jobLevel, planJob } from '../src/components/little/games/shop/jobs/jobPlan.js';
+import { GIVEN, JOBS, LAYERS, PAPER, isJob, jobDone, jobKind, jobLevel, planJob } from '../src/components/little/games/shop/jobs/jobPlan.js';
 import { JOB_LINES, JOB_NAMES, JOB_SAY } from '../src/components/little/games/shop/jobs/jobWords.js';
 import { SPOKEN_LINES } from '../src/data/spokenLines.js';
 
@@ -38,10 +38,10 @@ test('the first day has only customers, and after that every other visit is a jo
   }
 });
 
-test('all four jobs take turns, and three in a row are never the same', () => {
+test('all the jobs take turns, and three in a row are never the same', () => {
   const line = [];
   for (let day = 2; day < 60; day += 1) for (const today of [1, 3]) line.push(jobKind({ day, today }));
-  assert.deepEqual([...new Set(line.slice(0, 4))].sort(), [...JOBS].sort());
+  assert.deepEqual([...new Set(line.slice(0, JOBS.length))].sort(), [...JOBS].sort());
   line.forEach((kind, i) => i > 1 && assert.equal(new Set([kind, line[i - 1], line[i - 2]]).size, 3));
 });
 
@@ -124,6 +124,30 @@ test('party bags always come out even', () => {
     }
 });
 
+test('what Askia copies can be made, and never has the same layer twice running', () => {
+  for (const save of saves(false)) {
+    const { want, given, choices } = planJob(save, false, 'make').plan;
+    assert.equal(given, 0);
+    assert.ok(want.length >= 3 && want.length <= 4 && choices.length === 3 && new Set(choices).size === 3);
+    want.forEach((id, i) => assert.ok(choices.includes(id) && PAPER.includes(id) && id !== want[i - 1]));
+  }
+});
+
+test('Amari sees enough of the pattern to know how it goes on', () => {
+  const seen = [new Set(), new Set(), new Set()];
+  for (const save of saves(true)) {
+    const { want, given, choices } = planJob(save, true, 'make').plan;
+    assert.equal(want.length, LAYERS);
+    assert.equal(given, GIVEN);
+    assert.ok(want.every((id) => choices.includes(id)) && new Set(choices).size === 3);
+    // It repeats after two, three or four layers, and he has seen all of it once and the start of it again.
+    const part = [2, 3, 4].find((n) => want.every((id, i) => i < n || id === want[i - n]));
+    assert.ok(part && part < given, want.join());
+    seen[jobLevel(save.level)].add(want.map((id) => want.indexOf(id)).join(''));
+  }
+  seen.forEach((set) => assert.ok(set.size >= 2));
+});
+
 test('every job has a name and everything that is said is recorded', () => {
   assert.deepEqual(Object.keys(JOB_NAMES).sort(), [...JOBS].sort());
   for (const line of JOB_LINES) assert.ok(SPOKEN_LINES.includes(line), line);
@@ -140,6 +164,7 @@ test('no file of the jobs is long, and none starts by itself', () => {
     'shelf.js',
     'gift.js',
     'bags.js',
+    'make.js',
   ]) {
     const path = new URL(`../src/components/little/games/shop/jobs/${name}`, import.meta.url);
     assert.ok(existsSync(path));

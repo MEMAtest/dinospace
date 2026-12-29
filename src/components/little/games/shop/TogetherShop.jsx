@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GameBackButton } from '../../../shared/Navigation.jsx';
 import HandHint from '../../HandHint.jsx';
-import Face, { ART } from '../../together/Face.jsx';
+import Face from '../../together/Face.jsx';
 import TurnSides from '../../together/TurnSides.jsx';
 import Party, { Swap } from '../../together/Party.jsx';
 import { PAIR_SAY } from '../../together/togetherWords.js';
@@ -51,7 +51,7 @@ const TogetherShop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cance
     box.prepend(canvas);
     let made = null;
     try {
-      made = createShopWorld(canvas, { big: true, reduced, faces: ART, onLost: () => { if (worlds < 2) setWorlds(worlds + 1); else setBroken(true); } });
+      made = createShopWorld(canvas, { big: true, reduced, onLost: () => { if (worlds < 2) setWorlds(worlds + 1); else setBroken(true); } });
       world.current = made;
       made.setShop({ shop, stock: mine.stock[shop], decor: mine.decor[shop], paint: mine.paint[shop] });
       const shots = Object.fromEntries([...MONEY.map((value) => [`coin-${value}`, made.snap('coin', value)]), ...names.map((name) => [`good-${name}`, made.snap('good', name)])]);
