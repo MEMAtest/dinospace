@@ -169,7 +169,9 @@ function follow(wall, parts, splits, fill) {
         at = spot(dur);
         row -= rows;
       }
-      if (inside(size, 0, col + dir) && !tired) { col += dir; leap = { rise: 0.12, out: 0.2 }; } else { row += 1; leap = { rise: 0.1, out: 0.45 }; }
+      // At the edge of the wall there is only one side to let it go.
+      const side = inside(size, 0, col + dir) ? dir : -dir;
+      if (!tired) { col += side; leap = { rise: 0.12, out: 0.2 }; } else { row += 1; leap = { rise: 0.1, out: 0.45 }; }
     } else if (kind === 'cannon') {
       visits[cell] = (visits[cell] ?? 0) + 1;
       const tired = visits[cell] > BOUNCES, y = y0 + 0.06;
@@ -178,9 +180,10 @@ function follow(wall, parts, splits, fill) {
       step(FUSE, (t) => { const u = Math.min(1, t / FUSE); return [x0 - dir * (0.05 + 0.1 * u), y - 0.13 * u, FRONT]; });
       at = [x0 - dir * 0.15, y - 0.13, FRONT];
       if (tired) { leap = { rise: 0.2, out: 0.5 }; row += 1; } else {
-        const to = SHOTS.map((n) => col + dir * n).find((c) => inside(size, row, c)) ?? col;
+        // Shot against the frame, it bounces back beside the cannon.
+        const to = SHOTS.map((n) => col + dir * n).find((c) => inside(size, row, c)) ?? col - dir, back = (to - col) * dir < 0;
         tell('boom', { cell, dir });
-        leap = { rise: 1.15, out: to === col ? 0.2 : 0.6 };
+        leap = { rise: 1.15, out: 0.6, ...(back ? { via: x0 + dir * 0.36, viaTime: 0.3 } : {}) };
         col = to;
       }
     } else if (kind === 'wheel') {

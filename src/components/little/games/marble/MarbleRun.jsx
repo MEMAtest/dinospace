@@ -36,6 +36,8 @@ const Wall = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
   const reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
   const wall = useMemo(() => (save.own ? ownWall(big, save.start) : makeWall(save.wall, big)), [big, save.own, save.start, save.wall]), { size } = wall;
   const walls = save.wall + (save.won ? 1 : 0);
+  // A puzzle that is done stays done while he is at his own wall.
+  const won = save.won && !save.own;
   const theme = save.theme ?? wall.theme, { parts } = save, marbles = marblesFor(wall, save.marbles);
   const kinds = kindsFor(big);
   const [picked, setPicked] = useState(big ? 'ramp' : null), [removing, setRemoving] = useState(false);
@@ -51,7 +53,7 @@ const Wall = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
   // Where the next marbles will go. The second one matters when they split up.
   const paths = useMemo(() => { const [a, b] = simulate(wall, parts, 2); return a.end.col !== b.end.col && marbles > 1 ? [a, b] : [a]; }, [marbles, parts, wall]);
   // Askia always sees the next good place. Amari sees it when there is a gap.
-  const wantsHint = !ready && !save.won && !save.own && (!big || gap);
+  const wantsHint = !ready && !won && !save.own && (!big || gap);
   const next = useMemo(() => (wantsHint ? suggest(wall, parts) : null), [parts, wall, wantsHint]);
 
   // ---- voice and sound ----------------------------------------------
@@ -185,7 +187,7 @@ const Wall = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
     act.current.drag = (cell, event) => {
       const g = gesture.current;
       if (!g) return;
-      if (g.mode === 'machine') { const col = world.current?.colUnder(event.clientX, event.clientY); if (Math.abs(event.clientX - g.x) > 8 && col && col !== now.current.start) { g.moved = true; playSfx?.('clack'); store({ start: col }); } return; }
+      if (g.mode === 'machine') { const col = world.current?.colUnder(event.clientX, event.clientY); if (Math.abs(event.clientX - g.x) > 8) g.moved = true; if (g.moved && col && col !== now.current.start) { playSfx?.('clack'); store({ start: col }); } return; }
       if (g.mode === 'bin') { if (cell >= 0) takeOff(cell, false); return; }
       if (g.mode === 'hold') {
         if (Math.hypot(event.clientX - g.x, event.clientY - g.y) < 12 || cell === g.cell) return;
@@ -290,9 +292,9 @@ const Wall = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
         world.current?.cheer();
         playSfx?.('levelup-big');
         if (!now.current.won) {
-          const won = newSkin(now.current.wall + 1);
-          if (won) setPrize(true);
-          say(won ? SAY.prize : now.current.wall % 2 ? SAY.wonToo : SAY.won);
+          const fresh = newSkin(now.current.wall + 1);
+          if (fresh) setPrize(true);
+          say(fresh ? SAY.prize : now.current.wall % 2 ? SAY.wonToo : SAY.won);
           store({ won: true });
           onCelebrate?.('What a marble run!', 2, 0, 'marblerun', { quiet: true, rewardToken: rewardClaimToken('marblerun', `wall-${now.current.wall}`) });
           onGameEvent?.('marblerun', 'level_completed');
@@ -324,31 +326,31 @@ const Wall = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
     touched(); playSfx?.('whoosh');
     setPast([]); setGoing(false); setGap(false); setGot(0); setRemoving(false); setPicked(big || !save.own ? 'ramp' : null);
     lines.current = -1;
-    store({ own: !save.own, parts: save.other, other: save.parts, won: false });
+    store({ own: !save.own, parts: save.other, other: save.parts });
   };
   const choose = (id) => { touched(); setGoing(false); setShelf(false); setPrize(false); playSfx?.('success'); store({ skin: id }); say(SAY.mine); };
   const nextPlace = () => { touched(); playSfx?.('whoosh'); const name = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]; store({ theme: name }); say(`${PLACE_NAMES[name]}!`); };
   useEffect(() => {
-    if (lines.current === save.wall || save.won) return undefined;
+    if (lines.current === save.wall || won) return undefined;
     const timer = setTimeout(() => { const first = lines.current < 0; lines.current = save.wall; say(save.own ? (count(now.current.parts) ? SAY.move : TELL.own.line) : big || wall.goal.id !== 'cup' || (first && !count(now.current.parts)) ? goalLine(wall, big) : ready ? SAY.ready : save.wall === 1 ? SAY.slide : SAY.again); }, 700);
     return () => clearTimeout(timer);
-  }, [big, ready, save.own, save.wall, save.won, say, wall]);
+  }, [big, ready, save.own, save.wall, won, say, wall]);
   // Once it works, say so.
   const wasReady = useRef(ready);
   useEffect(() => {
-    if (ready && !wasReady.current && !save.won && !save.own) { playSfx?.('success'); const timer = setTimeout(() => say(SAY.ready), 700); wasReady.current = true; return () => clearTimeout(timer); }
+    if (ready && !wasReady.current && !won && !save.own) { playSfx?.('success'); const timer = setTimeout(() => say(SAY.ready), 700); wasReady.current = true; return () => clearTimeout(timer); }
     wasReady.current = ready;
     return undefined;
-  }, [playSfx, ready, save.own, save.won, say]);
+  }, [playSfx, ready, save.own, won, say]);
 
   // ---- a helping hand ------------------------------------------------
   useEffect(() => {
-    if (going || save.won) return undefined;
+    if (going || won) return undefined;
     const timer = setTimeout(() => setIdle(true), count(parts) ? 4200 : 3000);
     return () => clearTimeout(timer);
-  }, [going, parts, save.won, touches]);
+  }, [going, parts, won, touches]);
   const pointCell = next?.cell ?? (big && !count(parts) ? cellOf(size, 0, wall.start) : null);
-  const hand = !idle || broken || going || help || shelf || save.won || (save.own && count(parts)) ? null : ready ? 'go' : pointCell !== null ? (big ? 'drag' : 'cell') : null;
+  const hand = !idle || broken || going || help || shelf || won || (save.own && count(parts)) ? null : ready ? 'go' : pointCell !== null ? (big ? 'drag' : 'cell') : null;
 
   // ---- the keyboard --------------------------------------------------
   const describe = (cell) => { const one = parts[cell]; return `Row ${rowOf(size, cell) + 1}, column ${colOf(size, cell) + 1}: ${one ? `${TELL[one.kind].word}${turns(one.kind) ? `, facing ${one.dir > 0 ? 'right' : 'left'}` : ''}` : 'empty'}${next?.cell === cell ? ', put a part here' : ''}`; };
@@ -364,7 +366,7 @@ const Wall = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
 
   const goalIcon = (i) => (wall.goal.id === 'fly' ? (i ? <CupIcon colour={wall.cups[wall.goal.cup].colour} /> : <Icon id="fly" />) : wall.goal.id === 'cup' ? <CupIcon colour={wall.cups[wall.goal.cup].colour} /> : wall.goal.id === 'both' ? <CupIcon colour={wall.cups[i].colour} /> : <Icon id={GOAL_ICONS[wall.goal.id]} />);
   const goalSay = !big && wall.goal.id === 'cup' ? goalLine(wall, true) : goalLine(wall, big);
-  const lit = save.won ? wall.goal.need : got, otherView = view === 'wall' ? 'follow' : 'wall';
+  const lit = won ? wall.goal.need : got, otherView = view === 'wall' ? 'follow' : 'wall';
 
   return <div ref={game} className="mr-game" data-own={save.own || undefined} data-board-focus="" data-little-game="marblerun" data-place={theme} data-rolling={going || undefined} data-big={big || undefined} data-broken={broken || undefined}>
     <header className="little-focus-header game-back-bar">
@@ -386,7 +388,7 @@ const Wall = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
       <button type="button" className="mr-chip is-left is-low" data-tell="skin" data-prize={prize || undefined} onClick={() => { touched(); setGoing(false); playSfx?.('tap'); if (!explain('skin')) stopGuide(); setShelf(true); }} aria-label="Choose your marble">{balls[save.skin] && <img src={balls[save.skin]} alt="" draggable={false} />}<b aria-hidden="true">{TELL.skin.word}</b></button>
       <button type="button" className="mr-chip is-right is-low" data-tell={save.own ? 'puzzle' : 'own'} onClick={swap} aria-label={save.own ? 'Back to the puzzles' : 'Build on my own wall'}><Icon id={save.own ? 'puzzle' : 'own'} /><b aria-hidden="true">{TELL[save.own ? 'puzzle' : 'own'].word}</b></button>
       <button type="button" className="mr-chip is-right" data-tell="view" aria-pressed={view === 'follow'} onClick={() => { touched(); playSfx?.('tap'); setView(otherView); say(VIEWS[otherView]); }} aria-label={view === 'follow' ? 'Follow the marble: on' : 'Follow the marble: off'}><Icon id={`see-${view}`} /><b aria-hidden="true">{view === 'follow' ? 'Follow' : 'Wall'}</b></button>
-      {save.won && !help && <button type="button" className="mr-onward" data-tell="next" data-keep-going="" onClick={newWall} aria-label="Go to a new wall"><Icon id="next" /><b aria-hidden="true">{TELL.next.word}</b><i aria-hidden="true">➜</i></button>}
+      {won && !help && <button type="button" className="mr-onward" data-tell="next" data-keep-going="" onClick={newWall} aria-label="Go to a new wall"><Icon id="next" /><b aria-hidden="true">{TELL.next.word}</b><i aria-hidden="true">➜</i></button>}
     </main>
     <footer className="mr-tray" ref={tray}>
       <div className="mr-parts" role="group" aria-label="Parts" data-n={kinds.length}>

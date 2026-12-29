@@ -32,7 +32,7 @@ export function readRun(id, big, storage) {
     if (v.version === 1) return Array.isArray(v.parts) ? { ...fresh, ...same, wall: v.wall } : fresh;
     const own = v.own === true, parts = readParts(v.parts, big, own), other = readParts(v.other, big, !own);
     if (!parts || !other) return { ...fresh, ...same, wall: v.wall };
-    return { version: 2, wall: v.wall, ...same, parts, won: v.won === true && !own, skin: SKIN_IDS.includes(v.skin) ? v.skin : 'swirl', own, start: whole(v.start, sizeFor(big, true).cols - 2) && v.start > 0 ? v.start : 2, other };
+    return { version: 2, wall: v.wall, ...same, parts, won: v.won === true, skin: SKIN_IDS.includes(v.skin) ? v.skin : 'swirl', own, start: whole(v.start, sizeFor(big, true).cols - 2) && v.start > 0 ? v.start : 2, other };
   } catch {
     return fresh;
   }

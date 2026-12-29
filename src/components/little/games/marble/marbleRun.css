@@ -33,7 +33,7 @@
 .mr-chip img{width:62%;height:auto;aspect-ratio:1;pointer-events:none}
 .mr-chip[data-prize]{border-color:#facc15;animation:mr-pulse 1s ease-in-out infinite}
 .mr-shelf{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:#10233fa6;animation:mr-fade .2s}
-.mr-shelf>div{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,2vmin,18px);padding:clamp(14px,3vmin,28px);border-radius:32px;background:linear-gradient(#ffffff,#dcefff);border:6px solid #fff;box-shadow:0 18px 50px #0008;animation:mr-in .3s}
+.mr-shelf>div{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,2vmin,18px);padding:clamp(26px,4vmin,34px);border-radius:32px;background:linear-gradient(#ffffff,#dcefff);border:6px solid #fff;box-shadow:0 18px 50px #0008;animation:mr-in .3s}
 .mr-ball{position:relative;width:min(20vw,21vh,132px);aspect-ratio:1;padding:6%;border-radius:26px;background:#fff;border:4px solid #cfe0f5;box-shadow:0 4px 0 #b9cfe8}
 .mr-ball img{display:block;width:100%;height:100%;pointer-events:none}
 .mr-ball[aria-pressed=true]{border-color:#22c55e;box-shadow:0 0 0 4px #22c55e66,0 4px 0 #15803d}
@@ -41,7 +41,7 @@
 .mr-ball[data-locked] img{filter:brightness(.35) saturate(.3);opacity:.55}
 .mr-ball i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:2px;font:900 clamp(18px,4vmin,32px)/1 system-ui;color:#18304d}
 .mr-ball i svg{width:38%}
-.mr-shut{position:absolute;right:-16px;top:-18px;width:54px;height:54px;padding:12px;border-radius:50%;background:#ef4444;border:4px solid #fff;box-shadow:0 4px 12px #0005;z-index:2}
+.mr-shut{position:absolute;right:-24px;top:-28px;width:54px;height:54px;padding:12px;border-radius:50%;background:#ef4444;border:4px solid #fff;box-shadow:0 4px 12px #0005;z-index:2}
 .mr-shut svg{display:block;width:100%;height:100%}
 .mr-chip svg{width:58%;height:auto;aspect-ratio:1}
 .mr-chip b{font-size:clamp(10.5px,1.6vmin,13px)}
@@ -69,7 +69,7 @@
 .mr-go[data-running]{background:#ef4444;box-shadow:0 0 0 4px #ef444455,0 6px 14px #7f1d1d44}
 .mr-go[data-ready]{animation:mr-pulse 1s ease-in-out infinite}
 .mr-go:disabled{opacity:.4}
-.mr-stage>.mr-onward{position:absolute;overflow:visible;right:clamp(10px,3vw,30px);bottom:clamp(12px,3vh,30px);width:clamp(104px,18vmin,156px);aspect-ratio:1;padding:11px 11px 8px;border-radius:28px;background:#fff;border:5px solid #22c55e;box-shadow:0 8px 24px #14532d66;animation:mr-in .5s,mr-pulse 1.3s .5s ease-in-out infinite;z-index:4;color:#18304d}
+.mr-stage>.mr-onward{position:absolute;overflow:visible;right:clamp(10px,3vw,30px);bottom:32%;width:clamp(96px,18vmin,156px);aspect-ratio:1;padding:11px 11px 8px;border-radius:28px;background:#fff;border:5px solid #22c55e;box-shadow:0 8px 24px #14532d66;animation:mr-in .5s,mr-pulse 1.3s .5s ease-in-out infinite;z-index:4;color:#18304d}
 .mr-onward svg{display:block;width:100%;height:calc(100% - 20px)}
 .mr-onward>b{display:block;margin-top:5px;text-align:center;font-size:clamp(13px,2.1vmin,17px)}
 .mr-onward>i{position:absolute;right:-9px;top:-13px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#22c55e;color:#fff;font-style:normal;font-size:20px;border:4px solid #fff}
@@ -103,7 +103,8 @@
   .mr-chip.is-left.is-low{left:calc(clamp(5px,1vw,14px) + clamp(48px,7.4vmin,66px) + 8px)}
   .mr-chip.is-right.is-low{right:calc(clamp(5px,1vw,14px) + clamp(48px,7.4vmin,66px) + 8px)}
   .mr-shelf>div{grid-template-columns:repeat(3,1fr)}
-  .mr-ball{width:min(25vw,16vh,150px)}
+  .mr-ball{width:min(24vw,16vh,150px)}
+  .mr-shut{right:-12px}
 }
 @media (max-width:420px){
   .mr-game .little-focus-header{gap:5px;padding-inline:6px}

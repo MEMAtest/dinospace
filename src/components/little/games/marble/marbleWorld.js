@@ -188,16 +188,41 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
   function setSkin(id) { marbles[0].geometry = skinShape; marbles[0].material = skinPaint(id); marbles[0].userData.pop = performance.now(); }
   let play = null, view = 'wall', clock = 0;
   const axis = new Vector3(), turn = new Quaternion(), moved = new Vector3();
+  // Everything back in its place, as if no marble had been there.
+  function calm(one) {
+    one.act = null; one.group.rotation.z = 0;
+    one.flights?.forEach(({ up }) => one.group.remove(up)); one.flights = null;
+    if (one.spin) { one.spin.rotation.set(0, 0, 0); one.spin.scale.set(1, 1, 1); if (one.kind === 'balloon') one.spin.position.set(0, 0, 0); if (one.kind === 'cannon') one.spin.position.set(0, 0, FRONT); }
+  }
+  // Every marble goes up with a balloon of its own; a new one is blown up for the next marble.
+  function takeOff(one, event) {
+    const up = one.spin.clone(true);
+    up.scale.setScalar(1); up.position.set(0, 0, 0); one.group.add(up);
+    (one.flights ??= []).push({ up, at: performance.now(), dur: event.dur, rows: event.rows });
+  }
+  function fly(one, now) {
+    one.flights = one.flights.filter(({ up, at, dur, rows }) => {
+      const s = (now - at) / 1000, u = Math.min(1, s / dur), after = Math.max(0, s - dur);
+      if (after > 0.7) { one.group.remove(up); return false; }
+      up.position.set(one.dir * 0.05 * Math.sin(u * 2 * Math.PI), (rows + 0.55) * riseAt(u) + after * 0.9, 0.45 * riseAt(Math.min(1, u * 4)));
+      up.scale.setScalar(Math.max(0.01, 1 - (after / 0.7) ** 2));
+      return true;
+    });
+    const last = one.flights[one.flights.length - 1], since = last ? (now - last.at) / 1000 : 9;
+    one.spin.scale.setScalar(since < 0.35 ? 0.001 : Math.min(1, Math.max(0.001, back(Math.min(1, (since - 0.35) / 0.35)))));
+    if (!one.flights.length) { one.flights = null; one.spin.scale.setScalar(1); }
+  }
   function start(runs) {
     play = { runs, next: runs.map(() => 0), over: runs.map(() => false), done: false }; clock = 0;
     marbles.forEach((one, i) => { one.visible = i === 0; one.scale.setScalar(1); one.userData.away = false; });
     stars.forEach((one) => { one.userData.got = 0; });
-    for (const [, one] of laid) { one.act = null; if (one.spin) { one.spin.rotation.set(0, 0, 0); one.spin.scale.set(1, 1, 1); if (one.kind === 'balloon') one.spin.position.set(0, 0, 0); if (one.kind === 'cannon') one.spin.position.set(0, 0, FRONT); } }
+    for (const [, one] of laid) calm(one);
   }
   function rest() {
     play = null; clock = 0;
     marbles.forEach((one, i) => { one.visible = i === 0; one.userData.pop = performance.now(); });
     stars.forEach((one) => { one.userData.got = 0; });
+    for (const [, one] of laid) calm(one);
     if (size) marbles[0].position.set(xOf(size, wall.start), startOf(size), FRONT);
   }
   function happen(event, i) {
@@ -206,6 +231,7 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
     else if (event.type === 'cup') { cups[event.cup].userData.act = now; sparkle(xOf(size, event.col), cupRest(size) + 0.3, 0.6, 16, 0.8); }
     else if (event.type === 'plop') { cushions[event.col].userData.act = now; for (let n = 0; n < 5; n += 1) puff(xOf(size, event.col) + (n - 2) * 0.17, floorRest(size), 0.6, 1, '#ffffff'); }
     else if (event.type === 'star') { const got = stars.find((star) => star.userData.cell === event.cell); if (got && !got.userData.got) { got.userData.got = now; sparkle(got.position.x, got.position.y, 0.9, 14, 0.8); } }
+    else if (one && event.type === 'balloon' && event.rows && !reduced) takeOff(one, event);
     else if (one) { one.act = { ...event, at: now }; if (event.type === 'bell') sparkle(one.group.position.x, one.group.position.y + 0.1, 0.75, 7, 0.5); if (event.type === 'loop') sparkle(one.group.position.x, one.group.position.y + 0.3, 0.7, 6, 0.5); if (event.type === 'bounce' && !event.tired) for (let n = 0; n < 3; n += 1) puff(one.group.position.x + (n - 1) * 0.2, one.group.position.y - 0.25, 0.5, 1, '#ffffff'); }
     if (event.type === 'boom') { const { x, y } = one.group.position; for (let n = 0; n < 7; n += 1) puff(x + event.dir * (0.12 + n * 0.06), y + 0.2 + n * 0.05, 0.6, 1, n % 2 ? '#ffe9b0' : '#ffffff'); sparkle(x + event.dir * 0.2, y + 0.3, 0.7, 12, 1); }
     if (event.type === 'boost') sparkle(one.group.position.x, one.group.position.y - 0.05, 0.7, 14, 0.9);
@@ -262,12 +288,16 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
   // ---- touch -----------------------------------------------------------
   const ray = new Raycaster(), sheet = new Plane(new Vector3(0, 0, 1), -0.22), spot = new Vector2(), hit = new Vector3();
   let finger = null;
+  // Where on the wall a finger points, also when it has left the picture.
+  function onWall(clientX, clientY, box = canvas.getBoundingClientRect()) {
+    spot.set((clientX - box.left) / box.width * 2 - 1, 1 - (clientY - box.top) / box.height * 2);
+    ray.setFromCamera(spot, camera);
+    return ray.ray.intersectPlane(sheet, hit);
+  }
   function cellUnder(clientX, clientY) {
     const box = canvas.getBoundingClientRect();
     if (!size || clientX < box.left || clientX > box.right || clientY < box.top || clientY > box.bottom) return -1;
-    spot.set((clientX - box.left) / box.width * 2 - 1, 1 - (clientY - box.top) / box.height * 2);
-    ray.setFromCamera(spot, camera);
-    return ray.ray.intersectPlane(sheet, hit) ? cellAt(size, hit.x, hit.y) : -1;
+    return onWall(clientX, clientY, box) ? cellAt(size, hit.x, hit.y) : -1;
   }
   // Taps while a marble is rolling make sparkles, and never spoil the ride.
   const tickle = (clientX, clientY) => { cellUnder(clientX, clientY); sparkle(hit.x, hit.y, 0.7, 9, 0.6); };
@@ -297,6 +327,7 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
       group.scale.set(one.dir * k, k, k); group.position.z = t >= 1 || one.turned ? 0 : (1 - Math.max(0, t)) * 0.9;
       if (t >= 1) one.born = 0;
     }
+    if (one.flights) fly(one, now);
     if (!act) return;
     const s = (now - act.at) / 1000;
     if (act.type === 'bell') spin.rotation.z = -act.side * one.dir * 0.55 * Math.exp(-2.1 * s) * Math.sin(10 * s);
@@ -404,8 +435,8 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
     setWall, setParts, setHint, setDrag, setCursor, setTrail, start, rest, poke, sparkle, snap, tickle, cellUnder,
     setSkin, setView: (next) => { view = next; },
     // The machine on top: is it under the finger, and which column is the finger over?
-    overStarter: (clientX, clientY) => { cellUnder(clientX, clientY); return Boolean(size) && Math.abs(hit.x - xOf(size, wall.start)) < 0.62 && hit.y > topOf(size) - 0.12 && hit.y < topOf(size) + 1.15; },
-    colUnder: (clientX, clientY) => { cellUnder(clientX, clientY); return Math.max(1, Math.min(size.cols - 2, Math.round(hit.x + (size.cols - 1) / 2))); },
+    overStarter: (clientX, clientY) => Boolean(size && onWall(clientX, clientY)) && Math.abs(hit.x - xOf(size, wall.start)) < 0.62 && hit.y > topOf(size) - 0.12 && hit.y < topOf(size) + 1.15,
+    colUnder: (clientX, clientY) => (onWall(clientX, clientY) ? Math.max(1, Math.min(size.cols - 2, Math.round(hit.x + (size.cols - 1) / 2))) : 0),
     cellSpot: (cell) => { const at = middle(size, cell); return project(at.x, at.y); },
     cheer: () => { for (let i = 0; i < 5; i += 1) setTimeout(() => alive && sparkle((i - 2) * size.cols / 6, yOf(size, 1), 0.9, 20, 1.6), i * 130); },
     state: () => ({ playing: Boolean(play), clock, view, ratio, theme, laid: laid.size, marbles: marbles.filter((one) => one.visible).map((one) => one.position.toArray()), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
@@ -414,7 +445,7 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
       canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move); canvas.removeEventListener('pointerup', up); canvas.removeEventListener('pointercancel', stopped); canvas.removeEventListener('webglcontextlost', lost);
       scene.traverse((n) => { n.geometry?.dispose(); if (n.isInstancedMesh) n.dispose(); });
       for (const [, model] of shapes) model.traverse((n) => n.geometry?.dispose());
-      placeOwned.forEach((thing) => thing.dispose()); owned.forEach((thing) => thing.dispose()); kit.dispose(); renderer.dispose();
+      placeOwned.forEach((thing) => thing.dispose()); owned.forEach((thing) => thing.dispose()); kit.dispose(); renderer.dispose(); renderer.forceContextLoss();
     },
   };
 }
