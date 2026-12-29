@@ -584,6 +584,18 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v258: pop-up stories (Storybook Studio)
+
+Six short stories that stand up out of a book, next to the seven film books, which stay as they were. He hears a page, does one little thing in it (tap, rub, find, count), and twice in every book he chooses what happens next. Three endings each; Dot the mouse hides on some pages.
+
+- `src/components/games/popup/tales/*.js`: the stories, as data only (who stands where, the words, the job, the choices). The page format is explained by `test/popUps.test.mjs`, which also checks that every page can be reached and finished.
+- `popPlan.js`: rules and the save (`dinospace-popups-<player>`: endings, mice, the page he was on). No pictures, no React.
+- `popWorld.js` (the 3D book) with `popBook.js` (table, cover, turning page), `popThings.js` (one thing that can stand, jump, fly), `popSets.js` (13 places), `popPaint.js`, `popModels.js`.
+- `usePopUp.js`: the order of a page: words, job, what happened, next or choose. Anything said in between (the mouse, "hear it again", help) never loses what comes next: see `due`.
+- `PopUps.jsx` the screen, `PopUpCards.jsx` the covers on the shelf.
+- A new story: a file in `tales/`, add it to `TALES`, then make its voices.
+- `storybookReader.css`: the seven older books are now read as an open book that fills the tablet.
+
 ## v257: worlds instead of green fields
 
 Six games stood on a plain green field. Each has a place of its own now, made from one shared box, `components/shared/scenery/`:

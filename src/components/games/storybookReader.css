@@ -1,0 +1,153 @@
+/* A story read from the shelf: an open book under the same sky as the shelf, that fills the whole tablet. */
+.stories-focus[data-board-focus]:not(:has(.stories-focus-shelf)) {
+  background: linear-gradient(#679cff60, #d9f5ffc4 58%, #e4ddffdd), url('/art/discovery-v2/environment.webp') center / cover;
+  min-height: 100dvh;
+  display: grid;
+  align-items: center;
+}
+.stories-focus .focus-game-body.stories-focus-reader {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.6dvh, 18px);
+  width: min(100%, 90rem);
+  height: 100dvh;
+  margin: auto;
+  padding: clamp(8px, 1.6vmin, 18px) clamp(10px, 2.4vmin, 28px) max(clamp(10px, 2vmin, 22px), env(safe-area-inset-bottom));
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: #302466;
+}
+.stories-focus-reader .game-back-bar { position: absolute; z-index: 2; width: fit-content; padding: 0; background: none; }
+.stories-focus-reader .focus-game-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 50px;
+  margin: 0;
+  padding: 0 clamp(96px, 14vmin, 130px);
+}
+.stories-focus-reader .focus-game-heading h1 {
+  margin: 0;
+  padding: 0.2em 0.8em 0.26em;
+  border: 2px solid #fff;
+  border-radius: 3em;
+  background: linear-gradient(#fff, #e3dcff);
+  box-shadow: inset 0 -4px 6px #9e8cdd40, 0 5px 10px #50358538;
+  color: #382568;
+  font-size: clamp(1.1rem, 3.5vmin, 2.1rem);
+  font-weight: 950;
+  line-height: 1.12;
+  text-align: center;
+}
+.stories-focus-reader .stories-focus-page-number { order: 1; margin: 0; padding: 0.3em 0.8em; border-radius: 2em; background: #ffffffd9; color: #4b3a83; }
+
+.stories-focus .stories-focus-reader .stories-focus-reading {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 0;
+  padding: clamp(8px, 1.5vmin, 16px);
+  border-radius: clamp(20px, 3.4vmin, 34px);
+  background: #6d4bd0;
+  box-shadow: inset 0 -7px 0 #4c2fa6, 0 10px 24px #33218052;
+}
+.stories-focus-reader .stories-focus-illustration { min-height: 0; border-radius: clamp(12px, 2vmin, 20px) 0 0 clamp(12px, 2vmin, 20px); background: #1b1b46; }
+.stories-focus-reader .stories-focus-illustration img { width: 100%; height: 100%; max-height: none; min-height: 0; object-fit: cover; }
+.stories-focus-reader .stories-focus-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  overflow-y: auto;
+  padding: clamp(14px, 3.4vmin, 40px);
+  border-radius: 0 clamp(12px, 2vmin, 20px) clamp(12px, 2vmin, 20px) 0;
+  background: linear-gradient(90deg, #d9c69b 0, #f6ead0 14px, #fffaf0 46px, #fffdf8);
+  color: #2b2350;
+  font-size: clamp(1.25rem, 3.9vmin, 2.2rem);
+  font-weight: 750;
+  line-height: 1.42;
+}
+.stories-focus-reader .stories-focus-page h2 { color: #6d4bd0; font-size: 1.12em; font-weight: 900; }
+
+.stories-focus-reader .focus-game-actions { display: flex; flex-flow: row nowrap; align-items: center; justify-content: center; gap: clamp(14px, 3vmin, 30px); margin: 0; }
+.stories-focus-reader .focus-game-actions .focus-game-button {
+  flex: none;
+  order: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  width: auto;
+  min-width: clamp(56px, 9vmin, 76px);
+  min-height: clamp(56px, 9vmin, 76px);
+  margin: 0;
+  padding: 0 clamp(14px, 3vmin, 28px);
+  border: 4px solid #fff;
+  border-radius: 4em;
+  background: linear-gradient(#8f7bff, #5f45d8);
+  box-shadow: 0 5px 0 #4029a5, 0 9px 16px #3321804d;
+  color: #fff;
+  font-size: clamp(1.1rem, 3.2vmin, 1.7rem);
+  font-weight: 900;
+}
+.stories-focus-reader .focus-game-actions .focus-game-button:last-child { order: 0; }
+.stories-focus-reader .focus-game-actions .focus-game-button.is-primary { order: 2; background: linear-gradient(#58d873, #1da34a); box-shadow: 0 5px 0 #14793a, 0 9px 16px #14793a4d; }
+.stories-focus-reader .focus-game-actions .focus-game-button svg { width: 1.6em; height: 1.6em; stroke-width: 3; }
+.stories-focus-reader .focus-game-actions [data-round] { padding: 0; aspect-ratio: 1; }
+.stories-focus-reader .focus-game-actions .is-primary[data-round] { min-width: clamp(68px, 11.4vmin, 98px); min-height: clamp(68px, 11.4vmin, 98px); }
+.stories-focus-reader .focus-game-actions [data-round] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.stories-focus-reader .focus-game-actions .focus-game-button:active { translate: 0 4px; box-shadow: 0 1px 0 #4029a5; }
+
+@media (orientation: portrait) {
+  .stories-focus-reader .focus-game-heading { padding: 0 0 0 clamp(96px, 14vmin, 130px); }
+  .stories-focus .stories-focus-reader .stories-focus-reading { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+  .stories-focus-reader .stories-focus-illustration { aspect-ratio: 3 / 2; max-height: 58dvh; border-radius: clamp(12px, 2vmin, 20px) clamp(12px, 2vmin, 20px) 0 0; }
+  .stories-focus-reader .stories-focus-page {
+    border-radius: 0 0 clamp(12px, 2vmin, 20px) clamp(12px, 2vmin, 20px);
+    background: linear-gradient(#e6d6b0 0, #f8eed8 12px, #fffaf0 40px, #fffdf8);
+    font-size: clamp(1.25rem, 4.4vmin, 2.4rem);
+  }
+}
+@media (max-width: 560px) {
+  .stories-focus-reader .focus-game-heading { padding: 56px 0 0; }
+}
+
+/* The questions after a story, and the options. */
+.stories-focus:not(:has(.stories-focus-shelf)) .focus-game-body.is-menu {
+  box-sizing: border-box;
+  width: min(94vw, 60rem);
+  max-width: none;
+  margin: auto;
+  padding: clamp(14px, 3vmin, 32px);
+  border: 5px solid #fff;
+  border-radius: clamp(22px, 4vmin, 38px);
+  background: #fffaf0;
+  box-shadow: 0 8px 0 #6d4bd0, 0 16px 30px #33218052;
+}
+.stories-focus .stories-quiz-answers { gap: clamp(10px, 1.8vmin, 18px); margin-top: 0.8rem; }
+.stories-focus .stories-quiz-answers .focus-game-button {
+  min-height: clamp(62px, 10.5vmin, 92px);
+  border: 4px solid #fff;
+  border-radius: 26px;
+  color: #2b2350;
+  font-size: clamp(1.15rem, 3.4vmin, 1.8rem);
+  font-weight: 850;
+}
+.stories-focus .stories-quiz-answers .focus-game-button:nth-child(3n + 1) { background: #dff1ff; box-shadow: 0 5px 0 #7db8e6; }
+.stories-focus .stories-quiz-answers .focus-game-button:nth-child(3n + 2) { background: #ffe9f2; box-shadow: 0 5px 0 #ea9dbd; }
+.stories-focus .stories-quiz-answers .focus-game-button:nth-child(3n) { background: #fff1c9; box-shadow: 0 5px 0 #e3b94c; }
+.stories-focus:not(:has(.stories-focus-shelf)) .is-menu .focus-game-heading h1 { font-size: clamp(1.4rem, 4.4vmin, 2.5rem); }
+.stories-focus:not(:has(.stories-focus-shelf)) .is-menu .focus-game-actions .is-primary {
+  min-height: clamp(58px, 9.4vmin, 80px);
+  border: 4px solid #fff;
+  border-radius: 3em;
+  background: linear-gradient(#58d873, #1da34a);
+  box-shadow: 0 5px 0 #14793a;
+  color: #fff;
+  font-size: clamp(1.1rem, 3.2vmin, 1.7rem);
+}

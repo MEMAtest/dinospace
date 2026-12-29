@@ -1,8 +1,9 @@
 import Cue from '../shared/Cue.jsx';
-import { BookOpen, ChevronLeft, ChevronRight, Lock, Settings, WandSparkles, Palette } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Lock, Palette, Pause, Settings, Volume2, WandSparkles } from 'lucide-react';
 import { loadScenes } from '../../rehearsal/sceneBook.js';
 import SceneBook from '../../rehearsal/SceneBook.jsx';
 import './storybookShelf.css';
+import './storybookReader.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FocusMenu } from '../shared/FocusMenu.jsx';
 import { GameBackButton, ParentGate } from '../shared/Navigation.jsx';
@@ -1422,7 +1423,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
               : <span aria-hidden="true">{selectedBook.emoji}</span>}
           </div>
           <div className="stories-focus-page" role="region" aria-label="Story words">
-            {!isCover && <h2>{currentPage.title}</h2>}
+            {!isCover && currentPage.title !== `Page ${pageIndex + 1}` && <h2>{currentPage.title}</h2>}
             <p>{isCover ? selectedBook.summary : currentPage.text}</p>
             {spellingLetters.length > 0 && <div className="stories-focus-spelling mt-3 flex flex-wrap gap-2" role="group" aria-label={`Spelling: ${spellingLetters.join(', ')}`}>
               {spellingLetters.map((letter, index) => <span key={index} className="grid size-12 place-items-center rounded-lg border-2 border-violet-300 bg-violet-100 text-2xl font-black text-violet-950" aria-hidden="true">{letter}</span>)}
@@ -1433,9 +1434,9 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
         </section>
         <div className="focus-game-actions mt-3">
           {isCover
-            ? <button type="button" className="focus-game-button is-primary" onClick={started ? nextPage : startReading}>{started ? 'Go to page 1' : 'Start reading'}</button>
-            : <button type="button" className="focus-game-button is-primary" onClick={nextPage}>{pendingCompletion ? 'Retry saving story' : pageIndex >= pages.length - 1 ? comprehension.length ? 'Start story questions' : 'Finish story' : 'Next page'}</button>}
-          {currentAudio && soundOn && (started || !isCover) && <button type="button" className="focus-game-button" onClick={togglePlayback}>{playing ? 'Pause' : 'Hear page'}</button>}
+            ? <button type="button" className="focus-game-button is-primary" onClick={started ? nextPage : startReading}><span>{started ? 'Go to page 1' : 'Start reading'}</span><ArrowRight aria-hidden="true" /></button>
+            : <button type="button" className="focus-game-button is-primary" data-round={(!pendingCompletion && pageIndex < pages.length - 1) || undefined} onClick={nextPage}><span>{pendingCompletion ? 'Retry saving story' : pageIndex >= pages.length - 1 ? comprehension.length ? 'Start story questions' : 'Finish story' : 'Next page'}</span><ArrowRight aria-hidden="true" /></button>}
+          {currentAudio && soundOn && (started || !isCover) && <button type="button" className="focus-game-button" data-round="" onClick={togglePlayback}><span>{playing ? 'Pause' : 'Hear page'}</span>{playing ? <Pause aria-hidden="true" /> : <Volume2 aria-hidden="true" />}</button>}
           <button ref={readerOptionsButtonRef} type="button" className="focus-game-button" onClick={openReaderOptions}><Cue kind="options">Options</Cue></button>
         </div>
       </>}
