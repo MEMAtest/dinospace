@@ -2,7 +2,6 @@ import { ExtrudeGeometry, Group, Path, Shape, ShapeGeometry } from 'three';
 import { starShape } from '../train/trainModels.js';
 import { buildGood } from './shopGoods.js';
 import { LOOKS, PITCH, shade } from './shopModels.js';
-import { GOODS } from './shopPlan.js';
 
 // What makes each shop a place of its own: a window with a view, a cupboard under the shelf, and a glass counter.
 // `shape` of the window, the light inside the counter, and what hangs beside the window.
@@ -157,11 +156,11 @@ export function buildCase(k, shop) {
   k.box(g, long, 0.09, 0.1, wood, 0, top - 0.03, front, 0.03);
   // A strip of light along the top.
   k.pane(g, long, 0.04, 0.05, k.paint('#ffffff', true), 0, top - 0.06, back + 0.3);
-  for (let i = -3; i <= 3; i += 1)
-    k.box(g, 0.1, top - foot, 0.1, wood, (i * 2 + 0.5) * CASE.gap, (top + foot) / 2, front, 0.03);
+  for (let i = -3; i <= 3; i += 1) k.box(g, 0.1, top - foot, 0.1, wood, (i * 2 + 0.5) * CASE.gap, (top + foot) / 2, front, 0.03);
   return g;
 }
-export const caseGood = (shop, i) => GOODS[shop][(i * 5 + 1) % 6];
+// Which of his `n` goods stands at place `i`: never the same one twice side by side.
+export const caseGood = (i, n) => (CASE.many - 1 - i) % n;
 export const caseSpot = (i) => [(i - (CASE.many - 1) / 2) * CASE.gap, CASE.foot + 0.03, 1.62];
 export function buildPlate(k, shop, id) {
   const g = new Group(),

@@ -190,7 +190,7 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
       made = createShopWorld(canvas, {
         big, reduced,
         onJob: jobEvent,
-        onPoke: (id) => act.current.poke?.(id),
+        onPoke: (id, good) => act.current.poke?.(id, good),
         onFrame: (moved) => { if (moved) setSpots(world.current?.spots() ?? null); },
         onLost: () => { if (worlds < 2) setWorlds(worlds + 1); else setBroken(true); },
       });
@@ -220,7 +220,7 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
     setPictures((old) => { const fresh = need.filter(([kind, id]) => !old[`${kind}-${id}`]); return fresh.length ? { ...old, ...Object.fromEntries(fresh.map(([kind, id]) => [`${kind}-${id}`, w.snap(kind, id)])) } : old; });
   }, [big, panel, save, stage, worlds]);
 
-  useEffect(() => { act.current.poke = (id) => { touched(); playSfx?.({ till: 'till', train: 'whistle', door: 'doorbell', pet: 'chime', bag: 'swish', balloons: 'pop', fish: 'splash', clock: 'clack', lamps: 'sparkle', bunting: 'swish', plant: 'swish', shutter: 'clack', case: 'pop' }[id] ?? 'tap'); }; });
+  useEffect(() => { act.current.poke = (id, good) => { touched(); if (id === 'case' && giveGood(good)) return; playSfx?.({ till: 'till', train: 'whistle', door: 'doorbell', pet: 'chime', bag: 'swish', balloons: 'pop', fish: 'splash', clock: 'clack', lamps: 'sparkle', bunting: 'swish', plant: 'swish', shutter: 'clack', case: 'pop' }[id] ?? 'tap'); }; });
 
   // ---- help that grows ------------------------------------------------------------------
   const working = !panel && !holding && !broken && round && (stage === 'serve' || stage === 'pay');
@@ -246,8 +246,13 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
 
   // ---- dragging ---------------------------------------------------------------------------
   const drag = useRef(null), skip = useRef(false);
+  // The finger is gone without letting go: a call came in, or the screen was turned.
+  const dropped = (kind, id) => {
+    const gone = (event) => { const d = drag.current; if (d?.pointer !== event.pointerId) return; drag.current = null; setGhost(null); setHolding(false); if (d.on && kind === 'good') world.current?.putBack(id); };
+    return { onPointerCancel: gone, onLostPointerCapture: gone };
+  };
   const grab = (kind, id) => ({
-    onPointerDown: (event) => { if (event.button) return; skip.current = false; drag.current = { kind, id, pointer: event.pointerId, x: event.clientX, y: event.clientY, on: false }; try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* the finger already left */ } },
+    onPointerDown: (event) => { if (event.button) return; skip.current = false; if (drag.current) return; /* one finger at a time */ drag.current = { kind, id, pointer: event.pointerId, x: event.clientX, y: event.clientY, on: false }; try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* the finger already left */ } },
     onPointerMove: (event) => {
       const d = drag.current;
       if (!d || d.pointer !== event.pointerId) return;
@@ -256,8 +261,10 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
       if (kind === 'good') world.current?.hold(id, event.clientX, event.clientY); else setGhost({ value: id, x: event.clientX, y: event.clientY, w: event.currentTarget.offsetWidth });
     },
     onPointerUp: (event) => {
-      const d = drag.current; drag.current = null; setGhost(null); setHolding(false);
-      if (!d?.on) return;
+      const d = drag.current;
+      if (d?.pointer !== event.pointerId) return;
+      drag.current = null; setGhost(null); setHolding(false);
+      if (!d.on) return;
       skip.current = true;
       const { clientX: x, clientY: y } = event, box = host.current.getBoundingClientRect();
       if (kind === 'coin') { if (y < drawer.current.getBoundingClientRect().top + 24 || d.y - y > 90) giveCoin(id, { x, y }); return; }
@@ -265,7 +272,7 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
       const off = y - box.top > spots.shelfFoot || (spots.wide && x - box.left < spots.goods[0].x - spots.unit * 0.8);
       if (!(off && giveGood(id))) world.current?.putBack(id);
     },
-    onPointerCancel: () => { const d = drag.current; drag.current = null; setGhost(null); setHolding(false); if (d?.on && kind === 'good') world.current?.putBack(id); },
+    ...dropped(kind, id),
     onClick: (event) => {
       if (skip.current) { skip.current = false; return; }
       touched();

@@ -68,3 +68,19 @@
 }
 .tg-side .sh-line{--half:clamp(38px,6vmin,48px)}
 .sh-game.tg-game .sh-undo{width:clamp(60px,9vmin,76px)}
+/* A phone on its side: the shop on the left, the boys' sides one above the other on the right. */
+@media (max-height:480px) and (orientation:landscape){
+  .sh-game.tg-game{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1.12fr)}
+  .tg-game .little-focus-header{grid-column:1/-1}
+  .tg-game .tg-sides{height:auto;flex-direction:column;gap:5px;padding:5px max(5px,env(safe-area-inset-right)) max(5px,env(safe-area-inset-bottom)) 5px}
+  .tg-game .tg-side{flex:0 0 46px;padding:4px 8px;border-radius:18px}
+  .tg-game .tg-side .tg-who{width:36px}
+  .tg-game .tg-side[data-on]{flex:1 1 0}
+  .tg-game .tg-side[data-on] .tg-who{width:58px}
+  .tg-game .tg-shelf{max-width:300px;gap:6px}
+  .sh-game.tg-game .tg-good{width:clamp(58px,19vh,76px)}
+  .tg-game .tg-order>*{width:54px}
+  .sh-game.tg-game .tg-go{width:62px}
+  .tg-game .tg-coins{flex-wrap:wrap;justify-content:center}
+  .sh-game.tg-game .tg-coin,.sh-game.tg-game .tg-coins[data-many="5"] .tg-coin{width:clamp(54px,16vh,68px)}
+}

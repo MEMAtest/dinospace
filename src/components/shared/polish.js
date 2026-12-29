@@ -31,6 +31,16 @@ export function glossy(more = {}) {
   return paint;
 }
 
+// three.js keeps one small table for all its shiny paint, and that table remembers every picture that ever used it:
+// a closed game would stay in memory for good. Whoever makes a room calls this, and the table lets go with the room.
+export function letGo(renderer, walls, made) {
+  let table = null;
+  walls.traverse(({ material }) => {
+    if (material) table ??= renderer.properties.get(material).uniforms?.dfgLUT?.value ?? null;
+  });
+  made.addEventListener('dispose', () => table?.dispose());
+}
+
 // The room that shows in the paint. It gives light as well, so while a picture is drawn the light from above, `air`,
 // is a little less. When a world gets dark, the room gets dark with it.
 export function brightRoom(renderer, scene, air, much = 0.3) {
@@ -38,6 +48,7 @@ export function brightRoom(renderer, scene, air, much = 0.3) {
     walls = new RoomEnvironment(),
     made = maker.fromScene(walls, 0.04);
   let full = 0;
+  letGo(renderer, walls, made);
   scene.environment = made.texture;
   scene.onBeforeRender = () => {
     full = air.intensity;

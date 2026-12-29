@@ -12,7 +12,7 @@ import { PLACES, buildProp } from './marbleProps.js';
 import { skinPicture } from './marbleSkins.js';
 import { FRONT, RADIUS, cupRest, floorRest, footOf, placeAt, riseAt, slopeAt, startOf, topOf, trail } from './motion.js';
 
-import { glossy } from '../../../shared/polish.js';
+import { glossy, letGo } from '../../../shared/polish.js';
 import { shadowSize, sharpness } from '../../../shared/graphics.js';
 const lerp = (a, b, t) => a + (b - a) * t;
 const back = (t) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
@@ -40,7 +40,7 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
   const camera = new PerspectiveCamera(30, 1, 0.5, 90), eye = new Vector3(0, 1, 16), look = new Vector3(), scene = new Scene();
   { // One soft room to reflect, so plastic looks like plastic and glass like glass.
     const maker = new PMREMGenerator(renderer), room = new RoomEnvironment();
-    scene.environment = own(maker.fromScene(room, 0.04)).texture;
+    const made = own(maker.fromScene(room, 0.04)); scene.environment = made.texture; letGo(renderer, room, made);
     room.dispose(); maker.dispose();
   }
   const sky = new HemisphereLight('#ffffff', '#d8c8b8', 0.62), all = new AmbientLight('#ffffff', 0.12), sun = new DirectionalLight('#fff3da', 2.1);

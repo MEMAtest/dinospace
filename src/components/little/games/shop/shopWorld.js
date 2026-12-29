@@ -30,8 +30,8 @@ const LAYOUTS = {
     see: [[-3.75, 0.86, 2.2], [3.75, 0.86, 2.2], [-3.3, 4.98, -1.2], [3.85, 4.98, -1.2]],
   },
   tall: {
-    window: [V(-0.1, 1.98, WALL + 0.02), 2.9, 1.5], pitch: 0.11, shelf: V(0, 3.02, -1.05), pet: V(-0.95, 0.74, 0.2), size: 1.82, door: V(-4.35, 0, WALL + 0.12), from: V(-3.6, 0.6, -0.2), bag: V(-0.98, 1, 1.5), rack: V(0.22, 1, 1.42), till: V(1.2, 1, 1.15), tillSize: 0.74, park: 1.15,
-    bubble: { x: -0.2, y: 2.24, z: 0.2 }, bunting: [V(0, 2.92, -0.8), 0.78], plant: [V(-1.5, 5.42, -1.62), 0.62], fish: [V(0.75, 5.42, -1.66), 0.62], clock: [V(-0.45, 5.42, -1.66), 0.62], balloons: [V(1.72, 1, 0.75), 0.86], lamps: [V(0, 5.32, -0.86), 1],
+    window: [V(-0.1, 1.98, WALL + 0.02), 2.9, 1.5], pitch: 0.11, shelf: V(0, 3.02, -1.05), pet: V(-1.12, 0.86, 0.2), size: 1.76, door: V(-4.35, 0, WALL + 0.12), from: V(-3.6, 0.6, -0.2), bag: V(-0.42, 1, 1.42), rack: V(0.6, 1, 1.42), till: V(1.36, 1, 1.05), tillSize: 0.74, park: 1.3,
+    bubble: { x: -0.2, y: 2.24, z: 0.2 }, bunting: [V(0, 2.92, -0.8), 0.78], plant: [V(-1.68, 5.52, -1.3), 0.56], fish: [V(-0.3, 5.52, -1.3), 0.6], clock: [V(-1.02, 5.52, -1.3), 0.56], balloons: [V(1.72, 1, 0.75), 0.86], lamps: [V(0, 5.32, -0.86), 1],
     see: [[-1.72, 0.86, 2.1], [1.72, 0.86, 2.1], [-1.95, 6.22, -1.2], [1.95, 6.22, -1.2]],
   },
 };
@@ -117,12 +117,25 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
     }
   }
   let opening = 0;
+  // In the glass counter stands what he sells, and the same again further on. A tap on it is as good as one on the shelf.
+  let filled = 0;
+  function fillCounter() {
+    const n = goods.length; if (filled === n) return;
+    filled = n; for (const old of [...parts.show.children]) drop(old);
+    const plates = new Map();
+    for (let i = 0; i < CASE.many; i += 1) {
+      const id = GOODS[shopId][caseGood(i, n)]; if (!plates.has(id)) plates.set(id, made(buildPlate(kit, shopId, id)));
+      const one = plates.get(id).clone(); one.position.set(...caseSpot(i)); one.userData = { home: caseSpot(i)[1], good: id }; one.children.forEach((mesh) => { mesh.castShadow = false; }); parts.show.add(one);
+    }
+  }
   // A thing leaves the shelf and another one is behind it.
   function shine(names) { halo.visible = names.length > 0; goods.forEach((good) => { good.shine = names.includes(good.id); if (good.shine) halo.userData.good = good; }); }
   function fade(names) { goods.forEach((good) => good.body.children.forEach((mesh) => { mesh.material = names.includes(good.id) ? faint : mesh.userData.was ?? (mesh.userData.was = mesh.material); })); }
 
   // ---- things that fly -----------------------------------------------------
   const flights = new Set();
+  // Things that are only passing by: when he goes to another shop they go too.
+  const passing = (thing) => { thing.userData.passing = true; return thing; };
   function fly(thing, to, { time = 0.55, arc = 0.7, size = null, spin = 0, wait = 0, done } = {}) {
     for (const old of flights) if (old.thing === thing) flights.delete(old);
     flights.add({ thing, to, time: reduced ? 0.02 : time, arc: reduced ? 0 : arc, size, spin, wait: reduced ? 0 : wait, done, t: 0, from: null });
@@ -150,9 +163,9 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
   function leave(done) {
     const who = guest; if (!who) { done?.(); return; }
     guest = null; leaving.add(who);
-    const mine = bag; bag = null; mine.userData.away = true;
+    const mine = passing(bag); bag = null; mine.userData.away = true; who.bag = mine; who.waits = true;
     who.joy = 1;
-    fly(mine, () => who.sprite.position.clone().add(V(0.42, -layout.size / 2 + 0.12, 0.35)), { time: 0.6, arc: 0.5, size: 0.8, done: () => { who.bag = mine; } });
+    fly(mine, () => who.sprite.position.clone().add(V(0.42, -layout.size / 2 + 0.12, 0.35)), { time: 0.6, arc: 0.5, size: 0.8, done: () => { who.waits = false; } });
     after(reduced ? 0.05 : 0.75, () => { newBag(); openDoor(); who.going = 'out'; walk(who, doorSpot, 1.25, () => { drop(mine); who.body.free(); leaving.delete(who); }); done?.(); });
   }
 
@@ -160,7 +173,7 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
   const faces = own(coinFaces()), metal = own(new MeshStandardMaterial({ map: faces, roughness: 0.34, metalness: 0.12 })), coinShapes = Object.fromEntries([...COINS.map((value) => [value, own(coinShape(value))]), ...NOTES.map((value) => [value, own(noteShape(value))])]);
   const paper = Object.fromEntries(NOTES.map((value) => [value, own(new MeshStandardMaterial({ map: own(noteFace(value)), roughness: 0.8, side: 2 }))])), skin = (value) => paper[value] ?? metal;
   let laid = [];
-  const coinMesh = (value) => { const mesh = new Mesh(coinShapes[value], skin(value)); mesh.castShadow = true; scene.add(mesh); return mesh; };
+  const coinMesh = (value) => { const mesh = passing(new Mesh(coinShapes[value], skin(value))); mesh.castShadow = true; scene.add(mesh); return mesh; };
   function rackSpot(i, n) {
     let rows = 1, cell = 0;
     for (let r = 1; r <= 6; r += 1) { const c = Math.min((RACK.w - 0.12) / Math.ceil(n / r), (RACK.h - 0.12) / r, 0.46); if (c > cell + 0.001) { cell = c; rows = r; } }
@@ -218,26 +231,23 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
   }
 
   // Whoever is in the shop goes at once, and nothing is left in the air.
-  function dismiss() { table.clear(); aim(); for (const f of flights) if (f.thing.geometry && f.thing.material === metal) f.thing.removeFromParent(); flights.clear(); later.clear(); for (const who of [guest, ...leaving]) if (who) { who.body.free(); drop(who.bag); } guest = null; leaving.clear(); drop(train.cargo); train.cargo = null; train.going = null; train.x = layout.park; halo.visible = false; }
+  function dismiss() { table.clear(); aim(); for (const { thing } of flights) if (thing.userData.passing) drop(thing); flights.clear(); later.clear(); for (const who of [guest, ...leaving]) if (who) { who.body.free(); drop(who.bag); } guest = null; leaving.clear(); drop(train.cargo); train.cargo = null; train.going = null; train.x = layout.park; halo.visible = false; }
 
   // ---- opening a shop, and new things in it ------------------------------------
   function setShop({ shop, stock, decor: pretty, paint }) {
     if (shop !== shopId) {
       for (const group of Object.values(parts)) drop(group);
-      goods.forEach((good) => drop(good.group)); goods = []; for (const group of shutters.values()) drop(group); shutters.clear(); opening = 0; framed = ''; delete parts.window; for (const [, group] of decor) drop(group); decor.clear(); drop(bag); bag = null; dismiss(); laid.forEach(({ mesh }) => mesh.removeFromParent()); laid = [];
+      goods.forEach((good) => drop(good.group)); goods = []; for (const group of shutters.values()) drop(group); shutters.clear(); opening = 0; filled = 0; framed = ''; delete parts.window; for (const [, group] of decor) drop(group); decor.clear(); drop(bag); bag = null; dismiss(); laid.forEach(({ mesh }) => mesh.removeFromParent()); laid = [];
       shopId = shop;
       Object.assign(parts, { shelf: made(buildShelf(kit, shop)), ledge: made(buildLedge(kit, shop)), door: made(buildDoor(kit, shop)), till: made(buildTill(kit, shop)), rack: new Group(), cupboard: made(buildCupboard(kit, shop)), case: made(buildCase(kit, shop)), show: new Group() });
       for (const part of [parts.ledge, parts.case]) part.children.forEach((mesh) => { mesh.castShadow = false; });
-      // Six different plates, and the same ones again further on.
-      const plates = new Map();
-      for (let i = 0; i < CASE.many; i += 1) { const id = caseGood(shop, i); if (!plates.has(id)) plates.set(id, made(buildPlate(kit, shop, id))); const one = plates.get(id).clone(); one.position.set(...caseSpot(i)); one.userData = { home: caseSpot(i)[1] }; one.children.forEach((mesh) => { mesh.castShadow = false; }); parts.show.add(one); }
       VIEWS[shop](view2d.getContext('2d')); viewMap.needsUpdate = true;
       parts.rack.add(made(buildRack(kit, shop))); screen.position.set(0, 1.02, -0.105); parts.till.add(screen);
       room.add(...Object.values(parts)); newBag(); slab.material.color.set(LOOKS[shop].top);
       frontPaint.map?.dispose(); frontPaint.map = counterFront(shop); frontPaint.map.repeat.set(26, 4); frontPaint.needsUpdate = true; paintId = null;
     }
     if (paint !== paintId) { paintId = paint; wallPaint.map?.dispose(); wallPaint.map = wallPaper(shop, paint); wallPaint.map.repeat.set(26 / 4, 3); wallPaint.needsUpdate = true; }
-    for (let i = 0; i < stock; i += 1) if (!goods[i]) addGood(i, GOODS[shop][i]); shut();
+    for (let i = 0; i < stock; i += 1) if (!goods[i]) addGood(i, GOODS[shop][i]); shut(); fillCounter();
     for (const id of pretty) if (!decor.has(id)) { const group = made(buildDecor(kit, id)); decor.set(id, group); room.add(group); }
     arrange();
   }
@@ -248,7 +258,7 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
     const rollUp = () => { if (type !== 'good') return; const shutter = shutters.get(goods.length); if (shutter) { shutter.userData.up = performance.now(); opening = goods.length + 1; } };
     if (type === 'good') { const i = goods.length; group.add(newGood(id)); to = homeOf(i); size = goodSize; end = () => { goods[i] = { id, group, body: group.children[0], home: homeOf(i), born: 0, busy: false }; }; } else { [to, size] = layout[id]; end = () => { decor.set(id, group); group.userData.home = layout[id][0]; group.userData.size = layout[id][1]; }; }
     const x = Math.max(besides(layout) ? -2.6 : -0.9, Math.min(to.x, layout.park - 0.5));
-    deliver(group, x, () => { rollUp(); room.attach(group); fly(group, () => to, { time: 0.9, arc: 0.7, size, done: () => { end(); arrange(); sparkle(to.x, to.y + 0.5, to.z + 0.4, 30); done?.(); } }); });
+    deliver(group, x, () => { rollUp(); room.attach(group); fly(group, () => to, { time: 0.9, arc: 0.7, size, done: () => { end(); arrange(); fillCounter(); sparkle(to.x, to.y + 0.5, to.z + 0.4, 30); done?.(); } }); });
   }
 
   // ---- sparkles ----------------------------------------------------------------
@@ -306,7 +316,7 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
     let best = null, near = 1;
     for (const [id, thing, up, r] of pokes()) { if (!thing) continue; hit.copy(thing.position); hit.y += up * thing.scale.y * (id === 'pet' ? 0 : 1); const miss = ray.ray.distanceToPoint(hit) / r; if (miss < near) { near = miss; best = [id, thing]; } }
     if (!best) return;
-    poke(...best); onPoke?.(best[0]);
+    poke(...best); onPoke?.(best[0], best[1].userData.good);
   };
   function poke(id, thing) {
     if (id === 'till') openTill(); else if (id === 'train') { lap(); puff(); } else if (id === 'door') openDoor(); else if (id === 'pet') guest.joy = 1; else thing.userData.jolt = performance.now();
@@ -327,7 +337,7 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
     who.joy = Math.max(0, who.joy - dt * 0.85); who.no = Math.max(0, who.no - dt * 1.5);
     if (!reduced) { if (who.joy) sprite.position.y += Math.abs(Math.sin(who.joy * Math.PI * 3)) * 0.3; if (who.no) sprite.position.x += Math.sin(who.no * Math.PI * 6) * 0.07; }
     who.body.move(now, dt, { going: who.going, joy: who.joy, reduced });
-    if (who.bag) who.bag.position.copy(sprite.position).add(V(0.42, -layout.size / 2 + 0.12, 0.35));
+    if (who.bag && !who.waits) who.bag.position.copy(sprite.position).add(V(0.42, -layout.size / 2 + 0.12, 0.35));
   }
   const jolt = (group, now, seconds = 700) => { const t = (now - (group.userData.jolt ?? -9999)) / seconds; return t < 1 && !reduced ? Math.sin(t * Math.PI * 5) * (1 - t) : 0; };
   function update(now, dt) {
@@ -410,7 +420,7 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
     putBack(id) { const one = good(id); if (!one) return; one.busy = true; fly(one.group, () => one.home, { time: 0.35, arc: 0.2, size: goodSize, done: () => { one.busy = false; } }); },
     toBag(id, done) {
       const one = good(id); if (!one || !bag) { done?.(); return; }
-      const copy = new Group(), mine = bag; copy.add(newGood(id)); copy.position.copy(one.group.position); copy.scale.copy(one.group.scale); room.add(copy);
+      const copy = passing(new Group()), mine = bag; copy.add(newGood(id)); copy.position.copy(one.group.position); copy.scale.copy(one.group.scale); room.add(copy);
       one.busy = false; one.born = performance.now() + 120; one.group.scale.setScalar(0.01);
       const n = inBag.length, [x, y, z] = inBagSpot(n); inBag.push(copy);
       fly(copy, () => mine.position.clone().add(V(x, y + 0.02, z).multiplyScalar(bagSize())), { time: 0.6, arc: 0.85, size: 0.52 * bagSize(), done: () => { mine.attach(copy); mine.userData.jolt = performance.now(); done?.(); } });

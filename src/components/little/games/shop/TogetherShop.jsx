@@ -165,22 +165,25 @@ const TogetherShop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cance
 
   // ---- tap, or drag up into the shop -------------------------------------------
   const drag = useRef(null), skip = useRef(false);
+  const lost = (event) => { if (drag.current?.pointer !== event.pointerId) return; drag.current = null; setGhost(null); }, gone = { onPointerCancel: lost, onLostPointerCapture: lost };
   const hold = (kind, id) => {
     const act = (from) => (kind === 'good' ? pickThing(id) : giveCoin(id, from));
     return {
-      onPointerDown: (event) => { if (event.button || busy.current) return; skip.current = false; drag.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, on: false }; try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* the finger already left */ } },
+      onPointerDown: (event) => { if (event.button || busy.current) return; skip.current = false; if (drag.current) return; drag.current = { pointer: event.pointerId, x: event.clientX, y: event.clientY, on: false }; try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* the finger already left */ } },
       onPointerMove: (event) => {
         const d = drag.current;
         if (!d || d.pointer !== event.pointerId || (!d.on && Math.hypot(event.clientX - d.x, event.clientY - d.y) < 9)) return;
         d.on = true; setGhost({ turn, src: pictures[`${kind}-${id}`], x: event.clientX, y: event.clientY, w: event.currentTarget.querySelector('img')?.offsetWidth });
       },
       onPointerUp: (event) => {
-        const d = drag.current; drag.current = null; setGhost(null);
-        if (!d?.on) return;
+        const d = drag.current;
+        if (d?.pointer !== event.pointerId) return;
+        drag.current = null; setGhost(null);
+        if (!d.on) return;
         skip.current = true;
         if (d.y - event.clientY > 50) act({ x: event.clientX, y: event.clientY });
       },
-      onPointerCancel: () => { drag.current = null; setGhost(null); },
+      ...gone,
       onClick: (event) => {
         if (skip.current) { skip.current = false; return; }
         const r = event.currentTarget.getBoundingClientRect();

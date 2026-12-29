@@ -54,7 +54,7 @@ export function shelfJob(ctx, plan, { good, label }, kept = []) {
       home = [fx[i % each], 0, front + Math.floor(i / each) * 1.45],
       done = kept.includes(i),
       g = good(ctx, id, done ? placed(spot, spot.have++) : home, size);
-    const tag = dear ? label(price(one.cost), [0, 0, 0], 1.12) : null;
+    const tag = dear ? label(price(one.cost), [0, 0, 0], 0.98) : null;
     if (tag) ctx.box.add(tag);
     return { id: i, spot, g, tag, home, at: V(home[0], 0.42, home[2]), done };
   });
