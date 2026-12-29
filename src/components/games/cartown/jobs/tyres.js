@@ -2,7 +2,7 @@ import { V, row } from '../../carnival/acts/actTools.js';
 import { touched } from '../../jobs/jobKit.js';
 import { makeRounds } from '../../jobs/rounds.js';
 import { TAU } from '../../worldquest/questKit.js';
-import { DARK, GOLD, STEEL } from '../carModels.js';
+import { GOLD, STEEL, hull } from '../carModels.js';
 import { SIZES } from './jobPlan.js';
 import { COUNT, JOB_SAY } from './jobWords.js';
 
@@ -18,26 +18,31 @@ const wheel =
     k.drum(g, r * 0.54, r * 0.54, 0.34, '#eef2fb', 0, 0, z, 40).rotation.x = Math.PI / 2;
     for (let i = 0; i < 18; i += 1) {
       const a = (i / 18) * TAU;
-      k.box(g, r * 0.05, r * 0.16, 0.06, '#59638a', Math.sin(a) * r * 0.9, Math.cos(a) * r * 0.9, z + r * 0.27, 0.01).rotation.z = -a;
+      k.box(g, r * 0.05, r * 0.16, 0.06, '#59638a', Math.sin(a) * r * 0.9, Math.cos(a) * r * 0.9, z + r * 0.27, 0.01).rotation.z =
+        -a;
     }
     k.drum(g, r * 0.12, r * 0.12, 0.44, GOLD, 0, 0, z, 20).rotation.x = Math.PI / 2;
   };
 const nut = (k, g) => {
-  k.drum(g, 0.3, 0.3, 0.2, GOLD, 0, 0, 0, 6).rotation.x = Math.PI / 2;
+  k.drum(g, 0.34, 0.34, 0.2, GOLD, 0, 0, 0, 6).rotation.x = Math.PI / 2;
 };
-// The side of the car, with the round arch over the wheel.
+// The side of the car, with a round arch over the wheel.
 const side = (k, g) => {
-  k.box(g, 7.4, 1.3, 0.5, '#2f86ff', 0.6, 3.6, -1.2, 0.3);
-  k.box(g, 4, 1.5, 0.4, '#2f86ff', 1.4, 4.7, -1.3, 0.3);
-  k.box(g, 3.2, 1, 0.44, k.paint('#c9f1ff', true), 1.4, 4.8, -1.28, 0.16);
-  for (const x of [-2.4, 3.4]) k.box(g, 1.6, 2.2, 0.5, '#2f86ff', x + 0.6, 2.5, -1.2, 0.3);
-  k.hoop(g, 1.95, 0.18, DARK, 0, HUB, -1.1);
-  k.drum(g, 1.9, 1.9, 0.1, '#1f2742', 0, HUB, -1.4, 40).rotation.x = Math.PI / 2;
+  const blue = '#2f86ff';
+  hull(k, g, 'jackcar', [[-3.5, 1.5], [-3.7, 2.7], [-3.2, 3.6], [-1.2, 4.1], [2.6, 4.1], [5.4, 3.9], [5.7, 2.6], [5.4, 1.4], [1, 1.2]], 1.2, blue, { edge: 0.3, z: -1.5 }); // prettier-ignore
+  hull(k, g, 'jackroof', [[-1.2, 3.9], [-0.2, 5.5], [0.8, 5.8], [3.2, 5.7], [4.6, 4.8], [4.9, 3.9]], 1, blue, { edge: 0.3, z: -1.5 }); // prettier-ignore
+  for (const [x, w] of [[0.7, 1.7], [2.9, 1.8]]) k.box(g, w, 1, 0.1, k.paint('#c9f1ff', true), x, 4.72, -0.96, 0.05); // prettier-ignore
+  k.box(g, 0.5, 0.12, 0.12, STEEL, 2.4, 3.5, -0.86, 0.05);
+  k.box(g, 0.06, 2, 0.06, '#1f63c9', 2, 2.9, -0.88, 0.02);
+  k.box(g, 0.2, 0.6, 0.4, k.paint('#fff2b8', true), -3.6, 2.9, -1.3, 0.09);
+  const arc = (r) => Array.from({ length: 25 }, (_, i) => [Math.cos(-0.5 + (i / 24) * (Math.PI + 1)) * r, HUB + Math.sin(-0.5 + (i / 24) * (Math.PI + 1)) * r]); // prettier-ignore
+  hull(k, g, 'archrim', arc(2), 0.3, STEEL, { sharp: true, edge: 0.05, z: -0.98 });
+  hull(k, g, 'arch', arc(1.84), 0.3, '#28304d', { sharp: true, edge: 0.05, z: -0.9 });
   // The jack holds it up.
-  k.box(g, 1.6, 0.24, 1, '#ef3b45', 3, 0.12, -1, 0.08);
-  k.limb(g, '#ef3b45', [2.4, 0.2, -1], [3.6, 1.4, -1], 0.12);
-  k.limb(g, '#ef3b45', [3.6, 0.2, -1], [2.4, 1.4, -1], 0.12);
-  k.drum(g, 0.3, 0.3, 0.6, STEEL, 0, HUB, -1.1, 24).rotation.x = Math.PI / 2;
+  k.box(g, 1.7, 0.24, 1, '#ef3b45', 3.4, 0.12, -1.2, 0.08);
+  k.limb(g, '#ef3b45', [2.8, 0.2, -1.2], [4, 1.4, -1.2], 0.12);
+  k.limb(g, '#ef3b45', [4, 0.2, -1.2], [2.8, 1.4, -1.2], 0.12);
+  k.drum(g, 0.3, 0.3, 0.6, STEEL, 0, HUB, -0.7, 24).rotation.x = Math.PI / 2;
 };
 const outline = (r) => (k, g) => {
   for (let i = 0; i < 20; i += 1) {
@@ -62,8 +67,8 @@ export function tyresJob(ctx, plan, lend, kept) {
     const list = round.sizes,
       gap = tall ? 2 : 3.1;
     wheels = list.map((size, i) => {
-      const x = (tall && list.length > 3 ? row(2, 2.9)[i % 2] : row(list.length, gap)[i]) + (tall ? 0 : 0),
-        z = tall ? (list.length > 3 ? (i < 2 ? 2.4 : 5.2) : 3.4) : 2.8,
+      const x = tall && list.length > 3 ? row(2, 2.9)[i % 2] : row(list.length, gap)[i],
+        z = tall ? (list.length > 3 ? (i < 2 ? 3.4 : 6) : 4) : 3.2,
         scale = tall ? 0.72 : 0.84,
         y = SIZES[size] * scale,
         g = rounds.own(ctx.put(wheel(SIZES[size]), x, y, z, null, scale));
@@ -92,14 +97,15 @@ export function tyresJob(ctx, plan, lend, kept) {
         const a = (i / one.nuts.length) * TAU + Math.PI / 2,
           x = Math.cos(a) * ring,
           y = HUB + Math.sin(a) * ring,
-          g = rounds.own(ctx.put(nut, x, y, 0.5, null, tall ? 1.5 : 1.35));
-        g.add(lend.card(String(n), [0, 0, 0.16], 0.86));
+          g = rounds.own(ctx.put(nut, x, y, 0.5, null, tall ? 1.7 : 1.6));
+        g.add(lend.card(String(n), [0, 0, 0.16], 0.72));
         g.visible = order.indexOf(n) >= at && phase === 'nuts';
         return { n, g, home: [x, y, 0.5], at: V(x, y, 0.7) };
       });
       if (phase === 'wheel') shelf(false);
     },
   });
+  const bare = (g) => g.children.filter(({ userData }) => !userData.baked).forEach((card) => (card.visible = false));
   function undo(one) {
     if (one.n !== order[at]) {
       ctx.sfx('boing');
@@ -112,6 +118,8 @@ export function tyresJob(ctx, plan, lend, kept) {
     if (one.n <= 20) ctx.tell(COUNT[one.n - 1]);
     const i = at;
     at += 1;
+    // On the ground it is only a nut: its number has been used.
+    bare(one.g);
     ctx.go(one.g, [row(order.length, 0.6)[i] + (tall ? 0 : -5.2), 0.3, tall ? 1.4 : 1.6], 0.5, { arc: 0.9, big: 0.8 });
     if (at < order.length) return;
     rounds.wait();
@@ -142,7 +150,6 @@ export function tyresJob(ctx, plan, lend, kept) {
             ctx.later(0.5 + i * 0.3, () => {
               const { g, home } = nuts.find((other) => other.n === n);
               g.visible = true;
-              g.children.filter(({ userData }) => !userData.baked).forEach((card) => (card.visible = false));
               ctx.sfx('clack');
               ctx.go(g, [home[0] * 0.36, HUB + (home[1] - HUB) * 0.36, 0.3], 0.3, { arc: 0.4, big: 0.62 });
             }),
@@ -162,7 +169,7 @@ export function tyresJob(ctx, plan, lend, kept) {
   rounds.put();
   const goal = () => (phase === 'nuts' ? nuts.find(({ n }) => n === order[at]) : wheels.find(({ size }) => size === round.size));
   return {
-    look: tall ? { x0: -3.1, x1: 3.1, y1: 5, z: 5, back: -1, lean: 0.24 } : { x0: -6.6, x1: 6.6, y1: 5.2, z: 3.6, back: -1, lean: 0.22 }, // prettier-ignore
+    look: tall ? { x0: -3.1, x1: 3.1, y1: 5.4, z: 6.8, back: -1, lean: 0.34 } : { x0: -6.6, x1: 6.6, y1: 5.6, z: 4, back: -1, lean: 0.24 }, // prettier-ignore
     ask: () => [phase === 'wheel' ? JOB_SAY.tyresWheel : rounds.n() ? JOB_SAY.tyresMore : JOB_SAY.tyres],
     down(px, py) {
       if (!rounds.open()) return false;

@@ -48,7 +48,7 @@ const RescueStreet = lazyGame(() => import('./components/little/games/RescueStre
 const TrainBuilder = lazyGame(() => import('./components/little/games/train/TrainBuilder.jsx'));
 const BlockBuilder = lazyGame(() => import('./components/little/games/blocks/BlockBuilder.jsx'));
 const MarbleRun = lazyGame(() => import('./components/little/games/marble/MarbleRun.jsx'));
-const StarRacers = lazyGame(() => import('./components/games/racer/StarRacers.jsx'));
+const CarGames = lazyGame(() => import('./components/games/cartown/CarGames.jsx'));
 const MagicWords = lazyGame(() => import('./components/games/magicwords/MagicWords.jsx'));
 const MusicParty = lazyGame(() => import('./components/games/tunes/MusicParty.jsx'));
 const TheShop = lazyGame(() => import('./components/little/games/shop/TheShop.jsx'));
@@ -297,11 +297,11 @@ const LITTLE_GAME_DEFINITIONS = [
   {
     id: 'racer',
     title: 'Star Racers',
-    desc: 'Race, listen and drive through the right gate!',
+    desc: 'Race to win, or drive around Car Town!',
     color: 'bg-gradient-to-br from-sky-400 to-rose-500',
     category: 'Maths',
     badge: 'NEW',
-    component: StarRacers,
+    component: CarGames,
     little: true,
     ownsScreen: true,
   },

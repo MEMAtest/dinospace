@@ -36,7 +36,7 @@ const TOOL = {
   },
 };
 const mud = (i) => (k, g) => {
-  for (let j = 0; j < 4; j += 1) k.ball(g, 0.3 - j * 0.04, j % 2 ? '#7a5230' : '#8d6240', Math.cos(j * 2 + i) * 0.26, Math.sin(j * 2 + i) * 0.2, 0).scale.z = 0.4; // prettier-ignore
+  for (let j = 0; j < 4; j += 1) k.ball(g, 0.3 - j * 0.04, j % 2 ? '#7a5230' : '#8d6240', Math.cos(j * 2 + i) * 0.26, Math.sin(j * 2 + i) * 0.2, 0).scale.set(1.25, 0.9, 0.25); // prettier-ignore
 };
 const foam = (i) => (k, g) => {
   for (let j = 0; j < 6; j += 1) k.ball(g, 0.2 + odd(i + j) * 0.12, j % 3 ? '#ffffff' : '#e2f7ff', Math.cos(j * 1.1 + i) * 0.36, Math.sin(j * 1.1 + i) * 0.28, 0.12); // prettier-ignore
@@ -85,7 +85,9 @@ export function washJob(ctx, plan, lend, kept) {
         z = tall ? 3.6 : 3.2;
       tools = one.tools.map((id, i) => {
         const g = rounds.own(ctx.put((k, q) => TOOL[id](k, q), xs[i], 0, z, null, tall ? 0.84 : 1.1));
-        rounds.own(ctx.put((k, q) => k.drum(q, 0.74, 0.8, 0.12, '#ffffff', 0, 0.02, 0, 34), xs[i], 0, z, null, tall ? 0.9 : 1.15));
+        rounds.own(
+          ctx.put((k, q) => k.drum(q, 0.74, 0.8, 0.12, '#ffffff', 0, 0.02, 0, 34), xs[i], 0, z, null, tall ? 0.9 : 1.15),
+        );
         return { id, g, at: V(xs[i], 0.6, z + 0.2) };
       });
     },
@@ -147,7 +149,7 @@ export function washJob(ctx, plan, lend, kept) {
   rounds.put();
   const goal = () => (brushing() ? spots.find(({ g }) => g.visible) : tools.find(({ id }) => id === now()));
   return {
-    look: tall ? { x0: -3.2, x1: 3.2, y1: 4.4, z: 4.6, back: -1, lean: 0.34 } : { x0: -5.2, x1: 5.2, y1: 5, z: 4.4, back: -1, lean: 0.28 }, // prettier-ignore
+    look: tall ? { x0: -3.2, x1: 3.2, y1: 4.4, z: 4.6, back: -1, lean: 0.34 } : { x0: -5.2, x1: 5.2, y1: 5.9, z: 4.4, back: -1, lean: 0.28 }, // prettier-ignore
     ask: () => [brushing() ? JOB_SAY.brush : at === 3 ? JOB_SAY.dry : rounds.n() || at ? JOB_SAY.washMore : JOB_SAY.wash],
     again: () => [brushing() ? JOB_SAY.brush : at === 3 ? JOB_SAY.dry : at ? JOB_SAY.washNo : JOB_SAY.wash],
     down(px, py) {

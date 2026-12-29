@@ -43,7 +43,8 @@ const HIGH = 3.1;
 const meter = (full) => (k, g) => {
   k.box(g, 1.3, HIGH + 0.5, 0.3, '#ffffff', 0, HIGH / 2 + 0.45, -0.14, 0.18);
   k.box(g, 1.06, HIGH + 0.24, 0.32, DARK, 0, HIGH / 2 + 0.45, -0.1, 0.14);
-  for (let i = 0; i < full; i += 1) k.box(g, 0.86, (HIGH / full) * 0.78, 0.1, '#4c5779', 0, 0.45 + ((i + 0.5) * HIGH) / full, 0.06, 0.05);
+  for (let i = 0; i < full; i += 1)
+    k.box(g, 0.86, (HIGH / full) * 0.78, 0.1, '#4c5779', 0, 0.45 + ((i + 0.5) * HIGH) / full, 0.06, 0.05);
 };
 const star = (k, g) => {
   k.put(g, k.shape('fillstar', starShape), k.paint('#ffd21f', true), 0, 0, 0).scale.setScalar(1.2);
@@ -51,8 +52,8 @@ const star = (k, g) => {
 
 export function energyJob(ctx, plan, lend, kept) {
   const { tall } = ctx,
-    carAt = tall ? [-0.9, 0, -0.6] : [-2.6, 0, -0.4],
-    meterAt = tall ? [2.1, 0, 0] : [1.7, 0, 0.2],
+    carAt = tall ? [-0.9, 0, -0.6] : [-2.3, 0, -0.4],
+    meterAt = tall ? [2.1, 0, 0] : [1.2, 0, 0],
     pumpZ = tall ? 3.3 : 1.6;
   let round = null,
     pumps = [],
@@ -86,10 +87,12 @@ export function energyJob(ctx, plan, lend, kept) {
         g.visible = i < at;
         return g;
       });
-      const xs = tall ? row(one.pumps.length, 2.1) : [4.3, 6.5, 8.7].slice(0, one.pumps.length).map((x) => x - (one.pumps.length < 3 ? -0.6 : 0)); // prettier-ignore
+      const xs = tall ? row(one.pumps.length, 2.1) : [3.2, 5, 6.8].slice(0, one.pumps.length).map((x) => x - (one.pumps.length < 3 ? -0.8 : 0)); // prettier-ignore
       pumps = one.pumps.map((id, i) => {
-        const g = rounds.own(ctx.put(pump(id), xs[i], 0, pumpZ, null, tall ? 0.8 : 1)),
-          sign = rounds.own(ctx.put(picture(id), xs[i], tall ? 1.35 : 1.6, pumpZ + (tall ? 0.42 : 0.56), null, tall ? 0.62 : 0.7));
+        const g = rounds.own(ctx.put(pump(id), xs[i], 0, pumpZ, null, tall ? 0.8 : 0.94)),
+          sign = rounds.own(
+            ctx.put(picture(id), xs[i], tall ? 1.35 : 1.6, pumpZ + (tall ? 0.42 : 0.56), null, tall ? 0.62 : 0.7),
+          );
         return { id, g, sign, at: V(xs[i], 1.4, pumpZ + 0.4) };
       });
       if (had?.phase && had.phase !== 'pump') {
@@ -178,7 +181,7 @@ export function energyJob(ctx, plan, lend, kept) {
   rounds.put();
   const goal = () => (phase === 'more' ? cards.find(({ value }) => value === round.full - at) : mine());
   return {
-    look: tall ? { x0: -3.2, x1: 3.2, y1: 4.9, z: 5.6, back: 0, lean: 0.36 } : { x0: -5.4, x1: 9.6, y1: 5.2, z: 4.4, back: 0, lean: 0.28 }, // prettier-ignore
+    look: tall ? { x0: -3.2, x1: 3.2, y1: 4.9, z: 5.6, back: 0, lean: 0.36 } : { x0: -4.6, x1: 7.9, y1: 5.2, z: 4.4, back: 0, lean: 0.28 }, // prettier-ignore
     ask: wantOf,
     down(px, py) {
       if (!rounds.open()) return false;

@@ -67,7 +67,10 @@ export function makeTraffic({ many = 9, seed = 3 } = {}) {
     const [leg] = one.trail,
       { long, kind, street, dir, to } = LEGS[leg],
       next = kind === 'street' ? one.by : LEGS[leg].next,
-      others = [...cars.filter((car) => car !== one).map(({ trail, s }) => [trail[0], s]), ...(me && !me.off ? [[me.leg, me.s]] : [])];
+      others = [
+        ...cars.filter((car) => car !== one).map(({ trail, s }) => [trail[0], s]),
+        ...(me && !me.off ? [[me.leg, me.s]] : []),
+      ];
     let free = 99;
     others.forEach(([at, s]) => {
       if (at === leg && (s > one.s || (s === one.s && one.i))) free = Math.min(free, s - one.s - GAP);

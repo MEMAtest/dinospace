@@ -108,7 +108,10 @@ export function drawSign(p, id, size) {
   p.lineCap = p.lineJoin = 'round';
   if (id === 'stop') {
     const corners = (r) => Array.from({ length: 8 }, (_, i) => [100 + Math.cos(((i + 0.5) / 8) * Math.PI * 2) * r, 100 + Math.sin(((i + 0.5) / 8) * Math.PI * 2) * r]); // prettier-ignore
-    for (const [r, colour] of [[98, '#ffffff'], [90, RED]]) {
+    for (const [r, colour] of [
+      [98, '#ffffff'],
+      [90, RED],
+    ]) {
       p.fillStyle = colour;
       p.beginPath();
       corners(r).forEach(([x, y]) => p.lineTo(x, y));

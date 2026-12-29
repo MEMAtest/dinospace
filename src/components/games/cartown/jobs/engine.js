@@ -122,13 +122,15 @@ export function engineJob(ctx, plan, lend, kept) {
         rows = tall && list.length > 4 ? 2 : 1,
         per = Math.ceil(list.length / rows),
         gap = tall ? 1.45 : 1.55;
-      rounds.own(ctx.put(bench(per * gap + 0.3, rows * 1.5), 0, 0, 3.1));
+      rounds.own(ctx.put(bench(per * gap + 0.3, rows * 1.7), 0, 0, rows > 1 ? 3.7 : 3.1));
       things = list.map((id, i) => {
         const x = row(per, gap)[i % per],
-          z = 3.1 + (rows > 1 ? (i < per ? -0.72 : 0.72) : 0),
-          g = rounds.own(ctx.put((k, q) => PART[id](k, q, same), x, 1.02, z));
+          back = rows > 1 && i < per,
+          z = rows > 1 ? (back ? 2.8 : 4.6) : 3.1,
+          y = back ? 1.24 : 0.94,
+          g = rounds.own(ctx.put((k, q) => PART[id](k, q, same), x, y, z));
         g.visible = !need.slice(0, at).includes(id);
-        return { id, g, home: [x, 1.02, z], at: V(x, 1, z + 0.3) };
+        return { id, g, at: V(x, y, z + 0.3) };
       });
     },
   });
@@ -173,7 +175,7 @@ export function engineJob(ctx, plan, lend, kept) {
   rounds.put();
   const two = tall && plan.rounds.some(({ need }) => need.length > 3);
   return {
-    look: tall ? { x0: -3, x1: 3, y1: two ? 6.6 : 5.4, z: 4.2, back: -0.6, lean: 0.3 } : { x0: -5.4, x1: 5.4, y1: 5.3, z: 3.9, back: -0.6, lean: 0.26 }, // prettier-ignore
+    look: tall ? { x0: -3, x1: 3, y1: two ? 6.6 : 5.4, z: 5.2, back: -0.6, lean: 0.46 } : { x0: -5.4, x1: 5.4, y1: 5.3, z: 3.9, back: -0.6, lean: 0.26 }, // prettier-ignore
     ask: () => [rounds.n() ? JOB_SAY.engineMore : JOB_SAY.engine],
     down(px, py) {
       if (!rounds.open()) return false;

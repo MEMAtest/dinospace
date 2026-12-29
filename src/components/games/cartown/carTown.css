@@ -36,6 +36,17 @@
 .ct-choose header h1 {
   flex: 1;
 }
+.ct-sound {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid #cfe0f5;
+  background: #fff;
+  color: #334a68;
+}
 .ct-cards {
   flex: 1;
   min-height: 0;

@@ -89,11 +89,15 @@ const LANDMARK = {
     k.box(g, 9.4, 0.7, 6.2, '#2f86ff', 0, 4.8, 0, 0.26);
     for (let i = 0; i < 14; i += 1)
       k.ball(g, 0.5 + (i % 3) * 0.24, i % 4 ? '#ffffff' : '#d5f3ff', -4.2 + i * 0.66, 5.3, Math.sin(i * 1.9) * 2);
-    [[-2.1, '#ff5fa8'], [2.1, '#ffcf2e']].forEach(([x, c], i) => {
+    [
+      [-2.1, '#ff5fa8'],
+      [2.1, '#ffcf2e'],
+    ].forEach(([x, c], i) => {
       for (const z of [-1.4, 1.4]) {
         const brush = spin(g, x, 2.2, z, 'y', i ? 2.4 : -2.4);
         k.drum(brush, 0.14, 0.14, 4, STEEL, 0, 0, 0, 10);
-        for (let j = 0; j < 9; j += 1) k.box(brush, 1.5, 3.3, 0.14, j % 2 ? c : '#ffffff', 0, 0, 0, 0.04).rotation.y = (j / 9) * Math.PI;
+        for (let j = 0; j < 9; j += 1)
+          k.box(brush, 1.5, 3.3, 0.14, j % 2 ? c : '#ffffff', 0, 0, 0, 0.04).rotation.y = (j / 9) * Math.PI;
       }
     });
     for (const [x, y, r] of [[-6, 1.2, 0.6], [-6.8, 2.6, 0.4], [6.1, 1.6, 0.5], [6.6, 3, 0.7]]) k.ball(g, r, lit(k, '#dff6ff'), x, y, 1); // prettier-ignore
@@ -161,9 +165,23 @@ const LANDMARK = {
   },
   ramp(k, g) {
     // The slope, and the arch with the flags at the end.
-    hull(k, g, 'slope', [[-6.4, 0], [-6.4, 3.2], [-5.2, 3.2], [0.4, 0]], 3, '#ff8a1f', { sharp: true, edge: 0.08 });
+    hull(
+      k,
+      g,
+      'slope',
+      [
+        [-6.4, 0],
+        [-6.4, 3.2],
+        [-5.2, 3.2],
+        [0.4, 0],
+      ],
+      3,
+      '#ff8a1f',
+      { sharp: true, edge: 0.08 },
+    );
     for (const s of [-1, 1]) k.box(g, 1.6, 0.8, 0.12, '#ffffff', -5.7, 3.6, s * 1.4, 0.05);
-    for (let i = 0; i < 4; i += 1) k.box(g, 0.24, 0.02, 2.6, '#ffffff', -4.4 + i * 1.2, 2.82 - i * 0.69, 0, 0.01).rotation.z = -0.52;
+    for (let i = 0; i < 4; i += 1)
+      k.box(g, 0.24, 0.02, 2.6, '#ffffff', -4.4 + i * 1.2, 2.82 - i * 0.69, 0, 0.01).rotation.z = -0.52;
     k.box(g, 7, 0.08, 3, '#69718f', 3.8, 0.05, 0, 0.02);
     parked(k, g, 'sports', '#ef3b45', 1.8, 0.1, 0, 0);
     for (const s of [-1, 1]) k.drum(g, 0.2, 0.2, 5, '#ffffff', 6.2, 2.5, s * 2, 14);
@@ -174,9 +192,11 @@ const LANDMARK = {
     for (let y = 0; y < 3; y += 1) {
       k.box(g, 11, 0.4, 7, '#dfe6f6', 0, 0.2 + y * 3, 0, 0.08);
       k.box(g, 11.1, 0.8, 0.24, ['#2f86ff', '#22b573', '#ffb51e'][y], 0, 0.8 + y * 3, 3.5, 0.1);
-      for (const x of [-5.2, 0, 5.2]) for (const z of [-3, 3]) if (y < 2) k.box(g, 0.44, 2.8, 0.44, '#c3cddf', x, 1.7 + y * 3, z, 0.08);
+      for (const x of [-5.2, 0, 5.2])
+        for (const z of [-3, 3]) if (y < 2) k.box(g, 0.44, 2.8, 0.44, '#c3cddf', x, 1.7 + y * 3, z, 0.08);
       ['#ef3b45', '#8b5cf6', '#ffb51e', '#22b573'].forEach((c, i) => {
-        if ((i + y) % 4 !== 3) parked(k, g, ['mini', 'electric', 'sports'][(i + y) % 3], c, -3.8 + i * 2.5, 0.4 + y * 3, 0.6, -Math.PI / 2);
+        if ((i + y) % 4 !== 3)
+          parked(k, g, ['mini', 'electric', 'sports'][(i + y) % 3], c, -3.8 + i * 2.5, 0.4 + y * 3, 0.6, -Math.PI / 2);
       });
     }
     k.box(g, 2.8, 2.8, 0.5, '#2f5fe0', 0, 9, -1, 0.3);
@@ -193,14 +213,21 @@ const LANDMARK = {
       k.box(g, 0.9, 1.7, 0.1, '#7a4a2c', x, 0.9, 0.16, 0.05);
     });
     // Parasols, a sandcastle and a ball.
-    for (const [x, c] of [[-4, '#ff5fa8'], [3.4, '#5cc8ff']]) {
+    for (const [x, c] of [
+      [-4, '#ff5fa8'],
+      [3.4, '#5cc8ff'],
+    ]) {
       k.drum(g, 0.07, 0.07, 2.8, '#ffffff', x, 1.4, 2.4, 10);
       for (let i = 0; i < 8; i += 1) {
         const part = k.egg(g, i % 2 ? c : '#ffffff', [x, 2.7, 2.4], [3, 0.8, 0.9]);
         part.rotation.y = (i / 8) * Math.PI;
       }
     }
-    for (const [x, z] of [[-0.8, 1.6], [0.8, 1.6], [0, 2.6]]) {
+    for (const [x, z] of [
+      [-0.8, 1.6],
+      [0.8, 1.6],
+      [0, 2.6],
+    ]) {
       k.drum(g, 0.44, 0.56, 1, '#e8c07a', x, 0.5, z, 14);
       k.cone(g, 0.5, 0.6, '#e0b066', x, 1.3, z, 14);
     }

@@ -296,7 +296,9 @@ export function routeTo({ trail: [leg], s }, id) {
     if (there !== null) return { lanes: one.lanes, far: one.far + there };
     if (best.has(at)) continue;
     best.add(at);
-    choices(at).forEach(({ lane, by }) => open.push({ lanes: [...one.lanes, lane], far: one.far + LEGS[at].long + LEGS[by].long }));
+    choices(at).forEach(({ lane, by }) =>
+      open.push({ lanes: [...one.lanes, lane], far: one.far + LEGS[at].long + LEGS[by].long }),
+    );
   }
   return null;
 }

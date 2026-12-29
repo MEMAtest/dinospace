@@ -6,6 +6,7 @@ import { makeCards } from '../../jobs/cards.js';
 import { createShowStage } from '../../jobs/showStage.js';
 import { buildWhole } from '../../town/townModels.js';
 import { buildTownCar } from '../carModels.js';
+import { SIZE } from '../cars.js';
 import { signCanvas } from '../signArt.js';
 import { busJob } from './bus.js';
 import { diggerJob } from './digger.js';
@@ -34,14 +35,17 @@ const yard =
       leaves = new Group();
     low.box(grass, 150, 1, 100, '#8fd766', 0, -0.56, -10, 0.05);
     scene.add(bake(grass, ground(keep, solid.clone()), glow));
-    low.box(tar, 34, 0.5, 17, '#aab0c4', 0, -0.255, -0.5, 0.1);
+    low.box(tar, 40, 0.5, 22, '#efdfc0', 0, -0.255, 1, 0.1);
+    // Paving stones, warm and light.
+    for (let i = -6; i <= 6; i += 1) low.box(tar, 0.07, 0.02, 22, '#dcc8a2', i * 3, 0.005, 1, 0.005);
+    for (let i = -3; i <= 3; i += 1) low.box(tar, 40, 0.02, 0.07, '#dcc8a2', 0, 0.005, 1 + i * 3, 0.005);
     low.box(tar, 120, 0.1, 5.4, '#69718f', 0, -0.02, -13, 0.02);
-    scene.add(bake(tar, ground(keep, solid.clone()), glow));
+    scene.add(bake(tar, solid, glow));
     for (let i = -16; i < 17; i += 1) low.box(far, 1.7, 0.04, 0.16, '#ffffff', i * 3.6, 0.05, -13, 0.01);
     for (const z of [-10, -16]) low.box(far, 120, 0.12, 0.5, '#e6dccd', 0, 0, z, 0.04);
     ['bakery', 'toys', 'music', 'hotel', 'library', 'clinic', 'flats', 'school'].forEach((kind, i) => {
       const g = new Group();
-      g.add(buildWhole(low, { k: kind, n: 1 + (i % 2), r: ['point', 'dome', 'garden', 'star', 'castle'][i % 5] }));
+      g.add(buildWhole(low, { k: kind, n: 1 + (i % 2), r: ['point', 'dome', 'garden', 'castle'][i % 4] }));
       g.position.set(-29 + i * 8.3, 0, -20.4);
       g.scale.setScalar(1.15);
       far.add(g);
@@ -78,6 +82,7 @@ const yard =
       car(kind, n = 0, into = null, who = null) {
         const one = buildTownCar(k, kind ?? own.kind, kind ? PAINT[n % PAINT.length] : own.colour, who),
           g = bake(one, solid, glow);
+        g.userData.long = SIZE[kind ?? own.kind].long;
         into?.add(g);
         return g;
       },

@@ -119,8 +119,14 @@ function streets(stage) {
       n = Math.ceil((to - from) / PIECE);
     for (let i = 0; i < n; i += 1) {
       const [s, e] = [from + ((to - from) * i) / n, from + ((to - from) * (i + 1)) / n];
-      lay(strip(id, s, e, () => [-WAIT, WAIT], WALK), 'walk');
-      lay(strip(id, s, e, () => [-HALF, HALF], TAR), 'tar');
+      lay(
+        strip(id, s, e, () => [-WAIT, WAIT], WALK),
+        'walk',
+      );
+      lay(
+        strip(id, s, e, () => [-HALF, HALF], TAR),
+        'tar',
+      );
     }
     const zebra = ZEBRAS.find((one) => one.street === id),
       at = zebra ? zebra.part * long : -99;
@@ -134,10 +140,20 @@ function streets(stage) {
     const { street, side } = stop,
       s = stopAt(stop, `${street}+`),
       open = (q) => clamp((pull(stop, `${street}+`, q) * side) / (BAY + LANE * side), 0, 1);
-    lay(strip(street, s - 15, s + 15, (q) => [side * HALF, side * lerp(HALF, BAY + 3.6, open(q))], WALK + 0.012, 0.7), 'walk');
+    lay(
+      strip(street, s - 15, s + 15, (q) => [side * HALF, side * lerp(HALF, BAY + 3.6, open(q))], WALK + 0.012, 0.7),
+      'walk',
+    );
     lay(strip(street, s - 15, s + 15, (q) => [side * (HALF - 0.1), side * lerp(HALF - 0.1, BAY + 2.3, open(q))], TAR - 0.008, 0.7), 'bay'); // prettier-ignore
-    for (const at of [-3.4, 3.2]) lay(strip(street, s + at, s + at + 0.2, () => [side * (BAY - 1.7), side * (BAY + 2)], LINE), 'gold');
-    lay(strip(street, s - 3.4, s + 3.4, () => [side * (BAY + 1.8), side * (BAY + 2)], LINE), 'gold');
+    for (const at of [-3.4, 3.2])
+      lay(
+        strip(street, s + at, s + at + 0.2, () => [side * (BAY - 1.7), side * (BAY + 2)], LINE),
+        'gold',
+      );
+    lay(
+      strip(street, s - 3.4, s + 3.4, () => [side * (BAY + 1.8), side * (BAY + 2)], LINE),
+      'gold',
+    );
   });
 }
 // The islands of the roundabouts.
@@ -149,7 +165,8 @@ function rings(stage) {
       const g = new Group();
       low.drum(g, 4.7, 4.8, 0.3, '#ffffff', 0, 0.15, 0, 44);
       low.drum(g, 4.4, 4.4, 0.36, '#7ecb5c', 0, 0.2, 0, 44);
-      for (let i = 0; i < 12; i += 1) flowers(low, g, Math.cos((i / 12) * TAU) * 3.6, 0.36, Math.sin((i / 12) * TAU) * 3.6, i + n);
+      for (let i = 0; i < 12; i += 1)
+        flowers(low, g, Math.cos((i / 12) * TAU) * 3.6, 0.36, Math.sin((i / 12) * TAU) * 3.6, i + n);
       if (id === 'fountain') {
         k.drum(g, 2.3, 2.5, 0.8, '#eef2fb', 0, 0.7, 0, 34);
         k.drum(g, 2, 2, 0.1, k.paint('#7fd8ff', true), 0, 1.1, 0, 34);

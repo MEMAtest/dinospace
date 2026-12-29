@@ -308,7 +308,14 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', onL
     drive(dt);
     const line = leg(),
       wants = going && line.kind === 'street' && rest() < 12 && ['none', 'green'].includes(traffic.light(line.id));
-    traffic.tick(dt, { leg: line.id, s: way.s, wants, off: Boolean(at) && !going, zone: going || !at ? zone : null, walk: walk?.id });
+    traffic.tick(dt, {
+      leg: line.id,
+      s: way.s,
+      wants,
+      off: Boolean(at) && !going,
+      zone: going || !at ? zone : null,
+      walk: walk?.id,
+    });
     ask();
     others(dt, traffic.cars());
     car.tick(dt, clock, way, speed, zone, side);

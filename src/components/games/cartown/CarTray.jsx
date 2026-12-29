@@ -7,12 +7,7 @@ import { KIND_NAME, TOW_NAME } from './carWords.js';
 export default function CarTray({ save, pictures, onKind, onTow, onColour, onClose }) {
   const { car } = save;
   return (
-    <div
-      className="br-tray"
-      role="group"
-      aria-label="Choose your car"
-      onKeyDown={(event) => event.key === 'Escape' && onClose()}
-    >
+    <div className="br-tray" role="group" aria-label="Choose your car" onKeyDown={(event) => event.key === 'Escape' && onClose()}>
       <div className="br-row" role="group" aria-label="Car">
         {KINDS.map((id) => (
           <button
