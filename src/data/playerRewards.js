@@ -7,7 +7,7 @@ import { playerStorageKey } from './players.js';
 const DINO_GAMES = Object.freeze([
   'shadowmatch', 'rescuestreet', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'band', 'jigsaws',
   'journey', 'firstletters', 'bigtrace', 'racer', 'tunes', 'storymaker', 'magicwords', 'wildpark',
-  'buildtown', 'spaceexplorer', 'dinorescue', 'dinopark', 'gamestable', 'sudoku', 'tictactoe', 'codecadets', 'eagleeyes', 'pattern', 'memory',
+  'buildtown', 'spaceexplorer', 'dinorescue', 'dinopark', 'gamestable', 'sudoku', 'tictactoe', 'codecadets', 'eagleeyes', 'pattern', 'memory', 'artstudio',
 ]);
 
 export const rewardKey = (playerId) => playerStorageKey(playerId, 'rewards_v2');

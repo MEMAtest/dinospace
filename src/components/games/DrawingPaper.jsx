@@ -1,6 +1,7 @@
-import { useCallback, useLayoutEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import ColouringPicture from './ColouringPicture.jsx';
 import { drawMarks, drawStamps, inkPoint, makeInkSurface, pictureFrame, stampAt } from './creativeInk.js';
+import { loadStickers } from './art/stickerArt.js';
 import { MAX_POINTS, MAX_STAMPS, MAX_STROKES, PAPER_HEIGHT, PAPER_WIDTH } from '../../data/creativeCanvasState.js';
 
 // A slow tablet gets a smaller bitmap rather than a slow brush.
@@ -11,7 +12,7 @@ const limit = (value) => Math.max(0, Math.min(1, value));
 const positionIn = (event, box) => ({ x: limit((event.clientX - box.left) / box.width), y: limit((event.clientY - box.top) / box.height) });
 const appendedOnly = (before, after) => after.length === before.length + 1 && before.every((stroke, i) => stroke === after[i]);
 
-export default function DrawingPaper({ sheet, picture, tool, colour, material, size, stamp, stampScale, onChange, onRegion, onStamp }) {
+export default function DrawingPaper({ sheet, picture, tool, colour, material, size, stamp, stampScale, glow, ground, onChange, onRegion, onStamp }) {
   const paper = useRef(null);
   const canvas = useRef(null);
   const stampCanvas = useRef(null);
@@ -79,11 +80,30 @@ export default function DrawingPaper({ sheet, picture, tool, colour, material, s
     sheetRef.current = sheet;
     render();
   }, [sheet, render]);
+  // Painted stickers are drawn again once their pictures have arrived.
+  useEffect(() => {
+    let live = true;
+    loadStickers(sheet.stamps).then(() => {
+      if (!live || !base.current) return;
+      base.current.stamps = null;
+      render();
+    });
+    return () => { live = false; };
+  }, [sheet.stamps, render]);
   useLayoutEffect(() => {
     const observer = new ResizeObserver(render);
     observer.observe(paper.current);
     return () => observer.disconnect();
   }, [render]);
+
+  // A splash of paint where the finger was.
+  const splash = ({ x, y }) => {
+    const drop = document.createElement('i');
+    drop.className = 'studio-splash';
+    drop.style.cssText = `left:${x * 100}%;top:${y * 100}%;--ink:${colour}`;
+    drop.addEventListener('animationend', () => drop.remove());
+    paper.current?.append(drop);
+  };
 
   const placeStamp = (position) => {
     onStamp?.();
@@ -127,6 +147,7 @@ export default function DrawingPaper({ sheet, picture, tool, colour, material, s
     }
     if (tapped) {
       show();
+      splash({ x: (stroke.x - stroke.box.left) / stroke.box.width, y: (stroke.y - stroke.box.top) / stroke.box.height });
       onRegion(region);
       return;
     }
@@ -219,12 +240,12 @@ export default function DrawingPaper({ sheet, picture, tool, colour, material, s
     }].slice(-MAX_STROKES) });
   };
 
-  return <div ref={paper} className="studio-sheet" data-paper="" style={{ backgroundColor: sheet.fill }}
+  return <div ref={paper} className="studio-sheet" data-paper="" data-ground={picture ? ground : undefined} style={picture ? undefined : { backgroundColor: sheet.fill }}
     role="application" aria-label={picture ? `${picture.label} canvas` : 'Blank drawing canvas'} tabIndex={0}
     onPointerDown={start} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}
     onContextMenu={(event) => event.preventDefault()} onKeyDown={handleKey}>
     {picture && <ColouringPicture picture={picture} colours={sheet.colours} textures={sheet.textures}
-      tool={tool === 'brush' ? 'fill' : tool} onRegion={(id) => onRegion(id, tool === 'eraser')}/>}
+      tool={tool === 'brush' ? 'fill' : tool} glow={glow} onRegion={(id) => onRegion(id, tool === 'eraser')}/>}
     <canvas ref={stampCanvas} data-stamp-ink aria-hidden="true"/>
     <canvas ref={canvas} data-brush-ink aria-hidden="true"/>
     {tool === 'eraser' && <span ref={ring} hidden aria-hidden="true" data-eraser-cursor style={{ width: size, height: size }}/>}

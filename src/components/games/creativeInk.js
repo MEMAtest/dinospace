@@ -1,5 +1,7 @@
 import { PAPER_HEIGHT, PAPER_WIDTH } from '../../data/creativeCanvasState.js';
 import { STAMPS, TEXTURES } from '../../data/colouringEffects.js';
+import { STICKER_HALF, isSticker } from '../../data/artStickers.js';
+import { stickerNow } from './art/stickerArt.js';
 
 export const artworkFrame = (width, height) => {
   const scale = Math.min(width / PAPER_WIDTH, height / PAPER_HEIGHT);
@@ -79,9 +81,21 @@ export const inkStyle = (context, colour, material, zoom = 1) => {
   return pattern;
 };
 
+// Half the width of a sticker on the screen. On white paper it goes by the shorter side.
+export const stickerHalf = (surface, { artSpace, scale = 1 }) => STICKER_HALF * scale * (artSpace ? surface.scale : Math.min(surface.width / PAPER_WIDTH, surface.height / PAPER_HEIGHT) * 1.15);
+
 export const drawStamps = (context, surface, stamps) => {
   context.setTransform(surface.density, 0, 0, surface.density, 0, 0);
   for (const { kind, colour, material, point, region, artSpace, scale: size = 1 } of stamps) {
+    if (isSticker(kind)) {
+      // A painted sticker, with a soft shade under it. It is drawn as soon as its picture has arrived.
+      const image = stickerNow(kind);
+      if (!image) continue;
+      const half = stickerHalf(surface, { artSpace, scale: size }), k = (half * 2) / Math.max(image.naturalWidth, image.naturalHeight);
+      const [x, y] = pixelPoint(surface, point, artSpace), w = image.naturalWidth * k, h = image.naturalHeight * k;
+      context.drawImage(image, x - w / 2, y - h / 2, w, h);
+      continue;
+    }
     const stamp = STAMPS.find(({ id }) => id === kind);
     if (!stamp) continue;
     context.save();
@@ -146,6 +160,6 @@ export function stampAt(surface,stamps,position,region) {
     if (stamp.region && stamp.region!==region) return false;
     const [x,y]=pixelPoint(surface,stamp.point,Boolean(stamp.region||stamp.artSpace));
     return Math.hypot(x-position.x*surface.width,y-position.y*surface.height)
-      <= Math.max(22,stamp.region||stamp.artSpace?surface.scale*48:24);
+      <= (isSticker(stamp.kind)?stickerHalf(surface,stamp)*.85:Math.max(22,stamp.region||stamp.artSpace?surface.scale*48:24));
   });
 }

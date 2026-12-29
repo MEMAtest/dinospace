@@ -5,7 +5,7 @@ import { TEXTURES } from '../../data/colouringEffects.js';
 const darkInk = '#263044';
 const textureInk = '#637083';
 
-export default function ColouringPicture({ picture, colours = {}, textures = {}, tool, onRegion, children }) {
+export default function ColouringPicture({ picture, colours = {}, textures = {}, tool, glow, onRegion, children }) {
   const id = useId().replaceAll(':', '');
   const interactive = ['fill', 'eraser'].includes(tool);
   const hittable = interactive || tool === 'stamp';
@@ -35,7 +35,7 @@ export default function ColouringPicture({ picture, colours = {}, textures = {},
       <path d={region.d} data-canvas-region={region.id} role={interactive ? 'button' : undefined}
         tabIndex={interactive ? 0 : undefined} aria-label={interactive ? `${verb} ${region.name.toLowerCase()}` : undefined}
         fill={colours[region.id] ? `url(#${id}-${region.id})` : 'white'} stroke={darkInk} strokeWidth="7"
-        strokeLinecap="round" strokeLinejoin="round"
+        strokeLinecap="round" strokeLinejoin="round" data-glow={glow?.includes(region.id) || undefined}
         className={hittable ? 'pointer-events-auto outline-none focus-visible:stroke-indigo-600' : undefined}
         onClick={interactive ? (event) => {
           if (event.detail === 0) onRegion(region.id);

@@ -1,0 +1,130 @@
+/* The Art Studio: worlds behind the paper, wishes, stickers, the mixing bowl and the living pictures. */
+[data-ground]{background-size:cover;background-position:center bottom}
+[data-ground=meadow]{background-image:radial-gradient(ellipse 60% 26% at 22% 104%,#8fd46b 98%,transparent),radial-gradient(ellipse 70% 32% at 84% 108%,#a7e07f 98%,transparent),radial-gradient(circle at 86% 14%,#fff6c9 0 5%,#fff2b800 13%),linear-gradient(#bfe6ff,#e9f8ff 72%)}
+[data-ground=sea]{background-image:radial-gradient(ellipse 80% 16% at 30% 103%,#f3dfa9 98%,transparent),radial-gradient(ellipse 70% 14% at 88% 104%,#ecd394 98%,transparent),radial-gradient(circle at 12% 30%,#ffffff8c 0 1.4%,transparent 1.6%),radial-gradient(circle at 90% 56%,#ffffff8c 0 1.8%,transparent 2%),radial-gradient(circle at 84% 22%,#ffffff73 0 1%,transparent 1.2%),linear-gradient(#c5f1ff,#7fd0f2)}
+[data-ground=sky]{background-image:radial-gradient(ellipse 22% 13% at 12% 88%,#fff 97%,transparent),radial-gradient(ellipse 26% 16% at 28% 98%,#fff 97%,transparent),radial-gradient(ellipse 24% 15% at 84% 92%,#fff 97%,transparent),radial-gradient(ellipse 14% 8% at 88% 16%,#ffffffd9 97%,transparent),linear-gradient(#a9dcff,#e6f6ff)}
+[data-ground=space]{background-image:radial-gradient(circle at 12% 18%,#fff 0 .7%,transparent .9%),radial-gradient(circle at 82% 12%,#ffe9a8 0 .9%,transparent 1.1%),radial-gradient(circle at 92% 58%,#fff 0 .7%,transparent .9%),radial-gradient(circle at 8% 66%,#ffe9a8 0 .8%,transparent 1%),radial-gradient(circle at 30% 8%,#fff 0 .5%,transparent .7%),radial-gradient(ellipse 80% 16% at 50% 104%,#cfc9ea 98%,transparent),linear-gradient(#7d86dd,#c3b4f3)}
+[data-ground=town]{background-image:linear-gradient(transparent 88%,#8d95ab 88%),repeating-linear-gradient(90deg,#ffd89a 0 9%,transparent 9% 11%,#ffc0ae 11% 19%,transparent 19% 22%,#bfe1ff 22% 31%,transparent 31% 33%),linear-gradient(#c8e8ff,#fff3df);background-size:cover,100% 12%,cover;background-position:center,0 86%,center;background-repeat:no-repeat}
+.studio-sheet[data-ground]{border-width:7px;border-color:#f3c069;box-shadow:inset 0 0 0 2px #fff6,0 0 0 2px #c98d36,0 6px 16px #46398344}
+.studio-sheet:not([data-ground]){border-width:7px;border-color:#f3c069;box-shadow:0 0 0 2px #c98d36,0 6px 16px #46398344}
+.studio-sheet [data-glow]{animation:art-glow 1s ease-in-out infinite alternate}
+@keyframes art-glow{from{stroke:#ffb300;stroke-width:9}to{stroke:#fff066;stroke-width:19}}
+.studio-splash{position:absolute;width:0;height:0;pointer-events:none;color:var(--ink);animation:art-drop .5s ease-out forwards}
+.studio-splash::before{content:"";position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--ink);
+  box-shadow:0 -44px 0 -3px,34px -28px 0 -1px,44px 4px 0 -4px,29px 32px 0 -2px,-3px 45px 0 -4px,-33px 28px 0 -1px,-44px -5px 0 -3px,-27px -34px 0 -4px;color:var(--ink)}
+@keyframes art-drop{from{transform:scale(.25);opacity:1}60%{opacity:1}to{transform:scale(1.5);opacity:0}}
+
+/* ---- the shelf ---- */
+.studio-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;flex:none;padding:0 3px}
+.studio-tabs .studio-back{grid-column:1/-1;width:100%;height:54px}
+.art-studio .studio-tab{position:relative;width:100%;height:56px;padding:2px}
+.studio-tab img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.art-studio button>.tab-star,.art-studio button>.won-star{position:absolute;width:24px;height:24px;fill:#ffd23c;color:#a86a00;stroke-width:1.6;filter:drop-shadow(0 1px 1px #0004);pointer-events:none}
+.art-studio button>.tab-star{right:-4px;top:-5px}
+.art-studio button>.won-star{right:3px;top:3px;inset:3px 3px auto auto;height:24px;width:24px}
+.wish-card .wish-face{position:absolute;left:1px;bottom:0;width:42%;height:62%;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 1px 1px #0005);pointer-events:none}
+.art-studio [data-glow]:not(path){animation:art-pulse 1s ease-in-out infinite alternate}
+@keyframes art-pulse{from{transform:scale(.97);filter:drop-shadow(0 0 2px #ffc400)}to{transform:scale(1.07);filter:drop-shadow(0 0 9px #ffae00)}}
+
+/* ---- the tools ---- */
+.studio-bar .studio-group button>img,.studio-stickers button>img{width:100%;height:100%;min-height:0;object-fit:contain;pointer-events:none}
+.art-studio .studio-pot{border-radius:50%}
+.studio-stickers{max-height:calc(var(--b) * 4.4);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:10px;touch-action:pan-y}
+.studio-stickers button{touch-action:pan-y}
+.art-studio .studio-wand{position:relative;background:radial-gradient(ellipse 60% 34% at 50% 14%,#ffffffb3,transparent),linear-gradient(#ffe06b,#ffb01f);border-color:#fff7d6;box-shadow:0 4px 0 #c97a00,0 7px 12px #c97a0055;width:clamp(120px,17vw,210px)}
+.art-studio .studio-wand>svg{width:auto;height:100%;max-width:none}
+
+.art-studio .wish-now{position:relative;display:grid;grid-template:"who want" auto "dots dots" auto "mix mix" auto / 40% 1fr;gap:4px;width:calc(100% - 6px);height:auto;margin:0 auto;padding:6px;border-radius:22px;background:linear-gradient(#fff,#fff5dc);border-color:#ffd97a;align-items:center}
+.wish-who{grid-area:who;position:relative;display:block;height:92px;pointer-events:none}
+.wish-who img{width:100%;height:100%;object-fit:contain}
+.wish-who svg{position:absolute;right:-2px;top:-2px;width:26px;height:26px;padding:4px;border-radius:50%;background:#5033ae;color:#fff}
+.wish-want{grid-area:want;position:relative;display:block;aspect-ratio:10/7;border:2px solid #f3c069;border-radius:12px;overflow:hidden;pointer-events:none}
+.wish-want>svg{position:absolute;inset:0;width:100%;height:100%}
+.wish-dots{grid-area:dots;display:flex;justify-content:center;gap:5px;flex-wrap:wrap;pointer-events:none}
+.wish-dots i{width:13px;height:13px;border-radius:50%;border:2px solid #b7a9dc;background:#fff}
+.wish-dots i[data-on]{background:#35c46a;border-color:#1d8d47}
+.wish-mixes{grid-area:mix;display:flex;flex-wrap:wrap;justify-content:center;gap:3px 10px;font-size:17px;pointer-events:none}
+.wish-mixes span{display:flex;align-items:center;gap:3px}
+.wish-mixes i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 34% 26%,#ffffffb3,transparent 42%),var(--ink);border:2px solid #fff;box-shadow:0 0 0 1px #30245955}
+.wish-now[data-joy] .wish-who img{animation:wish-joy .5s ease-in-out infinite alternate}
+@keyframes wish-joy{from{transform:translateY(4px) scale(1.04,.95)}to{transform:translateY(-9px) scale(.97,1.05)}}
+
+/* ---- the mixing bowl ---- */
+.mix-veil{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#2b1f56b8;padding:8px}
+.mix-box{position:relative;display:grid;justify-items:center;gap:10px;width:min(620px,96vw);max-height:97vh;padding:18px 16px 14px;border-radius:34px;border:5px solid #fff;background:linear-gradient(#fff,#efe7ff);box-shadow:0 14px 40px #0006;outline:none}
+.art-studio .mix-close{position:absolute;right:-6px;top:-6px;width:52px;height:52px;border-radius:50%;font-size:24px;z-index:1}
+.mix-pots{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:6px 12px;padding:0 44px}
+.mix-pots button{--b:64px}
+.mix-bowl{position:relative;width:min(300px,64vw,44vh);aspect-ratio:15/9;margin-top:4px}
+.mix-bowl::before{content:"";position:absolute;inset:12% 0 0;border-radius:18px 18px 50% 50%/14px 14px 88% 88%;background:linear-gradient(100deg,#fff,#dfe7ff 55%,#b9c6f0);box-shadow:inset -10px -14px 22px #8a97cf66,0 10px 16px #30245940}
+.mix-paint{position:absolute;left:4%;right:4%;top:2%;height:38%;border-radius:50%;background:#cfd8f5;box-shadow:inset 0 7px 9px #6a78b566,0 0 0 5px #fff;overflow:hidden}
+.mix-paint i{position:absolute;top:16%;width:50%;height:72%;border-radius:50%;background:radial-gradient(ellipse at 36% 24%,#ffffffa6,transparent 40%),var(--ink);animation:mix-in .4s cubic-bezier(.3,1.6,.5,1)}
+.mix-paint i:nth-of-type(1){left:6%}
+.mix-paint i:nth-of-type(2){right:6%}
+@keyframes mix-in{from{transform:translateY(-190px) scale(.5)}to{transform:none}}
+.mix-paint b{position:absolute;inset:6%;border-radius:50%;opacity:0}
+.mix-bowl[data-state=stir] .mix-paint i{animation:mix-swirl .95s ease-in both}
+.mix-bowl[data-state=stir] .mix-paint i:nth-of-type(2){animation-direction:normal;animation-name:mix-swirl-back}
+@keyframes mix-swirl{to{transform:translateX(46%) rotate(260deg) scale(1.15)}}
+@keyframes mix-swirl-back{to{transform:translateX(-46%) rotate(260deg) scale(1.15)}}
+.mix-bowl[data-state=made] .mix-paint i{opacity:0;animation:none}
+.mix-bowl[data-state=made] .mix-paint b{opacity:1;background:radial-gradient(ellipse 40% 34% at 34% 28%,#ffffffbf,transparent),var(--made);animation:mix-made .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes mix-made{from{transform:scale(.3)}to{transform:none}}
+.mix-foot{display:flex;align-items:center;gap:12px}
+.art-studio .mix-foot button{width:76px;height:66px}
+.art-studio .mix-foot .mix-take{width:130px;background:linear-gradient(#7be495,#2fb55a);color:#fff}
+.art-studio .mix-foot .mix-take>.lucide{width:44px;height:44px;stroke-width:4}
+.mix-lab img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+.mix-want{width:46px;height:46px;border-radius:50%;border:4px dashed #5033ae;background:var(--ink)}
+
+/* ---- alive ---- */
+.art-studio[data-alive]{display:block;padding:0;background:#bfe6ff}
+.live-art{position:absolute;inset:0;overflow:hidden}
+.live-stage,.live-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.live-mark{position:absolute;width:2px;height:2px;pointer-events:none}
+.live-wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:16px;font-size:80px;background:linear-gradient(145deg,#def4ff,#f5edff 55%,#ffe6da);z-index:1}
+.live-wait i{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 34% 26%,#fff,#ffcb2e 45%);animation:wish-joy .45s ease-in-out infinite alternate}
+.live-wait i:nth-child(2){animation-delay:.15s}.live-wait i:nth-child(3){animation-delay:.3s}
+.art-studio .live-back{position:absolute;left:12px;top:12px;z-index:2;flex-direction:row;gap:4px;width:124px;height:72px;border-radius:26px}
+.live-back>svg:last-child{width:46px;height:52px}
+.live-toys{position:absolute;left:50%;bottom:12px;z-index:2;transform:translateX(-50%);display:flex;gap:12px;padding:8px 12px;border-radius:34px;background:#ffffffb0;box-shadow:0 5px 16px #30245940}
+.art-studio .live-toys button{width:84px;height:84px;border-radius:26px;padding:8px}
+.live-toys button>img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.art-studio .live-toys button>.lucide{width:52px;height:52px;fill:currentColor}
+.art-studio .live-toys button:nth-child(3){color:#e8407f}
+.art-studio .live-toys button:nth-child(3)>.lucide{fill:none;stroke-width:3}
+.art-studio .live-toys button:nth-child(4){color:#4a4fc4}
+.live-art[data-night] .live-toys button:nth-child(4){color:#f3a100}
+.art-studio .live-toys button[data-on]{border-color:#5033ae}
+
+@media (orientation:portrait){
+  .studio-tabs{display:flex;width:auto;padding:0}
+  .studio-tabs .studio-back,.art-studio .studio-tab{width:var(--b);height:calc(var(--b) + 6px)}
+  .studio-shelf{gap:6px}
+  .studio-stickers{flex-wrap:nowrap;justify-content:flex-start;max-height:none;overflow:auto hidden;touch-action:pan-x;padding:4px 2px}
+  .studio-stickers button{touch-action:pan-x}
+  .art-studio .wish-now{grid-template:"who want dots" auto "who want mix" auto / 92px 118px 1fr;width:100%;max-width:560px;padding:4px 8px}
+  .art-studio .wish-now:not(:has(.wish-mixes)){grid-template:"who want dots" auto / 92px 118px 1fr}
+  .wish-dots i{width:18px;height:18px}
+  .wish-who{height:80px}
+}
+@media (orientation:landscape) and (max-height:640px){
+  .art-studio{--b:52px}
+  .art-studio[data-little]{--b:54px}
+  .wish-who{height:64px}
+}
+@media (max-width:500px){
+  .art-studio .wish-now{grid-template-columns:70px 96px 1fr}
+  .wish-who{height:66px}
+  .mix-pots{padding:0 26px}
+  .mix-pots button{--b:56px}
+  .live-toys{gap:6px;padding:6px}
+  .art-studio .live-toys button{width:70px;height:70px}
+  .art-studio .studio-wand{width:104px}
+  .art-studio .studio-pictures .wish-face{height:60%}
+}
+@media (prefers-reduced-motion:reduce){
+  .studio-splash{display:none}
+  .art-studio [data-glow]:not(path){animation:none;outline:5px solid #ffb300;outline-offset:1px}
+  .wish-now[data-joy] .wish-who img,.live-wait i{animation:none}
+}

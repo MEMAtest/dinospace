@@ -1,38 +1,58 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Box, Trash2, Undo2 } from 'lucide-react';
+import { Trash2, Undo2 } from 'lucide-react';
 import DrawingPaper from './DrawingPaper.jsx';
-import { Sample, Tap, Thumb } from './StudioBits.jsx';
-import { CLEAN_LINE, HELLO_LINE, MATERIAL_LINES, PAINTS, SIZES, STAMP_LINE } from './studioWords.js';
+import { Sample, Tap } from './StudioBits.jsx';
+import { MATERIAL_LINES, PAINTS, SIZES, STUDIO_LINES, STUDIO_SAY } from './studioWords.js';
+import ArtShelf from './art/ArtShelf.jsx';
+import { PaintPots, StickerSheet, TexturePots, WishCard } from './art/ArtTools.jsx';
+import MixBowl from './art/MixBowl.jsx';
+import { lifeOf } from './art/artLands.js';
+import { readArt, writeArt } from './art/artStore.js';
+import { wishesFor, wishState } from './art/artWishes.js';
+import { hexOf, keepPaint } from './art/paintMixer.js';
+import { stickerUrl } from './art/stickerArt.js';
 import './artStudio.css';
-import { STAMP_SCALES, stampPath, STAMPS, TEXTURES } from '../../data/colouringEffects.js';
+import './art/artBits.css';
+import { STAMP_SCALES, stampPath } from '../../data/colouringEffects.js';
 import { COLOURING_PICTURES } from '../../data/colouringPictures.js';
+import { isSticker } from '../../data/artStickers.js';
 import { BLANK_SHEET, newSheet } from '../../data/creativeCanvasState.js';
-import { changeSheet, clearSheet, isEmpty, openStudio, paintRegion, PICTURE_IDS, saveStudio, undoSheet } from '../../data/studioPaper.js';
+import { changeSheet, clearSheet, isEmpty, openStudio, paintRegion, saveStudio, undoSheet } from '../../data/studioPaper.js';
+import { rewardClaimToken } from '../../data/playerRewards.js';
 import { speakGuide, stopGuide } from '../../data/guideVoice.js';
+import { keepVoices } from '../../data/keepVoices.js';
 
-// The 3D view and its libraries load only when a child asks for them.
-const ColouringRelief = lazy(() => import('./ColouringRelief.jsx'));
+// The 3D world loads only when a child waves the wand.
+const LivingArt = lazy(() => import('./art/LivingArt.jsx'));
 
 // Undo still works after a visit to paint mixing.
 const kept = new Map();
 const SAVE_AFTER_MS = 300;
 
-export default function ArtStudio({ playerId = 'amari', littleMode, onBack, onLaunchGame, playSfx, speak, soundOn, onPhaseChange }) {
-  const [state, setState] = useState(() => ({ art: openStudio(playerId), history: kept.get(playerId) || {} }));
+export default function ArtStudio({ playerId = 'amari', littleMode, onBack, onLaunchGame, playSfx, speak, soundOn, onPhaseChange, onCelebrate, onGameEvent }) {
+  // `wish` holds a sheet of its own, so a wish never paints over his pictures.
+  const [state, setState] = useState(() => ({ art: openStudio(playerId), history: kept.get(playerId) || {}, wish: null }));
+  const [mine, setMine] = useState(() => readArt(playerId));
+  const [tab, setTab] = useState('pictures');
   const [tool, setTool] = useState('brush');
   const [colour, setColour] = useState(PAINTS[0][0]);
   const [material, setMaterial] = useState('smooth');
   const [size, setSize] = useState(1);
-  const [stamp, setStamp] = useState('star');
-  const [relief, setRelief] = useState(false);
+  const [stamp, setStamp] = useState('pic-dog');
+  const [mixing, setMixing] = useState(false);
+  const [alive, setAlive] = useState(false);
+  const [helped, setHelped] = useState(null); // the sheet he has been looking at for a while
   const [saveFailed, setSaveFailed] = useState(false);
   const current = useRef(state);
   const pending = useRef(null);
-  const shelf = useRef(null);
-  const { art, history } = state;
-  const sheet = art.sheets[art.template] || newSheet();
-  const picture = COLOURING_PICTURES[art.template];
-  const show3d = relief && Boolean(picture);
+  const wishes = wishesFor(littleMode);
+  const { art, history, wish } = state;
+  const open = wish ? wish.art : art;
+  const past = wish ? wish.history : history;
+  const sheet = open.sheets[open.template] || newSheet();
+  const picture = COLOURING_PICTURES[open.template];
+  const wishNow = wish ? wishState(wish.one, sheet) : null;
+  const joy = Boolean(wishNow?.done);
 
   const say = useCallback((line) => speakGuide(line, { speak, soundOn }), [speak, soundOn]);
   const flush = useCallback(() => {
@@ -41,21 +61,33 @@ export default function ArtStudio({ playerId = 'amari', littleMode, onBack, onLa
     pending.current = null;
     setSaveFailed(!saveStudio(playerId, current.current.art));
   }, [playerId]);
-  // Changes are worked out from the latest sheet, so fast tapping loses none.
-  const apply = useCallback((change) => {
-    const next = change(current.current.art, current.current.history);
-    if (next.art === current.current.art) return false;
+  const put = useCallback((next) => {
+    const changed = next.art !== current.current.art;
     current.current = next;
     kept.set(playerId, next.history);
     setState(next);
+    if (!changed) return;
     clearTimeout(pending.current);
     pending.current = setTimeout(flush, SAVE_AFTER_MS);
-    return true;
   }, [flush, playerId]);
+  // Changes are worked out from the latest sheet, so fast tapping loses none.
+  const apply = useCallback((change) => {
+    const now = current.current, from = now.wish ?? now;
+    const next = change(from.art, from.history);
+    if (next.art === from.art) return false;
+    put(now.wish ? { ...now, wish: { ...now.wish, ...next } } : { ...now, ...next });
+    return true;
+  }, [put]);
+  const remember = (change) => {
+    const next = { ...mine, ...change };
+    setMine(next);
+    writeArt(playerId, next);
+  };
 
   useEffect(() => { onPhaseChange?.('studio'); }, [onPhaseChange]);
+  useEffect(() => keepVoices(STUDIO_LINES), []);
   useEffect(() => {
-    const timer = setTimeout(() => speakGuide(HELLO_LINE, { speak, soundOn }), 500);
+    const timer = setTimeout(() => speakGuide(STUDIO_SAY.hello, { speak, soundOn }), 500);
     return () => { clearTimeout(timer); stopGuide(); };
     // Said once on arrival.
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -68,84 +100,122 @@ export default function ArtStudio({ playerId = 'amari', littleMode, onBack, onLa
       flush();
     };
   }, [flush]);
+  // After a little while, what a wish still needs begins to glow.
   useEffect(() => {
-    shelf.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  }, []);
+    if (!wish || mixing || alive) return undefined;
+    const timer = setTimeout(() => setHelped(sheet), littleMode ? 3500 : 8000);
+    return () => clearTimeout(timer);
+  }, [alive, littleMode, mixing, sheet, wish]);
 
-  const edit = (next) => apply((a, h) => changeSheet(a, h, next));
+  // ---- painting ---------------------------------------------------------------------------------
+  const edit = (next) => {
+    const now = current.current, was = now.wish && wishState(now.wish.one, now.wish.art.sheets[now.wish.one.picture]).done;
+    const done = apply((a, h) => changeSheet(a, h, next));
+    if (done && now.wish && !was && wishState(now.wish.one, next).done) granted(now.wish.one, next);
+    return done;
+  };
+  // The wish has come true. On an empty sheet of his own the picture stays for good.
+  const granted = (one, painted) => {
+    const now = current.current;
+    playSfx?.('levelup');
+    say(STUDIO_SAY.thanks);
+    if (isEmpty(now.art.sheets[one.picture])) put({ ...now, art: { ...now.art, sheets: { ...now.art.sheets, [one.picture]: painted } } });
+    if (!mine.wishes.includes(one.id)) remember({ wishes: [...mine.wishes, one.id] });
+    onCelebrate?.('A wish came true!', 3, 0, 'artstudio', { quiet: true, rewardToken: rewardClaimToken('artstudio', one.id) });
+    onGameEvent?.('artstudio', 'level_completed');
+  };
   const region = (id, erase) => {
-    const now = current.current.art.sheets[current.current.art.template] || newSheet();
-    const next = paintRegion(now, id, { colour, material, erase });
-    if (next !== now && edit(next)) playSfx?.('pop');
+    const now = current.current.wish ?? current.current, from = now.art.sheets[now.art.template] || newSheet();
+    const next = paintRegion(from, id, { colour, material, erase });
+    if (next !== from && edit(next)) playSfx?.('pop');
   };
+  const clear = () => {
+    if (!apply(clearSheet)) return;
+    playSfx?.('swish');
+    say(STUDIO_SAY.clean);
+  };
+
+  // ---- choosing ---------------------------------------------------------------------------------
   const choosePicture = (template) => {
-    apply((a, h) => (a.template === template ? { art: a, history: h } : { art: { ...a, template }, history: h }));
-    if (template === BLANK_SHEET) setRelief(false);
+    const now = current.current;
+    put({ ...now, wish: null, art: now.art.template === template ? now.art : { ...now.art, template } });
+    playSfx?.('tap');
   };
-  const chooseColour = (value, name) => {
+  const chooseWish = (one) => {
+    say(one.say);
+    if (wish?.one.id === one.id && !joy) return;
+    put({ ...current.current, wish: { one, art: { template: one.picture, sheets: { [one.picture]: newSheet() } }, history: {} } });
+    setTool('brush');
+    setMaterial('smooth');
+  };
+  const chooseTab = (next) => {
+    setTab(next);
+    playSfx?.('tap');
+    if (next === 'wishes' && !wish) say(STUDIO_SAY.wishes);
+  };
+  const chooseColour = (value, name, mixed) => {
     setColour(value);
-    if (tool === 'eraser') setTool('brush');
-    say(name);
+    if (tool === 'eraser' || (tool === 'stamp' && isSticker(stamp))) setTool('brush');
+    say(mixed ? `${name}!` : name);
   };
   const chooseMaterial = (id) => {
     setMaterial(id);
     if (tool === 'eraser') setTool('brush');
     say(MATERIAL_LINES[id]);
   };
-  const clear = () => {
-    if (!apply(clearSheet)) return;
-    playSfx?.('swish');
-    say(CLEAN_LINE);
+  const takePaint = (hex) => {
+    remember({ own: keepPaint(mine.own, hex) });
+    setColour(hex);
+    if (tool !== 'brush') setTool('brush');
+    setMixing(false);
+    playSfx?.('chime');
   };
+  const wave = () => {
+    if (!picture && isEmpty(sheet)) {
+      say(STUDIO_SAY.empty);
+      return;
+    }
+    flush();
+    playSfx?.('chime');
+    if (!mine.woke.includes(open.template)) remember({ woke: [...mine.woke, open.template] });
+    setAlive(true);
+  };
+
+  // ---- what glows: only while a wish waits, and only after a pause --------------------------------
+  const helping = Boolean(wish) && helped === sheet && !joy;
+  const ready = helping && tool === 'brush' ? wishNow.left.filter((part) => wish.one.want[part] === colour) : [];
+  const nextInk = helping && !ready.length ? wish.one.want[wishNow.left[0]] : null;
+  const needs = wish?.one.mixes.find((name) => !mine.own.includes(hexOf(name)) && wishNow.left.some((part) => wish.one.want[part] === hexOf(name))) ?? null;
   const pressed = (on) => ({ 'aria-pressed': on });
 
-  return <main className="art-studio" data-board-focus="" data-art-studio="" data-little={littleMode || undefined} data-picture={art.template}
-    onContextMenu={(e) => e.preventDefault()}>
-    <nav className="studio-shelf" aria-label="Pictures">
-      <button type="button" className="studio-back" aria-label="Go back" onClick={() => { flush(); onBack?.(); }}><ArrowLeft aria-hidden="true"/></button>
-      <div ref={shelf} className="studio-pictures">
-        {PICTURE_IDS.map((id) => <button key={id} type="button" data-sheet={id} aria-label={COLOURING_PICTURES[id]?.label || 'Blank paper'}
-          {...pressed(id === art.template)} onClick={() => choosePicture(id)}>
-          <Thumb picture={COLOURING_PICTURES[id]} sheet={art.sheets[id]}/>
-        </button>)}
-      </div>
-    </nav>
+  if (alive) return <main className="art-studio" data-alive="" data-board-focus="" data-art-studio="" onContextMenu={(e) => e.preventDefault()}>
+    <Suspense fallback={<div className="live-wait" role="status" aria-label="Waking up"><i/><i/><i/></div>}>
+      <LivingArt id={open.template} sheet={sheet} art={art} soundOn={soundOn} say={say} playSfx={playSfx} onBack={() => { stopGuide(); setAlive(false); }}/>
+    </Suspense>
+  </main>;
+
+  return <main className="art-studio" data-board-focus="" data-art-studio="" data-little={littleMode || undefined} data-picture={open.template}
+    data-wish={wish?.one.id} onContextMenu={(e) => e.preventDefault()}>
+    <ArtShelf art={art} wishes={wishes} wish={wish?.one} done={mine.wishes} woke={mine.woke} tab={tab} onTab={chooseTab} onPicture={choosePicture} onWish={chooseWish}
+      onBack={() => { flush(); onBack?.(); }}/>
 
     <div className="studio-paper">
-      {show3d ? <Suspense fallback={<div className="studio-wait" role="status" aria-label="Making 3D"><Box aria-hidden="true"/></div>}>
-        <ColouringRelief key={art.template} picture={picture} sheet={sheet} onPaint={(id) => region(id, tool === 'eraser')}/>
-      </Suspense> : <DrawingPaper key={art.template} sheet={sheet} picture={picture} tool={tool} colour={colour} material={material}
-        size={SIZES[size][tool === 'eraser' ? 'eraser' : 'brush']} stamp={stamp} stampScale={STAMP_SCALES[size]}
-        onChange={edit} onRegion={region} onStamp={() => playSfx?.('pop')}/>}
+      <DrawingPaper key={wish ? wish.one.id : open.template} sheet={sheet} picture={picture} tool={tool} colour={colour} material={material}
+        size={SIZES[size][tool === 'eraser' ? 'eraser' : 'brush']} stamp={stamp} stampScale={STAMP_SCALES[size]} glow={ready} ground={picture && lifeOf(open.template).land}
+        onChange={edit} onRegion={region} onStamp={() => playSfx?.('pop')}/>
       {saveFailed && <span className="studio-unsaved" role="alert" aria-label="This device could not save the picture">💾⚠️</span>}
     </div>
 
     <div className="studio-tools">
-      <div className="studio-grid" role="group" aria-label="Colours">
-        {PAINTS.map(([value, name]) => <Tap key={value} className="studio-blob" aria-label={`${name} paint`} style={{ '--ink': value }}
-          {...pressed(colour === value && tool !== 'eraser')} onTap={() => chooseColour(value, name)}><i/></Tap>)}
-        <button type="button" className="studio-pot" aria-label="Mix colours" onClick={() => { flush(); onLaunchGame?.('colormix', { replace: true }); }}>
-          <img src="/art/catalog-v3/game-colormix.webp" alt=""/><span>Mix</span>
-        </button>
-      </div>
-      {tool === 'stamp' ? <div className="studio-grid" role="group" aria-label="Stamps">
-        {STAMPS.map((item) => <Tap key={item.id} aria-label={`${item.label} stamp`} {...pressed(stamp === item.id)}
-          onTap={() => { setStamp(item.id); say(STAMP_LINE); }}>
-          <Sample colour={colour} material={material} path={stampPath(item.id)} viewBox="-36 -36 72 72"/>
-        </Tap>)}
-      </div> : null}
-      <div className="studio-grid" role="group" aria-label="Paint textures">
-        {TEXTURES.map((item) => <Tap key={item.id} aria-label={`${item.label} paint`} data-material-button={item.id}
-          {...pressed(material === item.id && tool !== 'eraser')} onTap={() => chooseMaterial(item.id)}>
-          <Sample colour={colour} material={item.id}/>
-        </Tap>)}
-      </div>
+      {wish && <WishCard wish={wish.one} state={wishNow} own={mine.own} joy={joy} onSay={() => say(joy ? STUDIO_SAY.wand : wish.one.say)}/>}
+      <PaintPots colour={colour} erasing={tool === 'eraser'} own={mine.own} glow={nextInk} glowMix={Boolean(needs && nextInk === hexOf(needs))}
+        onColour={chooseColour} onMix={() => { say(STUDIO_SAY.mix); setMixing(true); }}/>
+      {tool === 'stamp' && <StickerSheet stamp={stamp} colour={colour} material={material} onStamp={(id) => { setStamp(id); say(STUDIO_SAY.stamp); }}/>}
+      {!(tool === 'stamp' || (wish && littleMode)) && <TexturePots colour={colour} material={material} erasing={tool === 'eraser'} onMaterial={chooseMaterial}/>}
     </div>
 
     <div className="studio-bar" role="toolbar" aria-label="Tools">
-      <Tap className="studio-big studio-undo" aria-label="Undo" disabled={!history[art.template]?.length} onTap={() => apply(undoSheet)}>
-        <Undo2 aria-hidden="true"/><span>Undo</span>
-      </Tap>
+      <Tap className="studio-big studio-undo" aria-label="Undo" disabled={!past[open.template]?.length} onTap={() => apply(undoSheet)}><Undo2 aria-hidden="true"/></Tap>
       <div className="studio-group">
         <Tap aria-label="Brush" {...pressed(tool === 'brush')} onTap={() => setTool('brush')}>
           <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 52C18 36 24 62 36 50S46 40 56 46" fill="none" stroke={colour} strokeWidth="9" strokeLinecap="round"/><path d="M26 34 48 8l10 9-24 24Z" fill="#f2b857" stroke="#302459" strokeWidth="3" strokeLinejoin="round"/><path d="m26 34 8 7-13 5Z" fill={colour} stroke="#302459" strokeWidth="3" strokeLinejoin="round"/></svg>
@@ -153,8 +223,8 @@ export default function ArtStudio({ playerId = 'amari', littleMode, onBack, onLa
         <Tap aria-label="Rubber" {...pressed(tool === 'eraser')} onTap={() => setTool('eraser')}>
           <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 40 36 10l22 18-27 30H20Z" fill="#ff9db8" stroke="#302459" strokeWidth="3" strokeLinejoin="round"/><path d="M8 40 20 58h11l5-6-18-23Z" fill="#fff" stroke="#302459" strokeWidth="3" strokeLinejoin="round"/><path d="M34 58h24" stroke="#302459" strokeWidth="4" strokeLinecap="round"/></svg>
         </Tap>
-        <Tap aria-label="Stamps" {...pressed(tool === 'stamp')} onTap={() => setTool('stamp')}>
-          <Sample colour={colour} material={material} path={stampPath(stamp)} viewBox="-36 -36 72 72"/>
+        <Tap aria-label="Stickers" {...pressed(tool === 'stamp')} onTap={() => setTool('stamp')}>
+          {isSticker(stamp) ? <img src={stickerUrl(stamp)} alt="" draggable={false}/> : <Sample colour={colour} material={material} path={stampPath(stamp)} viewBox="-36 -36 72 72"/>}
         </Tap>
       </div>
       <div className="studio-group" role="group" aria-label="Size">
@@ -162,14 +232,12 @@ export default function ArtStudio({ playerId = 'amari', littleMode, onBack, onLa
           <b style={{ width: 10 + i * 13, height: 10 + i * 13, background: tool === 'eraser' ? '#ff9db8' : colour }}/>
         </Tap>)}
       </div>
-      <div className="studio-group">
-        <Tap className="studio-3d" aria-label="3D picture" disabled={!picture} {...pressed(show3d)} onTap={() => setRelief((on) => !on)}>
-          <Box aria-hidden="true"/><span>3D</span>
-        </Tap>
-      </div>
-      <Tap className="studio-big studio-clear" aria-label="Clear" data-empty={isEmpty(sheet) || undefined} onTap={clear}>
-        <Trash2 aria-hidden="true"/><span>Clear</span>
-      </Tap>
+      <button type="button" className="studio-big studio-wand" aria-label="Magic wand: wake the picture up" data-glow={joy || undefined} onClick={wave}>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 57 33 31" stroke="#302459" strokeWidth="10" strokeLinecap="round"/><path d="M8 57 33 31" stroke="#7a52e0" strokeWidth="5.5" strokeLinecap="round"/><path d="M41 5l5.6 11.3 12.4 1.8-9 8.8 2.1 12.4L41 33.400l-11.100 5.900 2.100-12.400-9-8.800 12.400-1.800Z" fill="#ffd23c" stroke="#302459" strokeWidth="3" strokeLinejoin="round"/><path d="M36 17l4-6" stroke="#fff" strokeWidth="3" strokeLinecap="round"/><path d="M14 12v10M9 17h10M56 44v10M51 49h10" stroke="#fff" strokeWidth="3.500" strokeLinecap="round"/></svg>
+      </button>
+      <Tap className="studio-big studio-clear" aria-label="Clear" data-empty={isEmpty(sheet) || undefined} onTap={clear}><Trash2 aria-hidden="true"/></Tap>
     </div>
+    {mixing && <MixBowl paints={PAINTS} want={needs} say={say} playSfx={playSfx} onTake={takePaint} onClose={() => setMixing(false)}
+      onLab={() => { flush(); onLaunchGame?.('colormix', { replace: true }); }}/>}
   </main>;
 }

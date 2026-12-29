@@ -1,5 +1,6 @@
 import { COLOURING_PICTURES } from './colouringPictures.js';
 import { STAMPS, isTexture } from './colouringEffects.js';
+import { isSticker } from './artStickers.js';
 
 export const MAX_STROKES = 100;
 export const MAX_POINTS = 600;
@@ -31,7 +32,7 @@ const readSheet = (saved, picture) => {
     material(saved.textures?.[id]).material ? [[id, saved.textures[id]]] : []
   )));
   const stamps = Array.isArray(saved.stamps) ? saved.stamps.slice(-MAX_STAMPS).flatMap((stamp) => (
-    STAMPS.some(({ id }) => id === stamp?.kind) && isPaint(stamp.colour) && isPoint(stamp.point)
+    (isSticker(stamp?.kind) || STAMPS.some(({ id }) => id === stamp?.kind)) && isPaint(stamp.colour) && isPoint(stamp.point)
       && (!picture || knownRegions.has(stamp.region) || stamp.artSpace === true)
       ? [{ kind: stamp.kind, colour: stamp.colour, point: stamp.point, ...material(stamp.material),
         ...(picture && knownRegions.has(stamp.region) ? { region: stamp.region } : {}),

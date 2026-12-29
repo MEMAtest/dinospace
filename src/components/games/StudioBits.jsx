@@ -1,6 +1,8 @@
 import { memo, useId, useRef } from 'react';
 import ColouringPicture from './ColouringPicture.jsx';
 import { stampPath, TEXTURES } from '../../data/colouringEffects.js';
+import { isSticker, STICKER_HALF } from '../../data/artStickers.js';
+import { stickerUrl } from './art/stickerArt.js';
 
 // Answers on lift as well as on click. A tablet can swallow the click for the
 // tap that follows a drawing stroke, and long presses never send one.
@@ -55,7 +57,8 @@ export function Sample({ colour, material, path, viewBox = '0 0 64 64', zoom = 1
 // The thumbnail shows the child's own work: colours, lines and stamps.
 export const Thumb = memo(function Thumb({ picture, sheet }) {
   const marks = sheet && <g>
-    {sheet.stamps.map((s, i) => <path key={'s' + i} d={stampPath(s.kind)} fill={s.colour}
+    {sheet.stamps.map((s, i) => isSticker(s.kind) ? <image key={'s' + i} href={stickerUrl(s.kind)} x={s.point[0] - STICKER_HALF * (s.scale || 1)} y={s.point[1] - STICKER_HALF * (s.scale || 1)}
+      width={2 * STICKER_HALF * (s.scale || 1)} height={2 * STICKER_HALF * (s.scale || 1)}/> : <path key={'s' + i} d={stampPath(s.kind)} fill={s.colour}
       transform={`translate(${s.point[0]} ${s.point[1]}) scale(${1.7 * (s.scale || 1)})`}/>)}
     {sheet.strokes.map((mark, i) => <polyline key={i} fill="none" strokeLinecap="round" strokeLinejoin="round"
       stroke={mark.erasing ? '#fff' : mark.colour} strokeWidth={mark.size * 1.7}

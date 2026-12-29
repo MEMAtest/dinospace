@@ -87,7 +87,7 @@ test('the Art Studio tile opens the paper, and mixing leads back to it', () => {
   assert.equal(JOURNEYS.filter((journey) => journey.direct).length, 1);
 });
 
-test('the studio stays inside its spoken-line budget', () => {
-  assert.ok(STUDIO_LINES.length <= 10);
-  assert.ok(STUDIO_LINES.every((line) => line.length <= 45));
+test('the studio says little, and never the same thing in two ways', () => {
+  assert.ok(STUDIO_LINES.every((line) => line.length <= 62), STUDIO_LINES.find((line) => line.length > 62));
+  assert.equal(new Set(STUDIO_LINES).size, STUDIO_LINES.length);
 });

@@ -584,6 +584,20 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v256: the Art Studio's pictures come alive
+
+Paint a picture, tap the golden wand, and it wakes up as a puffed-up toy in a world of its own. `components/games/art/`:
+
+- `artLands.js` (pure): which of five worlds each picture lives in, how it moves, which parts stay on the paper. A new picture needs a line here; `test/artWorld.test.mjs` checks it.
+- `artPicture.js` cuts the painted sheet out; `puffShape.js` (pure) makes the hills; `puffMesh.js` the two skins and the bending; `artFriend.js` how one friend moves; `artScenery.js` the worlds; `artWorld.js` the toys (ball, food, music, night) and taps; `LivingArt.jsx` the screen.
+- On white paper every painted sticker wakes up by itself. His other painted pictures from the same world come along.
+- `artWishes.js`: 12 wishes each. A wish has a sheet of its own; it is copied to his picture only if that was still empty. `paintMixer.js`: two paints make a third, up to six are kept.
+- Saves: pictures as before in `<player>_mixing_canvas_v1`; own paints, wishes and woken friends in `<player>_art_studio_v1`.
+- The old flat 3D view (`ColouringRelief.jsx`) is gone.
+- The boys use 11 inch Android and Fire tablets. Fire tablets get no shadows and a coarser shape.
+
+Also: the helping hand no longer flashes in the corner in five games, and World Quest's names stay readable.
+
 ## v255: Block Builder's boxes of bricks, and missions
 
 - **Boxes** (`blockKits.js`, looks in `blockKitParts.js` and `blockKitParts2.js`, moves in `blockKitMoves.js`): castle, globe, space, pirates, snow, dinosaurs. Each belongs with a place, whose box comes first there (`shelvesIn`), but every brick can be used everywhere. A new brick needs a line in the catalogue and a list of shapes; `loose` never glues, `perch: false` is no seat, `wild` cannot open doors, `roams` drives without a road.
