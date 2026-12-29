@@ -30,7 +30,8 @@ const ribbons = (g, colours, many, lean) =>
     for (let n = 0; n < many; n += 1)
       for (const shift of [-W, 0, W]) {
         g.beginPath();
-        for (let y = -10; y <= H + 10; y += 6) g.lineTo(shift + (n * W) / many + i * 26 + lean * y + Math.sin(y / 34 + i) * 13, y);
+        for (let y = -10; y <= H + 10; y += 6)
+          g.lineTo(shift + (n * W) / many + i * 26 + lean * y + Math.sin(y / 34 + i) * 13, y);
         g.stroke();
       }
   });
@@ -110,7 +111,17 @@ const PAINT = {
   },
   earth(g) {
     fill(g, '#1e88e5');
-    for (const [x, y, r, tall] of [[90, 84, 40, 0.9], [122, 118, 20, 1], [142, 172, 24, 1.6], [270, 80, 30, 0.8], [282, 146, 30, 1.5], [360, 80, 56, 0.8], [392, 112, 26, 1], [448, 178, 24, 0.8]]) { // prettier-ignore
+    for (const [x, y, r, tall] of [
+      [90, 84, 40, 0.9],
+      [122, 118, 20, 1],
+      [142, 172, 24, 1.6],
+      [270, 80, 30, 0.8],
+      [282, 146, 30, 1.5],
+      [360, 80, 56, 0.8],
+      [392, 112, 26, 1],
+      [448, 178, 24, 0.8],
+    ]) {
+      // prettier-ignore
       dot(g, '#46bd5b', x, y, r, tall);
       dot(g, '#7dd36a', x - r * 0.2, y - r * 0.2, r * 0.5, tall);
     }
@@ -122,7 +133,8 @@ const PAINT = {
   egg(g) {
     // A dinosaur egg.
     fill(g, '#fff0cf');
-    for (let i = 0; i < 26; i += 1) dot(g, ['#8b5cf6', '#22b573', '#ff7a4f'][i % 3], ((i * 137) % W) + odd(i) * 20, 26 + ((i * 59) % 205), 9 + odd(i + 5) * 13);
+    for (let i = 0; i < 26; i += 1)
+      dot(g, ['#8b5cf6', '#22b573', '#ff7a4f'][i % 3], ((i * 137) % W) + odd(i) * 20, 26 + ((i * 59) % 205), 9 + odd(i + 5) * 13);
   },
   galaxy(g) {
     fill(g, '#2a1a6b');
@@ -136,7 +148,8 @@ const PAINT = {
         y = i % 2 ? 158 : 98;
       g.fillStyle = '#fff3b0';
       g.beginPath();
-      for (let k = 0; k < 10; k += 1) g.lineTo(x + Math.sin((k / 10) * TAU) * (k % 2 ? 13 : 30), y - Math.cos((k / 10) * TAU) * (k % 2 ? 13 : 30));
+      for (let k = 0; k < 10; k += 1)
+        g.lineTo(x + Math.sin((k / 10) * TAU) * (k % 2 ? 13 : 30), y - Math.cos((k / 10) * TAU) * (k % 2 ? 13 : 30));
       g.fill();
     }
   },

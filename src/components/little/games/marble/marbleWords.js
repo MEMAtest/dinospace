@@ -69,11 +69,11 @@ export const SAY = Object.freeze({
 });
 
 export const partLine = (kind) => `${TELL[kind].word}!`;
-export const MARBLE_LINES = Object.freeze([
+export const MARBLE_LINES = Object.freeze([...new Set([
   ...Object.values(TELL).map(({ line }) => line), ...Object.values(VIEWS), ...Object.values(PLACE_NAMES).map((name) => `${name}!`), ...Object.values(COUNTS),
   ...Object.values(GOAL_LINES), ...Object.values(LITTLE_LINES), ...['blue', 'red', 'yellow'].map(cupLine), ...Object.values(SAY),
   ...['ramp', 'loop', 'music', 'bell', 'funnel', 'bouncer', 'wheel', 'splitter', 'tunnel', 'boost', 'balloon', 'cannon'].map(partLine),
-]);
+])]);
 
 // Long enough to hear a line before the tour moves on.
 export const tellTime = (line) => 900 + line.split(/\s+/).length * 285;

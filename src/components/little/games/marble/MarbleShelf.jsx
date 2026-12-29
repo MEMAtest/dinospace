@@ -34,7 +34,12 @@ export default function MarbleShelf({ pictures, walls, skin, say, playSfx, onPic
               {!open && (
                 <i aria-hidden="true">
                   <svg viewBox="0 0 64 64">
-                    <path d="m32 5 8 17 19 2-14 13 4 19-17-10-17 10 4-19L5 24l19-2Z" fill="#ffcf2e" stroke="#f59e0b" strokeWidth="3" />
+                    <path
+                      d="m32 5 8 17 19 2-14 13 4 19-17-10-17 10 4-19L5 24l19-2Z"
+                      fill="#ffcf2e"
+                      stroke="#f59e0b"
+                      strokeWidth="3"
+                    />
                   </svg>
                   {need - walls}
                 </i>
