@@ -90,8 +90,10 @@ export function cargoJob(ctx, plan, lend, kept) {
       train.engine = engine;
       boxes = one.boxes.map((b, i) => {
         const [x, z] = spots(one.boxes.length)[i],
-          g = rounds.own(ctx.put(box(b.colour), x, 0, z, null, tall ? 1.05 : 1));
-        const made = { ...b, id: i, g, x, z, at: V(x, 0.8, z + 0.7) };
+          // On an upright screen the back row stands on a shelf, so that every number can be seen.
+          high = tall && one.boxes.length > 2 && i < one.boxes.length - 2 ? 1.25 : 0,
+          g = rounds.own(ctx.put(box(b.colour), x, high, z, null, tall ? 1.05 : 1));
+        const made = { ...b, id: i, g, x, z, at: V(x, high + 0.8, z + 0.7), high };
         if (b.n) {
           const s = ctx.sign(String(b.n), '#24305c', 0, 0, 0, 0.58);
           s.position.set(0, 0.76, 1.02);
@@ -99,6 +101,8 @@ export function cargoJob(ctx, plan, lend, kept) {
         }
         return made;
       });
+      if (tall && one.boxes.length > 2)
+        rounds.own(ctx.put((k, g) => k.box(g, 5.6, 1.25, 2, '#c98a4b', 0, 0.62, 0, 0.1), 0, 0, spots(4)[0][1]));
       // What was on it when the screen was turned is still there.
       (had ?? []).forEach((ids, i) =>
         ids.forEach((id) => {
@@ -115,7 +119,7 @@ export function cargoJob(ctx, plan, lend, kept) {
   const home = (one, then) => {
     one.on.load = one.on.load.filter((b) => b !== one);
     one.on = null;
-    ctx.go(one.g, [one.x, 0, one.z], 0.5, { arc: 1.4, then });
+    ctx.go(one.g, [one.x, one.high, one.z], 0.5, { arc: 1.4, then });
   };
   function load(one) {
     const w = now();

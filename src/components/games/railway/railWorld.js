@@ -8,6 +8,7 @@ import { makeLife } from './railLife.js';
 import {
   MAP,
   SKY_STOP,
+  bridgeAt,
   STOPS,
   behind,
   goOn,
@@ -28,6 +29,7 @@ import { ENGINES, WAGONS, buildVehicle } from './trainModels.js';
 export const PACE = Object.freeze({ slow: 9.5, fast: 17 });
 export const VIEWS = Object.freeze(['follow', 'cab', 'above']);
 const ASK = 62, // from here on he can choose the way
+  SLOW = 6, // how fast it goes before points where he has not chosen yet
   HIGH = 26; // how far from above
 const crossing = (() => {
   // Where the road crosses its line.
@@ -95,7 +97,11 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
     const only = goal ?? null,
       stop = nextStop(way, way.trail[0] === 'sky' ? null : only),
       far = stop?.far ?? 999,
-      top = going ? PACE[pace] : 0,
+      fork = nextFork(way),
+      // It asks when no other stop comes first, also while the train still stands there: then he has time to think.
+      open = fork && fork.far < ASK && (!stop || stop.far > fork.far) ? fork.lines : null,
+      sure = !open || Boolean(goal) || open.includes(chosen),
+      top = going ? (sure ? PACE[pace] : Math.min(PACE[pace], SLOW)) : 0,
       want = Math.min(top, Math.sqrt(2 * 5.5 * Math.max(0, far - 0.05)));
     speed = want < speed ? Math.max(want, speed - (going ? 16 : 8) * dt) : Math.min(want, speed + 4.2 * dt);
     if (going || speed > 0.01) {
@@ -114,9 +120,14 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
         on('stop', at);
       }
     } else speed = 0;
-    const fork = nextFork(way),
-      open = fork && fork.far < ASK && (going || at === null) ? fork.lines : null,
-      key = open ? `${open.join()}>${pick(open)}` : '';
+    ask();
+  }
+  // At the next points: which ways are there, and which one will it take?
+  function ask() {
+    const stop = nextStop(way, way.trail[0] === 'sky' ? null : goal),
+      fork = nextFork(way),
+      open = fork && fork.far < ASK && (!stop || stop.far > fork.far) ? fork.lines : null,
+      key = open ? `${open.join()}>${pick(open)}>${Boolean(goal)}` : '';
     if (key !== asked) {
       asked = key;
       on('fork', open && { lines: open, now: pick(open), sure: Boolean(goal) });
@@ -171,7 +182,9 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
     } else {
       // Behind it and a little to the side, from where he sees his train and the way.
       const by = STOPS.find((one) => one.line === line && way.s > stopAt(one) - 45 && way.s < stopAt(one) + 22);
-      lean += ((by ? by.side * -5 : lean > 0 ? 5 : -5) - lean) * Math.min(1, dt * 1.2);
+      // On a bridge it goes out to the side, so that no tower or arch stands in the way.
+      const over = bridgeAt(line, way.s, 16) ? 14 : 5;
+      lean += ((by ? by.side * -over : lean > 0 ? over : -over) - lean) * Math.min(1, dt * 1.2);
       behind(way, tall ? 17 : 14, lean, 0, q);
       wantEye.set(q.x, p.y + (tall ? 8.6 : 6.4), q.z);
       const ahead = goOn(way, 9, pick);

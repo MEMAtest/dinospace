@@ -84,7 +84,7 @@ export function fuelJob(ctx, plan, lend, kept) {
       const wide = (one.many - 1) * gap + 0.9;
       rounds.own(ctx.put(tank(top()), left, 0, 0));
       pool = rounds.own(ctx.put((k, g) => k.drum(g, TANK.r, TANK.r, 1, k.paint('#ffb020', true), 0, 0.5, 0, 30), left, 0.4, 0));
-      rounds.own(ctx.put(star, left + 1.35 + 0.4, y(one.mark), 0.86));
+      rounds.own(ctx.put(star, left + (tall ? 1.5 : 1.75), y(one.mark), 0.86, null, tall ? 0.72 : 1));
       rounds.own(ctx.put(block(wide), right, 0, 0));
       pots = row(one.many, gap).map((x, i) => {
         const g = rounds.own(ctx.put(piston(TINT[i]), right + x, 1.95, 0.1)),

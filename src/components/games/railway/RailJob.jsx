@@ -6,6 +6,7 @@ import JobShow from '../jobs/JobShow.jsx';
 import { ROUNDS, planJob } from './jobs/jobPlan.js';
 import { JOB_LINES, JOB_PIC } from './jobs/jobWords.js';
 import { createJobWorld } from './jobs/jobYard.js';
+import StopPic from './StopPic.jsx';
 import { stopOf } from './railMap.js';
 import { jobDone, skillOf } from './railPlan.js';
 import { STOP_NAME } from './railWords.js';
@@ -26,7 +27,7 @@ export default function RailJob({ game, save, store, stop, onHome }) {
     }),
     [colour] = useState(save.train.colour),
     makeWorld = useCallback((canvas, options) => createJobWorld(canvas, { ...options, colour }), [colour]),
-    picture = useMemo(() => JOB_PIC[job], [job]);
+    picture = useMemo(() => (job === 'bridge' ? <StopPic id="bridge" /> : JOB_PIC[job]), [job]);
   const done = (misses) => {
     const now = jobDone(save, stop, misses),
       { n } = skillOf(now.save, job);

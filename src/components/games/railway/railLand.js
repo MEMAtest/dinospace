@@ -3,7 +3,7 @@ import { bake } from '../../little/games/train/trainModels.js';
 import { ground } from '../../shared/texture.js';
 import { clamp, lerp, odd, smooth } from '../dinos/stage.js';
 import { TAU } from '../worldquest/questKit.js';
-import { BRIDGES, LAKE, LINE_IDS, MAP, PEAK, RIVER, SEA, TUNNEL, bridgeAt, inTunnel, spot } from './railMap.js';
+import { BRIDGES, LAKE, LINE_IDS, MAP, PEAK, RIVER, SEA, STOPS, TUNNEL, bridgeAt, inTunnel, spot, stopAt } from './railMap.js';
 import { ROAD } from './roads.js';
 import { GAUGE, GOLD, STEEL } from './trainModels.js';
 
@@ -381,6 +381,15 @@ function tunnel(stage) {
   bake(g, solid, glow);
   scene.add(g);
 }
+// Is this between a stop and the one who looks at it?
+const inTheWay = ({ x, z }) =>
+  STOPS.some((stop) => {
+    const s = stopAt(stop),
+      a = spot(stop.line, s - 9),
+      b = spot(stop.line, s + 8.5, stop.side * -15),
+      t = Math.max(0, Math.min(1, ((x - a.x) * (b.x - a.x) + (z - a.z) * (b.z - a.z)) / ((b.x - a.x) ** 2 + (b.z - a.z) ** 2)));
+    return Math.hypot(x - a.x - (b.x - a.x) * t, z - a.z - (b.z - a.z) * t) < 7;
+  });
 function skyLine(stage) {
   const { low, solid, glow, scene } = stage,
     { long } = MAP.sky,
@@ -393,7 +402,7 @@ function skyLine(stage) {
     const p = spot('sky', s),
       foot = Math.max(SEA - 2, heightAt(p.x, p.z));
     // Never in the middle of a line or a road.
-    if (clearOf(p.x, p.z) < 4.4) continue;
+    if (clearOf(p.x, p.z) < 4.4 || inTheWay(p)) continue;
     low.drum(g, 0.42, 0.62, p.y - 1.1 - foot, '#dfe6fb', p.x, (p.y - 1.1 + foot) / 2, p.z, 14);
     low.drum(g, 1.1, 0.5, 0.8, '#c5d0f2', p.x, p.y - 1.5, p.z, 16);
   }

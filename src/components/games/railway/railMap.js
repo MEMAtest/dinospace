@@ -152,7 +152,7 @@ export function behind(way, far, side = 0, up = 0, out = {}) {
 // The next stop on this line, and how far it is. Nothing when the line ends first.
 export function nextStop({ trail: [line], s }, only = null) {
   const list = line === 'sky' ? [SKY_STOP] : STOPS.filter((one) => one.line === line && (!only || one.id === only)),
-    ahead = list.map((stop) => ({ stop, far: stopAt(stop) - s })).filter(({ far }) => far > 0.5);
+    ahead = list.map((stop) => ({ stop, far: stopAt(stop) - s })).filter(({ far }) => far > 0.01);
   return ahead.sort((a, b) => a.far - b.far)[0] ?? null;
 }
 // How far it is to the next place where he can choose, and between what.
@@ -164,7 +164,7 @@ export function nextFork({ trail: [line], s }) {
 export function routeTo({ trail: [line], s }, id) {
   const goal = stopOf(id),
     there = stopAt(goal);
-  if (goal.line === line && there > s + 0.5) return { lines: [], far: there - s };
+  if (goal.line === line && there > s + 0.01) return { lines: [], far: there - s };
   const best = new Map(),
     open = onward(line).map((next) => ({ lines: [next], far: MAP[line].long - s }));
   while (open.length) {

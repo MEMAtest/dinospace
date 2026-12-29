@@ -124,7 +124,7 @@ export function townJob(ctx, plan, lend, kept) {
   return {
     look: tall
       ? { x0: -5.5, x1: 5.5, y1: 2, z: 6, back: -5, lean: 0.86 }
-      : { x0: -7.6, x1: 7.6, y1: 2.4, z: 5.6, back: -4.6, lean: 0.74 },
+      : { x0: -7.6, x1: 7.6, y1: 4.2, z: 5.6, back: -4.6, lean: 0.74 },
     ask: () => [...(rounds.n() ? [] : [JOB_SAY.town]), ...want()],
     again: want,
     down(px, py) {

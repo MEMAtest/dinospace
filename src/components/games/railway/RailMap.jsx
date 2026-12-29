@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LAKE, LINE_IDS, MAP, PEAK, STOPS, spot, stopAt } from './railMap.js';
-import { STOP_NAME, STOP_PIC } from './railWords.js';
+import StopPic from './StopPic.jsx';
+import { STOP_NAME } from './railWords.js';
 
 // The whole railway from above. He taps a stop, and the train finds the way there.
 const ALL = LINE_IDS.flatMap((id) => MAP[id].list),
@@ -66,9 +67,11 @@ export default function RailMap({ save, goal, here, rider, face, where, sky, onP
             aria-label={`${STOP_NAME[id]}${save.gold.includes(id) ? ', gold stamp' : ''}`}
             onClick={() => onPick(id)}
           >
-            <i aria-hidden="true">{STOP_PIC[id]}</i>
+            <i aria-hidden="true">
+              <StopPic id={id} />
+            </i>
             {save.gold.includes(id) && <b aria-hidden="true">⭐</b>}
-            {rider?.to === id && face && <img src={face} alt="" />}
+            {rider?.to === id && face && <img className="br-face" src={face} alt="" />}
           </button>
         ))}
         <span className="br-now" style={train} aria-hidden="true">

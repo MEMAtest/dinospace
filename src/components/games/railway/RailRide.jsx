@@ -7,10 +7,11 @@ import { GameBackButton } from '../../shared/Navigation.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
 import { useTalk } from '../dinos/useTalk.js';
 import RailMap from './RailMap.jsx';
+import StopPic from './StopPic.jsx';
 import TrainTray from './TrainTray.jsx';
 import { STOPS, bridgeAt, lookAhead, routeTo, sides, spot, startAt, stopOf } from './railMap.js';
 import { CARS, KINDS, PAINTS, addCar, arrive, board, dropCar, wishOf } from './railPlan.js';
-import { CAR_SAY, KIND_SAY, RAIL_LINES, SAY, STOP_NAME, STOP_PIC, STOP_SAY } from './railWords.js';
+import { CAR_SAY, KIND_SAY, RAIL_LINES, SAY, STOP_NAME, STOP_SAY } from './railWords.js';
 import { VIEWS, createRailWorld } from './railWorld.js';
 
 const farFrom = (id) => (to) => routeTo(startAt(stopOf(id)), to)?.far ?? 999;
@@ -113,7 +114,7 @@ export default function RailRide({ game, save, store, news, onJob }) {
         // The arrow that takes his friend there shows the friend.
         const { rider } = now.current;
         setFork(info && { ...info, friend: rider ? world.current?.route(rider.to)[0] : null });
-        if (info && !info.sure) say(once('fork'));
+        if (info && !info.sure && world.current?.state().going) say(once('fork'));
       },
       chuff(kind) {
         if (kind === 'steam') playSfx?.('chuff');
@@ -184,8 +185,16 @@ export default function RailRide({ game, save, store, news, onJob }) {
   useEffect(() => {
     if (panel !== 'train') return undefined;
     want([...KINDS, ...CARS]);
-    world.current?.under(host.current.clientHeight > host.current.clientWidth ? 0.36 : 0.46);
-    return () => world.current?.under(0);
+    // The train stands above the tray, however high that is.
+    const box = host.current,
+      size = () => world.current?.under(((box.querySelector('.br-tray')?.offsetHeight ?? 0) + 14) / box.clientHeight),
+      eye = new ResizeObserver(size);
+    size();
+    eye.observe(box);
+    return () => {
+      eye.disconnect();
+      world.current?.under(0);
+    };
   }, [panel, want]);
   // Over the big bridge there is something to see.
   useEffect(() => {
@@ -232,7 +241,7 @@ export default function RailRide({ game, save, store, news, onJob }) {
       if (next) {
         playSfx?.('whistle');
         world.current?.toot();
-        say(once('ride'));
+        say((fork && !fork.sure && once('fork')) || once('ride'));
       } else playSfx?.('tock');
       world.current?.go(next);
     },
@@ -327,7 +336,7 @@ export default function RailRide({ game, save, store, news, onJob }) {
               data-here={at === id || undefined}
               aria-hidden="true"
             >
-              {STOP_PIC[id]}
+              <StopPic id={id} />
             </i>
           ))}
         </p>
@@ -356,7 +365,11 @@ export default function RailRide({ game, save, store, news, onJob }) {
               <div className="br-top">
                 <button type="button" className="br-round br-mapper" onClick={showMap} aria-label="Map">
                   <MapIcon aria-hidden="true" />
-                  {goal && <i aria-hidden="true">{STOP_PIC[goal]}</i>}
+                  {goal && (
+                    <i aria-hidden="true">
+                      <StopPic id={goal} />
+                    </i>
+                  )}
                 </button>
                 {at && !going && (
                   <button
@@ -378,8 +391,10 @@ export default function RailRide({ game, save, store, news, onJob }) {
             )}
             {save.rider && panel !== 'train' && (
               <p className="br-guest is-riding" aria-label={`Your friend wants to go to: ${STOP_NAME[save.rider.to]}`}>
-                {pictures[save.rider.who] && <img src={pictures[save.rider.who]} alt="" />}
-                <i aria-hidden="true">{STOP_PIC[save.rider.to]}</i>
+                {pictures[save.rider.who] && <img className="br-face" src={pictures[save.rider.who]} alt="" />}
+                <i aria-hidden="true">
+                  <StopPic id={save.rider.to} />
+                </i>
               </p>
             )}
             {guest && at && !going && !panel && (
@@ -389,8 +404,10 @@ export default function RailRide({ game, save, store, news, onJob }) {
                 onClick={hopOn}
                 aria-label={`Take your friend to: ${STOP_NAME[guest.to]}`}
               >
-                {pictures[guest.who] && <img src={pictures[guest.who]} alt="" />}
-                <i aria-hidden="true">{STOP_PIC[guest.to]}</i>
+                {pictures[guest.who] && <img className="br-face" src={pictures[guest.who]} alt="" />}
+                <i aria-hidden="true">
+                  <StopPic id={guest.to} />
+                </i>
                 <b aria-hidden="true">?</b>
               </button>
             )}
@@ -410,11 +427,13 @@ export default function RailRide({ game, save, store, news, onJob }) {
                     <ArrowUp aria-hidden="true" style={{ rotate: `${LEAN[ways.length][i]}deg` }} />
                     <span aria-hidden="true">
                       {lookAhead(line).map((id) => (
-                        <i key={id}>{STOP_PIC[id]}</i>
+                        <i key={id}>
+                          <StopPic id={id} />
+                        </i>
                       ))}
                     </span>
                     {fork.friend === line && save.rider && pictures[save.rider.who] && (
-                      <img src={pictures[save.rider.who]} alt="" />
+                      <img className="br-face" src={pictures[save.rider.who]} alt="" />
                     )}
                   </button>
                 ))}
@@ -451,7 +470,9 @@ export default function RailRide({ game, save, store, news, onJob }) {
                 }}
                 aria-label={`Find out more at the ${STOP_NAME[at]}`}
               >
-                <i aria-hidden="true">{STOP_PIC[at]}</i>
+                <i aria-hidden="true">
+                  <StopPic id={at} />
+                </i>
                 {!todo && <b aria-hidden="true">⭐</b>}
               </button>
             )}

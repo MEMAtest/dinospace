@@ -18,6 +18,7 @@ import { TAU } from '../worldquest/questKit.js';
 import { GROUND, band, bandMesh, clearOf, heightAt, many } from './railLand.js';
 import { LINE_IDS, MAP, PEAK, STOPS, spot, stopAt } from './railMap.js';
 import { STOP_PIC } from './railWords.js';
+import { drawBridge } from './bridgePic.js';
 import { CROSSING, RINGS, ROAD, roadSpot } from './roads.js';
 import { DARK, GOLD, STEEL, buildVehicle, container, toothed } from './trainModels.js';
 
@@ -255,7 +256,8 @@ function board(stage, pic) {
     p.font = '96px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji"';
     p.textAlign = 'center';
     p.textBaseline = 'middle';
-    p.fillText(pic, 80, 88);
+    if (pic === STOP_PIC.bridge) drawBridge(p, 80, 80, 112);
+    else p.fillText(pic, 80, 88);
     signs.set(pic, c);
   }
   const map = stage.own(new CanvasTexture(signs.get(pic)));
