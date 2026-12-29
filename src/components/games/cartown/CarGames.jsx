@@ -17,6 +17,7 @@ function Choose({ soundOn, onToggleSound, playSfx, cancelNarration, onBack, onPi
       <header className="little-focus-header game-back-bar">
         <GameBackButton onClick={onBack} label="Back to all games" />
         <h1 className="sr-only">Star Racers</h1>
+        <span className="ct-gap" />
         <button
           type="button"
           className="ct-sound"

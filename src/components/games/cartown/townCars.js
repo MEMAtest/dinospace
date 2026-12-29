@@ -33,12 +33,14 @@ export function makeOthers(stage, many) {
     scene.add(g);
     return { g, long: SIZE[kind].long, turned: 0 };
   });
-  return (dt, list) =>
+  // `eye`: where he looks from. A car that drives right through his view is not drawn.
+  return (dt, list, eye) =>
     cars.forEach((car, i) => {
       const one = list[i];
       car.turned += one.speed * dt;
       stand(car.g, one, car.long / 2, car.long, null);
       spinWheels(car.g, car.turned);
+      car.g.visible = Math.hypot(car.g.position.x - eye.x, car.g.position.z - eye.z) > (eye.y < 9 ? car.long / 2 + 4 : 0);
     });
 }
 

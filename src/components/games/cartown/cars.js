@@ -15,4 +15,20 @@ export const SIZE = Object.freeze({
 });
 export const PAINTS = Object.freeze(['#ef3b45', '#2f86ff', '#22b573', '#ffb51e', '#8b5cf6', '#ff5fa8', '#2b3350', '#f7b92e']);
 export const GOLDEN = PAINTS[PAINTS.length - 1]; // for the one who has a gold stamp from every stop
-export const FRIENDS = Object.freeze(['bunny', 'bear', 'cat', 'panda', 'fox', 'duck', 'dog', 'frog', 'pig', 'mouse']);
+export const FRIENDS = Object.freeze([
+  'bunny',
+  'bear',
+  'cat',
+  'panda',
+  'fox',
+  'duck',
+  'dog',
+  'frog',
+  'pig',
+  'mouse',
+  'cow',
+  'sheep',
+  'hen',
+  'chick',
+  'blacksheep',
+]);

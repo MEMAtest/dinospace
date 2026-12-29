@@ -66,6 +66,16 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## Car Town (v249, 29 December 2026)
+
+Star Racers opens with two painted cards: **Race** (the game as it was) and **Car Town** (`cartown/CarGames.jsx`; art `public/art/racer/card-*.webp`).
+
+- **Driving** (`src/components/games/cartown/`): `streets.js` (map, lanes, turns, stops, routes) and `traffic.js` (nine other cars, lights, right of way) are pure and tested. `townWorld.js` drives and films; `townLand.js`, `townPlaces.js`, `townCars.js`, `carModels.js` draw. `CarRide.jsx` is the screen, `CarTray.jsx` the choice of car, `TownMap.jsx` the map. The car only moves after a touch, and it waits at red lights and at the stripes until he presses the green button again.
+- **Nine activities** (`cartown/jobs/`): engine, energy, wash, tyres, signs, digger, bus, ramp, parking. `jobPlan.js` is pure (three rounds each, by boy and level); one file draws each. Same shape as the jobs of the Big Railway.
+- Saved as `<player>_car_town_v1` (`carPlan.js`). Ten gold stamps open the gold paint.
+- `games/landKit.js`: grass, sea, trees and clouds, now shared by the Big Railway and Car Town.
+- Tests: `test/carTown.test.mjs`.
+
 ## The Big Railway (v248, 29 December 2026)
 
 Train Builder has a new first card: a whole island to drive over (`src/components/games/railway/`).

@@ -16,19 +16,6 @@ const lane =
     for (const s of [-1, 1]) k.box(g, to - from, 0.14, 0.24, '#ffffff', (from + to) / 2, 0.06, s * 1.5, 0.03);
     for (let x = from + 0.6; x < to - 0.4; x += 1.6) k.box(g, 0.8, 0.02, 0.12, '#ffffff', x, 0.11, 0, 0.01);
   };
-const cow = (k, g) => {
-  k.egg(g, '#ffffff', [0, 1.1, 0], [1.9, 1.05, 0.9]);
-  for (const [x, y, z, r] of [[-0.4, 1.36, 0.34, 0.3], [0.4, 1.06, 0.4, 0.24], [0.1, 1.5, -0.1, 0.3], [-0.6, 0.94, -0.36, 0.26]]) k.ball(g, r, DARK, x, y, z).scale.z = 0.5; // prettier-ignore
-  k.egg(g, '#ffffff', [1.06, 1.56, 0], [0.7, 0.66, 0.62]);
-  k.egg(g, '#ffb3c4', [1.36, 1.42, 0], [0.38, 0.4, 0.5]);
-  k.eyes(g, 1.3, 1.72, 0.17, 0.08);
-  for (const s of [-1, 1]) {
-    k.cone(g, 0.07, 0.24, '#e9d3a0', 1, 1.96, s * 0.2, 10);
-    k.egg(g, DARK, [0.94, 1.72, s * 0.4], [0.16, 0.16, 0.34]);
-    for (const x of [-0.56, 0.56]) k.pill(g, 0.13, 0.5, '#ffffff', x, 0.36, s * 0.24);
-  }
-  k.hose(g, '#ffffff', [[-0.9, 1.4, 0], [-1.2, 1.2, 0], [-1.2, 0.8, 0]], [0.06, 0.05, 0.05]); // prettier-ignore
-};
 const animal = (k, g, id, x, y, z, turn, big = 1) => {
   const one = buildCritter(k, id);
   one.userData.wheels = undefined;
@@ -41,14 +28,8 @@ const animal = (k, g, id, x, y, z, turn, big = 1) => {
 const VIEW = {
   cow(k, g) {
     lane(-7, 8)(k, g);
-    for (const [x, z, turn] of [
-      [1.8, -0.3, 0.6],
-      [4.4, 0.4, 2.6],
-    ]) {
-      const one = k.part(g, [x, 0.1, z], null);
-      one.rotation.y = turn;
-      cow(k, one);
-    }
+    animal(k, g, 'cow', 1.9, 0.1, 0.5, -0.7, 1.15);
+    animal(k, g, 'cow', 4.3, 0.1, -0.2, -Math.PI / 2, 1.15);
     for (let i = 0; i < 6; i += 1) k.box(g, 0.16, 1, 0.16, '#c98645', 0.4 + i * 1.4, 0.5, -2.1, 0.03);
     for (const y of [0.5, 0.86]) k.box(g, 7.2, 0.12, 0.1, '#e0a052', 3.9, y, -2.1, 0.03);
   },

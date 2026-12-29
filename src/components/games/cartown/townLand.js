@@ -327,6 +327,11 @@ export function buildLand(stage, taken) {
   terrain(stage, { cell: 2.2, half: HALVES, middle: MID, heightAt, paint, sea: SEA, grass: TINT.grass[0] });
   sea(stage, SEA);
   taken.push([POND.x, POND.z, POND.r]);
+  // Across from every stop the view stays open: from there he sees his car.
+  STOPS.forEach((stop) => {
+    const p = onStreet(stop.street, stopAt(stop, `${stop.street}+`), stop.side * -11);
+    taken.push([p.x, p.z, 9]);
+  });
   streets(stage);
   rings(stage);
   houses(stage, taken);

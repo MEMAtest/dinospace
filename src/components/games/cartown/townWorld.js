@@ -58,6 +58,7 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', onL
     cut = true,
     under = 0, // so much of the picture is behind buttons
     seen = '',
+    lift = 0,
     still = true, // it looks at the stop, until he wants to see something else
     look = '',
     side = 0;
@@ -242,12 +243,6 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', onL
       camera.fov = fov;
       camera.updateProjectionMatrix();
     }
-    const frame = `${size.width}x${size.height}x${under}`;
-    if (frame !== seen) {
-      seen = frame;
-      if (under) camera.setViewOffset(size.width, size.height, 0, (size.height * under) / 2, size.width, size.height);
-      else camera.clearViewOffset();
-    }
     let mode = view;
     if (at && speed === 0 && (still || view === 'follow')) mode = 'stop';
     behind(way, car.carLong() / 2, zone, 0, p);
@@ -276,6 +271,15 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', onL
       const ahead = goOn(way, 4, (list) => pick(list));
       behind(ahead, 0, zone, 0, q);
       wantTo.set(q.x, 0.9, q.z);
+    }
+    // The picture sits higher when something covers its lower part: the car tray, or the arrows on a low screen.
+    const low = under || (mode !== 'follow' || tall ? 0 : size.height < 560 ? 0.27 : 0.12);
+    lift = cut || under ? low : lift + (low - lift) * (1 - Math.exp(-dt * 3));
+    const frame = `${size.width}x${size.height}x${lift.toFixed(3)}`;
+    if (frame !== seen) {
+      seen = frame;
+      if (lift > 0.002) camera.setViewOffset(size.width, size.height, 0, (size.height * lift) / 2, size.width, size.height);
+      else camera.clearViewOffset();
     }
     const hard = cut || (mode === 'cab') !== (look === 'cab');
     eye.lerp(wantEye, hard || mode === 'cab' ? 1 : 1 - Math.exp(-dt * (mode === 'stop' ? 2.4 : 3)));
@@ -317,7 +321,7 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', onL
       walk: walk?.id,
     });
     ask();
-    others(dt, traffic.cars());
+    others(dt, traffic.cars(), eye);
     car.tick(dt, clock, way, speed, zone, side);
     if (rider?.sits) {
       car.seat(rider.friend.position);

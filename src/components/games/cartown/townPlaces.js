@@ -298,7 +298,8 @@ export function buildPlaces(stage) {
       });
     // Two friends. The first one would like to come along.
     for (let i = 0; i < 2; i += 1) {
-      const who = FRIENDS[(n * 3 + i * 4) % FRIENDS.length],
+      // Fifteen friends for twenty places: nobody stands about twice near himself.
+      const who = FRIENDS[(n + i * 10) % FRIENDS.length],
         spot = onStreet(street, s + (i ? -side * 5.8 : 0), side * (i ? 11.8 : FRIEND_OUT)),
         friend = bake(buildCritter(low, who), solid, glow);
       friend.position.set(spot.x, 0.07, spot.z);
@@ -312,7 +313,7 @@ export function buildPlaces(stage) {
   // Who walks over the stripes: one friend for each, on its pavement.
   const walkers = Object.fromEntries(
     ZEBRAS.map(({ id }, i) => {
-      const who = ['duck', 'bunny', 'pig'][i],
+      const who = ['duck', 'sheep', 'pig'][i],
         g = bake(buildCritter(low, who), solid, glow);
       scene.add(g);
       return [id, Object.assign(g, { who })];

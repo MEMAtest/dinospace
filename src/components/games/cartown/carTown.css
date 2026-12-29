@@ -24,6 +24,27 @@
 .ct-tow .br-minus {
   color: #64748b;
 }
+/* Three ways at a corner need more room than the two of the railway. */
+@media (min-aspect-ratio: 1/1) and (min-height: 600px) and (max-width: 1400px) {
+  .ct-game .br-tools {
+    flex-direction: column;
+  }
+  .ct-game .br-ways {
+    left: calc(var(--edge) * 2 + var(--one));
+  }
+}
+@media (max-width: 480px) {
+  .ct-game .br-ways {
+    gap: 8px;
+  }
+  .ct-game .br-ways button {
+    width: calc((100vw - 92px - var(--edge) * 2 - 26px) / 3);
+  }
+  .ct-game .br-ways span {
+    gap: 2px;
+    padding: 2px 5px;
+  }
+}
 /* Which game? Two big painted cards. */
 .ct-choose {
   display: flex;
@@ -33,7 +54,7 @@
   background: linear-gradient(#bfe6ff, #8fd766);
   overflow: hidden;
 }
-.ct-choose header h1 {
+.ct-gap {
   flex: 1;
 }
 .ct-sound {
