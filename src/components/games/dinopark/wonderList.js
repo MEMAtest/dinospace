@@ -27,8 +27,8 @@ const HIDES = {
   lava: [2, 8],
 };
 // Where he is, seen from the nearest part of the wonder.
-export function besideWonder({ id, at: [x, z] }, px, pz) {
-  const [wide, back] = HIDES[id] ?? [0, 0],
+export function besideWonder({ id, at: [x, z], hides }, px, pz) {
+  const [wide, back] = hides ?? HIDES[id] ?? [0, 0],
     dx = px - Math.min(x + wide, Math.max(x - wide, px)),
     dz = pz - Math.min(z, Math.max(z - back, pz));
   return { dx, dz, far: Math.hypot(dx, dz), mid: [x, z - back / 2] };
@@ -62,8 +62,8 @@ export function roundWonder(one, rider, dt) {
 }
 export const WONDER_IDS = Object.freeze(WONDERS.map(({ id }) => id));
 export const wonderOf = (id) => WONDERS.find((one) => one.id === id);
-// The nearest one that he has not found yet.
-export const nextWonder = (found, x, z) =>
-  WONDERS.filter(({ id }) => !found.includes(id))
+// The nearest one that he has not found yet. `more`: treasures that he can get.
+export const nextWonder = (found, x, z, more = []) =>
+  [...WONDERS.filter(({ id }) => !found.includes(id)), ...more]
     .map((one) => ({ one, far: Math.hypot(one.at[0] - x, one.at[1] - z) }))
     .sort((a, b) => a.far - b.far)[0]?.one ?? null;

@@ -66,6 +66,17 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## Dino Park: seven lands and twelve treasures (v253, 29 December 2026)
+
+The park was one green lawn, every dinosaur did the same, and after twelve wonders nothing was left. Now the land changes as he rides, and it matters who he rides.
+
+- **Lands:** `dinopark/parkLands.js` (pure): wood, snow, crystals, red rocks, swamp, ashes, beach, the meadow in the middle, and the sandy ways between them. `parkGround.js` paints them in one picture without hard edges (`painted` in `shared/texture.js` gives it grass or grain), and makes the sea, the footprints of his dinosaur on soft ground (`makeSteps`) and what is in the air (`makeAir`). `landPlants.js` is what grows there; `plant(stage, list, tile, more)` takes plants of its own now.
+- **Treasures:** `treasureList.js` (pure, tested): twelve chests, five things that only some dinosaurs can do (`GIFTS`: smash, reach, swim, small, fly). `maybe` are dinosaurs that nobody is sure about: they are never offered as a wrong answer. If the only one who can is the one that is lost today, he hears that, and the arrow leads elsewhere.
+- **How it goes:** near a closed place he sees two (Askia) or three dinosaurs and chooses who can do it; then he taps the ring. Nothing happens without a tap, and he can ride away at any time. `useTreasures.js` (steps `who`, `do`, `chest`, `won`), `ParkTreasure.jsx` (what is on the screen), `parkTreasures.js` (the 3D side), `treasureModels.js` (the places and the chest).
+- **Prizes:** each chest holds something for the camp at home (`campPrizes.js`); a tap makes it move. `STAND` says where each one stands.
+- **Save:** `treasures` (ids) in `_dino_park_v1`; older saves simply have none.
+- **To add a treasure:** a line in `TREASURES` and its look in `OF`, a prize in `MAKE` and `STAND`, then the voice. The tests check that there is room round it.
+
 ## Car Town (v249, 29 December 2026)
 
 Star Racers opens with two painted cards: **Race** (the game as it was) and **Car Town** (`cartown/CarGames.jsx`; art `public/art/racer/card-*.webp`).

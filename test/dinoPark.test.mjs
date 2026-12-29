@@ -20,6 +20,18 @@ import { ALL, GOOD, OTHERS, WORDS, isScene, kindsOf } from '../src/components/ga
 import { JOB_SAY, PARK_LINES, bring, iWant, wants } from '../src/components/games/dinopark/parkSay.js';
 import { wayFor } from '../src/components/games/dinopark/parkWay.js';
 import { WONDERS, WONDER_IDS, besideWonder, nextWonder, roundWonder } from '../src/components/games/dinopark/wonderList.js';
+import { EDGE, LANDS, WAYS, landAt } from '../src/components/games/dinopark/parkLands.js';
+import {
+  GIFTS,
+  GIFT_IDS,
+  PRIZES,
+  TREASURES,
+  TREASURE_IDS,
+  canDo,
+  openTo,
+  prizesOf,
+  whoCan,
+} from '../src/components/games/dinopark/treasureList.js';
 import { DINO_IDS } from '../src/components/games/dinos/dinos.js';
 
 const box = () => {
@@ -255,9 +267,10 @@ test('No wonder stands in the way of another one or of a job', () => {
     [58, -36, 12], // the glade
     [22, -14, 10], // where the footprints part first
   ];
-  for (const { id, at, near } of WONDERS) {
+  const places = [...WONDERS, ...TREASURES];
+  for (const { id, at, near } of places) {
     for (const [x, z, r] of jobs) assert.ok(Math.hypot(at[0] - x, at[1] - z) > near + r, `${id} at ${x},${z}`);
-    for (const other of WONDERS)
+    for (const other of places)
       if (other.id !== id)
         assert.ok(Math.hypot(at[0] - other.at[0], at[1] - other.at[1]) > near + other.near, `${id}, ${other.id}`);
   }
@@ -299,9 +312,13 @@ test('The arrow brings a lost child back to the footprints, and never gives the 
 
 test('he can ride round every wonder, but never behind a tall one where nobody sees him', () => {
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
-    spot = ({ at: [x, z] }, i) => [clamp(x + Math.sin((i * Math.PI) / 8) * 20, -64, 100), clamp(z + Math.cos((i * Math.PI) / 8) * 20, -62, 44)],
-    free = ([x, z]) => WONDERS.every((one) => besideWonder(one, x, z).far >= one.near - 2.5);
-  for (const one of WONDERS)
+    spot = ({ at: [x, z] }, i) => [
+      clamp(x + Math.sin((i * Math.PI) / 8) * 20, EDGE[0], EDGE[1]),
+      clamp(z + Math.cos((i * Math.PI) / 8) * 20, EDGE[2], EDGE[3]),
+    ],
+    places = [...WONDERS, ...TREASURES],
+    free = ([x, z]) => places.every((one) => besideWonder(one, x, z).far >= one.near - 2.5);
+  for (const one of places)
     for (let i = 0; i < 16; i += 1)
       for (let j = 0; j < 16; j += 1) {
         const [from, to] = [spot(one, i), spot(one, j)];
@@ -314,7 +331,7 @@ test('he can ride round every wonder, but never behind a tall one where nobody s
           if (far < 1) break;
           rider.x += (dx / far) * (9.5 / 60);
           rider.z += (dz / far) * (9.5 / 60);
-          for (const each of WONDERS) roundWonder(each, rider, 1 / 60);
+          for (const each of places) roundWonder(each, rider, 1 / 60);
         }
         assert.ok(steps < 900, `${one.id}: stuck between ${from} and ${to}`);
       }
@@ -322,4 +339,60 @@ test('he can ride round every wonder, but never behind a tall one where nobody s
     behind = { x: -50, z: -61, to: null, speed: 0 };
   roundWonder(fall, behind, 1 / 60);
   assert.ok(besideWonder(fall, behind.x, behind.z).far > 8);
+});
+
+test('Every treasure can be got by one kind of dinosaur, and the others on the cards surely cannot', () => {
+  assert.equal(new Set(TREASURE_IDS).size, 12);
+  assert.equal(new Set(PRIZES).size, 12);
+  for (const gift of GIFT_IDS) assert.ok(TREASURES.filter((one) => one.gift === gift).length >= 2, gift);
+  for (const gift of GIFT_IDS)
+    for (const little of [true, false])
+      for (const lost of [null, ...ORDER])
+        for (let i = 0; i < 30; i += 1) {
+          const cards = whoCan(gift, { little, lost });
+          if (!cards) {
+            assert.deepEqual(GIFTS[gift].can, [lost]);
+            break;
+          }
+          assert.equal(cards.length, little ? 2 : 3);
+          assert.equal(new Set(cards).size, cards.length);
+          assert.ok(!cards.includes(lost));
+          assert.equal(cards.filter((id) => canDo(gift, id)).length, 1);
+          assert.ok(cards.every((id) => !GIFTS[gift].maybe.includes(id)));
+        }
+});
+
+test('The arrow leads to every wonder and treasure, but not to one that nobody can get today', () => {
+  const found = [],
+    got = [];
+  let [x, z] = [-13, 14];
+  for (let i = 0; i < WONDERS.length + TREASURES.length; i += 1) {
+    const next = nextWonder(found, x, z, openTo(got, null));
+    (TREASURE_IDS.includes(next.id) ? got : found).push(next.id);
+    [x, z] = next.at;
+  }
+  assert.equal(got.length, 12);
+  assert.equal(nextWonder(found, x, z, openTo(got, null)), null);
+  assert.ok(openTo([], 'ptero').every(({ gift }) => gift !== 'fly'));
+  assert.ok(openTo([], 'trike').some(({ gift }) => gift === 'smash'));
+});
+
+test('Treasures are kept in the save, and a save from before has none', () => {
+  const { treasures: _, ...old } = newPark();
+  assert.deepEqual(mendPark({ ...old, day: 9, wonders: ['mud'] }).treasures, []);
+  assert.deepEqual(mendPark({ ...old, day: 9, wonders: ['mud'] }).wonders, ['mud']);
+  assert.deepEqual(mendPark({ ...newPark(), treasures: ['rockash', 'gold', 'rockash', 3] }).treasures, ['rockash']);
+  assert.deepEqual(mendPark({ ...newPark(), treasures: 'rockash' }).treasures, []);
+  assert.deepEqual(prizesOf(['rockash']), ['statue']);
+});
+
+test('Every land can be ridden to, and the ways do not run through the footprint job', () => {
+  for (const land of LANDS) {
+    const seen = [];
+    for (let x = EDGE[0]; x <= EDGE[1]; x += 3)
+      for (let z = EDGE[2]; z <= EDGE[3]; z += 3) if (landAt(x, z) === land) seen.push([x, z]);
+    assert.ok(seen.length > 25, land.id);
+  }
+  assert.equal(landAt(0, 0).id, 'meadow');
+  for (const [x, z] of WAYS.flat()) assert.ok(!(x > -4 && x < 60 && z < 8 && z > -60), `${x},${z}`);
 });

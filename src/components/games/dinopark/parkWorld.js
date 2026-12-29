@@ -4,9 +4,9 @@ import { bake } from '../../little/games/train/trainModels.js';
 import { buildKid } from '../worldquest/crewModels.js';
 import { snapThing } from '../worldquest/questModels.js';
 import { createDino, DINO_SIZE } from '../dinos/dinoActor.js';
-import { disc, landOf, plant } from '../dinos/jungle.js';
+import { landOf, plant } from '../dinos/jungle.js';
 import { clamp, createStage, fitView, odd } from '../dinos/stage.js';
-import { DEEP, WIDE, makeCamp } from '../dinorescue/rescueCamp.js';
+import { WIDE, makeCamp } from '../dinorescue/rescueCamp.js';
 import { createJobStage } from '../jobs/jobStage.js';
 import { DINO_JOBS } from './jobs/dinoJobs.js';
 import { makeBabies } from './parkBabies.js';
@@ -17,7 +17,14 @@ import { makeFeast } from './parkFeast.js';
 import { makeGuide } from './parkGuide.js';
 import { makeLife } from './parkLife.js';
 import { dinoPicture, makeTrail } from './parkTrail.js';
-import { WONDERS } from './wonderList.js';
+import { makePrizes, prizePicture } from './campPrizes.js';
+import { LAND_PLANTS } from './landPlants.js';
+import { makeAir, makeGround, makeSteps } from './parkGround.js';
+import { EDGE as LAND_EDGE, landAt } from './parkLands.js';
+import { makeTreasures } from './parkTreasures.js';
+import { TOP } from './treasureModels.js';
+import { TREASURES, canDo, openTo } from './treasureList.js';
+import { WONDERS, nextWonder, roundWonder } from './wonderList.js';
 import { makeWonders } from './parkWonders.js';
 
 // Where he sits on each of them: how far forward, and how high.
@@ -44,28 +51,23 @@ const START = [22, 3],
   ],
   SITE = [60, -1],
   GLADE = [58, -36], // eggs, the bridge and the line
-  EDGE = [-64, 100, -62, 44],
+  EDGE = LAND_EDGE,
+  // Behind the prizes in his camp nobody would see him.
+  YARD = { id: 'yard', at: [0, -10.5], near: 5.2, hides: [17, 14] },
   LOST = 24, // so far from the job the arrow brings him back
   SKY = ['day', 'sunset', 'day', 'night'],
-  PACE = 9.5;
+  PACE = 9.5,
+  // Where a finger goes for the things in his camp that are tall or far up.
+  HIGH = { rainbow: 9, balloon: 4.5, kite: 6.5, treehouse: 4.5, windmill: 3.6, lamps: 3.4, slide: 2.6, statue: 2.6 };
 
 export function createParkWorld(canvas, { reduced = false, who = 'amari', on = () => {}, onLost } = {}) {
   const stage = createStage(canvas, { reduced, onLost, tick, reach: 24 }),
     { k, solid, glow, scene, burst, own, camera } = stage;
 
   // ---- the land ---------------------------------------------------------------------------------
-  disc(stage, '#69bb55', 0, -0.06, 0, 320);
-  for (let i = 0; i < 84; i += 1)
-    disc(
-      stage,
-      ['#5fb150', '#76c560', '#58a94f', '#80cc66'][i % 4],
-      -76 + odd(i) * 188,
-      -0.05 + i * 0.0004,
-      -74 + odd(i + 40) * 132,
-      6 + odd(i + 3) * 9,
-      5 + odd(i + 5) * 7,
-    );
-  disc(stage, '#a5d977', 0, -0.015, 0, WIDE + 3, DEEP + 3);
+  const land = makeGround(stage),
+    steps = makeSteps(stage),
+    air = makeAir(stage);
   const smoke = landOf(stage, { volcano: [-30, -150] }),
     camp = makeCamp(stage, new Vector3(0, 0, 0), 0, { fence: false }),
     trail = makeTrail(stage, START, FIRST),
@@ -78,6 +80,12 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
         on(name, id);
       },
     }),
+    treasures = makeTreasures(stage, {
+      on(name, id) {
+        on(name, id);
+      },
+    }),
+    prizes = makePrizes(stage, camp.group),
     life = makeLife(stage, EDGE),
     glade = new Group();
   glade.position.set(GLADE[0], 0, GLADE[1]);
@@ -150,7 +158,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
         [SITE[0], SITE[1], 13],
         [GLADE[0], GLADE[1], 14],
         [38, -4, 10],
-        ...WONDERS.map(({ at, near }) => [...at, near + 1]),
+        ...[...WONDERS, ...TREASURES].map(({ at, near }) => [...at, near + 1]),
       ],
       list = [],
       tall = (x, z) => !open.some(([a, b, r]) => Math.abs(a - x) < r + 3 && z > b - r - 2 && z < b + r + 17),
@@ -162,25 +170,30 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
           [...SITE, 11],
           [...GLADE, 10],
           [...START, 4],
-          ...WONDERS.map(({ at, near }) => [...at, near]),
+          ...[...WONDERS, ...TREASURES].map(({ at, near }) => [...at, near]),
+          [0, -13, 17],
         ].some(([a, b, r]) => Math.hypot(a - x, b - z) < r) &&
         !(x > -20 && x < 64 && ((z < -10 && z > -44 && odd(x * 3 + z) > 0.35) || (z <= -44 && z > -60)));
     const many = stage.light ? 0.6 : 1;
-    for (let i = 0; i < 520 * many; i += 1) {
-      const x = -98 + odd(i + 7) * 236,
-        z = -106 + odd(i + 300) * 190;
+    for (let i = 0; i < 760 * many; i += 1) {
+      const x = -140 + odd(i + 7) * 316,
+        z = -112 + odd(i + 300) * 178,
+        { id, tall: tree } = landAt(x, z);
       // Big trees only where he cannot ride: a thin palm never hides him for long.
       const inside = x > EDGE[0] - 6 && x < EDGE[1] + 6 && z > EDGE[2] - 5 && z < EDGE[3] + 26;
-      if (tall(x, z) && !(inside && i % 8)) list.push([inside || (i % 5) % 3 ? 'palm' : 'giant', x, z, 0.85 + odd(i) * 0.5, i]);
+      if (!tall(x, z) || (inside && i % 9) || z > 60) continue;
+      const thin = ['palm', 'stump'].includes(tree) ? tree : id === 'snow' ? 'pine' : 'palm';
+      list.push([inside ? thin : (i % 5) % 3 && tree === 'palm' ? 'giant' : tree, x, z, 0.85 + odd(i) * 0.5, i]);
     }
-    for (let i = 0; i < 400 * many; i += 1) {
-      const x = -70 + odd(i + 90) * 178,
-        z = -68 + odd(i + 500) * 122;
+    for (let i = 0; i < 900 * many; i += 1) {
+      const x = EDGE[0] - 6 + odd(i + 90) * (EDGE[1] - EDGE[0] + 12),
+        z = EDGE[2] - 6 + odd(i + 500) * (EDGE[3] - EDGE[2] + 8),
+        kinds = landAt(x, z).low;
       // No boulder where a baby may stand behind it.
       if (low(x, z) && !(i % 7 === 3 && Math.hypot(x - HUNGRY[0], z - HUNGRY[1]) < 19))
-        list.push([['fern', 'leaves', 'bloom', 'rock', 'fern', 'mushroom', 'bloom'][i % 7], x, z, 0.8 + odd(i + 4) * 0.5, i]);
+        list.push([kinds[i % kinds.length], x, z, 0.8 + odd(i + 4) * 0.5, i]);
     }
-    plant(stage, list);
+    plant(stage, list, 46, LAND_PLANTS);
   }
 
   // ---- the one he rides ---------------------------------------------------------------------------
@@ -201,11 +214,15 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     seek = null, // the wonder that the arrow shows him
     strayed = 0, // how long he has been away from the footprints
     pointer = null,
-    lead = false; // the arrow shows a small child the nearest baby
+    lead = false, // the arrow shows a small child the nearest baby
+    gone = null, // who is lost just now: nobody can ride that one
+    got = [], // the treasures that he has
+    act = null; // what the one he rides does at a treasure: { gift, t }
   function saddle(id) {
     if (mount?.id === id) return;
     const was = mount;
-    mount = createDino(stage, id, { size: Math.max(0.92, 1.25 / DINO_SIZE[id]), seed: 1 });
+    // The little one stays little, or it would not fit into a tunnel.
+    mount = createDino(stage, id, { size: id === 'babyrex' ? 1.4 : Math.max(0.92, 1.25 / DINO_SIZE[id]), seed: 1 });
     const [x, y] = SEAT[id];
     rider.position.set(x, y - 0.02, 0);
     rider.scale.setScalar(1.25 / mount.big);
@@ -234,10 +251,12 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       return pointer || lead ? babies.next(mount) : far(HUNGRY) > LOST ? HUNGRY : null;
     }
     if (task === 'roam') {
-      if (looks > 0) return null;
-      const next = wonders.next(mount.x, mount.z);
+      const island = treasures.island(mount);
+      if (island) return island;
+      if (looks > 0 || treasures.here()) return null;
+      const next = nextWonder(wonders.list(), mount.x, mount.z, openTo(got, gone));
       // It does not change its mind at every step.
-      if (!seek || wonders.has(seek.id) || (next && far(next.at) < far(seek.at) * 0.55)) seek = next;
+      if (!seek || wonders.has(seek.id) || got.includes(seek.id) || (next && far(next.at) < far(seek.at) * 0.55)) seek = next;
       return seek && far(seek.at) > seek.near + 3 ? seek.at : null;
     }
     if (task === 'find') {
@@ -260,10 +279,43 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
   }
   // The further away he touches, the faster he goes.
   const paceFor = (long) => Math.min(task === 'roam' ? PACE * 1.4 : PACE, 2.5 + long * 1.4);
+  // In the water, up in the air, against the rock: what he does at a treasure.
+  function gesture(dt) {
+    const at = treasures.here(),
+      deep = canDo('swim', mount.id) ? treasures.deep(mount.x, mount.z) : 0,
+      high =
+        at?.gift === 'fly' && canDo('fly', mount.id) ? treasures.share(at.id) * (TOP - 0.6) * (at.state === 'shut' ? 1 : 0) : 0;
+    mount.y += (high - deep * 0.95 * mount.big - mount.y) * Math.min(1, dt * 4);
+    if (deep > 0.5 && mount.fast > 1 && Math.random() < dt * 22)
+      burst(new Vector3(mount.x, 0.2, mount.z), 1, { colours: ['#ffffff', '#bff0ff'], speed: 2.6, life: 0.6, size: 1.4 });
+    if (!act) return;
+    act.t += dt / act.long;
+    const { gift, t, to } = act,
+      much = reduced ? 0 : Math.sin(Math.min(1, t) * Math.PI),
+      { body } = mount;
+    if (gift === 'smash')
+      body.position.add(
+        spare
+          .set(to[0] - mount.x, 0, to[1] - mount.z)
+          .normalize()
+          .multiplyScalar(much * 1.9),
+      );
+    if (gift === 'reach') body.rotation.z = much * 0.42;
+    if (gift === 'small') {
+      // In it goes, and out again.
+      const inn = Math.min(1, much * 1.5);
+      body.position.x += (to[0] - mount.x) * inn;
+      body.position.z += (to[1] + 0.4 - mount.z) * inn;
+      body.scale.multiplyScalar(Math.max(0.001, 1 - Math.max(0, inn - 0.45) * 1.8));
+    }
+    if (t >= 1) act = null;
+  }
+  const spare = new Vector3();
   function ride(dt, clock) {
     if (finger && mode === 'ride') follow();
-    const p = mode === 'ride' && !busy ? steer : null;
+    const p = mode === 'ride' && !busy && !act ? steer : null;
     if (p) {
+      mount.face = null;
       const dx = p.x - mount.x,
         dz = p.z - mount.z,
         long = Math.hypot(dx, dz);
@@ -275,6 +327,9 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     }
     mount.tick(dt, clock);
     wonders.keepOut(mount, dt);
+    treasures.keepOut(mount, dt);
+    if (task === 'roam' && prizes.any()) roundWonder(YARD, mount, dt);
+    if (task === 'roam') gesture(dt);
     // Nobody rides through the one that is hungry.
     if ((task === 'feed' || task === 'babies') && far(HUNGRY) < 4.4) {
       const away = Math.atan2(mount.x - HUNGRY[0], mount.z - HUNGRY[1]);
@@ -288,6 +343,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
         life: 0.7,
         size: 1.8,
       });
+    under.visible = mount.y > -0.2;
     under.position.set(mount.x, 0.05, mount.z);
     under.scale.set(1.7 * mount.big, 1 * mount.big, 1);
     under.rotation.z = mount.turn;
@@ -401,7 +457,22 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       wantL.copy(view.l);
       return mode === 'dig' ? `dig${dig.standing()}` : mode === 'scene' ? jobs.key() : mode;
     }
-    const tall = aspect < 0.8 ? 1.32 : aspect > 1.9 ? 0.82 : 1;
+    const tall = aspect < 0.8 ? 1.32 : aspect > 1.9 ? 0.82 : 1,
+      at = task === 'roam' && treasures.beside();
+    // At a treasure the picture shows all of it: the one he rides, the place, and where the chest comes down.
+    if (at) {
+      const [ax, az] = at.at,
+        high = at.gift === 'reach' || at.gift === 'fly',
+        // He never comes near the edge of the screen, or he could not ride away.
+        room = Math.min(7, 5.2 * aspect * tall),
+        x = clamp(ax + (mount.x - ax) * 0.5, mount.x - room, mount.x + room),
+        far = clamp(mount.z - az, -9, 9),
+        z = az + (Math.min(far, at.gift === 'swim' ? 0 : -2.4) + Math.max(far, 4.6)) / 2,
+        wide = 1 + Math.max(0, Math.abs(far) - 6) * 0.04;
+      wantL.set(x, high ? (aspect > 1.9 ? 3.2 : 2.6) : 1, z - 0.4);
+      wantP.set(x, (high ? 12 : 13.5) * tall * wide, z + (high ? 18 : 15) * tall * wide);
+      return `treasure${at.id}`;
+    }
     wantL.set(mount.x, 1.4, mount.z - 3.2);
     wantP.set(mount.x, 14.5 * tall, mount.z + 16.5 * tall);
     return 'ride';
@@ -417,7 +488,17 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     babies.tick(dt, clock, mount);
     jobs.tick(dt, clock);
     wonders.tick(dt, clock, mount, mode === 'ride' && !busy);
+    treasures.tick(dt, clock, mount, mode === 'ride' && task === 'roam' && !busy && !act);
+    prizes.tick(
+      dt,
+      clock,
+      mode === 'home' || (Math.abs(mount.x) < 52 && mount.z > -30 && mount.z < 46),
+      mode === 'home' && stage.settled(),
+    );
     life.tick(dt, clock, mount, mode === 'ride');
+    land.tick(clock);
+    steps.tick(mount, mode === 'ride' && task === 'roam');
+    if (mode === 'ride') air(dt, mount);
     guide.tick(dt, clock, goal(), mount, company());
     if (!reduced && Math.random() < dt * 3)
       burst(smoke, 1, { colours: ['#d9d3d0', '#b9b3b3'], speed: 2, fall: -3.2, life: 4, size: 26 });
@@ -450,7 +531,9 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       task = null;
       busy = lead = false;
       strayed = 0;
-      finger = steer = pointer = seek = null;
+      finger = steer = pointer = seek = act = null;
+      mount.y = 0;
+      steps.clear();
       [mount.x, mount.z, mount.turn, mount.to] = [4, 10.5, -0.7, null];
       mount.face = -0.7;
     },
@@ -476,9 +559,42 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     roam() {
       task = 'roam';
       mode = 'ride';
-      [mount.x, mount.z, mount.turn, mount.face] = [-15, 13, Math.PI, null];
+      [mount.x, mount.z, mount.turn, mount.face] = [-13, 14, Math.PI, null];
     },
     wonders: (list) => wonders.found(list),
+    // The chests he has opened, what was in them, and who is lost just now.
+    treasures(list, things, lost) {
+      got = [...list];
+      gone = lost;
+      treasures.got(list);
+      prizes.set(things);
+    },
+    // One tap at a treasure.
+    work(id) {
+      const { gift, at } = TREASURES.find((one) => one.id === id),
+        first = treasures.here()?.state === 'shut';
+      if (act) return 'wait';
+      if (!first) {
+        const did = treasures.work(id);
+        if (did === 'open') {
+          got.push(id);
+          looks = 4.5;
+          mount.joy = 1.6;
+        }
+        return did;
+      }
+      mount.to = null;
+      finger = steer = null;
+      mount.face = Math.atan2(-(at[1] - mount.z), at[0] - mount.x);
+      act = { gift, t: 0, to: at, long: gift === 'small' ? 1.5 : 0.55 };
+      return treasures.work(id);
+    },
+    treasureSpot(id) {
+      const p = treasures.spot(id);
+      if (!p || act?.gift === 'small') return null;
+      const { x, y } = stage.project(p);
+      return { x: clamp(x, 56, stage.size.width - 56), y: clamp(y, 60, stage.size.height - 60) };
+    },
     feed(job, cap) {
       task = 'feed';
       mode = 'ride';
@@ -512,6 +628,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     touch(x, y) {
       finger = [x, y];
       if (mode !== 'ride' || busy) return;
+      treasures.part();
       follow();
       // Even the quickest tap counts.
       if (!steer) return;
@@ -565,6 +682,17 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
           return { one, far: Math.hypot(p.x - x, p.y - y) };
         })
         .sort((a, b) => a.far - b.far)[0];
+      const thing = prizes
+        .places()
+        .map(({ id, group }) => {
+          const p = stage.project(group.getWorldPosition(new Vector3()).add(new Vector3(0, HIGH[id] ?? 1.6, 0)));
+          return { id, far: Math.hypot(p.x - x, p.y - y) };
+        })
+        .sort((a, b) => a.far - b.far)[0];
+      if (thing && thing.far < Math.max(56, stage.size.width / 14) && !(near && near.far < thing.far)) {
+        prizes.play(thing.id);
+        return `prize-${thing.id}`;
+      }
       if (!near || near.far > Math.max(64, stage.size.width / 13)) return null;
       near.one.joy = 1.6;
       near.one.roar = 1.3;
@@ -594,9 +722,10 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
         build = () => {
           const g = new Group();
           if (kind === 'dino') g.add(dinoPicture(k, a));
+          else if (kind === 'prize') g.add(prizePicture(stage, a));
           else if (kind === 'food') g.add(buildFood(k, a));
           else g.add(buildBone(k, a, b));
-          if (kind !== 'dino') bake(g, solid, glow);
+          if (kind !== 'dino' && kind !== 'prize') bake(g, solid, glow);
           if (kind === 'bone') g.rotation.y = 0.62;
           return g;
         },
@@ -620,6 +749,10 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       babies: babies.places(),
       job: jobs.state(),
       wonders: wonders.spots(),
+      treasures: treasures.spots(),
+      prizes: prizes.list(),
+      ride: mount?.id,
+      y: mount?.y,
       ratio: stage.ratio(),
       herd: camp.herd().map(({ key }) => key),
       info: { ...stage.renderer.info.render },
@@ -631,6 +764,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       feast.clear();
       wonders.dispose();
       life.dispose();
+      steps.dispose();
       stage.dispose();
     },
   };

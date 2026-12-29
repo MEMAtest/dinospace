@@ -4,6 +4,8 @@ import { readRescue } from '../dinorescue/rescuePlan.js';
 import { isScene } from './jobs/dinoPlan.js';
 import { FORKS, JOBS, dayKinds, finishJob, keepPart, livesHere, readPark, serve, startDay, writePark } from './parkDays.js';
 import { BONES, ORDER, PARK } from './parkList.js';
+import { TREASURE_IDS, prizesOf } from './treasureList.js';
+import { useTreasures } from './useTreasures.js';
 import { WONDER_IDS, wonderOf } from './wonderList.js';
 import {
   JOB_SAY,
@@ -72,7 +74,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
   const everybody = useCallback(() => livesHere(now.current, rescued.saved), [rescued]);
   // Everybody at home, but not the one who is lost just now.
   const gather = useCallback(() => {
-    const { day, wonders } = now.current,
+    const { day, wonders, treasures } = now.current,
       gone = lostNow(now.current),
       ride = mountOf(now.current, everybody());
     world.current?.home(
@@ -82,8 +84,30 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
       day - 1,
     );
     world.current?.wonders(wonders);
+    world.current?.treasures(treasures, prizesOf(treasures), gone);
   }, [everybody, rescued, world]);
+  const chests = useTreasures({
+      little,
+      world,
+      now,
+      store,
+      lost: useCallback(() => lostNow(now.current), []),
+      saddle: useCallback(
+        (id) => {
+          store({ ...now.current, ride: id });
+          world.current.saddle(id);
+        },
+        [store, world],
+      ),
+      say,
+      playSfx,
+      draw,
+      onCelebrate,
+      soon,
+    }),
+    { clear: noChest, ask: askChest, event: chestEvent, again: chestAgain } = chests;
   const reset = useCallback(() => {
+    noChest();
     live.current += 1;
     roaming.current = false;
     missedSoFar.current = 0;
@@ -92,7 +116,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     setSlips(0);
     setStep(0);
     setWay(0);
-  }, []);
+  }, [noChest]);
   const toHome = useCallback(() => {
     hush();
     reset();
@@ -235,18 +259,19 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     world.current.roam();
     playSfx?.('launch');
     setView('roam');
-    say(now.current.wonders.length < WONDER_IDS.length ? SAY.roam : SAY.roamAll);
+    const { wonders, treasures } = now.current;
+    say(wonders.length + treasures.length < WONDER_IDS.length + TREASURE_IDS.length ? SAY.roam : SAY.roamAll);
   }, [gather, hush, playSfx, reset, say, world]);
 
   const ask = useCallback(() => {
-    if (view === 'roam') say(SAY.touch);
+    if (view === 'roam' && !askChest()) say(SAY.touch);
     if (!job || locked) return;
     if (view === 'shadows') say(shadowOf(job.dino));
     else if (view === 'dig') say(SAY.bones);
     else if (view === 'scene') say(...world.current.job.ask());
     else if (job.do === 'find' && way > 0) say(SAY.which);
     else say(...asking(job));
-  }, [asking, job, locked, say, view, way, world]);
+  }, [askChest, asking, job, locked, say, view, way, world]);
 
   // ---- what happens out in the park -----------------------------------------------------------------
   const event = useCallback(
@@ -255,6 +280,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
         one = jobs?.[at],
         w = world.current,
         mine = live.current;
+      if (roaming.current) chestEvent(name, detail);
       if (name === 'wonder') {
         const { wonders } = now.current,
           fresh = !wonders.includes(detail);
@@ -368,7 +394,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
         say(SAY.bones);
       }
     },
-    [finish, miss, onCelebrate, playSfx, say, soon, store, then, world],
+    [chestEvent, finish, miss, onCelebrate, playSfx, say, soon, store, then, world],
   );
   const choose = useCallback(
     (id) => {
@@ -456,9 +482,9 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
       if (roaming.current) world.current.saddle(id);
       else gather();
       playSfx?.('roar');
-      say(rideOn(id));
+      if (!chestAgain()) say(rideOn(id));
     },
-    [gather, playSfx, say, store, world],
+    [chestAgain, gather, playSfx, say, store, world],
   );
   // His own dinosaur is on the button.
   const riding = mountOf(save, livesHere(save, rescued.saved));
@@ -507,5 +533,8 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     turn,
     showAll,
     take,
+    chest: chests.one,
+    chooseFor: chests.choose,
+    tapChest: chests.tap,
   };
 }

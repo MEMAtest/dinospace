@@ -14,6 +14,8 @@ import { DINO_NAME } from '../dinorescue/rescueWords.js';
 import { WONDERS } from './wonderList.js';
 import { PARK_LINES, SAY, TELL } from './parkSay.js';
 import { createParkWorld } from './parkWorld.js';
+import ParkTreasure from './ParkTreasure.jsx';
+import { TREASURES } from './treasureList.js';
 import { usePark } from './usePark.js';
 
 const STEP_PIC = { find: '🐾', feed: '🍽️', dig: '🦴', eggs: '🥚', babies: '🐣', bridge: '🪵', line: '📏' },
@@ -76,13 +78,20 @@ function Bones({ cards, pictures, wrong, glow, locked, choose }) {
 }
 
 // What he has found when riding about. The rest is still a secret.
-const Found = ({ list }) => (
-  <ul className="dp-found" aria-label={`${list.length} of ${WONDERS.length} surprises found`}>
+const Found = ({ list, chests }) => (
+  <ul
+    className="dp-found"
+    aria-label={`${list.length} of ${WONDERS.length} surprises found, ${chests} of ${TREASURES.length} treasures`}
+  >
     {WONDERS.map(({ id, pic }) => (
       <li key={id} data-found={list.includes(id) || undefined}>
         <span aria-hidden="true">{list.includes(id) ? pic : '?'}</span>
       </li>
     ))}
+    <li className="dp-chests">
+      <span aria-hidden="true">🎁</span>
+      <b aria-hidden="true">{chests}</b>
+    </li>
   </ul>
 );
 
@@ -170,7 +179,8 @@ function Park(props) {
   }, [playerId, reduced]);
 
   const game = usePark({ playerId, little, world, ready, talk, playSfx, onCelebrate, onGameEvent }),
-    { save, at, view, job, locked, wrong, slips, meal, step, way, pictures, rightKey } = game;
+    { save, at, view, job, locked, wrong, slips, meal, step, way, pictures, rightKey, chest } = game,
+    tapSpot = useRef(null);
   useEffect(() => {
     act.current.on = game.event;
   });
@@ -179,7 +189,7 @@ function Park(props) {
 
   // ---- if he stops, the question again, then a hand and an arrow. Nothing ever plays for him. --------
   const active = ready && !broken && !help && !choosing && view !== 'home' && !locked,
-    sceneNow = `${view}-${save.day}-${at}-${way}-${step}`;
+    sceneNow = `${view}-${save.day}-${at}-${way}-${step}-${chest?.id}-${chest?.step}`;
   useEffect(() => {
     if (!active || hint > 3) return undefined;
     const timer = setTimeout(
@@ -189,7 +199,7 @@ function Park(props) {
           return;
         }
         if (hint === 0) {
-          if (view === 'roam' || (view === 'ride' && save.day === 1)) say(SAY.touch);
+          if ((view === 'roam' && !chest) || (view === 'ride' && save.day === 1)) say(SAY.touch);
           else game.ask();
         }
         setHint((n) => n + 1);
@@ -218,7 +228,12 @@ function Park(props) {
   useEffect(() => {
     world.current?.point(meal.held ? null : lead);
   }, [lead, meal.held, sceneNow]);
-  const pointing = active && hint > 0 && (riding || (view === 'scene' ? stuck : glow !== null));
+  // At a treasure: the right dinosaur glows after a while, and the hand shows where to tap.
+  const pickOne = active && chest?.step === 'who' && (chest.wrong.length > 1 || hint >= (little ? 2 : 3)) ? chest.right : null,
+    handAt = !chest ? null : chest.step === 'who' ? pickOne : ['do', 'chest'].includes(chest.step) ? 'tap' : null,
+    swims = chest?.gift === 'swim' && chest.step === 'do';
+  const pointing =
+    active && hint > 0 && (chest && !swims ? handAt !== null : riding || (view === 'scene' ? stuck : glow !== null));
 
   // ---- where things are on the screen ------------------------------------------------------------------
   useEffect(() => {
@@ -230,6 +245,11 @@ function Park(props) {
       if (mark.current) {
         mark.current.hidden = !to;
         if (to) Object.assign(mark.current.style, { left: `${to.x}px`, top: `${to.y}px` });
+      }
+      if (tapSpot.current) {
+        const p = w.treasureSpot(tapSpot.current.dataset.id);
+        tapSpot.current.hidden = !p;
+        if (p) Object.assign(tapSpot.current.style, { left: `${p.x}px`, top: `${p.y}px` });
       }
       if (!ways.current) return;
       const boxes = w.boxes(),
@@ -310,8 +330,8 @@ function Park(props) {
     if (view !== 'home' || help || choosing) return;
     const id = world.current?.pet(...spotOf({ clientX, clientY }));
     if (!id) return;
-    playSfx?.('roar');
-    game.pick(id);
+    playSfx?.(id.startsWith('prize-') ? 'sparkle' : 'roar');
+    if (!id.startsWith('prize-')) game.pick(id);
   });
   const steady = useSteadyTaps(`${view}-${at}-${help}-${choosing}`);
   const held = useRef(new Set());
@@ -460,7 +480,7 @@ function Park(props) {
           >
             <i aria-hidden="true">🧭</i>
             <b aria-hidden="true">
-              {save.wonders.length}/{WONDERS.length}
+              {save.wonders.length + save.treasures.length}/{WONDERS.length + TREASURES.length}
             </b>
           </button>
         )}
@@ -493,7 +513,17 @@ function Park(props) {
             }}
           />
         )}
-        {view === 'roam' && <Found list={save.wonders} />}
+        {view === 'roam' && !chest && <Found list={save.wonders} chests={save.treasures.length} />}
+        {view === 'roam' && (
+          <ParkTreasure
+            one={chest}
+            pictures={pictures}
+            glow={pickOne}
+            spot={tapSpot}
+            onChoose={touched(game.chooseFor)}
+            onTap={touched(game.tapChest)}
+          />
+        )}
         {showing && (
           <button type="button" className="dr-ask" data-tell="ask" onClick={touched(game.ask)} aria-label="Hear it again">
             {view === 'ride' && job.do === 'find' && <Print kind={PARK[job.dino].print} />}
@@ -541,13 +571,15 @@ function Park(props) {
         )}
         <HandHint
           show={pointing}
-          mode={riding ? 'hold' : 'tap'}
+          mode={riding && (!chest || swims) ? 'hold' : 'tap'}
           from={() =>
-            riding || view === 'scene'
-              ? mark.current?.hidden
-                ? null
-                : mark.current
-              : (host.current?.querySelector(`[data-key="${rightKey}"]`) ?? null)
+            handAt && !swims
+              ? (host.current?.querySelector(`[data-key="${handAt}"]:not([hidden])`) ?? null)
+              : riding || view === 'scene'
+                ? mark.current?.hidden
+                  ? null
+                  : mark.current
+                : (host.current?.querySelector(`[data-key="${rightKey}"]`) ?? null)
           }
         />
       </main>

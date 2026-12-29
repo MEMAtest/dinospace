@@ -1,6 +1,7 @@
 // Everything Dino Park says. Every line is recorded.
 import { DINO_NAME, camper } from '../dinorescue/rescueWords.js';
 import { WONDERS } from './wonderList.js';
+import { TREASURES } from './treasureList.js';
 import { FOODS, ORDER, PARK, SKELETONS } from './parkList.js';
 
 const an = (id) => (/^[AEIOU]/.test(DINO_NAME[id]) ? 'an' : 'a');
@@ -47,6 +48,29 @@ export const JOB_SAY = Object.freeze({
   babiesDone: 'Thank you! All my babies are back!',
 });
 
+// A treasure: who can get it, that one cannot, and now he can.
+export const WHO_CAN = Object.freeze({
+  smash: 'There is a treasure inside this rock! Who is strong enough to break it?',
+  reach: 'There is a treasure up in this tree! Who can reach it?',
+  swim: 'There is a treasure on the island! Who can swim there?',
+  small: 'There is a treasure in this tiny tunnel! Who is small enough?',
+  fly: 'There is a treasure high up there! Who can fly?',
+});
+export const CANNOT = Object.freeze({
+  smash: 'That one cannot break it. Look for big horns, or a very hard head!',
+  reach: 'That one cannot reach it. Look for a very long neck!',
+  swim: 'That one cannot swim there. Look for the one with a sail on its back!',
+  small: 'That one is too big! Look for a little one!',
+  fly: 'That one cannot fly. Look for the one with wings!',
+});
+export const DO_IT = Object.freeze({
+  smash: 'So strong! Tap the rock to break it!',
+  reach: 'What a long neck! Tap the tree to shake it!',
+  swim: 'Splash! Swim to the island!',
+  small: 'Just the right size! Tap the tunnel!',
+  fly: 'What big wings! Tap the treasure to fly up!',
+});
+
 export const SAY = Object.freeze({
   hello: 'Welcome to Dino Park! Press the green arrow.',
   back: 'There is more to do in the park! Press the green arrow.',
@@ -57,6 +81,9 @@ export const SAY = Object.freeze({
   roam: 'Off we go! What can you find? The yellow arrow shows you the way.',
   roamAll: 'You have found everything in Dino Park! Ride wherever you like.',
   allFound: 'You found every wonder in Dino Park! What an explorer!',
+  chest: 'There it is! Tap the treasure chest!',
+  gone: 'The one who can do this is lost! Follow the footprints first.',
+  allChests: 'You opened every treasure chest! Your camp is wonderful!',
   frog: 'Ribbit! No dinosaur here. Those are not the right footprints!',
   yuck: 'Yuck! I don’t eat that!',
   more: 'Yum! A few more, please.',
@@ -80,6 +107,8 @@ export const PARK_LINES = Object.freeze([
   ...new Set([
     ...Object.values(SAY),
     ...Object.values(JOB_SAY),
+    ...[WHO_CAN, CANNOT, DO_IT].flatMap((one) => Object.values(one)),
+    ...TREASURES.map(({ line }) => line),
     ...ORDER.flatMap((id) => [lost(id), shadowOf(id), found(id), factOf(id), hello(id), rideOn(id), hungry(id)]),
     ...WONDERS.map(({ line }) => line),
     ...SKELETONS.map(digFor),

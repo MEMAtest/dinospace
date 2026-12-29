@@ -113,6 +113,43 @@ diffuseColor.rgb *= mix( 1.0, blades, 0.55 * near ) * mix( 1.0, wide, 0.5 );`,
   material.customProgramCacheKey = () => 'ground';
   return material;
 }
+// One big land from a painted picture: soft colours that run into each other, with grass where it is green and grains
+// of sand, snow or ash everywhere else. `box` is the part of the ground that the picture covers: [x, z, wide, deep].
+export function painted(own, map, [x, z, wide, deep]) {
+  const paint = own(new MeshStandardMaterial({ color: '#ffffff', roughness: 1 }));
+  paint.onBeforeCompile = (made) => {
+    Object.assign(made.uniforms, {
+      uLand: { value: map },
+      uGrass: { value: sheetOf(own, 'grass') },
+      uGrain: { value: sheetOf(own, 'sand') },
+      uBox: { value: [x, z, wide, deep] },
+    });
+    made.vertexShader = made.vertexShader
+      .replace('#include <common>', PLACE.head)
+      .replace('#include <project_vertex>', PLACE.body);
+    made.fragmentShader = made.fragmentShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying vec3 vSpot;\nuniform sampler2D uLand;\nuniform sampler2D uGrass;\nuniform sampler2D uGrain;\nuniform float uBox[4];',
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+float near = 1.0 - smoothstep( 40.0, 130.0, length( vSpot - cameraPosition ) );
+// The edges of the colours are frayed, like real grass and sand.
+vec2 fray = vec2( texture2D( uGrain, vSpot.xz * 0.05 ).r, texture2D( uGrain, vSpot.zx * 0.05 + 0.4 ).r ) - 0.216;
+vec2 at = ( vSpot.xz + fray * 14.0 - vec2( uBox[0], uBox[1] ) ) / vec2( uBox[2], uBox[3] );
+vec3 land = texture2D( uLand, clamp( at, 0.004, 0.996 ) ).rgb;
+float green = smoothstep( 1.0, 1.35, land.g / max( land.r, 0.001 ) ) * step( land.b, land.g );
+float grass = texture2D( uGrass, vSpot.xz * 0.13 ).r / 0.216;
+float grain = texture2D( uGrain, vSpot.xz * 0.15 ).r / 0.216;
+float wide = texture2D( uGrain, vSpot.zx * 0.03 + 0.3 ).r / 0.216;
+diffuseColor.rgb *= land * mix( 1.0, mix( grain, grass, green ), 0.5 * near ) * mix( 1.0, wide, 0.35 );`,
+      );
+  };
+  paint.customProgramCacheKey = () => 'painted';
+  return paint;
+}
 // The paint of trees, leaves and stones: bark has long streaks, leaves and stones have soft spots.
 export function wild(own) {
   const map = sheetOf(own, 'sand'),

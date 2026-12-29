@@ -2,6 +2,7 @@
 import { readRescue } from '../dinorescue/rescuePlan.js';
 import { ALL, GOOD, KEPT, MAKE, kindsOf } from './jobs/dinoPlan.js';
 import { WONDER_IDS } from './wonderList.js';
+import { TREASURE_IDS } from './treasureList.js';
 import { BONES, FIRST, FOODS, ORDER, PARK, PRINT_IDS, SKELETONS } from './parkList.js';
 
 export const JOBS = 3,
@@ -18,6 +19,7 @@ export const newPark = () => ({
   wrong: 0,
   jobs: null,
   wonders: [], // what he has found when riding about
+  treasures: [], // the chests he has opened; what was in them stands in his camp
 });
 
 const mix = (list, random) => {
@@ -199,6 +201,7 @@ export function mendPark(v) {
   if (Array.isArray(v.friends)) clean.friends = ORDER.filter((id) => FIRST.includes(id) || v.friends.includes(id));
   if (ORDER.includes(v.ride)) clean.ride = v.ride;
   if (Array.isArray(v.wonders)) clean.wonders = WONDER_IDS.filter((id) => v.wonders.includes(id));
+  if (Array.isArray(v.treasures)) clean.treasures = TREASURE_IDS.filter((id) => v.treasures.includes(id));
   if (whole(v.day, 1, 999999)) clean.day = v.day;
   if (whole(v.level, 0, TOP)) clean.level = v.level;
   if (whole(v.streak, -1, 1)) clean.streak = v.streak;

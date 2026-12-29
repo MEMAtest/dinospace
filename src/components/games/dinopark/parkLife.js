@@ -3,6 +3,7 @@ import { bake } from '../../little/games/train/trainModels.js';
 import { createDino } from '../dinos/dinoActor.js';
 import { clamp, odd } from '../dinos/stage.js';
 import { TAU } from '../worldquest/questKit.js';
+import { TREASURES } from './treasureList.js';
 import { WONDERS } from './wonderList.js';
 
 const WINGS = ['#ff8fc4', '#ffd23c', '#6fc8ff', '#b58cff', '#ff9f5a'],
@@ -64,7 +65,8 @@ export function makeLife(stage, edge) {
     for (let n = 0; n < 12; n += 1) {
       x = edge[0] + 4 + odd(i * 13 + n + 5) * (span[0] - 8);
       z = edge[2] + 4 + odd(i * 7 + n + 200) * (span[1] - 8);
-      const clear = Math.hypot(x, z) > 18 && WONDERS.every(({ at, near }) => Math.hypot(at[0] - x, at[1] - z) > near + 1);
+      const clear =
+        Math.hypot(x, z) > 18 && [...WONDERS, ...TREASURES].every(({ at, near }) => Math.hypot(at[0] - x, at[1] - z) > near + 1);
       if (clear && !(x > 0 && x < 72 && z > -60 && z < 26)) break;
     }
     g.position.set(x, 0, z);

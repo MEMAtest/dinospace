@@ -282,7 +282,8 @@ export function landOf(stage, { far = 190, hill = 60, volcano = [-70, -150], siz
 }
 // Plants a wood. `list` is [plant, x, z, size, seed]. It becomes a few big pieces, so it is quick to draw
 // and what is behind the camera is not drawn at all.
-export function plant(stage, list, tile = 46) {
+// `more`: plants of its own that a world brings with it.
+export function plant(stage, list, tile = 46, more = {}) {
   const { low, glow, scene } = stage,
     made = new Map(),
     beds = new Map(),
@@ -291,7 +292,8 @@ export function plant(stage, list, tile = 46) {
     const kind = `${id}${Math.floor(odd(seed) * 3)}`;
     if (!made.has(kind)) {
       const g = new Group();
-      if (PLANTS[id]) PLANTS[id](low, g, seed);
+      const grow = more[id] ?? PLANTS[id];
+      if (grow) grow(low, g, seed);
       else g.add(buildThing(low, id));
       made.set(kind, g);
     }

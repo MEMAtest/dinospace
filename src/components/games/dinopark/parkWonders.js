@@ -4,11 +4,13 @@ import { buildAny } from '../critters/things.js';
 import { createDino } from '../dinos/dinoActor.js';
 import { clamp, odd, smooth } from '../dinos/stage.js';
 import { TAU } from '../worldquest/questKit.js';
-import { WONDERS, nextWonder, besideWonder, roundWonder } from './wonderList.js';
+import { WONDERS, besideWonder, roundWonder } from './wonderList.js';
 import { STANDS } from './wonderModels.js';
+import { wild } from '../../shared/texture.js';
 
 const WATER = ['#ffffff', '#bff0ff', '#6fd8f7'],
-  AWAKE = 48; // only what is this near moves
+  AWAKE = 48, // only what is this near moves
+  GRAINY = ['fossil', 'nest', 'sleeper', 'geysers']; // stone, straw and sand
 
 // Everything there is to find in the park. Each one does something of its own when he comes near.
 // `act[id](one)` gives back { greet?(), tick?(dt, clock, near) }. `near`: how close he is, from 0 to 1.
@@ -341,7 +343,7 @@ export function makeWonders(stage, { on }) {
     const root = new Group();
     root.position.set(one.at[0], 0, one.at[1]);
     STANDS[one.id]?.(k, root);
-    if (root.children.length) bake(root, solid, glow);
+    if (root.children.length) bake(root, GRAINY.includes(one.id) ? (stage.wild ??= wild(own)) : solid, glow);
     scene.add(root);
     const before = dinos.length,
       does = act[one.id]?.(root) ?? {};
@@ -351,7 +353,7 @@ export function makeWonders(stage, { on }) {
   return {
     found: (list) => (found = [...list]),
     has: (id) => found.includes(id),
-    next: (x, z) => nextWonder(found, x, z),
+    list: () => found,
     // `free`: he is riding, and nothing else is going on.
     tick(dt, clock, rider, free) {
       for (const one of all) {

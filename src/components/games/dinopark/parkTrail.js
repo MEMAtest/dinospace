@@ -12,7 +12,7 @@ const DARK = '#25324a',
   // How big each shadow is drawn, so that all of them are about as long and only their shape tells.
   SHADOW = { raptor: 1.5, pachy: 1.6, babyrex: 1.35, trike: 1.45, brachio: 1.3, ptero: 1.5, para: 1.35, ankylo: 1.4 };
 // All the ovals of one footprint as one flat shape, toes to -z.
-function printShape(ovals) {
+export function printShape(ovals) {
   const at = [],
     index = [];
   for (const [x, y, rx, ry, turn] of ovals) {

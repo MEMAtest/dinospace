@@ -246,3 +246,107 @@
 .dp-stable button:disabled img {
   filter: brightness(0) opacity(0.28);
 }
+/* A treasure: who can get it, the ring to tap, and what was in the chest. */
+.dp-game .dp-who {
+  z-index: 4;
+}
+.dp-game .dp-who .dr-key img {
+  scale: 1.22;
+}
+/* Who is small? Here the pictures show how big each one is beside the others. */
+.dp-game .dp-who[data-gift='small'] .dr-key {
+  overflow: hidden;
+}
+.dp-game .dp-who[data-gift='small'] .dr-key img {
+  scale: 1.5;
+}
+.dp-game .dp-who[data-gift='small'] .dr-key[data-can] img {
+  scale: 0.72;
+  translate: 0 14%;
+}
+.dp-game .dp-tap {
+  position: absolute;
+  translate: -50% -50%;
+  width: clamp(104px, 24vmin, 184px);
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 50%;
+  border: clamp(6px, 1.2vmin, 10px) solid #fff;
+  background: radial-gradient(circle, #fff0 45%, #ffffff55);
+  box-shadow:
+    0 0 0 4px #f59e0b,
+    0 0 30px 8px #ffe08a;
+  animation: dp-ring 1.3s ease-in-out infinite;
+  z-index: 4;
+}
+.dp-game .dp-tap[hidden] {
+  display: none;
+}
+.dp-game .dp-tap:active {
+  scale: 0.9;
+}
+@keyframes dp-ring {
+  50% {
+    transform: scale(1.09);
+  }
+}
+.dp-won {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 5;
+}
+.dp-won img {
+  width: clamp(190px, 46vmin, 380px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  padding: 2vmin;
+  border-radius: 50%;
+  border: clamp(7px, 1.5vmin, 12px) solid #ffc62e;
+  background: radial-gradient(circle at 40% 25%, #ffffff, #cdeeff);
+  box-shadow:
+    0 0 0 6px #fff,
+    0 14px 40px #0006;
+  animation: dp-prize 0.7s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes dp-prize {
+  from {
+    transform: scale(0.1) rotate(-30deg);
+  }
+}
+.dp-game .dp-found {
+  grid-template-columns: repeat(13, auto);
+}
+.dp-found .dp-chests {
+  position: relative;
+  background: radial-gradient(circle at 35% 25%, #fff, #ffd9e2);
+}
+.dp-chests b {
+  position: absolute;
+  right: -7px;
+  bottom: -6px;
+  min-width: 1.45em;
+  padding: 0 0.2em;
+  border-radius: 99px;
+  background: #be123c;
+  color: #fff;
+  font-size: 0.62em;
+  text-align: center;
+}
+@media (max-aspect-ratio: 1/1) {
+  .dp-game .dp-found {
+    grid-template-columns: repeat(7, auto);
+  }
+  .dp-found .dp-chests {
+    grid-column: 7;
+    grid-row: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dp-game .dp-tap,
+  .dp-won img {
+    animation: none;
+  }
+}
