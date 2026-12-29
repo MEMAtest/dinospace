@@ -66,6 +66,19 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 5. **Bundle size.** Solved in v201: games load when opened, so the app itself is about a third of its old size.
 6. **Commit `9930279`** has a quoting error in `test/littleGames.test.mjs`, fixed in the next commit. The branch head is fine; only bisecting would hit it.
 
+## The Big Railway (v248, 29 December 2026)
+
+Train Builder has a new first card: a whole island to drive over (`src/components/games/railway/`).
+
+- `railMap.js` is the railway itself, without pictures: lines, points, ten stops, bridges, the tunnel, routes. `roads.js` has the roads, roundabouts and the crossing.
+- `railLand.js`, `railPlaces.js` and `railLife.js` build the island: land, bridges, stations, shops, cars, boats. `railTrain.js` and `trainModels.js` make the trains, `trainKinds.js` says how long they are.
+- `railWorld.js` puts it together and drives. It never moves before he presses Go, and it stops at the next stop by itself, or at the stop that he chose on the map.
+- `RailRide.jsx` is the driving screen, `RailMap.jsx` the map, `TrainTray.jsx` where he builds his train, `BigRailway.jsx` changes between the ride and the job so that there is only one 3D picture at a time.
+- `jobs/` has one thing to do at nine stops (steam, fuel, power, magnets, bridge, cog wheels, signals, harbour, town). `jobPlan.js` makes the rounds and can always be solved; `test/bigRailway.test.mjs` checks it.
+- `railPlan.js` is what is kept: train, stamps, passengers, under `<player>_big_railway_v1`. Ten gold stamps open the gold paint.
+- The magnet train only runs on the line in the sky; every other train stays on the ground.
+- The card is `public/art/train/big-railway.webp`: painted, never a picture of the game.
+
 ## Polish: round, glossy, and never lost (v247, 28 December 2026)
 
 The parent's bar for every game is the look of the old Rocket Builder: glossy paint, gold trim, rivets, a rich painted place around it. Polish comes before new features.
