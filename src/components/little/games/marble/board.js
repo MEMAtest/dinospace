@@ -1,17 +1,20 @@
 // The peg wall without any drawing: a grid of squares, the parts that snap on
 // to it, and which neighbours join up. Everything here is pure.
 export const SIZES = Object.freeze({ little: Object.freeze({ cols: 5, rows: 5 }), big: Object.freeze({ cols: 7, rows: 6 }) });
-export const sizeFor = (big) => SIZES[big ? 'big' : 'little'];
+// The wall for building whatever he likes has more room.
+export const OWN_SIZES = Object.freeze({ little: Object.freeze({ cols: 6, rows: 6 }), big: Object.freeze({ cols: 8, rows: 7 }) });
+export const sizeFor = (big, own = false) => (own ? OWN_SIZES : SIZES)[big ? 'big' : 'little'];
 
-// Askia has the first six. Amari has them all.
-export const KINDS = Object.freeze(['ramp', 'loop', 'music', 'bell', 'funnel', 'bouncer', 'wheel', 'splitter']);
-export const kindsFor = (big) => (big ? KINDS : KINDS.slice(0, 6));
+// Askia has eight of them. Amari has them all. (Saved by their place in this list: new ones go at the end.)
+export const KINDS = Object.freeze(['ramp', 'loop', 'music', 'bell', 'funnel', 'bouncer', 'wheel', 'splitter', 'tunnel', 'boost', 'balloon', 'cannon']);
+const LITTLE = Object.freeze(['ramp', 'loop', 'music', 'bell', 'funnel', 'bouncer', 'tunnel', 'balloon']);
+export const kindsFor = (big) => (big ? KINDS : LITTLE);
 // These hold the marble while it rolls along. Side by side, and leaning the
 // same way, they join into one long slope.
-const CARRIES = new Set(['ramp', 'loop', 'music']);
+const CARRIES = new Set(['ramp', 'loop', 'music', 'tunnel', 'boost']);
 export const carries = (part) => Boolean(part) && CARRIES.has(part.kind);
 // A tap turns these round. A tap on the others plays them instead.
-const TURNS = new Set(['ramp', 'loop', 'music', 'bouncer', 'wheel', 'splitter']);
+const TURNS = new Set([...CARRIES, 'bouncer', 'wheel', 'splitter', 'balloon', 'cannon']);
 export const turns = (kind) => TURNS.has(kind);
 
 export const cellOf = (size, row, col) => row * size.cols + col;

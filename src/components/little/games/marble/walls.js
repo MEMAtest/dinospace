@@ -3,21 +3,27 @@
 // number, so there is always another one and it is the same after a reload.
 // The magic wand and the glowing "put it here" square live here too.
 import { bare, carries, cellOf, colOf, count, inside, part, put, rowOf, same, sizeFor } from './board.js';
-import { simulate, visited } from './motion.js';
+import { RISE, simulate, visited } from './motion.js';
 
 export const THEMES = Object.freeze(['playroom', 'garden', 'ocean', 'space', 'snow', 'sweets']);
 export const CUP_COLOURS = Object.freeze(['blue', 'red', 'yellow']);
 export const GOALS = Object.freeze({
-  cup: { need: 1, likes: [['loop'], ['wheel'], ['music'], ['funnel', 'loop'], ['splitter']] },
+  cup: { need: 1, likes: [['loop'], ['wheel'], ['boost', 'loop'], ['music'], ['tunnel'], ['funnel', 'loop'], ['balloon'], ['splitter'], ['cannon']] },
   bells: { need: 3, likes: [['bell', 'bell', 'bell']] },
   stars: { need: 3, likes: [['loop'], ['bell'], ['wheel'], ['bouncer']] },
   loops: { need: 2, likes: [['loop', 'loop'], ['loop', 'loop', 'funnel']] },
   both: { need: 2, likes: [['splitter'], ['splitter', 'loop']] },
   music: { need: 3, likes: [['music', 'music', 'music'], ['music', 'music', 'music', 'bell']] },
   bounce: { need: 2, likes: [['bouncer', 'bouncer'], ['bouncer', 'bouncer', 'loop']] },
+  tunnels: { need: 3, likes: [['tunnel', 'tunnel', 'tunnel'], ['tunnel', 'tunnel', 'tunnel', 'loop']] },
+  fly: { need: 2, likes: [['balloon', 'balloon'], ['balloon', 'balloon', 'bell']] },
+  boom: { need: 2, likes: [['cannon', 'cannon'], ['cannon', 'cannon', 'loop']] },
 });
-export const GOAL_ORDER = Object.freeze(['cup', 'bells', 'stars', 'loops', 'both', 'music', 'bounce']);
-const LITTLE_LIKES = [['bell'], ['loop'], ['music'], ['funnel'], ['bouncer'], ['loop', 'bell'], ['music', 'bell'], ['funnel', 'loop']];
+export const GOAL_ORDER = Object.freeze(['cup', 'bells', 'boom', 'stars', 'loops', 'fly', 'both', 'music', 'tunnels', 'bounce']);
+// Askia starts with cups; later every other wall asks for something else, always two of them.
+const LITTLE_GOALS = Object.freeze({ bells: [['bell', 'bell'], ['bell', 'bell', 'loop']], stars: [['loop'], ['bell'], ['tunnel']], music: [['music', 'music']], tunnels: [['tunnel', 'tunnel'], ['tunnel', 'tunnel', 'bell']], loops: [['loop', 'loop']] });
+const LITTLE_ORDER = Object.keys(LITTLE_GOALS);
+const LITTLE_LIKES = [['tunnel'], ['balloon'], ['bell'], ['loop'], ['music'], ['funnel'], ['bouncer'], ['loop', 'bell'], ['music', 'bell'], ['funnel', 'loop']];
 
 export const dice = (seed) => {
   let a = (seed * 2654435761 + 1013904223) >>> 0;
@@ -28,10 +34,12 @@ const shuffle = (random, list) => { const out = [...list]; for (let i = out.leng
 // How much of the goal some marbles have done. `events` may be cut short, to
 // light the pictures up while the marble is still on its way.
 export function goalCount(wall, events) {
-  const { goal } = wall, only = (type, key) => new Set(events.filter((e) => e.type === type).map((e) => e[key])).size;
+  const { goal } = wall;
+  if (wall.own) return Number(events.some((e) => e.type === 'cup'));
+  const only = (type, key) => new Set(events.filter((e) => e.type === type).map((e) => e[key])).size;
   const got = goal.id === 'cup' ? Number(events.some((e) => e.type === 'cup' && e.cup === goal.cup))
     : goal.id === 'bounce' ? events.filter((e) => e.type === 'bounce' && !e.tired).length
-      : { bells: () => only('bell', 'cell'), stars: () => only('star', 'cell'), loops: () => only('loop', 'cell'), music: () => only('tune', 'cell'), both: () => only('cup', 'cup') }[goal.id]();
+      : { bells: () => only('bell', 'cell'), stars: () => only('star', 'cell'), loops: () => only('loop', 'cell'), music: () => only('tune', 'cell'), tunnels: () => only('tunnel', 'cell'), fly: () => only('balloon', 'cell'), boom: () => only('boom', 'cell'), both: () => only('cup', 'cup') }[goal.id]();
   return Math.min(goal.need, got);
 }
 export const marblesFor = (wall, marbles) => (wall.goal.id === 'both' ? Math.max(2, marbles) : marbles);
@@ -39,7 +47,7 @@ export const solved = (wall, parts, marbles = 1) => goalCount(wall, simulate(wal
 
 // One try at a run that wanders down the wall, using the parts it is given.
 function wander(random, size, start, likes, { most, skip }) {
-  let parts = bare(size), row = random() < skip ? 1 : 0, col = start, turn = random() < 0.5 ? 1 : -1, todo = shuffle(random, likes);
+  let parts = bare(size), row = likes.includes('balloon') && random() < 0.6 ? 1 + Math.floor(random() * 2) : random() < skip ? 1 : 0, col = start, turn = random() < 0.5 ? 1 : -1, todo = shuffle(random, likes);
   const set = (r, c, one) => { parts = put(parts, cellOf(size, r, c), one); };
   const free = (r, c) => inside(size, r, c) && !parts[cellOf(size, r, c)];
   while (row < size.rows) {
@@ -56,10 +64,19 @@ function wander(random, size, start, likes, { most, skip }) {
       col += turn * (n - 1); turn = -turn; row += 1;
     } else {
       todo = todo.slice(1);
-      if (next === 'bouncer') {
-        if (room < 2) turn = -turn;
-        if (!inside(size, row, col + turn * 2) || !free(row, col + turn * 2)) return null;
-        set(row, col, part(next, turn)); col += turn * 2;
+      if (next === 'balloon') {
+        // It goes up to a free place on either side, and carries on from there.
+        const top = row - Math.min(RISE, row), side = [turn, -turn].find((one) => free(top, col + one));
+        if (row < 1 || !side) return null;
+        set(row, col, part(next, side)); col += side; row = top; turn = side;
+        continue;
+      }
+      if (next === 'bouncer' || next === 'cannon') {
+        const most = next === 'cannon' ? 4 : 2;
+        if (room < most) turn = -turn;
+        const far = Math.min(most, turn > 0 ? size.cols - 1 - col : col);
+        if (far < 2 || !free(row, col + turn * far)) return null;
+        set(row, col, part(next, turn)); col += turn * far;
         if (row === size.rows - 1) return todo.length ? null : parts;
         continue;
       }
@@ -79,14 +96,14 @@ export function makeWall(number, big) {
   return made.get(id);
 }
 function buildWall(number, big) {
-  const size = sizeFor(big), goalId = big ? GOAL_ORDER[number % GOAL_ORDER.length] : 'cup', round = big ? Math.floor(number / GOAL_ORDER.length) : number;
+  const size = sizeFor(big), odd = !big && number > 2 && number % 2, goalId = big ? GOAL_ORDER[number % GOAL_ORDER.length] : odd ? LITTLE_ORDER[((number - 3) / 2) % LITTLE_ORDER.length] : 'cup', round = Math.floor(number / (big ? GOAL_ORDER.length : odd ? LITTLE_ORDER.length * 2 : 1)), need = goalId === 'cup' ? 1 : big ? GOALS[goalId].need : 2;
   const shape = big ? { most: 5, skip: 0.12 } : { most: 3, skip: number < 3 ? 0.62 : 0.42 };
   for (let attempt = 0; attempt < 4000; attempt += 1) {
-    const random = dice(number * 7919 + attempt * 104729 + (big ? 17 : 3)), list = big ? GOALS[goalId].likes : LITTLE_LIKES;
+    const random = dice(number * 7919 + attempt * 104729 + (big ? 17 : 3)), list = big ? GOALS[goalId].likes : odd ? LITTLE_GOALS[goalId] : LITTLE_LIKES;
     const start = 1 + Math.floor(random() * (size.cols - 2)), guide = wander(random, size, start, list[round % list.length], shape);
     if (!guide) continue;
-    const total = count(guide), wall = { number, size, theme: THEMES[number % THEMES.length], start, cups: [], stars: [], goal: { id: goalId, need: big ? GOALS[goalId].need : 1, cup: 0 } };
-    if (big ? total < 9 || total > 19 : total < (number < 3 ? 4 : 5) || total > (number < 3 ? 6 : 9)) continue;
+    const total = count(guide), wall = { number, size, theme: THEMES[number % THEMES.length], start, cups: [], stars: [], goal: { id: goalId, need, cup: 0 } };
+    if (big ? total < 9 || total > 19 : total < (number < 3 ? 4 : 5) || total > (number < 3 ? 6 : 10)) continue;
     const runs = simulate(wall, guide, goalId === 'both' ? 2 : 1), ends = [...new Set(runs.map((run) => run.end.col))];
     const used = new Set(runs.flatMap((run) => visited(size, run)));
     // Nothing in the plan may be there for show only.
@@ -98,9 +115,9 @@ function buildWall(number, big) {
     if (big && goalId === 'cup' && cups.length < 2) continue;
     wall.cups = cups;
     if (goalId === 'stars') {
-      const rows = shuffle(random, [...new Set([...used].map((cell) => rowOf(size, cell)))]).slice(0, 3);
+      const rows = shuffle(random, [...new Set([...used].map((cell) => rowOf(size, cell)))]).slice(0, need);
       wall.stars = rows.map((r) => { const spots = [...used].filter((cell) => rowOf(size, cell) === r); return [...spots].sort((a, b) => Math.abs(colOf(size, b) - start) - Math.abs(colOf(size, a) - start))[0]; }).sort((a, b) => a - b);
-      if (wall.stars.length < 3 || new Set(wall.stars.map((cell) => colOf(size, cell))).size < 2) continue;
+      if (wall.stars.length < need || new Set(wall.stars.map((cell) => colOf(size, cell))).size < 2) continue;
     }
     if (!solved(wall, guide) || solved(wall, bare(size))) continue;
     // Built in order, it must need every part: no wall is over after two taps.
@@ -175,3 +192,23 @@ export function changes(wall, before, after) {
 }
 // The one square to look at next. Without a part, something there is in the way.
 export const suggest = (wall, parts) => { const list = changes(wall, parts, complete(wall, parts)); return list.find((one) => one.part) ?? list[0] ?? null; };
+
+// ---- a wall of his own ------------------------------------------------
+// More room, three cups, no goal: he builds what he likes. The machine on top can be moved.
+export const ownWall = (big, start) => {
+  const size = sizeFor(big, true), cols = big ? [1, 4, 6] : [0, 2, 5];
+  return Object.freeze({ number: big ? 'own-big' : 'own', own: true, size, theme: 'playroom', start, cups: Object.freeze(cols.map((col, i) => ({ col, colour: CUP_COLOURS[i] }))), stars: Object.freeze([]), goal: Object.freeze({ id: 'own', need: 1, cup: 0 }), guide: bare(size) });
+};
+// What the wand builds there: something long and full of surprises, different every time.
+export function surprise(wall, seed, kinds) {
+  const { size, start } = wall, nice = kinds.filter((kind) => kind !== 'ramp');
+  let best = bare(size), most = 0;
+  for (let attempt = 0; attempt < 400 && (attempt < 60 || most < 6); attempt += 1) {
+    const random = dice(seed * 6151 + attempt * 7907), plan = wander(random, size, start, shuffle(random, nice).slice(0, 3 + Math.floor(random() * 2)), { most: 5, skip: 0.1 });
+    if (!plan) continue;
+    const runs = simulate(wall, plan, 2), used = new Set(runs.flatMap((run) => visited(size, run)));
+    const good = plan.filter((one, cell) => one && used.has(cell)).length + new Set(plan.filter(Boolean).map((one) => one.kind)).size * 2 + (runs[0].end.type === 'cup' ? 6 : 0);
+    if (plan.every((one, cell) => !one || used.has(cell)) && good > most) { most = good; best = plan; }
+  }
+  return best;
+}

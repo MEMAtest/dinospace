@@ -15,7 +15,13 @@ export const SLOPE = Object.freeze({ high: 0.02, low: -0.32, start: -0.46, end: 
 export const RING = 0.33;
 export const ORBIT = 0.31;
 const RING_PATH = RING - 0.03 - RADIUS;
-const TOP_SPEED = 2.1, GAP = 0.85, BOUNCES = 2;
+const TOP_SPEED = 2.1, ROCKET = 3.6, GAP = 0.85, BOUNCES = 2;
+// How far up a balloon carries a marble, how long that takes, and how far a cannon shoots.
+export const RISE = 2;
+export const riseTime = (rows) => 0.35 + rows * 0.75;
+export const riseAt = (u) => u * u * (3 - 2 * u);
+export const FUSE = 0.62;
+const SHOTS = [4, 3, 2, 1];
 export const baseOf = (size) => yOf(size, size.rows - 1) - 0.5;
 export const topOf = (size) => yOf(size, 0) + 0.5;
 // The marble waits above the wall, and lands in a cup or on the cushions.
@@ -90,7 +96,7 @@ function follow(wall, parts, splits, fill) {
     last = cell;
     if (carries(here)) {
       const lane = laneAt(size, parts, cell), k = Math.abs(col - lane.first), lead = (at[0] - x0) * dir;
-      const land = kind === 'loop' ? -0.36 : col === lane.last ? (lead <= -0.1 ? Math.max(lead, -0.34) : -0.2) : Math.min(0.3, Math.max(-0.3, lead * 0.6));
+      const land = kind === 'loop' || kind === 'boost' ? -0.36 : col === lane.last ? (lead <= -0.1 ? Math.max(lead, -0.34) : -0.2) : Math.min(0.3, Math.max(-0.3, lead * 0.6));
       const xs = (s) => xOf(size, lane.first) + dir * s, ys = (s) => y0 + slopeAt(lane, s) + RADIUS;
       let s = k + land, speed = lead > 0 && leap.via == null ? 1 : 0.6;
       if (kind === 'loop') leap.out = 0.3;
@@ -98,19 +104,22 @@ function follow(wall, parts, splits, fill) {
       tell('land', { cell });
       const stop = lane.n - 1 + SLOPE.end, pull = Math.max(0.9, GRAVITY * 0.6 * (SLOPE.high - SLOPE.low) / (stop - SLOPE.start));
       let hop = 0.06;
+      const dark = new Set();
       const roll = (to) => {
-        const go = rolling(s, to, speed, pull), high = hop;
+        const go = rolling(s, to, speed, pull), high = hop, land0 = Math.min(0.22, go.dur);
         for (let i = 0; i < lane.n; i += 1) {
           const one = cellOf(size, row, lane.first + dir * i);
+          if (parts[one].kind === 'tunnel' && i >= s - 0.3 && i < to && !dark.has(one)) { dark.add(one); tell('tunnel', { cell: one, dir }, go.when(i - 0.3)); }
           if (parts[one].kind !== 'music' || i + 0.5 <= s || i - 0.3 >= to) continue;
           tell('tune', { cell: one, dir, col: colOf(size, one) }, go.when(i - 0.3));
           for (let bar = 0; bar < 3; bar += 1) { const w = i - 0.3 + bar * 0.3; if (w >= s - 0.01 && w <= to + 0.01) tell('bar', { cell: one, bar: dir > 0 ? bar : 2 - bar }, go.when(w)); }
         }
-        step(go.dur, (t) => { const w = go.at(t), b = t / 0.22; return [xs(w), ys(w) + (b < 1 ? high * 4 * b * (1 - b) : 0), FRONT]; });
+        step(go.dur, (t) => { const w = go.at(t), b = t / land0; return [xs(w), ys(w) + (b < 1 ? high * 4 * b * (1 - b) : 0), FRONT]; });
         s = to; speed = go.exit; hop = 0;
       };
       for (let i = k; i < lane.n; i += 1) {
         const one = cellOf(size, row, lane.first + dir * i);
+        if (parts[one].kind === 'boost') { roll(i - 0.12); tell('boost', { cell: one, dir }); speed = ROCKET; continue; }
         if (parts[one].kind !== 'loop') continue;
         roll(i);
         // Round the loop: slower over the top, back to full speed at the foot.
@@ -146,6 +155,32 @@ function follow(wall, parts, splits, fill) {
       if (visits[cell] > BOUNCES) { leap = { rise: 0.2, out: 0.5 }; row += 1; } else {
         const to = [2, 1].map((n) => col + dir * n).find((c) => inside(size, row, c)) ?? col;
         leap = { rise: 1.2, out: to === col ? 0.2 : 0.55 };
+        col = to;
+      }
+    } else if (kind === 'balloon') {
+      visits[cell] = (visits[cell] ?? 0) + 1;
+      const tired = visits[cell] > BOUNCES, rows = tired ? 0 : Math.min(RISE, row), dur = riseTime(rows), y = y0 - 0.2;
+      fly([x0, y, FRONT + 0.1]);
+      tell('balloon', { cell, dur, rows, tired });
+      // It gets tired as well, so a marble cannot go up and down for ever.
+      if (!rows) { step(0.3, () => [x0, y, FRONT + 0.1]); at = [x0, y, FRONT + 0.1]; } else {
+        const out = (u) => FRONT + 0.1 + 0.45 * riseAt(Math.min(1, u * 4)), spot = (t) => { const u = Math.min(1, t / dur); return [x0 + 0.05 * Math.sin(u * 2 * Math.PI), y + (rows + 0.55) * riseAt(u), out(u)]; };
+        step(dur, spot);
+        at = spot(dur);
+        row -= rows;
+      }
+      if (inside(size, 0, col + dir) && !tired) { col += dir; leap = { rise: 0.12, out: 0.2 }; } else { row += 1; leap = { rise: 0.1, out: 0.45 }; }
+    } else if (kind === 'cannon') {
+      visits[cell] = (visits[cell] ?? 0) + 1;
+      const tired = visits[cell] > BOUNCES, y = y0 + 0.06;
+      fly([x0 - dir * 0.05, y, FRONT]);
+      tell('cannon', { cell, tired });
+      step(FUSE, (t) => { const u = Math.min(1, t / FUSE); return [x0 - dir * (0.05 + 0.1 * u), y - 0.13 * u, FRONT]; });
+      at = [x0 - dir * 0.15, y - 0.13, FRONT];
+      if (tired) { leap = { rise: 0.2, out: 0.5 }; row += 1; } else {
+        const to = SHOTS.map((n) => col + dir * n).find((c) => inside(size, row, c)) ?? col;
+        tell('boom', { cell, dir });
+        leap = { rise: 1.15, out: to === col ? 0.2 : 0.6 };
         col = to;
       }
     } else if (kind === 'wheel') {

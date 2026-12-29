@@ -95,7 +95,7 @@ test('three hundred walls can all be solved, and are not solved already', () => 
     assert.ok(wall.guide.every((one) => !one || kindsFor(big).includes(one.kind)));
     assert.ok(wall.cups.length >= 1 && new Set(wall.cups.map(({ col }) => col)).size === wall.cups.length);
     assert.ok(wall.start > 0 && wall.start < wall.size.cols - 1);
-    if (!big) assert.ok(count(wall.guide) <= 9);
+    if (!big) assert.ok(count(wall.guide) <= 10);
     // Tapping the glowing square again and again is never over at once.
     if (n % 5 === 0) { let parts = empty, taps = 0; while (!solved(wall, parts)) { const next = suggest(wall, parts); parts = put(parts, next.cell, next.part); taps += 1; } assert.ok(taps >= 4 && taps <= 19, `${n} ${taps}`); }
     seen.add(`${wall.goal.id}${wall.theme}`);
