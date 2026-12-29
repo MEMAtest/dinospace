@@ -37,7 +37,7 @@ const EagleEyes = lazyGame(() => import('./components/games/eagle/EagleEyes.jsx'
 const ColorMixingLab = lazyGame(() => import('./components/games/ColorMixingLab.jsx'));
 const TimeTeller = lazyGame(() => import('./components/games/time/TimeTeller.jsx'));
 const board = (name) => lazyGame(() => import('./components/games/gamestable/GamesTable.jsx').then((all) => ({ default: all[name] })));
-const ChessTable = board('ChessTable');
+const ChessLand = lazyGame(() => import('./components/games/chess/ChessLand.jsx'));
 const SudokuTable = board('SudokuTable');
 const RowTable = board('RowTable');
 const WorldQuest = lazyGame(() => import('./components/games/worldquest/WorldQuest.jsx'));
@@ -219,7 +219,7 @@ const GAME_MENU_DEFINITIONS = [
     desc: 'Learn each piece, then play the dinosaur!',
     color: 'bg-gradient-to-br from-blue-500 to-indigo-800',
     category: 'Quick Think',
-    component: ChessTable,
+    component: ChessLand,
     little: true,
     ownsScreen: true,
   },

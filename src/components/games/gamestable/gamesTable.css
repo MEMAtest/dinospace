@@ -62,15 +62,6 @@
 .gt-turns i {
   font: normal 28px/1 system-ui;
 }
-.gt-turns [data-game='chess'] i {
-  font-size: 34px;
-  color: #f1d29a;
-  -webkit-text-stroke: 1.5px #6b4420;
-}
-.gt-turns [data-game='chess'][data-side='2'] i {
-  color: #4f86e8;
-  -webkit-text-stroke-color: #17346f;
-}
 .gt-words {
   margin: 0;
   padding: 6px 14px;
@@ -102,9 +93,7 @@
   pointer-events: none;
 }
 .gt-game .gt-ask,
-.gt-game .gt-learn,
-.gt-game .gt-side,
-.gt-game .gt-undo {
+.gt-game .gt-side {
   position: absolute;
   display: grid;
   place-items: center;
@@ -125,16 +114,6 @@
   top: var(--gap);
   border-color: #fff;
 }
-.gt-game .gt-undo {
-  left: var(--gap);
-  bottom: var(--gap);
-  border-color: #fff;
-}
-.gt-undo svg {
-  width: 56%;
-  height: 56%;
-  stroke-width: 3;
-}
 .gt-ask span {
   font-size: calc(var(--big) * 0.52);
   line-height: 1;
@@ -146,35 +125,6 @@
 }
 .gt-side i {
   font: normal calc(var(--big) * 0.6) / 1 system-ui;
-}
-.gt-game .gt-learn {
-  left: var(--gap);
-  top: calc(var(--big) + var(--gap) * 2);
-  border-color: #fff;
-}
-.gt-learn img {
-  width: 86%;
-  height: 86%;
-  object-fit: contain;
-}
-.gt-learn i {
-  position: absolute;
-  right: -7px;
-  bottom: -7px;
-  display: grid;
-  place-items: center;
-  width: clamp(28px, 5vmin, 38px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #1f3a9e;
-  color: #fff;
-  font: normal clamp(15px, 2.8vmin, 20px) / 1 system-ui;
-}
-@media (max-aspect-ratio: 1/1) {
-  .gt-game .gt-learn {
-    left: calc(var(--big) + var(--gap) * 2);
-    top: var(--gap);
-  }
 }
 /* His brother's face, not the whole of him. */
 .gt-game .gt-side {
@@ -262,37 +212,8 @@
 .gt-tray button:active,
 .gt-go:active,
 .gt-ask:active,
-.gt-learn:active,
-.gt-side:active,
-.gt-undo:active {
+.gt-side:active {
   scale: 0.95;
-}
-.gt-shelf button {
-  aspect-ratio: 0.84;
-  padding-bottom: 18px;
-  border-color: #fff;
-  box-shadow: 0 5px 12px #0003;
-  touch-action: manipulation;
-}
-.gt-shelf button[data-now] {
-  border-color: #22c55e;
-  background: #e9ffe4;
-}
-.gt-shelf i {
-  position: absolute;
-  inset: auto 0 6px;
-  display: flex;
-  justify-content: center;
-  gap: 4px;
-}
-.gt-shelf u {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #cfd6e6;
-}
-.gt-shelf u[data-got] {
-  background: #ffb800;
 }
 .gt-game .gt-go {
   position: absolute;
@@ -311,10 +232,6 @@
     0 14px 26px #0004;
   animation: gt-beat 1.4s ease-in-out infinite;
   z-index: 4;
-}
-/* The pieces to choose from stay in sight beside it. */
-.gt-game .gt-shelf ~ .gt-go {
-  bottom: calc(min(clamp(54px, 15vmin, 120px), (100vw - 48px) / 6) / 0.84 + 34px);
 }
 .gt-go svg {
   width: 62%;
@@ -342,13 +259,6 @@
   }
   .gt-game .gt-tray button {
     width: clamp(62px, 16vmin, 126px);
-  }
-  .gt-game .gt-shelf button {
-    width: clamp(54px, 14vmin, 112px);
-  }
-  .gt-game .gt-shelf ~ .gt-go {
-    right: calc(2 * clamp(54px, 14vmin, 112px) + 3 * var(--gap) + 14px);
-    bottom: clamp(14px, 4vmin, 44px);
   }
 }
 @media (max-width: 480px) {

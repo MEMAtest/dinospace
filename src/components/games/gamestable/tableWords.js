@@ -1,4 +1,4 @@
-// Everything Chess, Sudoku and Tic-Tac-Toe say. One line, one recording.
+// Everything Sudoku and Tic-Tac-Toe say. One line, one recording.
 export const SAY = Object.freeze({
   row: 'Put three of your toys in a row!',
   rowWin: 'Three in a row! You win!',
@@ -11,31 +11,7 @@ export const SAY = Object.freeze({
   box: 'That one is in this box already! Look!',
   other: 'Not that one. Try another toy!',
   gridDone: 'You did it! One of each in every line!',
-  shelf: 'Pick a piece and learn how it moves!',
-  stars: 'Get all the stars!',
-  starsDone: 'You got all the stars!',
-  pawnStuck: 'Pawns never go back. Let’s try that again!',
-  pawnEnd: 'Your pawn got all the way across! Now it is a queen!',
-  knows: 'Now you know how it moves!',
-  chess: 'You have the white pieces. Touch one, then touch a dot!',
-  check: 'Look out! Your king is in danger!',
-  checkOther: 'Check! Now my king is in danger!',
-  chessWin: 'Checkmate! You win!',
-  chessLose: 'Checkmate! I win this time. That was a good game!',
-  chessDraw: 'It’s a draw! That was a good game!',
-  white: 'Checkmate! White wins!',
-  blue: 'Checkmate! Blue wins!',
-  crown: 'Your pawn is a queen now!',
-  undo: 'Have that move again!',
   two: 'Now play together! Take turns!',
   one: 'Now you play with me!',
 });
-export const MOVES = Object.freeze({
-  rook: 'This is a rook. It goes straight, as far as it likes!',
-  bishop: 'This is a bishop. It goes slanting, as far as it likes!',
-  queen: 'This is the queen. She goes straight or slanting, as far as she likes!',
-  king: 'This is the king. He goes one step, any way he likes!',
-  knight: 'This is a knight. It jumps two steps, and then one to the side!',
-  pawn: 'This is a pawn. It goes one step forward, but it takes things that are slanting!',
-});
-export const TABLE_LINES = Object.freeze([...Object.values(SAY), ...Object.values(MOVES)]);
+export const TABLE_LINES = Object.freeze(Object.values(SAY));

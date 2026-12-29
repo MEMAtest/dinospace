@@ -560,3 +560,15 @@ World Quest is now a full 3D game; the old quiz is a button inside it.
 - **Options in every older game** is `FocusMenu.jsx`: big one-tap buttons, no drop-down. An entry's `button` text is only used to choose its picture.
 - **World Quest** (was Curriculum Quest, id still `worldmap`): the three topics are picture buttons at the top, answers have large pictures.
 - **Spot the Difference** opens on the pictures; chapters are in Options.
+
+## The chess kingdom (v252, 29 December 2026)
+
+Chess has left the games table and is a game of its own in `src/components/games/chess/`. The games table keeps Sudoku and Tic-Tac-Toe.
+
+- **The map.** One floating island for each piece, `check` as well for Amari, and the castle at the end. Every island is open from the start; the next one shines. Five missions make a crown, and after that the missions go on and get harder.
+- **The missions** (`questBoard.js`, `quest.js`): fetch the stars, take the blue pieces, sneak past the guards to the golden gate, save the king, and a small battle against the dinosaur (`miniWar.js`, `battle.js`). `check` has check, getting out of check, and mate in one (`puzzle.js`, positions in `matePuzzles.js`, each one with exactly one answer).
+- **The castle.** Amari plays real chess here (`chessGame.js`, chess.js), against the dinosaur or his brother. Askia plays the small battles, and there the dinosaur mostly strolls about.
+- **Touch** (`useBoardTouch.js`): touch a piece and then a dot, or drag the piece. One finger at a time. A wrong place brings the piece back.
+- **The save** is `<player>_chess_land_v1`. The first time, the stars and an unfinished chess game come over from `<player>_games_table_v1` or `<player>_chess_game_v1`; those two are only read.
+- **The hand** comes after a pause and shows a good move. It never plays it.
+- `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.

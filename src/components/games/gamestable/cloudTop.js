@@ -40,7 +40,7 @@ export function cloudTop(stage, gold, { edge }) {
     clouds = [],
     stars = [];
   stage.sky('clouds', SKY);
-  const ball = own(new SphereGeometry(1, 28, 18));
+  const ball = own(new SphereGeometry(1, 22, 14));
   function cloud(x, y, z, big, seed) {
     const g = new Group();
     PUFFS.forEach(([px, py, pz, r], i) => {

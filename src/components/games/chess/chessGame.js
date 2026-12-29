@@ -1,4 +1,4 @@
-// A real game of chess. He has the white pieces; the dinosaur, or his brother, has the blue ones.
+// A real game of chess in the castle. He has the golden pieces; the dinosaur, or his brother, has the blue ones.
 import {
   applyChessMove,
   getChessStatus,
@@ -6,12 +6,10 @@ import {
   listLegalMoves,
   replayChessHistory,
 } from '../../../data/chessGameRules.js';
-import { chessKind } from './tablePieces.js';
-import { DEPTH, endChess } from './tablePlan.js';
-import { SAY } from './tableWords.js';
-
-const nameOf = (i) => `${'abcdefgh'[i % 8]}${8 - Math.floor(i / 8)}`,
-  placeOf = (name) => 'abcdefgh'.indexOf(name[0]) + (8 - Number(name[1])) * 8;
+import { chessKind } from '../gamestable/tablePieces.js';
+import { DEPTH, endChess } from './chessPlan.js';
+import { SAY } from './chessWords.js';
+import { nameOf, placeOf } from './puzzle.js';
 
 // Thinks beside the game, so the picture never stops. An old tablet without that thinks here.
 function createThinker() {
@@ -50,6 +48,21 @@ function createThinker() {
     dispose: () => worker?.terminate(),
   };
 }
+// A sensible move for the hand to show: something for nothing, or a piece that comes out. Never a walk with the king.
+const WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 },
+  OUT = { p: 1.2, n: 1.5, b: 1.3, r: 0.3, q: 0.2, k: -1 };
+export function bestOf(game, moves) {
+  const them = game.turn() === 'w' ? 'b' : 'w',
+    value = ({ from, to, san, captured }) => {
+      const { type } = game.get(from),
+        risk = game.isAttacked(to, them) ? WORTH[type] + (type === 'k' ? 9 : 0) : 0,
+        middle = 3.5 - Math.abs('abcdefgh'.indexOf(to[0]) - 3.5),
+        home = /[18]/.test(from[1]) || (type === 'p' && /[de]/.test(from[0]) && /[27]/.test(from[1]));
+      if (san.includes('#')) return 100;
+      return (WORTH[captured] ?? 0) - risk + (home ? OUT[type] : 0) + (san.startsWith('O-O') ? 3 : 0) + middle * 0.12;
+    };
+  return moves.reduce((best, one) => (value(one) > value(best) ? one : best), moves[0]);
+}
 export function chessGame(ctx) {
   let game = null,
     held = null,
@@ -57,7 +70,7 @@ export function chessGame(ctx) {
     round = 0;
   const thinker = createThinker(),
     { save, store, say, sfx, soon, ui, done } = ctx,
-    table = () => ctx.world().board('chess'),
+    table = () => ctx.world().board,
     alone = () => save().chess.rival === 'dino',
     moves = () => save().chess.moves,
     mine = () => game.turn() === 'w' || !alone(),
@@ -108,11 +121,11 @@ export function chessGame(ctx) {
       const won = who === 1 || (who && !alone());
       if (who) table().jump([king(who === 1 ? 'w' : 'b')]);
       ctx.world().cheer(who === 1);
-      if (won) ctx.world().sparkle('chess', [king(who === 1 ? 'w' : 'b'), 27, 36], 18);
+      if (won) ctx.world().sparkle([king(who === 1 ? 'w' : 'b'), 27, 36], 18);
       sfx(won ? 'levelup-big' : 'chime');
       if (!who) say(SAY.chessDraw);
       else if (alone()) say(who === 1 ? SAY.chessWin : SAY.chessLose);
-      else say(who === 1 ? SAY.white : SAY.blue);
+      else say(who === 1 ? SAY.gold : SAY.blue);
       ui({ end: true, turn: who, how: !who ? 'draw' : won ? 'win' : 'dino' });
       done(who === 1);
     });
@@ -126,8 +139,10 @@ export function chessGame(ctx) {
     if (!move.ok) return false;
     held = null;
     store({ ...save(), chess: { ...save().chess, moves: [...moves(), move.move] } });
-    show({ move: queen ? null : { from: placeOf(from), to: placeOf(to) }, hop: kind === 'n' });
+    show({ move: queen ? null : { from: placeOf(from), to: placeOf(to) }, hop: kind === 'n' || taken });
     sfx(taken ? 'pop' : 'clank');
+    if (taken) soon(430, () => ctx.world().sparkle([placeOf(to)], 14));
+    if (taken && side === 'b') ctx.world().cheer(false, 0.9);
     const status = getChessStatus(game);
     over = status.gameOver ? status : null;
     lit();
@@ -144,7 +159,7 @@ export function chessGame(ctx) {
     if (over || mine()) return;
     round += 1;
     const now = round;
-    ctx.world().nod();
+    ctx.world().think();
     const ask = {
       history: moves(),
       difficulty: DEPTH[save().chess.level],
@@ -160,16 +175,16 @@ export function chessGame(ctx) {
       });
     });
   }
-  function start() {
+  function start(fresh = true) {
     round += 1;
     over = null;
     held = null;
     game = replayChessHistory(moves()).game;
     table().lay(8);
-    show();
+    show({ fresh });
     lit();
     tell();
-    ui({ end: false, rival: save().chess.rival });
+    ui({ end: false, how: null, rival: save().chess.rival, goal: { kind: 'chess', piece: 'king', left: 0 } });
     go();
   }
   return {
@@ -177,7 +192,18 @@ export function chessGame(ctx) {
       say(SAY.chess);
       start();
     },
-    next: start,
+    // What a finger may pick up and carry.
+    lift(i) {
+      if (over || !mine() || i === null || game.get(nameOf(i))?.color !== game.turn()) return null;
+      if (!legalMovesFrom(game, nameOf(i)).length) return null;
+      held = i;
+      lit();
+      return i;
+    },
+    drop(cell) {
+      if (over || !mine() || held === null || cell === null) return;
+      if (legalMovesFrom(game, nameOf(held)).some(({ to }) => placeOf(to) === cell)) play(nameOf(held), nameOf(cell));
+    },
     tap({ cell, piece }) {
       if (over || !mine()) return;
       const can = held === null ? [] : legalMovesFrom(game, nameOf(held)).map(({ to }) => placeOf(to)),
@@ -234,12 +260,8 @@ export function chessGame(ctx) {
     ask: () => say(SAY.chess),
     help() {
       if (over || !mine()) return null;
-      if (held !== null) {
-        const all = legalMovesFrom(game, nameOf(held));
-        return { cell: placeOf((all.find((one) => one.captured) ?? all[0]).to) };
-      }
-      const all = listLegalMoves(game);
-      return { cell: placeOf((all.find((one) => one.captured) ?? all.find((one) => /[de]2/.test(one.from)) ?? all[0]).from) };
+      if (held !== null) return placeOf(bestOf(game, legalMovesFrom(game, nameOf(held))).to);
+      return placeOf(bestOf(game, listLegalMoves(game)).from);
     },
     leave() {
       round += 1;

@@ -30,7 +30,7 @@ export const GUIDE_LINES = Object.freeze({
   trainLand: 'Hooray! Everyone is home. Let’s build in a new land!',
   make10: 'Fill the empty rings to make ten!',
   astronaut: 'Let’s go for a spacewalk! Tap where you want to fly.',
-  chess: 'Let’s play chess! It is you against the computer.',
+  chess: 'Welcome to the chess kingdom!',
   writingdesk: 'Let’s write a postcard from space!',
   solar: 'Where shall we fly? Tap a planet!',
   home: 'What shall we play? Tap a picture!',

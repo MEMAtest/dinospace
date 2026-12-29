@@ -1,13 +1,12 @@
 // What the Games Table remembers for each boy, and how the games grow with him. No pictures here.
 import { replayChessHistory } from '../../../data/chessGameRules.js';
 import { result } from './threeRow.js';
-import { BOARDS, PIECES } from './starChess.js';
+import { BOARDS, PIECES } from '../chess/starChess.js';
 import { GRIDS, makeGrid } from './toyGrid.js';
 
 const VERSION = 1,
   TOP = 2,
   whole = (n, low = 0, high = 99999) => Number.isInteger(n) && n >= low && n <= high;
-export const DEPTH = Object.freeze(['beginner', 'growing', 'challenge']);
 // Askia has the small grids, Amari starts one step up and goes on to the big ones.
 export const gridRange = (little) => (little ? [0, 2] : [1, GRIDS.length - 1]);
 export const emptyTable = (little = false) => ({
@@ -16,6 +15,7 @@ export const emptyTable = (little = false) => ({
   games: 0,
   row: { level: 0, run: 0, first: 1, board: null },
   grid: { level: gridRange(little)[0], run: 0, now: null },
+  // From when chess was played here too. It has its own place now, and takes these with it (chess/chessPlan.js).
   stars: {},
   chess: { level: 0, run: 0, moves: [], rival: 'dino' },
 });
@@ -44,20 +44,6 @@ export function endGrid(save, slips, little) {
 }
 export const startGrid = (save, random) =>
   save.grid.now ? save : { ...save, grid: { ...save.grid, now: makeGrid(save.grid.level, random) } };
-export const endStars = (save, piece) => ({
-  ...save,
-  games: save.games + 1,
-  stars: { ...save.stars, [piece]: Math.min(BOARDS, (save.stars[piece] ?? 0) + 1) },
-});
-export const knows = (save, piece) => (save.stars[piece] ?? 0) >= BOARDS;
-// The piece to learn next, or null when he knows them all.
-export const nextPiece = (save) => PIECES.find((piece) => !knows(save, piece)) ?? null;
-export function endChess(save, who) {
-  const change =
-    save.chess.rival === 'dino' ? step(save.chess.level, save.chess.run, who === 1 ? 1 : who === 2 ? -1 : 0, TOP) : {};
-  return { ...save, games: save.games + 1, chess: { ...save.chess, ...change, moves: [] } };
-}
-
 // ---- the save ----------------------------------------------------------------------------------
 const list = (v, n, ok) => Array.isArray(v) && v.length === n && v.every(ok);
 function mendGrid(now) {

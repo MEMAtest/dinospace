@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Undo2, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
 import { useWholeTaps } from '../../shared/useWholeTaps.js';
@@ -7,14 +7,13 @@ import HandHint from '../../little/HandHint.jsx';
 import { keepVoices } from '../../../data/keepVoices.js';
 import { useLift } from '../dinos/useLift.js';
 import { useTalk } from '../dinos/useTalk.js';
-import { BOARDS } from './starChess.js';
 import { TOYS } from './toyGrid.js';
 import { TABLE_LINES } from './tableWords.js';
 import { boardIds, createTableWorld } from './tableWorld.js';
 import { useTable } from './useTable.js';
 import './gamesTable.css';
 
-const NAMES = { row: 'Tic-Tac-Toe', grid: 'Sudoku', stars: 'Star path', chess: 'Chess' };
+const NAMES = { row: 'Tic-Tac-Toe', grid: 'Sudoku' };
 const ARROWS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: 'up', ArrowDown: 'down' };
 
 function Game(props) {
@@ -32,7 +31,7 @@ function Game(props) {
     onPhaseChange,
   } = props;
   const little = !bigKid,
-    ids = useMemo(() => boardIds(kind, little), [kind, little]),
+    ids = useMemo(() => boardIds(kind), [kind]),
     reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
   const host = useRef(null),
     world = useRef(null),
@@ -66,7 +65,7 @@ function Game(props) {
       });
       canvas.table = made;
       world.current = made;
-      const both = [...made.faces(), ...(ids.length > 1 ? [made.picture('wn'), made.picture('wk')] : [])];
+      const both = made.faces();
       queueMicrotask(() => {
         setFaces(both);
         setReady(true);
@@ -98,16 +97,11 @@ function Game(props) {
     }),
     scene = `${ui.open}-${ui.round}-${ui.end}`;
 
-  // His game is there at once. Chess has one more board, where he learns how each piece moves.
-  const home = ids[0],
-    more = ids[1];
+  // His game is there at once.
+  const home = ids[0];
   useEffect(() => {
     if (ready) queueMicrotask(() => open(home));
   }, [home, open, ready]);
-  const goto = (id) => {
-    playSfx?.('pop');
-    open(id);
-  };
   // The picture keeps clear of the buttons.
   useEffect(() => {
     if (!ready) return undefined;
@@ -129,18 +123,15 @@ function Game(props) {
     eye.observe(box);
     if (tray.current) eye.observe(tray.current);
     return () => eye.disconnect();
-  }, [ready, ui.open, ui.tray, ui.shelf]);
+  }, [ready, ui.open, ui.tray]);
 
   // ---- if he stops for a while, a hand shows one thing that he can do. It never does it for him. ------
   const active = ready && !broken && ui.open && !ui.end;
   useEffect(() => {
     if (!active) return undefined;
-    const timer = setTimeout(
-      () => {
-        if (!document.querySelector('[role="dialog"][aria-modal="true"]')) setHint(act('help') ?? null);
-      },
-      ui.open === 'chess' ? 14000 : 7000,
-    );
+    const timer = setTimeout(() => {
+      if (!document.querySelector('[role="dialog"][aria-modal="true"]')) setHint(act('help') ?? null);
+    }, 7000);
     return () => clearTimeout(timer);
   }, [act, active, touches, scene, ui.turn, ui.open]);
   const [was, setWas] = useState(scene);
@@ -174,10 +165,6 @@ function Game(props) {
     if (at) act('tap', at);
   });
   const keys = (event) => {
-    if (event.key === 'Escape' && ui.open && ui.open !== home) {
-      goto(home);
-      return;
-    }
     if (!ui.open || ui.end || event.target.closest('button')) return;
     const board = world.current?.board(ui.open),
       n = board?.size() ?? 0,
@@ -216,18 +203,18 @@ function Game(props) {
       setTimeout(() => setOff(null), 500);
     }
   });
-  const two = ui.open === 'row' || ui.open === 'chess';
+  const two = ui.open === 'row';
 
   return (
     <div className="gt-game" data-board-focus="" data-open={ui.open ?? 'none'} data-ready-game={ready || undefined}>
       <header className="little-focus-header game-back-bar">
-        <GameBackButton onClick={ui.open && ui.open !== home ? () => goto(home) : onBack} label="Back" />
+        <GameBackButton onClick={onBack} label="Back" />
         <h1 className="sr-only">{NAMES[home]}</h1>
         {two && (
           <p className="gt-turns" role="img" aria-label={ui.turn === 2 ? 'The other one plays now' : 'You play now'}>
             {[1, 2].map((n) => (
               <span key={n} data-now={ui.turn === n || undefined} data-side={n} data-game={ui.open}>
-                <i aria-hidden="true">{ui.open === 'row' ? ['🦕', '🚀'][n - 1] : '♟'}</i>
+                <i aria-hidden="true">{['🦕', '🚀'][n - 1]}</i>
               </span>
             ))}
           </p>
@@ -266,17 +253,6 @@ function Game(props) {
           <span aria-hidden="true">👂</span>
           <Volume2 aria-hidden="true" />
         </button>
-        {more && ui.open && (
-          <button
-            type="button"
-            className="gt-learn"
-            onClick={() => goto(ui.open === home ? more : home)}
-            aria-label={ui.open === home ? 'Learn how the pieces move' : 'Play chess'}
-          >
-            <img src={faces[ui.open === home ? 2 : 3]} alt="" draggable={false} />
-            <i aria-hidden="true">{ui.open === home ? '⭐' : '▶'}</i>
-          </button>
-        )}
         {two && (
           <button
             type="button"
@@ -293,19 +269,6 @@ function Game(props) {
             ) : (
               <img src={faces[1]} alt="" draggable={false} data-who={ui.rival} />
             )}
-          </button>
-        )}
-        {ui.open === 'chess' && ui.back && !ui.end && (
-          <button
-            type="button"
-            className="gt-undo"
-            onClick={() => {
-              touched();
-              act('undo');
-            }}
-            aria-label="Take the move back"
-          >
-            <Undo2 aria-hidden="true" />
           </button>
         )}
         {ui.end && ui.how && (
@@ -330,30 +293,6 @@ function Game(props) {
             ))}
           </div>
         )}
-        {ui.shelf && (
-          <div ref={tray} className="gt-tray gt-shelf" data-n={ui.shelf.length}>
-            {ui.shelf.map(({ id, src }) => (
-              <button
-                key={id}
-                type="button"
-                data-now={ui.piece === id || undefined}
-                aria-label={id}
-                aria-pressed={ui.piece === id}
-                onClick={() => {
-                  touched();
-                  act('choose', id);
-                }}
-              >
-                <img src={src} alt="" draggable={false} />
-                <i aria-hidden="true">
-                  {Array.from({ length: BOARDS }, (_, n) => (
-                    <u key={n} data-got={n < (ui.known[id] ?? 0) || undefined} />
-                  ))}
-                </i>
-              </button>
-            ))}
-          </div>
-        )}
         {ui.end && (
           <button type="button" className="gt-go" data-keep-going="round" onClick={next} aria-label="Play the next one">
             <ArrowRight aria-hidden="true" />
@@ -373,6 +312,5 @@ const board = (kind) =>
   function Board(props) {
     return <Game key={props.playerId} kind={kind} {...props} />;
   };
-export const ChessTable = board('chess');
 export const SudokuTable = board('sudoku');
 export const RowTable = board('tictactoe');

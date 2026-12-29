@@ -13,9 +13,8 @@ import { createPieces } from './tablePieces.js';
 
 const HALF = WIDE / 2 + FRAME,
   FOV = 30;
-// The boards of each game. The first one is where it starts; the little one learns the chess pieces before he plays.
-export const boardIds = (kind, little) =>
-  ({ sudoku: ['grid'], tictactoe: ['row'] })[kind] ?? (little ? ['stars'] : ['chess', 'stars']);
+// The board of each game.
+export const boardIds = (kind) => ({ sudoku: ['grid'], tictactoe: ['row'] })[kind];
 
 export function createTableWorld(canvas, { ids, who = 'amari', reduced = false, onLost } = {}) {
   const stage = createStage(canvas, { reduced, onLost, reach: 8, tick: (dt, clock) => tick(dt, clock) }),
@@ -54,7 +53,7 @@ export function createTableWorld(canvas, { ids, who = 'amari', reduced = false, 
   // Beside the board on a wide screen, behind it on a tall one.
   const wideOne = () => stage.size.width > stage.size.height * 1.15,
     seat = () => (wideOne() ? [HALF + 1.4, -1.6] : [0, -HALF - 1.45]),
-    two = () => open === 'row' || open === 'chess';
+    two = () => open === 'row';
   function aim() {
     const { width, height } = stage.size,
       now = [width, height, open, ...Object.values(free)].join();
@@ -63,7 +62,7 @@ export function createTableWorld(canvas, { ids, who = 'amari', reduced = false, 
     const points = [];
     for (const x of [-HALF, HALF]) for (const z of [-HALF, HALF]) points.push(new Vector3(x, 0, z));
     // What stands in the last row must not be cut off.
-    for (const x of [-1, 1]) points.push(new Vector3(x * WIDE * 0.45, open === 'chess' ? 1.2 : 1.9, -WIDE * 0.42));
+    for (const x of [-1, 1]) points.push(new Vector3(x * WIDE * 0.45, 1.9, -WIDE * 0.42));
     if (two()) {
       const [x, z] = seat();
       points.push(new Vector3(x + 1.2, 0, z), new Vector3(x - 1.2, 0, z), new Vector3(x, 2.5, z));
@@ -72,7 +71,7 @@ export function createTableWorld(canvas, { ids, who = 'amari', reduced = false, 
       points,
       mid: new Vector3(0, 0, 0),
       way: 0,
-      lean: { grid: 1.05, chess: 0.93 }[open] ?? 0.93,
+      lean: open === 'grid' ? 1.05 : 0.93,
       fov: FOV,
       aspect: width / height,
       free,

@@ -59,9 +59,11 @@ export function buildGuest(k, id, hat = null) {
 const size = new Box3(),
   span = new Vector3();
 // A guest who can stand, walk, jump and shake his head. `sprite` in the world is this whole group.
-export function makeGuest(k, id, hat, solid, glow) {
+export const makeGuest = (k, id, hat, solid, glow) => guestOf(buildGuest(k, id, hat), solid, glow);
+// The same for somebody who was built elsewhere, facing +x.
+export function guestOf(built, solid, glow) {
   const all = new Group(),
-    body = bake(buildGuest(k, id, hat), solid, glow);
+    body = bake(built, solid, glow);
   size.setFromObject(body).getSize(span);
   const big = 1 / Math.min(2.02, Math.max(1.72, span.y));
   body.scale.setScalar(big);

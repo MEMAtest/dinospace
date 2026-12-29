@@ -10,8 +10,7 @@ export const FRAME = 0.62; // how wide the frame is around the squares
 const LOOKS = {
   row: { frame: '#2446b8', a: '#4a76ee', b: '#3c66e0', gap: 0.2, corner: 0.28 },
   grid: { frame: '#6d3fd6', a: '#ffffff', b: '#d9ccff', gap: 0.075, corner: 0.16 },
-  stars: { frame: '#12875f', a: '#f1fbe2', b: '#8fd67c', gap: 0.05, corner: 0.1 },
-  chess: { frame: '#1f3a9e', a: '#f2d7a4', b: '#a55f2e', gap: 0.018, corner: 0.035 },
+  chess: { frame: '#1f3a9e', a: '#fdf3dc', b: '#45a88d', gap: 0.02, corner: 0.05 },
 };
 const RICH = '#ffbe2e';
 const LIGHTS = {
@@ -25,12 +24,14 @@ const LIGHTS = {
   win: ['tile', '#ffcf2e', 0.9],
   last: ['tile', '#ffe27a', 0.55],
   at: ['ring', '#24305c', 0.9],
+  watch: ['tile', '#ff4d5e', 0.84], // somebody is looking at this place
 };
 
 // How tall a piece is, and how far it reaches to the side: a finger must be on the piece itself.
-const BODY = { p: [0.87, 0.22], r: [0.85, 0.28], n: [1.05, 0.3], b: [1.12, 0.22], q: [1.18, 0.25], k: [1.42, 0.25] };
+const BODY = { p: [0.92, 0.26], r: [0.98, 0.3], n: [1.12, 0.32], b: [1.16, 0.27], q: [1.24, 0.29], k: [1.42, 0.3] };
 
-export function createBoard(stage, pieces, id, gold) {
+// `dress` may put more around the frame of a board: walls and towers.
+export function createBoard(stage, pieces, id, gold, dress = null) {
   const { k, solid, glow, own, reduced } = stage,
     look = LOOKS[id],
     root = new Group(),
@@ -60,7 +61,8 @@ export function createBoard(stage, pieces, id, gold) {
     cell = 1,
     grown = 0,
     want = 0,
-    held = null; // the piece that he has picked up
+    held = null, // the piece that he has picked up
+    carried = null; // the piece under his finger
 
   const spot = (i, up = 0) =>
     new Vector3(((i % size) + 0.5) * cell - WIDE / 2, HIGH + 0.035 + up, (Math.floor(i / size) + 0.5) * cell - WIDE / 2);
@@ -79,10 +81,13 @@ export function createBoard(stage, pieces, id, gold) {
       rich = new Group(),
       all = WIDE + FRAME * 2;
     // A thick frame, a gold line around its foot, and gold under the squares that shows between them.
-    slab(k, g, all, 0.62, look.frame, 0, HIGH - 0.02, 0, { corner: 0.55, edge: 0.17 });
-    slab(k, rich, all + 0.1, 0.16, RICH, 0, HIGH - 0.32, 0, { corner: 0.6, edge: 0.07 });
+    if (dress) dress(k, g, rich);
+    else {
+      slab(k, g, all, 0.62, look.frame, 0, HIGH - 0.02, 0, { corner: 0.55, edge: 0.17 });
+      slab(k, rich, all + 0.1, 0.16, RICH, 0, HIGH - 0.32, 0, { corner: 0.6, edge: 0.07 });
+    }
     slab(k, rich, WIDE + 0.2, 0.1, RICH, 0, HIGH + 0.015, 0, { corner: 0.16, edge: 0.04 });
-    for (const x of [-1, 1])
+    for (const x of dress ? [] : [-1, 1])
       for (const z of [-1, 1]) {
         const stud = k.ball(rich, 0.15, RICH, (x * (WIDE + FRAME)) / 2, HIGH - 0.02, (z * (WIDE + FRAME)) / 2);
         stud.scale.y = 0.6;
@@ -107,14 +112,22 @@ export function createBoard(stage, pieces, id, gold) {
     one.userData.at = i;
   };
   // Shows what is on the board. What was there already goes to its new place instead of coming anew.
-  function show(kinds, { move = null, hop = false, quick = false } = {}) {
+  // `fresh` is a new board: everything comes from above.
+  function show(kinds, { move = null, hop = false, quick = false, fresh = false } = {}) {
+    if (fresh) {
+      [...here.values(), ...leaving].forEach((one) => one.removeFromParent());
+      here.clear();
+      leaving.clear();
+      carried = null;
+    }
     const free = new Map(here),
       next = new Map(),
       need = [];
     const send = (one, i) => {
       next.set(i, one);
       const u = one.userData;
-      if (u.at !== i) Object.assign(u, { from: one.position.clone(), to: spot(i), t: quick ? 1 : 0, hop, drop: false, at: i });
+      if (u.at !== i)
+        Object.assign(u, { from: one.position.clone(), to: spot(i), t: quick ? 1 : 0, hop, drop: false, at: i, back: null });
     };
     const moved = move && free.get(move.from);
     if (moved && moved.userData.kind === kinds[move.to]) {
@@ -137,9 +150,14 @@ export function createBoard(stage, pieces, id, gold) {
         send(old[1], i);
         return;
       }
-      const one = pieces.get(kinds[i]);
+      const one = pieces.get(kinds[i], size === 8);
       put(one, i);
-      Object.assign(one.userData, { to: spot(i), from: spot(i, 2.4), t: quick ? 1 : 0, drop: true });
+      Object.assign(one.userData, {
+        to: spot(i),
+        from: spot(i, 2.4),
+        t: quick ? 1 : fresh ? -(next.size % 40) * 0.03 : 0,
+        drop: true,
+      });
       if (!quick) one.position.copy(one.userData.from);
       root.add(one);
       next.set(i, one);
@@ -186,7 +204,7 @@ export function createBoard(stage, pieces, id, gold) {
     });
     next.forEach(({ kind, x, z }, id) => {
       if (taken.has(id)) return;
-      const one = pieces.get(kind);
+      const one = pieces.get(kind, size === 8);
       one.position.set(x, HIGH - 0.02, z);
       one.userData.big = quick ? 1 : -0.6; // it comes when the piece on the board has gone
       one.scale.setScalar(0.001);
@@ -207,6 +225,30 @@ export function createBoard(stage, pieces, id, gold) {
     size: () => size,
     hold(i) {
       held = i;
+    },
+    // The piece at `i` follows his finger over the board, until it is let go.
+    carry(i, ray) {
+      const one = here.get(i),
+        far = (HIGH + 0.35 - ray.origin.y) / ray.direction.y;
+      if (!one || far <= 0) return;
+      carried = { one, at: i, p: ray.direction.clone().multiplyScalar(far).add(ray.origin) };
+      const edge = WIDE / 2 + FRAME;
+      carried.p.x = clamp(carried.p.x, -edge, edge);
+      carried.p.z = clamp(carried.p.z, -edge, edge);
+    },
+    letGo() {
+      if (!carried) return;
+      const { one, at } = carried,
+        u = one.userData;
+      carried = null;
+      // It was not a place where it can go: back to its own.
+      if (u.at === at && u.t >= 1) Object.assign(u, { from: one.position.clone(), to: spot(at), t: 0, hop: false, drop: false });
+    },
+    // It goes to a place and is chased away again.
+    bounce(from, to) {
+      const one = here.get(from);
+      if (one)
+        Object.assign(one.userData, { from: one.position.clone(), to: spot(to), t: 0, hop: true, drop: false, back: spot(from) });
     },
     // The ring that the arrow keys move.
     cursor(i) {
@@ -274,14 +316,22 @@ export function createBoard(stage, pieces, id, gold) {
       root.scale.setScalar(Math.max(0.01, smooth(grown)));
       here.forEach((one) => {
         const u = one.userData;
+        if (carried?.one === one) {
+          one.position.lerp(carried.p, Math.min(1, dt * 26));
+          one.scale.setScalar(cell * 1.18);
+          one.rotation.z = clamp((carried.p.x - one.position.x) * -0.7, -0.35, 0.35);
+          return;
+        }
         if (u.t < 1) {
           u.t = Math.min(1, u.t + dt / (reduced ? 0.12 : u.drop ? 0.42 : 0.5));
-          const e = u.drop ? u.t * u.t : smooth(u.t);
+          one.visible = u.t > 0;
+          const e = u.t <= 0 ? 0 : u.drop ? u.t * u.t : smooth(u.t);
           one.position.lerpVectors(u.from, u.to, e);
           if (!u.drop) one.position.y += Math.sin(e * Math.PI) * cell * (u.hop ? 1.3 : 0.28);
           if (u.t === 1) {
             u.land = 0.25;
             u.done = true;
+            if (u.back) Object.assign(u, { from: one.position.clone(), to: u.back, t: 0, back: null });
           }
         }
         u.land = Math.max(0, (u.land ?? 0) - dt);

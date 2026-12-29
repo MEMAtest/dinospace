@@ -12,17 +12,12 @@ import {
   onlyOne,
   simple,
 } from '../src/components/games/gamestable/toyGrid.js';
-import { BOARDS, PIECES, makeBoard, movesFor, reachesAll, solve } from '../src/components/games/gamestable/starChess.js';
 import {
   emptyTable,
-  endChess,
   endGrid,
   endRow,
-  endStars,
   gridRange,
-  knows,
   mendTable,
-  nextPiece,
   readTable,
   startGrid,
   writeTable,
@@ -85,34 +80,6 @@ test('every toy puzzle has one answer, and gaps enough', () => {
   });
 });
 
-test('every star board can be finished by following the hand, with real chess moves', () => {
-  for (const little of [true, false])
-    for (const piece of PIECES)
-      for (let n = 0; n < BOARDS; n += 1)
-        for (let seed = 1; seed < 25; seed += 1) {
-          const board = makeBoard(piece, n, little, dice(seed * 13 + n));
-          let at = board.start,
-            stars = board.stars,
-            steps = 0;
-          assert.ok(!stars.includes(at) && !board.rocks.includes(at));
-          assert.equal(new Set(stars).size, stars.length);
-          while (stars.length) {
-            const step = solve(board, at, stars);
-            assert.ok(step && movesFor({ ...board, stars }, at).includes(step.to), `${piece} ${n} ${seed}`);
-            at = step.to;
-            stars = stars.filter((one) => one !== at);
-            steps += 1;
-            assert.ok(steps < 60);
-          }
-        }
-  assert.deepEqual(
-    movesFor({ size: 5, piece: 'knight' }, 12).sort((a, b) => a - b),
-    [1, 3, 5, 9, 15, 19, 21, 23],
-  );
-  assert.deepEqual(movesFor({ size: 4, piece: 'pawn', stars: [8, 9] }, 12), [9], 'a pawn takes slanting and is stopped in front');
-  assert.deepEqual(movesFor({ size: 4, piece: 'rook', rocks: [4], stars: [2] }, 0), [1, 2]);
-});
-
 test('the games grow with him and come back when they were hard', () => {
   let save = emptyTable(false);
   save = endRow(endRow(save, 1, false), 1, false);
@@ -126,11 +93,6 @@ test('the games grow with him and come back when they were hard', () => {
   for (let i = 0; i < 12; i += 1) small = endRow(small, 1, true);
   assert.equal(small.row.level, 1);
   assert.equal(small.row.first, 1);
-  let stars = emptyTable(false);
-  for (let i = 0; i < BOARDS; i += 1) stars = endStars(stars, nextPiece(stars));
-  assert.ok(knows(stars, 'rook'));
-  assert.equal(nextPiece(stars), 'bishop');
-  assert.deepEqual(endChess({ ...stars, chess: { ...stars.chess, moves: [{ from: 'e2', to: 'e4' }] } }, 1).chess.moves, []);
 });
 
 test('a game half way is still there tomorrow, and a bad save never breaks the table', () => {
@@ -177,15 +139,9 @@ test('the lines are short', () => {
   TABLE_LINES.forEach((line) => assert.ok(line.split(' ').length <= 16, line));
 });
 
-test('every star can be fetched, whichever he takes first, and no toy puzzle needs a guess', () => {
+test('no toy puzzle needs a guess', () => {
   let seed = 7;
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (const piece of PIECES)
-    for (let n = 0; n < 3; n += 1)
-      for (let go = 0; go < 400; go += 1) {
-        const board = makeBoard(piece, n, false, random);
-        assert.ok(piece === 'pawn' ? solve(board) : reachesAll(board), `${piece} ${n}`);
-      }
   GRIDS.forEach((shape, level) => {
     for (let go = 0; go < 40; go += 1) {
       const { cells, full } = makeGrid(level, random);

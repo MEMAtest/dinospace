@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
-import { chessGame } from './chessGame.js';
 import { gridGame } from './gridGame.js';
 import { rowGame } from './rowGame.js';
-import { starGame } from './starGame.js';
 import { readTable, writeTable } from './tablePlan.js';
 
-const MAKE = { row: rowGame, grid: gridGame, stars: starGame, chess: chessGame },
-  CLEAR = { end: false, turn: 0, tray: null, shelf: null, left: [], known: {}, piece: null, back: false, how: null };
+const MAKE = { row: rowGame, grid: gridGame },
+  CLEAR = { end: false, turn: 0, tray: null, left: [], how: null };
 
 // Which board he plays on, and what the buttons around it show. Each game keeps its own rules.
-// `kind` is the picture on the shelf that he touched: chess, sudoku or tictactoe.
+// `kind` is the picture on the shelf that he touched: sudoku or tictactoe.
 export function useTable({ kind, playerId, little, world, ready, talk, playSfx, onCelebrate, onGameEvent }) {
   const [ui, setUi] = useState({ open: null, round: 0, rival: 'dino', ...CLEAR }),
     save = useRef(null),
@@ -68,8 +66,7 @@ export function useTable({ kind, playerId, little, world, ready, talk, playSfx, 
       stop();
       playing.current?.leave?.();
       playing.current = games.current[id];
-      const { rival, chess } = save.current;
-      world.current.open(id, id === 'chess' ? chess.rival : rival);
+      world.current.open(id, save.current.rival);
       setUi((was) => ({ ...was, ...CLEAR, open: id, round: was.round + 1 }));
       playing.current.enter();
     },

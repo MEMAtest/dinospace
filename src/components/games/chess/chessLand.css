@@ -1,0 +1,328 @@
+.cl-game {
+  --gap: clamp(8px, 1.6vmin, 16px);
+  --big: clamp(60px, 13vmin, 104px);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  background: #a9d2ff;
+  color: #24305c;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.cl-game button {
+  touch-action: manipulation;
+}
+.cl-game button:focus-visible,
+.cl-stage:focus-visible {
+  outline: 5px solid #facc15;
+  outline-offset: -3px;
+}
+.cl-game .little-focus-header {
+  max-width: none;
+  gap: clamp(6px, 1.2vw, 16px);
+}
+.cl-round {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  margin-left: auto;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #cfdcf5;
+}
+.cl-goal,
+.cl-turns {
+  display: flex;
+  align-items: center;
+  margin: 0 auto;
+}
+.cl-goal + .cl-round,
+.cl-turns + .cl-round {
+  margin-left: 0;
+}
+.cl-goal {
+  gap: 12px;
+  height: 52px;
+  padding: 0 16px 0 8px;
+  border-radius: 26px;
+  background: #fff;
+  border: 3px solid #facc15;
+}
+.cl-goal span {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.cl-goal img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+.cl-goal b {
+  font: normal 26px/1 system-ui;
+}
+.cl-goal em {
+  margin-left: 4px;
+  min-width: 26px;
+  font: 900 24px/1 system-ui;
+}
+.cl-turns {
+  gap: 10px;
+}
+.cl-turns span {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 50px;
+  border-radius: 18px;
+  background: #ffffff99;
+  opacity: 0.55;
+  transition: scale 0.2s;
+}
+.cl-turns span[data-now] {
+  background: #fff;
+  opacity: 1;
+  scale: 1.1;
+  box-shadow: 0 0 0 4px #facc15;
+}
+.cl-turns img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  scale: 1.2;
+}
+.cl-words {
+  margin: 0;
+  padding: 6px 14px;
+  min-height: 38px;
+  background: #fffef6;
+  text-align: center;
+  font-size: clamp(17px, 3vmin, 24px);
+  font-weight: 700;
+}
+.cl-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  overflow: clip;
+  touch-action: none;
+  outline: none;
+}
+.cl-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.cl-mark {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  pointer-events: none;
+}
+
+/* ---- the map ---- */
+.cl-game .cl-island {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 40%;
+  background: none;
+  z-index: 2;
+}
+.cl-island:active {
+  background: #ffffff40;
+}
+.cl-pips {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-style: normal;
+}
+.cl-pips u {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #c9d3ea;
+  text-decoration: none;
+}
+.cl-pips u[data-got] {
+  background: #ffb800;
+  box-shadow: inset 0 -2px 0 #d98a00;
+}
+.cl-island .cl-pips {
+  position: absolute;
+  left: 50%;
+  top: var(--foot, 88%);
+  translate: -50% -50%;
+  padding: 6px 10px;
+  border-radius: 99px;
+  background: #fffef6;
+  box-shadow: 0 3px 8px #0003;
+}
+.cl-island[data-next] .cl-pips {
+  box-shadow:
+    0 0 0 4px #facc15,
+    0 4px 12px #0004;
+}
+
+/* ---- the buttons around the board ---- */
+.cl-game .cl-ask,
+.cl-game .cl-side,
+.cl-game .cl-undo {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--big);
+  height: var(--big);
+  border-radius: 28%;
+  background: #fffef6;
+  border: clamp(4px, 0.8vmin, 7px) solid #fff;
+  box-shadow: 0 5px 14px #0003;
+  z-index: 3;
+}
+.cl-game .cl-ask {
+  left: var(--gap);
+  top: var(--gap);
+  border-color: #facc15;
+}
+.cl-game .cl-side {
+  right: var(--gap);
+  top: var(--gap);
+  overflow: hidden;
+}
+.cl-side img {
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+}
+.cl-game .cl-undo {
+  left: var(--gap);
+  bottom: var(--gap);
+}
+.cl-undo svg {
+  width: 56%;
+  height: 56%;
+  stroke-width: 3;
+}
+.cl-ask span {
+  font-size: calc(var(--big) * 0.52);
+  line-height: 1;
+}
+.cl-ask svg {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  width: 26px;
+  height: 26px;
+  padding: 4px;
+  border-radius: 50%;
+  background: #2f7df0;
+  color: #fff;
+}
+/* How it ended, for somebody who cannot read. */
+.cl-game .cl-how {
+  position: absolute;
+  left: var(--gap);
+  bottom: var(--gap);
+  display: grid;
+  place-items: center;
+  width: clamp(76px, 20vmin, 160px);
+  aspect-ratio: 1;
+  margin: 0;
+  border-radius: 50%;
+  background: #fffef6;
+  border: clamp(5px, 1vmin, 9px) solid #facc15;
+  box-shadow: 0 8px 22px #0004;
+  font-size: clamp(42px, 11vmin, 90px);
+  line-height: 1;
+  z-index: 3;
+  pointer-events: none;
+  animation: cl-in 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.cl-game .cl-go {
+  position: absolute;
+  right: clamp(10px, 2vw, 36px);
+  bottom: clamp(14px, 4vmin, 44px);
+  display: grid;
+  place-items: center;
+  width: clamp(88px, 20vmin, 150px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #22c55e;
+  border: clamp(5px, 1.1vmin, 9px) solid #fff;
+  color: #fff;
+  box-shadow:
+    0 8px 0 #15803d,
+    0 14px 26px #0004;
+  animation: cl-beat 1.4s ease-in-out infinite;
+  z-index: 4;
+}
+.cl-go svg {
+  width: 62%;
+  height: 62%;
+  stroke-width: 3.5;
+}
+.cl-go:active,
+.cl-ask:active,
+.cl-side:active,
+.cl-undo:active {
+  scale: 0.95;
+}
+.cl-broken {
+  position: absolute;
+  inset: 30% 10% auto;
+  padding: 24px;
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+  font-size: 22px;
+  z-index: 4;
+}
+@media (max-width: 480px) {
+  .cl-game .little-focus-header {
+    gap: 5px;
+  }
+  .cl-goal {
+    gap: 7px;
+    padding: 0 10px 0 4px;
+  }
+  .cl-goal img {
+    width: 38px;
+    height: 38px;
+  }
+  .cl-goal .cl-pips u {
+    width: 9px;
+    height: 9px;
+  }
+  .cl-island .cl-pips {
+    padding: 5px 8px;
+    gap: 3px;
+  }
+  .cl-island .cl-pips u {
+    width: 10px;
+    height: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cl-game * {
+    animation: none !important;
+  }
+}
+@keyframes cl-beat {
+  50% {
+    scale: 1.06;
+  }
+}
+@keyframes cl-in {
+  from {
+    scale: 0;
+  }
+}

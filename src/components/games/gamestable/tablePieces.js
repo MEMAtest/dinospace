@@ -2,13 +2,12 @@
 import { Box3, Group, Vector3 } from 'three';
 import { bake } from '../../little/games/train/trainModels.js';
 import { buildAny } from '../critters/things.js';
-import { chessPiece } from './chessPieces.js';
+import { chessPiece, goldenCrown, goldenGate } from '../chess/chessPieces.js';
 import { TOYS } from './toyGrid.js';
 
-const LETTERS = { p: 'pawn', r: 'rook', n: 'knight', b: 'bishop', q: 'queen', k: 'king' };
-const CHESS = /^[wb][prnbqk]$/;
+const CHESS = /^([wb][prnbqk]|crown)$/;
 
-// Makes each thing once and then gives copies. Kinds: toy-duck, dino, rocket, wp … bk, star, rock.
+// Makes each thing once and then gives copies. Kinds: toy-duck, dino, rocket, wp … bk, star, rock, gate, crown.
 export function createPieces(stage, gold) {
   const { k, solid, glow } = stage,
     made = new Map(),
@@ -17,6 +16,10 @@ export function createPieces(stage, gold) {
     mid = new Vector3();
   function build(kind) {
     const g = new Group();
+    if (kind === 'gate') {
+      goldenGate(k, g);
+      return { g, wide: 0.98 };
+    }
     if (kind === 'rock') {
       k.rock(g, 0.42, '#8f97a8', 0, 0.24, 0).scale.y = 0.8;
       k.rock(g, 0.26, '#a9b0bf', 0.26, 0.16, 0.2);
@@ -33,17 +36,16 @@ export function createPieces(stage, gold) {
     return { g, wide: kind === 'dino' ? 0.92 : 0.8 };
   }
   // The gold parts are a shape of their own, because gold shines in another way than paint.
-  function chess(kind) {
+  function chess(kind, simple) {
     const g = new Group(),
       rich = new Group();
-    chessPiece(k, g, rich, kind[1], kind[0]);
-    // The horses look at each other.
-    if (kind[0] === 'b') g.rotation.y = rich.rotation.y = Math.PI;
+    if (kind === 'crown') goldenCrown(k, g, rich);
+    else chessPiece(k, g, rich, kind[1], kind[0], simple);
     return { g, rich };
   }
-  function make(kind) {
+  function make(kind, simple = false) {
     if (CHESS.test(kind)) {
-      const { g, rich } = chess(kind),
+      const { g, rich } = chess(kind, simple),
         both = new Group();
       both.add(bake(g, solid, glow), bake(rich, gold));
       return both;
@@ -61,15 +63,18 @@ export function createPieces(stage, gold) {
     return bake(out, solid, glow);
   }
   return {
-    get(kind) {
-      if (!made.has(kind)) made.set(kind, make(kind));
-      const one = made.get(kind).clone();
+    // `simple` is for a board with very many of them.
+    get(kind, simple = false) {
+      const id = `${kind}${simple}`;
+      if (!made.has(id)) made.set(id, make(kind, simple));
+      const one = made.get(id).clone();
       one.userData = { kind };
       return one;
     },
     // For a picture on a button: standing up straight.
     straight(kind) {
       if (CHESS.test(kind)) return make(kind);
+      if (kind === 'gate') return build(kind).g;
       const g = new Group(),
         one = buildAny(k, kind.replace('toy-', ''));
       one.rotation.y = -0.7;
@@ -83,4 +88,3 @@ export function createPieces(stage, gold) {
 }
 export const toyKind = (n) => (n ? `toy-${TOYS[n - 1]}` : null);
 export const chessKind = (piece) => (piece ? `${piece.color}${piece.type}` : null);
-export const starKind = (piece) => `w${Object.keys(LETTERS).find((one) => LETTERS[one] === piece)}`;

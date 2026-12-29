@@ -35,6 +35,7 @@ import { CARNIVAL_LINES } from '../components/games/carnival/carnivalWords.js';
 import { SHOW_LINES } from '../components/games/memory/show/showWords.js';
 import { PIP_LINES } from '../components/games/pip/pipWords.js';
 import { TABLE_LINES } from '../components/games/gamestable/tableWords.js';
+import { CHESS_LINES } from '../components/games/chess/chessWords.js';
 import { MAGIC_LINES } from '../components/games/magicwords/spellWords.js';
 import { TRICK_LINES } from '../components/games/magicwords/tricks/trickWords.js';
 import { colourName, pigments, quests } from '../components/games/splashPaint.js';
@@ -69,6 +70,7 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...CAR_JOB_LINES,
   ...Object.values(RAIL_JOB_LINES).flat(),
   ...TABLE_LINES,
+  ...CHESS_LINES,
   ...PIP_LINES,
   ...SHOW_LINES,
   ...CARNIVAL_LINES,
