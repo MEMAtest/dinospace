@@ -52,7 +52,9 @@ export function makeOthers(stage, many) {
       stand(car.g, one, car.long / 2, car.long, null);
       move(car, one, dt);
       spinWheels(car.g, car.turned);
-      car.g.visible = Math.hypot(car.g.position.x - eye.x, car.g.position.z - eye.z) > (eye.y < 9 ? car.long / 2 + 4 : 0);
+      car.g.visible =
+        Math.hypot(car.g.position.x - eye.x, car.g.position.z - eye.z) >
+        (eye.y < 8 ? car.long / 2 + 4 : eye.y < 12 ? car.long / 2 + 6.5 : 0);
     });
 }
 
