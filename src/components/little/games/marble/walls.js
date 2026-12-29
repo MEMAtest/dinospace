@@ -16,14 +16,14 @@ export const GOALS = Object.freeze({
   music: { need: 3, likes: [['music', 'music', 'music'], ['music', 'music', 'music', 'bell']] },
   bounce: { need: 2, likes: [['bouncer', 'bouncer'], ['bouncer', 'bouncer', 'loop']] },
   tunnels: { need: 3, likes: [['tunnel', 'tunnel', 'tunnel'], ['tunnel', 'tunnel', 'tunnel', 'loop']] },
-  fly: { need: 2, likes: [['balloon', 'balloon'], ['balloon', 'balloon', 'bell']] },
+  fly: { need: 2, likes: [['balloon'], ['balloon', 'loop'], ['balloon', 'bell'], ['balloon', 'music']] },
   boom: { need: 2, likes: [['cannon', 'cannon'], ['cannon', 'cannon', 'loop']] },
 });
 export const GOAL_ORDER = Object.freeze(['cup', 'bells', 'boom', 'stars', 'loops', 'fly', 'both', 'music', 'tunnels', 'bounce']);
 // Askia starts with cups; later every other wall asks for something else, always two of them.
 const LITTLE_GOALS = Object.freeze({ bells: [['bell', 'bell'], ['bell', 'bell', 'loop']], stars: [['loop'], ['bell'], ['tunnel']], music: [['music', 'music']], tunnels: [['tunnel', 'tunnel'], ['tunnel', 'tunnel', 'bell']], loops: [['loop', 'loop']] });
 const LITTLE_ORDER = Object.keys(LITTLE_GOALS);
-const LITTLE_LIKES = [['tunnel'], ['balloon'], ['bell'], ['loop'], ['music'], ['funnel'], ['bouncer'], ['loop', 'bell'], ['music', 'bell'], ['funnel', 'loop']];
+const LITTLE_LIKES = [['bell'], ['loop'], ['music'], ['tunnel'], ['funnel'], ['balloon'], ['bouncer'], ['loop', 'bell'], ['music', 'bell'], ['funnel', 'loop']];
 
 export const dice = (seed) => {
   let a = (seed * 2654435761 + 1013904223) >>> 0;
@@ -37,9 +37,11 @@ export function goalCount(wall, events) {
   const { goal } = wall;
   if (wall.own) return Number(events.some((e) => e.type === 'cup'));
   const only = (type, key) => new Set(events.filter((e) => e.type === type).map((e) => e[key])).size;
-  const got = goal.id === 'cup' ? Number(events.some((e) => e.type === 'cup' && e.cup === goal.cup))
+  const home = () => Number(events.some((e) => e.type === 'cup' && e.cup === goal.cup));
+  // A balloon first, and only then the cup.
+  const got = goal.id === 'cup' ? home()
     : goal.id === 'bounce' ? events.filter((e) => e.type === 'bounce' && !e.tired).length
-      : { bells: () => only('bell', 'cell'), stars: () => only('star', 'cell'), loops: () => only('loop', 'cell'), music: () => only('tune', 'cell'), tunnels: () => only('tunnel', 'cell'), fly: () => only('balloon', 'cell'), boom: () => only('boom', 'cell'), both: () => only('cup', 'cup') }[goal.id]();
+      : { bells: () => only('bell', 'cell'), stars: () => only('star', 'cell'), loops: () => only('loop', 'cell'), music: () => only('tune', 'cell'), tunnels: () => only('tunnel', 'cell'), fly: () => (only('balloon', 'cell') ? 1 + home() : 0), boom: () => only('boom', 'cell'), both: () => only('cup', 'cup') }[goal.id]();
   return Math.min(goal.need, got);
 }
 export const marblesFor = (wall, marbles) => (wall.goal.id === 'both' ? Math.max(2, marbles) : marbles);
@@ -96,14 +98,14 @@ export function makeWall(number, big) {
   return made.get(id);
 }
 function buildWall(number, big) {
-  const size = sizeFor(big), odd = !big && number > 2 && number % 2, goalId = big ? GOAL_ORDER[number % GOAL_ORDER.length] : odd ? LITTLE_ORDER[((number - 3) / 2) % LITTLE_ORDER.length] : 'cup', round = Math.floor(number / (big ? GOAL_ORDER.length : odd ? LITTLE_ORDER.length * 2 : 1)), need = goalId === 'cup' ? 1 : big ? GOALS[goalId].need : 2;
+  const size = sizeFor(big), odd = !big && number > 2 && number % 2, goalId = big ? GOAL_ORDER[number % GOAL_ORDER.length] : odd ? LITTLE_ORDER[((number - 3) / 2) % LITTLE_ORDER.length] : 'cup', round = big ? Math.floor(number / GOAL_ORDER.length) : odd ? Math.floor((number - 3) / 2 / LITTLE_ORDER.length) : number > 2 ? 1 + number / 2 : number, need = goalId === 'cup' ? 1 : big ? GOALS[goalId].need : 2;
   const shape = big ? { most: 5, skip: 0.12 } : { most: 3, skip: number < 3 ? 0.62 : 0.42 };
-  for (let attempt = 0; attempt < 4000; attempt += 1) {
+  for (let attempt = 0; attempt < 9000; attempt += 1) {
     const random = dice(number * 7919 + attempt * 104729 + (big ? 17 : 3)), list = big ? GOALS[goalId].likes : odd ? LITTLE_GOALS[goalId] : LITTLE_LIKES;
     const start = 1 + Math.floor(random() * (size.cols - 2)), guide = wander(random, size, start, list[round % list.length], shape);
     if (!guide) continue;
     const total = count(guide), wall = { number, size, theme: THEMES[number % THEMES.length], start, cups: [], stars: [], goal: { id: goalId, need, cup: 0 } };
-    if (big ? total < 9 || total > 19 : total < (number < 3 ? 4 : 5) || total > (number < 3 ? 6 : 10)) continue;
+    if (big ? total < (goalId === 'fly' ? 8 : 9) || total > 19 : total < (number < 3 ? 4 : 5) || total > (number < 3 ? 6 : 10)) continue;
     const runs = simulate(wall, guide, goalId === 'both' ? 2 : 1), ends = [...new Set(runs.map((run) => run.end.col))];
     const used = new Set(runs.flatMap((run) => visited(size, run)));
     // Nothing in the plan may be there for show only.
@@ -112,7 +114,7 @@ function buildWall(number, big) {
     const cups = ends.map((col, i) => ({ col, colour: CUP_COLOURS[(colour + i) % 3] }));
     // Other cups make the right one a choice.
     if (big) for (const col of shuffle(random, Array.from({ length: size.cols }, (_, c) => c))) if (cups.length < 3 && goalId !== 'both' && cups.every((cup) => Math.abs(cup.col - col) > 1)) cups.push({ col, colour: CUP_COLOURS[(colour + cups.length) % 3] });
-    if (big && goalId === 'cup' && cups.length < 2) continue;
+    if (big && (goalId === 'cup' || goalId === 'fly') && cups.length < 2) continue;
     wall.cups = cups;
     if (goalId === 'stars') {
       const rows = shuffle(random, [...new Set([...used].map((cell) => rowOf(size, cell)))]).slice(0, need);

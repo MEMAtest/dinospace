@@ -9,7 +9,8 @@ import { carries, cellAt, colOf, laneAt, middle, xOf, yOf } from './board.js';
 import { BARS, MARBLE_PAINTS, buildCup, buildPart, buildStarter, makePaints, marblePaint, marbleShape } from './marbleModels.js';
 import { boardFace, buildLand } from './marbleLand.js';
 import { PLACES, buildProp } from './marbleProps.js';
-import { FRONT, RADIUS, cupRest, floorRest, footOf, placeAt, slopeAt, startOf, topOf, trail } from './motion.js';
+import { skinPicture } from './marbleSkins.js';
+import { FRONT, RADIUS, cupRest, floorRest, footOf, placeAt, riseAt, slopeAt, startOf, topOf, trail } from './motion.js';
 
 import { glossy } from '../../../shared/polish.js';
 import { shadowSize, sharpness } from '../../../shared/graphics.js';
@@ -53,6 +54,8 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
   // ---- the wall and the place it stands in ------------------------------
   let wall = null, size = null, theme = '', place = null, placeOwned = [], fittings = null, starter = null, cups = [], cushions = [], stars = [], eyes = [], air = null;
   const wallKey = (next) => `${next.number}:${next.size.cols}`;
+  // On his own wall the machine on top can be moved along.
+  const standStarter = () => { starter.position.set(xOf(size, wall.start), startOf(size) - 0.02, 0); if (!play) rest(); };
   const keepIn = (thing) => { placeOwned.push(thing); return thing; };
   const starGeometry = own(starShape()), gold = own(new MeshStandardMaterial({ color: '#ffcf2e', emissive: '#ff9d00', emissiveIntensity: 0.3, roughness: 0.25, metalness: 0.2 }));
   const cushionShape = own(new SphereGeometry(0.5, 20, 12));
@@ -98,7 +101,7 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
   }
 
   function setWall(next, name) {
-    const other = !wall || wallKey(next) !== wallKey(wall);
+    const other = !wall || wallKey(next) !== wallKey(wall), moved = wall && wall.start !== next.start;
     wall = next; size = next.size;
     if (other) {
       if (fittings) { scene.remove(fittings); fittings.traverse((n) => { if (n.userData.baked) n.geometry.dispose(); }); }
@@ -111,6 +114,7 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
       for (const [, one] of laid) scene.remove(one.group);
       laid.clear(); hintKey = ''; dragKey = ''; jump = true; opening = reduced ? 0 : 1;
     }
+    if (!other && moved) standStarter();
     if (other || name !== theme) setPlace(name);
     resize();
   }
@@ -178,14 +182,17 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
 
   // ---- marbles ---------------------------------------------------------
   const glass = own(glossy({ roughness: 0.05, metalness: 0.1, envMapIntensity: 1.9 })), ballShape = own(marbleShape());
+  const skins = new Map(), skinShape = own(new SphereGeometry(RADIUS, 36, 24));
+  const skinPaint = (id) => { if (!skins.has(id)) skins.set(id, own(glossy({ vertexColors: false, map: own(skinPicture(id)), roughness: id === 'gold' ? 0.16 : 0.12, metalness: id === 'gold' ? 0.7 : 0.05, envMapIntensity: 1.5 }))); return skins.get(id); };
   const marbles = MARBLE_PAINTS.map((pair) => { const one = new Mesh(own(marblePaint(ballShape, pair, Color)), glass); one.castShadow = true; one.visible = false; one.userData = { was: new Vector3(), pop: 0 }; scene.add(one); return one; });
+  function setSkin(id) { marbles[0].geometry = skinShape; marbles[0].material = skinPaint(id); marbles[0].userData.pop = performance.now(); }
   let play = null, view = 'wall', clock = 0;
   const axis = new Vector3(), turn = new Quaternion(), moved = new Vector3();
   function start(runs) {
     play = { runs, next: runs.map(() => 0), over: runs.map(() => false), done: false }; clock = 0;
     marbles.forEach((one, i) => { one.visible = i === 0; one.scale.setScalar(1); one.userData.away = false; });
     stars.forEach((one) => { one.userData.got = 0; });
-    for (const [, one] of laid) { one.act = null; if (one.spin) { one.spin.rotation.set(0, 0, 0); one.spin.scale.set(1, 1, 1); } }
+    for (const [, one] of laid) { one.act = null; if (one.spin) { one.spin.rotation.set(0, 0, 0); one.spin.scale.set(1, 1, 1); if (one.kind === 'balloon') one.spin.position.set(0, 0, 0); if (one.kind === 'cannon') one.spin.position.set(0, 0, FRONT); } }
   }
   function rest() {
     play = null; clock = 0;
@@ -200,9 +207,12 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
     else if (event.type === 'plop') { cushions[event.col].userData.act = now; for (let n = 0; n < 5; n += 1) puff(xOf(size, event.col) + (n - 2) * 0.17, floorRest(size), 0.6, 1, '#ffffff'); }
     else if (event.type === 'star') { const got = stars.find((star) => star.userData.cell === event.cell); if (got && !got.userData.got) { got.userData.got = now; sparkle(got.position.x, got.position.y, 0.9, 14, 0.8); } }
     else if (one) { one.act = { ...event, at: now }; if (event.type === 'bell') sparkle(one.group.position.x, one.group.position.y + 0.1, 0.75, 7, 0.5); if (event.type === 'loop') sparkle(one.group.position.x, one.group.position.y + 0.3, 0.7, 6, 0.5); if (event.type === 'bounce' && !event.tired) for (let n = 0; n < 3; n += 1) puff(one.group.position.x + (n - 1) * 0.2, one.group.position.y - 0.25, 0.5, 1, '#ffffff'); }
+    if (event.type === 'boom') { const { x, y } = one.group.position; for (let n = 0; n < 7; n += 1) puff(x + event.dir * (0.12 + n * 0.06), y + 0.2 + n * 0.05, 0.6, 1, n % 2 ? '#ffe9b0' : '#ffffff'); sparkle(x + event.dir * 0.2, y + 0.3, 0.7, 12, 1); }
+    if (event.type === 'boost') sparkle(one.group.position.x, one.group.position.y - 0.05, 0.7, 14, 0.9);
+    if (event.type === 'balloon' && event.rows) sparkle(one.group.position.x, one.group.position.y, 0.8, 6, 0.4);
     onEvent?.(event, i);
   }
-  function poke(cell) { const one = laid.get(cell); if (!one) return; one.act = { type: { bell: 'bell', funnel: 'wiggle', bouncer: 'bounce', wheel: 'wheel', music: 'wiggle' }[one.kind] ?? 'wiggle', side: 1, dur: 0.8, at: performance.now() }; }
+  function poke(cell) { const one = laid.get(cell); if (!one) return; one.act = { type: { bell: 'bell', funnel: 'wiggle', bouncer: 'bounce', wheel: 'wheel', music: 'wiggle', balloon: 'balloon', cannon: 'boom' }[one.kind] ?? 'wiggle', side: 1, dur: 0.8, rows: 0.2, at: performance.now() }; }
 
   // ---- little bits in the air ------------------------------------------
   const BITS = 110, bits = new InstancedMesh(own(new RoundedBoxGeometry(0.09, 0.09, 0.02, 1, 0.008)), own(new MeshBasicMaterial({ color: '#ffffff', fog: false })), BITS), bitState = Array.from({ length: BITS }, () => ({ t: 9, p: new Vector3(), v: new Vector3(), r: 0 }));
@@ -223,17 +233,18 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
   function note(x, y, colour) { const one = notes[noteAt = (noteAt + 1) % notes.length]; one.position.set(x, y + 0.2, 0.75); one.material.color.set(colour); one.userData.t = 0; one.visible = true; }
 
   // ---- camera ----------------------------------------------------------
+  let strip = 0; // how much of the top is kept free for buttons
   let width = 1, height = 1, jump = true, opening = 0;
   const goalEye = new Vector3(0, 1, 16), goalLook = new Vector3(), forward = new Vector3(), side = new Vector3(), rise = new Vector3(), UP = new Vector3(0, 1, 0), corner = new Vector3();
   function wholeWall(yaw, pitch, fill = 0.98) {
     forward.set(-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
     side.crossVectors(forward, UP).normalize(); rise.crossVectors(side, forward);
-    const ty = Math.tan(camera.fov * Math.PI / 360) * fill, tx = ty * camera.aspect, wide = size.cols / 2 + 0.26;
+    const ty = Math.tan(camera.fov * Math.PI / 360) * fill, tx = ty * camera.aspect, high = ty * (1 - 2 * strip / height), wide = size.cols / 2 + 0.26;
     let l = -Infinity, r = -Infinity, u = -Infinity, d = -Infinity;
-    const see = (x, y, z) => { corner.set(x, y, z); const f = corner.dot(forward), a = corner.dot(side), b = corner.dot(rise); r = Math.max(r, a / tx - f); l = Math.max(l, -a / tx - f); u = Math.max(u, b / ty - f); d = Math.max(d, -b / ty - f); };
+    const see = (x, y, z) => { corner.set(x, y, z); const f = corner.dot(forward), a = corner.dot(side), b = corner.dot(rise); r = Math.max(r, a / tx - f); l = Math.max(l, -a / tx - f); u = Math.max(u, b / high - f); d = Math.max(d, -b / ty - f); };
     for (const x of [-wide, wide]) { see(x, topOf(size) + 0.2, 0.2); see(x, footOf(size), 0.6); }
     see(xOf(size, wall.start), startOf(size) + 0.57, 0.2);
-    const across = (r - l) / 2 * tx, upward = (u - d) / 2 * ty, away = Math.max((r + l) / 2, (u + d) / 2);
+    const across = (r - l) / 2 * tx, upward = (u - d) / (1 / high + 1 / ty), away = Math.max((r + l) / 2, u - upward / high);
     goalEye.set(0, 0, 0).addScaledVector(side, across).addScaledVector(rise, upward).addScaledVector(forward, -away);
     goalLook.copy(goalEye).addScaledVector(forward, 10);
   }
@@ -272,6 +283,8 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
   function resize() {
     const box = canvas.parentElement.getBoundingClientRect();
     width = Math.max(1, box.width); height = Math.max(1, box.height);
+    // In a tall picture the buttons have the top for themselves.
+    strip = width < height * 1.1 ? Math.min(92, Math.max(62, Math.min(innerWidth, innerHeight) * 0.09 + 16)) : 0;
     renderer.setPixelRatio(ratio); renderer.setSize(width, height, false);
     camera.aspect = width / height; camera.updateProjectionMatrix(); jump = true;
   }
@@ -290,6 +303,15 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
     else if (act.type === 'bounce') { const dip = s < 0.17 ? Math.sin(Math.PI * s / 0.17) * 0.09 : -0.05 * Math.exp(-7 * (s - 0.17)) * Math.sin(34 * (s - 0.17)); spin.position.y = -0.195 - dip; }
     else if (act.type === 'wheel') { const u = Math.min(1, s / act.dur), end = 2.0944, a = u < 1 ? 1.92 * u ** 1.5 : 1.92 + (end - 1.92) * Math.min(1, (s - act.dur) / 0.25); spin.rotation.z = -a; if (s > act.dur + 0.4) { spin.rotation.z = 0; one.act = null; return; } }
     else if (act.type === 'split') { const next = act.side === one.dir ? -1 : 1; spin.scale.x = lerp(spin.scale.x, next, 0.25) || 0.01; if (s > 1) spin.scale.x = next; }
+    else if (act.type === 'balloon') {
+      // Up with the marble, by the same rule as the marble itself, and then slowly down again.
+      const u = Math.min(1, s / act.dur), down = Math.max(0, 1 - Math.max(0, s - act.dur) / 1.1), high = act.rows ? (act.rows + (act.rows < 1 ? 0 : 0.55)) * riseAt(u) * riseAt(down) : 0;
+      spin.position.set(one.dir * 0.05 * Math.sin(u * 2 * Math.PI), high, act.rows ? 0.45 * riseAt(Math.min(1, u * 4)) * down : 0);
+      if (!act.rows) spin.rotation.z = 0.12 * Math.exp(-3 * s) * Math.sin(16 * s);
+      if (s < act.dur + 1.1 || !act.rows) return;
+      spin.position.set(0, 0, 0);
+    } else if (act.type === 'cannon') { spin.position.x = Math.sin(s * 70) * 0.008; spin.scale.setScalar(1 - Math.min(1, s / 0.6) * 0.07); }
+    else if (act.type === 'boom') { const k = Math.exp(-6 * s); spin.scale.setScalar(1 + 0.16 * k * Math.cos(20 * s)); spin.position.x = -0.12 * k; spin.position.y = -0.08 * k; }
     else if (act.type === 'wiggle' || act.type === 'land') { const k = act.type === 'land' ? 0.025 : 0.12; group.rotation.z = k * Math.exp(-6 * s) * Math.sin(26 * s); }
     if (s > 3 && act.type !== 'split') { one.act = null; group.rotation.z = 0; if (spin && act.type === 'bell') spin.rotation.z = 0; }
   }
@@ -356,14 +378,15 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
   canvas.addEventListener('webglcontextlost', lost);
 
   // Small pictures of the real toys for the buttons.
-  function snap(kind) {
-    const model = buildPart(kit, paints, kind, { first: true, last: false, tilt: -0.3, lift: -0.16 }), set = new Scene(), light = new DirectionalLight('#fff4d8', 2.4);
+  function snap(kind, skin = false) {
+    const wide = skin ? 1 : 1.4;
+    const model = skin ? new Group().add(new Mesh(skinShape, skinPaint(kind))) : buildPart(kit, paints, kind, { first: true, last: false, tilt: -0.3, lift: -0.16 }), set = new Scene(), light = new DirectionalLight('#fff4d8', 2.4);
     set.environment = scene.environment; set.environmentIntensity = 0.55; light.position.set(-3, 5, 6);
     set.add(model, light, new HemisphereLight('#ffffff', '#d5dcf5', 1.2));
-    const [y, up, tall] = { ramp: [-0.13, 0.6, 0.74], loop: [0.1, 0.4, 0.98], music: [-0.16, 1.7, 0.76], bell: [-0.08, 0.4, 0.8], funnel: [-0.03, 0.62, 0.98], bouncer: [-0.24, 1, 0.66], wheel: [0, 0.3, 0.86], splitter: [-0.03, 0.4, 0.68] }[kind];
-    const cam = new PerspectiveCamera(2 * Math.atan(tall / 2 / 3) * 180 / Math.PI, 1.4, 0.1, 20);
-    cam.position.set(-0.5, y + up, 3.3); cam.lookAt(0, y, 0.3);
-    const px = Math.min(260, renderer.domElement.width), py = Math.round(px / 1.4), out = document.createElement('canvas');
+    const [y, up, tall] = { ramp: [-0.13, 0.6, 0.74], loop: [0.1, 0.4, 0.98], music: [-0.16, 1.7, 0.76], bell: [-0.08, 0.4, 0.8], funnel: [-0.03, 0.62, 0.98], bouncer: [-0.24, 1, 0.66], wheel: [0, 0.3, 0.86], splitter: [-0.03, 0.4, 0.68], tunnel: [-0.05, 0.6, 0.78], boost: [-0.13, 0.55, 0.86], balloon: [0.03, 0.35, 1.02], cannon: [-0.04, 0.4, 0.92], marble: [0, 0.08, 0.31] }[skin ? 'marble' : kind];
+    const cam = new PerspectiveCamera(2 * Math.atan(tall / 2 / 3) * 180 / Math.PI, wide, 0.1, 20);
+    cam.position.set(-0.5, y + up, 3.3); if (skin) { cam.position.set(0, 0.6, 2.95); model.rotation.set(0.35, 0.5, -0.25); } cam.lookAt(0, y, skin ? 0 : 0.3);
+    const px = Math.min(260, renderer.domElement.width), py = Math.round(px / wide), out = document.createElement('canvas');
     if (renderer.domElement.height < py) { renderer.setSize(Math.max(width, px / ratio), Math.max(height, py / ratio), false); jump = true; }
     out.width = px; out.height = py;
     const shadows = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false;
@@ -379,7 +402,10 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
   raf = requestAnimationFrame(tick);
   return {
     setWall, setParts, setHint, setDrag, setCursor, setTrail, start, rest, poke, sparkle, snap, tickle, cellUnder,
-    setView: (next) => { view = next; },
+    setSkin, setView: (next) => { view = next; },
+    // The machine on top: is it under the finger, and which column is the finger over?
+    overStarter: (clientX, clientY) => { cellUnder(clientX, clientY); return Boolean(size) && Math.abs(hit.x - xOf(size, wall.start)) < 0.62 && hit.y > topOf(size) - 0.12 && hit.y < topOf(size) + 1.15; },
+    colUnder: (clientX, clientY) => { cellUnder(clientX, clientY); return Math.max(1, Math.min(size.cols - 2, Math.round(hit.x + (size.cols - 1) / 2))); },
     cellSpot: (cell) => { const at = middle(size, cell); return project(at.x, at.y); },
     cheer: () => { for (let i = 0; i < 5; i += 1) setTimeout(() => alive && sparkle((i - 2) * size.cols / 6, yOf(size, 1), 0.9, 20, 1.6), i * 130); },
     state: () => ({ playing: Boolean(play), clock, view, ratio, theme, laid: laid.size, marbles: marbles.filter((one) => one.visible).map((one) => one.position.toArray()), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),

@@ -23,6 +23,11 @@ const P = {
   loops: <><path d="M4 52h56" stroke="#2f86ff" strokeWidth="7" /><circle cx="32" cy="30" r="19" stroke="#2f86ff" strokeWidth="7" />{marble(32, 18, 7)}</>,
   music: note('#a066ff'),
   bounce: <><path d="M14 50v9M50 50v9" stroke="#5b34c9" strokeWidth="6" /><path d="M8 48h48" stroke="#8b5cf6" strokeWidth="9" /><path d="M14 38q4-26 18-26t18 16" stroke="#ff9f3d" strokeWidth="4" strokeDasharray="1 8" />{marble(32, 14, 9)}</>,
+  tunnels: <><path d="M6 54V34a26 26 0 0 1 52 0v20Z" fill="#14b8a6" /><path d="M17 54V35a15 15 0 0 1 30 0v19Z" fill="#134e4a" /><path d="M6 34a26 26 0 0 1 52 0" stroke="#ffcf2e" strokeWidth="6" />{marble(32, 44, 9)}</>,
+  boom: <><path d="m16 44 26-30 11 9-24 31Z" fill="#4453d6" /><path d="m39 12 16 13" stroke="#ffd23c" strokeWidth="6" /><circle cx="20" cy="47" r="11" fill="#b3541e" /><circle cx="20" cy="47" r="4" fill="#ffd23c" />{marble(56, 9, 6)}</>,
+  fly: <><path d="M32 4a19 19 0 0 1 19 19c0 9-8 15-12 20H25c-4-5-12-11-12-20A19 19 0 0 1 32 4Z" fill="#ff4d6d" /><path d="M32 4c-6 6-8 12-8 19s2 14 4 20h8c2-6 4-13 4-20s-2-13-8-19Z" fill="#ffd23c" /><path d="M26 44v6M38 44v6" stroke="#8a5a34" strokeWidth="3" /><rect x="22" y="49" width="20" height="11" rx="3" fill="#c98a4b" /></>,
+  own: <><rect x="6" y="6" width="52" height="52" rx="9" fill="#ff8f5c" /><rect x="12" y="12" width="40" height="40" rx="4" fill="#fff3da" /><path d="M18 46 40 24" stroke="#2f86ff" strokeWidth="8" /><path d="M34 16 48 30" stroke="#334a68" strokeWidth="11" /></>,
+  puzzle: <path d="M10 22h13c-4-12 14-12 10 0h13v12c12-4 12 14 0 10v12H33c4-12-14-12-10 0H10Z" fill="#8b5cf6" stroke="#6d3fe0" strokeWidth="3" />,
   tick: <path d="m12 33 14 14 27-30" stroke="#fff" strokeWidth="11" />,
 };
 export const Icon = ({ id }) => <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">{P[id]}</svg>;

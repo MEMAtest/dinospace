@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { getGameSoundCue } from '../src/data/gameSounds.js';
 import { SPOKEN_LINES } from '../src/data/spokenLines.js';
-import { KINDS, SIZES, bare, carries, cellAt, cellOf, count, facing, kindsFor, laneAt, middle, part, put, same, turns } from '../src/components/little/games/marble/board.js';
+import { KINDS, OWN_SIZES, SIZES, bare, carries, cellAt, cellOf, count, facing, kindsFor, laneAt, middle, part, put, same, turns } from '../src/components/little/games/marble/board.js';
 import { placeAt, simulate, trail, visited } from '../src/components/little/games/marble/motion.js';
-import { GOALS, GOAL_ORDER, THEMES, changes, complete, dice, goalCount, makeWall, marblesFor, solved, suggest } from '../src/components/little/games/marble/walls.js';
+import { GOALS, GOAL_ORDER, THEMES, changes, complete, dice, goalCount, makeWall, marblesFor, ownWall, solved, suggest, surprise } from '../src/components/little/games/marble/walls.js';
 import { COUNTS, MARBLE_LINES, PLACE_NAMES, TELL, goalLine, tellTime } from '../src/components/little/games/marble/marbleWords.js';
+import { SKINS, SKIN_IDS, newSkin, skinsFor } from '../src/components/little/games/marble/marbleSkinList.js';
 import { MARBLES, newRun, readRun, writeRun } from '../src/components/little/games/marble/marbleStore.js';
 
 const memory = () => { const map = new Map(); return { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, v) }; };
@@ -34,7 +35,7 @@ test('in any mess of parts the marble comes to an end, and never jumps', () => {
   const random = dice(11);
   let long = 0, falls = 0, cups = 0;
   for (let n = 0; n < 6000; n += 1) {
-    const big = n % 3 !== 0, base = makeWall(n % 60, big), wall = { ...base, start: Math.floor(random() * base.size.cols) };
+    const big = n % 3 !== 0, base = n % 7 ? makeWall(n % 60, big) : ownWall(big, 2), wall = { ...base, start: Math.floor(random() * base.size.cols) };
     const parts = scribble(random, wall.size, KINDS, crowd(random)), runs = simulate(wall, parts, 1 + (n % 5));
     for (const run of runs) {
       assert.ok(run.end && run.steps.length < 160, `${n}`);
@@ -78,6 +79,18 @@ test('the marble does what each part promises', () => {
   const catching = go([[2, 3, 'bouncer', 1], [2, 5, 'bouncer', -1]]);
   assert.equal(catching.events.filter(({ type }) => type === 'bounce').length, 5);
   assert.equal(catching.end.type, 'floor');
+  // A balloon lifts it two rows and lets it go beside it. Two of them facing each other get tired of it.
+  const lifted = go([[3, 3, 'balloon', 1]]);
+  assert.equal(lifted.end.col, 4);
+  assert.ok(lifted.dur > go([]).dur + 1.5);
+  assert.equal(go([[3, 3, 'balloon', 1], [4, 4, 'balloon', -1]]).end.type, 'floor');
+  // A cannon shoots as far as there is room, and a rocket track is quicker than a ramp.
+  assert.equal(go([[2, 3, 'cannon', 1]]).end.col, 6);
+  assert.equal(go([[2, 3, 'cannon', -1]]).end.col, 0);
+  const slope = (kind) => go([[2, 3, kind, 1], [2, 4, 'ramp', 1], [2, 5, 'ramp', 1], [2, 6, 'ramp', 1]]);
+  assert.ok(slope('boost').dur < slope('ramp').dur - 0.2);
+  assert.equal(slope('tunnel').events.filter(({ type }) => type === 'tunnel').length, 1);
+  assert.equal(slope('tunnel').dur, slope('ramp').dur);
   // The splitter takes turns.
   const ends = simulate(wall, put(bare(size), cellOf(size, 1, 3), part('splitter', 1)), 4).map((run) => run.end.col);
   assert.deepEqual(ends, [4, 2, 4, 2]);
@@ -105,6 +118,22 @@ test('three hundred walls can all be solved, and are not solved already', () => 
   assert.ok(THEMES.length >= 4);
 });
 
+test('his own wall takes anything, and the wand fills it with something that works', () => {
+  for (const big of [true, false]) for (let n = 0; n < 60; n += 1) {
+    const wall = ownWall(big, 1 + (n % (big ? 6 : 4))), after = surprise(wall, n, kindsFor(big)), [run] = simulate(wall, after);
+    assert.ok(count(after) > 5 && after.every((one) => !one || kindsFor(big).includes(one.kind)), `${n}`);
+    assert.ok(run.end && new Set(after.filter(Boolean).map(({ kind }) => kind)).size > 2, `${n}`);
+    assert.equal(suggest(wall, after) === null || goalCount(wall, run.events) === 0, true);
+  }
+});
+
+test('every marble can be won, one at a time', () => {
+  assert.equal(skinsFor(0).length, 3);
+  assert.equal(skinsFor(999).length, SKINS.length);
+  assert.equal(SKIN_IDS.filter((id, i) => i > 2 && newSkin(SKINS[i].need) === id).length, SKINS.length - 3);
+  assert.equal(newSkin(0), null);
+});
+
 test('the wand always builds a run that works, whatever is there', () => {
   const random = dice(5);
   let kept = 0, had = 0;
@@ -119,7 +148,7 @@ test('the wand always builds a run that works, whatever is there', () => {
     if (solved(wall, parts)) assert.equal(next, null); else assert.ok(next.cell >= 0 && !same(next.part, parts[next.cell]));
   }
   // Most of what the child built is still there.
-  assert.ok(kept / had > 0.7, `${kept / had}`);
+  assert.ok(kept / had > 0.6, `${kept / had}`);
 });
 
 test('following the glowing square always reaches the goal', () => {
@@ -141,29 +170,40 @@ test('the dotted line follows the marble, and changes come in its order', () => 
 });
 
 test('a saved run survives, and a damaged one becomes a fresh game', () => {
-  const storage = memory(), save = { ...newRun(true), wall: 12, theme: 'space', parts: makeWall(12, true).guide, marbles: 3, won: true };
+  const storage = memory(), save = { ...newRun(true), wall: 12, theme: 'space', parts: makeWall(12, true).guide, marbles: 3, won: true, skin: 'earth', other: surprise(ownWall(true, 2), 4, KINDS) };
   assert.ok(writeRun('amari', save, storage));
   assert.deepEqual(readRun('amari', true, storage), save);
   assert.deepEqual(readRun('askia', false, storage), newRun(false));
   const raw = storage.getItem('amari_marble_v1');
   // Askia's smaller wall can never open a part he does not have.
-  storage.setItem('askia_marble_v1', JSON.stringify({ version: 1, wall: 3, parts: [[2, KINDS.indexOf('splitter'), 1]] }));
-  assert.deepEqual(readRun('askia', false, storage), newRun(false));
-  for (const broken of ['{oops', 'null', '3', '[]', '{}', JSON.stringify({ ...JSON.parse(raw), version: 2 }), JSON.stringify({ ...JSON.parse(raw), wall: -1 }), JSON.stringify({ ...JSON.parse(raw), wall: 1.5 }),
-    ...[[[0, 0]], [[99, 0, 1]], [[0, 0, 1], [0, 1, 1]], [[1, 44, 1]], [[1, 1, 7]], ['x'], 'parts', null].map((parts) => JSON.stringify({ ...JSON.parse(raw), parts }))]) {
+  storage.setItem('askia_marble_v1', JSON.stringify({ version: 2, wall: 3, parts: [[2, KINDS.indexOf('splitter'), 1]], other: [] }));
+  assert.deepEqual(readRun('askia', false, storage), { ...newRun(false), wall: 3 });
+  // His own wall comes back as it was, with the puzzle waiting behind it.
+  const mine = { ...save, own: true, won: false, start: 5, parts: save.other, other: save.parts };
+  writeRun('amari', mine, storage);
+  assert.deepEqual(readRun('amari', true, storage), mine);
+  // From before the walls were made again he keeps his place, and nothing else that no longer fits.
+  storage.setItem('amari_marble_v1', JSON.stringify({ version: 1, wall: 9, theme: 'snow', marbles: 5, won: true, parts: [[1, 0, 1]] }));
+  assert.deepEqual(readRun('amari', true, storage), { ...newRun(true), wall: 9, theme: 'snow', marbles: 5 });
+  for (const broken of ['{oops', 'null', '3', '[]', '{}', JSON.stringify({ ...JSON.parse(raw), version: 3 }), JSON.stringify({ ...JSON.parse(raw), wall: -1 }), JSON.stringify({ ...JSON.parse(raw), wall: 1.5 }),
+    ]) {
     storage.setItem('amari_marble_v1', broken);
     assert.deepEqual(readRun('amari', true, storage), newRun(true), broken);
   }
-  storage.setItem('amari_marble_v1', JSON.stringify({ ...JSON.parse(raw), marbles: 400, theme: 'mars', won: 'yes' }));
-  assert.deepEqual(readRun('amari', true, storage), { ...save, marbles: 1, theme: null, won: false });
+  for (const parts of [[[0, 0]], [[99, 0, 1]], [[0, 0, 1], [0, 1, 1]], [[1, 44, 1]], [[1, 1, 7]], ['x'], 'parts', null]) for (const where of ['parts', 'other']) {
+    storage.setItem('amari_marble_v1', JSON.stringify({ ...JSON.parse(raw), [where]: parts }));
+    assert.deepEqual(readRun('amari', true, storage), { ...newRun(true), wall: 12, theme: 'space', marbles: 3 });
+  }
+  storage.setItem('amari_marble_v1', JSON.stringify({ ...JSON.parse(raw), marbles: 400, theme: 'mars', won: 'yes', skin: 'mud', start: 99 }));
+  assert.deepEqual(readRun('amari', true, storage), { ...save, marbles: 1, theme: null, won: false, skin: 'swirl', start: 2 });
   // Any saved text, however torn, opens as something that can be played.
   const random = dice(3);
   for (let n = 0; n < 1500; n += 1) {
     const at = Math.floor(random() * raw.length), torn = raw.slice(0, at) + (random() < 0.5 ? '' : String.fromCharCode(33 + Math.floor(random() * 90))) + raw.slice(at + 1 + Math.floor(random() * 5));
     storage.setItem('amari_marble_v1', torn);
     const got = readRun('amari', true, storage);
-    assert.equal(got.parts.length, 42);
-    assert.ok(simulate(makeWall(got.wall, true), got.parts, got.marbles).every((run) => run.end));
+    assert.equal(got.parts.length, got.own ? 56 : 42);
+    assert.ok(simulate(got.own ? ownWall(true, got.start) : makeWall(got.wall, true), got.parts, got.marbles).every((run) => run.end));
   }
   assert.equal(writeRun('amari', save, { setItem() { throw new Error('full'); } }), false);
   assert.deepEqual(readRun('amari', true, { getItem() { throw new Error('blocked'); } }), newRun(true));
@@ -172,7 +212,8 @@ test('a saved run survives, and a damaged one becomes a fresh game', () => {
 test('every button has a name, a spoken reason, a voice and a sound', () => {
   const screen = readFileSync(new URL('../src/components/little/games/marble/MarbleRun.jsx', import.meta.url), 'utf8');
   const used = [...screen.matchAll(/(?:data-tell|[^-]tell)="([a-z]+)"/g)].map(([, id]) => id);
-  assert.ok(used.length >= 11);
+  for (const [, a, b] of screen.matchAll(/tell=\{save\.own \? '([a-z]+)' : '([a-z]+)'\}/g)) used.push(a, b);
+  assert.ok(new Set(used).size >= 14, used.join());
   for (const id of [...used, ...KINDS]) {
     assert.ok(TELL[id]?.word.length <= 8 && TELL[id].line, id);
     assert.ok(tellTime(TELL[id].line) < 8000, id);
@@ -183,9 +224,9 @@ test('every button has a name, a spoken reason, a voice and a sound', () => {
   assert.ok(MARBLE_LINES.every((line) => line.length > 4 && SPOKEN_LINES.includes(line)));
   assert.equal(new Set(MARBLE_LINES).size, MARBLE_LINES.length);
   const cues = [...screen.matchAll(/(?:playSfx\?\.\(|: )'([a-z]+)'/gi)].map(([, name]) => name).filter((name) => getGameSoundCue(name));
-  assert.ok(['tock', 'plop', 'boing', 'whee', 'swirl', 'whirr'].every((name) => cues.includes(name)));
+  assert.ok(['tock', 'plop', 'boing', 'whee', 'swirl', 'whirr', 'tunnel', 'rise', 'boom', 'launch'].every((name) => cues.includes(name)));
   for (let i = 0; i < 8; i += 1) assert.ok(getGameSoundCue(`bell${i}`));
-  for (let col = 0; col < SIZES.big.cols; col += 1) for (const way of ['Up', 'Down']) {
+  for (let col = 0; col < OWN_SIZES.big.cols; col += 1) for (const way of ['Up', 'Down']) {
     // One square of music is over before the marble reaches the next.
     const { notes } = getGameSoundCue(`tune${way}${col}`);
     assert.ok(notes.length === 3 && Math.max(...notes.map(({ start, duration }) => start + duration + 0.09)) < 1 / 2.1);

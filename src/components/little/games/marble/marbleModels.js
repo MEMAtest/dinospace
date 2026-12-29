@@ -2,11 +2,13 @@ import { BufferAttribute, DoubleSide, ExtrudeGeometry, Group, LatheGeometry, Mat
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { glossy } from '../../../shared/polish.js';
 import { bake, starShape } from '../train/trainModels.js';
+import { balloon, cannon, rocketTrack, tunnel } from './newParts.js';
+import { carries } from './board.js';
 import { FRONT, FUNNEL_FRONT, RADIUS, RING, SLOPE } from './motion.js';
 
 // Every part keeps one colour everywhere: on the wall, in the tray and in the
 // help, so a child who cannot read knows it by its colour and its shape.
-export const PAINT = Object.freeze({ ramp: '#ff7a1f', loop: '#2f86ff', music: '#ffffff', bell: '#ffc31f', funnel: '#ff5fa8', bouncer: '#8b5cf6', wheel: '#22b573', splitter: '#ef4456' });
+export const PAINT = Object.freeze({ ramp: '#ff7a1f', loop: '#2f86ff', music: '#ffffff', bell: '#ffc31f', funnel: '#ff5fa8', bouncer: '#8b5cf6', wheel: '#22b573', splitter: '#ef4456', tunnel: '#14b8a6', boost: '#ff3b4e', balloon: '#ff4d6d', cannon: '#4453d6' });
 export const BARS = Object.freeze(['#ff4d5e', '#ffb020', '#3ccf6e', '#2fa8ff', '#a066ff', '#ff6fb5']);
 export const CUPS = Object.freeze({ blue: '#2f8dff', red: '#f0414f', yellow: '#ffc21f' });
 export const INK = '#2a3157';
@@ -54,16 +56,20 @@ export function buildPart(k, paints, kind, { first = true, last = true, tilt = -
   const group = new Group(), spin = new Group();
   spin.name = 'spin';
   const colour = PAINT[kind];
-  if (kind === 'ramp' || kind === 'loop' || kind === 'music') {
+  if (kind === 'balloon') return balloon(k, paints, arm);
+  if (kind === 'cannon') return cannon(k, paints, arm);
+  if (carries({ kind })) {
     const from = first ? SLOPE.start : -0.5, to = last ? SLOPE.end : 0.5, flat = new Group();
     if (kind === 'music') {
       for (const z of [FRONT - 0.115, FRONT + 0.115]) k.put(flat, k.shape(`rail${from}${to}`, () => pushed([[-0.03, -0.085], [0.03, -0.085], [0.03, -0.035], [-0.03, -0.035]], from, to)), '#8d6bd9', 0, 0, z);
       for (let i = 0; i < 3; i += 1) { const x = -0.33 + i * 0.33; if (x > to || x < from - 0.03) continue; const bar = k.box(flat, 0.25, 0.045, 0.42 - i * 0.035, BARS[i], Math.min(x, to - 0.1), -0.022, FRONT, 0.02); for (const z of [-0.13, 0.13]) k.ball(flat, 0.022, '#ffffff', bar.position.x, 0.002, FRONT + z); }
       k.box(flat, 0.05, 0.12, 0.05, '#8d6bd9', to - 0.02, -0.04, FRONT + 0.115, 0.02);
-    } else {
+    } else if (kind === 'tunnel') tunnel(k, flat, from, to, pushed);
+    else {
       k.put(flat, k.shape(`gutter${from}${to}`, () => pushed(gutter, from, to)), colour, 0, 0, 0);
-      k.put(flat, k.shape(`lip${from}${to}`, () => pushed(Array.from({ length: 8 }, (_, i) => [0.05 * Math.cos(i * Math.PI / 4), 0.05 * Math.sin(i * Math.PI / 4)]), from, to)), kind === 'ramp' ? LIP : '#bfe0ff', 0, lipAt[1], lipAt[0]);
+      k.put(flat, k.shape(`lip${from}${to}`, () => pushed(Array.from({ length: 8 }, (_, i) => [0.05 * Math.cos(i * Math.PI / 4), 0.05 * Math.sin(i * Math.PI / 4)]), from, to)), kind === 'ramp' ? LIP : kind === 'boost' ? '#ffd23c' : '#bfe0ff', 0, lipAt[1], lipAt[0]);
     }
+    if (kind === 'boost') rocketTrack(k, flat, from, to);
     if (kind === 'loop') for (let i = 0; i < 2; i += 1) arm(k, flat, i ? 0.3 : -0.3, -0.03, FRONT - 0.13, colour, 0.03); else arm(k, flat, Math.min(0, to - 0.12), -0.02, FRONT - 0.12, colour, 0.04);
     bake(flat, paints.toy);
     const [rail] = flat.children;

@@ -42,7 +42,10 @@ export const GAME_SOUND_CUES = Object.freeze({
   clank: cue(0.45, [tone(329.63, 0, 0.07, 0.08, 'triangle'), tone(659.25, 0.06, 0.12, 0.06, 'triangle'), tone(987.77, 0.07, 0.14, 0.03, 'sine')]),
   // The marble run: bells in a five-note scale, and bars that play up or down it.
   ...Object.fromEntries([523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51].map((note, i) => [`bell${i}`, cue(0.5, [tone(note, 0, 0.26, 0.09), tone(note * 2, 0, 0.16, 0.035), tone(note * 3, 0, 0.07, 0.014)])])),
-  ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6].flatMap((col) => [['Up', [0, 1, 2]], ['Down', [2, 1, 0]]].map(([way, order]) => [`tune${way}${col}`, cue(0.48, order.map((step, i) => tone(261.63 * 2 ** ([0, 2, 4, 5, 7, 9, 11][(col * 3 + step) % 7] / 12 + Math.floor((col * 3 + step) / 7)), i * 0.13, 0.1, 0.075, 'triangle')))]))),
+  ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].flatMap((col) => [['Up', [0, 1, 2]], ['Down', [2, 1, 0]]].map(([way, order]) => [`tune${way}${col}`, cue(0.48, order.map((step, i) => tone(261.63 * 2 ** ([0, 2, 4, 5, 7, 9, 11][(col * 3 + step) % 7] / 12 + Math.floor((col * 3 + step) / 7)), i * 0.13, 0.1, 0.075, 'triangle')))]))),
+  tunnel: cue(0.4, [0, 1, 2, 3].map((i) => tone(261.63 + (i % 2) * 65, i * 0.1, 0.08, 0.05 - i * 0.007, 'sine'))),
+  rise: cue(0.45, [0, 1, 2, 3, 4, 5].map((i) => tone([392, 440, 493.88, 587.33, 659.25, 783.99][i], i * 0.24, 0.2, 0.045, 'sine'))),
+  boom: cue(0.7, [sweep(174.61, 65.41, 0, 0.26, 0.11, 'triangle'), sweep(329.63, 98, 0, 0.14, 0.06, 'sine'), sweep(392, 880, 0.12, 0.3, 0.035, 'sine')]),
   tock: cue(0.04, [tone(329.63, 0, 0.035, 0.035, 'triangle')]),
   boing: cue(0.42, [sweep(220, 587.33, 0, 0.13, 0.075), sweep(587.33, 392, 0.13, 0.12, 0.05, 'sine')]),
   whee: cue(0.4, [sweep(440, 880, 0, 0.28, 0.045, 'sine'), sweep(880, 587.33, 0.28, 0.22, 0.04, 'sine')]),
