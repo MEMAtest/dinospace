@@ -70,7 +70,7 @@ What I verified with Playwright at a 412×915 phone viewport, not on a real devi
 
 Star Racers opens with two painted cards: **Race** (the game as it was) and **Car Town** (`cartown/CarGames.jsx`; art `public/art/racer/card-*.webp`).
 
-- **Driving** (`src/components/games/cartown/`): `streets.js` (map, lanes, turns, stops, routes) and `traffic.js` (nine other cars, lights, right of way) are pure and tested. `townWorld.js` drives and films; `townLand.js`, `townPlaces.js`, `townCars.js`, `carModels.js` draw. `CarRide.jsx` is the screen, `CarTray.jsx` the choice of car, `TownMap.jsx` the map. The car only moves after a touch, and it waits at red lights and at the stripes until he presses the green button again.
+- **Driving** (`src/components/games/cartown/`): `streets.js` (map, lanes, turns, stops, routes) and `traffic.js` (nine other cars, lights, right of way) are pure and tested. `driver.js` has the rules for his own car (pure as well; the test drives for hours with it, and when he has waited 9 seconds behind others they make room). `townWorld.js` draws and films; `townLand.js`, `townPlaces.js`, `townCars.js`, `carModels.js` draw. `CarRide.jsx` is the screen, `CarTray.jsx` the choice of car, `TownMap.jsx` the map. The car only moves after a touch, and it waits at red lights and at the stripes until he presses the green button again.
 - **Nine activities** (`cartown/jobs/`): engine, energy, wash, tyres, signs, digger, bus, ramp, parking. `jobPlan.js` is pure (three rounds each, by boy and level); one file draws each. Same shape as the jobs of the Big Railway.
 - Saved as `<player>_car_town_v1` (`carPlan.js`). Ten gold stamps open the gold paint.
 - `games/landKit.js`: grass, sea, trees and clouds, now shared by the Big Railway and Car Town.

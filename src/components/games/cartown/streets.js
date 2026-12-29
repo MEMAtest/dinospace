@@ -3,7 +3,7 @@
 export const LANE = 1.9; // from the middle of the street to the middle of a lane
 export const HALF = 4; // half of a street, up to the kerb
 export const BAY = 8.4; // from the middle of the street to where a car stands at a stop
-const REACH = 15; // so long before and after a stop it leaves the street
+export const REACH = 15; // so long before and after a stop it leaves the street
 
 // Where streets meet. `kind`: a roundabout (ring), traffic lights, or an open corner.
 export const NODES = Object.freeze({
@@ -209,6 +209,8 @@ export function pull(stop, leg, s) {
     much = far < 4.6 ? 1 : far > REACH ? 0 : smooth(1 - (far - 4.6) / (REACH - 4.6));
   return much * (stop.side * LEGS[leg].dir * BAY + LANE);
 }
+// Does he have to drive over the lane of those who come from the front?
+export const crosses = (stop, leg) => stop.side * LEGS[leg].dir > 0;
 export const inZone = (stop, leg, s) => {
   const there = stopAt(stop, leg);
   return there !== null && Math.abs(s - there) < REACH + 3;

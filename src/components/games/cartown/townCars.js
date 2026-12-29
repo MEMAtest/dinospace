@@ -31,14 +31,26 @@ export function makeOthers(stage, many) {
     const kind = kinds[i % kinds.length],
       g = bake(buildTownCar(low, kind, PAINTS[(i * 3 + 1) % 6]), solid, glow);
     scene.add(g);
-    return { g, long: SIZE[kind].long, turned: 0 };
+    return { g, long: SIZE[kind].long, turned: 0, moves: 0, small: 0 };
   });
   // `eye`: where he looks from. A car that drives right through his view is not drawn.
+  // Who makes room for him gets small, and turns up somewhere else.
+  const move = (car, one, dt) => {
+    if (car.moves !== one.moves) {
+      car.moves = one.moves;
+      car.small = 1;
+      car.from = car.g.position.clone();
+    }
+    car.small = Math.max(0, car.small - dt * 1.6);
+    if (car.small > 0.5) car.g.position.copy(car.from);
+    car.g.scale.setScalar(Math.max(0.001, Math.abs(car.small - 0.5) * 2));
+  };
   return (dt, list, eye) =>
     cars.forEach((car, i) => {
       const one = list[i];
       car.turned += one.speed * dt;
       stand(car.g, one, car.long / 2, car.long, null);
+      move(car, one, dt);
       spinWheels(car.g, car.turned);
       car.g.visible = Math.hypot(car.g.position.x - eye.x, car.g.position.z - eye.z) > (eye.y < 9 ? car.long / 2 + 4 : 0);
     });
@@ -103,7 +115,18 @@ export function makeOwn(stage, driver) {
       lean += (Math.max(-1, Math.min(1, push / 10)) * 0.05 - lean) * Math.min(1, dt * 6);
       units.forEach(({ g, mid, long: size }, i) => {
         const before = g.rotation.y;
-        stand(g, way, mid, size, stop);
+        let back = mid;
+        // What it pulls stays on its hook, in the curve into a bay as well.
+        if (i) {
+          const [{ g: car }] = units,
+            x = car.position.x - Math.cos(car.rotation.y) * long * 0.5,
+            z = car.position.z + Math.sin(car.rotation.y) * long * 0.5;
+          for (let n = 0; n < 5; n += 1) {
+            behind(way, back, stop, 0, a);
+            back += (size * 0.52 - Math.hypot(a.x - x, a.z - z)) * 0.7;
+          }
+        }
+        stand(g, way, back, size, stop);
         let bend = g.rotation.y - before;
         if (bend > Math.PI) bend -= Math.PI * 2;
         if (bend < -Math.PI) bend += Math.PI * 2;

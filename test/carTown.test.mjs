@@ -4,6 +4,7 @@ import * as STREETS from '../src/components/games/cartown/streets.js';
 import * as PLAN from '../src/components/games/cartown/carPlan.js';
 import * as WORDS from '../src/components/games/cartown/carWords.js';
 import { FUEL, KINDS, SIZE, TOWS } from '../src/components/games/cartown/cars.js';
+import { makeDriver } from '../src/components/games/cartown/driver.js';
 import { makeTraffic } from '../src/components/games/cartown/traffic.js';
 import * as JOB from '../src/components/games/cartown/jobs/jobPlan.js';
 import { JOB_LINES, JOB_SAY } from '../src/components/games/cartown/jobs/jobWords.js';
@@ -43,6 +44,69 @@ test('the other cars never bump into each other and never get stuck', () => {
       still[id] = speed < 0.05 ? (still[id] ?? 0) + 0.2 : 0;
       assert.ok(still[id] < 30, `car ${id} waits for ever`);
     }
+  }
+});
+
+// Presses, stops and changes his mind like a child, with short cars and with long ones that pull something.
+function driveAbout(seed, minutes, look) {
+  let dice = seed * 7919 + 3;
+  const roll = (n) => {
+      dice = (dice * 1103515245 + 12345) % 2147483648;
+      return Math.floor((dice / 2147483648) * n);
+    },
+    dt = 1 / 30,
+    traffic = makeTraffic({ many: seed % 3 ? 9 : 6 }),
+    me = makeDriver(traffic);
+  me.size([3, 3.3, 6.5, 8.7, 8.3][seed % 5], 16);
+  me.fast(seed % 2 === 1);
+  for (let i = 0; i < minutes * 1800; i += 1) {
+    if (me.going) {
+      if (!roll(1500)) me.go(false);
+    } else if (me.held ? me.held.free && !roll(20) : !roll(40)) me.go(true);
+    if (!roll(500)) me.aim(roll(3) ? STREETS.STOPS[roll(10)].id : null);
+    const ways = me.fork();
+    if (ways && !roll(60)) me.choose(ways[roll(ways.length)].lane);
+    me.tick(dt);
+    look(me, traffic, i, dt);
+  }
+}
+test('his car never gets stuck, never jumps and never stands in another car', () => {
+  for (let seed = 1; seed < 31; seed += 1) {
+    let still = 0,
+      was = null,
+      stops = 0,
+      at = null;
+    driveAbout(seed, 5, (me, traffic, i, dt) => {
+      still = me.going && me.speed < 0.03 ? still + dt : 0;
+      assert.ok(still < 30, `seed ${seed}: stuck on ${me.way.trail[0]} at ${me.way.s}`);
+      const { x, z } = STREETS.behind(me.way, 1, me.zone, 0, {});
+      if (was) assert.ok(Math.hypot(x - was.x, z - was.z) < 1.3, `seed ${seed}: a jump on ${me.way.trail[0]}`);
+      was = { x, z };
+      if (me.at !== at && me.at) stops += 1;
+      ({ at } = me);
+      if (i % 15) return;
+      const mine = STREETS.behind(me.way, 1.2, me.zone, 0, {});
+      for (const car of traffic.cars()) {
+        const it = STREETS.behind(car, 1.6, null, 0, {});
+        assert.ok(Math.hypot(mine.x - it.x, mine.z - it.z) > 1.5, `seed ${seed}: in another car on ${me.way.trail[0]}`);
+      }
+    });
+    assert.ok(stops > 4, `seed ${seed}: only ${stops} stops`);
+  }
+});
+test('it never drives by itself, and a goal is always reached', () => {
+  const me = makeDriver(makeTraffic({ many: 9 })),
+    start = me.way.s;
+  for (let i = 0; i < 3000; i += 1) me.tick(1 / 30);
+  assert.equal(me.way.s, start);
+  for (const { id } of STREETS.STOPS.slice(1)) {
+    me.aim(id);
+    me.go(true);
+    for (let i = 0; i < 30 * 240 && me.at !== id; i += 1) {
+      if (!me.going && me.held?.free) me.go(true);
+      me.tick(1 / 30);
+    }
+    assert.equal(me.at, id);
   }
 });
 

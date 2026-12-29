@@ -54,7 +54,7 @@ export function energyJob(ctx, plan, lend, kept) {
   const { tall } = ctx,
     carAt = tall ? [-0.9, 0, -0.6] : [-2.3, 0, -0.4],
     meterAt = tall ? [2.1, 0, 0] : [1.2, 0, 0],
-    pumpZ = tall ? 3.3 : 1.6;
+    pumpZ = tall ? 4.7 : 1.6;
   let round = null,
     pumps = [],
     bars = [],
@@ -117,7 +117,7 @@ export function energyJob(ctx, plan, lend, kept) {
     if (phase === 'more') {
       // Which number fits? One card is right, one too small, one too big.
       const n = round.full - at,
-        z = tall ? 5.1 : 3.9;
+        z = tall ? 6.9 : 3.9;
       const list = [...new Set([n, Math.max(1, n - 1), n + 1, n + 2])].slice(0, 3).sort((a, b) => a - b);
       cards = list.map((value, i) => {
         const x = row(list.length, tall ? 1.7 : 2.1)[i] + (tall ? 0 : -1),
@@ -181,7 +181,7 @@ export function energyJob(ctx, plan, lend, kept) {
   rounds.put();
   const goal = () => (phase === 'more' ? cards.find(({ value }) => value === round.full - at) : mine());
   return {
-    look: tall ? { x0: -3.2, x1: 3.2, y1: 4.9, z: 5.6, back: 0, lean: 0.36 } : { x0: -4.6, x1: 7.9, y1: 5.2, z: 4.4, back: 0, lean: 0.28 }, // prettier-ignore
+    look: tall ? { x0: -3.2, x1: 3.2, y1: 4.9, z: 7.4, back: 0, lean: 0.5 } : { x0: -4.6, x1: 7.9, y1: 5.2, z: 4.4, back: 0, lean: 0.28 }, // prettier-ignore
     ask: wantOf,
     down(px, py) {
       if (!rounds.open()) return false;
