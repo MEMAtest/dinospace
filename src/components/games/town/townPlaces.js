@@ -100,7 +100,7 @@ export const PLACES = Object.freeze({
       ['sailboat', 26, -46, 1.1],
       ['sailboat', -56, -20, 1.2],
       ['sailboat', 54, -14, 1.1],
-      ['balloon', 14, -58, 1.2, 8],
+      ['balloon', 43, -31, 0.95, 5],
     ],
     free: (x, z) => Math.hypot(x, z) > 38 || (Math.abs(x) > 26 && z > -20) || z > 8,
   },

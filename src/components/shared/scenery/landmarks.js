@@ -291,19 +291,30 @@ export const LANDMARKS = Object.freeze({
     k.egg(g, '#8fae4b', [1.6, 0.6, 2.2], [2, 1, 1.4]);
   },
   // A cliff with falling water. The water pool is in front.
+  // A green hill with steps of rock in front; the water runs down before the rocks, so nothing hides it.
   fall(k, g) {
-    for (let i = 0; i < 14; i += 1) {
-      const x = i * 1.5 - 9.7,
-        far = Math.abs(x),
-        h = 9.4 - far * 0.32 + odd(i) * 1.6;
-      if (far > 1.6) k.rock(g, 2.3, ['#8b9a8c', '#7d8d86', '#9aa79a'][i % 3], x, h * 0.55, -0.4 + odd(i + 3)).scale.y *= h / 3.6;
-      k.rock(g, 2.4, ['#7d8d86', '#8b9a8c'][i % 2], x, h * 0.45, -2).scale.y *= h / 3.4;
-      k.egg(g, ['#4fa858', '#63b85a'][i % 2], [x, h * 0.98 + (far > 1.6 ? 0.5 : -0.7), -1.4], [3, 1.6, 3.4]);
+    const stone = ['#a39c8b', '#b3ab98', '#948f82'],
+      leaf = ['#4fa858', '#63b85a', '#58b061'];
+    for (let i = 0; i < 9; i += 1) {
+      const x = i * 2.6 - 10.4,
+        h = 9.6 - Math.abs(x) * 0.5 + odd(i) * 0.8;
+      k.egg(g, leaf[i % 3], [x, h * 0.4, -3.4], [6, h * 1.3, 7]);
     }
-    k.box(g, 2.9, 8.6, 0.5, '#8fe0ff', 0, 4.3, 0.3, 0.2);
-    for (let i = 0; i < 5; i += 1) k.box(g, 0.26, 8.4, 0.2, '#ffffff', i * 0.6 - 1.2, 4.3, 0.55, 0.1);
-    k.egg(g, '#57c7f2', [0, 0, 3], [11, 0.36, 6.4]);
-    for (let i = 0; i < 9; i += 1) k.ball(g, 0.5 + odd(i) * 0.4, '#ffffff', i * 0.5 - 2, 0.24, 0.9 + odd(i + 4) * 0.8);
+    for (const s of [-1, 1])
+      for (let i = 0; i < 4; i += 1) {
+        const x = s * (3.5 + i * 2.1),
+          h = 8.2 - i * 1.9;
+        k.egg(g, stone[i % 3], [x, h * 0.42, -0.5 + i * 0.15], [3.6, h * 1.1, 3.4]);
+        k.egg(g, leaf[(i + 1) % 3], [x, h * 0.9, -0.7 + i * 0.15], [3.7, 1.3, 3.5]);
+        k.egg(g, stone[(i + 1) % 3], [x - s * 0.7, 0.7, 1.5 + (i % 2) * 0.5], [2.3 - i * 0.15, 1.9, 2]);
+      }
+    k.egg(g, '#8f897b', [0, 3.6, -0.9], [5, 9.4, 3]);
+    k.box(g, 3.5, 8, 0.7, '#6fd3f7', 0, 4.1, 0.75, 0.3);
+    k.egg(g, '#8fe0ff', [0, 8.05, 0.1], [3.7, 0.9, 2.4]);
+    for (let i = 0; i < 6; i += 1)
+      k.box(g, 0.3, 5.4 + odd(i) * 2, 0.16, i % 2 ? '#c9f2ff' : '#ffffff', i * 0.56 - 1.4, 3.3 + odd(i + 2) * 1.4, 1.12, 0.08);
+    k.egg(g, '#57c7f2', [0, 0, 3.4], [11, 0.36, 6.6]);
+    for (let i = 0; i < 11; i += 1) k.ball(g, 0.42 + odd(i) * 0.34, '#ffffff', i * 0.42 - 2.1, 0.22, 1.3 + odd(i + 4) * 0.8);
   },
   temple(k, g) {
     const s = '#c2b48f',

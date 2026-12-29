@@ -22,24 +22,26 @@ const LANDS = {
     plaza: '#f0d9b5',
     ground: '#86cf6a',
     road: '#f3dfae',
+    kerb: '#fff7e2',
     hills: ['#6cb868', '#7dc473', '#5fae66'],
     tall: ['oak', 'cottage', 'oak'],
     small: ['bloom', 'grass'],
   },
   sunset: {
     sea: true,
-    plaza: '#e9c48f',
     ground: '#f2d49a',
     road: '#d9a86c',
+    kerb: '#fff1d0',
     hills: ['#c9975f', '#b98a63', '#d6a566'],
     tall: ['palm', 'palm', 'palm'],
     small: ['bloom', 'shell'],
   },
   night: {
     row: 'townhouse',
-    plaza: '#a79fc0',
-    ground: '#6db384',
-    road: '#c9bfa3',
+    plaza: '#55548a',
+    ground: '#35705f',
+    road: '#7a76a8',
+    kerb: '#ffe9a8',
     hills: ['#3f7d74', '#4a8a7c', '#376f6c'],
     tall: ['pine', 'cottage', 'oak'],
     small: ['bloom', 'grass'],
@@ -49,9 +51,10 @@ const LANDS = {
     plaza: '#ffffff',
     ground: '#eef7ff',
     road: '#d5e6f3',
+    kerb: '#ffffff',
     hills: ['#d3e8f6', '#e6f3fc', '#c3dff1'],
     tall: ['pine', 'icepeak', 'pine'],
-    small: ['snowrock', 'icepeak'],
+    small: ['pine', 'icepeak'],
   },
 };
 export const SNOW_SKY = {
@@ -60,6 +63,15 @@ export const SNOW_SKY = {
   fog: '#dceefa',
   air: ['#ffffff', '#c4d7ea', 1.7],
   sun: ['#fff4e0', 2.1],
+};
+
+// Darker than an ordinary night, so that the lamps and windows glow.
+export const LATE_SKY = {
+  top: '#111c4f',
+  low: '#3a4c9a',
+  fog: '#2c3a7d',
+  air: ['#a9b8ff', '#3a4580', 1.25],
+  sun: ['#c4d0ff', 1.15],
 };
 
 export function buildCarnivalStreet(stage, place, friend) {
@@ -88,7 +100,12 @@ export function buildCarnivalStreet(stage, place, friend) {
   };
   flat(land.ground, 900, 460, FAIR / 2, -0.03, -90);
   flat(land.road, FAIR + 200, 3.9, FAIR / 2 - 100, 0, ROAD);
-  flat(land.plaza, FAIR + 400, land.sea ? 8 : 18.6, FAIR / 2, -0.015, land.sea ? 0.5 : -4.9);
+  if (land.plaza) flat(land.plaza, FAIR + 400, 18.6, FAIR / 2, -0.015, -4.9);
+  // A row of round stones along both sides, so that the road looks laid and not painted.
+  const kerb = new Group();
+  for (let x = -40; x < FAIR + 60; x += 1.5)
+    for (const z of [ROAD - 2, ROAD + 2]) low.egg(kerb, land.kerb, [x, 0.02, z], [1.42, 0.3, 0.42]);
+  keep(bake(kerb, solid, glow), false);
   const back = new Group();
   for (let i = 0; i < 30; i += 1)
     low.egg(
@@ -145,7 +162,7 @@ export function buildCarnivalStreet(stage, place, friend) {
       z = 9.6 + odd(i + 9) * 9;
     // On an upright screen a stage may reach over the road.
     if (z > 15.5 || Math.abs(x - Math.round(x / GAP) * GAP) > 7)
-      list.push([land.small[i % 2], x, z, 0.5 + odd(i) * 0.3, i + 300]);
+      list.push([land.small[i % 2], x, z, (place === 'snow' ? 0.18 : 0.5) + odd(i) * (place === 'snow' ? 0.1 : 0.3), i + 300]);
   }
   all.push(...plant(stage, list, 46, LAND_PLANTS));
 
