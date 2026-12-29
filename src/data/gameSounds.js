@@ -36,6 +36,7 @@ export const GAME_SOUND_CUES = Object.freeze({
   swish: cue(0.3, [sweep(760, 420, 0, 0.18, 0.055)]),
   siren: cue(1.1, [sweep(587.33, 880, 0, 0.24, 0.05, 'sine'), sweep(880, 587.33, 0.26, 0.24, 0.05, 'sine'), sweep(587.33, 880, 0.52, 0.24, 0.05, 'sine'), sweep(880, 587.33, 0.78, 0.24, 0.05, 'sine')]),
   whistle: cue(1.2, [tone(622.25, 0, 0.2, 0.045, 'triangle'), tone(783.99, 0, 0.2, 0.04, 'triangle'), tone(622.25, 0.27, 0.46, 0.05, 'triangle'), tone(783.99, 0.27, 0.46, 0.045, 'triangle')]),
+  horn: cue(1.2, [tone(392, 0, 0.13, 0.05, 'triangle'), tone(493.88, 0, 0.13, 0.045, 'triangle'), tone(392, 0.19, 0.3, 0.055, 'triangle'), tone(493.88, 0.19, 0.3, 0.05, 'triangle')]),
   chuff: cue(0.05, [sweep(210, 95, 0, 0.09, 0.035, 'triangle')]),
   clack: cue(0.25, [tone(392, 0, 0.045, 0.06, 'triangle'), tone(523.25, 0.04, 0.05, 0.045, 'triangle')]),
   clank: cue(0.45, [tone(329.63, 0, 0.07, 0.08, 'triangle'), tone(659.25, 0.06, 0.12, 0.06, 'triangle'), tone(987.77, 0.07, 0.14, 0.03, 'sine')]),

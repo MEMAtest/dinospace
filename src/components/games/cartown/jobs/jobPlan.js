@@ -160,12 +160,14 @@ export function wayOut(n, cars, deep = 12) {
 const parking = ({ little, level, roll }) =>
   times(ROUNDS, (r) => {
     const n = little ? 4 : 5,
-      want = little ? 2 + Math.min(1, level + (r > 1 ? 1 : 0)) : 3 + level + (r > 0),
+      want = little ? 2 + Math.min(1, level + (r > 1 ? 1 : 0)) : Math.min(5, 3 + level + (r > 0)),
       many = little ? 2 + Math.min(2, r + level) : 5 + Math.min(1, level);
-    for (;;) {
+    let best = null;
+    // The hardest one of some tries: he does not wait for a perfect one.
+    for (let go = 0; !best || (best.touch < want && go < 24); go += 1) {
       const cars = [{ x: 0, y: 1 + roll.below(n - 2), long: 2, flat: true }],
         used = new Set([0, 1].map((x) => `${x},${cars[0].y}`));
-      for (let go = 0; go < 60 && cars.length < many + 1; go += 1) {
+      for (let put = 0; put < 60 && cars.length < many + 1; put += 1) {
         const flat = roll.next() < 0.35,
           long = !little && roll.next() < 0.3 ? 3 : 2,
           x = roll.below(flat ? n - long + 1 : n),
@@ -176,8 +178,9 @@ const parking = ({ little, level, roll }) =>
         cars.push({ x, y, long, flat });
       }
       const touch = wayOut(n, cars, want);
-      if (touch && touch.length === want) return { n, cars };
+      if (touch && touch.length >= (little ? 2 : 3) && touch.length > (best?.touch ?? 0)) best = { n, cars, touch: touch.length };
     }
+    return { n, cars: best.cars };
   });
 
 const MAKE = { engine, energy, wash, tyres, signs, digger, bus, ramp, parking };

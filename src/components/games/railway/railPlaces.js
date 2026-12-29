@@ -1,6 +1,4 @@
 import {
-  BufferAttribute,
-  BufferGeometry,
   CanvasTexture,
   CircleGeometry,
   DoubleSide,
@@ -15,7 +13,8 @@ import { buildCritter } from '../critters/critters.js';
 import { odd } from '../dinos/stage.js';
 import { buildWhole } from '../town/townModels.js';
 import { TAU } from '../worldquest/questKit.js';
-import { GROUND, band, bandMesh, clearOf, heightAt, many } from './railLand.js';
+import { TREES, bandMesh, flowers, many, sheet } from '../landKit.js';
+import { GROUND, band, clearOf, heightAt } from './railLand.js';
 import { LINE_IDS, MAP, PEAK, STOPS, spot, stopAt } from './railMap.js';
 import { STOP_PIC } from './railWords.js';
 import { drawBridge } from './bridgePic.js';
@@ -310,7 +309,7 @@ export function buildPlaces(stage) {
     for (const end of [from, to]) {
       const a = spot(line, end, inner, DECK),
         b = spot(line, end, outer, DECK),
-        wall = shape([a.x, a.y, a.z, b.x, b.y, b.z, a.x, a.y - 3, a.z, b.x, b.y - 3, b.z], [0, 1, 2, 1, 3, 2]);
+        wall = sheet([a.x, a.y, a.z, b.x, b.y, b.z, a.x, a.y - 3, a.z, b.x, b.y - 3, b.z], [0, 1, 2, 1, 3, 2]);
       bandMesh(stage, wall, '#c3b7a6');
     }
     // A roof on posts, benches, lamps and the round board with the picture.
@@ -469,55 +468,13 @@ export function buildPlaces(stage) {
         b = ((i + 1) % n) * 2;
       index.push(a, a + 1, b, a + 1, b + 1, b);
     }
-    return shape(at, index);
+    return sheet(at, index);
   }
 }
-const shape = (at, index) => {
-  const g = new BufferGeometry();
-  g.setAttribute('position', new BufferAttribute(new Float32Array(at), 3));
-  g.setIndex(index);
-  g.computeVertexNormals();
-  return g;
-};
 // How high the road is: on the grass, but level with the rails where it crosses them.
 export const roadHeight = (x, z) => {
   const far = Math.abs(x - CROSSING.x) < 6 ? Math.abs(z - CROSSING.z) : 99;
   return GROUND + 0.04 + (0 - GROUND - 0.09) * Math.max(0, Math.min(1, (6.5 - far) / 3.4));
-};
-const flowers = (k, g, x, y, z, seed) => {
-  const colour = ['#ff5d8f', '#ffd23c', '#a76bff', '#ff7043', '#ffffff'][seed % 5];
-  for (let i = 0; i < 3; i += 1) {
-    const a = i * 2.1 + seed;
-    k.ball(g, 0.2, colour, x + Math.cos(a) * 0.36, y + 0.36, z + Math.sin(a) * 0.36);
-    k.ball(g, 0.24, '#3fae58', x + Math.cos(a) * 0.36, y + 0.12, z + Math.sin(a) * 0.36);
-  }
-};
-const TREES = {
-  round(k, g) {
-    k.drum(g, 0.26, 0.42, 2.4, '#7d5a3c', 0, 1.2, 0, 8);
-    for (const [x, y, z, r, c] of [[0, 4, 0, 1.7, '#4bb45c'], [1, 3.2, 0.4, 1.2, '#3da552'], [-1, 3.3, -0.3, 1.25, '#5cc468'], [0.1, 3.2, -1, 1.1, '#45ad57'], [-0.2, 3.3, 1, 1.1, '#54bd62']]) k.ball(g, r, c, x, y, z); // prettier-ignore
-  },
-  pine(k, g) {
-    k.drum(g, 0.22, 0.36, 1.4, '#6e4a30', 0, 0.7, 0, 8);
-    [[1.9, 2.4, 2.2], [1.5, 2.1, 3.6], [1.05, 1.9, 4.9]].forEach(([r, h, y], i) => k.cone(g, r, h, ['#237a4b', '#2c8d57', '#37a264'][i], 0, y, 0, 12)); // prettier-ignore
-  },
-  snowy(k, g) {
-    TREES.pine(k, g);
-    [[1.45, 0.8, 3.1], [1.1, 0.7, 4.4], [0.66, 0.9, 5.5]].forEach(([r, h, y]) => k.cone(g, r, h, '#ffffff', 0, y, 0, 12)); // prettier-ignore
-  },
-  poplar(k, g) {
-    k.drum(g, 0.2, 0.3, 1.4, '#8b6b4a', 0, 0.7, 0, 8);
-    k.egg(g, '#7ccf5a', [0, 3.9, 0], [1.9, 5.4, 1.9]);
-    k.egg(g, '#8fdc68', [0.3, 4.4, 0.3], [1.3, 3.6, 1.3]);
-  },
-  bush(k, g) {
-    for (const [x, z, r, c] of [[0, 0, 0.9, '#4bb45c'], [0.8, 0.2, 0.66, '#5cc468'], [-0.7, 0.3, 0.7, '#3da552']]) k.ball(g, r, c, x, r * 0.7, z); // prettier-ignore
-  },
-  bed: (k, g) => [0, 1, 2, 3].forEach((i) => flowers(k, g, Math.cos(i * 1.57) * 0.8, 0, Math.sin(i * 1.57) * 0.8, i)),
-  stone(k, g) {
-    k.rock(g, 1, '#a49c98', 0, 0.4, 0);
-    k.rock(g, 0.6, '#948c8a', 1, 0.2, 0.4);
-  },
 };
 // Tall trees keep away from the rails, so that he always sees his train.
 const RAILS = LINE_IDS.filter((id) => id !== 'sky').flatMap((id) =>

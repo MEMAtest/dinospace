@@ -1,8 +1,8 @@
-import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial, PlaneGeometry, Quaternion, Vector3 } from 'three'; // prettier-ignore
+import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh, MeshStandardMaterial, Vector3 } from 'three'; // prettier-ignore
 import { bake } from '../../little/games/train/trainModels.js';
 import { ground } from '../../shared/texture.js';
 import { clamp, lerp, odd, smooth } from '../dinos/stage.js';
-import { TAU } from '../worldquest/questKit.js';
+import { bandMesh, many, sea, skyline, terrain } from '../landKit.js';
 import { BRIDGES, LAKE, LINE_IDS, MAP, PEAK, RIVER, SEA, STOPS, TUNNEL, bridgeAt, inTunnel, spot, stopAt } from './railMap.js';
 import { ROAD } from './roads.js';
 import { GAUGE, GOLD, STEEL } from './trainModels.js';
@@ -105,57 +105,6 @@ const pick = (c, x, z, h, steep) => {
     .set(TINT.grass[0])
     .lerp(new Color(TINT.grass[ripple(x * 2, z * 2) > 0 ? 1 : 2]), Math.min(1, Math.abs(ripple(x * 2, z * 2)) * 0.7));
 };
-function island(stage) {
-  const nx = Math.ceil((HALF[0] * 2) / CELL),
-    nz = Math.ceil((HALF[1] * 2) / CELL),
-    at = new Float32Array((nx + 1) * (nz + 1) * 3),
-    colour = new Float32Array(at.length),
-    index = [],
-    c = new Color();
-  let n = 0;
-  for (let j = 0; j <= nz; j += 1)
-    for (let i = 0; i <= nx; i += 1) {
-      const x = MIDDLE[0] - HALF[0] + i * CELL,
-        z = MIDDLE[1] - HALF[1] + j * CELL;
-      at.set([x, heightAt(x, z), z], n);
-      n += 3;
-    }
-  const high = (i, j) => at[(Math.min(nz, Math.max(0, j)) * (nx + 1) + Math.min(nx, Math.max(0, i))) * 3 + 1];
-  n = 0;
-  for (let j = 0; j <= nz; j += 1)
-    for (let i = 0; i <= nx; i += 1) {
-      const steep = Math.hypot(high(i + 1, j) - high(i - 1, j), high(i, j + 1) - high(i, j - 1)) / (2 * CELL);
-      pick(c, at[n], at[n + 2], at[n + 1], steep).toArray(colour, n);
-      n += 3;
-    }
-  for (let j = 0; j < nz; j += 1)
-    for (let i = 0; i < nx; i += 1) {
-      const a = j * (nx + 1) + i,
-        b = a + 1,
-        d = a + nx + 1;
-      // What lies deep under the sea is never seen.
-      if (Math.max(at[a * 3 + 1], at[b * 3 + 1], at[d * 3 + 1], at[(d + 1) * 3 + 1]) < SEA - 3) continue;
-      index.push(a, d, b, b, d, d + 1);
-    }
-  const g = stage.own(new BufferGeometry());
-  g.setAttribute('position', new BufferAttribute(at, 3));
-  g.setAttribute('color', new BufferAttribute(colour, 3));
-  g.setIndex(index);
-  g.computeVertexNormals();
-  const m = new Mesh(g, ground(stage.own, stage.own(new MeshStandardMaterial({ vertexColors: true, roughness: 1 })), new Color('#86cf62'))); // prettier-ignore
-  m.receiveShadow = true;
-  stage.scene.add(m);
-  return m;
-}
-function sea(stage) {
-  const deep = stage.own(new MeshStandardMaterial({ color: '#35b4ea', roughness: 0.16, metalness: 0.05, transparent: true, opacity: 0.86 })), // prettier-ignore
-    m = new Mesh(stage.own(new PlaneGeometry(1400, 1400)), deep);
-  m.rotation.x = -Math.PI / 2;
-  m.position.y = SEA;
-  stage.scene.add(m);
-  return m;
-}
-
 // ---- the line -----------------------------------------------------------------------------------------------------------
 // A band along a line: `shape` is [side, up] from left to right.
 export function band(line, from, to, shape, step = 1.1) {
@@ -181,36 +130,11 @@ export function band(line, from, to, shape, step = 1.1) {
   g.computeVertexNormals();
   return g;
 }
-export const bandMesh = (stage, geometry, colour, more = {}) => {
-  const m = new Mesh(stage.own(geometry), stage.own(new MeshStandardMaterial({ color: colour, roughness: 0.9, side: DoubleSide, ...more }))); // prettier-ignore
-  m.receiveShadow = true;
-  stage.scene.add(m);
-  return m;
-};
 const PIECE = 70; // so that what is behind the camera is not drawn
 const pieces = (long) => {
   const n = Math.ceil(long / PIECE);
   return Array.from({ length: n }, (_, i) => [(i * long) / n, ((i + 1) * long) / n]);
 };
-// Many of the same thing along the line, drawn at once.
-export function many(stage, geometry, material, places, shadow = false) {
-  const m = new InstancedMesh(geometry, material, places.length),
-    m4 = new Matrix4(),
-    turn = new Quaternion(),
-    up = new Vector3(0, 1, 0),
-    size = new Vector3(1, 1, 1),
-    at = new Vector3();
-  places.forEach(({ x, y, z, dx, dz, climb = 0, big = 1 }, i) => {
-    turn.setFromAxisAngle(up, Math.atan2(-dz, dx));
-    if (climb) turn.multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), climb));
-    m.setMatrixAt(i, m4.compose(at.set(x, y, z), turn, size.setScalar(big)));
-  });
-  m.computeBoundingSphere();
-  m.castShadow = shadow;
-  m.receiveShadow = true;
-  stage.scene.add(m);
-  return m;
-}
 const lump = (stage, build) => {
   const g = new Group();
   build(stage.low, g);
@@ -443,41 +367,14 @@ function falls(stage) {
       g.scale.setScalar(0.7 + 0.5 * Math.sin(t * Math.PI));
     });
 }
-// Clouds, and hills far away over the sea.
-function far(stage) {
-  const { low, solid, glow, scene } = stage,
-    g = new Group();
-  for (let i = 0; i < 18; i += 1) {
-    const a = (i / 18) * TAU + odd(i) * 0.2,
-      r = 330 + odd(i + 4) * 40;
-    low.egg(g, ['#7fc6a4', '#8fd0b4', '#72b99a'][i % 3], [Math.cos(a) * r, -4, Math.sin(a) * r], [120 + odd(i + 8) * 50, 34 + odd(i + 2) * 40, 90]).castShadow = false; // prettier-ignore
-  }
-  bake(g, solid, glow);
-  scene.add(g);
-  const clouds = Array.from({ length: 12 }, (_, i) => {
-    const cloud = new Group();
-    for (let j = 0; j < 5; j += 1) low.ball(cloud, 2.4, low.paint('#ffffff', true), j * 2.5 - 5, Math.sin(j * 2 + i) * 0.8, odd(i + j) * 1.6).scale.y = 0.66; // prettier-ignore
-    bake(cloud, solid, glow);
-    cloud.position.set((odd(i) - 0.5) * 380, 46 + odd(i + 3) * 26, (odd(i + 7) - 0.5) * 340);
-    cloud.scale.setScalar(1.3 + odd(i + 5));
-    scene.add(cloud);
-    return cloud;
-  });
-  return (dt) =>
-    clouds.forEach((cloud) => {
-      cloud.position.x += dt * 0.9;
-      if (cloud.position.x > 210) cloud.position.x = -210;
-    });
-}
-
 export function buildLand(stage) {
-  island(stage);
-  sea(stage);
+  terrain(stage, { cell: CELL, half: HALF, middle: MIDDLE, heightAt, paint: pick, sea: SEA, grass: TINT.grass[0] });
+  sea(stage, SEA);
   rails(stage);
   wires(stage);
   bridges(stage);
   tunnel(stage);
   skyLine(stage);
-  const jobs = [falls(stage), far(stage)];
+  const jobs = [falls(stage), skyline(stage)];
   return (dt) => jobs.forEach((run) => run(dt));
 }

@@ -206,7 +206,7 @@ export function pull(stop, leg, s) {
   const there = stop && stopAt(stop, leg);
   if (there === null || there === undefined || !stop) return 0;
   const far = Math.abs(s - there),
-    much = far < 2.5 ? 1 : far > REACH ? 0 : smooth(1 - (far - 2.5) / (REACH - 2.5));
+    much = far < 4.6 ? 1 : far > REACH ? 0 : smooth(1 - (far - 4.6) / (REACH - 4.6));
   return much * (stop.side * LEGS[leg].dir * BAY + LANE);
 }
 export const inZone = (stop, leg, s) => {
