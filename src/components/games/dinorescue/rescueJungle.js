@@ -110,7 +110,7 @@ export function undergrowth(stage, { track, put }) {
   const many = stage.light ? 330 : 520,
     kinds = ['fern', 'leaves', 'bloom', 'fern', 'rock', 'leaves', 'mushroom', 'fern', 'bloom', 'reeds'];
   for (let i = 0; i < many; i += 1) {
-    const side = (i % 2 ? 1 : -1) * (5 + odd(i) ** 1.5 * 13),
+    const side = (i % 2 ? 1 : -1) * (5.8 + odd(i) ** 1.7 * 12),
       p = track.spot(odd(i + 70) * track.long, side);
     put(kinds[i % kinds.length], p.x, p.z, 0.85 + odd(i + 4) * 0.7, i, 0.1);
   }

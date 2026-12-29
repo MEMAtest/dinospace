@@ -119,11 +119,11 @@ export function createRescueWorld(canvas, { reduced = false, who = 'amari', on =
     cage = makeCage(stage, track, stops[3], CAGE_SIDE),
     gate = track.spot(0),
     camp = makeCamp(stage, new Vector3(campAt.x, 0, campAt.z), Math.atan2(gate.x - campAt.x, gate.z - campAt.z));
-  disc(stage, '#8ecf66', campAt.x, -0.02, campAt.z, WIDE + 5, DEEP + 5);
-  disc(stage, '#a5d977', campAt.x, -0.01, campAt.z, WIDE + 2.4, DEEP + 2.6);
+  disc(stage, '#8ecf66', campAt.x, -0.045, campAt.z, WIDE + 5, DEEP + 5);
+  disc(stage, '#a5d977', campAt.x, -0.04, campAt.z, WIDE + 2.4, DEEP + 2.6);
   {
     const p = track.spot(stops[3], CAGE_SIDE);
-    disc(stage, '#a5d977', p.x, -0.015, p.z, CAGE + 2);
+    disc(stage, '#a5d977', p.x, -0.04, p.z, CAGE + 2);
   }
 
   // ---- the jungle ------------------------------------------------------------------------------------
