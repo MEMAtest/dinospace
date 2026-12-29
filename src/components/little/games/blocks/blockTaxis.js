@@ -18,8 +18,25 @@ const SEAT = {
   engine: [-0.29, 0.88, 0.56],
 };
 const NO_SEAT = new Set(['prop', 'jet', 'lamp', 'sail', 'flag', 'face', 'window', 'door', 'roof', 'spike', 'dome', 'switch']);
+// Nobody rides on top of a tree.
+const NEVER = new Set([
+  'tree',
+  'pine',
+  'palm',
+  'bush',
+  'flower',
+  'mushroom',
+  'campfire',
+  'snowman',
+  'swing',
+  'slide',
+  'fence',
+  'signal',
+  'tunnel',
+  'station',
+]);
 const MOST = 3; // friends in one thing he built
-const LONGEST = 3.4; // as far as anyone can jump
+const LONGEST = 3.4; // as far as anyone can jump, unless the thing itself is bigger
 
 // The best places to sit on something he built: a chair, or else flat on top, near the middle.
 function seatsIn(blocks, group) {
@@ -39,7 +56,7 @@ function seatsIn(blocks, group) {
       y: b.y + (kind.bed ?? (NO_SEAT.has(b.k) ? tall(b.k) - 0.3 : tall(b.k) - 0.04)),
       size: 1,
       who: null,
-      taken: kind.friend,
+      taken: kind.friend || NEVER.has(b.k),
       worth: (kind.bed ? -5 : 0) + (NO_SEAT.has(b.k) ? 20 : 0) + (b.k === 'wheel' ? 3 : 0) + away,
     };
   });
@@ -84,7 +101,8 @@ export function createTaxis(blocks, { groups, rides, ways, wheelOf, goes, mine, 
       ...base(group, kin, seats),
       parks: blocks[group.car.i].k === 'bike',
       // The nicest place to get on or off: near him, and near where it is.
-      offer(paths) {
+      jump: LONGEST,
+      offer(paths, skip = () => false) {
         const near = rides.farFrom(rides.flatOf(train));
         let best = null;
         for (const [flat, far] of near) {
@@ -93,7 +111,7 @@ export function createTaxis(blocks, { groups, rides, ways, wheelOf, goes, mine, 
           if (y) continue;
           for (let dx = -1; dx <= 1; dx += 1) {
             for (let dz = -1; dz <= 1; dz += 1) {
-              if (!ways.free(x + dx, z + dz)) continue;
+              if (!ways.free(x + dx, z + dz) || skip(x + dx, z + dz)) continue;
               const walk = paths ? paths.cost(x + dx, z + dz) : 0;
               if (walk === undefined) continue;
               const cost = walk + far * 0.8 + (dx && dz ? 0.6 : 0);
@@ -133,12 +151,13 @@ export function createTaxis(blocks, { groups, rides, ways, wheelOf, goes, mine, 
     const air = group.act === 'fly' || group.act === 'hover';
     return {
       ...base(group, [group], seatsIn(blocks, group)),
-      offer(paths) {
+      jump: Math.max(LONGEST, hypot(group.box.wide, group.box.deep) / 2 + 2),
+      offer(paths, skip = () => false) {
         const [mx, mz] = middle(group);
         let best = null;
         for (let x = 0; x < size; x += 1) {
           for (let z = 0; z < size; z += 1) {
-            if (!ways.free(x, z) || !outside(group, x, z)) continue;
+            if (!ways.free(x, z) || !outside(group, x, z) || skip(x, z)) continue;
             const walk = paths ? paths.cost(x, z) : 0,
               far = hypot(x + 0.5 - mx, z + 0.5 - mz);
             if (walk === undefined || ((air || this.job) && far > reach(group))) continue;
@@ -192,7 +211,7 @@ export function createTaxis(blocks, { groups, rides, ways, wheelOf, goes, mine, 
       // The free seat nearest to him, if he can jump that far.
       seatFor([x, z]) {
         let best = null,
-          near = LONGEST;
+          near = taxi.jump;
         for (const seat of taxi.seats) {
           const now = seatNow(seat),
             far = hypot(now.x - x - 0.5, now.z - z - 0.5);

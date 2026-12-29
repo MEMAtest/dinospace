@@ -36,6 +36,7 @@ export function createFolk(blocks, size, { life, random = Math.random, on = () =
       cell: [b.x, b.z],
     });
   });
+  const walkers = life.groups.filter((g) => g.act === 'walk');
   const byIndex = new Map(folk.map((f) => [f.i, f]));
 
   const mark = (f, kind, up = 1.15) => marks.push({ kind, x: f.at.x, y: f.at.y + up * f.at.size, z: f.at.z, age: 0 });
@@ -52,13 +53,14 @@ export function createFolk(blocks, size, { life, random = Math.random, on = () =
     for (const g of life.groups) {
       if (g.act === 'ride') cells.add(cellKey(...cellOf(g.box.cx + g.pose.dx, g.box.cz + g.pose.dz)));
     }
-    for (const taxi of taxis)
-      if (taxi.group.act === 'drive')
-        for (let x = 0; x < size; x += 1) for (let z = 0; z < size; z += 1) if (taxi.under(x, z)) cells.add(cellKey(x, z));
+    const standing = [...taxis.filter((t) => t.group.act === 'drive').map((t) => t.under), ...walkers.map((g) => g.move.under)];
+    for (let x = 0; x < size; x += 1)
+      for (let z = 0; z < size; z += 1) if (standing.some((under) => under(x, z))) cells.add(cellKey(x, z));
     return cells;
   };
   // Something is coming: he waits for it to go by.
   const danger = (x, z) =>
+    walkers.some((g) => g.move.under(x, z)) ||
     life.groups.some((g) => {
       if (!['ride', 'drive'].includes(g.act) || !((g.act === 'ride' ? g.car.train?.moving : g.pose.moving) > 0.1)) return false;
       return hypot(g.box.cx + g.pose.dx - x - 0.5, g.box.cz + g.pose.dz - z - 0.5) < 0.9 + max(g.box.wide, g.box.deep) / 2;
@@ -76,7 +78,7 @@ export function createFolk(blocks, size, { life, random = Math.random, on = () =
     }
     if (!f.u) {
       look(f, next[0] + 0.5, next[1] + 0.5);
-      if (ways.kind(...f.cell) !== 'road' && danger(...next)) {
+      if (ways.kind(...f.cell) !== 'road' && danger(...next) && !walkers.some((g) => g.move.under(...f.cell))) {
         f.waited += dt;
         if (f.waited > (f.sent ? 12 : 5)) giveUp(f);
         return;
@@ -255,10 +257,11 @@ export function createFolk(blocks, size, { life, random = Math.random, on = () =
     if (!taxi.here(f.leaving.cell)) return;
     // The nearest grass beside his seat.
     let best = null,
-      near = 3.6;
+      near = max(3.6, taxi.jump);
     const [cx, cz] = cellOf(f.at.x, f.at.z);
-    for (let x = cx - 3; x <= cx + 3; x += 1) {
-      for (let z = cz - 3; z <= cz + 3; z += 1) {
+    const wide = Math.ceil(near);
+    for (let x = cx - wide; x <= cx + wide; x += 1) {
+      for (let z = cz - wide; z <= cz + wide; z += 1) {
         const far = hypot(x + 0.5 - f.at.x, z + 0.5 - f.at.z);
         if (far < near && ways.free(x, z) && !taxi.under(x, z) && !taken(f, x, z)) [best, near] = [[x, z], far];
       }
@@ -320,7 +323,7 @@ export function createFolk(blocks, size, { life, random = Math.random, on = () =
     const add = (id, worth, cost, go) => all.push({ score: worth - (f.did.get(id) ?? 0) * 9 - cost * 0.25 + random() * 3, go });
     for (const taxi of taxis) {
       if (taxi.mine() || !taxi.room()) continue;
-      const order = taxi.offer(paths);
+      const order = taxi.offer(paths, (x, z) => taken(f, x, z));
       if (order) add(taxi.id, ride, order.cost * 1.4, () => takeRide(f, taxi, order, paths.to(...order.cell)));
     }
     for (const thing of things) {
@@ -381,8 +384,14 @@ export function createFolk(blocks, size, { life, random = Math.random, on = () =
     taxis,
     things,
     get: (i) => byIndex.get(i),
-    // Somebody is standing on this square, so a car stops for him.
-    standsOn: (x, z) => folk.some((f) => f.state !== 'ride' && f.at.y < 0.5 && floor(f.at.x) === x && floor(f.at.z) === z),
+    // Somebody is standing on this square, so a car stops for him. Or, with `soon`, is stepping onto it.
+    standsOn: (x, z, soon) =>
+      folk.some(
+        (f) =>
+          f.state !== 'ride' &&
+          ((f.at.y < 0.5 && floor(f.at.x) === x && floor(f.at.z) === z) ||
+            (soon && f.state === 'walk' && f.u > 0 && f.path[0]?.[0] === x && f.path[0]?.[1] === z)),
+      ),
     // How far it is to the nearest one on foot.
     gap: (x, z) =>
       folk.reduce(
@@ -423,7 +432,7 @@ export function createFolk(blocks, size, { life, random = Math.random, on = () =
         pal = byIndex.get(block);
       let go = null;
       if (taxi) {
-        const order = !taxi.mine() && taxi.room() && taxi.offer(paths);
+        const order = !taxi.mine() && taxi.room() && taxi.offer(paths, (x, z) => taken(f, x, z));
         if (order) go = () => takeRide(f, taxi, order, paths.to(...order.cell));
       } else if (thing) {
         if (thing.who && thing.who !== f) giveUp(thing.who);

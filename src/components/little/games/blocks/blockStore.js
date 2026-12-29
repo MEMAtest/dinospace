@@ -35,12 +35,17 @@ export function unpack(list, size, shift = 0) {
 // Every world has something out on its board, even before it has a name on the shelf.
 export const currentId = (save) => save.now[save.world] ?? `first-${save.world}`;
 export const currentBlocks = (save) => save.items[currentId(save)]?.blocks;
-export const hasRoom = (save) => Object.keys(save.items).length < MAX_BUILDS;
+// The last few he cleared wait there too, but never take the room of the others.
+const CLEARED = 'gone-',
+  KEEP = 3;
+const isCleared = (id) => id.startsWith(CLEARED);
+export const hasRoom = (save) => Object.keys(save.items).filter((id) => !isCleared(id)).length < MAX_BUILDS;
 export const onShelf = (save) =>
   Object.entries(save.items)
     .map(([id, item]) => ({ id, ...item }))
     .sort((a, b) => b.at - a.at);
 
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // The board as he has just changed it. An empty one takes no room on the shelf.
 export function withBlocks(save, blocks, at = Date.now()) {
   const id = currentId(save),
@@ -54,7 +59,25 @@ export function withNew(save, blocks, at = Date.now()) {
   const now = { ...save.now, [save.world]: id };
   return withBlocks({ ...save, now }, blocks, at);
 }
-export const withOpen = (save, id) => ({ world: save.items[id].world, now: { ...save.now, [save.items[id].world]: id } });
+export function withCleared(save, blocks, at = Date.now()) {
+  if (blocks.length < 3 || Object.values(save.items).some((item) => same(item.blocks, blocks))) return {};
+  const items = { ...save.items, [CLEARED + at.toString(36)]: { world: save.world, at, blocks } };
+  const old = Object.keys(items).filter(isCleared).sort((a, b) => items[b].at - items[a].at); // prettier-ignore
+  for (const id of old.slice(KEEP)) delete items[id];
+  return { items };
+}
+// He took it back, so it needs no second place.
+export const withoutCleared = (save, blocks) => ({
+  items: Object.fromEntries(Object.entries(save.items).filter(([id, item]) => !isCleared(id) || !same(item.blocks, blocks))),
+});
+// One he cleared is an ordinary build again once he opens it.
+export function withOpen(save, id, at = Date.now()) {
+  const { world } = save.items[id];
+  if (!isCleared(id)) return { world, now: { ...save.now, [world]: id } };
+  const { [id]: item, ...items } = save.items,
+    name = `b${at.toString(36)}`;
+  return { world, items: { ...items, [name]: item }, now: { ...save.now, [world]: name } };
+}
 export function without(save, id) {
   const items = { ...save.items },
     now = { ...save.now };
@@ -67,9 +90,9 @@ export function without(save, id) {
 export const withCopy = (save, id, blocks) => ({ copies: { ...save.copies, [id]: blocks } });
 export function withFinished(save, id, blocks, at = Date.now()) {
   const copies = { ...save.copies },
-    same = JSON.stringify(blocks);
+    plain = JSON.stringify(blocks);
   delete copies[id];
-  if (!hasRoom(save) || Object.values(save.items).some((item) => JSON.stringify(item.blocks) === same)) return { copies };
+  if (!hasRoom(save) || Object.values(save.items).some((item) => JSON.stringify(item.blocks) === plain)) return { copies };
   // One he has changed since is his; the new one goes beside it.
   let name = `copy-${id}`;
   for (let n = 2; save.items[name]; n += 1) name = `copy-${id}-${n}`;

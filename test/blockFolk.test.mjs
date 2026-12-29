@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createLife } from '../src/components/little/games/blocks/blockLive.js';
 import { fits, groups } from '../src/components/little/games/blocks/blockLogic.js';
+import { createOutline } from '../src/components/little/games/blocks/blockOutline.js';
 import { landing } from '../src/components/little/games/blocks/blockHand.js';
 import { centred, STARTS } from '../src/components/little/games/blocks/blockPlans.js';
 import { pack, unpack } from '../src/components/little/games/blocks/blockStore.js';
@@ -199,6 +200,54 @@ test('two friends never wait for the same seat, and one gives up his place when 
   assert.ok(life.folk.send(2, { block: 0 }));
   for (let t = 0; t < 4; t += 0.02) life.step(0.02);
   assert.equal(life.folk.get(2).plan.thing.b.k, 'bounce');
+});
+
+test('friends get into something very big, and out again, but never sit on a tree', () => {
+  for (const size of [4, 6]) {
+    const big = [];
+    for (let x = 0; x < size; x += 1)
+      for (let z = 0; z < size; z += 1) {
+        const corner = (x === 0 || x === size - 1) && (z === 0 || z === size - 1);
+        big.push(b(corner ? 'wheel' : 'block', 3 + x, 0, 3 + z));
+      }
+    big.push(b('tree', 4, 1, 4), b('person', 1, 0, 1));
+    const life = createLife(big, SIZE, { random: dice(5) }),
+      me = life.folk.get(big.length - 1);
+    let on = false,
+      off = false;
+    for (let t = 0; t < 90 && !off; t += 0.02) {
+      life.step(0.02);
+      if (me.state === 'ride') {
+        on = true;
+        assert.ok(me.at.y < 1.6, `too high: ${me.at.y}`);
+      } else if (on && me.state !== 'hop') off = true;
+    }
+    assert.ok(on && off, `${size}: on ${on}, off ${off}`);
+  }
+});
+
+test('a walking build and his friends keep out of each other', () => {
+  for (let seed = 1; seed <= 3; seed += 1) {
+    const life = createLife(centred(STARTS.find((s) => s.id === 'dinosaur').make(), SIZE), SIZE, { random: dice(seed * 7919) });
+    const { box, pose } = life.groups.find((g) => g.act === 'walk');
+    for (let t = 0; t < 60; t += 0.02) {
+      life.step(0.02);
+      for (const f of life.folk.folk) {
+        const dx = Math.abs(f.at.x - box.cx - pose.dx), dz = Math.abs(f.at.z - box.cz - pose.dz); // prettier-ignore
+        assert.ok(dx > box.wide / 2 - 0.1 || dz > box.deep / 2 - 0.1, `inside it at ${t.toFixed(1)} s`);
+      }
+    }
+  }
+});
+
+test('something long minds its tail as it turns', () => {
+  const tree = (x, z) => Math.floor(x) === 5 && Math.floor(z) === 3;
+  const look = createOutline({ wide: 4, deep: 2 }, { open: (x, z) => !tree(x, z), people: () => [{ x: 1, z: 9 }] });
+  const bumps = look(5, 5.5, 0); // the tree is beside it, out of reach
+  assert.equal(bumps(5, 5.5, 0), false);
+  assert.equal(bumps(5, 5.5, Math.PI / 2), true, 'turned, its nose is in the tree');
+  assert.equal(bumps(3, 9, 0), true, 'somebody stands there');
+  assert.equal(look(5, 4.5, 0)(5, 4.4, 0), false, 'what it touches already does not hold it');
 });
 
 test('nothing that drives or sails stands stuck', () => {

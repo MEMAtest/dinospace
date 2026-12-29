@@ -4,6 +4,7 @@ import { PIECE } from './blockCatalog.js';
 import { createFolk } from './blockFolk.js';
 import { extent, fly, flyRadius, guided, hoverer, noseOf, wanderer } from './blockLife.js';
 import { groups } from './blockLogic.js';
+import { createOutline } from './blockOutline.js';
 import { createRides, loadOn } from './blockRides.js';
 import { wires } from './blockSwitch.js';
 import { WAYS } from './blockTracks.js';
@@ -106,7 +107,9 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, random =
       });
     } else if (found.act === 'sail') add(indexes, 'sail');
     else if (found.act === 'walk')
-      add(indexes, 'walk', (box) => wanderer(box, ground(indexes), size, random, blocks[indexes[0]].r));
+      add(indexes, 'walk', (box) =>
+        wanderer(box, ground(indexes), size, random, blocks[indexes[0]].r, (x, z) => Boolean(folk?.standsOn(x, z, true))),
+      );
   }
   // Friends on the ground look after themselves: see blockFolk.js.
   blocks.forEach((b, i) => {
@@ -132,10 +135,6 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, random =
       water = new Set(blocks.filter((b) => b.k === 'water' && !b.y).map((b) => `${b.x},${b.z}`));
     const wet = (x, z) => water.has(`${Math.floor(x)},${Math.floor(z)}`) && !wall.has(`${Math.floor(x)},${Math.floor(z)}`);
     const dry = (x, z) => !wall.has(`${Math.floor(x)},${Math.floor(z)}`) && !water.has(`${Math.floor(x)},${Math.floor(z)}`);
-    // Something long keeps its nose out of things, if it has room to turn where it starts.
-    const long = Math.max(group.box.wide, group.box.deep) / 2 - 0.35,
-      round = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => [Math.cos((n * Math.PI) / 4) * long, Math.sin((n * Math.PI) / 4) * long]);
-    const roomy = long > 0.5 && round.every(([dx, dz]) => (sailing ? wet : dry)(group.box.cx + dx, group.box.cz + dz));
     const wide = Math.min(group.box.wide, group.box.deep) / 2 - 0.2;
     const corners = [
       [-wide, 0],
@@ -164,16 +163,22 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, random =
     };
     const onGround = group.act === 'drive' || sailing;
     const open = sailing ? wet : dry;
-    // Once its nose is in something after all, or it is wedged in a corner, it may always get out.
-    const clear = (x, z) => round.every(([dx, dz]) => open(x + dx, z + dz));
-    const nosing = (x, z) => roomy && !(group.stuck > 1) && !clear(x, z) && clear(...middle(group));
+    // Something long minds its whole outline, unless it is wedged in a corner for good.
+    const outline = createOutline(group.box, {
+      open,
+      people: () => folk?.folk.filter((f) => f.state !== 'ride' && f.state !== 'hop').map((f) => f.at) ?? [],
+    });
+    const nowhere = () => false;
     const blocked = onGround
-      ? (x, z) =>
-          corners.some(([dx, dz]) => !open(x + dx, z + dz)) || nosing(x, z) || inTheWay(x, z) || (!sailing && overSomeone(x, z))
+      ? (x, z) => corners.some(([dx, dz]) => !open(x + dx, z + dz)) || inTheWay(x, z) || (!sailing && overSomeone(x, z))
       : undefined;
     group.open = open;
     group.guide = guided(group.box, size, group.pose, {
       blocked,
+      outline:
+        onGround && Math.max(group.box.wide, group.box.deep) > 1
+          ? (...now) => (group.stuck > 4 ? nowhere : outline(...now))
+          : undefined,
       high: onGround ? 0 : 3,
       speed: sailing ? 2.4 : onGround ? 3.8 : 4.6,
       bump: sailing ? 0 : 0.05,

@@ -45,12 +45,14 @@ export function fly(t, n = 0) {
 
 // Wanderers hop to a new free spot, turning to look where they go.
 // `r` is the way it was put down. Faces look toward +z, so it turns to walk that way.
-export function wanderer(box, solid, size, random = Math.random, r = 0) {
+// `busy` says where somebody stands; `where` tells the squares it is on, or stepping onto.
+export function wanderer(box, solid, size, random = Math.random, r = 0, busy = () => false) {
   const half = { x: box.wide / 2, z: box.deep / 2 };
   const free = (x, z) => {
     if (x - half.x < 0 || z - half.z < 0 || x + half.x > size || z + half.z > size) return false;
     for (let i = Math.floor(x - half.x + 0.01); i < x + half.x - 0.01; i += 1) {
-      for (let j = Math.floor(z - half.z + 0.01); j < z + half.z - 0.01; j += 1) if (solid.has(`${i},${j}`)) return false;
+      for (let j = Math.floor(z - half.z + 0.01); j < z + half.z - 0.01; j += 1)
+        if (solid.has(`${i},${j}`) || busy(i, j)) return false;
     }
     return true;
   };
@@ -59,7 +61,8 @@ export function wanderer(box, solid, size, random = Math.random, r = 0) {
     began = 0,
     turn = 0,
     heading = 0;
-  return (t) => {
+  const over = (p, x, z) => Math.abs(x + 0.5 - p.x) < half.x + 0.4 && Math.abs(z + 0.5 - p.z) < half.z + 0.4;
+  const move = (t) => {
     if (t - began > 1.3) {
       at = to;
       began = t;
@@ -85,6 +88,8 @@ export function wanderer(box, solid, size, random = Math.random, r = 0) {
       turn: box.wide === 1 && box.deep === 1 ? turn : 0,
     };
   };
+  move.under = (x, z) => over(at, x, z) || over(to, x, z);
+  return move;
 }
 
 // Up a little, then slowly round above the board, like a helicopter. When it is held it comes
@@ -117,8 +122,9 @@ export function hoverer(box, size, n = 0) {
 }
 
 // Driven by a finger: it goes to where he points, round anything in the way.
-// `high` is how far off the ground it stays, and `blocked` says where it can't go.
-export function guided(box, size, from, { high = 0, speed = 3.6, bump = 0.05, blocked = () => false } = {}) {
+// `high` is how far off the ground it stays, and `blocked` says where it can't go. `outline` is for
+// something long: see blockOutline.js. It minds its tail as it turns, and backs up if it can't get round.
+export function guided(box, size, from, { high = 0, speed = 3.6, bump = 0.05, blocked = () => false, outline } = {}) {
   let x = box.cx + from.dx,
     z = box.cz + from.dz,
     y = from.dy,
@@ -127,7 +133,9 @@ export function guided(box, size, from, { high = 0, speed = 3.6, bump = 0.05, bl
     moving = 0,
     side = 0,
     pace = speed,
-    stuck = 0; // seconds without getting anywhere
+    stuck = 0, // seconds without getting anywhere
+    trip = 0, // seconds on the way
+    back = null; // backing up, or pulling forward, without turning
   let last = { x, z };
   const far = flyRadius(size);
   return {
@@ -137,6 +145,8 @@ export function guided(box, size, from, { high = 0, speed = 3.6, bump = 0.05, bl
       goal = { x: size / 2 + (gx - size / 2) * k, z: size / 2 + (gz - size / 2) * k };
       side = 0;
       stuck = 0;
+      trip = 0;
+      back = null;
       last = { x, z };
     },
     step(dt, t) {
@@ -147,17 +157,33 @@ export function guided(box, size, from, { high = 0, speed = 3.6, bump = 0.05, bl
           go = Math.min(gap, pace * dt * Math.max(0.25, moving));
         // Straight there; if something stands in the way, slide round one side of it.
         const ways = side ? [0, side * 0.5, side, side * 1.5, side * 2, side * 2.6] : [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2];
-        const open = ways.find((w) =>
-          [go, go + 0.3].every((far) => !blocked(x + Math.cos(want + w) * far, z + Math.sin(want + w) * far)),
-        );
-        if (open !== undefined) {
+        const bumps = outline?.(x, z, turn);
+        const turning = (a) => {
+          const face = headingTurn(box, Math.cos(a), Math.sin(a));
+          return Math.atan2(Math.sin(face - turn), Math.cos(face - turn));
+        };
+        const clear = (a, by) =>
+          [go, go + 0.3].every((far) => !blocked(x + Math.cos(a) * far, z + Math.sin(a) * far)) &&
+          !(
+            bumps &&
+            (bumps(x + Math.cos(a) * go, z + Math.sin(a) * go, turn + by * Math.min(1, dt * 7)) ||
+              [0.2, 0.4, 0.6, 0.8, 1].some((k) => bumps(x + Math.cos(a) * 0.3 * k, z + Math.sin(a) * 0.3 * k, turn + by * k)))
+          );
+        trip += dt;
+        if (back && (t > back.until || !clear(back.a, 0))) back = null;
+        const open = back ? undefined : ways.find((w) => clear(want + w, turning(want + w)));
+        if (open === undefined && !back && bumps) {
+          const nose = noseOf(box) - turn;
+          const a = [nose + Math.PI, nose].find((way) => clear(way, 0));
+          if (a !== undefined) back = { a, until: t + 0.8 };
+        }
+        if (open !== undefined || back) {
           went = gap > 0.25;
           if (open) side = Math.sign(open);
-          const a = want + open;
+          const a = back ? back.a : want + open;
           x += Math.cos(a) * go;
           z += Math.sin(a) * go;
-          const face = headingTurn(box, Math.cos(a), Math.sin(a));
-          turn += Math.atan2(Math.sin(face - turn), Math.cos(face - turn)) * Math.min(1, dt * 7);
+          if (!back) turn += turning(a) * Math.min(1, dt * 7);
         }
       }
       // Only what really goes somewhere is moving. After a while with no way through, it forgets where it was going.
@@ -166,7 +192,7 @@ export function guided(box, size, from, { high = 0, speed = 3.6, bump = 0.05, bl
         stuck = 0;
       } else if (gap > 0.25) stuck += dt;
       moving += ((went && stuck < 0.6 ? 1 : 0) - moving) * Math.min(1, dt * 6);
-      if (stuck > 2) goal = null;
+      if (stuck > 2 || trip > 12) goal = null;
       y += (high - y) * Math.min(1, dt * 2.5);
       return {
         dx: x - box.cx,

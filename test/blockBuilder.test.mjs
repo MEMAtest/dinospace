@@ -3,7 +3,7 @@ import test from 'node:test';
 import { COLOUR, GRID, MAX_BUILDS, MAX_HEIGHT, PIECE, PIECES, SHELVES, WORLDS } from '../src/components/little/games/blocks/blockCatalog.js';
 import { canPlace, compare, groups, paintAt, pick, place, removeAt, turnFor } from '../src/components/little/games/blocks/blockLogic.js';
 import { centred, CHALLENGES, STARTS } from '../src/components/little/games/blocks/blockPlans.js';
-import { currentBlocks, firstKey, hasRoom, newSave, onShelf, readSave, storageKey, unpack, withBlocks, withCopy, withFinished, withNew, withOpen, without, writeSave } from '../src/components/little/games/blocks/blockStore.js';
+import { currentBlocks, currentId, firstKey, hasRoom, newSave, onShelf, readSave, storageKey, unpack, withBlocks, withCleared, withCopy, withFinished, withNew, withOpen, without, withoutCleared, writeSave } from '../src/components/little/games/blocks/blockStore.js';
 import { extent, fly, wanderer } from '../src/components/little/games/blocks/blockLife.js';
 import { BLOCK_LINES } from '../src/components/little/games/blocks/blockWords.js';
 import { existsSync } from 'node:fs';
@@ -73,6 +73,25 @@ test('pictures get harder, and a copy counts anywhere and either way round', () 
   assert.deepEqual(part.extra, [1]);
   assert.equal(part.missing[0].y, 1);
   assert.equal(part.done, false);
+});
+
+test('what he cleared waits among his builds, and never takes their room', () => {
+  const made = (n) => [b('block', n, 0, 1), b('block', n, 0, 2), b('block', n, 0, 3)];
+  let save = { ...newSave(), ...withNew(newSave(), made(1), 1) };
+  for (let n = 1; n <= 5; n += 1) {
+    save = { ...save, ...withBlocks(save, made(n), n * 10) };
+    save = { ...save, ...withBlocks(save, []) };
+    save = { ...save, ...withCleared(save, made(n), n * 10 + 1) };
+  }
+  assert.equal(currentBlocks(save), undefined, 'the board is empty');
+  assert.deepEqual(onShelf(save).map((item) => item.blocks[0].x), [5, 4, 3], 'the last three wait'); // prettier-ignore
+  const opened = { ...save, ...withOpen(save, onShelf(save)[0].id, 999) };
+  assert.deepEqual(currentBlocks(opened), made(5));
+  assert.ok(!currentId(opened).startsWith('gone'), 'it is an ordinary build again');
+  assert.equal(onShelf({ ...save, ...withoutCleared(save, made(5)) }).length, 2, 'taken back with Undo');
+  assert.deepEqual(withCleared(save, [b('block', 0, 0, 0)]), {}, 'one block is not a build');
+  const full = { ...newSave(), items: Object.fromEntries(Array.from({ length: 23 }, (_, i) => [`b${i}`, { world: 'meadow', at: i, blocks: made(1) }])) };
+  assert.ok(hasRoom({ ...full, ...withCleared(full, made(4), 50) }));
 });
 
 test('motion stays finite and wanderers stay on the board', () => {

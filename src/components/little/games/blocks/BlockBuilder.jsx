@@ -67,7 +67,7 @@ export default function BlockBuilder({
   const [thumbs, setThumbs] = useState({});
   const [undoable, setUndoable] = useState(0);
   const [touched, setTouched] = useState(false);
-  const [clearing, setClearing] = useState(false); // he tapped Clear once
+  const [clearing, setClearing] = useState(0); // when he tapped Clear once
   const root = useRef(null),
     host = useRef(null),
     act = useRef({});
@@ -130,6 +130,7 @@ export default function BlockBuilder({
     clearTimeout(waking.current);
     world.current?.live(false);
     setAlive(null);
+    setClearing(0); // whatever he does next, Clear has to be asked again
   };
   useEffect(() => () => clearTimeout(waking.current), []);
 
@@ -181,7 +182,7 @@ export default function BlockBuilder({
     setPicks(after);
     setAlive(null);
     setTouched(true);
-    setClearing(false);
+    setClearing(0);
     if (byHand && next[at]) setHand({ k: next[at].k, r: next[at].r });
     setBlocks(next);
     if (copying && compare(copying.target, next, size).done) win(copying, next);
@@ -316,25 +317,28 @@ export default function BlockBuilder({
     if (next) change(next.blocks, { picks: next.picks });
     else world.current?.refuse(picks);
   };
+  const isPlain = (list) => STARTS.some((s) => JSON.stringify(centred(s.make(), size)) === JSON.stringify(list));
   // All of it goes, but only on the second tap; Undo brings it back.
   useEffect(() => {
     if (!clearing) return undefined;
-    const timer = setTimeout(() => setClearing(false), 4500);
+    const timer = setTimeout(() => setClearing(0), 4500);
     return () => clearTimeout(timer);
   }, [clearing, blocks]);
   const clear = () => {
     if (!blocks.length) return;
     if (!clearing) {
       rest();
-      setClearing(true);
+      setClearing(performance.now());
       playSfx?.('tap');
       say(SAY.clear);
       return;
     }
-    setClearing(false);
+    if (performance.now() - clearing < 450) return; // two quick taps are only one
     setTool('add');
     playSfx?.('whoosh');
     change(NONE);
+    // What he cleared waits among his builds, in case he wants it after all.
+    if (!copying && !isPlain(blocks)) store(shelfOf.withCleared(saved.current, blocks));
   };
   const undo = () => {
     const before = history.current[context]?.pop();
@@ -345,6 +349,7 @@ export default function BlockBuilder({
     choosePicks(NONE);
     playSfx?.('swish');
     setBlocks(before);
+    if (!copying) store(shelfOf.withoutCleared(saved.current, before));
   };
 
   // ---- Go! ------------------------------------------------------------------
@@ -413,8 +418,9 @@ export default function BlockBuilder({
   // A ready-made he has not touched is not worth a place on his shelf.
   const tidied = () => {
     const now = shelfOf.currentBlocks(saved.current);
-    const plain = now && STARTS.some((s) => JSON.stringify(centred(s.make(), size)) === JSON.stringify(now));
-    return plain ? { ...saved.current, ...shelfOf.without(saved.current, shelfOf.currentId(saved.current)) } : saved.current;
+    return now && isPlain(now)
+      ? { ...saved.current, ...shelfOf.without(saved.current, shelfOf.currentId(saved.current)) }
+      : saved.current;
   };
   // Something new goes beside what he had; nothing he made is ever replaced.
   const begin = (next, animate) => {
@@ -614,7 +620,8 @@ export default function BlockBuilder({
       </main>
 
       <SideTools
-        {...{ tool, going, undoable, clearing }}
+        {...{ tool, going, undoable }}
+        clearing={clearing > 0}
         empty={!blocks.length || done}
         onUndo={undo}
         onClear={clear}
