@@ -1,6 +1,7 @@
 // A small battle against the dinosaur: a few golden pieces and pawns, and just as many blue ones.
 import { armyFor, crowned, endBattle, tourOf } from './chessPlan.js';
 import { SAY } from './chessWords.js';
+import { chosen, misses } from './touching.js';
 import { allMoves, warAnswer, warHint, warMoves, warResult, warStep } from './miniWar.js';
 
 export function battleGame(ctx, island) {
@@ -12,6 +13,7 @@ export function battleGame(ctx, island) {
     past = [], // to take a move back
     last = null,
     round = 0;
+  const miss = misses(ctx);
   const mine = () => !over && war.turn === 'w';
   function lit() {
     const list = [];
@@ -68,6 +70,7 @@ export function battleGame(ctx, island) {
     war = warStep(war, move);
     last = move;
     held = null;
+    miss.yes();
     over = warResult(war);
     table().show(war.cells, { move, hop: kind[1] === 'n' || taken });
     sfx(taken ? 'pop' : 'clank');
@@ -99,22 +102,28 @@ export function battleGame(ctx, island) {
       lit();
       return i;
     },
-    tap({ cell, piece }) {
+    tap(finger) {
       if (!mine()) return;
-      const can = held === null ? [] : warMoves(war, held),
-        to = can.includes(cell) ? cell : can.includes(piece) ? piece : null;
+      const { cell, piece } = finger,
+        to = chosen(finger, held === null ? [] : warMoves(war, held), (i) => war.cells[i]?.[0] === 'w');
       if (to !== null) {
         play({ from: held, to });
         return;
       }
       const take = [piece, cell].find(free) ?? null;
       if (take === null && war.cells[piece ?? cell]?.[0] === 'w') table().shake(piece ?? cell);
+      else if (take === null && held !== null && cell !== null) {
+        miss.no(held, war.cells[held][1]);
+        return;
+      }
       held = take === held ? null : take;
       sfx('tap');
       lit();
     },
     drop(cell) {
-      if (mine() && held !== null && warMoves(war, held).includes(cell)) play({ from: held, to: cell });
+      if (!mine() || held === null) return;
+      if (warMoves(war, held).includes(cell)) play({ from: held, to: cell });
+      else miss.no(held, war.cells[held][1]);
     },
     undo() {
       if (over || !past.length) return;

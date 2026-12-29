@@ -1,6 +1,7 @@
 // The small missions: one golden piece, and dots wherever it can go. Stars, blue pieces, guards and a golden gate.
 import { doneOn, endMission } from './chessPlan.js';
 import { MOVES, SAY } from './chessWords.js';
+import { chosen, misses } from './touching.js';
 import { begin, makeQuest, solveQuest, step, watched, watchers, ways, won } from './questBoard.js';
 
 export const goldKind = (piece) => `w${{ pawn: 'p', rook: 'r', knight: 'n', bishop: 'b', queen: 'q', king: 'k' }[piece]}`;
@@ -16,6 +17,7 @@ export function questGame(ctx, island, mission) {
     slips = 0,
     turn = 0,
     round = 0; // a new board: what was still to come on the old one is forgotten
+  const miss = misses(ctx);
   const later = (ms, run) => {
       const mine = round;
       soon(ms, () => mine === round && run());
@@ -41,7 +43,11 @@ export function questGame(ctx, island, mission) {
     });
     table().light(list);
   }
-  const left = () => ui({ goal: { kind: board.kind, piece, left: now.stars.length + now.foes.length } });
+  // How many are still to come: stars, blue pieces, or safe places for the king.
+  const left = () => {
+    const many = { stars: now.stars.length, eat: now.foes.length, escape: ESCAPES - turn }[board.kind] ?? 0;
+    ui({ goal: { kind: board.kind, piece, left: many } });
+  };
   function lay(next) {
     round += 1;
     if (next) board = next;
@@ -58,6 +64,7 @@ export function questGame(ctx, island, mission) {
     table().light([]);
     if (board.kind === 'escape' && turn < ESCAPES - 1) {
       turn += 1;
+      left();
       sfx('chime');
       table().jump([now.at]);
       say(SAY.safe, SAY.again);
@@ -77,6 +84,7 @@ export function questGame(ctx, island, mission) {
     });
   }
   function go(to) {
+    miss.yes();
     const from = now.at,
       foe = now.foes.some(([at]) => at === to),
       star = now.stars.includes(to),
@@ -111,18 +119,17 @@ export function questGame(ctx, island, mission) {
     },
     // What a finger may pick up and carry.
     lift: (i) => (free && i === now.at ? i : null),
-    tap({ cell, piece: body }) {
-      if (!free) return;
-      const all = ways(board, now),
-        to = all.includes(cell) ? cell : all.includes(body) ? body : null;
+    tap(finger) {
+      if (!free || finger.cell === null) return;
+      const to = chosen(finger, ways(board, now), (i) => i === now.at);
       if (to !== null) go(to);
-      else if (cell !== null && cell !== now.at) {
-        table().shake(now.at);
-        sfx('tap');
-      }
+      else if (finger.cell === now.at || finger.piece === now.at) table().shake(now.at);
+      else miss.no(now.at, piece);
     },
     drop(cell) {
-      if (free && ways(board, now).includes(cell)) go(cell);
+      if (!free) return;
+      if (ways(board, now).includes(cell)) go(cell);
+      else miss.no(now.at, piece);
     },
     ask: () => say(MOVES[piece], told()),
     help: () => (free ? (solveQuest(board, now)?.to ?? null) : null),

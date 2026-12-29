@@ -126,10 +126,10 @@ export function mapPlaces(n, shape) {
     });
   }
   return Array.from({ length: n }, (_, i) => {
-    if (i === last) return [0, 0.9, -5.6 - (last > 6 ? 2.1 : 0)];
+    if (i === last) return [0, 0.9, -6.3 - (last > 6 ? 2.3 : 0)];
     const y = Math.floor(i / 2),
       side = (i % 2 ? 1 : -1) * (y % 2 ? -1 : 1);
-    return [i === 6 ? 0 : side * 1.62, y * 0.12, 4.0 - y * 2.75];
+    return [i === 6 ? 0 : side * 1.62, y * 0.12, 4.0 - y * 3.1];
   });
 }
 
@@ -149,9 +149,10 @@ export function buildKingdom(stage, pieces, gold, ids) {
         one.position.y = 0.11;
         all.add(one);
       }
-      // A golden crown lies in front on an island that he has finished. Above the piece it would hide the island behind.
+      // A small golden crown lies on the front edge of an island that he has finished. Above the piece it would hide the island behind.
       const crown = pieces.get('crown');
       crown.visible = false;
+      crown.scale.setScalar(0.62);
       all.add(crown);
       root.add(all);
       return { id, all, one, crown, home: new Vector3(), n, joy: 0, top: id === 'castle' ? 3.6 : 2.15 };
@@ -191,7 +192,6 @@ export function buildKingdom(stage, pieces, gold, ids) {
       }
     }
   }
-  const spare = new Vector3();
   return {
     root,
     lay,
@@ -209,11 +209,11 @@ export function buildKingdom(stage, pieces, gold, ids) {
       if (one) one.joy = 1.2;
     },
     // Where the button of an island is: its middle, and how high it reaches.
-    spot: (id, up = 0.6) =>
-      spare
-        .copy(isles.find((one) => one.id === id).home)
-        .setY(isles.find((one) => one.id === id).home.y + up)
-        .clone(),
+    // `front` is how far before the middle.
+    spot(id, up = 0.6, front = 0) {
+      const { x, y, z } = isles.find((one) => one.id === id).home;
+      return new Vector3(x, y + up, z + front);
+    },
     points: () =>
       isles.flatMap(({ home, top, id }) => {
         const r = id === 'castle' ? 1.75 : 1.2;
@@ -240,7 +240,7 @@ export function buildKingdom(stage, pieces, gold, ids) {
           one.one.position.y = 0.11 + hop * still;
           one.one.rotation.y = Math.sin(clock * 0.8 + one.n) * 0.16 * still;
         } else if (on || one.joy > 0) one.all.scale.setScalar(1 + Math.sin(clock * 4) * 0.025 * still);
-        one.crown.position.set(0, 0.2 + Math.sin(clock * 1.6 + one.n) * 0.04 * still, 1.02);
+        one.crown.position.set(0, 0.08 + Math.sin(clock * 1.6 + one.n) * 0.04 * still, 1.12);
         one.crown.rotation.y = clock * 0.9 * still;
       });
     },

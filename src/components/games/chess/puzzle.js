@@ -3,6 +3,7 @@ import { Chess } from 'chess.js';
 import { chessKind } from '../gamestable/tablePieces.js';
 import { doneOn, endMission, puzzleFor } from './chessPlan.js';
 import { SAY } from './chessWords.js';
+import { chosen, misses } from './touching.js';
 
 export const nameOf = (i) => `${'abcdefgh'[i % 8]}${8 - Math.floor(i / 8)}`,
   placeOf = (name) => 'abcdefgh'.indexOf(name[0]) + (8 - Number(name[1])) * 8;
@@ -30,6 +31,7 @@ export function puzzleGame(ctx, island, mission) {
     free = true,
     slips = 0,
     round = 0;
+  const miss = misses(ctx);
   const kinds = () => game.board().flat().map(chessKind),
     king = (side) => kinds().indexOf(`${side}k`),
     movesOf = (i) => (i === null ? [] : game.moves({ square: nameOf(i), verbose: true })),
@@ -51,6 +53,7 @@ export function puzzleGame(ctx, island, mission) {
       good = solves(mission.kind, place, move);
     free = false;
     held = null;
+    miss.yes();
     game.move(move);
     table().show(kinds(), { move: { from, to }, hop });
     sfx(taken ? 'pop' : 'clank');
@@ -95,21 +98,31 @@ export function puzzleGame(ctx, island, mission) {
       lit();
       return i;
     },
-    tap({ cell, piece }) {
+    tap(finger) {
       if (!free) return;
-      const all = movesOf(held).map(({ to }) => placeOf(to)),
-        to = all.includes(cell) ? cell : all.includes(piece) ? piece : null;
+      const { cell, piece } = finger,
+        to = chosen(
+          finger,
+          movesOf(held).map((one) => placeOf(one.to)),
+          can,
+        );
       if (to !== null) {
         play(held, to);
         return;
       }
       const take = [piece, cell].find(can) ?? null;
+      if (take === null && held !== null && cell !== null) {
+        miss.no(held, game.get(nameOf(held)).type);
+        return;
+      }
       held = take === held ? null : take;
       sfx('tap');
       lit();
     },
     drop(cell) {
-      if (free && held !== null && movesOf(held).some(({ to }) => placeOf(to) === cell)) play(held, cell);
+      if (!free || held === null) return;
+      if (movesOf(held).some(({ to }) => placeOf(to) === cell)) play(held, cell);
+      else miss.no(held, game.get(nameOf(held)).type);
     },
     ask: () => say(line),
     help() {

@@ -129,6 +129,8 @@ function Land({
         const { width, height } = box.getBoundingClientRect(),
           side = (box.querySelector('.cl-ask')?.offsetWidth ?? 60) + 18,
           wide = width > height;
+        // On the wide map the castle is on the left, so the ear goes to the right.
+        box.dataset.ear = !ui.open && wide && width < height * 1.9 ? 'right' : 'left';
         if (!ui.open) world.current?.under({ bottom: 0.09, top: wide ? 0.06 : side / height, left: 0.03, right: 0.03 });
         else if (wide) world.current?.under({ bottom: 0.03, top: 0.03, left: side / width, right: side / width });
         else world.current?.under({ bottom: (side + 4) / height, top: side / height, left: 0.02, right: 0.02 });

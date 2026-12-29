@@ -28,7 +28,9 @@ const LIGHTS = {
 };
 
 // How tall a piece is, and how far it reaches to the side: a finger must be on the piece itself.
-const BODY = { p: [0.92, 0.26], r: [0.98, 0.3], n: [1.12, 0.32], b: [1.16, 0.27], q: [1.24, 0.29], k: [1.42, 0.3] };
+const BODY = { p: [0.92, 0.26], r: [0.9, 0.3], n: [1, 0.32], b: [0.99, 0.27], q: [1.03, 0.29], k: [1.15, 0.3] };
+// The tall ones are a little shorter on a board, so that the square behind them can be seen.
+const LOW = { r: 0.92, n: 0.9, b: 0.86, q: 0.84, k: 0.82 };
 
 // `dress` may put more around the frame of a board: walls and towers.
 export function createBoard(stage, pieces, id, gold, dress = null) {
@@ -278,7 +280,7 @@ export function createBoard(stage, pieces, id, gold, dress = null) {
     touch(ray) {
       const top = root.position.y + HIGH,
         far = (top - ray.origin.y) / ray.direction.y,
-        out = { cell: null, piece: null };
+        out = { cell: null, piece: null, off: 0 }; // `off`: how far from the middle of the square
       if (far > 0) {
         inner.copy(ray.direction).multiplyScalar(far).add(ray.origin).sub(root.position);
         const x = Math.floor((inner.x + WIDE / 2) / cell),
@@ -292,8 +294,11 @@ export function createBoard(stage, pieces, id, gold, dress = null) {
           near(y) < size &&
           Math.abs(inner.x) < WIDE / 2 + 0.25 &&
           Math.abs(inner.z) < WIDE / 2 + 0.25
-        )
+        ) {
           out.cell = near(y) * size + near(x);
+          const c = spot(out.cell);
+          out.off = Math.hypot(inner.x - c.x, inner.z - c.z) / cell;
+        }
       }
       let best = Infinity;
       here.forEach((one, i) => {
@@ -338,8 +343,10 @@ export function createBoard(stage, pieces, id, gold, dress = null) {
         u.shake = Math.max(0, (u.shake ?? 0) - dt);
         u.joy = Math.max(0, (u.joy ?? 0) - dt);
         const squash = reduced ? 0 : Math.sin((u.land / 0.25) * Math.PI) * 0.16;
-        const wide = cell * (u.wide ??= /^[wb].$/.test(u.kind) ? 1.1 : 1);
-        one.scale.set(wide * (1 + squash * 0.6), wide * (1 - squash), wide * (1 + squash * 0.6));
+        const man = /^[wb].$/.test(u.kind),
+          wide = cell * (u.wide ??= man ? 1.1 : 1),
+          low = (u.low ??= (man && LOW[u.kind[1]]) || 1);
+        one.scale.set(wide * (1 + squash * 0.6), wide * low * (1 - squash), wide * (1 + squash * 0.6));
         one.rotation.y = u.kind === 'star' && !reduced ? Math.sin(clock * 1.8 + u.at) * 0.5 : 0;
         one.rotation.z = u.shake > 0 && !reduced ? Math.sin(u.shake * 38) * 0.16 : 0;
         u.up = (u.up ?? 0) + ((held !== null && u.at === held ? 1 : 0) - (u.up ?? 0)) * Math.min(1, dt * 12);

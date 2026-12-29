@@ -65,9 +65,12 @@ export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, 
       kingdom.lay(width > height * 1.9 ? 'long' : wideOne() ? 'wide' : width > height * 0.62 ? 'square' : 'tall');
       points = kingdom.points();
     } else {
-      for (const x of [-HALF - 0.2, HALF + 0.2]) for (const z of [-HALF, HALF + 0.3]) points.push(new Vector3(x, 0, z));
+      // On a small screen a big board needs all the room there is: there the wall may go to the very edge.
+      const tight = board.size() === 8 && Math.min(width, height) < 480,
+        more = tight ? -0.3 : 0.2;
+      for (const x of [-HALF - more, HALF + more]) for (const z of [-HALF, HALF + more]) points.push(new Vector3(x, 0, z));
       // What stands in the last row must not be cut off, and the towers neither.
-      for (const x of [-HALF, HALF]) points.push(new Vector3(x, 1.95, -HALF));
+      if (!tight) for (const x of [-HALF, HALF]) points.push(new Vector3(x, 1.95, -HALF));
       for (const x of [-1, 1]) points.push(new Vector3(x * WIDE * 0.45, board.size() === 8 ? 1.35 : 1.75, -WIDE * 0.42));
       if (open === 'battle') {
         const [x, z] = seat();
@@ -78,7 +81,7 @@ export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, 
       points,
       mid: new Vector3(0, 0, 0),
       way: 0,
-      lean: open ? 0.92 : width > height * 1.9 ? 0.5 : wideOne() ? 0.62 : 0.78,
+      lean: open ? (board.size() === 8 && height < 480 ? 1.16 : 1.03) : width > height * 1.9 ? 0.5 : wideOne() ? 0.62 : 0.78,
       fov: FOV,
       aspect: width / height,
       free,
@@ -154,8 +157,9 @@ export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, 
       ids.map((id) => {
         const a = stage.project(kingdom.spot(id, id === 'castle' ? 1.35 : 0.75)),
           b = stage.project(kingdom.spot(id, -0.35)),
+          rim = stage.project(kingdom.spot(id, -0.02, 1)),
           c = stage.project(kingdom.spot(id, id === 'castle' ? 3.6 : 2));
-        return { id, x: a.x, y: a.y, foot: b.y, high: Math.abs(b.y - c.y) };
+        return { id, x: a.x, y: a.y, foot: rim.y, high: Math.abs(b.y - c.y) };
       }),
     think: () => (mood.think = 1),
     // `mine`: he did something good, and the other one hangs its head; or the other one is glad.

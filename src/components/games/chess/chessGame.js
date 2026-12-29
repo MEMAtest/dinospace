@@ -10,6 +10,7 @@ import { chessKind } from '../gamestable/tablePieces.js';
 import { DEPTH, endChess } from './chessPlan.js';
 import { SAY } from './chessWords.js';
 import { nameOf, placeOf } from './puzzle.js';
+import { chosen, misses } from './touching.js';
 
 // Thinks beside the game, so the picture never stops. An old tablet without that thinks here.
 function createThinker() {
@@ -69,6 +70,7 @@ export function chessGame(ctx) {
     over = null,
     round = 0;
   const thinker = createThinker(),
+    miss = misses(ctx),
     { save, store, say, sfx, soon, ui, done } = ctx,
     table = () => ctx.world().board,
     alone = () => save().chess.rival === 'dino',
@@ -138,6 +140,7 @@ export function chessGame(ctx) {
       move = applyChessMove(game, { from, to, ...(queen ? { promotion: 'q' } : {}) });
     if (!move.ok) return false;
     held = null;
+    miss.yes();
     store({ ...save(), chess: { ...save().chess, moves: [...moves(), move.move] } });
     show({ move: queen ? null : { from: placeOf(from), to: placeOf(to) }, hop: kind === 'n' || taken });
     sfx(taken ? 'pop' : 'clank');
@@ -203,15 +206,17 @@ export function chessGame(ctx) {
     drop(cell) {
       if (over || !mine() || held === null || cell === null) return;
       if (legalMovesFrom(game, nameOf(held)).some(({ to }) => placeOf(to) === cell)) play(nameOf(held), nameOf(cell));
+      else miss.no(held, game.get(nameOf(held)).type);
     },
-    tap({ cell, piece }) {
+    tap(finger) {
       if (over || !mine()) return;
-      const can = held === null ? [] : legalMovesFrom(game, nameOf(held)).map(({ to }) => placeOf(to)),
+      const { cell, piece } = finger,
+        can = held === null ? [] : legalMovesFrom(game, nameOf(held)).map(({ to }) => placeOf(to)),
         own = (i) => i !== null && game.get(nameOf(i))?.color === game.turn();
       // Castling: some touch the rook, and not the place where the king will be.
       const rook = held !== null && game.get(nameOf(held)).type === 'k' && own(cell) && game.get(nameOf(cell)).type === 'r',
         castle = rook && Math.abs(cell - held) < 8 ? held + (cell > held ? 2 : -2) : null;
-      const to = can.includes(cell) ? cell : can.includes(castle) ? castle : can.includes(piece) ? piece : null;
+      const to = can.includes(castle) ? castle : chosen(finger, can, own);
       if (to !== null) {
         play(nameOf(held), nameOf(to));
         return;
@@ -219,6 +224,10 @@ export function chessGame(ctx) {
       // The king's crown stands in front of the square behind him: a finger there means the piece that can go.
       const free = (i) => own(i) && legalMovesFrom(game, nameOf(i)).length > 0,
         take = [piece, cell].find(free) ?? [piece, cell].find(own) ?? null;
+      if (take === null && held !== null && cell !== null) {
+        miss.no(held, game.get(nameOf(held)).type);
+        return;
+      }
       if (take === null || take === held) held = null;
       else if (legalMovesFrom(game, nameOf(take)).length) {
         held = take;

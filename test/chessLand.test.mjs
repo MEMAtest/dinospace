@@ -27,6 +27,7 @@ import { PUZZLES } from '../src/components/games/chess/matePuzzles.js';
 import { answers, nameOf, placeOf } from '../src/components/games/chess/puzzle.js';
 import { bestOf } from '../src/components/games/chess/chessGame.js';
 import { listLegalMoves } from '../src/data/chessGameRules.js';
+import { chosen } from '../src/components/games/chess/touching.js';
 import { mapPlaces } from '../src/components/games/chess/kingdom.js';
 import { CHESS_LINES } from '../src/components/games/chess/chessWords.js';
 
@@ -247,4 +248,14 @@ test('no island stands on another one, whatever the screen', () => {
 test('the lines are short', () => {
   assert.equal(new Set(CHESS_LINES).size, CHESS_LINES.length);
   CHESS_LINES.forEach((line) => assert.ok(line.split(' ').length <= 16, line));
+});
+
+test('a finger on a head means that piece, and a finger on the dot means the dot', () => {
+  const own = (i) => i === 12;
+  assert.equal(chosen({ cell: 7, piece: 12, off: 0.45 }, [7, 13], own), null, 'the crown in front of square 7');
+  assert.equal(chosen({ cell: 7, piece: 12, off: 0.1 }, [7, 13], own), 7, 'right on the dot');
+  assert.equal(chosen({ cell: 7, piece: null, off: 0.6 }, [7, 13], own), 7);
+  assert.equal(chosen({ cell: 8, piece: 13, off: 0.45 }, [8, 13], own), 13, 'the head of somebody he can take');
+  assert.equal(chosen({ cell: 3, piece: 13, off: 0.1 }, [13], own), 13);
+  assert.equal(chosen({ cell: 3, piece: null, off: 0 }, [13], own), null);
 });
