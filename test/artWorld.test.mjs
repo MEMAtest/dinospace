@@ -141,11 +141,22 @@ test('paints, wishes and woken friends are kept for each child, and damaged save
   const storage = memory(),
     [one, two] = PLAYERS.map(({ id }) => id);
   assert.notEqual(artKey(one), artKey(two));
-  const mine = { version: 1, own: [MIXED.get('Pink')], wishes: ['big-1'], woke: ['trex', 'blank'] };
+  const mine = {
+    version: 1,
+    own: [MIXED.get('Pink')],
+    wishes: ['big-1'],
+    woke: ['trex', 'blank'],
+    begun: { 'small-1': { upper: '#ff0000' } },
+  };
   assert.ok(writeArt(one, mine, storage));
   assert.deepEqual(readArt(one, storage), mine);
   assert.deepEqual(readArt(two, storage), newArt());
-  for (const bad of ['{', 'null', '[]', '{"own":["#000000",4],"wishes":["big-99"],"woke":{"a":1}}']) {
+  for (const bad of [
+    '{',
+    'null',
+    '[]',
+    '{"own":["#000000",4],"wishes":["big-99"],"woke":{"a":1},"begun":{"big-99":{"a":"#ff0000"},"small-1":{"nose":"#ff0000","upper":"red"},"small-2":4}}',
+  ]) {
     storage.setItem(artKey(one), bad);
     assert.deepEqual(readArt(one, storage), newArt());
   }

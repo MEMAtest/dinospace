@@ -62,7 +62,10 @@ export const COLOURING_PICTURES = {
       { id: 'right', name: 'Right of kite', d: 'M720 294 H503 V504 Z' },
       { id: 'ribbons', name: 'Ribbon bows', d: 'M514 551 l-40 -25 v46 l40 -19 l42 20 v-48 Z M556 609 l-38 -22 v45 l38 -20 l40 22 v-46 Z' },
     ],
-    details: [{ d: 'M503 94 V504 Q487 541 520 554 T556 608 T541 655 M336 276 l152 -137 M520 316 v135', width: 5 }],
+    details: [
+      { d: 'M503 94 V504 M336 276 l152 -137 M520 316 v135', width: 5 },
+      { d: 'M503 500 Q487 541 520 554 T556 608 T541 655', width: 5, string: true },
+    ],
   },
   'shape-garden': {
     label: 'Shape garden',

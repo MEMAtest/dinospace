@@ -12,7 +12,7 @@ const limit = (value) => Math.max(0, Math.min(1, value));
 const positionIn = (event, box) => ({ x: limit((event.clientX - box.left) / box.width), y: limit((event.clientY - box.top) / box.height) });
 const appendedOnly = (before, after) => after.length === before.length + 1 && before.every((stroke, i) => stroke === after[i]);
 
-export default function DrawingPaper({ sheet, picture, tool, colour, material, size, stamp, stampScale, glow, ground, onChange, onRegion, onStamp }) {
+export default function DrawingPaper({ sheet, picture, tool, colour, material, size, stamp, stampScale, glow, ground, fills, onChange, onRegion, onStamp }) {
   const paper = useRef(null);
   const canvas = useRef(null);
   const stampCanvas = useRef(null);
@@ -128,7 +128,8 @@ export default function DrawingPaper({ sheet, picture, tool, colour, material, s
     if (ring.current) ring.current.hidden = true;
     const now = sheetRef.current;
     const { mark, region, moved } = stroke;
-    const tapped = !moved && region;
+    // In a wish, scribbling in a part paints that part: the smallest hands never tap quite still.
+    const tapped = region && (!moved || (fills && !mark.erasing));
     if (mark.erasing) {
       // Rubbing over a stamp lifts it; tapping a coloured area empties it.
       const stamps = now.stamps.filter((item) => !mark.points.some((point) => stampAt(base.current, [item], onPaper(point, mark.artSpace), stroke.region) === 0));

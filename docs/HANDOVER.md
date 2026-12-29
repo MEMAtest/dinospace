@@ -595,6 +595,8 @@ Paint a picture, tap the golden wand, and it wakes up as a puffed-up toy in a wo
 - Saves: pictures as before in `<player>_mixing_canvas_v1`; own paints, wishes and woken friends in `<player>_art_studio_v1`.
 - The old flat 3D view (`ColouringRelief.jsx`) is gone.
 - The boys use 11 inch Android and Fire tablets. Fire tablets get no shadows and a coarser shape.
+- In a wish, scribbling in a part paints that part (`fills`), and a wish he has begun waits for him (`begun` in the save). Up to 24 loose stickers wake up.
+- Everything in the mixing bowl is a `Tap`: with plain clicks, the finger that opened it pressed what appeared underneath.
 
 Also: the helping hand no longer flashes in the corner in five games, and World Quest's names stay readable.
 

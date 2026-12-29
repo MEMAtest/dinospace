@@ -16,6 +16,11 @@ export default function MixBowl({ paints, want, say, playSfx, onTake, onLab, onC
     box.current?.focus();
     return () => clearTimeout(timer.current);
   }, []);
+  useEffect(() => {
+    const leave = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', leave);
+    return () => window.removeEventListener('keydown', leave);
+  }, [onClose]);
   const drop = (hex) => {
     if (drops.length > 1) return;
     const next = [...drops, hex];
@@ -54,11 +59,12 @@ export default function MixBowl({ paints, want, say, playSfx, onTake, onLab, onC
         aria-modal="true"
         aria-label="Mix paints"
         tabIndex={-1}
-        onKeyDown={(e) => (e.key === 'Escape' ? onClose() : trapTab(e, box.current))}
+        onKeyDown={(e) => trapTab(e, box.current)}
       >
-        <button type="button" className="mix-close" aria-label="Close" onClick={onClose}>
+        {/* Taps of their own: the finger that opened the bowl must not press what appears under it. */}
+        <Tap className="mix-close" aria-label="Close" onTap={onClose}>
           ✕
-        </button>
+        </Tap>
         <div className="mix-pots" role="group" aria-label="Paints to mix">
           {paints.map(([hex, name]) => (
             <Tap
@@ -100,9 +106,9 @@ export default function MixBowl({ paints, want, say, playSfx, onTake, onLab, onC
             <Check aria-hidden="true" />
           </Tap>
           {onLab && (
-            <button type="button" className="mix-lab" aria-label="Paint splash lab" onClick={onLab}>
-              <img src="/art/catalog-v3/game-colormix.webp" alt="" />
-            </button>
+            <Tap className="mix-lab" aria-label="Paint splash lab" onTap={onLab}>
+              <img src="/art/catalog-v3/game-colormix.webp" alt="" draggable={false} />
+            </Tap>
           )}
         </div>
       </section>
