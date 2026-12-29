@@ -1,20 +1,10 @@
-import {
-  Box3,
-  CanvasTexture,
-  CircleGeometry,
-  Group,
-  InstancedMesh,
-  Matrix4,
-  Mesh,
-  MeshStandardMaterial,
-  SRGBColorSpace,
-  SphereGeometry,
-} from 'three';
+import { Box3, CanvasTexture, Group, InstancedMesh, Matrix4, MeshStandardMaterial, SRGBColorSpace, SphereGeometry } from 'three';
 import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { odd } from '../dinos/stage.js';
 import { LOOKS, buildSide } from '../racer/raceModels.js';
 import { clearOf } from './drawPath.js';
-import { ground as grain } from '../../shared/texture.js';
+import { LANDMARKS } from '../../shared/scenery/landmarks.js';
+import { makeGround } from './drawGround.js';
 
 const SKY = {
   sky: ['#3f9df0', '#dff4ff'],
@@ -29,29 +19,37 @@ const SKY = {
 };
 export const lookOf = (land) => LOOKS[land] ?? SKY;
 // How much room each thing needs, and how big it stands beside the road.
-const SIZE = { tree: 1.5, house: 1.5, palm: 1.4 };
+const SIZE = { tree: 1.5, house: 1.5, palm: 1.4, field: 0.9, temple: 1, castle: 1.1, lodge: 1.2, windmill: 1.1, barn: 1 };
+// Bigger things, one or two in each land: they stand further from the road.
+const MARKS = {
+  meadow: ['field', 'windmill', 'barn', 'field'],
+  dino: ['temple', 'kopje', 'kopje'],
+  snow: ['lodge', 'igloo', 'lodge'],
+  candy: ['castle', 'toadhouse', 'toadhouse'],
+  space: [],
+};
+const build = (low, id) => {
+  if (!LANDMARKS[id]) return buildSide(low, id);
+  const g = new Group();
+  LANDMARKS[id](low, g, 1);
+  return g;
+};
 
 // The ground, the sky and what grows beside the road.
 export function makeLand(stage) {
   const { scene, own, solid, glow, low } = stage,
     skies = new Map(),
     made = new Map(),
-    beds = new Map(),
-    ground = new Mesh(
-      own(new CircleGeometry(230, 48).rotateX(-Math.PI / 2)),
-      grain(own, own(new MeshStandardMaterial({ roughness: 1 }))),
-    ),
+    ground = makeGround(own, scene),
     puffs = new InstancedMesh(
       own(new SphereGeometry(1, 12, 9)),
       own(new MeshStandardMaterial({ color: '#ffffff', roughness: 1, emissive: '#9fc4e8', emissiveIntensity: 0.28 })),
       150,
     ),
     things = new Group();
-  ground.receiveShadow = true;
-  ground.position.y = -0.02;
   puffs.visible = false;
   puffs.frustumCulled = false;
-  scene.add(ground, puffs, things);
+  scene.add(puffs, things);
   const m4 = new Matrix4();
   for (let i = 0; i < 150; i += 1) {
     // Clouds are five balls together.
@@ -87,7 +85,7 @@ export function makeLand(stage) {
   }
   function thing(id) {
     if (!made.has(id)) {
-      const one = bake(buildSide(low, id), solid, glow);
+      const one = bake(build(low, id), solid, glow);
       one.userData.tall = new Box3().setFromObject(one).max.y;
       made.set(id, one);
     }
@@ -96,15 +94,10 @@ export function makeLand(stage) {
     model.traverse((node) => (bones ||= Boolean(node.isSkinnedMesh)));
     if (!bones) return model.clone();
     // Somebody with a skeleton cannot be copied: each one is made for itself.
-    const own1 = bake(buildSide(low, id), solid, glow);
+    const own1 = bake(build(low, id), solid, glow);
     alone.push(own1);
     return own1;
   }
-  const bed = (colour) => {
-    if (!beds.has(colour)) beds.set(colour, grain(own, own(new MeshStandardMaterial({ color: colour, roughness: 1 }))));
-    return beds.get(colour);
-  };
-  const patch = own(new CircleGeometry(1, 30).rotateX(-Math.PI / 2));
   let waving = [],
     alone = [];
   return {
@@ -113,8 +106,7 @@ export function makeLand(stage) {
       const look = lookOf(land),
         air = !LOOKS[land];
       sky(land, look);
-      ground.material.userData.lay(ground.material.color.set(look.land[0]));
-      ground.position.y = air ? -20 : -0.02;
+      ground.drop();
       puffs.visible = air;
       stage.light3(look.air, look.sun);
       things.clear();
@@ -122,18 +114,8 @@ export function makeLand(stage) {
       alone = [];
       waving = [];
       if (air) return;
-      for (let i = 0; i < 14; i += 1) {
-        const m = new Mesh(patch, bed(look.land[1]));
-        m.position.set(
-          box.left - 40 + odd(i + seed) * (box.right - box.left + 80),
-          0.004 + i * 0.001,
-          box.top - 40 + odd(i + seed * 3) * (box.bottom - box.top + 80),
-        );
-        m.scale.set(7 + odd(i + 5) * 9, 1, 5 + odd(i + 8) * 7);
-        m.receiveShadow = true;
-        things.add(m);
-      }
-      const taken = keep.map(([x, z, r]) => [x, z, r]),
+      const painted = ground.lay(land, strokes, box, seed, stage.light);
+      const taken = [...keep.map(([x, z, r]) => [x, z, r]), ...painted],
         put = (id, x, z, r, size, turn) => {
           if (clearOf(strokes, x, z) < 3 + r || taken.some(([a, b, c]) => Math.hypot(a - x, b - z) < c + r)) return null;
           const g = thing(id);
@@ -162,8 +144,15 @@ export function makeLand(stage) {
         const g = look.wave.length && put(look.wave[i % look.wave.length], x, z, 1.6, 1.5, -Math.PI / 2 + odd(i) - 0.5);
         if (g) waving.push({ g, x, z, t: 9 });
       }
-      for (let i = 0; i < 150 && things.children.length < 66; i += 1) {
-        const out = i > 60,
+      const marks = MARKS[land];
+      for (let i = 0, n = 0; i < 120 && n < marks.length; i += 1) {
+        const x = box.left - 30 + odd(i * 4 + seed) * (w + 60),
+          z = box.top - 26 + odd(i * 9 + seed) * (h + 44);
+        if (hides(marks[n], SIZE[marks[n]] ?? 1.3, x, z)) continue;
+        if (put(marks[n], x, z, 6.5, SIZE[marks[n]] ?? 1.3, odd(i) * 1.2 - 0.6)) n += 1;
+      }
+      for (let i = 0; i < 220 && things.children.length < 74; i += 1) {
+        const out = i > 110,
           list = out ? look.far : look.near,
           id = list[Math.floor(odd(i * 5 + seed) * list.length)],
           x = box.left - (out ? 46 : 12) + odd(i * 2 + seed) * (w + (out ? 92 : 24)),
@@ -183,6 +172,7 @@ export function makeLand(stage) {
       if (!reduced) puffs.position.x = Math.sin(clock * 0.06) * 6;
     },
     dispose() {
+      ground.drop();
       made.forEach(unbake);
       alone.forEach(unbake);
       puffs.dispose();

@@ -85,7 +85,7 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
 
   const { burst, sparks, bits } = makeSparks(scene, own, reduced),
     v3 = new Vector3();
-  const { hutAt, hut, wood, gate } = buildLand({ scene, k, low, own, solid, glow, light, road });
+  const { hutAt, hut, wood, gate, wild } = buildLand({ scene, k, low, own, solid, glow, light, road });
   // ---- the homes ---------------------------------------------------------------------------------
   const plots = Array.from({ length: LOOP.homes }, (_, i) => {
     const s = (i + 0.02) * gap,
@@ -553,6 +553,7 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
       dt = Math.min(0.05, gone);
     before = now;
     clock += dt;
+    if (!reduced) wild.tick(clock);
     if (gone > 0.0001 && gone < 0.4) {
       frames += 1;
       slow += gone;
@@ -942,7 +943,7 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
         clearHerd(plot);
         if (plot.base) unbake(plot.base);
       });
-      [body, hut, wood, gate, rail, ...foods.values()].forEach(unbake);
+      [body, hut, wood, gate, rail, ...wild.made, ...foods.values()].forEach(unbake);
       scene.traverse((node) => {
         if (node.userData.baked) node.geometry.dispose();
       });

@@ -1,9 +1,11 @@
 import { Group, Mesh, MeshStandardMaterial, PlaneGeometry } from 'three';
 import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { plant } from '../dinos/jungle.js';
+import { LAND_PLANTS } from '../dinopark/landPlants.js';
 import { odd } from '../dinos/stage.js';
 import { bigWheel, bunting, tent, wheelStand } from './carnivalModels.js';
 import { FRIENDS, STOPS } from './carnivalPlan.js';
+import { LANDMARKS } from '../../shared/scenery/landmarks.js';
 import { ground as grain } from '../../shared/texture.js';
 
 // The road from the start, past five stages, to the fairground.
@@ -13,8 +15,11 @@ export const GAP = 36,
 export const middleOf = (stop) => (stop + 1) * GAP;
 export const FAIR = middleOf(STOPS);
 
+// `row`: the houses behind the stages. `plaza`: the paving where people stand. `sea`: this street runs along the beach.
 const LANDS = {
   day: {
+    row: 'townhouse',
+    plaza: '#f0d9b5',
     ground: '#86cf6a',
     road: '#f3dfae',
     hills: ['#6cb868', '#7dc473', '#5fae66'],
@@ -22,13 +27,17 @@ const LANDS = {
     small: ['bloom', 'grass'],
   },
   sunset: {
-    ground: '#a9da7c',
-    road: '#f0cf9c',
+    sea: true,
+    plaza: '#e9c48f',
+    ground: '#f2d49a',
+    road: '#d9a86c',
     hills: ['#c9975f', '#b98a63', '#d6a566'],
-    tall: ['oak', 'cottage', 'hedge'],
-    small: ['bloom', 'bloom'],
+    tall: ['palm', 'palm', 'palm'],
+    small: ['bloom', 'shell'],
   },
   night: {
+    row: 'townhouse',
+    plaza: '#a79fc0',
     ground: '#6db384',
     road: '#c9bfa3',
     hills: ['#3f7d74', '#4a8a7c', '#376f6c'],
@@ -36,6 +45,8 @@ const LANDS = {
     small: ['bloom', 'grass'],
   },
   snow: {
+    row: 'lodge',
+    plaza: '#ffffff',
     ground: '#eef7ff',
     road: '#d5e6f3',
     hills: ['#d3e8f6', '#e6f3fc', '#c3dff1'],
@@ -57,6 +68,7 @@ export function buildCarnivalStreet(stage, place, friend) {
     made = [],
     all = [],
     crowd = [],
+    floating = [],
     keep = (g, shadow = true) => {
       if (!shadow) g.traverse((m) => (m.castShadow = false));
       scene.add(g);
@@ -76,6 +88,7 @@ export function buildCarnivalStreet(stage, place, friend) {
   };
   flat(land.ground, 900, 460, FAIR / 2, -0.03, -90);
   flat(land.road, FAIR + 200, 3.9, FAIR / 2 - 100, 0, ROAD);
+  flat(land.plaza, FAIR + 400, land.sea ? 8 : 18.6, FAIR / 2, -0.015, land.sea ? 0.5 : -4.9);
   const back = new Group();
   for (let i = 0; i < 30; i += 1)
     low.egg(
@@ -108,22 +121,24 @@ export function buildCarnivalStreet(stage, place, friend) {
       crowd.push({ g, x: g.position.x, n: i * 3 + j });
     }
   }
+  dressStreet();
   const list = [],
-    size = { cottage: 1.7, hedge: 1.1, icepeak: 1.1 };
+    size = { cottage: 1.7, hedge: 1.1, icepeak: 1.1, palm: 0.85, shell: 1 };
   for (let i = 0; i <= STOPS; i += 1)
     for (let j = 0; j < 3; j += 1) {
       const id = land.tall[(i + j) % 3];
       list.push([
         id,
         i * GAP + GAP / 2 - 6 + j * 6,
-        -4.5 - (j % 2) * 3,
+        -5 - (j % 2) * 2.4,
         (size[id] ?? 1.5) * (0.85 + odd(i * 5 + j) * 0.3),
         i * 7 + j,
       ]);
     }
   for (let i = 0; i < 46; i += 1) {
     const x = -30 + i * 6.4 + odd(i) * 3;
-    if (Math.abs(x - FAIR) > 20) list.push([land.tall[i % 3], x, -18 - odd(i * 3 + 1) * 26, 1.4 + odd(i + 4) * 0.5, i + 90]);
+    if (Math.abs(x - FAIR) > 20 && !land.sea)
+      list.push([land.tall[i % 3], x, -26 - odd(i * 3 + 1) * 26, 1.4 + odd(i + 4) * 0.5, i + 90]);
   }
   for (let i = 0; i < 64; i += 1) {
     const x = -26 + i * 4.2 + odd(i) * 2,
@@ -132,7 +147,68 @@ export function buildCarnivalStreet(stage, place, friend) {
     if (z > 15.5 || Math.abs(x - Math.round(x / GAP) * GAP) > 7)
       list.push([land.small[i % 2], x, z, 0.5 + odd(i) * 0.3, i + 300]);
   }
-  all.push(...plant(stage, list));
+  all.push(...plant(stage, list, 46, LAND_PLANTS));
+
+  // Houses, stalls, lamps, boats and balloons.
+  function dressStreet() {
+    const still = new Group(),
+      put = (id, x, z, big, turn = 0, seed = 1, high = 0, to = still) => {
+        const g = new Group();
+        LANDMARKS[id](low, g, seed);
+        g.position.set(x, high, z);
+        g.scale.setScalar(big);
+        g.rotation.y = turn;
+        to.add(g);
+        return g;
+      };
+    if (land.row)
+      for (let i = 0; i < 48; i += 1) {
+        const x = -44 + i * 6.3;
+        if (Math.abs(x - FAIR) > 19)
+          put(land.row, x, -15.5 - odd(i) * 2.4, land.row === 'lodge' ? 1 : 1.32, (odd(i + 4) - 0.5) * 0.12, i + 1);
+      }
+    if (place === 'snow') {
+      for (let i = 0; i < 9; i += 1) put('peak', -60 + i * 38, -62 - (i % 2) * 10, 2.3, 0, i);
+      for (let i = 0; i <= STOPS; i += 1) {
+        put('snowman', i * GAP + GAP / 2 - 10, -2.2, 1.1, 0.2, i);
+        put('igloo', i * GAP + GAP / 2 + 10, -4.4, 1, -0.2, i);
+      }
+    } else
+      for (let i = 0; i <= STOPS; i += 1)
+        for (const s of [-1, 1]) put('stall', i * GAP + GAP / 2 + s * 8.2, -1.7, 0.95, -s * 0.12, i * 2 + s);
+    for (let i = 0; i < 26; i += 1) {
+      const x = -20 + i * 9;
+      if (Math.abs(x - Math.round(x / GAP) * GAP) < 8 || Math.abs(x - FAIR) < 16) continue;
+      low.drum(still, 0.07, 0.11, 3.1, '#4c5a80', x, 1.55, 3.7, 10);
+      low.ball(still, 0.27, low.paint('#fff2b8', true), x, 3.25, 3.7);
+    }
+    if (land.sea) {
+      const shape = new PlaneGeometry(900, 260),
+        paint = new MeshStandardMaterial({ color: '#4aa9d8', roughness: 0.18 }),
+        sea = new Mesh(shape, paint),
+        foam = new Mesh(new PlaneGeometry(900, 1), new MeshStandardMaterial({ color: '#fff3e0', roughness: 1 }));
+      made.push(shape, paint, foam.geometry, foam.material);
+      for (const [m, z, y] of [
+        [sea, -152, 0],
+        [foam, -22, 0.01],
+      ]) {
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(FAIR / 2, y, z);
+        keep(m, false);
+      }
+      for (let i = 0; i < 9; i += 1) put('sailboat', -30 + i * 30, -34 - odd(i) * 22, 1.35, (odd(i) - 0.5) * 0.8, i);
+      for (let i = 0; i < 16; i += 1)
+        if (Math.abs(-30 + i * 17 - FAIR) > 18) put('umbrella', -30 + i * 17, -14 - odd(i) * 4, 1.2, 0.3, i);
+      put('lighthouse', GAP * 2.5, -30, 1.35);
+    }
+    keep(bake(still, solid, glow));
+    for (let i = 0; i < 7; i += 1) {
+      const g = put('balloon', -6 + i * 40, -24 - odd(i) * 10, 1.15, 0, i, 11 + odd(i + 3) * 4, scene);
+      bake(g, solid, glow);
+      keep(g, false);
+      floating.push({ g, y: g.position.y, x: g.position.x });
+    }
+  }
 
   // The fairground: the parade goes round the big tent.
   const ring = new Group();
@@ -167,6 +243,12 @@ export function buildCarnivalStreet(stage, place, friend) {
   return {
     crowd,
     wheel,
+    tick(clock) {
+      floating.forEach(({ g, x, y }, i) => {
+        g.position.y = y + Math.sin(clock * 0.45 + i * 1.7) * 0.7;
+        g.position.x = x + Math.sin(clock * 0.13 + i) * 2;
+      });
+    },
     leave() {
       all.forEach((one) => {
         unbake(one);

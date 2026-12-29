@@ -239,6 +239,7 @@ export function createCarnivalWorld(canvas, { reduced = false, onLost, on } = {}
       g.position.y = close ? Math.abs(Math.sin(clock * 6 + n)) * 0.45 * calm : 0;
     });
     street.wheel.rotation.z = clock * 0.16 * calm;
+    street.tick(clock * calm);
     acts.forEach((one) => {
       if (!one || one.gone) return;
       one.ctx.tick(dt);

@@ -3,6 +3,7 @@ import { bake } from '../../little/games/train/trainModels.js';
 import { buildThing } from '../worldquest/questModels.js';
 import { TAU } from '../worldquest/questKit.js';
 import { LOOP, buildFlowers, buildGate, buildHut, odd } from './parkModels.js';
+import { wildCountry } from './parkWild.js';
 import { ground as grain } from '../../shared/texture.js';
 
 const WIDE = 2.7; // the road
@@ -19,7 +20,7 @@ export function buildLand({ scene, k, low, own, solid, glow, light, road }) {
     scene.add(m);
     return m;
   };
-  flat(new CircleGeometry(300, 48), '#86cb58', 0, -0.06, 0);
+  const wild = wildCountry({ scene, low, solid, glow, own, light, loop: LOOP });
   function ribbon(from, to, y, colour) {
     const n = 360,
       at = [],
@@ -75,17 +76,6 @@ export function buildLand({ scene, k, low, own, solid, glow, light, road }) {
         one.rotation.y = turn;
         wood.add(one);
       };
-    for (let i = 0; i < (light ? 70 : 110); i += 1) {
-      const a = i * 2.39996,
-        r = 1.62 + odd(i) * 1.5;
-      put(
-        ['oak', 'pine', 'acacia', 'oak', 'bigtree', 'sakura'][i % 6],
-        Math.cos(a) * LOOP.a * r,
-        Math.sin(a) * (LOOP.b + 8) * r,
-        1 + odd(i + 9) * 0.8,
-        a,
-      );
-    }
     for (let i = 0; i < 40; i += 1) {
       const a = i * 2.39996,
         r = 0.28 + odd(i + 40) * 0.42,
@@ -118,7 +108,7 @@ export function buildLand({ scene, k, low, own, solid, glow, light, road }) {
       const a = (i / 26) * TAU,
         hill = low.egg(
           wood,
-          ['#79bd52', '#6fb34f', '#8acb62'][i % 3],
+          Math.cos(a) > 0.25 ? ['#c9b465', '#d6c172', '#b9a65a'][i % 3] : ['#5fae50', '#6fb34f', '#7cc05a'][i % 3],
           [Math.cos(a) * 178, -6, Math.sin(a) * 168],
           [62, 34 + odd(i) * 26, 62],
         );
@@ -156,5 +146,5 @@ export function buildLand({ scene, k, low, own, solid, glow, light, road }) {
     scene.add(gate);
   }
 
-  return { hutAt, hut, wood, gate };
+  return { hutAt, hut, wood, gate, wild };
 }

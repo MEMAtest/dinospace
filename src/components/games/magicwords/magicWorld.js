@@ -27,6 +27,7 @@ import { recolour } from '../critters/recolour.js';
 import { buildAny } from '../critters/things.js';
 import { SIDE, UP, WHEELS, WINGS } from './facing.js';
 import { artOf, TINTS } from './magicPlan.js';
+import { buildWood } from './magicWood.js';
 import { glossy, brightRoom } from '../../shared/polish.js';
 import { ground as grain } from '../../shared/texture.js';
 
@@ -126,37 +127,7 @@ export function createMagicWorld(canvas, { reduced = false, onLost } = {}) {
   hill(hillPaint, -13, -1.5, -15, 13, 4.2, 6);
   hill(hillPaint, 12, -1.5, -17, 15, 4.8, 6);
   hill(hillPaint, 0, -2, -19, 14, 4, 5);
-  {
-    const all = new Group();
-    [
-      [-10.4, -5.4, 1.3],
-      [-8.9, -7, 1],
-      [9.6, -5.8, 1.35],
-      [11.6, -4.4, 1],
-      [-13.4, -3.6, 1.2],
-      [14, -6.6, 1.3],
-      [-2.6, -9.4, 1],
-      [3.4, -9.8, 1.15],
-    ].forEach(([x, z, s], i) => {
-      const t = new Group();
-      t.position.set(x, -0.15 - Math.abs(x) * 0.02, z);
-      t.scale.setScalar(s);
-      low.drum(t, 0.16, 0.22, 1, '#9a6a3c', 0, 0.5, 0, 9);
-      low.ball(t, 0.8, ['#3faf55', '#58c264', '#2f9a4c'][i % 3], 0, 1.55, 0);
-      low.ball(t, 0.55, '#4bb95c', 0.5, 1.2, 0.2);
-      low.ball(t, 0.5, '#4bb95c', -0.48, 1.25, 0.1);
-      all.add(t);
-    });
-    for (let i = 0; i < 34; i += 1) {
-      const x = Math.sin(i * 12.9) * 12,
-        z = 2.6 + Math.cos(i * 7.3) * 3.4 - (Math.abs(x) > 6 ? 1.6 : 0),
-        y = -0.03 - (x * x + z * z * 5) * 0.001;
-      low.limb(all, '#3f9d4a', [x, y, z], [x, y + 0.2, z], 0.02);
-      low.ball(all, 0.085, ['#ff6fa5', '#ffe04a', '#ffffff', '#b48cff'][i % 4], x, y + 0.24, z);
-    }
-    bake(all, solid, glow);
-    stage.add(all);
-  }
+  const wood = buildWood({ low, stage, solid, glow, own, scene, reduced });
 
   const N = 200,
     bits = new InstancedMesh(own(new SphereGeometry(0.1, 6, 5)), own(new MeshBasicMaterial()), N),
@@ -390,6 +361,7 @@ export function createMagicWorld(canvas, { reduced = false, onLost } = {}) {
       dt = Math.min(0.05, gone);
     before = now;
     clock += dt;
+    wood.tick(clock, sky === 'night');
     if (gone < 0.4) {
       frames += 1;
       slow += gone;
@@ -576,6 +548,7 @@ export function createMagicWorld(canvas, { reduced = false, onLost } = {}) {
       });
       owned.forEach((thing) => thing.dispose());
       for (const m of [bits, rain, flakes]) m.dispose();
+      wood.flies.dispose();
       k.dispose();
       low.dispose();
       renderer.dispose();

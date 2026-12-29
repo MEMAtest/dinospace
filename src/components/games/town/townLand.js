@@ -1,7 +1,8 @@
-import { CircleGeometry, Color, Group, Mesh, MeshStandardMaterial, PlaneGeometry, RingGeometry, TorusGeometry } from 'three';
+import { CircleGeometry, Group, Mesh, MeshStandardMaterial, PlaneGeometry, RingGeometry, TorusGeometry } from 'three';
 import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { buildThing } from '../worldquest/questModels.js';
 import { TAU } from '../worldquest/questKit.js';
+import { buildPlace } from './townPlaces.js';
 import { CAR, LOOK, buildCar, skyMap } from './townModels.js';
 import { ground as grain } from '../../shared/texture.js';
 
@@ -14,7 +15,9 @@ export const odd = (n) => {
 // The land round the town: ground, ring road, garden, trees, hills, clouds and cars. It changes with every new town.
 export function makeLand({ scene, air, low, solid, glow, light, make, own }) {
   let land = null,
-    look = null;
+    look = null,
+    place = null,
+    clock = 0;
   const inner = new Group(),
     cars = [];
   scene.add(inner);
@@ -25,6 +28,7 @@ export function makeLand({ scene, air, low, solid, glow, light, make, own }) {
       if (m.userData.own) {
         m.geometry.dispose();
         m.material.dispose();
+        m.userData.map?.dispose();
       }
     });
     unbake(land);
@@ -51,24 +55,7 @@ export function makeLand({ scene, air, low, solid, glow, light, make, own }) {
       land.add(m);
       return m;
     };
-    flat(new CircleGeometry(300, 48), c.ground, -0.06);
-    // Lighter and darker grass, so that the land is not one flat green.
-    const shade = new Color();
-    for (let i = 0; i < 46; i += 1) {
-      const a = i * 2.39996,
-        r = 15 + odd(i + 60) * 52,
-        patch = flat(
-          new CircleGeometry(1, 26),
-          `#${shade
-            .set(c.ground)
-            .offsetHSL(0, 0, i % 2 ? 0.035 : -0.03)
-            .getHexString()}`,
-          -0.05 + i * 0.0006,
-        );
-      patch.position.x = Math.cos(a) * r;
-      patch.position.z = Math.sin(a) * r;
-      patch.scale.set(5 + odd(i + 3) * 8, 3.4 + odd(i + 5) * 5, 1);
-    }
+    place = buildPlace({ look: id, land, low, solid, glow, own });
     flat(new RingGeometry(9.4, 13, 64), c.road, 0.03);
     flat(new RingGeometry(9.1, 9.4, 64), '#ffffff', 0.035);
     flat(new RingGeometry(13, 13.3, 64), '#ffffff', 0.035);
@@ -96,12 +83,12 @@ export function makeLand({ scene, air, low, solid, glow, light, make, own }) {
       };
     for (let i = 0; i < (light ? 60 : 100); i += 1) {
       const a = i * 2.39996,
-        r = 30 + odd(i) * 62,
+        r = 31 + odd(i) * 58,
         z = Math.sin(a) * r;
-      if (z > 26) continue;
+      if (z > 26 || place.free(Math.cos(a) * r, z)) continue;
       put(c.trees[i % 3], Math.cos(a) * r, z, 1.1 + odd(i + 9) * 0.9, a);
     }
-    for (let i = 0; i < 24; i += 1) {
+    for (let i = 0; i < (place.hills ? 24 : 0); i += 1) {
       const a = (i / 24) * TAU,
         hill = low.egg(wood, c.hill[i % 2], [Math.cos(a) * 182, -6, Math.sin(a) * 182], [70, 30 + odd(i) * 30, 70]);
       hill.castShadow = false;
@@ -167,6 +154,8 @@ export function makeLand({ scene, air, low, solid, glow, light, make, own }) {
   // The cars go round the ring while he looks at the town: one more for every building.
   function drive(dt, shown, many, reduced) {
     inner.visible = shown;
+    clock += reduced ? 0 : dt;
+    place?.tick(clock);
     if (!shown) return;
     cars.forEach((car, i) => {
       car.g.visible = i <= many;

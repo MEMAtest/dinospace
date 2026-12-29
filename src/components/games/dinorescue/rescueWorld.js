@@ -2,8 +2,9 @@ import { CircleGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshSt
 import { bake } from '../../little/games/train/trainModels.js';
 import { buildCar } from '../garage/carModels.js';
 import { createDino, DINO_SIZE } from '../dinos/dinoActor.js';
-import { along, disc, landOf, makeLoop, plant, ribbon, sheet, water } from '../dinos/jungle.js';
+import { along, disc, landOf, makeLoop, ribbon, sheet, water } from '../dinos/jungle.js';
 import { clamp, createStage, fitView, lerp, odd, smooth } from '../dinos/stage.js';
+import { jungleGround, jungleSights, plantJungle, undergrowth } from './rescueJungle.js';
 import { DEEP, WIDE, makeCamp } from './rescueCamp.js';
 import { snapPicture } from './rescuePictures.js';
 import { CAGE, GAP, makeBridge, makeCage, makeForks } from './rescueStops.js';
@@ -40,20 +41,9 @@ export function createRescueWorld(canvas, { reduced = false, who = 'amari', on =
     { k, solid, glow, scene, burst, own } = stage;
 
   // ---- the land -------------------------------------------------------------------------------
-  disc(stage, '#69bb55', 0, -0.06, 0, 320);
-  for (let i = 0; i < 26; i += 1) {
-    const a = i * 2.4,
-      r = 20 + odd(i) * 95;
-    disc(
-      stage,
-      ['#5fb150', '#76c560', '#58a94f'][i % 3],
-      Math.cos(a) * r,
-      -0.05 + i * 0.0006,
-      Math.sin(a) * r * 0.8,
-      9 + odd(i + 3) * 12,
-      7 + odd(i + 5) * 9,
-    );
-  }
+  const LAKE = [-6, -4],
+    campAt = track.spot(0, -(ROAD + DEEP + 4.5));
+  jungleGround(stage, { track, camp: campAt, lake: LAKE });
   const wet = water(stage),
     river = new Group(),
     mid = track.spot(bridgeAt),
@@ -127,7 +117,6 @@ export function createRescueWorld(canvas, { reduced = false, who = 'amari', on =
     forks = { 0: fork(stops[0]), 2: fork(stops[2]) },
     bridge = makeBridge(stage, track, bridgeAt),
     cage = makeCage(stage, track, stops[3], CAGE_SIDE),
-    campAt = track.spot(0, -(ROAD + DEEP + 4.5)),
     gate = track.spot(0),
     camp = makeCamp(stage, new Vector3(campAt.x, 0, campAt.z), Math.atan2(gate.x - campAt.x, gate.z - campAt.z));
   disc(stage, '#8ecf66', campAt.x, -0.02, campAt.z, WIDE + 5, DEEP + 5);
@@ -138,6 +127,7 @@ export function createRescueWorld(canvas, { reduced = false, who = 'amari', on =
   }
 
   // ---- the jungle ------------------------------------------------------------------------------------
+  let show = () => {};
   const smoke = landOf(stage, { volcano: [-58, -148] });
   {
     const list = [],
@@ -162,7 +152,7 @@ export function createRescueWorld(canvas, { reduced = false, who = 'amari', on =
           const p = track.spot(s, side);
           return [p.x, p.z, r];
         }),
-        [-6, -4, 22],
+        [...LAKE, 22],
       ],
       line = Array.from({ length: 120 }, (_, i) => track.spot((i / 120) * L)),
       way = new Vector3(Math.sin(along(mid)), 0, Math.cos(along(mid))),
@@ -173,7 +163,9 @@ export function createRescueWorld(canvas, { reduced = false, who = 'amari', on =
           dz = z - mid.z;
         return Math.abs(dx * way.z - dz * way.x) > GAP / 2 + 2 + r;
       },
-      put = (id, x, z, size, seed, r) => free(x, z, r) && list.push([id, x, z, size, seed]);
+      sights = jungleSights(stage, { track, free, lake: LAKE }),
+      put = (id, x, z, size, seed, r) => free(x, z, r) && sights.open(x, z, r) && list.push([id, x, z, size, seed]);
+    show = sights.tick;
     const many = stage.light ? 0.6 : 1;
     for (let i = 0; i < 260 * many; i += 1) {
       const a = i * 2.39996,
@@ -187,12 +179,8 @@ export function createRescueWorld(canvas, { reduced = false, who = 'amari', on =
         i % 5 === 0 || i % 5 === 3 ? 3 : 1.6,
       );
     }
-    for (let i = 0; i < 300 * many; i += 1) {
-      const side = (i % 2 ? 1 : -1) * (5 + odd(i) * 6),
-        p = track.spot(odd(i + 70) * L, side);
-      put(['fern', 'leaves', 'bloom', 'rock', 'fern', 'mushroom', 'bloom'][i % 7], p.x, p.z, 0.8 + odd(i + 4) * 0.6, i, 0.1);
-    }
-    plant(stage, list);
+    undergrowth(stage, { track, put });
+    plantJungle(stage, list);
   }
   const sky = createDino(stage, 'ptero', { size: 2, seed: 4 });
   scene.add(sky.body);
@@ -462,6 +450,7 @@ export function createRescueWorld(canvas, { reduced = false, who = 'amari', on =
     drive(dt, performance.now());
     placeJeep(dt);
     animals(dt, clock);
+    if (!reduced) show(clock);
     foam.forEach((m) => {
       m.position.z = ((m.userData.z + clock * 3.4) % 60) - 36;
     });
