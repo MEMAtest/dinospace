@@ -6,9 +6,12 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { bake, makeKit, starShape } from '../train/trainModels.js';
 import { carries, cellAt, colOf, laneAt, middle, xOf, yOf } from './board.js';
-import { BARS, MARBLE_PAINTS, PLACES, buildCup, buildPart, buildProp, buildStarter, makePaints, marblePaint, marbleShape } from './marbleModels.js';
+import { BARS, MARBLE_PAINTS, buildCup, buildPart, buildStarter, makePaints, marblePaint, marbleShape } from './marbleModels.js';
+import { boardFace, buildLand } from './marbleLand.js';
+import { PLACES, buildProp } from './marbleProps.js';
 import { FRONT, RADIUS, cupRest, floorRest, footOf, placeAt, slopeAt, startOf, topOf, trail } from './motion.js';
 
+import { glossy } from '../../../shared/polish.js';
 import { shadowSize, sharpness } from '../../../shared/graphics.js';
 const lerp = (a, b, t) => a + (b - a) * t;
 const back = (t) => 1 + 2.7 * (t - 1) ** 3 + 1.7 * (t - 1) ** 2;
@@ -63,20 +66,16 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
     const plain = (colour, roughness = 0.6) => keepIn(new MeshStandardMaterial({ color: colour, roughness }));
     const ground = new Mesh(keepIn(new CircleGeometry(60, 40)), plain(at.floor, 1));
     ground.rotation.x = -Math.PI / 2; ground.position.y = foot - 0.02; ground.receiveShadow = true; place.add(ground);
-    // The board, painted with soft squares and holes for the pegs.
-    const S = 64, pegs = drawn(8, () => {}), c = pegs.image, g = c.getContext('2d');
-    c.width = cols * S; c.height = rows * S; keepIn(pegs);
-    for (let r = 0; r < rows; r += 1) for (let k = 0; k < cols; k += 1) { g.fillStyle = (r + k) % 2 ? at.light : at.dark; g.fillRect(k * S, r * S, S, S); }
-    for (let r = 0; r <= rows; r += 1) for (let k = 0; k <= cols; k += 1) { g.fillStyle = at.peg; g.beginPath(); g.arc(k * S, r * S, 5.5, 0, 7); g.fill(); g.fillStyle = '#0002'; g.beginPath(); g.arc(k * S, r * S - 1.5, 3.4, 0, 7); g.fill(); }
-    pegs.needsUpdate = true;
-    const face = new Mesh(keepIn(new PlaneGeometry(cols, rows)), keepIn(new MeshStandardMaterial({ map: pegs, roughness: 0.62 })));
+    const pictures = boardFace(cols, rows, at).map((c, i) => { const map = keepIn(new CanvasTexture(c)); if (!i) map.colorSpace = SRGBColorSpace; map.anisotropy = 4; return map; });
+    const face = new Mesh(keepIn(new PlaneGeometry(cols, rows)), keepIn(new MeshStandardMaterial({ map: pictures[0], bumpMap: pictures[1], bumpScale: 2.2, roughness: 0.5 })));
     face.position.z = 0.002; face.receiveShadow = true; place.add(face);
+    const land = buildLand(kit, name); land.position.y = foot; bake(land, paints.toy); for (const mesh of land.children) mesh.castShadow = false; place.add(land);
     const shell = new Group(), tall = high - foot;
     kit.box(shell, cols + 0.34, tall, 0.34, at.frame, 0, foot + tall / 2, -0.19, 0.16);
-    for (const side of [-1, 1]) kit.box(shell, 0.17, tall, 0.5, at.frame, side * (cols / 2 + 0.085), foot + tall / 2, -0.02, 0.08);
-    kit.box(shell, cols + 0.34, 0.17, 0.5, at.frame, 0, topOf(size) + 0.06, -0.02, 0.08);
+    for (const side of [-1, 1]) { kit.pill(shell, 0.15, tall - 0.2, at.frame, side * (cols / 2 + 0.13), foot + tall / 2, 0.08); for (const y of [foot + 0.42, topOf(size) - 0.35]) kit.hoop(shell, 0.155, 0.035, at.edge, side * (cols / 2 + 0.13), y, 0.08).rotation.x = Math.PI / 2; }
+    const beam = kit.pill(shell, 0.13, cols + 0.1, at.frame, 0, topOf(size) + 0.1, 0.06); beam.rotation.z = Math.PI / 2;
     kit.box(shell, cols + 0.7, 0.16, 1.5, at.edge, 0, foot + 0.05, 0.25, 0.07);
-    for (const side of [-1, 1]) { kit.ball(shell, 0.2, at.edge, side * (cols / 2 + 0.085), high + 0.08, -0.05); }
+    for (const side of [-1, 1]) { kit.ball(shell, 0.23, at.edge, side * (cols / 2 + 0.13), high + 0.1, 0.08); }
     bake(shell, paints.toy); place.add(shell);
     for (const mesh of shell.children) mesh.receiveShadow = true;
     // Friendly things stand either side, and further away.
@@ -178,7 +177,7 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
   function setTrail(runs) { way = runs.flatMap((run) => trail(size, run)).slice(0, DOTS); dots.count = way.length; }
 
   // ---- marbles ---------------------------------------------------------
-  const glass = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.06, metalness: 0.12, envMapIntensity: 1.6 })), ballShape = own(marbleShape());
+  const glass = own(glossy({ roughness: 0.05, metalness: 0.1, envMapIntensity: 1.9 })), ballShape = own(marbleShape());
   const marbles = MARBLE_PAINTS.map((pair) => { const one = new Mesh(own(marblePaint(ballShape, pair, Color)), glass); one.castShadow = true; one.visible = false; one.userData = { was: new Vector3(), pop: 0 }; scene.add(one); return one; });
   let play = null, view = 'wall', clock = 0;
   const axis = new Vector3(), turn = new Quaternion(), moved = new Vector3();
@@ -229,7 +228,7 @@ export function createMarbleWorld(canvas, { reduced = false, onPress, onDrag, on
   function wholeWall(yaw, pitch, fill = 0.98) {
     forward.set(-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
     side.crossVectors(forward, UP).normalize(); rise.crossVectors(side, forward);
-    const ty = Math.tan(camera.fov * Math.PI / 360) * fill, tx = ty * camera.aspect, wide = size.cols / 2 + 0.16;
+    const ty = Math.tan(camera.fov * Math.PI / 360) * fill, tx = ty * camera.aspect, wide = size.cols / 2 + 0.26;
     let l = -Infinity, r = -Infinity, u = -Infinity, d = -Infinity;
     const see = (x, y, z) => { corner.set(x, y, z); const f = corner.dot(forward), a = corner.dot(side), b = corner.dot(rise); r = Math.max(r, a / tx - f); l = Math.max(l, -a / tx - f); u = Math.max(u, b / ty - f); d = Math.max(d, -b / ty - f); };
     for (const x of [-wide, wide]) { see(x, topOf(size) + 0.2, 0.2); see(x, footOf(size), 0.6); }
