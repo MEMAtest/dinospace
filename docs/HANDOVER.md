@@ -584,6 +584,18 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v257: worlds instead of green fields
+
+Six games stood on a plain green field. Each has a place of its own now, made from one shared box, `components/shared/scenery/`:
+
+- `landPaint.js`: `paintLand` paints the ground (patches, ponds, fields, sandy ways) on a canvas, `layLand` lays it, `river` is a ribbon of water. `landmarks.js`: 26 landmarks (lighthouse, windmill, castle, temple, waterfall, lodge ...), all made of our own shapes. `test/scenery.test.mjs` builds every one and checks that nothing stands in the way.
+- **Build the Town** (`town/townPlaces.js`): river valley, island, snowy mountains, blossom garden. `marks` is what stands there, `free` where no tree grows.
+- **Wildlife Park** (`wildpark/parkWild.js`): savanna on one side, jungle on the other, a river and a waterfall.
+- **Draw and Drive** (`drawdrive/drawGround.js`): ponds, fields, lava, ice, chocolate and craters, never under a road (`placesFor`).
+- **Magic Words** (`magicwords/magicWood.js`): an enchanted wood with a castle; fireflies, more of them at night.
+- **Pattern Parade** (`carnival/carnivalStreet.js`): a street of houses, a beach, a street at night, a street of snowy lodges, with stalls, lamps and balloons.
+- **Dino Rescue** (`dinorescue/rescueJungle.js`): deep jungle with temples, crystals and coloured trees.
+
 ## v256: the Art Studio's pictures come alive
 
 Paint a picture, tap the golden wand, and it wakes up as a puffed-up toy in a world of its own. `components/games/art/`:

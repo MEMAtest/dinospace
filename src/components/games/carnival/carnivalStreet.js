@@ -51,7 +51,7 @@ const LANDS = {
     road: '#d5e6f3',
     hills: ['#d3e8f6', '#e6f3fc', '#c3dff1'],
     tall: ['pine', 'icepeak', 'pine'],
-    small: ['rock', 'icepeak'],
+    small: ['snowrock', 'icepeak'],
   },
 };
 export const SNOW_SKY = {
