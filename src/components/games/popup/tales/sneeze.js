@@ -83,7 +83,7 @@ export default {
       things: { hat: ['hat', 2.25, 1.4, 0.8, { y: 1.85 }] },
       enter: [['do', 'elephant', 'eat']],
       ask: [
-        { to: 'sneeze', word: 'Sneeze!', pic: '*cloud' },
+        { to: 'sneeze', word: 'Sneeze!', pic: '@hat' },
         { to: 'hold', word: 'Hold it', pic: 'hero-elephant' },
         { to: 'hankie', word: 'Hankie', pic: '*hankie' },
       ],

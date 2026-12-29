@@ -19,6 +19,7 @@ export function usePopUp({ tale, playerId, shelf, setShelf, world, narrator, pla
     [turned, setTurned] = useState(0), // counts the pages, so that the same page can open twice
     state = useRef(null),
     timers = useRef(new Set()),
+    due = useRef(null), // what comes after the words of this page
     met = useRef(new Set(bookOf(shelf, tale.id).ends.length ? Object.keys(tale.pages) : []));
   useEffect(() => {
     state.current = { id, page, part, job, ready, shelf, way };
@@ -37,9 +38,22 @@ export function usePopUp({ tale, playerId, shelf, setShelf, world, narrator, pla
   useEffect(() => stop, [stop]);
   const { hush } = narrator,
     // `shown`: these words stand on the screen, so they light up as they are read.
-    read = (list, more = {}, shown = true) => {
+    // Something else may be said in between (the mouse, or the same words again): the page still goes on after it.
+    read = (list, { onEnd, onWord } = {}, shown = true) => {
       setFollow(shown);
-      narrator.read(list, {}, more);
+      if (onEnd) due.current = onEnd;
+      narrator.read(
+        list,
+        {},
+        {
+          onWord,
+          onEnd: () => {
+            const go = due.current;
+            due.current = null;
+            go?.();
+          },
+        },
+      );
     };
   const keep = (next) => {
     state.current.shelf = next;
@@ -74,7 +88,8 @@ export function usePopUp({ tale, playerId, shelf, setShelf, world, narrator, pla
     read([now.job.line]);
   };
   const goOn = (now, pageId) => {
-    if (now.job && !state.current.job?.done) startJob(now);
+    // Without 3D pictures there is nothing to touch: then it is a book to listen to.
+    if (now.job && !state.current.job?.done && world.current) startJob(now);
     else if (now.ask) nameThem(now);
     else {
       setReady(true);
@@ -98,6 +113,7 @@ export function usePopUp({ tale, playerId, shelf, setShelf, world, narrator, pla
       seen = met.current.has(pageId);
     stop();
     hush();
+    due.current = null;
     met.current.add(pageId);
     const fresh = newJob(now.job);
     Object.assign(state.current, { id: pageId, page: now, job: fresh, way: nextWay });

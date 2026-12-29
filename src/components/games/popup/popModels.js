@@ -148,21 +148,46 @@ const OWN = {
   },
   chest: (k, g) => chest(k, g, false),
   chestopen: (k, g) => chest(k, g, true),
+  banana(k, g) {
+    [-0.34, 0, 0.34].forEach((turn, i) => {
+      const one = new Group();
+      k.hose(
+        one,
+        ['#ffd23c', '#ffdb57', '#ffcb2e'][i],
+        [
+          [-0.05, 1.5, 0],
+          [0.42, 1.12, 0],
+          [0.62, 0.62, 0],
+          [0.44, 0.12, 0],
+          [0.02, -0.2, 0],
+        ],
+        [0.1, 0.22, 0.26, 0.21, 0.07],
+        14,
+        18,
+      );
+      k.ball(one, 0.085, '#6b4a2b', 0, -0.21, 0);
+      one.rotation.y = -0.5 - turn * 2;
+      one.position.y = 0.3;
+      g.add(one);
+    });
+    k.drum(g, 0.1, 0.16, 0.36, '#7a5a30', 0, 1.9, 0, 12);
+  },
   parasol(k, g) {
     k.drum(g, 0.08, 0.08, 3.5, '#ffffff', 0, 1.75, 0, 14);
     const dome = (id, colour, points) => k.turned(g, `parasol-${id}`, colour, points, 48);
+    // From the edge up to the point, so that the outside is the side one sees.
     dome('top', '#ff5d6c', [
-      [0.02, 3.86],
-      [0.6, 3.74],
-      [1.2, 3.42],
-      [1.66, 3],
       [1.92, 2.56],
+      [1.66, 3],
+      [1.2, 3.42],
+      [0.6, 3.74],
+      [0.02, 3.86],
     ]);
     dome('band', '#ffffff', [
-      [0.74, 3.72],
-      [1.02, 3.58],
-      [1.3, 3.38],
-      [1.52, 3.18],
+      [1.56, 3.16],
+      [1.34, 3.39],
+      [1.04, 3.61],
+      [0.76, 3.75],
     ]);
     for (let i = 0; i < 14; i += 1) {
       const a = (i / 14) * TAU;

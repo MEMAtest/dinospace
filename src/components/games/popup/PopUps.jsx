@@ -171,10 +171,14 @@ export default function PopUps({
   const line = part === 'job' ? [page.job.line] : part === 'then' ? [page.then] : page.words,
     // While the choices are being named, their pictures light up instead.
     at = part === 'ask' || !book.follow ? -1 : narrator.at;
-  const quiet = () => {
-    cancelNarration?.();
-    onToggleSound?.();
-  };
+  const closeHelp = () => {
+      setHelp(false);
+      book.hear();
+    },
+    quiet = () => {
+      cancelNarration?.();
+      onToggleSound?.();
+    };
   return (
     <div
       ref={root}
@@ -323,7 +327,7 @@ export default function PopUps({
         )}
       </section>
       <HandHint show={idle && !help && !over} mode="tap" from={pointAt} />
-      {help && <ShopHelp root={getRoot} say={crew.say} tell={TELL} onClose={() => setHelp(false)} />}
+      {help && <ShopHelp root={getRoot} say={crew.say} tell={TELL} onClose={closeHelp} />}
       <span className="sr-only" aria-live="polite">
         {crew.line}
       </span>
