@@ -168,12 +168,16 @@ function Game(props) {
   }
   useEffect(() => {
     if (hint?.sign == null) return undefined;
+    const spot = mark.current;
     const timer = setInterval(() => {
-      if (!world.current || !mark.current || !world.current.settled()) return;
+      if (!world.current || !spot || !world.current.settled()) return;
       const at = world.current.find(world.current.state().signs[hint.sign].c);
-      Object.assign(mark.current.style, { left: `${at.x}px`, top: `${at.y}px` });
+      Object.assign(spot.style, { left: `${at.x}px`, top: `${at.y}px` });
     }, 60);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      if (spot) spot.style.left = '';
+    };
   }, [hint]);
   const touched = () => {
       setHint(null);
@@ -418,7 +422,7 @@ function Game(props) {
             <ArrowRight aria-hidden="true" />
           </button>
         )}
-        <HandHint show={Boolean(active && hint?.sign != null)} mode="tap" from={() => mark.current} />
+        <HandHint show={Boolean(active && hint?.sign != null)} mode="tap" from={() => (mark.current?.style.left ? mark.current : null)} />
         <HandHint show={Boolean(active && hint?.key)} mode="tap" from={() => keyFor(hint.key)} />
         <HandHint show={Boolean(active && hint?.go)} mode="tap" from={() => keyFor('go')} />
         <HandHint

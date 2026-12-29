@@ -293,7 +293,7 @@ function Game(props) {
           key={`${view}-${dot}`}
           show={active && hint > 0}
           mode={view === 'drive' ? 'hold' : dot ? 'tap' : 'drag'}
-          from={() => mark.current}
+          from={() => (mark.current?.style.left ? mark.current : null)}
           to={() => goal.current}
         />
         {book && (

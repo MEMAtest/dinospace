@@ -166,14 +166,14 @@
 .wq-siren {
   position: absolute;
   left: -10px;
-  top: -20px;
+  bottom: calc(100% - 14px);
   width: clamp(38px, 7.6vmin, 58px);
   animation: wq-flash 0.55s infinite alternate;
 }
 .wq-who {
   position: absolute;
   right: -12px;
-  top: clamp(-66px, -10vmin, -44px);
+  bottom: calc(100% - 8px);
   display: grid;
   place-items: center;
   width: clamp(56px, 11vmin, 88px);

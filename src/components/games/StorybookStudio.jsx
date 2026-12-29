@@ -1352,7 +1352,7 @@ const StorybookStudio = ({ playerId = 'amari', onBack, playSfx, speak = () => {}
             </section>
             {myFilms}
             {!visibleBooks.length && !showPictureBook && <p className="focus-game-message">{inMyStories ? 'Your own stories will wait for you here.' : 'No stories match these filters.'}</p>}
-            <p role="status" aria-label="Story library inventory" className={askia ? 'said' : 'focus-game-message stories-focus-inventory'}>
+            <p role="status" aria-label="Story library inventory" className="said">
               <strong>{bundledBooks.length}</strong> included · {libraryStorageState === 'available' ? <><strong>{customRecords.length + Number(picturePages > 0)}</strong> saved on this browser</> : libraryStorageState === 'loading' ? 'checking saved stories' : 'saved stories could not be read'}
             </p>
             {libraryStorageState === 'unavailable' && <p role="status">Keep this browser’s site data intact. You can still read included stories.</p>}

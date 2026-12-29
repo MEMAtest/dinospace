@@ -177,12 +177,16 @@ function Land({
   }
   useEffect(() => {
     if (hint?.cell == null) return undefined;
+    const spot = hand.current;
     const timer = setInterval(() => {
-      if (!world.current || !hand.current || !world.current.settled()) return;
+      if (!world.current || !spot || !world.current.settled()) return;
       const at = world.current.find(hint.cell);
-      Object.assign(hand.current.style, { left: `${at.x}px`, top: `${at.y}px` });
+      Object.assign(spot.style, { left: `${at.x}px`, top: `${at.y}px` });
     }, 60);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      if (spot) spot.style.left = '';
+    };
   }, [hint]);
   const touched = () => {
     setHint(null);
@@ -393,7 +397,7 @@ function Land({
             <ArrowRight aria-hidden="true" />
           </button>
         )}
-        <HandHint show={Boolean(active && hint?.cell != null)} mode="tap" from={() => hand.current} />
+        <HandHint show={Boolean(active && hint?.cell != null)} mode="tap" from={() => (hand.current?.style.left ? hand.current : null)} />
         <HandHint show={Boolean(onMap && hint?.island)} mode="tap" from={() => spots.current[hint.island]} />
       </main>
     </div>

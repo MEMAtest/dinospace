@@ -113,7 +113,7 @@ function Street({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarra
       <i ref={mark} className="rs-mark" aria-hidden="true" />
       <i ref={goal} className="rs-mark" aria-hidden="true" />
       {safe && <button type="button" className="rs-onward" data-keep-going="" aria-label="Drive to a new street" onClick={onward}><ArrowRight aria-hidden="true" /></button>}
-      <HandHint show={!busy && hint > (thinks ? 1 : 0)} from={() => mark.current} to={() => goal.current} mode={!arrived || home?.kind === 'fire' ? 'hold' : drag && DRAGS.includes(home?.kind) ? 'drag' : 'tap'} />
+      <HandHint show={!busy && hint > (thinks ? 1 : 0)} from={() => (mark.current?.style.left ? mark.current : null)} to={() => goal.current} mode={!arrived || home?.kind === 'fire' ? 'hold' : drag && DRAGS.includes(home?.kind) ? 'drag' : 'tap'} />
     </main>
   </div>;
 }
