@@ -123,10 +123,9 @@ export function createArtWorld(canvas, { land, reduced = false, onLost, on = {} 
     if (puff) {
       const spots = [
           [0, 0.6],
-          [-0.62, -2],
-          [0.62, -2.3],
-          [-0.3, -3.6],
-          [0.34, -3.8],
+          [-0.8, -2.6],
+          [0.8, -2.8],
+          [-0.42, -4.2],
         ],
         [x, z] = spots[seat % spots.length];
       join(puff, {
@@ -135,19 +134,19 @@ export function createArtWorld(canvas, { land, reduced = false, onLost, on = {} 
         main,
         move: moveIn(land, life.move),
         looks: life.looks,
-        size: life.size * (main ? 1 : 0.78),
+        size: life.size * (main ? 1 : 0.62),
         spot: { x: x * room, z },
       });
     }
     return cut.loose;
   }
   // Stickers beside the picture wake up as well, each where it was stuck.
-  async function addSticker({ kind, scale, at }, i) {
+  async function addSticker({ kind, scale, at }, i, all = 1) {
     await loadSticker(kind).wait;
     const cut = gone ? null : stickerCut(kind),
       one = stickerOf(kind);
     if (!cut || !one) return;
-    const puff = puffMesh(stage, cut, { step: small ? 9 : 7, deep: 0.3, wide: 9 });
+    const puff = puffMesh(stage, cut, { step: (small ? 9 : 7) + (all > 8 ? 3 : 0), deep: 0.3, wide: 9 });
     if (!puff) return;
     join(puff, {
       id: `${kind}#${i}`,
@@ -155,7 +154,7 @@ export function createArtWorld(canvas, { land, reduced = false, onLost, on = {} 
       main: false,
       move: moveIn(land, one.move),
       looks: one.looks,
-      size: clamp(scale, 0.6, 1.5) * 0.92,
+      size: clamp(scale, 0.7, 1.5) * (all < 4 ? 1.5 : all < 9 ? 1.2 : 0.92),
       spot: { x: ((at[0] / 1000) * 2 - 1) * room * 0.86, z: -2.6 + (at[1] / 700) * 4.4 },
     });
   }

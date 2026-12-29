@@ -112,7 +112,13 @@ export default function ArtStudio({ playerId = 'amari', littleMode, onBack, onLa
     const now = current.current, was = now.wish && wishState(now.wish.one, now.wish.art.sheets[now.wish.one.picture]).done;
     const done = apply((a, h) => changeSheet(a, h, next));
     if (done && now.wish && !was && wishState(now.wish.one, next).done) granted(now.wish.one, next);
+    else if (done) keepWish();
     return done;
+  };
+  // A wish he has begun waits for him, also after another card or a new visit.
+  const keepWish = () => {
+    const { wish: on } = current.current;
+    if (on) remember({ begun: { ...mine.begun, [on.one.id]: on.art.sheets[on.one.picture].colours } });
   };
   // The wish has come true. On an empty sheet of his own the picture stays for good.
   const granted = (one, painted) => {
@@ -120,7 +126,8 @@ export default function ArtStudio({ playerId = 'amari', littleMode, onBack, onLa
     playSfx?.('levelup');
     say(STUDIO_SAY.thanks);
     if (isEmpty(now.art.sheets[one.picture])) put({ ...now, art: { ...now.art, sheets: { ...now.art.sheets, [one.picture]: painted } } });
-    if (!mine.wishes.includes(one.id)) remember({ wishes: [...mine.wishes, one.id] });
+    const { [one.id]: _, ...begun } = mine.begun;
+    remember({ begun, wishes: [...new Set([...mine.wishes, one.id])] });
     onCelebrate?.('A wish came true!', 3, 0, 'artstudio', { quiet: true, rewardToken: rewardClaimToken('artstudio', one.id) });
     onGameEvent?.('artstudio', 'level_completed');
   };
@@ -131,6 +138,7 @@ export default function ArtStudio({ playerId = 'amari', littleMode, onBack, onLa
   };
   const clear = () => {
     if (!apply(clearSheet)) return;
+    keepWish();
     playSfx?.('swish');
     say(STUDIO_SAY.clean);
   };
@@ -144,7 +152,7 @@ export default function ArtStudio({ playerId = 'amari', littleMode, onBack, onLa
   const chooseWish = (one) => {
     say(one.say);
     if (wish?.one.id === one.id && !joy) return;
-    put({ ...current.current, wish: { one, art: { template: one.picture, sheets: { [one.picture]: newSheet() } }, history: {} } });
+    put({ ...current.current, wish: { one, art: { template: one.picture, sheets: { [one.picture]: { ...newSheet(), colours: mine.begun[one.id] ?? {} } } }, history: {} } });
     setTool('brush');
     setMaterial('smooth');
   };
@@ -201,7 +209,7 @@ export default function ArtStudio({ playerId = 'amari', littleMode, onBack, onLa
 
     <div className="studio-paper">
       <DrawingPaper key={wish ? wish.one.id : open.template} sheet={sheet} picture={picture} tool={tool} colour={colour} material={material}
-        size={SIZES[size][tool === 'eraser' ? 'eraser' : 'brush']} stamp={stamp} stampScale={STAMP_SCALES[size]} glow={ready} ground={picture && lifeOf(open.template).land}
+        size={SIZES[size][tool === 'eraser' ? 'eraser' : 'brush']} stamp={stamp} stampScale={STAMP_SCALES[size]} glow={ready} ground={picture && lifeOf(open.template).land} fills={Boolean(wish)}
         onChange={edit} onRegion={region} onStamp={() => playSfx?.('pop')}/>
       {saveFailed && <span className="studio-unsaved" role="alert" aria-label="This device could not save the picture">💾⚠️</span>}
     </div>
@@ -215,7 +223,7 @@ export default function ArtStudio({ playerId = 'amari', littleMode, onBack, onLa
     </div>
 
     <div className="studio-bar" role="toolbar" aria-label="Tools">
-      <Tap className="studio-big studio-undo" aria-label="Undo" disabled={!past[open.template]?.length} onTap={() => apply(undoSheet)}><Undo2 aria-hidden="true"/></Tap>
+      <Tap className="studio-big studio-undo" aria-label="Undo" disabled={!past[open.template]?.length} onTap={() => { if (apply(undoSheet)) keepWish(); }}><Undo2 aria-hidden="true"/></Tap>
       <div className="studio-group">
         <Tap aria-label="Brush" {...pressed(tool === 'brush')} onTap={() => setTool('brush')}>
           <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 52C18 36 24 62 36 50S46 40 56 46" fill="none" stroke={colour} strokeWidth="9" strokeLinecap="round"/><path d="M26 34 48 8l10 9-24 24Z" fill="#f2b857" stroke="#302459" strokeWidth="3" strokeLinejoin="round"/><path d="m26 34 8 7-13 5Z" fill={colour} stroke="#302459" strokeWidth="3" strokeLinejoin="round"/></svg>

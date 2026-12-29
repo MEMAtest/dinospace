@@ -11,6 +11,8 @@ import { friendsIn, landOfDrawing, lifeOf } from './artLands.js';
 import { createArtWorld } from './artWorld.js';
 import { stickerUrl } from './stickerArt.js';
 
+// Every sticker wakes up. Only a paper full of them is too much for one small world.
+const MOST_STICKERS = 24;
 const DANCES = ['twinkle', 'macdonald', 'jingle'];
 
 // The picture is alive. He taps it, sends it about, and gives toys to everybody.
@@ -73,15 +75,16 @@ export default function LivingArt({ id, sheet, art, soundOn, say, playSfx, onBac
       out.current.playSfx?.('levelup');
       out.current.say(nameLine(first.id));
       later(2600, () => out.current.say(STUDIO_SAY.alive));
-      for (const [i, one] of loose.slice(0, 7).entries()) {
-        await made.addSticker(one, i);
+      const awake = loose.slice(0, MOST_STICKERS);
+      for (const [i, one] of awake.entries()) {
+        await made.addSticker(one, i, awake.length);
         if (!live) return;
       }
       const others = friendsIn(
         land,
         first.art,
         first.id,
-        Math.max(0, (box.clientWidth > box.clientHeight ? 4 : 2) - Math.floor(loose.length / 2)),
+        Math.max(0, (box.clientWidth > box.clientHeight ? 3 : 2) - Math.floor(loose.length / 2)),
       );
       for (const [i, other] of others.entries()) {
         await new Promise((next) => later(260, next));

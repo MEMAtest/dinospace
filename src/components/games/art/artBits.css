@@ -21,7 +21,7 @@
 .studio-tab img{width:100%;height:100%;object-fit:contain;pointer-events:none}
 .art-studio button>.tab-star,.art-studio button>.won-star{position:absolute;width:24px;height:24px;fill:#ffd23c;color:#a86a00;stroke-width:1.6;filter:drop-shadow(0 1px 1px #0004);pointer-events:none}
 .art-studio button>.tab-star{right:-4px;top:-5px}
-.art-studio button>.won-star{right:3px;top:3px;inset:3px 3px auto auto;height:24px;width:24px}
+.art-studio .studio-pictures button>.won-star{inset:3px 3px auto auto;height:24px;width:24px}
 .wish-card .wish-face{position:absolute;left:1px;bottom:0;width:42%;height:62%;object-fit:contain;object-position:left bottom;filter:drop-shadow(0 1px 1px #0005);pointer-events:none}
 .art-studio [data-glow]:not(path){animation:art-pulse 1s ease-in-out infinite alternate}
 @keyframes art-pulse{from{transform:scale(.97);filter:drop-shadow(0 0 2px #ffc400)}to{transform:scale(1.07);filter:drop-shadow(0 0 9px #ffae00)}}
@@ -118,6 +118,10 @@
   .wish-who{height:66px}
   .mix-pots{padding:0 26px}
   .mix-pots button{--b:56px}
+  .mix-foot{gap:8px}
+  .art-studio .mix-foot button{width:64px}
+  .art-studio .mix-foot .mix-take{width:100px}
+  .mix-want{width:40px;height:40px}
   .live-toys{gap:6px;padding:6px}
   .art-studio .live-toys button{width:70px;height:70px}
   .art-studio .studio-wand{width:104px}

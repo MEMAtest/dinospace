@@ -111,10 +111,19 @@ export async function cutOut(picture, sheet, { leave = [], light = false } = {})
       m.fill(path);
       m.stroke(path);
     }
-    for (const { region, d, fill, width = 3 } of picture.details) {
+    for (const { region, d, fill, width = 3, string } of picture.details) {
       if (leave.includes(region)) continue;
       const path = new Path2D(d);
-      if (fill) {
+      if (string) {
+        // A string hangs outside the picture: thick enough to become a real one.
+        c.strokeStyle = INK;
+        m.lineWidth = c.lineWidth = 19;
+        c.stroke(path);
+        m.stroke(path);
+        c.strokeStyle = '#ffd56b';
+        c.lineWidth = 11;
+        c.stroke(path);
+      } else if (fill) {
         c.fillStyle = fill;
         c.fill(path);
       } else {
