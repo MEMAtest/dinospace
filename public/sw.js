@@ -30,7 +30,7 @@ const RESCUE_SOLAR_ART = [
   ...['buildtown','dinorescue','eagleeyes','jigsaws','dinopark','sudoku','spaceexplorer','artstudio'].map(id => `/art/catalog-v3/game-${id}.webp`),
   ...['meadow','dino','snow','beach','city','jungle','moon','candy'].map(id => `/art/train/map-${id}.webp`),
   ...['racer','tunes','storymaker','magicwords','wildpark'].map(id => `/art/catalog-v3/game-${id}.webp`),
-  ...['meadow','dino','snow','candy','space'].map(id => `/art/racer/${id}.webp`),
+  ...['meadow','dino','snow','candy','space','card-race','card-town'].map(id => `/art/racer/${id}.webp`), '/art/train/big-railway.webp',
   ...THINGS.map(id => `/art/things/${id}.webp`),
   ...Object.entries({ hero: 'dragon dinosaur cat dog lion robot alien bunny bear frog pig fox mouse elephant amari askia', size: 'big tiny', place: 'castle sea moon jungle snow city farm volcano', verb: 'fly jump dance spin run swim sing hide', feel: 'happy sad cross hungry sleepy scared', trouble: 'monster storm ghost snowball bee giant', ending: 'cake danced friends home ran slept' }).flatMap(([slot, ids]) => ids.split(' ').map(id => `/art/story/${slot}-${id}.webp`)),
   ...'dragon dinosaur cat dog lion robot alien bunny bear frog pig fox mouse elephant amari askia'.split(' ').flatMap(id => ['red','blue','green','pink','gold'].map(colour => `/art/story/hero-${id}-${colour}.webp`)),
