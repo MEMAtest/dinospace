@@ -1,5 +1,20 @@
 // The trains and wagons of the Big Railway: pure, without their models.
 // `long`: how much of the line it takes, with the gap behind it.
+// Who waits at the stops and rides along.
+export const FRIENDS = Object.freeze([
+  'cat',
+  'dog',
+  'panda',
+  'bunny',
+  'fox',
+  'bear',
+  'duck',
+  'pig',
+  'frog',
+  'sheep',
+  'mouse',
+  'cow',
+]);
 export const ENGINES = Object.freeze({
   steam: { long: 5.7, tail: 'tender' },
   diesel: { long: 6.1 },

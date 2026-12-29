@@ -43,7 +43,7 @@ export default function RailJob({ game, save, store, stop, onHome }) {
   return (
     <div className="wp-game br-game br-job" data-board-focus="" data-little-game="trainbuilder" data-job={job}>
       <header className="little-focus-header game-back-bar">
-        <GameBackButton onClick={() => onHome(null)} label="Back to your train" />
+        <GameBackButton onClick={() => onHome(news.current)} label="Back to your train" />
         <h1 className="sr-only">{STOP_NAME[stop]}</h1>
         <p className="br-dots" aria-label={`${round} of ${ROUNDS} done`}>
           {Array.from({ length: ROUNDS }, (_, i) => (

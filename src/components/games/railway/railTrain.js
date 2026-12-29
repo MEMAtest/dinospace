@@ -76,8 +76,6 @@ export function makeTrain(stage) {
     long: () => long,
     kind: () => kind,
     units: () => units,
-    // Where somebody can get in: the door of the last vehicle, or the engine itself.
-    door: () => units[Math.min(units.length - 1, 2)]?.g.position.clone() ?? null,
     // `onChuff`: a steam engine breathes twice for each turn of its wheels.
     tick(dt, clock, way, speed, onChuff) {
       turned += (speed * dt) / 0.62;

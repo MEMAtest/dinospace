@@ -52,7 +52,7 @@ const helmet = (k, g) => {
 
 export function signalsJob(ctx, plan, lend, kept) {
   const tall = ctx.tall,
-    size = tall ? 0.66 : 0.86;
+    size = tall ? 0.66 : 0.7;
   let round = null,
     rows = [];
   const rounds = makeRounds(ctx, plan, {

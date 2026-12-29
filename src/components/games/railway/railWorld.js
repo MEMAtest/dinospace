@@ -1,4 +1,4 @@
-import { Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
+import { Box3, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { arrowShape } from '../../little/games/train/trainModels.js';
 import { createStage, smooth } from '../dinos/stage.js';
 import { snapThing } from '../worldquest/questModels.js';
@@ -21,7 +21,7 @@ import {
   stopAt,
   stopOf,
 } from './railMap.js';
-import { buildPlaces } from './railPlaces.js';
+import { DECK, buildPlaces } from './railPlaces.js';
 import { makeTrain } from './railTrain.js';
 import { CROSSING } from './roads.js';
 import { ENGINES, WAGONS, buildVehicle } from './trainModels.js';
@@ -71,6 +71,7 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
     look = 0,
     under = 0, // so much of the picture is behind buttons
     seen = '',
+    still = true, // it looks at the platform, until he wants to see something else
     lean = -5; // to which side of the train the camera is
 
   // Green arrows on the line that he has chosen.
@@ -115,6 +116,7 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
         speed = 0;
         going = false;
         at = stop.stop.id;
+        still = true;
         if (goal === at) goal = null;
         chosen = null;
         on('stop', at);
@@ -159,8 +161,8 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
       cave = inTunnel(line, way.s, 5) || (line === 'tunnel' && way.s > 40 && way.s < 106),
       tail = train.long();
     let mode = view;
-    if (at && speed === 0) mode = 'stop';
-    else if (cave && view !== 'above') mode = 'cab';
+    if (at && speed === 0 && (still || view === 'follow')) mode = 'stop';
+    else if (cave) mode = 'cab';
     behind(way, 0, 0, 0, p);
     if (mode === 'cab') {
       behind(way, -0.6, 0, 0, q);
@@ -170,7 +172,7 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
       wantTo.set(q.x, q.y, q.z);
     } else if (mode === 'stop') {
       const stop = at === 'sky' ? { side: 1 } : stopOf(at),
-        mid = behind(way, Math.min(tail / 2, tall ? 5 : 7), 0, 0, q),
+        mid = behind(way, tall ? 2.6 : 4.6, 0, 0, q),
         away = tall ? 14.5 : 10.5,
         ahead = 8.5;
       wantTo.set(mid.x, mid.y + (tall ? 1.4 : 1.7), mid.z);
@@ -183,18 +185,18 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
       // Behind it and a little to the side, from where he sees his train and the way.
       const by = STOPS.find((one) => one.line === line && way.s > stopAt(one) - 45 && way.s < stopAt(one) + 22);
       // On a bridge it goes out to the side, so that no tower or arch stands in the way.
-      const over = bridgeAt(line, way.s, 16) ? (tall ? 9 : 14) : 5;
+      const over = bridgeAt(line, way.s, 16) ? 14 : 9;
       lean += ((by ? by.side * -over : lean > 0 ? over : -over) - lean) * Math.min(1, dt * 1.2);
-      behind(way, tall ? 17 : 14, lean, 0, q);
-      wantEye.set(q.x, p.y + (tall ? 8.6 : 6.4), q.z);
-      const ahead = goOn(way, tall && over > 5 ? 1 : 9, pick);
-      behind(ahead, 0, 0, 1.4, q);
+      behind(way, tail * 0.55 + (tall ? 15 : 9), lean, 0, q);
+      wantEye.set(q.x, p.y + (tall ? 11 : 8), q.z);
+      // The whole train is in the picture, and the way before it.
+      behind(way, tail * (tall ? 0.3 : 0.22), 0, 1.4, q);
       wantTo.set(q.x, q.y, q.z);
     }
     if (mode !== 'cab') wantEye.y = Math.max(wantEye.y, heightAt(wantEye.x, wantEye.z) + 2.4);
     // Into the tunnel and to a new place it jumps; otherwise it glides.
     const hard = cut || (mode === 'cab') !== (look === 'cab');
-    const f = hard ? 1 : 1 - Math.exp(-dt * (mode === 'cab' ? 14 : mode === 'stop' ? 2.2 : 3.2));
+    const f = hard || mode === 'cab' ? 1 : 1 - Math.exp(-dt * (mode === 'stop' ? 2.2 : 3.2));
     eye.lerp(wantEye, f);
     to.lerp(wantTo, hard ? 1 : 1 - Math.exp(-dt * (mode === 'cab' ? 7 : mode === 'stop' ? 2.6 : 4.5)));
     cut = false;
@@ -224,9 +226,27 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
     }
   }
 
+  // He looks out of the carriage behind the engine, and everybody can see him.
+  const box = new Box3();
+  let high = 3;
+  function seated() {
+    const { g } = train.units()[1] ?? train.units()[0];
+    g.position.set(0, 0, 0);
+    g.rotation.set(0, 0, 0);
+    g.updateMatrixWorld(true);
+    high = box.setFromObject(g).max.y - 0.75;
+  }
+  const seat = (out) => {
+    const { g } = train.units()[1] ?? train.units()[0];
+    return out.set(0, high, 0).applyEuler(g.rotation).add(g.position);
+  };
   function tick(dt, clock) {
     drive(dt);
     train.tick(dt, clock, way, speed, () => on('chuff', train.kind()));
+    if (rider?.sits) {
+      seat(rider.friend.position);
+      rider.friend.rotation.set(0, (train.units()[1] ?? train.units()[0]).g.rotation.y + Math.PI / 2, 0);
+    }
     const near = way.trail[0] === CROSSING.line && way.s > crossing - 40 && way.s < crossing + 1,
       over = train
         .units()
@@ -241,6 +261,7 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
   return {
     setTrain(next) {
       train.set(next);
+      seated();
     },
     // Puts the train at a stop.
     place(id) {
@@ -250,7 +271,7 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
       going = false;
       chosen = goal = null;
       at = id;
-      cut = true;
+      cut = still = true;
     },
     go(yes) {
       if (yes && at) on('leave', at);
@@ -263,6 +284,7 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
     route: (id) => routeTo(way, id)?.lines ?? [],
     view(next) {
       view = next;
+      still = false;
     },
     choose(line) {
       chosen = line;
@@ -278,13 +300,13 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
     // Who stands on this platform and could come along?
     waiting: (id) => places.friends.find((one) => one.stop === id && one.visible)?.who ?? null,
     board(id, then) {
-      const friend = places.friends.find((one) => one.stop === id && one.visible),
-        door = train.door();
-      if (!friend || !door) return;
-      rider = { friend, home: friend.position.clone() };
-      hop(friend, friend.position.clone(), door.setY(door.y + 1.4), () => {
-        friend.visible = false;
-        burst(door, 14, { speed: 3 });
+      const friend = places.friends.find((one) => one.stop === id && one.visible);
+      if (!friend) return;
+      rider = { friend, home: friend.position.clone(), sits: false };
+      hop(friend, friend.position.clone(), seat(new Vector3()), () => {
+        if (rider?.friend !== friend) return;
+        rider.sits = true;
+        burst(friend.position.clone(), 14, { speed: 3 });
         then?.();
       });
     },
@@ -292,20 +314,17 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
     seat(from) {
       const friend = places.friends.find((one) => one.stop === from);
       if (!friend) return;
-      rider = { friend, home: friend.position.clone() };
-      friend.visible = false;
+      rider = { friend, home: friend.position.clone(), sits: true };
     },
     // He arrives: out on this platform, and later he is at home again.
     alight(id, then) {
       if (!rider) return;
       const { friend, home } = rider,
-        door = train.door(),
         stop = stopOf(id),
-        spotAt = spot(stop.line, stopAt(stop) - 11, stop.side * 3, 0.62);
+        there = spot(stop.line, stopAt(stop) + 1.9, stop.side * 2.5, DECK);
       rider = null;
-      friend.visible = true;
-      friend.rotation.y = Math.atan2(spotAt.dx * stop.side, spotAt.dz * stop.side);
-      hop(friend, door.setY(door.y + 1.4), new Vector3(spotAt.x, spotAt.y, spotAt.z), () => {
+      friend.rotation.set(0, Math.atan2(there.dx * stop.side, there.dz * stop.side), 0);
+      hop(friend, friend.position.clone(), new Vector3(there.x, there.y, there.z), () => {
         burst(friend.position.clone().setY(friend.position.y + 2), 30, { speed: 5, size: 1.3 });
         then?.();
       });

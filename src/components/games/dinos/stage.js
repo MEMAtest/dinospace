@@ -252,6 +252,8 @@ export function createStage(canvas, { reduced = false, onLost, tick, reach = 20 
       k.dispose();
       low.dispose();
       renderer.dispose();
+      // The browser may only keep a few pictures at a time. This one is given back at once.
+      renderer.forceContextLoss();
     },
   };
 }

@@ -103,7 +103,7 @@
   font-size: clamp(15px, 2.8vmin, 22px);
   font-weight: 700;
   text-align: center;
-  z-index: 3;
+  z-index: 9;
   pointer-events: none;
 }
 .br-words:empty {
@@ -393,17 +393,23 @@
   border-radius: 22px;
 }
 .br-place {
-  --p: clamp(46px, 11.5cqw, 92px);
   position: absolute;
   display: grid;
   place-items: center;
-  width: clamp(46px, 11vmin, 90px);
+  width: clamp(48px, 10vmin, 90px);
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
   border: clamp(3px, 0.7vmin, 6px) solid #94a3b8;
   background: #f8fafc;
   box-shadow: 0 4px 10px #0004;
+}
+/* Two stops that are close together stand a little apart on the map. */
+.br-place[data-stop='power'] {
+  margin: -4% 0 0 5%;
+}
+.br-place[data-stop='harbour'] {
+  margin: 3% 0 0 -3%;
 }
 .br-place i {
   font-size: clamp(22px, 5.6vmin, 46px);
@@ -528,7 +534,7 @@
 .br-paint {
   display: grid;
   place-items: center;
-  width: min(calc(var(--pick) * 0.86), 72px);
+  width: clamp(48px, calc(var(--pick) * 0.86), 72px);
   aspect-ratio: 1;
   border-radius: 50%;
   border: 4px solid #fff;

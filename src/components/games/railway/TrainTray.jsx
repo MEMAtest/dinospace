@@ -8,7 +8,12 @@ export default function TrainTray({ save, pictures, onKind, onColour, onAdd, onD
     own = ownCars(train.kind),
     full = train.cars.length >= MOST;
   return (
-    <div className="br-tray" role="group" aria-label="Choose your train">
+    <div
+      className="br-tray"
+      role="group"
+      aria-label="Choose your train"
+      onKeyDown={(event) => event.key === 'Escape' && onClose()}
+    >
       <div className="br-row" role="group" aria-label="Engine">
         {KINDS.map((id) => (
           <button

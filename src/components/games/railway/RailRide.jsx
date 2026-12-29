@@ -4,6 +4,7 @@ import { keepVoices } from '../../../data/keepVoices.js';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
 import HandHint from '../../little/HandHint.jsx';
 import { GameBackButton } from '../../shared/Navigation.jsx';
+import { useSecondFinger } from '../../shared/useSecondFinger.js';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
 import { useTalk } from '../dinos/useTalk.js';
 import RailMap from './RailMap.jsx';
@@ -207,7 +208,7 @@ export default function RailRide({ game, save, store, news, onJob }) {
   });
 
   // ---- when he does nothing: first he hears it, then a hand shows him where. The train never goes by itself. ------------------
-  const waits = ready && !broken && !going && !panel && Boolean(at),
+  const waits = ready && !broken && !going && !panel,
     stop = at && at !== 'sky' ? stopOf(at) : null,
     todo = Boolean(stop?.job) && !save.gold.includes(at);
   useEffect(() => {
@@ -280,6 +281,8 @@ export default function RailRide({ game, save, store, news, onJob }) {
     },
     turn = (line) => {
       playSfx?.('click');
+      // The way is this one already.
+      if (fork?.now === line && fork.sure) return;
       setFork((one) => one && { ...one, now: line, sure: false });
       setGoal(null);
       world.current?.choose(line);
@@ -299,21 +302,22 @@ export default function RailRide({ game, save, store, news, onJob }) {
     const was = now.current.train.kind,
       up = train.kind === 'maglev',
       place = up ? 'sky' : was === 'maglev' ? 'magnets' : now.current.at;
-    // Whoever sat in it gets out again.
-    const rider = up ? null : now.current.rider;
-    keep({ ...now.current, train, at: place, rider });
+    keep({ ...now.current, train, at: place });
     world.current?.setTrain(train);
     if (place !== at) {
       world.current?.place(place);
       setAt(place);
       setGoal(null);
       lookAround(place);
+      // His friend wanted to come here.
+      if (now.current.rider?.to === place) hear.current?.('stop', place);
     }
     playSfx?.('clank');
     if (line) say(line);
   };
 
-  const steady = useSteadyTaps(`${at}-${panel}-${Boolean(fork)}`, 350),
+  const second = useSecondFinger(),
+    steady = useSteadyTaps(`${at}-${panel}`, 350),
     ways = fork ? sides(fork.lines) : [];
   return (
     <div
@@ -352,7 +356,7 @@ export default function RailRide({ game, save, store, news, onJob }) {
           {soundOn ? <Volume2 /> : <VolumeX />}
         </button>
       </header>
-      <main ref={host} className="br-stage" {...steady} onContextMenu={(event) => event.preventDefault()}>
+      <main ref={host} className="br-stage" {...steady} {...second} onContextMenu={(event) => event.preventDefault()}>
         {!soundOn && <p className="br-words">{talk.words}</p>}
         {broken && (
           <p className="br-broken" role="alert">

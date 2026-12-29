@@ -1,7 +1,7 @@
 import { dice } from '../../../data/dice.js';
 import { JOBS, finishJob, jobSave } from './jobs/jobPlan.js';
 import { STOPS } from './railMap.js';
-import { ENGINES } from './trainKinds.js';
+import { ENGINES, FRIENDS } from './trainKinds.js';
 
 // The save of the Big Railway: his train, where it stands, the stamps in his pass and what he can do. Pure.
 export const PAINTS = Object.freeze(['#ef3b45', '#2f86ff', '#22b573', '#ffb51e', '#8b5cf6', '#ff5fa8', '#2b3350', '#f7b92e']);
@@ -34,7 +34,8 @@ export function mendRailway(v) {
     const one = v.jobs?.[job];
     if (one) jobs[job] = { n: whole(one.n), skill: Math.min(2, whole(one.skill)), run: Number.isInteger(one.run) ? one.run : 0 };
   });
-  const rider = v.rider && IDS.includes(v.rider.to) && IDS.includes(v.rider.from) && v.rider.who ? v.rider : null;
+  const rider =
+    v.rider && IDS.includes(v.rider.to) && IDS.includes(v.rider.from) && FRIENDS.includes(v.rider.who) ? v.rider : null;
   return {
     version: 1,
     train: {

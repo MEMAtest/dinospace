@@ -77,8 +77,9 @@ export function heightAt(x, z) {
   for (let i = -1; i <= 1; i += 1)
     for (let j = -1; j <= 1; j += 1)
       for (const one of near.get(`${bx + i},${bz + j}`) ?? []) {
-        const far = Math.hypot(x - one[0], z - one[1]) - one[3];
-        if (!best || far < best[0]) best = [far, one[2]];
+        const far = Math.max(0, Math.hypot(x - one[0], z - one[1]) - one[3]);
+        // Where two lines come together the lower one counts, so that no grass lies over its rails.
+        if (!best || far < best[0] || (far === best[0] && one[2] < best[1])) best = [far, one[2]];
       }
   if (best) h = lerp(best[1], h, smooth(clamp(best[0] / 6.5, 0, 1)));
   return h;
@@ -268,7 +269,12 @@ function wires(stage) {
       posts = [];
     for (let i = 0; i < n; i += 1) {
       const s = ((i + 0.5) * long) / n;
-      if (!inTunnel(id, s, 1)) posts.push(spot(id, s));
+      const at = spot(id, s),
+        foot = spot(id, s, 2.7);
+      // Nor beside the front of a train that is looked at from this side.
+      if (STOPS.some((one) => one.line === id && one.side < 0 && s > stopAt(one) - 7 && s < stopAt(one) + 9)) continue;
+      if (inTunnel(id, s, 1) || EYES.some(({ x, z }) => Math.hypot(foot.x - x, foot.z - z) < 7)) continue;
+      posts.push(at);
     }
     many(stage, post, solid, posts);
     pieces(long).forEach(([from, to]) => {
@@ -382,6 +388,7 @@ function tunnel(stage) {
   scene.add(g);
 }
 // Is this between a stop and the one who looks at it?
+const EYES = STOPS.flatMap((stop) => [10.5, 14.5].map((far) => spot(stop.line, stopAt(stop) + 8.5, stop.side * -far)));
 const inTheWay = ({ x, z }) =>
   STOPS.some((stop) => {
     const s = stopAt(stop),

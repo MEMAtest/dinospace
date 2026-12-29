@@ -20,10 +20,12 @@ import { LINE_IDS, MAP, PEAK, STOPS, spot, stopAt } from './railMap.js';
 import { STOP_PIC } from './railWords.js';
 import { drawBridge } from './bridgePic.js';
 import { CROSSING, RINGS, ROAD, roadSpot } from './roads.js';
+import { FRIENDS } from './trainKinds.js';
 import { DARK, GOLD, STEEL, buildVehicle, container, toothed } from './trainModels.js';
 
 // What stands on the island: the ten stations with their landmarks, the shops, the roads and the woods.
 export const DECK = 0.62; // how high the platforms are
+export const WAIT = -0.1; // where a friend waits, seen from the front of the train
 const lit = (k, colour) => k.paint(colour, true);
 
 // ---- what each stop is known by. They look towards +z, where the train is. ------------------------------------------------
@@ -265,7 +267,6 @@ function board(stage, pic) {
   map.anisotropy = 4;
   return stage.own(new MeshBasicMaterial({ map, transparent: true, side: DoubleSide }));
 }
-const FRIENDS = ['cat', 'dog', 'panda', 'bunny', 'fox', 'bear', 'duck', 'pig', 'frog', 'sheep', 'mouse', 'cow'];
 
 export function buildPlaces(stage) {
   const { k, low, solid, glow, scene, own } = stage,
@@ -285,7 +286,7 @@ export function buildPlaces(stage) {
     const { id, line, side } = stop,
       s = stopAt(stop),
       from = Math.max(1, s - 27),
-      to = Math.min(MAP[line].long, s + 2.5),
+      to = Math.min(MAP[line].long, s + 4),
       right = (a, b) => (side > 0 ? [a, b] : [-b, -a]),
       [inner, outer] = right(1.36, 4.9);
     // The platform follows the line, also round a bend.
@@ -325,14 +326,14 @@ export function buildPlaces(stage) {
       cell.rotation.y = turn;
       g.add(cell);
     }
-    for (const q of [from + 2, to - 1.6]) {
+    for (const q of [from + 2, s - 4]) {
       const p = spot(line, q, side * 4.2, DECK);
       low.drum(g, 0.08, 0.12, 3.4, DARK, p.x, p.y + 1.7, p.z, 8);
       low.ball(g, 0.32, lit(low, '#fff0b8'), p.x, p.y + 3.5, p.z);
     }
     bake(g, solid, glow);
     scene.add(g);
-    const p = spot(line, to - 0.6, side * 3, DECK),
+    const p = spot(line, s + 1.5, side * 4.4, DECK),
       sign = new Group(),
       face = Math.atan2(-p.dx, -p.dz);
     low.drum(sign, 0.1, 0.14, 3, '#ffffff', 0, 1.5, 0, 10);
@@ -358,7 +359,8 @@ export function buildPlaces(stage) {
     taken.push([q.x, q.z, room]);
     // Friends who watch the trains.
     for (let i = 0; i < 2; i += 1) {
-      const at = spot(line, s - 6 - i * 8.5, side * (2.9 + i * 0.5), DECK),
+      // The one who would like to come along stands beside the front of the train, where he can be seen.
+      const at = spot(line, i ? s - 14.5 : s + WAIT, side * (i ? 3.4 : 2.5), DECK),
         friend = bake(buildCritter(low, FRIENDS[(n * 2 + i) % FRIENDS.length]), solid, glow);
       friend.position.set(at.x, at.y, at.z);
       friend.rotation.y = Math.atan2(at.dx * side, at.dz * side);
