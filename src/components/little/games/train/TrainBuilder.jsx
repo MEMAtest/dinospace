@@ -15,6 +15,7 @@ import TrainHelp from './TrainHelp.jsx';
 import { CAR_NAMES, FIRST, LAND_NAMES, PART_NAMES, SKY, SPEEDS, TELL, VIEWS, partLine, stationLine } from './trainWords.js';
 import TrainChooser from './TrainChooser.jsx';
 import FreeRailway from './FreeRailway.jsx';
+import BigRailway from '../../../games/railway/BigRailway.jsx';
 import { readBoard, readFree, writeFree } from './freeStore.js';
 import { isEmpty } from './freeTrack.js';
 import { FREE } from './trainWords.js';
@@ -475,10 +476,11 @@ function Station(props) {
     setScreen({ mode, land: here });
   };
   const leave = () => { setResume(inProgress(playerId)); setScreen(null); };
+  if (screen === 'big') return <BigRailway {...props} onBack={leave} />;
   if (screen?.mode === 'missions') return <Railway {...props} onBack={leave} />;
   if (screen) return <FreeRailway {...props} land={screen.land} onBack={leave} />;
   return <TrainChooser big={Boolean(bigKid)} resume={resume} soundOn={soundOn} onSound={() => { cancelNarration?.(); onToggleSound?.(); }} onBack={onBack}
-    onResume={() => open(resume.mode, resume.land)} onMissions={() => open('missions')} onOwn={(land) => open('own', land)} />;
+    onResume={() => open(resume.mode, resume.land)} onBig={() => { props.playSfx?.('whistle'); setScreen('big'); }} onMissions={() => open('missions')} onOwn={(land) => open('own', land)} />;
 }
 
 export default function TrainBuilder(props) {

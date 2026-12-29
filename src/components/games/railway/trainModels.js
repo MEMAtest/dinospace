@@ -529,33 +529,31 @@ const dining = (k, g) => {
       k.box(g, 0.5, 0.2, 0.3, i % 2 ? '#ffffff' : '#ff5d8f', -2.08 + i * 0.52, 2.84, side * 1.04, 0.05);
 };
 
-// `long`: how much of the line it takes, with the gap behind it.
-export const ENGINES = Object.freeze({
-  steam: { make: steam, long: 5.7, tail: 'tender' },
-  diesel: { make: diesel, long: 6.1 },
-  electric: { make: electric, long: 6.1 },
-  bullet: { make: bullet, long: 5.9, own: 'bulletCar' },
-  metro: { make: metro, long: 5.5, own: 'metroCar' },
-  cog: { make: cog, long: 4.5 },
-  maglev: { make: maglev, long: 5.9, own: 'maglevCar' },
-});
-export const WAGONS = Object.freeze({
-  tender: { make: tender, long: 3.3 },
-  coach: { make: coach, long: 5.3 },
-  dining: { make: dining, long: 5.3 },
-  post: { make: post, long: 5 },
-  animals: { make: animals, long: 5 },
-  logs: { make: logs, long: 5 },
-  tanker: { make: tanker, long: 5 },
-  boxes: { make: boxes, long: 5 },
-  bulletCar: { make: bulletCar, long: 5.5 },
-  metroCar: { make: metroCar, long: 5.4 },
-  maglevCar: { make: maglevCar, long: 5.5 },
-});
+export { ENGINES, WAGONS } from './trainKinds.js';
+const MAKE = {
+  steam,
+  diesel,
+  electric,
+  bullet,
+  metro,
+  cog,
+  maglev,
+  tender,
+  coach,
+  dining,
+  post,
+  animals,
+  logs,
+  tanker,
+  boxes,
+  bulletCar,
+  metroCar,
+  maglevCar,
+};
 // The middle of the thing is this far behind its front end.
 export function buildVehicle(k, id, colour) {
   const g = new Group();
-  (ENGINES[id] ?? WAGONS[id]).make(k, g, colour);
+  MAKE[id](k, g, colour);
   return g;
 }
 // A pipe or a wire through some places.

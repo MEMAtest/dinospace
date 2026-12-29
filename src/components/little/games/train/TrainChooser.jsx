@@ -25,7 +25,7 @@ const Own = () => <svg viewBox="0 0 160 100" aria-hidden="true">
   <path d="M121 45c-3-12 9-14 10-3l3 14 10 2c7 2 9 6 8 13l-3 17h-22l-13-18c-3-6 3-9 8-4l4 4Z" fill="#ffd9b8" stroke="#8a4b2d" strokeWidth="3" strokeLinejoin="round" />
 </svg>;
 
-export default function TrainChooser({ big, resume, onResume, onMissions, onOwn, onBack, soundOn, onSound }) {
+export default function TrainChooser({ big, resume, onResume, onBig, onMissions, onOwn, onBack, soundOn, onSound }) {
   return <div className="tc-screen" data-board-focus="" data-little-game="trainbuilder" data-screen="choose">
     <header className="little-focus-header game-back-bar">
       <GameBackButton onClick={onBack} label={big ? 'Back to Creative Lab' : 'Back to home'} />
@@ -34,6 +34,8 @@ export default function TrainChooser({ big, resume, onResume, onMissions, onOwn,
       <button type="button" className="tb-sound" onClick={onSound} aria-label={soundOn ? 'Turn sound off' : 'Turn sound on'}>{soundOn ? <Volume2 /> : <VolumeX />}</button>
     </header>
     <main className="tc-main">
+      <button type="button" className="tc-big" onClick={onBig} aria-label="Big Railway: drive over the whole island">
+        <img src="/art/train/big-railway.webp" alt="" draggable={false} /><i aria-hidden="true">▶</i><b aria-hidden="true">Big Railway</b></button>
       <div className="tc-modes" data-resume={resume ? '' : undefined}>
         {resume && <button type="button" className="tc-mode is-resume" onClick={onResume} aria-label={`Carry on in ${LAND_NAMES[resume.land]}`}>
           <img src={art(resume.land)} alt="" draggable={false} /><i aria-hidden="true">▶</i><b aria-hidden="true">Continue</b></button>}

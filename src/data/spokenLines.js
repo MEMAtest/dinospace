@@ -26,6 +26,8 @@ import { TUNE_LINES } from '../components/games/tunes/tunesWords.js';
 import { STORY_LINES } from '../components/games/story/storyWords.js';
 import { RESCUE_LINES } from '../components/games/dinorescue/rescueWords.js';
 import { PARK_LINES as DINO_PARK_LINES } from '../components/games/dinopark/parkSay.js';
+import { RAIL_LINES } from '../components/games/railway/railWords.js';
+import { JOB_LINES as RAIL_JOB_LINES } from '../components/games/railway/jobs/jobWords.js';
 import { EAGLE_LINES } from '../components/games/eagle/eagleWords.js';
 import { CARNIVAL_LINES } from '../components/games/carnival/carnivalWords.js';
 import { SHOW_LINES } from '../components/games/memory/show/showWords.js';
@@ -60,6 +62,8 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...TRICK_LINES,
   ...RESCUE_LINES,
   ...DINO_PARK_LINES,
+  ...RAIL_LINES,
+  ...Object.values(RAIL_JOB_LINES).flat(),
   ...TABLE_LINES,
   ...PIP_LINES,
   ...SHOW_LINES,

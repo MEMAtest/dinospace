@@ -354,6 +354,8 @@ function tunnel(stage) {
     }),
     walls = bandMesh(stage, band(line, from, to, ring, 1.6), '#8d7f86', { emissive: '#3a3040' });
   walls.receiveShadow = false;
+  // Its own floor, so that no water or grass comes in.
+  bandMesh(stage, band(line, from - 2, to + 2, [[-3.9, -0.36], [3.9, -0.36]], 1.6), '#8f8580', { emissive: '#2c2430' }); // prettier-ignore
   const g = new Group();
   for (let s = from + 5; s < to - 2; s += 7)
     for (const side of [-3.2, 3.2]) {
