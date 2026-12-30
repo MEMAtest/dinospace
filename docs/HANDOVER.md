@@ -584,6 +584,16 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v264: board games that shine, with the owl
+
+- **Sharp again on Fire tablets.** `createStage(..., { calm: true })` (board games) and the shop keep shadows, gloss and full sharpness on light tablets (`calmSharpness`, `glossy(more, true)`). Other games try a sharper picture when there is time for it and remember it on the device (`dinospace_device_sharp`).
+- **Animals are sculpted.** `src/components/shared/sculpt.js` melts eggs and limbs into one smooth skin with soft colours; `critters.js` has all of them, plus the `owl` and the round `dino`. `bake()` keeps their colours (`geometry.userData.painted`).
+- **The same first page for Chess, Tic-Tac-Toe and Sudoku**: `gamestable/PlayMenu.jsx`. What he chose is kept in `<id>_board_modes_v1` (`playModes.js`). A game half way can be carried on.
+- **The owl** (`shared/OwlTalk.jsx`) shows a move and says why, and asks "Do you want that move again?" after a slip. The game waits for the answer. Without her there is a light bulb in chess.
+- **Chess**: `data/chessEngine.js` (own engine, five levels, runs in `workers/chessEngine.worker.js` through `chess/thinker.js`), reasons in `chess/coach.js`, wooden board and pieces in `chess/classicSet.js`, everything around the board in `ChessTable.jsx`. Toy pieces can still be chosen. The kingdom is behind "Learn".
+- **Tic-Tac-Toe**: levels easy, medium, hard (hard plays as well as it can: `bestRow` in `rowRules.js`).
+- **Sudoku**: Junior is the toy puzzle, now with the owl. Grown-ups is the 9×9 in `src/components/games/sudoku/`: 240 puzzles (`sudokuBank.js`, made by `scripts/make-sudoku-bank.mjs`), graded by the steps they need and shuffled every time; `sudokuSolve.js` explains each step; saves in `<id>_sudoku_big_v1`, one game per level.
+
 ## v263: an app for the tablets
 
 - **The page:** `/app/` (`public/app/index.html`) explains it for Fire (download) and Android (Chrome's own install). Grown-ups links to it.

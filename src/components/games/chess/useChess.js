@@ -84,12 +84,14 @@ export function useChess({ playerId, little, world, ready, talk, playSfx, onCele
 
   const open = useCallback(
     (id) => {
-      const now = readModes(playerId, little).chess;
       // The castle of the big one is the place for whole games.
       if (id === 'castle' && !little) {
-        menu(now);
+        const change = writeMode(playerId, little, 'chess', { who: 'dino' });
+        setMode(change);
+        menu(change);
         return;
       }
+      const now = readModes(playerId, little).chess;
       stop();
       leave();
       const mission =
