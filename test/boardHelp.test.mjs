@@ -1,3 +1,4 @@
+import { isCross } from '../src/components/games/gamestable/fineRow.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { LANDS } from '../src/components/games/gamestable/tableLands.js';
@@ -58,6 +59,14 @@ test('how he likes to play is remembered, and nonsense is not', () => {
   assert.equal(readModes('amari', false, box).grid.who, 'big');
   assert.deepEqual(mendModes({ v: 1, row: { who: 'big', level: 9, help: 1 }, chess: { look: 'gold' } }, false), freshModes(false));
 });
+test('Tic-Tac-Toe is slate and brass for the big ones and toys for the little ones, and each can choose', () => {
+  assert.equal(freshModes(false).row.look, 'classic');
+  assert.equal(freshModes(true).row.look, 'toy');
+  // What was saved before there were two looks stays as it was.
+  const old = { v: 1, row: { who: 'friend', level: 2, help: false } };
+  assert.deepEqual(mendModes(old, true).row, { who: 'friend', level: 2, help: false, look: 'toy' });
+  assert.equal(mendModes({ v: 1, row: { look: 'classic' } }, true).row.look, 'classic');
+});
 test('a question that the owl has asked is still there when he comes back', () => {
   const rules = LANDS[0].row,
     was = { board: [1, 0, 0, 2, 2, 0, 0, 0, 0], order: [0, 3, 4], turn: 1, moves: 3 },
@@ -65,4 +74,11 @@ test('a question that the owl has asked is still there when he comes back', () =
     lands = emptyLands();
   assert.deepEqual(mendLands(keepNow(lands, 'row', { ...now, was })).row.now, { ...now, was });
   assert.deepEqual(mendLands(keepNow(lands, 'row', { ...now, was: { board: 'no' } })).row.now, now);
+});
+test('in every land his marks are crosses and the other ones are rings, and the other one has a name', () => {
+  for (const { row } of LANDS) {
+    assert.ok(isCross(row.mine, row.mine) && isCross(`toy-${row.mine}`, row.mine));
+    assert.ok(!isCross(row.other, row.mine) && !isCross(`toy-${row.other}`, row.mine));
+    assert.ok(row.name);
+  }
 });

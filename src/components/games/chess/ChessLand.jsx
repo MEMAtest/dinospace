@@ -345,7 +345,7 @@ function Land({
           {soundOn ? <Volume2 /> : <VolumeX />}
         </button>
       </header>
-      {!soundOn && talk.words && !withOwl && <p className="cl-words">{talk.words}</p>}
+      {!soundOn && talk.words && !withOwl && !ui.owl && <p className="cl-words">{talk.words}</p>}
       <main
         ref={host}
         className="cl-stage"

@@ -80,6 +80,8 @@ export function useTalk(soundOn) {
       const jobsLeft = queue.current.filter((item) => item.run);
       queue.current = [];
       drop();
+      // Nothing to say: the old words go away too.
+      if (!items.length) setWords('');
       then(...items, ...jobsLeft);
     },
     [drop, then],

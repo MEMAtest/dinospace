@@ -119,7 +119,13 @@ export default function SudokuBig({ playerId, level, help, soundOn, onToggleSoun
             {words ? (
               <div className="sb-words" role="status">
                 <Lightbulb aria-hidden="true" />
-                <p>{words}</p>
+                {tip ? (
+                  <p>{words}</p>
+                ) : (
+                  <button type="button" className="sb-more" onClick={table.hint}>
+                    {words}
+                  </button>
+                )}
                 {tip && (
                   <span>
                     <button type="button" className="sb-yes" onClick={table.follow}>

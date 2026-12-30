@@ -99,8 +99,8 @@ export function followTip(game, tip, answer) {
 // A little push only: where to look now.
 export function nudgeFor(tip) {
   if (!tip) return '';
-  if (tip.wrong) return 'Something is not right yet. Tap me!';
-  if (tip.drop) return 'This one is tricky. Tap me and I will show you!';
+  if (tip.wrong) return 'Something is not right yet. Tap here!';
+  if (tip.drop) return 'This one is tricky. Tap here and I will show you!';
   return tip.where ? `Have a look at this ${tip.where}.` : 'Have a look at this square.';
 }
 

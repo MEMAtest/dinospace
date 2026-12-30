@@ -105,6 +105,8 @@
   grid-column: 2 / span 2;
   display: flex;
   height: 26px;
+  /* White pieces need an edge on a white card. */
+  filter: drop-shadow(0 0 1px #4a2f1ad0);
 }
 .ct-taken img {
   width: 26px;
@@ -120,7 +122,6 @@
   width: 32px;
   height: 32px;
   margin: -3px 0 0 -2px;
-  filter: drop-shadow(0 1px 1px #5a3c22a0);
 }
 .ct-dots {
   display: flex;
@@ -469,6 +470,14 @@
   }
   .ct-player b {
     font-size: 17px;
+  }
+  /* So that fifteen of them fit. */
+  .ct-taken img:not(.ct-mark) {
+    width: 18px;
+    margin-left: -13.5px;
+  }
+  .ct-taken img[data-new]:not(.ct-mark) {
+    margin-left: -9px;
   }
   .ct-card .ow {
     padding: 4px 12px 0;

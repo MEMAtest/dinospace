@@ -315,7 +315,7 @@ function Game(props) {
       onKeep={() => act('keep')}
     />
   );
-  const names = [BOYS[playerId] ?? 'You', mode.who === 'dino' ? 'Dino' : playerId === 'askia' ? 'Amari' : 'Askia'];
+  const names = [BOYS[playerId] ?? 'You', mode.who === 'dino' ? LANDS[land].row.name : playerId === 'askia' ? 'Amari' : 'Askia'];
   const [mine, theirs] = [faces[3], faces[mode.who === 'dino' ? 0 : 1]];
 
   return (

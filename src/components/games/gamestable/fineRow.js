@@ -104,13 +104,15 @@ const ringShape = () =>
     ),
     1,
   );
+// Whether this is his own piece. The game calls a frog `toy-frog`; the land just calls it `frog`.
+export const isCross = (kind, mine) => kind.replace('toy-', '') === mine;
 // The same as createPieces, but only two kinds: `mine` is a cross and everything else a ring.
 export function fineMarks(stage, stuff, mine) {
   const { own } = stage,
     shapes = { x: own(cross()), o: own(ringShape()) },
     straight = (kind) => {
       const g = new Group(),
-        x = kind === mine,
+        x = isCross(kind, mine),
         one = new Mesh(shapes[x ? 'x' : 'o'], x ? stuff.gold : stuff.ivory);
       one.castShadow = one.receiveShadow = true;
       g.add(one);

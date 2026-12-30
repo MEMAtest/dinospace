@@ -584,6 +584,14 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v266: board games of stone, brass and ivory
+
+- **The fine look** is in `src/components/shared/fine/`: `carve.js` (turned and carved shapes), `stuff.js` (colours, stone, the photographer's room, materials, `ROOM` light), `slabs.js` (brass frame, letters on a board, plaster table), `fine.css` (everything inside `data-fine` wears ivory and brass) and the letters `assets/fonts/fine-serif-600.woff2` (Source Serif 4, open licence).
+- **One card beside the board** for Chess and Tic-Tac-Toe: `SideCard.jsx` (title, both players, whatever the game puts below) and `EndCard.jsx`. Beside the toys the same cards are white and blue (the `:not([data-fine] ...)` part of `sideCard.css`).
+- **Chess**: `finePieces.js` (ivory and walnut), `fineBoard.js` (stone in a brass frame, a to h and 1 to 8). `ui.said` is the list of moves in the card. The room uses a long lens (21 degrees); the toys keep 30. `classicSet.js` is gone.
+- **Tic-Tac-Toe** has two looks (`mode.look`): `classic` is slate with brass crosses and ivory rings (`fineRow.js`), `toy` is the land with the toys. Little ones begin with the toys. The rules of the lands stay the same in both.
+- **Grown-ups' Sudoku**: stone tiles with lines of brass (`sudokuBig.css`); hints are said on a quiet card, without the owl. `SudokuPeek.jsx` is the board behind the first page.
+
 ## v265: leaving a chess game at once
 
 - Going straight out of a chess game (the tablet's own back button, or another address) showed the "Oops" page: `chessGame.leave()` used a board that was already gone. Every `leave()` must work without a world. `test/chessCoach.test.mjs` checks it.

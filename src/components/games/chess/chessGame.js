@@ -125,6 +125,8 @@ export function chessGame(ctx) {
     if (!move.ok) return;
     turnOver();
     miss.yes();
+    // What was said about the old position is not true any more.
+    if (side === 'w' || !alone()) say();
     store({ ...save(), chess: { rival: mode.who, moves: [...moves(), move.move] } });
     table().show(kindsOf(game), { move: queen ? null : { from: placeOf(from), to: placeOf(to) }, hop: kind === 'n' || taken });
     sfx(taken ? 'pop' : 'clank');
