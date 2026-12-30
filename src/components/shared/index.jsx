@@ -138,10 +138,15 @@ export const InstallAppPrompt = ({ canInstall, isAppleMobile, isInstalled, isIns
               <p className="mt-2 text-sm font-bold text-indigo-700">On iPhone or iPad: tap Share, then Add to Home Screen.</p>
             )}
             {!canInstall && !isAppleMobile && (
-              <p className="mt-2 text-sm font-bold text-indigo-700">Look for Install app or Add to Home screen in your browser menu.</p>
+              <p className="mt-2 text-sm font-bold text-indigo-700">On a Fire or Android tablet, tap Get the app to see how.</p>
             )}
           </div>
         </div>
+        {!canInstall && !isAppleMobile && (
+          <a href="/app/" className="grid min-h-12 shrink-0 place-items-center rounded-2xl bg-green-600 px-5 py-3 font-black text-white shadow-lg">
+            Get the app
+          </a>
+        )}
         {canInstall && (
           <button
             onClick={onInstall}

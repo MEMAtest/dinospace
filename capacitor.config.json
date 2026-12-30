@@ -1,13 +1,16 @@
 {
   "appId": "com.amari.discovery",
-  "appName": "Amari Discovery",
-  "webDir": "dist",
+  "appName": "Dinospace",
+  "webDir": "android-shell",
   "server": {
-    "androidScheme": "https"
+    "url": "https://dinospace.netlify.app",
+    "androidScheme": "https",
+    "errorPath": "offline.html"
   },
   "plugins": {
     "SystemBars": {
-      "insetsHandling": "disable"
+      "insetsHandling": "disable",
+      "hidden": true
     }
   }
 }

@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getOfflineVoiceClip } from './data/offlineVoice.js';
 import { getGameSoundCue, selectGameSoundCue } from './data/gameSounds.js';
@@ -175,7 +176,7 @@ const getStoredVoiceMode = () => {
 
 const getIsInstalled = () => {
   if (typeof window === 'undefined') return false;
-  return Boolean(window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone);
+  return Boolean(Capacitor.isNativePlatform() || window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone);
 };
 
 const getIsAppleMobile = () => {

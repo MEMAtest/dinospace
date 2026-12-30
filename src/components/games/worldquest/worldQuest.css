@@ -1208,6 +1208,10 @@
 .wq-ride {
   pointer-events: none;
 }
+/* On a slow tablet the pictures arrive one by one: no empty frames meanwhile. */
+.wq-game img:not([src]) {
+  visibility: hidden;
+}
 @media (orientation: landscape) {
   .wq-dock {
     --ride: min(20vh, 11vw);

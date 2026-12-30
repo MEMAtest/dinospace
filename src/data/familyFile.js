@@ -1,11 +1,14 @@
 // The browser side of "Save a copy" and "Put it back": the boys' own stories,
 // the file itself, and handing it over.
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { makeFamilyFile, readFamilyFile, restoreSaves, undoRestore, UNDO_KEY } from './familySave.js';
 import { createStorybookBackup, readStorybookBackup } from './storybookBackup.js';
 import { storyAssetInventory, validateStoryMediaAssets } from './storybookAssets.js';
 import { getStoryAsset, getStoryLibraryInventory, importStorybookRecords } from './storybookStorage.js';
 
 const TYPE = 'text/plain';
+// The tablet app's own way of keeping a file (android/.../KeepCopyPlugin.java): it cannot download like a browser.
+const KeepCopy = registerPlugin('KeepCopy');
 export const fileName = (now = new Date()) => `dinospace-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}.txt`;
 
 async function packStories() {
@@ -27,6 +30,7 @@ export async function prepareCopy(storage = window.localStorage) {
 }
 // Sharing lets it leave the tablet (email, Drive). Otherwise it is downloaded.
 export async function handOver(file) {
+  if (Capacitor.isNativePlatform()) return (await KeepCopy.save({ name: file.name, text: await file.text() })).how;
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], title: 'Dinospace' }); return 'shared'; } catch (error) { if (error?.name === 'AbortError') return 'cancelled'; }
   }

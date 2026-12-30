@@ -584,6 +584,13 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v263: an app for the tablets
+
+- **The page:** `/app/` (`public/app/index.html`) explains it for Fire (download) and Android (Chrome's own install). Grown-ups links to it.
+- **The app:** `android/` is a 3 MB shell that opens https://dinospace.netlify.app full screen, so releases reach it by themselves. The service worker keeps it working offline; `android-shell/offline.html` shows if it is first opened without internet. It keeps its own saves, separate from the browser's.
+- **Rebuild only when `android/`, `android-shell/` or `capacitor.config.json` changes:** raise `versionCode`, then `JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home ANDROID_HOME=~/Library/Android/sdk npm run android:app`. It is signed with this Mac's `~/.android/debug.keystore`; with another key it will not install over the old one. Never change the appId or the web address: both would leave the boys' saves behind.
+- **Save a copy** in the app goes through `KeepCopyPlugin.java`, into Downloads.
+
 ## v262: the first screen fits
 
 "Who is playing today?" sized its cards by width alone, so on a sideways tablet the names were off the bottom. `introScreen.css` now shares the height between the logo and both cards on wide screens, and fits both boys on an upright phone. When copying a release trial (`upd.mjs`), change its version numbers: with old ones it passes without testing the update.
