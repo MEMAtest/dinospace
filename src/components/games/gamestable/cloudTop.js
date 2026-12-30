@@ -38,7 +38,9 @@ export function cloudTop(stage, gold, { edge }) {
   const { scene, k, own, reduced } = stage,
     white = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, emissive: '#8fb2ff', emissiveIntensity: 0.34 })),
     clouds = [],
-    stars = [];
+    stars = [],
+    root = new Group();
+  scene.add(root);
   stage.sky('clouds', SKY);
   const ball = own(new SphereGeometry(1, 22, 14));
   function cloud(x, y, z, big, seed) {
@@ -56,7 +58,7 @@ export function cloudTop(stage, gold, { edge }) {
     one.position.set(x, y, z);
     one.scale.setScalar(big);
     one.rotation.y = odd(seed) * 6;
-    scene.add(one);
+    root.add(one);
     clouds.push({ one, x, y, slow: 0.25 + odd(seed + 3) * 0.2, seed });
   }
   // Right under the edge of the board, and then further and further down.
@@ -82,12 +84,16 @@ export function cloudTop(stage, gold, { edge }) {
     one.position.set(Math.cos(a) * far, -0.6 + odd(i + 70) * 1.2, Math.sin(a) * far);
     one.scale.setScalar(0.6 + odd(i + 80) * 0.7);
     one.rotation.set(-0.75, 0, odd(i) * 1.2 - 0.6);
-    scene.add(one);
+    root.add(one);
     stars.push({ one, y: one.position.y, turn: one.rotation.z, seed: i });
   }
   return {
+    show(yes) {
+      root.visible = yes;
+      if (yes) stage.sky('clouds', SKY);
+    },
     tick(clock) {
-      if (reduced) return;
+      if (reduced || !root.visible) return;
       clouds.forEach(({ one, x, y, slow, seed }) => {
         one.position.x = x + Math.sin(clock * slow * 0.5 + seed) * 0.16;
         one.position.y = y + Math.sin(clock * slow + seed * 2) * 0.08;

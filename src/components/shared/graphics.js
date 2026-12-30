@@ -10,7 +10,7 @@ export function isLightDevice({ userAgent = '', deviceMemory, hardwareConcurrenc
 const light = isLightDevice();
 
 // What this tablet has shown that it can do. A game that runs smoothly tries a sharper picture, and the next game starts there.
-const KEY = 'dinospace-sharp',
+const KEY = 'dinospace_device_sharp',
   FINE = 1.5; // a Fire tablet has one and a half dots for every dot of the page
 const learned = () => {
   try {

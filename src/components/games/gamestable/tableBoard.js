@@ -1,5 +1,17 @@
 // One board on the table: its squares, what stands on it, and the lights on the squares.
-import { Box3, BoxGeometry, CircleGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry, Vector3 } from 'three';
+import {
+  Box3,
+  BoxGeometry,
+  CircleGeometry,
+  Group,
+  Mesh,
+  MeshBasicMaterial,
+  PlaneGeometry,
+  RingGeometry,
+  Shape,
+  ShapeGeometry,
+  Vector3,
+} from 'three';
 import { bake } from '../../little/games/train/trainModels.js';
 import { clamp, smooth } from '../dinos/stage.js';
 import { slab } from './softShapes.js';
@@ -34,7 +46,8 @@ const BODY = { p: [0.92, 0.26], r: [0.9, 0.3], n: [1, 0.32], b: [0.99, 0.27], q:
 // The tall ones are a little shorter on a board, so that the square behind them can be seen.
 const LOW = { r: 0.92, n: 0.9, b: 0.86, q: 0.84, k: 0.82 };
 
-// `dress` may put more around the frame of a board: walls and towers. `skin`: other colours for its frame and squares.
+// `dress` may put more around the frame of a board: walls and towers. `skin`: other colours for its frame and squares, or
+// `make`, which builds the whole board in another way, with pieces that stay `true` to their size.
 export function createBoard(stage, pieces, id, gold, dress = null, skin = null) {
   const { k, solid, glow, own, reduced } = stage,
     look = { ...LOOKS[id], ...skin },
@@ -54,6 +67,9 @@ export function createBoard(stage, pieces, id, gold, dress = null, skin = null) 
         own(new MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })),
       ]),
     );
+  paints.way = own(new MeshBasicMaterial({ color: '#19c35a', transparent: true, opacity: 0.86, depthWrite: false }));
+  paints.wayTile = own(new MeshBasicMaterial({ color: '#5fe08c', transparent: true, opacity: 0.78, depthWrite: false }));
+  let way = null;
   shapes.dot.rotateX(-Math.PI / 2);
   shapes.ring.rotateX(-Math.PI / 2);
   root.add(floor, lights);
@@ -81,6 +97,10 @@ export function createBoard(stage, pieces, id, gold, dress = null, skin = null) 
     leaving.clear();
     floor.traverse((node) => node.userData.baked && node.geometry.dispose());
     floor.clear();
+    if (look.make) {
+      floor.add(...look.make());
+      return;
+    }
     const g = new Group(),
       rich = new Group(),
       all = WIDE + FRAME * 2;
@@ -254,6 +274,43 @@ export function createBoard(stage, pieces, id, gold, dress = null, skin = null) 
       if (one)
         Object.assign(one.userData, { from: one.position.clone(), to: spot(to), t: 0, hop: true, drop: false, back: spot(from) });
     },
+    // A green arrow from one square to another: the owl shows a move. Without squares it goes away.
+    arrow(from = null, to = null) {
+      if (way) {
+        way.removeFromParent();
+        way.children.forEach((one) => one.geometry.dispose());
+        way = null;
+      }
+      if (from === null) return;
+      const a = spot(from),
+        b = spot(to),
+        long = Math.hypot(b.x - a.x, b.z - a.z),
+        s = new Shape(),
+        w = cell * 0.1,
+        neck = long - cell * 0.42;
+      s.moveTo(cell * 0.12, -w);
+      s.lineTo(neck, -w);
+      s.lineTo(neck, -w * 2.7);
+      s.lineTo(long - cell * 0.02, 0);
+      s.lineTo(neck, w * 2.7);
+      s.lineTo(neck, w);
+      s.lineTo(cell * 0.12, w);
+      s.absarc(cell * 0.12, 0, w, Math.PI / 2, Math.PI * 1.5);
+      way = new Group();
+      const line = new Mesh(new ShapeGeometry(s, 10).rotateX(-Math.PI / 2), paints.way);
+      line.position.copy(spot(from, 0.075));
+      line.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x);
+      line.renderOrder = 4;
+      way.add(line);
+      // Both squares shine too, so that a piece which stands there hides nothing.
+      for (const i of [from, to]) {
+        const tile = new Mesh(new PlaneGeometry(cell, cell).rotateX(-Math.PI / 2), paints.wayTile);
+        tile.position.copy(spot(i, 0.066));
+        tile.renderOrder = 3;
+        way.add(tile);
+      }
+      root.add(way);
+    },
     // The ring that the arrow keys move.
     cursor(i) {
       ring.visible = i !== null;
@@ -346,8 +403,8 @@ export function createBoard(stage, pieces, id, gold, dress = null, skin = null) 
         u.joy = Math.max(0, (u.joy ?? 0) - dt);
         const squash = reduced ? 0 : Math.sin((u.land / 0.25) * Math.PI) * 0.16;
         const man = /^[wb].$/.test(u.kind),
-          wide = cell * (u.wide ??= man ? 1.1 : 1),
-          low = (u.low ??= (man && LOW[u.kind[1]]) || 1);
+          wide = cell * (u.wide ??= man && !look.make ? 1.1 : 1),
+          low = (u.low ??= (man && !look.make && LOW[u.kind[1]]) || 1);
         one.scale.set(wide * (1 + squash * 0.6), wide * low * (1 - squash), wide * (1 + squash * 0.6));
         one.rotation.y = u.kind === 'star' && !reduced ? Math.sin(clock * 1.8 + u.at) * 0.5 : 0;
         one.rotation.z = u.shake > 0 && !reduced ? Math.sin(u.shake * 38) * 0.16 : 0;

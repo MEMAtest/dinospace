@@ -43,6 +43,40 @@ export const SAY = Object.freeze({
   two: 'Now play together! Take turns!',
   one: 'Now you play with me!',
 });
+// What the owl says: about the move she shows, and about the one he made.
+const PIECE = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen' };
+const each = (line) => Object.fromEntries(Object.entries(PIECE).map(([type, name]) => [type, line(name)]));
+export const OWL = Object.freeze({
+  mate: 'You can win right now! Look, checkmate!',
+  hunt: 'This is the way to checkmate! Keep going!',
+  save: 'Your king is in danger! This move keeps him safe.',
+  queen: 'One more step, and your pawn becomes a queen!',
+  take: each((name) => `Look, you can take that ${name}!`),
+  danger: each((name) => `Your ${name} is in danger! Move it here, where it is safe.`),
+  chase: each((name) => `Go here, and you attack that ${name}!`),
+  castle: 'Let’s castle! That keeps your king safe.',
+  check: 'You can say check with this move!',
+  out: { n: 'Bring your knight out to play!', b: 'Bring your bishop out to play!' },
+  middle: 'Go to the middle! That is a strong place.',
+  pawn: 'A little step with this pawn helps your team.',
+  strong: { ...each((name) => `Your ${name} is strong here!`), k: 'Your king is good here.' },
+  slip: {
+    ...each((name) => `Careful! Now your ${name} can be taken. Do you want that move again?`),
+    k: 'Careful! Now your king is in trouble. Do you want that move again?',
+    x: 'Hmm, there was something better. Do you want that move again?',
+  },
+  great: ['What a good move!', 'Yes! That is just what I would do!', 'Clever move!'],
+  hello: 'I will help you! Follow the green arrow, or try your own idea.',
+  bye: 'Now you play all by yourself!',
+});
+export const MENU = Object.freeze({
+  chess: 'Let’s play chess! Who do you want to play with?',
+  learn: 'Learn how every piece moves!',
+  dino: 'Play against the dinosaur!',
+  friend: 'Two players! Take turns!',
+  levels: ['Easy!', 'Not so hard!', 'Medium!', 'Hard!', 'Very hard!'],
+});
+const flat = (all) => Object.values(all).flatMap((one) => (typeof one === 'string' ? one : flat(one)));
 export const MOVES = Object.freeze({
   rook: 'This is a rook. It goes straight, as far as it likes!',
   bishop: 'This is a bishop. It goes slanting, as far as it likes!',
@@ -51,4 +85,4 @@ export const MOVES = Object.freeze({
   knight: 'This is a knight. It jumps two steps, and then one to the side!',
   pawn: 'This is a pawn. It goes one step forward, but it takes things that are slanting!',
 });
-export const CHESS_LINES = Object.freeze([...Object.values(SAY), ...Object.values(MOVES)]);
+export const CHESS_LINES = Object.freeze([...Object.values(SAY), ...Object.values(MOVES), ...flat(OWL), ...flat(MENU)]);

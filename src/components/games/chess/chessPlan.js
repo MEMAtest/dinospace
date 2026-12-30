@@ -7,7 +7,6 @@ import { PIECES } from './starChess.js';
 
 const VERSION = 1,
   whole = (n, low = 0, high = 99999) => Number.isInteger(n) && n >= low && n <= high;
-export const DEPTH = Object.freeze(['beginner', 'growing', 'challenge']);
 export const MISSIONS = 5; // on every island
 
 // How hard the board is: 0, 1 or 2. The last mission of a piece is always the exciting one.
@@ -41,7 +40,7 @@ export const emptyLand = () => ({
   games: 0,
   castle: 0, // Askia's battles in the castle
   battle: { level: 0, run: 0 },
-  chess: { level: 0, run: 0, moves: [], rival: 'dino' },
+  chess: { moves: [], rival: 'dino' }, // a whole game that is not finished
 });
 export const doneOn = (save, id) => save.done[id] ?? 0;
 export const crowned = (save, id) => doneOn(save, id) >= MISSIONS;
@@ -79,14 +78,7 @@ export function endBattle(save, id, who, little) {
   if (id === 'castle') return { ...after, games: save.games + 1, castle: save.castle + (who === 1 ? 1 : 0) };
   return who === 2 ? { ...after, games: save.games + 1 } : endMission(after, id);
 }
-export function endChess(save, who) {
-  const alone = save.chess.rival === 'dino';
-  return {
-    ...save,
-    games: save.games + 1,
-    chess: { ...save.chess, ...(alone ? change(save.chess, who, DEPTH.length - 1) : {}), moves: [] },
-  };
-}
+export const endChess = (save) => ({ ...save, games: save.games + 1, chess: { ...save.chess, moves: [] } });
 
 // ---- the save ----------------------------------------------------------------------------------
 export function mendLand(v) {
@@ -97,8 +89,6 @@ export function mendLand(v) {
   if (whole(v.castle)) clean.castle = v.castle;
   if (whole(v.battle?.level, 0, 3)) clean.battle.level = v.battle.level;
   if (whole(v.battle?.run, -1, 1)) clean.battle.run = v.battle.run;
-  if (whole(v.chess?.level, 0, DEPTH.length - 1)) clean.chess.level = v.chess.level;
-  if (whole(v.chess?.run, -1, 1)) clean.chess.run = v.chess.run;
   if (v.chess?.rival === 'friend') clean.chess.rival = 'friend';
   const game = replayChessHistory(v.chess?.moves);
   if (game.ok && !game.game.isGameOver()) clean.chess.moves = game.moves;

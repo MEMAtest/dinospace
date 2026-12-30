@@ -3,8 +3,10 @@ import { ArrowRight, Undo2, Volume2, VolumeX } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
 import HandHint from '../../little/HandHint.jsx';
+import PlayMenu from '../gamestable/PlayMenu.jsx';
 import { keepVoices } from '../../../data/keepVoices.js';
 import { useTalk } from '../dinos/useTalk.js';
+import ChessTable from './ChessTable.jsx';
 import { MISSIONS, islandsFor } from './chessPlan.js';
 import { CHESS_LINES, SAY } from './chessWords.js';
 import { createChessWorld } from './chessWorld.js';
@@ -21,7 +23,10 @@ const NAMES = {
   pawn: 'The pawn',
   check: 'Check and checkmate',
   castle: 'The castle',
+  real: 'A game of chess',
 };
+const HARD = ['Easy', 'Light', 'Medium', 'Hard', 'Expert'],
+  BOYS = { amari: 'Amari', askia: 'Askia' };
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 // What he has to do, as pictures: this piece goes there.
 const GOALS = {
@@ -33,7 +38,6 @@ const GOALS = {
   check: ['bk', '⚡'],
   save: ['wk', '🛡️'],
   mate: ['bk', '🏆'],
-  chess: ['wk', '🏰'],
 };
 const PICTURES = ['star', 'bp', 'gate', 'wk', 'wp', 'bk'];
 
@@ -60,6 +64,7 @@ function Land({
   onPhaseChange,
 }) {
   const little = !bigKid,
+    me = playerId === 'askia' ? 'askia' : 'amari',
     ids = useMemo(() => islandsFor(little), [little]),
     reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
   const host = useRef(null),
@@ -88,13 +93,20 @@ function Land({
       made = createChessWorld(canvas, {
         reduced,
         ids,
-        who: playerId === 'askia' ? 'askia' : 'amari',
+        who: me,
         onLost: () => setBroken(true),
       });
       canvas.land = made;
       world.current = made;
       const all = Object.fromEntries(PICTURES.map((kind) => [kind, made.picture(kind)]));
-      for (const one of little ? [] : ['dino', 'friend']) all[one] = made.face(one);
+      for (const one of ['dino', 'friend', 'me', 'owl']) all[one] = made.face(one);
+      const sets = { toy: {}, classic: {} };
+      for (const side of 'wb')
+        for (const type of 'pnbrqk') {
+          sets.toy[side + type] = made.picture(side + type, 120);
+          sets.classic[side + type] = made.classic(side + type, 120);
+        }
+      all.sets = sets;
       queueMicrotask(() => {
         setPictures(all);
         setReady(true);
@@ -111,15 +123,26 @@ function Land({
       delete canvas.land;
       canvas.remove();
     };
-  }, [ids, little, playerId, reduced]);
+  }, [ids, me, reduced]);
 
-  const { ui, map, open, act, next } = useChess({ playerId, little, world, ready, talk, playSfx, onCelebrate, onGameEvent });
+  const { ui, mode, resume, choose, begin, home, map, open, act, next } = useChess({
+    playerId,
+    little,
+    world,
+    ready,
+    talk,
+    playSfx,
+    onCelebrate,
+    onGameEvent,
+  });
   useEffect(() => {
     if (ready && world.current) world.current.act = act; // for the rehearsals
   }, [act, ready]);
   const scene = `${ui.open}-${ui.round}-${ui.end}`,
     onMap = ready && !broken && !ui.open && ui.next !== null,
-    active = ready && !broken && Boolean(ui.open) && !ui.end;
+    atMenu = ui.open === 'menu',
+    real = ui.open === 'real',
+    active = ready && !broken && Boolean(ui.open) && !atMenu && !ui.end;
 
   // The picture keeps clear of the buttons.
   useEffect(() => {
@@ -131,6 +154,28 @@ function Land({
           wide = width > height;
         // On the wide map the castle is on the left, so the ear goes to the right.
         box.dataset.ear = !ui.open && wide && width < height * 1.9 ? 'right' : 'left';
+        const seen = (name) => box.querySelector(name)?.getBoundingClientRect();
+        if (atMenu || real) {
+          const card = box.querySelector('.pm'),
+            sides = seen('.ct-left')?.width ?? 0,
+            [above, below] = ['b', 'w'].map((one) => seen(`.ct-player[data-side='${one}']`)),
+            end = box.getBoundingClientRect();
+          if (atMenu)
+            world.current?.under(
+              width > height
+                ? { bottom: 0.05, top: 0.05, left: 0.02, right: ((card?.offsetWidth ?? 0) + width * 0.03 + 24) / width }
+                : { bottom: ((card?.offsetHeight ?? 0) + 24) / height, top: 0.03, left: 0.03, right: 0.03 },
+            );
+          else if (width > height) world.current?.under({ bottom: 0.025, top: 0.025, left: sides / width, right: sides / width });
+          else
+            world.current?.under({
+              bottom: (end.bottom - (below?.top ?? end.bottom)) / height,
+              top: ((above?.bottom ?? end.top) - end.top) / height,
+              left: 0.02,
+              right: 0.02,
+            });
+          return;
+        }
         if (!ui.open) world.current?.under({ bottom: 0.09, top: wide ? 0.06 : side / height, left: 0.03, right: 0.03 });
         else if (wide) world.current?.under({ bottom: 0.03, top: 0.03, left: side / width, right: side / width });
         else world.current?.under({ bottom: (side + 4) / height, top: side / height, left: 0.02, right: 0.02 });
@@ -138,8 +183,10 @@ function Land({
       eye = new ResizeObserver(fit);
     fit();
     eye.observe(box);
+    const card = box.querySelector('.pm');
+    if (card) eye.observe(card);
     return () => eye.disconnect();
-  }, [ready, ui.open]);
+  }, [atMenu, ready, real, ui.open]);
   // The buttons of the map stand on their islands, also when the screen turns.
   useEffect(() => {
     if (!onMap) return undefined;
@@ -166,7 +213,7 @@ function Land({
         if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
         setHint(onMap ? { island: ui.next } : { cell: act('help') ?? null });
       },
-      ui.kind === 'chess' && active ? 14000 : ui.kind === 'mate' ? 16000 : 8000,
+      ui.kind === 'mate' ? 16000 : 8000,
     );
     return () => clearTimeout(timer);
   }, [act, active, onMap, touches, scene, ui.kind, ui.next, ui.turn]);
@@ -193,6 +240,7 @@ function Land({
     setTouches((n) => n + 1);
   };
 
+  const back = atMenu ? onBack : ui.open && !real ? () => map() : home;
   const steady = useSteadyTaps(scene),
     place = (x, y) => {
       const box = host.current.getBoundingClientRect();
@@ -224,8 +272,8 @@ function Land({
     },
   });
   const keys = (event) => {
-    if (event.key === 'Escape' && ui.open) {
-      map();
+    if (event.key === 'Escape' && !atMenu) {
+      back();
       return;
     }
     if (!active || event.target.closest('button')) return;
@@ -250,7 +298,7 @@ function Land({
     if (ui.open && document.activeElement === document.body) host.current?.focus({ preventScroll: true });
   }, [ui.open]);
 
-  const two = ui.kind === 'chess' || ui.kind === 'battle',
+  const two = ui.kind === 'battle',
     goal = ui.goal && GOALS[ui.goal.kind];
   return (
     <div
@@ -261,7 +309,7 @@ function Land({
       data-ready-game={ready || undefined}
     >
       <header className="little-focus-header game-back-bar">
-        <GameBackButton onClick={ui.open ? () => map() : onBack} label={ui.open ? 'Back to the map' : 'Back'} />
+        <GameBackButton onClick={back} label={atMenu ? 'Back' : ui.open && !real ? 'Back to the map' : 'Back to the start'} />
         <h1 className="sr-only">Chess</h1>
         {ui.open && goal && !two && (
           <div className="cl-goal" role="img" aria-label={`${NAMES[ui.open]}, mission ${Math.min(ui.n + 1, 99)}`}>
@@ -336,35 +384,70 @@ function Land({
               {id !== 'castle' && ui.done[id] < MISSIONS && <Pips done={ui.done[id]} />}
             </button>
           ))}
-        <button
-          type="button"
-          className="cl-ask"
-          disabled={!ready}
-          onClick={() => {
-            touched();
-            if (ui.open) act('ask');
-            else talk.say(SAY.map);
-          }}
-          aria-label="Hear it again"
-        >
-          <span aria-hidden="true">👂</span>
-          <Volume2 aria-hidden="true" />
-        </button>
-        {ui.open && ui.kind === 'chess' && (
+        {atMenu && ready && !broken && (
+          <PlayMenu
+            title="Chess"
+            games={[
+              { id: 'learn', name: 'Learn', picture: pictures.sets?.toy.wn },
+              { id: 'dino', name: 'Play the computer', picture: pictures.dino },
+              { id: 'friend', name: 'Two players', picture: pictures.friend },
+            ]}
+            value={mode.who}
+            onGame={(who) => choose({ who })}
+            levels={mode.who === 'dino' ? HARD : null}
+            level={mode.level}
+            onLevel={(level) => choose({ level })}
+            help={mode.who === 'dino' ? mode.help : null}
+            onHelp={(help) => choose({ help })}
+            owl={pictures.owl}
+            looks={
+              mode.who === 'learn'
+                ? null
+                : [
+                    { id: 'classic', name: 'Wooden pieces', picture: pictures.sets?.classic.wn },
+                    { id: 'toy', name: 'Toy pieces', picture: pictures.sets?.toy.wn },
+                  ]
+            }
+            look={mode.look}
+            onLook={(look) => choose({ look })}
+            resume={resume}
+            onPlay={() => begin()}
+            onNew={() => begin(true)}
+          />
+        )}
+        {real && ready && (
+          <ChessTable
+            ui={ui}
+            mode={mode}
+            pictures={{ ...pictures.sets?.[mode.look], owl: pictures.owl }}
+            me={pictures.me}
+            them={pictures[mode.who]}
+            names={[BOYS[me], mode.who === 'dino' ? 'Dino' : BOYS[me === 'amari' ? 'askia' : 'amari']]}
+            onUndo={() => act('undo')}
+            onHint={() => act('hint')}
+            onKeep={() => act('keep')}
+            onOwl={() => talk.say(ui.owl?.text)}
+            onAgain={() => begin(true)}
+            onHome={home}
+          />
+        )}
+        {!atMenu && !real && (
           <button
             type="button"
-            className="cl-side"
+            className="cl-ask"
+            disabled={!ready}
             onClick={() => {
               touched();
-              playSfx?.('tap');
-              act('swap');
+              if (ui.open) act('ask');
+              else talk.say(SAY.map);
             }}
-            aria-label={ui.rival === 'dino' ? 'Play with your brother' : 'Play with the dinosaur'}
+            aria-label="Hear it again"
           >
-            <img src={pictures[ui.rival === 'dino' ? 'friend' : 'dino']} alt="" draggable={false} />
+            <span aria-hidden="true">👂</span>
+            <Volume2 aria-hidden="true" />
           </button>
         )}
-        {ui.open && ui.back && !ui.end && (
+        {ui.open && !real && ui.back && !ui.end && (
           <button
             type="button"
             className="cl-undo"
@@ -377,7 +460,7 @@ function Land({
             <Undo2 aria-hidden="true" />
           </button>
         )}
-        {ui.end && ui.how && (
+        {ui.end && !real && ui.how && (
           <p
             className="cl-how"
             role="img"
@@ -386,7 +469,7 @@ function Land({
             {ui.how === 'dino' ? '🦖' : { win: '⭐', crown: '👑', draw: '🤝' }[ui.how]}
           </p>
         )}
-        {ui.end && (
+        {ui.end && !real && (
           <button
             type="button"
             className="cl-go"
@@ -397,7 +480,11 @@ function Land({
             <ArrowRight aria-hidden="true" />
           </button>
         )}
-        <HandHint show={Boolean(active && hint?.cell != null)} mode="tap" from={() => (hand.current?.style.left ? hand.current : null)} />
+        <HandHint
+          show={Boolean(active && hint?.cell != null)}
+          mode="tap"
+          from={() => (hand.current?.style.left ? hand.current : null)}
+        />
         <HandHint show={Boolean(onMap && hint?.island)} mode="tap" from={() => spots.current[hint.island]} />
       </main>
     </div>

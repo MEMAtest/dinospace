@@ -16,8 +16,10 @@ export function makeKit({ low = false } = {}) {
     return colours.get(id);
   };
   const shape = (id, make) => { if (!shapes.has(id)) shapes.set(id, keep(make())); return shapes.get(id); };
+  // Sculpted toys have their colours in their skin.
+  const clay = () => { if (!colours.has('clay')) colours.set('clay', keep(new MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.04 }))); return colours.get('clay'); };
   const put = (parent, geometry, colour, x, y, z, glow) => {
-    const mesh = new Mesh(geometry, typeof colour === 'object' && colour.isMaterial ? colour : paint(colour, glow));
+    const mesh = new Mesh(geometry, typeof colour === 'object' && colour.isMaterial ? colour : geometry.userData.painted ? clay() : paint(colour, glow));
     mesh.position.set(x, y, z);
     mesh.castShadow = !glow;
     mesh.receiveShadow = !glow;

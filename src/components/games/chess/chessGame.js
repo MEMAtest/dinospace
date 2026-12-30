@@ -1,4 +1,5 @@
-// A real game of chess in the castle. He has the golden pieces; the dinosaur, or his brother, has the blue ones.
+// A real game of chess. He has the pale pieces; the dinosaur, or his brother, has the dark ones.
+// The owl may sit beside him: she shows a good move with a green arrow, and asks when he has made a slip.
 import {
   applyChessMove,
   getChessStatus,
@@ -7,92 +8,57 @@ import {
   replayChessHistory,
 } from '../../../data/chessGameRules.js';
 import { chessKind } from '../gamestable/tablePieces.js';
-import { DEPTH, endChess } from './chessPlan.js';
-import { SAY } from './chessWords.js';
+import { endChess } from './chessPlan.js';
+import { OWL, SAY } from './chessWords.js';
 import { nameOf, placeOf } from './puzzle.js';
+import { createThinker } from './thinker.js';
 import { chosen, misses } from './touching.js';
 
-// Thinks beside the game, so the picture never stops. An old tablet without that thinks here.
-function createThinker() {
-  let worker = null,
-    n = 0;
-  try {
-    worker = new Worker(new URL('../../../workers/chessAi.worker.js', import.meta.url), { type: 'module' });
-  } catch {
-    worker = null;
-  }
-  const here = async (ask) => (await import('../../../data/chessGameAi.js')).chooseComputerMove(ask);
-  return {
-    think(ask, then) {
-      n += 1;
-      const requestId = `t${n}`;
-      let over = false;
-      const end = (answer) => {
-          if (over) return;
-          over = true;
-          clearTimeout(late);
-          then(answer);
-        },
-        self = () => here(ask).then(end);
-      const late = setTimeout(self, 5000);
-      if (!worker) {
-        self();
-        return;
-      }
-      worker.onmessage = ({ data }) => data?.requestId === requestId && end(data);
-      worker.onerror = () => {
-        worker = null;
-        self();
-      };
-      worker.postMessage({ requestId, ...ask });
-    },
-    dispose: () => worker?.terminate(),
-  };
+const kindsOf = (game) => game.board().flat().map(chessKind);
+// The board behind the first page shows the game as he left it.
+export function layGame(world, moves) {
+  world.board.lay(8);
+  world.board.show(kindsOf(replayChessHistory(moves).game), { fresh: true });
+  world.board.light([]);
 }
-// A sensible move for the hand to show: something for nothing, or a piece that comes out. Never a walk with the king.
-const WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 },
-  OUT = { p: 1.2, n: 1.5, b: 1.3, r: 0.3, q: 0.2, k: -1 };
-export function bestOf(game, moves) {
-  const them = game.turn() === 'w' ? 'b' : 'w',
-    value = ({ from, to, san, captured }) => {
-      const { type } = game.get(from),
-        risk = game.isAttacked(to, them) ? WORTH[type] + (type === 'k' ? 9 : 0) : 0,
-        middle = 3.5 - Math.abs('abcdefgh'.indexOf(to[0]) - 3.5),
-        home = /[18]/.test(from[1]) || (type === 'p' && /[de]/.test(from[0]) && /[27]/.test(from[1]));
-      if (san.includes('#')) return 100;
-      return (WORTH[captured] ?? 0) - risk + (home ? OUT[type] : 0) + (san.startsWith('O-O') ? 3 : 0) + middle * 0.12;
-    };
-  return moves.reduce((best, one) => (value(one) > value(best) ? one : best), moves[0]);
+// What is missing from a side has been taken. A pawn that became a queen is not missing.
+export function takenFrom(game, side) {
+  const left = game
+      .board()
+      .flat()
+      .filter((one) => one?.color === side),
+    full = { q: 1, r: 2, b: 2, n: 2, p: 8 },
+    many = (type) => left.filter((one) => one.type === type).length,
+    crowned = ['q', 'r', 'b', 'n'].reduce((sum, type) => sum + Math.max(0, many(type) - full[type]), 0);
+  return Object.entries(full).flatMap(([type, all]) =>
+    Array(Math.max(0, all - many(type) - (type === 'p' ? crowned : 0))).fill(`${side}${type}`),
+  );
 }
+export function lineOf([why, piece] = []) {
+  const line = OWL[why];
+  return typeof line === 'string' ? line : (line?.[piece] ?? OWL.strong[piece] ?? OWL.pawn);
+}
+
 export function chessGame(ctx) {
   let game = null,
     held = null,
     over = null,
+    tip = null, // the move that the owl shows
+    slip = false, // she has asked whether he wants his move back
+    praised = 0,
     round = 0;
   const thinker = createThinker(),
     miss = misses(ctx),
-    { save, store, say, sfx, soon, ui, done } = ctx,
+    { save, store, say, sfx, soon, ui, done, mode } = ctx,
     table = () => ctx.world().board,
-    alone = () => save().chess.rival === 'dino',
+    alone = () => mode.who === 'dino',
+    guided = () => alone() && mode.help,
     moves = () => save().chess.moves,
-    mine = () => game.turn() === 'w' || !alone(),
-    last = () => moves().at(-1);
-  // What is missing from each side has been taken. A pawn that became a queen is not missing.
-  function lost(side) {
-    const left = game
-        .board()
-        .flat()
-        .filter((one) => one?.color === side),
-      full = { q: 1, r: 2, b: 2, n: 2, p: 8 },
-      many = (type) => left.filter((one) => one.type === type).length,
-      crowned = ['q', 'r', 'b', 'n'].reduce((sum, type) => sum + Math.max(0, many(type) - full[type]), 0);
-    return Object.entries(full).flatMap(([type, all]) =>
-      Array(Math.max(0, all - many(type) - (type === 'p' ? crowned : 0))).fill(`${side}${type}`),
-    );
-  }
-  const show = (more) => {
-    table().show(game.board().flat().map(chessKind), more);
-    table().lost(lost('b'), lost('w'), more?.quick);
+    mine = () => !slip && (game.turn() === 'w' || !alone()),
+    seen = () => game.history({ verbose: true }).map((one) => one.after);
+  const owl = (text, more = {}) => {
+    say(text);
+    ui({ owl: { text, ...more } });
   };
   const king = (side) =>
     game
@@ -101,8 +67,8 @@ export function chessGame(ctx) {
       .findIndex((one) => one?.type === 'k' && one.color === side);
   function lit() {
     const list = [],
-      was = last();
-    if (was && !held) list.push([placeOf(was.from), 'last'], [placeOf(was.to), 'last']);
+      was = moves().at(-1);
+    if (was && held === null) list.push([placeOf(was.from), 'last'], [placeOf(was.to), 'last']);
     if (game.isCheck()) list.push([king(game.turn()), 'bad']);
     if (held !== null) {
       list.push([held, 'pick']);
@@ -114,15 +80,30 @@ export function chessGame(ctx) {
     table().hold(held);
   }
   function tell() {
-    ui({ turn: over ? 0 : game.turn() === 'w' ? 1 : 2, back: moves().length > 0 });
+    ui({
+      turn: over ? 0 : game.turn() === 'w' ? 1 : 2,
+      back: moves().length > 0,
+      lost: { w: takenFrom(game, 'w'), b: takenFrom(game, 'b') },
+      thinking: !over && !slip && !mine(),
+    });
+  }
+  // Something has changed: old answers do not count any more, and the arrow goes away.
+  function turnOver() {
+    round += 1;
+    held = null;
+    tip = null;
+    slip = false;
+    thinker.forget();
+    table().arrow();
   }
   function finish() {
     const who = over.result === 'draw' ? 0 : over.result === 'white' ? 1 : 2;
-    store(endChess(save(), who));
-    soon(620, () => {
+    store(endChess(save()));
+    ui({ owl: null });
+    // The last position stays to be seen for a moment.
+    soon(1500, () => {
       const won = who === 1 || (who && !alone());
       if (who) table().jump([king(who === 1 ? 'w' : 'b')]);
-      ctx.world().cheer(who === 1);
       if (won) ctx.world().sparkle([king(who === 1 ? 'w' : 'b'), 27, 36], 18);
       sfx(won ? 'levelup-big' : 'chime');
       if (!who) say(SAY.chessDraw);
@@ -134,65 +115,100 @@ export function chessGame(ctx) {
   }
   function play(from, to) {
     const side = game.turn(),
+      before = game.fen(),
+      shown = tip?.from === from && tip?.to === to,
       kind = game.get(from)?.type,
       queen = kind === 'p' && /[18]/.test(to[1]),
       taken = Boolean(game.get(to)),
       move = applyChessMove(game, { from, to, ...(queen ? { promotion: 'q' } : {}) });
-    if (!move.ok) return false;
-    held = null;
+    if (!move.ok) return;
+    turnOver();
     miss.yes();
-    store({ ...save(), chess: { ...save().chess, moves: [...moves(), move.move] } });
-    show({ move: queen ? null : { from: placeOf(from), to: placeOf(to) }, hop: kind === 'n' || taken });
+    store({ ...save(), chess: { rival: mode.who, moves: [...moves(), move.move] } });
+    table().show(kindsOf(game), { move: queen ? null : { from: placeOf(from), to: placeOf(to) }, hop: kind === 'n' || taken });
     sfx(taken ? 'pop' : 'clank');
     if (taken) soon(430, () => ctx.world().sparkle([placeOf(to)], 14));
-    if (taken && side === 'b') ctx.world().cheer(false, 0.9);
     const status = getChessStatus(game);
     over = status.gameOver ? status : null;
     lit();
     tell();
-    if (over) finish();
-    else {
-      if (status.inCheck && alone()) say(side === 'w' ? SAY.checkOther : SAY.check);
-      else if (queen && side === 'w') say(SAY.crown);
-      go();
+    if (over) {
+      finish();
+      return;
     }
-    return true;
+    if (side === 'w' && guided() && !shown) {
+      look(before, move.move, queen);
+      return;
+    }
+    if (status.inCheck && !(side === 'b' && guided())) say(side === 'w' && alone() ? SAY.checkOther : SAY.check);
+    else if (queen && side === 'w') say(SAY.crown);
+    if (side === 'w') ui({ owl: null });
+    go();
   }
-  function go() {
-    if (over || mine()) return;
-    round += 1;
+  // Was it a good move? When something can be taken now, he may have it back. The game waits for him.
+  function look(before, move, queen) {
     const now = round;
-    ctx.world().think();
-    const ask = {
-      history: moves(),
-      difficulty: DEPTH[save().chess.level],
-      computerColor: 'black',
-      seed: moves().length + save().games,
-    };
-    thinker.think(ask, (answer) => {
-      // He may have gone away, taken a move back or asked his brother to play.
-      soon(700, () => {
+    ui({ owl: null });
+    thinker.ask('judge', { fen: before, move }, (what) => {
+      if (now !== round) return;
+      if (what?.how === 'slip') {
+        slip = true;
+        sfx('tap');
+        tell();
+        owl(OWL.slip[what.what] ?? OWL.slip.x, { ask: true });
+        return;
+      }
+      if (game.isCheck()) say(SAY.checkOther);
+      else if (queen) say(SAY.crown);
+      else if (what?.how === 'great') {
+        owl(OWL.great[praised % OWL.great.length]);
+        praised += 1;
+      }
+      go(400);
+    });
+  }
+  // Whoever is next: the dinosaur thinks, or the owl shows something.
+  function go(rest = 700) {
+    if (over || slip) return;
+    if (mine()) {
+      if (guided()) advise();
+      return;
+    }
+    const now = round;
+    thinker.ask('move', { fen: game.fen(), level: mode.level, seen: seen() }, (answer) => {
+      soon(rest, () => {
         if (now !== round || over || mine()) return;
-        const move = answer.ok ? answer.move : listLegalMoves(game)[0];
+        const move = answer ?? listLegalMoves(game)[0];
         play(move.from, move.to);
       });
     });
   }
-  function start(fresh = true) {
+  function advise() {
+    const now = round;
+    thinker.ask('advise', { fen: game.fen(), seen: seen() }, (best) => {
+      if (now !== round || over || !best) return;
+      tip = best;
+      table().arrow(placeOf(best.from), placeOf(best.to));
+      owl(lineOf(best.why));
+    });
+  }
+  function start() {
     round += 1;
     over = null;
     held = null;
     game = replayChessHistory(moves()).game;
     table().lay(8);
-    show({ fresh });
+    table().show(kindsOf(game), { fresh: true });
+    table().lost([], [], true);
     lit();
     tell();
-    ui({ end: false, how: null, rival: save().chess.rival, goal: { kind: 'chess', piece: 'king', left: 0 } });
+    ui({ end: false, how: null, owl: null });
     go();
   }
   return {
     enter() {
-      say(SAY.chess);
+      if (guided()) owl(OWL.hello);
+      else say(alone() ? SAY.chess : SAY.two);
       start();
     },
     // What a finger may pick up and carry.
@@ -242,38 +258,36 @@ export function chessGame(ctx) {
     },
     undo() {
       if (over || !moves().length) return;
-      round += 1;
       // His own move, and the answer to it.
       const n = alone() && game.turn() === 'w' ? 2 : 1;
-      store({ ...save(), chess: { ...save().chess, moves: moves().slice(0, -n) } });
-      held = null;
+      turnOver();
+      store({ ...save(), chess: { rival: mode.who, moves: moves().slice(0, -n) } });
       game = replayChessHistory(moves()).game;
       sfx('whoosh');
-      say(SAY.undo);
-      show();
+      ui({ owl: null });
+      if (!guided()) say(SAY.undo);
+      table().show(kindsOf(game));
       lit();
       tell();
       go();
     },
-    swap() {
-      const rival = alone() ? 'friend' : 'dino';
-      round += 1;
-      store({ ...save(), chess: { ...save().chess, rival } });
-      ctx.world().against(rival);
-      held = null;
-      lit();
-      ui({ rival });
-      say(rival === 'friend' ? SAY.two : SAY.one);
-      go();
+    // He likes his move, and the dinosaur may answer.
+    keep() {
+      if (!slip) return;
+      slip = false;
+      ui({ owl: null });
+      tell();
+      go(300);
+    },
+    // He asks for a good move himself.
+    hint() {
+      if (!over && mine()) advise();
     },
     ask: () => say(SAY.chess),
-    help() {
-      if (over || !mine()) return null;
-      if (held !== null) return placeOf(bestOf(game, legalMovesFrom(game, nameOf(held))).to);
-      return placeOf(bestOf(game, listLegalMoves(game)).from);
-    },
+    help: () => null,
     leave() {
       round += 1;
+      table().arrow();
     },
     dispose: () => thinker.dispose(),
   };

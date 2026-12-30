@@ -1,4 +1,4 @@
-import { Group } from 'three';
+import { Group, SphereGeometry } from 'three';
 import { sculpt } from '../../shared/sculpt.js';
 import { INK } from '../worldquest/questKit.js';
 
@@ -43,6 +43,18 @@ function body(
     ]);
   }
 }
+const round3 = (k, g, colour, [x, y, z], [w, h, d]) => {
+  const one = k.put(
+    g,
+    k.shape('eyeball', () => new SphereGeometry(0.5, k.simple ? 12 : 26, k.simple ? 8 : 18)),
+    colour,
+    x,
+    y,
+    z,
+  );
+  one.scale.set(w, h, d);
+  return one;
+};
 // Two big shining eyes under soft lids. `x`, `y` and `z` are the middle of an eye, `r` how big it is.
 function face(k, g, { x = 0.45, y = 1.25, z = 0.2, r = 0.1, white = false, brow = null } = {}) {
   for (const s of [-1, 1]) {
@@ -50,10 +62,10 @@ function face(k, g, { x = 0.45, y = 1.25, z = 0.2, r = 0.1, white = false, brow 
     eye.position.set(x, y, s * z);
     eye.rotation.y = -s * 0.36; // they follow the round of the head
     g.add(eye);
-    if (white) k.egg(eye, '#ffffff', [-r * 0.12, 0, 0], [r * 1.1, r * 2.55, r * 2.3]);
-    k.egg(eye, INK, [0, 0, 0], [r * 1.1, r * 2.1, r * 1.8]);
-    k.egg(eye, '#5a6fb8', [r * 0.16, -r * 0.42, 0], [r * 0.86, r * 1.0, r * 1.15]);
-    k.egg(eye, INK, [r * 0.24, -r * 0.12, 0], [r * 0.8, r * 1.15, r * 1.0]);
+    if (white) round3(k, eye, '#ffffff', [-r * 0.12, 0, 0], [r * 1.1, r * 2.55, r * 2.3]);
+    round3(k, eye, INK, [0, 0, 0], [r * 1.1, r * 2.1, r * 1.8]);
+    round3(k, eye, '#5a6fb8', [r * 0.16, -r * 0.42, 0], [r * 0.86, r * 1.0, r * 1.15]);
+    round3(k, eye, INK, [r * 0.24, -r * 0.12, 0], [r * 0.8, r * 1.15, r * 1.0]);
     k.ball(eye, r * 0.33, '#ffffff', r * 0.46, r * 0.42, r * 0.24, true);
     k.ball(eye, r * 0.15, '#ffffff', r * 0.55, -r * 0.42, -r * 0.24, true);
     if (brow) k.egg(eye, brow, [-r * 0.1, r * 1.65, 0], [r * 0.6, r * 0.42, r * 1.25]).rotation.x = -s * 0.2;
@@ -473,6 +485,76 @@ export const CRITTERS = Object.freeze({
       lean: 0.12,
       paint: () => [coat(PINK, [0.1, 0.32, 0], [0.07, 0.29, 0.075], 0.05)],
     });
+  },
+  // The wise owl who helps with the board games: big round glasses and a small bow tie.
+  owl(k, g) {
+    const skin = '#8d6bd8',
+      deep = '#6f4fbd',
+      milk = '#f6ecff';
+    body(k, g, 'owl', {
+      skin,
+      belly: milk,
+      hand: deep,
+      foot: '#ffab3d',
+      blush: false,
+      head: [0.45, 0.42, 0.54],
+      more: both((s) => ({
+        colour: deep,
+        from: [0.02, 1.46, s * 0.28],
+        to: [-0.02, 1.72, s * 0.45],
+        thick: [0.15, 0.045],
+        melt: 0.1,
+      })),
+      paint: [...both((s) => coat(milk, [0.42, 1.23, s * 0.21], [0.2, 0.23, 0.225], 0.06))],
+    });
+    face(k, g, { x: 0.49, y: 1.24, z: 0.205, r: 0.108 });
+    for (const s of [-1, 1]) {
+      const rim = k.hoop(g, 0.185, 0.026, '#ffc52e', 0.545, 1.24, s * 0.212);
+      rim.rotation.y = Math.PI / 2 - s * 0.36;
+    }
+    k.limb(g, '#ffc52e', [0.6, 1.27, -0.035], [0.6, 1.27, 0.035], 0.022);
+    sculpt(k, g, 'owl-beak', [{ colour: '#ffab3d', from: [0.5, 1.13, 0], to: [0.6, 1.0, 0], thick: [0.078, 0.042] }], [], 0.026);
+    for (const s of [-1, 1]) k.egg(g, '#ff4f7d', [0.35, 0.8, s * 0.1], [0.11, 0.13, 0.17]).rotation.x = s * 0.35;
+    k.ball(g, 0.052, '#ff86a6', 0.39, 0.8, 0);
+  },
+  // A round little dinosaur who plays against him.
+  dino(k, g) {
+    const skin = '#55c964',
+      deep = '#35a852',
+      milk = '#fff3c4',
+      gold = '#ffc93d';
+    body(k, g, 'dino', {
+      skin,
+      belly: milk,
+      foot: skin,
+      head: [0.44, 0.4, 0.46],
+      more: [
+        lump(skin, [0.36, 1.07, 0], [0.3, 0.215, 0.32], 0.12),
+        { colour: skin, from: [-0.18, 0.34, 0], to: [-0.56, 0.2, 0], thick: [0.29, 0.17], melt: 0.14 },
+        { colour: skin, from: [-0.56, 0.2, 0], to: [-0.9, 0.3, 0], thick: [0.17, 0.05], melt: 0.08 },
+        // Soft plates all along his back.
+        ...[
+          [-0.02, 1.62, 0.1],
+          [-0.27, 1.5, 0.12],
+          [-0.42, 1.27, 0.12],
+          [-0.33, 0.93, 0.1],
+          [-0.4, 0.66, 0.11],
+          [-0.55, 0.42, 0.09],
+          [-0.74, 0.36, 0.065],
+        ].map(([x, y, r]) => lump(gold, [x, y, 0], [r, r * 1.2, 0.08], 0.035)),
+      ],
+      paint: [
+        coat(milk, [0.5, 0.95, 0], [0.24, 0.1, 0.26], 0.07),
+        ...both((s) => coat(deep, [-0.16, 1.4, s * 0.3], [0.1, 0.07, 0.1], 0.05)),
+        ...both((s) => coat(deep, [-0.26, 1.2, s * 0.4], [0.07, 0.055, 0.09], 0.05)),
+        ...both((s) => coat(deep, [-0.16, 0.6, s * 0.37], [0.09, 0.07, 0.1], 0.05)),
+      ],
+    });
+    face(k, g, { x: 0.385, y: 1.33, z: 0.18, r: 0.105, white: true });
+    for (const s of [-1, 1]) k.egg(g, deep, [0.645, 1.15, s * 0.08], [0.035, 0.045, 0.04]);
+    k.smile(g, 0.15, 0.635, 1.075).scale.set(1.15, 0.7, 1);
+    for (const s of [-1, 1])
+      for (const z of [-0.07, 0, 0.07]) k.egg(g, '#fffdf3', [0.385, 0.075, s * 0.21 + z], [0.06, 0.07, 0.055]);
   },
 });
 // The round ears of a bear.

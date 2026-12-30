@@ -4,29 +4,56 @@ import { bake } from '../../little/games/train/trainModels.js';
 import { buildGuest, guestOf, makeGuest } from '../../little/games/shop/shopGuests.js';
 import { stagePad } from '../../shared/stagePad.js';
 import { createStage, fitView } from '../dinos/stage.js';
+import { buildCritter } from '../critters/critters.js';
 import { cloudTop, goldPaint } from '../gamestable/cloudTop.js';
-import { FRAME, WIDE, createBoard } from '../gamestable/tableBoard.js';
+import { FRAME, HIGH, WIDE, createBoard } from '../gamestable/tableBoard.js';
 import { createPieces } from '../gamestable/tablePieces.js';
 import { snapThing } from '../worldquest/questModels.js';
+import { classicBoard, classicPieces, classicTable } from './classicSet.js';
 import { buildDinoKing } from './dinoKing.js';
 import { buildKingdom, castleWall } from './kingdom.js';
 
 const HALF = WIDE / 2 + FRAME,
-  FOV = 30;
+  FOV = 30,
+  ROOM = { top: '#0d2b30', low: '#12393c', fog: '#0c282c', air: ['#fff2dc', '#5d5148', 1.7], sun: ['#ffe6bd', 2.6] };
 
 export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, onLost } = {}) {
   const stage = createStage(canvas, { calm: true, reduced, onLost, reach: 9, tick: (dt, clock) => tick(dt, clock) }),
     { scene, camera, k, solid, glow } = stage,
     gold = goldPaint(stage),
     pieces = createPieces(stage, gold),
-    board = createBoard(stage, pieces, 'chess', gold, castleWall),
+    // Two boards: the castle with the toy pieces, and the wooden one with the classic pieces.
+    turned = classicPieces(stage),
+    boards = {
+      toy: createBoard(stage, pieces, 'chess', gold, castleWall),
+      classic: createBoard(stage, turned, 'chess', gold, null, { make: wooden }),
+    },
+    table = classicTable(stage, HIGH - 0.43),
     kingdom = buildKingdom(stage, pieces, gold, ids),
     place = cloudTop(stage, gold, { edge: HALF + 0.9 }),
     free = { bottom: 0.03, top: 0.03, left: 0.02, right: 0.02 };
   camera.fov = FOV;
   camera.updateProjectionMatrix();
-  scene.add(board.root);
-  board.appear(false, true);
+  Object.values(boards).forEach((one) => {
+    scene.add(one.root);
+    one.appear(false, true);
+  });
+  scene.add(table);
+  function wooden() {
+    const { group, face } = classicBoard(stage, { wide: WIDE, frame: FRAME, high: HIGH });
+    return [bake(group, solid, glow), face];
+  }
+  let board = boards.toy,
+    room = null;
+  // The clouds, or the table in a quiet room.
+  function around(next) {
+    if (room === next) return;
+    room = next;
+    place.show(next === 'clouds');
+    table.visible = next === 'room';
+    if (next === 'room') stage.sky('room', ROOM);
+  }
+  around('clouds');
   let open = null, // null is the map, 'board' is a mission, 'battle' has the other one beside it
     rival = 'dino',
     shape = '',
@@ -66,12 +93,14 @@ export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, 
       points = kingdom.points();
     } else {
       // On a small screen a big board needs all the room there is: there the wall may go to the very edge.
-      const tight = board.size() === 8 && Math.min(width, height) < 480,
+      const real = open === 'real' || open === 'menu',
+        tight = !real && board.size() === 8 && Math.min(width, height) < 480,
         more = tight ? -0.3 : 0.2;
       for (const x of [-HALF - more, HALF + more]) for (const z of [-HALF, HALF + more]) points.push(new Vector3(x, 0, z));
       // What stands in the last row must not be cut off, and the towers neither.
-      if (!tight) for (const x of [-HALF, HALF]) points.push(new Vector3(x, 1.95, -HALF));
-      for (const x of [-1, 1]) points.push(new Vector3(x * WIDE * 0.45, board.size() === 8 ? 1.35 : 1.75, -WIDE * 0.42));
+      if (!tight && !real) for (const x of [-HALF, HALF]) points.push(new Vector3(x, 1.95, -HALF));
+      for (const x of [-1, 1])
+        points.push(new Vector3(x * WIDE * 0.45, board.size() === 8 ? 1.35 : 1.75, -WIDE * (real ? 0.47 : 0.42)));
       if (open === 'battle') {
         const [x, z] = seat();
         points.push(new Vector3(x + 1.15, 0, z), new Vector3(x - 1.15, 0, z), new Vector3(x, 2.75, z));
@@ -81,7 +110,17 @@ export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, 
       points,
       mid: new Vector3(0, 0, 0),
       way: 0,
-      lean: open ? (board.size() === 8 && height < 480 ? 1.16 : 1.03) : width > height * 1.9 ? 0.5 : wideOne() ? 0.62 : 0.78,
+      lean: open
+        ? board.size() === 8 && height < 480
+          ? 1.16
+          : open === 'real' || open === 'menu'
+            ? 1.1
+            : 1.03
+        : width > height * 1.9
+          ? 0.5
+          : wideOne()
+            ? 0.62
+            : 0.78,
       fov: FOV,
       aspect: width / height,
       free,
@@ -93,7 +132,7 @@ export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, 
     aim();
     place.tick(clock);
     kingdom.tick(dt, clock);
-    board.tick(dt, clock);
+    Object.values(boards).forEach((one) => one.tick(dt, clock));
     const [x, z] = seat();
     for (const key of Object.keys(mood)) mood[key] = Math.max(0, mood[key] - dt);
     pad.position.set(x, 0, z);
@@ -118,17 +157,25 @@ export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, 
       stage.shine(middle.set(0, 0, 0));
     }
   }
-  return {
-    board,
+  const world = {
+    get board() {
+      return board;
+    },
     map(next, crowns) {
       open = null;
+      around('clouds');
       shape = '';
       kingdom.mark(next, crowns);
       kingdom.appear(true);
-      board.appear(false);
+      Object.values(boards).forEach((one) => one.appear(false));
     },
-    play(battle, against = 'dino') {
-      open = battle ? 'battle' : 'board';
+    // `kind`: 'board' for a mission, 'battle' with the other one beside it, 'real' for a whole game of chess.
+    play(kind, against = 'dino', look = 'toy') {
+      open = kind;
+      board = boards[look];
+      around(look === 'classic' ? 'room' : 'clouds');
+      Object.values(boards).forEach((one) => one !== board && one.appear(false));
+      board.arrow();
       rival = against;
       shape = '';
       kingdom.appear(false);
@@ -174,10 +221,15 @@ export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, 
     face(one) {
       const url = snapThing(stage.renderer, k, `chess-face-${one}`, {
         ratio: stage.ratio(),
-        px: 200,
+        px: 260,
         build: () => {
           const g = new Group(),
-            body = one === 'dino' ? buildDinoKing(k) : buildGuest(k, brother);
+            body =
+              one === 'dino'
+                ? buildDinoKing(k)
+                : one === 'owl'
+                  ? buildCritter(k, 'owl')
+                  : buildGuest(k, one === 'me' ? who : brother);
           body.rotation.y = -0.75;
           g.add(body);
           return g;
@@ -187,13 +239,13 @@ export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, 
       return url;
     },
     // A little picture of a piece for a button.
-    picture(kind, px = 160) {
-      const url = snapThing(stage.renderer, k, `chess-${kind}`, {
+    picture(kind, px = 160, set = pieces) {
+      const url = snapThing(stage.renderer, k, `chess-${kind}${set === turned ? '-classic' : ''}`, {
         ratio: stage.ratio(),
         px,
         build: () => {
           const g = new Group(),
-            one = pieces.straight(kind);
+            one = set.straight(kind);
           // `snapThing` turns everything a little; a piece looks straight at him.
           one.rotation.y = /^[wb]/.test(kind) && kind.length === 2 ? 0.55 : one.rotation.y;
           g.add(one);
@@ -203,6 +255,7 @@ export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, 
       stage.renderer.setClearColor('#000000', 1);
       return url;
     },
+    classic: (kind, px) => world.picture(kind, px, turned),
     state: () => ({ open, rival, busy: board.busy(), size: board.size(), ratio: stage.ratio() }),
     stage,
     dispose() {
@@ -210,7 +263,9 @@ export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, 
       guests.dino.free();
       guests.friend.free();
       pieces.dispose();
+      turned.dispose();
       stage.dispose();
     },
   };
+  return world;
 }

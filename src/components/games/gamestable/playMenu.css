@@ -1,0 +1,328 @@
+.pm {
+  position: absolute;
+  z-index: 5;
+  right: clamp(12px, 2.6vw, 40px);
+  top: 50%;
+  translate: 0 -50%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 2.2vmin, 20px);
+  width: min(47%, 620px);
+  max-height: calc(100% - 20px);
+  padding: clamp(16px, 3vmin, 30px);
+  overflow: auto;
+  border-radius: clamp(26px, 4.6vmin, 44px);
+  background: linear-gradient(#fffefa, #eef4ff);
+  box-shadow:
+    0 0 0 5px #ffffffb0,
+    0 24px 60px #02142966;
+  color: #1c2a55;
+  animation: pm-in 0.45s cubic-bezier(0.25, 1.25, 0.5, 1);
+}
+.pm h2 {
+  margin: 0;
+  font-size: clamp(28px, 5.6vmin, 46px);
+  font-weight: 900;
+  line-height: 1;
+}
+.pm button {
+  color: inherit;
+  font-weight: 800;
+  transition:
+    scale 0.12s,
+    box-shadow 0.15s;
+}
+.pm button:active {
+  scale: 0.96;
+}
+.pm-games {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: clamp(8px, 1.8vmin, 16px);
+}
+.pm-games button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 6px 12px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 3px #dce5f6,
+    0 5px 12px #1c2a5514;
+}
+.pm-games i {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 100%;
+  height: clamp(80px, 17vmin, 140px);
+}
+.pm-games img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pm-games b {
+  font-size: clamp(16px, 2.6vmin, 21px);
+  line-height: 1.1;
+  text-align: center;
+}
+.pm-games [aria-pressed='true'] {
+  background: #fff8dd;
+  box-shadow:
+    inset 0 0 0 5px #ffc42e,
+    0 8px 18px #b87a0030;
+}
+.pm-games svg {
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  border-radius: 50%;
+  background: #22b855;
+  border: 3px solid #fff;
+  color: #fff;
+  stroke-width: 4;
+}
+.pm-levels {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 22px;
+  background: #dfe8f9;
+}
+.pm-levels button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  min-height: 62px;
+  padding: 6px 2px;
+  border-radius: 17px;
+  font-size: clamp(14px, 2.1vmin, 17px);
+}
+.pm-levels span {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 20px;
+}
+.pm-levels u {
+  width: 6px;
+  border-radius: 3px;
+  background: #b6c5e4;
+}
+.pm-levels u[data-on] {
+  background: #2f7df0;
+}
+.pm-levels [aria-pressed='true'] {
+  background: #fff;
+  box-shadow: 0 4px 10px #1c2a5526;
+}
+.pm-levels [aria-pressed='true'] u[data-on] {
+  background: #ff9f1a;
+}
+.pm-more {
+  display: flex;
+  gap: 12px;
+}
+.pm-owl {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 70px;
+  padding: 6px 16px 6px 10px;
+  border-radius: 24px;
+  background: #ebe4ff;
+  font-size: clamp(17px, 2.7vmin, 22px);
+}
+.pm-owl img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+}
+.pm-owl i {
+  position: relative;
+  flex: none;
+  width: 66px;
+  height: 38px;
+  margin-left: auto;
+  border-radius: 19px;
+  background: #b9c3da;
+  transition: background 0.2s;
+}
+.pm-owl i::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 5px #0003;
+  transition: translate 0.2s;
+}
+.pm-owl[aria-checked='true'] i {
+  background: #22b855;
+}
+.pm-owl[aria-checked='true'] i::after {
+  translate: 28px 0;
+}
+.pm-owl[aria-checked='false'] img {
+  opacity: 0.4;
+  filter: grayscale(0.8);
+}
+.pm-looks {
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 24px;
+  background: #dfe8f9;
+}
+.pm-looks button {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 19px;
+}
+.pm-looks img {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+}
+.pm-looks [aria-pressed='true'] {
+  background: #fff;
+  box-shadow:
+    0 0 0 3px #ffc42e,
+    0 3px 8px #0002;
+}
+.pm-go {
+  display: flex;
+  gap: 12px;
+}
+.pm .pm-play,
+.pm .pm-new {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: clamp(66px, 11vmin, 88px);
+  border-radius: 99px;
+  font-size: clamp(22px, 4.2vmin, 34px);
+  font-weight: 900;
+}
+.pm .pm-play {
+  flex: 1;
+  background: linear-gradient(#34d46c, #1faa50);
+  color: #fff;
+  box-shadow:
+    inset 0 3px 0 #ffffff66,
+    0 7px 0 #14803b,
+    0 14px 24px #0a4a2140;
+}
+.pm-play svg {
+  width: 1.05em;
+  height: 1.05em;
+  fill: currentcolor;
+}
+.pm .pm-new {
+  flex: none;
+  padding: 0 22px;
+  background: #fff;
+  box-shadow: inset 0 0 0 3px #dce5f6;
+  font-size: clamp(16px, 2.6vmin, 21px);
+}
+.pm-new svg {
+  width: 1.2em;
+  height: 1.2em;
+  stroke-width: 3;
+}
+.pm button:focus-visible {
+  outline: 4px solid #2f7df0;
+  outline-offset: 3px;
+}
+/* Upright: the board above, the choices below. */
+@media (max-aspect-ratio: 1/1) {
+  .pm {
+    right: 50%;
+    top: auto;
+    bottom: clamp(10px, 2.4vmin, 24px);
+    translate: 50% 0;
+    width: min(96%, 720px);
+    max-height: 66%;
+  }
+}
+@media (max-height: 520px) {
+  .pm {
+    gap: 8px;
+    padding: 12px 16px;
+    width: min(56%, 620px);
+  }
+  .pm h2 {
+    display: none;
+  }
+  .pm-games i {
+    height: 62px;
+  }
+  .pm-games button {
+    padding: 5px;
+  }
+  .pm-levels button {
+    min-height: 48px;
+  }
+  .pm-levels span {
+    height: 14px;
+  }
+  .pm-owl {
+    min-height: 54px;
+  }
+  .pm-owl img,
+  .pm-looks img {
+    width: 40px;
+    height: 40px;
+  }
+  .pm-looks button {
+    width: 46px;
+    height: 46px;
+  }
+  .pm .pm-play,
+  .pm .pm-new {
+    min-height: 54px;
+  }
+}
+@media (max-width: 480px) {
+  .pm {
+    padding: 14px;
+    gap: 10px;
+  }
+  .pm-owl i {
+    display: none;
+  }
+  .pm-looks button {
+    width: 52px;
+  }
+  .pm-levels button {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm {
+    animation: none;
+  }
+}
+@keyframes pm-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
