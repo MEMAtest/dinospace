@@ -584,6 +584,10 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v265: leaving a chess game at once
+
+- Going straight out of a chess game (the tablet's own back button, or another address) showed the "Oops" page: `chessGame.leave()` used a board that was already gone. Every `leave()` must work without a world. `test/chessCoach.test.mjs` checks it.
+
 ## v264: board games that shine, with the owl
 
 - **Sharp again on Fire tablets.** `createStage(..., { calm: true })` (board games) and the shop keep shadows, gloss and full sharpness on light tablets (`calmSharpness`, `glossy(more, true)`). Other games try a sharper picture when there is time for it and remember it on the device (`dinospace_device_sharp`).

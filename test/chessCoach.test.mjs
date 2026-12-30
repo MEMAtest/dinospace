@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Chess } from 'chess.js';
+import { chessGame } from '../src/components/games/chess/chessGame.js';
 import { advise, inDanger, judge, reasonFor } from '../src/components/games/chess/coach.js';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -26,4 +27,10 @@ test('her moves are allowed, and she tells a slip from a good move', () => {
   const fen = 'rnbqkbnr/ppp2ppp/8/3pp3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 3';
   assert.deepEqual(judge(fen, { from: 'd1', to: 'g4' }), { how: 'slip', what: 'q' });
   assert.notEqual(judge(fen, { from: 'g1', to: 'f3' }).how, 'slip');
+});
+
+test('he can leave a whole game when the board is already gone', () => {
+  const game = chessGame({ world: () => null, mode: { who: 'dino' } });
+  assert.doesNotThrow(() => game.leave());
+  game.dispose();
 });

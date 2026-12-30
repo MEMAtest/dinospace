@@ -290,7 +290,8 @@ export function chessGame(ctx) {
     help: () => null,
     leave() {
       round += 1;
-      table().arrow();
+      // The board may be gone already, when he leaves the whole game at once.
+      ctx.world()?.board.arrow();
     },
     dispose: () => thinker.dispose(),
   };
