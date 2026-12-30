@@ -10,7 +10,7 @@ const STUDIO_COVERS = [
   'jet', 'colormix', 'writingdesk', 'puzzle', 'trace', 'letters', 'words', 'hangman', 'storybooks',
 ].map(id => `/art/catalog-v3/game-${id}.webp`);
 // 3D characters and things used by Music Party and Magic Words.
-const THINGS = 'alien amari apple askia ball bear bed bee bell bells blacksheep boat box bridge bunny bus cake camel car cat clownfish cow crab cup dinosaur dog doughnut drum duck egg elephant fox frog giraffe guitar hat heart hen house jet leaf lion melon moon mouse piano pig pip planet robot rocket sheep squid star sun tree turtle van volcano whale zebra'.split(' ');
+const THINGS = 'alien amari apple askia ball bear bed bee bell bells blacksheep boat box bridge bunny bus cake camel car cat clownfish cloud cow crab cup dinosaur dog doughnut drum duck egg elephant fox frog giraffe guitar hat heart hen house jet leaf lion melon moon mouse piano pig pip planet robot rocket sheep squid star sun tree turtle van volcano whale zebra'.split(' ');
 // The shared home, Creative Lab and the two flight scenes use public files
 // outside the compiled asset list. Only cache explicitly named visuals.
 const FLIGHT_ART = [
