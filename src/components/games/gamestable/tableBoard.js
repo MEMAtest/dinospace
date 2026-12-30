@@ -110,7 +110,7 @@ export function createBoard(stage, pieces, id, gold, dress = null, skin = null) 
         g.fillRect(e, e, w - e * 2, w - e * 2);
         g.shadowBlur = 0;
         const soft = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w * 0.55);
-        soft.addColorStop(0, 'rgba(120,74,16,.55)');
+        soft.addColorStop(0, 'rgba(120,74,16,.3)');
         soft.addColorStop(1, 'rgba(255,214,120,.5)');
         g.fillStyle = soft;
         g.fillRect(e, e, w - e * 2, w - e * 2);
@@ -148,7 +148,7 @@ export function createBoard(stage, pieces, id, gold, dress = null, skin = null) 
     floor.traverse((node) => node.userData.baked && node.geometry.dispose());
     floor.clear();
     if (look.make) {
-      floor.add(...look.make());
+      floor.add(...look.make(n));
       return;
     }
     const g = new Group(),

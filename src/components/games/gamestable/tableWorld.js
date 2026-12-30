@@ -9,7 +9,10 @@ import { buildCritter } from '../critters/critters.js';
 import { createStage, fitView } from '../dinos/stage.js';
 import { goldPaint } from './cloudTop.js';
 import { landTop } from './landTop.js';
-import { FRAME, WIDE, createBoard } from './tableBoard.js';
+import { plasterTable } from '../../shared/fine/slabs.js';
+import { ROOM, fineStuff } from '../../shared/fine/stuff.js';
+import { RIM, fineMarks, fineRowBoard } from './fineRow.js';
+import { FRAME, GOLDEN, HIGH, WIDE, createBoard } from './tableBoard.js';
 import { createPieces } from './tablePieces.js';
 import { buildToy } from './tableToys.js';
 import { sizeUp } from '../popup/popModels.js';
@@ -26,16 +29,21 @@ const SKINS = {
   snow: ['#2f6fd6', ['#c9e0fa', '#94c0f2'], ['#ffffff', '#b4d3fa']],
   moon: ['#46379e', ['#7f73e6', '#6a5dd6'], ['#ffffff', '#d6ceff']],
 };
-export function createTableWorld(canvas, { ids, land, who = 'amari', reduced = false, onLost } = {}) {
+// `fine`: the board of slate and brass on a plain table, without the land around it.
+export function createTableWorld(canvas, { ids, land, fine = false, who = 'amari', reduced = false, onLost } = {}) {
   const stage = createStage(canvas, { calm: true, reduced, onLost, reach: 8, tick: (dt, clock) => tick(dt, clock) }),
     { scene, camera, k, solid, glow } = stage,
     gold = goldPaint(stage),
-    pieces = createPieces(stage, gold, buildToy, ids[0] === 'grid' ? 1.12 : 1.4),
+    stuff = fine ? fineStuff(stage) : null,
+    pieces = fine ? fineMarks(stage, stuff, land.row.mine) : createPieces(stage, gold, buildToy, ids[0] === 'grid' ? 1.12 : 1.4),
     skin = SKINS[land.id],
     boards = Object.fromEntries(
       ids.map((id) => {
         const [a, b] = skin?.[id === 'row' ? 1 : 2] ?? [];
-        return [id, createBoard(stage, pieces, id, gold, null, skin && { frame: skin[0], a, b })];
+        const dress = fine
+          ? { make: (n) => [fineRowBoard(stage, stuff, n, { wide: WIDE, high: HIGH })], lights: GOLDEN, way: '#e0b15a' }
+          : skin && { frame: skin[0], a, b };
+        return [id, createBoard(stage, pieces, id, gold, null, dress)];
       }),
     ),
     free = { bottom: 0.03, top: 0.03, left: 0.02, right: 0.02 };
@@ -45,9 +53,13 @@ export function createTableWorld(canvas, { ids, land, who = 'amari', reduced = f
     shape = '',
     view = null,
     away = 0;
-  camera.fov = FOV;
+  camera.fov = fine ? 21 : FOV;
   camera.updateProjectionMatrix();
-  const place = landTop(stage, gold, land.id, { edge: HALF + 0.4 });
+  const place = fine ? { tick() {} } : landTop(stage, gold, land.id, { edge: HALF + 0.4 });
+  if (fine) {
+    scene.add(plasterTable(stage, HIGH - 0.42, { wide: WIDE + RIM * 2 }));
+    stage.sky('room', ROOM);
+  }
   ids.forEach((id) => scene.add(boards[id].root));
 
   // ---- who plays against him -----------------------------------------------------------------------------------
@@ -103,16 +115,19 @@ export function createTableWorld(canvas, { ids, land, who = 'amari', reduced = f
   // Beside the board on a wide screen, behind it on a tall one.
   const wideOne = () => stage.size.width > stage.size.height * 1.15,
     seat = () => (wideOne() ? [HALF + 1.4, -1.6] : [0, -HALF - 1.45]),
-    two = () => open === 'row';
+    two = () => open === 'row' && !fine;
   function aim() {
     const { width, height } = stage.size,
       now = [width, height, open, ...Object.values(free)].join();
     if (now === shape || !open) return;
     shape = now;
     const points = [];
-    for (const x of [-HALF, HALF]) for (const z of [-HALF, HALF]) points.push(new Vector3(x, 0, z));
+    const side = fine ? WIDE / 2 + RIM + 0.12 : HALF;
+    for (const x of [-side, side])
+      for (const z of [-side, side]) points.push(new Vector3(x, !fine ? 0 : z < 0 ? HIGH + 0.3 : -0.1, z));
     // What stands in the last row must not be cut off.
-    for (const x of [-1, 1]) points.push(new Vector3(x * WIDE * 0.45, land.id === 'clouds' ? 1.9 : 2.3, -WIDE * 0.42));
+    for (const x of fine ? [] : [-1, 1])
+      points.push(new Vector3(x * WIDE * 0.45, land.id === 'clouds' ? 1.9 : 2.3, -WIDE * 0.42));
     if (two()) {
       const [x, z] = seat();
       points.push(new Vector3(x + 1.2, 0, z), new Vector3(x - 1.2, 0, z), new Vector3(x, 2.5, z));
@@ -122,7 +137,7 @@ export function createTableWorld(canvas, { ids, land, who = 'amari', reduced = f
       mid: new Vector3(0, 0, 0),
       way: 0,
       lean: (open === 'grid' ? 1.05 : 0.93) - (land.id === 'clouds' ? 0 : 0.08),
-      fov: FOV,
+      fov: camera.fov,
       aspect: width / height,
       free,
       from: 9,
@@ -194,13 +209,15 @@ export function createTableWorld(canvas, { ids, land, who = 'amari', reduced = f
     },
     // The face on the button for who plays: the dinosaur or his brother.
     faces: () =>
-      ['dino', 'friend', 'owl'].map((one) => {
+      ['dino', 'friend', 'owl', 'me'].map((one) => {
         const url = snapThing(stage.renderer, k, `gt-face-${one}`, {
           ratio: stage.ratio(),
           px: 200,
           build: () => {
             const g = new Group();
-            g.add(one === 'owl' ? buildCritter(k, 'owl') : one === 'dino' ? buildFoe() : buildGuest(k, brother));
+            g.add(
+              one === 'owl' ? buildCritter(k, 'owl') : one === 'dino' ? buildFoe() : buildGuest(k, one === 'me' ? who : brother),
+            );
             // They look along +x, and turn towards him.
             g.children[0].rotation.y = -0.75;
             return g;

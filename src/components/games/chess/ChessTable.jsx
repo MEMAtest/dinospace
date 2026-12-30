@@ -1,31 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { Crown, Home, Lightbulb, Play, Undo2 } from 'lucide-react';
 import OwlTalk from '../../shared/OwlTalk.jsx';
-import './chessTable.css';
+import SideCard from '../../shared/fine/SideCard.jsx';
 
 const MEN = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞' };
-// Who plays, and what he has taken.
-function Player({ side, name, face, lost, now, thinking, pictures }) {
-  const taken = lost?.[side === 'w' ? 'b' : 'w'] ?? [];
-  return (
-    <section className="ct-player" data-side={side} data-now={now || undefined} aria-label={`${name}${now ? ', plays now' : ''}`}>
-      <span className="ct-face">{face && <img src={face} alt="" draggable={false} />}</span>
-      <b>{name}</b>
-      {thinking && (
-        <i className="ct-dots" aria-label="is thinking">
-          <u />
-          <u />
-          <u />
-        </i>
-      )}
-      <span className="ct-taken" aria-label={`${taken.length} pieces taken`}>
-        {taken.map((kind, i, all) => (
-          <img key={`${kind}-${i}`} src={pictures[kind]} alt="" draggable={false} data-new={kind !== all[i - 1] || undefined} />
-        ))}
-      </span>
-    </section>
-  );
-}
+const takenBy = (side, lost, pictures) =>
+  (lost?.[side === 'w' ? 'b' : 'w'] ?? []).map((kind, i, all) => (
+    <img key={`${kind}-${i}`} src={pictures[kind]} alt="" draggable={false} data-new={kind !== all[i - 1] || undefined} />
+  ));
 // The moves so far, written the way grown-ups write them, with little pictures for the pieces.
 function Moves({ said }) {
   const list = useRef(null);
@@ -78,22 +60,32 @@ export default function ChessTable({
     guided = mode.who === 'dino' && mode.help;
   return (
     <>
-      <aside className="ct-card" data-ask={owl?.ask || undefined} data-owl={guided || undefined}>
-        <header>
-          <Crown aria-hidden="true" />
-          <h2>Chess</h2>
-          <span>{mode.who === 'dino' ? level : 'Two players'}</span>
-        </header>
-        <Player
-          side="b"
-          name={names[1]}
-          face={them}
-          lost={lost}
-          now={turn === 2 && !end && !owl?.ask}
-          thinking={thinking && mode.who === 'dino'}
-          pictures={pictures}
-        />
-        <Player side="w" name={names[0]} face={me} lost={lost} now={turn === 1 && !end} pictures={pictures} />
+      <SideCard
+        icon={<Crown aria-hidden="true" />}
+        title="Chess"
+        note={mode.who === 'dino' ? level : 'Two players'}
+        ask={Boolean(owl?.ask)}
+        owl={guided}
+        players={[
+          {
+            side: 'b',
+            name: names[1],
+            face: them,
+            now: turn === 2 && !end && !owl?.ask,
+            thinking: thinking && mode.who === 'dino',
+            extra: takenBy('b', lost, pictures),
+            extraName: 'Pieces taken',
+          },
+          {
+            side: 'w',
+            name: names[0],
+            face: me,
+            now: turn === 1 && !end,
+            extra: takenBy('w', lost, pictures),
+            extraName: 'Pieces taken',
+          },
+        ]}
+      >
         <Moves said={ui.said ?? []} />
         {(guided || owl) && !end && <OwlTalk picture={pictures.owl} owl={owl} onOwl={onOwl} onBack={onUndo} onKeep={onKeep} />}
         <nav className="ct-tools" aria-label="Help">
@@ -114,7 +106,7 @@ export default function ChessTable({
             </button>
           )}
         </nav>
-      </aside>
+      </SideCard>
       {end && (
         <section className="ct-end" data-how={how} aria-label="The game is over">
           <img src={turn === 2 ? them : me} alt="" draggable={false} />

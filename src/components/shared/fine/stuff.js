@@ -19,9 +19,17 @@ export const FINE = Object.freeze({
   wood: '#4a2f20',
   lime: '#dfcfc0',
   slate: '#75604f',
-  brass: '#b9975f',
+  brass: '#d3ae70',
   plaster: '#d5ccc6',
   ink: '#2b2119',
+});
+// The light in the room where the good table stands.
+export const ROOM = Object.freeze({
+  top: '#d9cec5',
+  low: '#d9cec5',
+  fog: '#cfc3b8',
+  air: ['#fbf6f2', '#c9b9ab', 2.3],
+  sun: ['#fff3e6', 1.4],
 });
 export const odd = (n) => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -145,5 +153,7 @@ export function fineStuff(stage) {
     ivory: of({ color: FINE.ivory, roughness: 0.4, clearcoat: 0.35, clearcoatRoughness: 0.3, envMapIntensity: 0.62 }),
     wood: of({ color: '#4b2f22', map: grain, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.26, envMapIntensity: 0.8 }),
     brass: of({ color: FINE.brass, metalness: 1, roughness: 0.36, envMapIntensity: 1.5, vertexColors: false }),
+    // Polished, for the things that he moves.
+    gold: of({ color: '#d6aa5c', metalness: 1, roughness: 0.24, envMapIntensity: 1.7, vertexColors: false }),
   };
 }

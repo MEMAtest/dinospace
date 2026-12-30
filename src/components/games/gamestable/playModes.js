@@ -2,13 +2,13 @@
 const whole = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
 export const MODES = Object.freeze({
   chess: { who: ['learn', 'dino', 'friend'], levels: 5, looks: ['classic', 'toy'] },
-  row: { who: ['dino', 'friend'], levels: 3 },
+  row: { who: ['dino', 'friend'], levels: 3, looks: ['classic', 'toy'] },
   grid: { who: ['junior', 'big'], levels: 4 },
 });
 export const freshModes = (little) => ({
   v: 1,
   chess: { who: little ? 'learn' : 'dino', level: 0, help: true, look: 'classic' },
-  row: { who: 'dino', level: 0, help: true },
+  row: { who: 'dino', level: 0, help: true, look: little ? 'toy' : 'classic' },
   grid: { who: 'junior', level: 0, help: true },
 });
 export function mendModes(v, little) {

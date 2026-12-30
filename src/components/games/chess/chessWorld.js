@@ -10,15 +10,14 @@ import { FRAME, GOLDEN, HIGH, WIDE, createBoard } from '../gamestable/tableBoard
 import { createPieces } from '../gamestable/tablePieces.js';
 import { snapThing } from '../worldquest/questModels.js';
 import { plasterTable } from '../../shared/fine/slabs.js';
-import { fineStuff } from '../../shared/fine/stuff.js';
+import { ROOM, fineStuff } from '../../shared/fine/stuff.js';
 import { RIM, fineBoard } from './fineBoard.js';
 import { finePieces } from './finePieces.js';
 import { buildDinoKing } from './dinoKing.js';
 import { buildKingdom, castleWall } from './kingdom.js';
 
 const HALF = WIDE / 2 + FRAME,
-  FOV = 30,
-  ROOM = { top: '#e3d8ce', low: '#e3d8ce', fog: '#d9ccc0', air: ['#fbf6f2', '#c9b9ab', 2.3], sun: ['#fff3e6', 1.4] };
+  FOV = 30;
 
 export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, onLost } = {}) {
   const stage = createStage(canvas, { calm: true, reduced, onLost, reach: 9, tick: (dt, clock) => tick(dt, clock) }),

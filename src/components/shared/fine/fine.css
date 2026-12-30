@@ -167,3 +167,11 @@
   box-shadow: 0 6px 14px #3a240f40;
   color: #fff8ec;
 }
+/* The land and its stars, at the top. */
+[data-fine] .gt-here,
+[data-fine] .gt-round {
+  border: 1px solid var(--fine-line);
+  background: linear-gradient(#fbf7f2, #ece2d7);
+  box-shadow: 0 3px 8px #5a3c2224;
+  color: var(--fine-ink);
+}

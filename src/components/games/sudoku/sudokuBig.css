@@ -1,15 +1,18 @@
 /* A slab of pale stone with raised tiles, and thin lines of brass between the nine boxes. */
-.sb-game {
+.sb-game,
+.sb-peek {
   --grit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .22 0 0 0 0 .14 0 0 0 .5 -.16'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23a)' opacity='.5'/%3E%3C/svg%3E");
   --mine: #95601a;
   --tile: linear-gradient(145deg, #f4ede5, #eae0d6);
+  background: var(--grit), radial-gradient(80% 90% at 38% 40%, #ece3da, #ddd1c6 70%, #cfc0b2);
+  font-family: var(--serif);
+}
+.sb-game {
   display: flex;
   flex-direction: column;
   width: 100%;
   height: 100dvh;
   overflow: hidden;
-  background: var(--grit), radial-gradient(80% 90% at 38% 40%, #ece3da, #ddd1c6 70%, #cfc0b2);
-  font-family: var(--serif);
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -65,9 +68,16 @@
   gap: 1.5px;
   width: 100%;
   height: 100%;
-  padding: 3.5px;
+  padding: 1.5px;
   border-radius: 9px;
-  background: var(--brass);
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#a87c3a, #dcb97a, #a87c3a) calc(33.333% - 1.5px) 0 / 4px 100% no-repeat,
+    linear-gradient(#a87c3a, #dcb97a, #a87c3a) calc(66.667% - 0.5px) 0 / 4px 100% no-repeat,
+    linear-gradient(90deg, #a87c3a, #dcb97a, #a87c3a) 0 calc(33.333% - 1.5px) / 100% 4px no-repeat,
+    linear-gradient(90deg, #a87c3a, #dcb97a, #a87c3a) 0 calc(66.667% - 0.5px) / 100% 4px no-repeat,
+    linear-gradient(#cbbbab, #cbbbab) padding-box,
+    var(--brass) border-box;
   overflow: hidden;
   outline: none;
 }
@@ -471,7 +481,7 @@
     gap: 14px;
   }
   .sb-frame {
-    --all: min(100vw - 24px, 100dvh - 392px);
+    --all: min(100vw - 24px, 100dvh - 482px);
   }
   .sb-side {
     flex: 1;
@@ -612,6 +622,31 @@
   }
   .sb-words p {
     font-size: 15px;
+  }
+}
+/* Behind the first page. */
+.sb-peek {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  align-items: center;
+  padding-left: 3%;
+}
+.sb-peek .sb-frame {
+  --all: min(47vw, 100dvh - 110px);
+}
+.sb-peek button {
+  opacity: 1 !important;
+}
+@media (max-aspect-ratio: 1/1) {
+  .sb-peek {
+    align-items: start;
+    justify-items: center;
+    padding: 14px 0 0;
+  }
+  .sb-peek .sb-frame {
+    --all: min(100vw - 40px, 44dvh);
   }
 }
 @media (prefers-reduced-motion: reduce) {

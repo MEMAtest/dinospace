@@ -98,11 +98,8 @@
 .ct-player b {
   font: 600 20px/1.1 var(--serif);
 }
-.ct-player:has(.ct-taken:empty) b {
+.ct-player:not(:has(.ct-taken)) b {
   grid-row: 1 / span 2;
-}
-.ct-taken:empty {
-  display: none;
 }
 .ct-taken {
   grid-column: 2 / span 2;
@@ -117,6 +114,13 @@
 }
 .ct-taken img[data-new] {
   margin-left: -3px;
+}
+/* His cross or his ring. */
+.ct-taken .ct-mark {
+  width: 32px;
+  height: 32px;
+  margin: -3px 0 0 -2px;
+  filter: drop-shadow(0 1px 1px #5a3c22a0);
 }
 .ct-dots {
   display: flex;
@@ -183,6 +187,7 @@
 }
 .ct-card .ow {
   flex: none;
+  margin-top: auto;
   padding: 10px 16px 0;
 }
 .ct-card[data-ask] .ow {

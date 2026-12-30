@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, Grid3x3, Volume2, VolumeX } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
 import { useWholeTaps } from '../../shared/useWholeTaps.js';
@@ -11,7 +11,9 @@ import LandMap, { LandStars } from './LandMap.jsx';
 import { goTo, readLands, writeLands } from './landPlan.js';
 import { LANDS } from './tableLands.js';
 import OwlTalk from '../../shared/OwlTalk.jsx';
+import SideCard from '../../shared/fine/SideCard.jsx';
 import SudokuBig from '../sudoku/SudokuBig.jsx';
+import SudokuPeek from '../sudoku/SudokuPeek.jsx';
 import { LEVELS, readBig, keepGame, writeBig } from '../sudoku/sudokuPlan.js';
 import PlayMenu from './PlayMenu.jsx';
 import { readModes, writeMode } from './playModes.js';
@@ -20,12 +22,17 @@ import { boardIds, createTableWorld } from './tableWorld.js';
 import { useTable } from './useTable.js';
 import './gamesTable.css';
 
+const BOYS = { amari: 'Amari', askia: 'Askia' };
 const NAMES = { row: 'Tic-Tac-Toe', grid: 'Sudoku' };
 const FOUR = ['duck', 'frog', 'heart', 'rocket'].map((id) => `/art/things/${id}.webp`);
 const HARD = ['Easy', 'Medium', 'Hard'];
 // A little picture of the big Sudoku for its card.
 const BIG = `data:image/svg+xml,${encodeURIComponent(
-  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='4' y='4' width='92' height='92' rx='12' fill='#6d3d27'/><rect x='11' y='11' width='78' height='78' rx='4' fill='#fffdf5'/><path d='M37 11V89M63 11V89M11 37H89M11 63H89' stroke='#4b2a1a' stroke-width='2.6'/><g font-family='system-ui,sans-serif' font-size='21' font-weight='700' text-anchor='middle' fill='#26201b'><text x='24' y='31.500'>5</text><text x='76' y='31.500'>9</text><text x='50' y='57.500'>7</text><text x='24' y='83.500'>2</text><g fill='#1859d1'><text x='50' y='31.500'>3</text><text x='76' y='57.500'>4</text><text x='50' y='83.500'>8</text></g></g></svg>`,
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='4' y='4' width='92' height='92' rx='12' fill='#d9ccbf'/><rect x='11' y='11' width='78' height='78' rx='4' fill='#f7f0e8'/><path d='M37 11V89M63 11V89M11 37H89M11 63H89' stroke='#b98a43' stroke-width='2.6'/><g font-family='Georgia,serif' font-size='21' font-weight='700' text-anchor='middle' fill='#26201b'><text x='24' y='31.500'>5</text><text x='76' y='31.500'>9</text><text x='50' y='57.500'>7</text><text x='24' y='83.500'>2</text><g fill='#95601a'><text x='50' y='31.500'>3</text><text x='76' y='57.500'>4</text><text x='50' y='83.500'>8</text></g></g></svg>`,
+)}`;
+// A cross of brass and a ring of ivory.
+const MARKS = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='a' x2='1' y2='1'><stop stop-color='#efcf8f'/><stop offset='.5' stop-color='#b98a43'/><stop offset='1' stop-color='#8a5f22'/></linearGradient><linearGradient id='b' x2='1' y2='1'><stop stop-color='#fffaf0'/><stop offset='1' stop-color='#d3bf9f'/></linearGradient></defs><g fill='none' stroke-width='13' stroke-linecap='round'><circle cx='66' cy='64' r='20' stroke='#8d765a'/><circle cx='66' cy='62' r='20' stroke='url(#b)'/><path d='M14 16L48 50M48 16L14 50' stroke='#6d4a18'/><path d='M14 14L48 48M48 14L14 48' stroke='url(#a)'/></g></svg>`,
 )}`;
 const ARROWS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: 'up', ArrowDown: 'down' };
 
@@ -51,6 +58,7 @@ function Game(props) {
     onPhaseChange,
   } = props;
   const little = !bigKid,
+    { look } = mode,
     ids = useMemo(() => boardIds(kind), [kind]),
     reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
   const host = useRef(null),
@@ -83,6 +91,7 @@ function Game(props) {
         reduced,
         ids,
         land: LANDS[land],
+        fine: kind !== 'sudoku' && look === 'classic',
         who: playerId === 'askia' ? 'askia' : 'amari',
         onLost: () => setBroken(true),
       });
@@ -106,7 +115,7 @@ function Game(props) {
       delete canvas.table;
       canvas.remove();
     };
-  }, [ids, land, onOwl, playerId, reduced]);
+  }, [ids, kind, land, look, onOwl, playerId, reduced]);
 
   const { ui, open, peek, prepare, act, next, ask } = useTable({
       kind,
@@ -126,7 +135,9 @@ function Game(props) {
   // First the page where he chooses, and then his game.
   const home = ids[0],
     row = home === 'row',
-    guided = mode.help && (!row || mode.who === 'dino');
+    guided = mode.help && (!row || mode.who === 'dino'),
+    fine = row ? look === 'classic' : mode.who === 'big',
+    waits = mode.who === 'big' ? readBig(playerId).games[mode.level] : ui.waits;
   useEffect(() => {
     if (ready) queueMicrotask(() => (playing ? open(home) : peek(home)));
   }, [home, open, peek, playing, ready]);
@@ -145,7 +156,17 @@ function Game(props) {
           wide = width > height,
           rest = tray.current?.getBoundingClientRect(),
           card = box.querySelector('.pm'),
-          bird = owlBox.current?.getBoundingClientRect();
+          bird = owlBox.current?.getBoundingClientRect(),
+          table = box.querySelector('.ct-card')?.getBoundingClientRect(),
+          end = box.getBoundingClientRect();
+        if (table) {
+          world.current?.under(
+            wide
+              ? { bottom: 0.04, top: 0.04, left: 0.02, right: (end.right - table.left + 12) / width }
+              : { bottom: (end.bottom - table.top + 10) / height, top: 0.03, left: 0.02, right: 0.02 },
+          );
+          return;
+        }
         if (card) {
           world.current?.under(
             wide
@@ -281,12 +302,32 @@ function Game(props) {
       else ask();
     };
 
+  const owlSays = (
+    <OwlTalk
+      picture={faces[2]}
+      owl={ui.owl ?? (!soundOn && talk.words ? { text: talk.words } : null)}
+      onOwl={() => {
+        touched();
+        setHint(act('owl') ?? null);
+      }}
+      onBack={() => act('undo')}
+      onKeep={() => act('keep')}
+    />
+  );
+  const names = [BOYS[playerId] ?? 'You', mode.who === 'dino' ? 'Dino' : playerId === 'askia' ? 'Amari' : 'Askia'];
+
   return (
-    <div className="gt-game" data-board-focus="" data-open={ui.open ?? 'none'} data-ready-game={ready || undefined}>
+    <div
+      className="gt-game"
+      data-board-focus=""
+      data-open={ui.open ?? 'none'}
+      data-ready-game={ready || undefined}
+      data-fine={fine || undefined}
+    >
       <header className="little-focus-header game-back-bar">
         <GameBackButton onClick={playing ? () => onPlaying(false) : onBack} label={playing ? 'Back to the start' : 'Back'} />
         <h1 className="sr-only">{NAMES[home]}</h1>
-        {two && (
+        {two && !fine && (
           <p className="gt-turns" role="img" aria-label={ui.turn === 2 ? 'The other one plays now' : 'You play now'}>
             {[1, 2].map((n) => (
               <span key={n} data-now={ui.turn === n || undefined} data-side={n} data-game={ui.open}>
@@ -295,10 +336,12 @@ function Game(props) {
             ))}
           </p>
         )}
-        <button type="button" className="gt-here" onClick={showMap} aria-label={`${LANDS[land].name}. Open the map`}>
-          <img src={LANDS[land].icon} alt="" draggable={false} />
-          <LandStars n={ui.stars[land]} />
-        </button>
+        {!(fine && !row) && (
+          <button type="button" className="gt-here" onClick={showMap} aria-label={`${LANDS[land].name}. Open the map`}>
+            <img src={LANDS[land].icon} alt="" draggable={false} />
+            <LandStars n={ui.stars[land]} />
+          </button>
+        )}
         <button
           type="button"
           className="gt-round"
@@ -329,6 +372,7 @@ function Game(props) {
           </p>
         )}
         <i ref={hand} className="gt-mark" aria-hidden="true" />
+        {!playing && ready && !broken && !row && fine && <SudokuPeek game={waits} />}
         {!playing && ready && !broken && (
           <PlayMenu
             title={NAMES[home]}
@@ -362,29 +406,55 @@ function Game(props) {
               onMode({ help });
             }}
             owl={faces[2]}
-            resume={mode.who === 'big' ? Boolean(readBig(playerId).games[mode.level]) : Boolean(ui.waits)}
+            looks={
+              row
+                ? [
+                    { id: 'classic', name: 'Brass and ivory', picture: MARKS },
+                    { id: 'toy', name: 'Toys', picture: '/art/things/rocket.webp' },
+                  ]
+                : null
+            }
+            look={look}
+            onLook={(next) => {
+              playSfx?.('tap');
+              onMode({ look: next });
+            }}
+            resume={Boolean(waits)}
             onPlay={() => begin(false)}
             onNew={() => begin(true)}
           />
         )}
-        {playing && (
+        {playing && !(fine && row) && (
           <button type="button" className="gt-ask" disabled={!ready} onClick={ask} aria-label="Hear it again">
             <span aria-hidden="true">👂</span>
             <Volume2 aria-hidden="true" />
           </button>
         )}
-        {playing && guided && !ui.end && (
+        {playing && fine && row && ready && (
+          <SideCard
+            icon={<Grid3x3 aria-hidden="true" />}
+            title="Tic-Tac-Toe"
+            note={mode.who === 'dino' ? HARD[mode.level] : null}
+            ask={Boolean(ui.owl?.ask)}
+            owl={guided}
+            players={[2, 1].map((n) => ({
+              side: n === 2 ? 'b' : 'w',
+              name: names[n - 1],
+              face: n === 1 ? faces[3] : faces[mode.who === 'dino' ? 0 : 1],
+              now: ui.turn === n && !ui.end,
+              thinking: n === 2 && mode.who === 'dino' && ui.turn === 2 && !ui.end,
+              extra: ui.faces[n - 1]
+                ? [<img key="mark" className="ct-mark" src={ui.faces[n - 1]} alt="" draggable={false} />]
+                : [],
+              extraName: n === 1 ? 'crosses' : 'rings',
+            }))}
+          >
+            {guided && !ui.end && owlSays}
+          </SideCard>
+        )}
+        {playing && guided && !ui.end && !(fine && row) && (
           <div ref={owlBox} className="gt-owl" data-side={row ? 'right' : 'left'}>
-            <OwlTalk
-              picture={faces[2]}
-              owl={ui.owl ?? (!soundOn && talk.words ? { text: talk.words } : null)}
-              onOwl={() => {
-                touched();
-                setHint(act('owl') ?? null);
-              }}
-              onBack={() => act('undo')}
-              onKeep={() => act('keep')}
-            />
+            {owlSays}
           </div>
         )}
         {ui.end && ui.how && (
@@ -486,7 +556,7 @@ function Journey(props) {
     );
   return (
     <Game
-      key={land}
+      key={`${land}-${mode.look}`}
       {...props}
       land={land}
       playing={playing}
