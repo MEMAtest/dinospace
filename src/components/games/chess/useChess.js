@@ -8,7 +8,7 @@ import { MENU, SAY } from './chessWords.js';
 import { puzzleGame } from './puzzle.js';
 import { questGame } from './quest.js';
 
-const CLEAR = { end: false, how: null, turn: 0, back: false, goal: null, owl: null, thinking: false, lost: null };
+const CLEAR = { end: false, how: null, turn: 0, back: false, goal: null, owl: null, thinking: false, lost: null, said: null };
 const view = (save, little) => ({
   done: Object.fromEntries(islandsFor(little).map((id) => [id, doneOn(save, id)])),
   next: nextIsland(save, little),

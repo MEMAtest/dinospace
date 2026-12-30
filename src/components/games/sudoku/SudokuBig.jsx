@@ -1,17 +1,32 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { Check, Clock, Eraser, Home, Lightbulb, NotebookPen, Pencil, Play, Undo2, Volume2, VolumeX, X } from 'lucide-react';
+import {
+  Check,
+  Clock,
+  Eraser,
+  Home,
+  Lightbulb,
+  NotebookPen,
+  Pencil,
+  Play,
+  Trophy,
+  Undo2,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
 import { LEVELS, clock } from './sudokuPlan.js';
 import { SEES, clashesIn, colOf, rowOf } from './sudokuSolve.js';
 import { useSudoku } from './useSudoku.js';
+import '../../shared/fine/fine.css';
 import './sudokuBig.css';
 
 const NINE = [1, 2, 3, 4, 5, 6, 7, 8, 9],
   WAYS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -9, ArrowDown: 9 };
 
 // The big Sudoku, for grown-ups and for children who have grown into it.
-export default function SudokuBig({ playerId, level, help, owl, soundOn, onToggleSound, playSfx, onHome }) {
+export default function SudokuBig({ playerId, level, help, soundOn, onToggleSound, playSfx, onHome }) {
   const table = useSudoku({ playerId, level, help, playSfx }),
     { game, secs, answer, at, noting, tip, end, soft } = table,
     board = useRef(null);
@@ -42,17 +57,10 @@ export default function SudokuBig({ playerId, level, help, owl, soundOn, onToggl
   };
   const words = tip ? tip.words : help && !end ? table.nudge : '';
   return (
-    <div className="sb-game" data-board-focus="" data-open="big" onKeyDown={keys} {...steady}>
+    <div className="sb-game" data-board-focus="" data-open="big" data-fine="" onKeyDown={keys} {...steady}>
       <header className="little-focus-header game-back-bar">
         <GameBackButton onClick={onHome} label="Back to the start" />
         <h1 className="sr-only">Sudoku</h1>
-        <p className="sb-facts">
-          <b>{LEVELS[level]}</b>
-          <span>
-            <Clock aria-hidden="true" />
-            {clock(secs)}
-          </span>
-        </p>
         <button
           type="button"
           className="sb-round"
@@ -107,14 +115,10 @@ export default function SudokuBig({ playerId, level, help, owl, soundOn, onToggl
           </div>
         </div>
         <aside className="sb-side">
-          <div className="sb-owl" data-on={help || tip ? '' : undefined}>
-            {(help || tip) && (
-              <button type="button" className="sb-bird" onClick={table.hint} aria-label="Ask the owl">
-                {owl && <img src={owl} alt="" draggable={false} />}
-              </button>
-            )}
-            {words && (
+          <div className="sb-head">
+            {words ? (
               <div className="sb-words" role="status">
+                <Lightbulb aria-hidden="true" />
                 <p>{words}</p>
                 {tip && (
                   <span>
@@ -128,30 +132,22 @@ export default function SudokuBig({ playerId, level, help, owl, soundOn, onToggl
                   </span>
                 )}
               </div>
+            ) : (
+              <h2 aria-hidden="true">Sudoku</h2>
             )}
           </div>
-          <div className="sb-tools" role="group" aria-label="Tools">
-            <button type="button" onClick={table.undo} disabled={!game.past.length || Boolean(end)}>
-              <Undo2 aria-hidden="true" />
-              Undo
-            </button>
-            <button type="button" onClick={table.erase} disabled={at === null || Boolean(game.given[at])}>
-              <Eraser aria-hidden="true" />
-              Erase
-            </button>
-            <button type="button" aria-pressed={noting} onClick={table.flip}>
-              <Pencil aria-hidden="true" />
-              Notes
-            </button>
-            <button type="button" onClick={table.fill} disabled={Boolean(end)}>
-              <NotebookPen aria-hidden="true" />
-              All notes
-            </button>
+          <div className="sb-facts">
+            <b>{LEVELS[level]}</b>
+            <span>
+              <Clock aria-hidden="true" />
+              {clock(secs)}
+            </span>
             <button type="button" className="sb-hint" onClick={table.hint} disabled={Boolean(end)}>
               <Lightbulb aria-hidden="true" />
               Hint
             </button>
           </div>
+          <hr />
           <div className="sb-keys" role="group" aria-label="Numbers" data-noting={noting || undefined}>
             {NINE.map((n) => (
               <button
@@ -167,10 +163,29 @@ export default function SudokuBig({ playerId, level, help, owl, soundOn, onToggl
               </button>
             ))}
           </div>
+          <hr />
+          <div className="sb-tools" role="group" aria-label="Tools">
+            <button type="button" aria-pressed={noting} onClick={table.flip}>
+              <Pencil aria-hidden="true" />
+              Notes
+            </button>
+            <button type="button" onClick={table.fill} disabled={Boolean(end)}>
+              <NotebookPen aria-hidden="true" />
+              All notes
+            </button>
+            <button type="button" onClick={table.erase} disabled={at === null || Boolean(game.given[at])}>
+              <Eraser aria-hidden="true" />
+              Erase
+            </button>
+            <button type="button" onClick={table.undo} disabled={!game.past.length || Boolean(end)}>
+              <Undo2 aria-hidden="true" />
+              Undo
+            </button>
+          </div>
         </aside>
         {end && (
           <section className="sb-end" aria-label="Finished">
-            <span aria-hidden="true">🏆</span>
+            <Trophy aria-hidden="true" />
             <h2>{end.record ? 'A new best time!' : 'Well done!'}</h2>
             <dl>
               <div>

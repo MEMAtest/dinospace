@@ -12,6 +12,7 @@ import { CHESS_LINES, SAY } from './chessWords.js';
 import { createChessWorld } from './chessWorld.js';
 import { useBoardTouch } from './useBoardTouch.js';
 import { useChess } from './useChess.js';
+import '../../shared/fine/fine.css';
 import './chessLand.css';
 
 const NAMES = {
@@ -157,8 +158,7 @@ function Land({
         const seen = (name) => box.querySelector(name)?.getBoundingClientRect();
         if (atMenu || real) {
           const card = box.querySelector('.pm'),
-            sides = seen('.ct-left')?.width ?? 0,
-            [above, below] = ['b', 'w'].map((one) => seen(`.ct-player[data-side='${one}']`)),
+            table = seen('.ct-card'),
             end = box.getBoundingClientRect();
           if (atMenu)
             world.current?.under(
@@ -166,14 +166,12 @@ function Land({
                 ? { bottom: 0.05, top: 0.05, left: 0.02, right: ((card?.offsetWidth ?? 0) + width * 0.03 + 24) / width }
                 : { bottom: ((card?.offsetHeight ?? 0) + 24) / height, top: 0.03, left: 0.03, right: 0.03 },
             );
-          else if (width > height) world.current?.under({ bottom: 0.025, top: 0.025, left: sides / width, right: sides / width });
           else
-            world.current?.under({
-              bottom: (end.bottom - (below?.top ?? end.bottom)) / height,
-              top: ((above?.bottom ?? end.top) - end.top) / height,
-              left: 0.02,
-              right: 0.02,
-            });
+            world.current?.under(
+              width > height
+                ? { bottom: 0.03, top: 0.03, left: 0.015, right: (end.right - (table?.left ?? end.right) + 10) / width }
+                : { bottom: (end.bottom - (table?.top ?? end.bottom) + 8) / height, top: 0.02, left: 0.015, right: 0.02 },
+            );
           return;
         }
         if (!ui.open)
@@ -310,6 +308,7 @@ function Land({
       data-open={ui.open ?? 'map'}
       data-kind={ui.open ? ui.kind : undefined}
       data-ready-game={ready || undefined}
+      data-fine={((atMenu || real) && mode.look === 'classic') || undefined}
     >
       <header className="little-focus-header game-back-bar">
         <GameBackButton onClick={back} label={atMenu ? 'Back' : ui.open && !real ? 'Back to the map' : 'Back to the start'} />
@@ -422,6 +421,7 @@ function Land({
           <ChessTable
             ui={withOwl && !soundOn && !ui.owl && talk.words ? { ...ui, owl: { text: talk.words } } : ui}
             mode={mode}
+            level={HARD[mode.level]}
             pictures={{ ...pictures.sets?.[mode.look], owl: pictures.owl }}
             me={pictures.me}
             them={pictures[mode.who]}

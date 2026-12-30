@@ -14,6 +14,7 @@ import {
 } from 'three';
 import { bake } from '../../little/games/train/trainModels.js';
 import { clamp, smooth } from '../dinos/stage.js';
+import { paper } from '../../shared/fine/stuff.js';
 import { slab } from './softShapes.js';
 
 export const WIDE = 6; // every board is as wide as this
@@ -24,6 +25,16 @@ const LOOKS = {
   grid: { frame: '#6d3fd6', a: '#ffffff', b: '#d9ccff', gap: 0.075, corner: 0.16 },
   chess: { frame: '#1f3a9e', a: '#fdf3dc', b: '#45a88d', gap: 0.02, corner: 0.05 },
 };
+// The lights on a board of stone: gold.
+export const GOLDEN = Object.freeze({
+  go: ['dot', '#e2b04e', 1],
+  take: ['ring', '#d8572f', 0.95],
+  pick: ['glow', '#ffffff', 1],
+  tip: ['glow', '#ffffff', 1],
+  last: ['tile', '#dca94a', 0.42],
+  bad: ['tile', '#d0412c', 0.72],
+  win: ['tile', '#e6b752', 0.75],
+});
 const RICH = '#ffbe2e';
 const LIGHTS = {
   go: ['dot', '#22c55e', 0.95],
@@ -52,25 +63,63 @@ const LOW = { r: 0.92, n: 0.9, b: 0.86, q: 0.84, k: 0.82 };
 export function createBoard(stage, pieces, id, gold, dress = null, skin = null) {
   const { k, solid, glow, own, reduced } = stage,
     look = { ...LOOKS[id], ...skin },
+    lit = { ...LIGHTS, ...skin?.lights },
     root = new Group(),
     floor = new Group(),
     lights = new Group(),
     here = new Map(), // place → piece
     leaving = new Set(),
     shapes = {
-      dot: own(new CircleGeometry(0.2, 24)),
+      dot: own(new CircleGeometry(skin?.lights ? 0.15 : 0.2, 32)),
       ring: own(new RingGeometry(0.36, 0.46, 32)),
-      tile: own(new BoxGeometry(0.94, 0.02, 0.94)),
+      tile: own(new BoxGeometry(skin?.lights ? 1 : 0.94, 0.02, skin?.lights ? 1 : 0.94)),
+      glow: own(new PlaneGeometry(1.3, 1.3).rotateX(-Math.PI / 2)),
     },
     paints = Object.fromEntries(
-      Object.entries(LIGHTS).map(([name, [, color, opacity]]) => [
+      Object.entries(lit).map(([name, [shape, color, opacity]]) => [
         name,
-        own(new MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false })),
+        own(
+          new MeshBasicMaterial({
+            color,
+            transparent: true,
+            opacity,
+            depthWrite: false,
+            map: shape === 'glow' ? glowing() : null,
+          }),
+        ),
       ]),
     );
-  paints.way = own(new MeshBasicMaterial({ color: '#19c35a', transparent: true, opacity: 0.86, depthWrite: false }));
-  paints.wayTile = own(new MeshBasicMaterial({ color: '#5fe08c', transparent: true, opacity: 0.78, depthWrite: false }));
+  paints.way = own(new MeshBasicMaterial({ color: look.way ?? '#19c35a', transparent: true, opacity: 0.86, depthWrite: false }));
+  paints.wayTile = own(
+    new MeshBasicMaterial({
+      color: look.way ? '#e8bb5c' : '#5fe08c',
+      transparent: true,
+      opacity: look.way ? 0.6 : 0.78,
+      depthWrite: false,
+    }),
+  );
   let way = null;
+  // A square of gold that shines a little over its edge.
+  function glowing() {
+    return own(
+      paper(256, 256, (g, w) => {
+        const e = w * (0.15 / 1.3);
+        g.shadowColor = 'rgba(255,205,96,1)';
+        g.shadowBlur = e * 0.95;
+        g.fillStyle = 'rgba(226,168,62,.86)';
+        g.fillRect(e, e, w - e * 2, w - e * 2);
+        g.shadowBlur = 0;
+        const soft = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w * 0.55);
+        soft.addColorStop(0, 'rgba(120,74,16,.55)');
+        soft.addColorStop(1, 'rgba(255,214,120,.5)');
+        g.fillStyle = soft;
+        g.fillRect(e, e, w - e * 2, w - e * 2);
+        g.lineWidth = 5;
+        g.strokeStyle = '#ffe9ae';
+        g.strokeRect(e + 2, e + 2, w - e * 2 - 4, w - e * 2 - 4);
+      }),
+    );
+  }
   shapes.dot.rotateX(-Math.PI / 2);
   shapes.ring.rotateX(-Math.PI / 2);
   root.add(floor, lights);
@@ -202,11 +251,11 @@ export function createBoard(stage, pieces, id, gold, dress = null, skin = null) 
   function light(list) {
     lights.clear();
     list.forEach(([i, name], n) => {
-      const [shape] = LIGHTS[name],
+      const [shape] = lit[name],
         one = new Mesh(shapes[shape], paints[name]);
-      one.position.copy(spot(i, shape === 'tile' ? 0.012 : 0.05 + n * 0.0004));
+      one.position.copy(spot(i, shape === 'tile' || shape === 'glow' ? 0.012 : 0.05 + n * 0.0004));
       one.scale.setScalar(cell);
-      one.renderOrder = shape === 'tile' ? 1 : 2;
+      one.renderOrder = shape === 'tile' || shape === 'glow' ? 1 : 2;
       one.userData.beat =
         name === 'go' || name === 'take' || name === 'get' || name === 'gap' || name === 'melt' || name === 'tip';
       lights.add(one);

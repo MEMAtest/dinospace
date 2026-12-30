@@ -84,6 +84,7 @@ export function chessGame(ctx) {
       turn: over ? 0 : game.turn() === 'w' ? 1 : 2,
       back: moves().length > 0,
       lost: { w: takenFrom(game, 'w'), b: takenFrom(game, 'b') },
+      said: game.history().map((text) => ({ text })),
       thinking: !over && !slip && !mine(),
     });
   }

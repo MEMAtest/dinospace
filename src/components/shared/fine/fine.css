@@ -1,0 +1,169 @@
+@font-face {
+  font-family: 'Fine Serif';
+  src: url('../../../assets/fonts/fine-serif-600.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* The quiet look of the real board games: plaster, stone and brass. Everything inside `data-fine` wears it. */
+[data-fine] {
+  --fine-ink: #2b2119;
+  --fine-soft: #7a6654;
+  --fine-line: #cdbbaa;
+  --fine-paper: #f1e9e1;
+  --fine-brass: #a87c3a;
+  --fine-dark: #4d3520;
+  --serif: 'Fine Serif', 'Source Serif 4', 'Noto Serif', Georgia, serif;
+  color: var(--fine-ink);
+}
+.cl-game[data-fine],
+.gt-game[data-fine] {
+  background: #e3d8ce;
+  color: var(--fine-ink);
+}
+[data-fine] .little-focus-header {
+  min-height: 60px;
+  background: linear-gradient(#f3ece5, #ebe2d9);
+  border: 0;
+  border-bottom: 1px solid #cfc0b1;
+  box-shadow: 0 1px 0 #fffaf4 inset;
+}
+[data-fine] .game-back-bar button {
+  border: 1px solid var(--fine-line);
+  background: linear-gradient(#fbf7f2, #ece2d7);
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 3px 8px #5a3c2230;
+  color: var(--fine-ink);
+  font-family: var(--serif);
+  text-shadow: none;
+}
+/* The first page. */
+[data-fine] .pm {
+  border: 1px solid #d5c5b5;
+  border-radius: 26px;
+  background: linear-gradient(#f6f0ea, #ece2d9);
+  box-shadow:
+    0 1px 0 #fff inset,
+    0 26px 60px #4a2f1a45;
+  color: var(--fine-ink);
+}
+[data-fine] .pm h2,
+[data-fine] .pm b,
+[data-fine] .pm button {
+  font-family: var(--serif);
+  font-weight: 600;
+}
+[data-fine] .pm h2 {
+  font-size: clamp(34px, 7vmin, 58px);
+  letter-spacing: -0.01em;
+}
+[data-fine] .pm h2::after {
+  content: '';
+  display: block;
+  width: 62px;
+  height: 3px;
+  margin-top: 12px;
+  background: linear-gradient(90deg, #8f6526, #d9b26a);
+}
+[data-fine] .pm-games button {
+  border-radius: 18px;
+  background: linear-gradient(#fffdfa, #f3eae1);
+  box-shadow:
+    inset 0 0 0 1px #d8c9ba,
+    0 6px 14px #5a3c2218;
+}
+[data-fine] .pm-games [aria-pressed='true'] {
+  background: linear-gradient(#fffaf0, #f4e6cd);
+  box-shadow:
+    inset 0 0 0 2.5px #b98a43,
+    0 8px 18px #7a521e33;
+}
+[data-fine] .pm-games svg {
+  background: linear-gradient(#c8984f, #8c6124);
+  border-color: #fffaf2;
+}
+[data-fine] .pm-levels,
+[data-fine] .pm-looks {
+  border-radius: 18px;
+  background: #ded1c4;
+  box-shadow: 0 1px 3px #4a2f1a30 inset;
+}
+[data-fine] .pm-levels button,
+[data-fine] .pm-looks button {
+  border-radius: 14px;
+}
+[data-fine] .pm-levels u {
+  background: #bca995;
+}
+[data-fine] .pm-levels u[data-on] {
+  background: #7d6348;
+}
+[data-fine] .pm-levels [aria-pressed='true'],
+[data-fine] .pm-looks [aria-pressed='true'] {
+  background: linear-gradient(#fffdf9, #f5ece2);
+  box-shadow:
+    0 0 0 1.5px #b98a43,
+    0 4px 10px #4a2f1a2e;
+}
+[data-fine] .pm-levels [aria-pressed='true'] u[data-on] {
+  background: #b07f36;
+}
+[data-fine] .pm-owl {
+  border-radius: 18px;
+  background: linear-gradient(#fbf6f0, #efe5da);
+  box-shadow: inset 0 0 0 1px #d8c9ba;
+}
+[data-fine] .pm-owl i {
+  background: #bfae9d;
+}
+[data-fine] .pm-owl[aria-checked='true'] i {
+  background: linear-gradient(#8c6124, #b98a43);
+}
+[data-fine] .pm .pm-play {
+  background: linear-gradient(#76552f, #4b3217);
+  color: #fff8ec;
+  box-shadow:
+    inset 0 1px 0 #ffe9bf66,
+    0 10px 22px #3a240f4d;
+}
+[data-fine] .pm .pm-new {
+  background: linear-gradient(#fffdfa, #f3eae1);
+  box-shadow: inset 0 0 0 1.5px #b9a48f;
+}
+[data-fine] .pm .pm-play,
+[data-fine] .pm .pm-new {
+  border-radius: 20px;
+}
+[data-fine] button:focus-visible {
+  outline: 3px solid #b98a43;
+  outline-offset: 2px;
+}
+/* The owl. */
+[data-fine] .ow p {
+  border: 1px solid #dccbb8;
+  border-radius: 20px;
+  background: #fffaf3;
+  box-shadow: 0 6px 16px #5a3c2224;
+  color: var(--fine-ink);
+  font-family: var(--serif);
+  font-weight: 600;
+}
+[data-fine] .ow p::after {
+  background: #fffaf3;
+  box-shadow: 1px 1px 0 #dccbb8;
+}
+[data-fine] .ow-ask button {
+  border-radius: 16px;
+  background: linear-gradient(#fffdfa, #f0e6da);
+  box-shadow:
+    inset 0 0 0 1.5px #b9a48f,
+    0 4px 10px #5a3c2220;
+  color: var(--fine-ink);
+  font-family: var(--serif);
+  font-weight: 600;
+}
+[data-fine] .ow-ask .ow-yes {
+  background: linear-gradient(#76552f, #4b3217);
+  box-shadow: 0 6px 14px #3a240f40;
+  color: #fff8ec;
+}

@@ -6,29 +6,37 @@ import { stagePad } from '../../shared/stagePad.js';
 import { createStage, fitView } from '../dinos/stage.js';
 import { buildCritter } from '../critters/critters.js';
 import { cloudTop, goldPaint } from '../gamestable/cloudTop.js';
-import { FRAME, HIGH, WIDE, createBoard } from '../gamestable/tableBoard.js';
+import { FRAME, GOLDEN, HIGH, WIDE, createBoard } from '../gamestable/tableBoard.js';
 import { createPieces } from '../gamestable/tablePieces.js';
 import { snapThing } from '../worldquest/questModels.js';
-import { classicBoard, classicPieces, classicTable } from './classicSet.js';
+import { plasterTable } from '../../shared/fine/slabs.js';
+import { fineStuff } from '../../shared/fine/stuff.js';
+import { RIM, fineBoard } from './fineBoard.js';
+import { finePieces } from './finePieces.js';
 import { buildDinoKing } from './dinoKing.js';
 import { buildKingdom, castleWall } from './kingdom.js';
 
 const HALF = WIDE / 2 + FRAME,
   FOV = 30,
-  ROOM = { top: '#0d2b30', low: '#12393c', fog: '#0c282c', air: ['#fff2dc', '#5d5148', 1.7], sun: ['#ffe6bd', 2.6] };
+  ROOM = { top: '#e3d8ce', low: '#e3d8ce', fog: '#d9ccc0', air: ['#fbf6f2', '#c9b9ab', 2.3], sun: ['#fff3e6', 1.4] };
 
 export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, onLost } = {}) {
   const stage = createStage(canvas, { calm: true, reduced, onLost, reach: 9, tick: (dt, clock) => tick(dt, clock) }),
     { scene, camera, k, solid, glow } = stage,
     gold = goldPaint(stage),
     pieces = createPieces(stage, gold),
-    // Two boards: the castle with the toy pieces, and the wooden one with the classic pieces.
-    turned = classicPieces(stage),
+    // Two boards: the castle with the toy pieces, and the one of stone and brass with the classic pieces.
+    stuff = fineStuff(stage),
+    turned = finePieces(stage, stuff),
     boards = {
       toy: createBoard(stage, pieces, 'chess', gold, castleWall),
-      classic: createBoard(stage, turned, 'chess', gold, null, { make: wooden }),
+      classic: createBoard(stage, turned, 'chess', gold, null, {
+        make: () => [fineBoard(stage, stuff, { wide: WIDE, high: HIGH })],
+        lights: GOLDEN,
+        way: '#b9791b',
+      }),
     },
-    table = classicTable(stage, HIGH - 0.43),
+    table = plasterTable(stage, HIGH - 0.42, { wide: WIDE + RIM * 2 }),
     kingdom = buildKingdom(stage, pieces, gold, ids),
     place = cloudTop(stage, gold, { edge: HALF + 0.9 }),
     free = { bottom: 0.03, top: 0.03, left: 0.02, right: 0.02 };
@@ -39,16 +47,15 @@ export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, 
     one.appear(false, true);
   });
   scene.add(table);
-  function wooden() {
-    const { group, face } = classicBoard(stage, { wide: WIDE, frame: FRAME, high: HIGH });
-    return [bake(group, solid, glow), face];
-  }
   let board = boards.toy,
     room = null;
   // The clouds, or the table in a quiet room.
   function around(next) {
     if (room === next) return;
     room = next;
+    // The real board is seen from further away, through a longer lens.
+    camera.fov = next === 'room' ? 21 : FOV;
+    camera.updateProjectionMatrix();
     place.show(next === 'clouds');
     table.visible = next === 'room';
     if (next === 'room') stage.sky('room', ROOM);
@@ -94,13 +101,21 @@ export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, 
     } else {
       // On a small screen a big board needs all the room there is: there the wall may go to the very edge.
       const real = open === 'real' || open === 'menu',
+        fine = room === 'room',
         tight = !real && board.size() === 8 && Math.min(width, height) < 480,
         more = tight ? -0.3 : 0.2;
-      for (const x of [-HALF - more, HALF + more]) for (const z of [-HALF, HALF + more]) points.push(new Vector3(x, 0, z));
-      // What stands in the last row must not be cut off, and the towers neither.
-      if (!tight && !real) for (const x of [-HALF, HALF]) points.push(new Vector3(x, 1.95, -HALF));
-      for (const x of [-1, 1])
-        points.push(new Vector3(x * WIDE * 0.45, board.size() === 8 ? 1.35 : 1.75, -WIDE * (real ? 0.47 : 0.42)));
+      if (fine) {
+        const [side, far] = [WIDE / 2 + RIM, WIDE / 2 + RIM];
+        for (const x of [-side - 0.7, side + 0.1])
+          points.push(new Vector3(x, HIGH - 0.4, far + 0.15), new Vector3(x, HIGH, -far));
+        for (const x of [-1, 1]) points.push(new Vector3(x * WIDE * 0.42, 1.5, -WIDE * 0.44));
+      } else {
+        for (const x of [-HALF - more, HALF + more]) for (const z of [-HALF, HALF + more]) points.push(new Vector3(x, 0, z));
+        // What stands in the last row must not be cut off, and the towers neither.
+        if (!tight && !real) for (const x of [-HALF, HALF]) points.push(new Vector3(x, 1.95, -HALF));
+        for (const x of [-1, 1])
+          points.push(new Vector3(x * WIDE * 0.45, board.size() === 8 ? 1.35 : 1.75, -WIDE * (real ? 0.47 : 0.42)));
+      }
       if (open === 'battle') {
         const [x, z] = seat();
         points.push(new Vector3(x + 1.15, 0, z), new Vector3(x - 1.15, 0, z), new Vector3(x, 2.75, z));
@@ -111,17 +126,21 @@ export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, 
       mid: new Vector3(0, 0, 0),
       way: 0,
       lean: open
-        ? board.size() === 8 && height < 480
-          ? 1.16
-          : open === 'real' || open === 'menu'
-            ? 1.1
-            : 1.03
+        ? room === 'room'
+          ? height > width
+            ? 0.98
+            : 0.86
+          : board.size() === 8 && height < 480
+            ? 1.16
+            : open === 'real' || open === 'menu'
+              ? 1.1
+              : 1.03
         : width > height * 1.9
           ? 0.5
           : wideOne()
             ? 0.62
             : 0.78,
-      fov: FOV,
+      fov: camera.fov,
       aspect: width / height,
       free,
       from: 9,
