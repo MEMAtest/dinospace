@@ -589,6 +589,8 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **Home (both boys):** `src/components/home/cardFit.js` (pure, tested) picks the number of columns that gives the biggest pictures and keeps every card between 0.82 and 1.3 wide for its height. `useCardFit.js` measures the room and sets `--card-w` / `--card-h`. Do not give `.lh-games button` a fixed `vh` height again: that made thin strips on upright tablets and big screens.
 - **World Quest globe:** ten places sit beside the globe on a wide screen (3, 4, 3) and in two rows of five on an upright tablet. `setInset(bottom, right)` moves the globe out of the way.
 - **Train Builder chooser:** wide screens show Big Railway beside Missions / My own, with the eight lands as near-square pictures.
+- **World Quest quiz map** keeps 900:440. Its picture has `preserveAspectRatio="none"`, so the box must hold the shape; the place buttons are placed in per cent of it.
+- **World Quest rides** stand out of their cards by `--up`; the rows leave that much room, and a ride never takes a tap meant for the card above.
 - **Top bar:** `.game-back-bar` reaches both edges on every screen.
 
 ## v260: World Quest goes to Australia, China and the North Pole

@@ -1203,17 +1203,23 @@
     transition: none !important;
   }
 }
-/* Ten places: beside the globe on a wide screen, two rows of five under it on an upright tablet. */
-@media (orientation: landscape) and (min-height: 481px) {
+/* Ten places: beside the globe on a wide screen, two rows of five under it on an upright tablet.
+   A ride stands up out of its card by --up, and the rows leave that much room, so it never covers another place. */
+.wq-ride {
+  pointer-events: none;
+}
+@media (orientation: landscape) {
   .wq-dock {
+    --ride: min(20vh, 11vw);
+    --up: calc(var(--ride) * 0.45);
     inset: 0 0 0 auto;
     width: 50%;
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
     align-content: space-evenly;
     align-items: end;
-    gap: 0 clamp(8px, 1vw, 18px);
-    padding: clamp(34px, 7vmin, 80px) clamp(14px, 2vw, 40px) clamp(8px, 2vmin, 24px) 0;
+    gap: var(--up) clamp(6px, 1vw, 18px);
+    padding: calc(var(--up) + 4px) clamp(10px, 2vw, 40px) clamp(4px, 1.4vh, 20px) 0;
   }
   .wq-dock[data-flying] {
     translate: 110% 0;
@@ -1221,33 +1227,49 @@
   .wq-game .wq-place {
     grid-column: span 2;
     width: 100%;
+    padding-bottom: clamp(3px, 1vh, 12px);
   }
   .wq-game .wq-place:is(:nth-child(1), :nth-child(8)) {
     grid-column: 2 / span 2;
   }
   .wq-ride {
-    height: clamp(92px, min(23vmin, 11.6vw), 220px);
-    margin-top: clamp(-104px, -10vmin, -46px);
+    height: var(--ride);
+    margin: calc(var(--up) * -1) 0 -1vh;
   }
   .wq-place > b {
-    font-size: clamp(16px, min(3.8vmin, 1.95vw), 34px);
+    font-size: clamp(13px, min(3.6vh, 1.85vw), 34px);
+  }
+  .wq-game[data-little] .wq-dock {
+    --ride: min(17vh, 10vw);
   }
   .wq-pal {
-    width: min(100%, 14vmin);
+    width: min(100%, 12vh);
   }
 }
 @media (orientation: portrait) and (min-width: 600px) {
   .wq-dock {
+    --ride: 17vw;
+    --up: calc(var(--ride) * 0.45);
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
+    row-gap: calc(var(--up) + 4px);
   }
   .wq-game .wq-place {
     width: 100%;
+  }
+  .wq-ride {
+    height: var(--ride);
+    margin-top: calc(var(--up) * -1);
   }
   .wq-place > b {
     font-size: clamp(14px, 2.5vw, 26px);
   }
   .wq-pal {
     width: min(94%, 16vw);
+  }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .wq-dock {
+    --ride: 15vh;
   }
 }

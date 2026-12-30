@@ -113,10 +113,9 @@
   position: relative;
   align-self: center;
   justify-self: center;
-  width: 100%;
-  height: 100%;
-  min-height: 236px;
-  max-height: max(250px, 103vw);
+  /* The world keeps its true shape. The rest of the screen needs about 290px of height. */
+  aspect-ratio: 900 / 440;
+  width: min(100%, max(480px, (100dvh - 290px) * 2.045));
   border: clamp(2px, .55vmin, 6px) solid #bcf8ff;
   border-radius: clamp(20px, 4vmin, 48px);
   overflow: hidden;
@@ -285,7 +284,7 @@
   .quest-focus .quest-focus-prompt { grid-area: prompt; }
   .quest-focus .quest-hint { grid-area: clue; }
   .quest-focus .quest-tools { grid-area: actions; }
-  .quest-focus [data-quest-map] { min-height: 223px; }
+  .quest-focus [data-quest-map] { width: 100%; }
   .quest-focus .quest-tools button { font-size: .82rem; }
   .quest-focus .quest-focus-board .quest-route-card { padding: 5px; }
   .quest-focus .quest-focus-board .quest-route-map { width: min(100%, 48dvh); }
@@ -305,4 +304,8 @@
   .quest-focus .quest-investigation-question + .quest-answer-grid { gap: 4px; }
   .quest-focus .quest-investigation-question + .quest-answer-grid button { padding: 1px 4px; }
   .quest-focus[data-quest-locked=true] .quest-investigation-question { display: none; }
+}
+@media (max-width: 560px) and (orientation: portrait) {
+  /* On a small phone the places need a little more room between them. */
+  .quest-focus [data-quest-map] { aspect-ratio: auto; min-height: 236px; }
 }

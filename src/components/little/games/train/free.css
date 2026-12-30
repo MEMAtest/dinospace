@@ -9,7 +9,11 @@
 .tc-big b{position:absolute;left:3%;bottom:8%;padding:2px 18px;border-radius:99px;background:#fffef6;color:#24438f;font-size:clamp(22px,4.6vmin,42px);font-weight:900}
 .tc-main{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(8px,2vmin,18px);width:min(1100px,100%);margin:0 auto;padding:0 clamp(10px,2vw,20px) clamp(10px,2vmin,18px)}
 .tc-modes{flex:1.25;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.8vw,18px)}
-.tc-modes[data-resume]{grid-template-columns:1fr 1fr 1fr}
+/* Carry on: the whole little map, the green arrow, then the word. Nothing covers anything. */
+.tc-modes[data-resume]{grid-template:minmax(0,1fr) minmax(0,1fr)/1fr 1fr}
+.tc-mode.is-resume{grid-column:1/-1;flex-direction:row;justify-content:center;gap:clamp(8px,2vw,24px)}
+.tc-mode.is-resume img{flex:0 1 auto;width:auto;min-width:0;max-width:46%;height:100%;aspect-ratio:4/3}
+.tc-mode.is-resume i{position:static;translate:none;flex:none;width:clamp(48px,9vmin,84px);border-width:4px}
 .tc-lands{flex:2;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:clamp(8px,1.6vmin,16px)}
 .tc-mode,.tc-lands button{position:relative;display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0;padding:6px;gap:3px;border-radius:24px;background:#fff;border:4px solid #cfe0f5;box-shadow:0 5px 14px #29466a26;transition:transform .12s;color:#18304d}
 .tc-mode:active,.tc-lands button:active{transform:scale(.95)}
@@ -77,9 +81,7 @@
 .fr-lever button[aria-pressed=true]{background:#86efac;border-color:#16a34a;transform:scale(1.06)}
 @media (max-width:840px) and (orientation:portrait),(max-width:600px){
   .tc-modes{flex:1.2;grid-template-columns:1fr 1fr}
-  .tc-modes[data-resume]{grid-template-columns:1fr 1fr;grid-template-rows:1.15fr 1fr}
-  .tc-modes[data-resume] .is-resume{grid-column:1/-1}
-  .tc-modes[data-resume] .is-resume i{top:40%}
+  .tc-modes[data-resume]{flex:2.1}
   .tc-lands{flex:2.1}
   .fr-game{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;--tool:clamp(64px,17vw,84px)}
   .fr-side{display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 14px #29466a22}
@@ -89,9 +91,11 @@
   .fr-tools .is-go>svg{height:40%}
 }
 @media (min-width:601px) and (min-height:521px) and (orientation:landscape){
-  .tc-main{display:grid;grid-template-columns:1.9fr 1fr;grid-template-rows:2.15fr 1fr;width:min(1600px,100%);max-height:940px;margin:auto}
-  .tc-modes,.tc-modes[data-resume]{grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr)}
+  .tc-main{display:grid;grid-template-columns:1.9fr 1fr;grid-template-rows:minmax(0,1fr) auto;width:min(1600px,100%);max-height:940px;margin:auto}
+  .tc-modes{grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr)}
+  .tc-mode.is-resume img{height:auto;max-height:100%}
   .tc-lands{grid-column:1/-1;grid-template-columns:repeat(8,1fr);grid-template-rows:1fr}
+  .tc-lands img{flex:none;height:auto;aspect-ratio:1.05}
 }
 @media (max-width:480px){
   .tc-lands{flex:2.4;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
@@ -102,5 +106,9 @@
   .fr-side{grid-template-columns:var(--tool) var(--tool)}
   .tc-main{display:grid;grid-template-columns:1fr 1.15fr;grid-template-rows:1fr 1.7fr;width:100%}
   .tc-big{grid-row:1/3}
+  .tc-modes[data-resume]{grid-template:minmax(0,1fr)/1fr 1fr 1fr}
+  .tc-mode.is-resume{grid-column:auto;flex-direction:column;gap:3px}
+  .tc-mode.is-resume img{flex:1;width:100%;max-width:none;height:auto;aspect-ratio:auto}
+  .tc-mode.is-resume i{display:none}
 }
 @media (prefers-reduced-motion:reduce){.tc-screen *,.fr-game *{animation:none!important}}
