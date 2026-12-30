@@ -105,7 +105,7 @@ export const FAR_SCENERY = {
     put('bamboogrove', low ? 12 : 18, 3, 1.15, 0.5);
     put('stone', 8, 60, 0.6, 0.6);
     put('grass', low ? 16 : 26, 90, 0.8, 0.4);
-    sprinkle(at, ['grass', 'grass', 'bloom', 'grass'], low ? 18 : 30, 0.42);
+    sprinkle(at, ['grass', 'bloom', 'grass', 'stone', 'bloom', 'grass'], low ? 30 : 46, 0.45);
     // Mountains like green fingers, with the Great Wall running along in front.
     for (const [x, z, s, t] of [
       [-34, -50, 7.6, 0.2],
