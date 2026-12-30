@@ -109,7 +109,7 @@ export default {
       at: 'moon',
       sky: 'night',
       words: ['On the moon sat a little alien, all alone.', 'What should the star do?'],
-      cast: { ...boys(-4.4, -2.7, { look: 1 }), star: [-0.4, 1.6, { look: 1 }], alien: [2.8, 0.9, { feel: 'sad' }] },
+      cast: { ...boys(-4.4, -2.7, { look: 1 }), star: [-0.4, 1.6], alien: [2.8, 0.9, { feel: 'sad' }] },
       ask: [
         { to: 'stay', word: 'Stay', pic: 'hero-alien' },
         { to: 'sky', word: 'Go up', pic: '@star' },
@@ -121,7 +121,7 @@ export default {
       at: 'moon',
       sky: 'night',
       words: ['The star stayed on the moon with Alien.', 'They were best friends, and never lonely again.'],
-      cast: { ...boys(-4.2, 4.3), star: [-0.9, 1.4, { look: 1, feel: 'happy' }], alien: [1.1, 1.3, { look: -1, feel: 'happy' }] },
+      cast: { ...boys(-4.2, 4.3), star: [-0.9, 1.4, { feel: 'happy' }], alien: [1.1, 1.3, { look: -1, feel: 'happy' }] },
       enter: [
         ['do', 'alien', 'cheer'],
         ['do', 'star', 'spin'],

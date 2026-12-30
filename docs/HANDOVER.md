@@ -595,6 +595,7 @@ Six short stories that stand up out of a book, next to the seven film books, whi
 - `PopUps.jsx` the screen, `PopUpCards.jsx` the covers on the shelf.
 - A new story: a file in `tales/`, add it to `TALES`, then make its voices.
 - `storybookReader.css`: the seven older books are now read as an open book that fills the tablet.
+- While the help is open the story stands still (`wait`/`wake` in `usePopUp.js`). Tapping the same spot again and again never makes a choice (`useCalmTaps.js`).
 
 ## v257: worlds instead of green fields
 

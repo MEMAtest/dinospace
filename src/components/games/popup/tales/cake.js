@@ -23,9 +23,9 @@ export default {
       cast: { bear: bear(-3.4, { look: 1 }), hen: [4.2, 0.6, { size: 0.7, look: -1 }] },
       things: {
         pot: ['bowl', -0.9, 1.4, 1.3],
-        e1: ['egg', 1.2, 2.3, 0.8],
-        e2: ['egg', 2.5, 1.5, 0.8],
-        e3: ['egg', 3.6, 2.4, 0.8],
+        e1: ['egg', 1, 2.3, 1.15],
+        e2: ['egg', 2.5, 1.4, 1.15],
+        e3: ['egg', 3.7, 2.4, 1.15],
       },
       job: { line: 'Bear needs three eggs. Tap them!', each: ['e1', 'e2', 'e3'], does: 'give', to: 'pot', count: true },
       then: 'Crack, crack, crack!',
@@ -97,7 +97,7 @@ export default {
       things: { cake: ['cake', 0.1, 0.8, 4.2, { wobble: true }] },
       ask: [
         { to: 'eat', word: 'Eat it!', pic: '@cake' },
-        { to: 'roll', word: 'Roll it', pic: '*wheel' },
+        { to: 'roll', word: 'Roll it', pic: '*rollcake' },
         { to: 'truck', word: 'Truck', pic: '*truck' },
       ],
       dot: 2,

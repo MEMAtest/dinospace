@@ -13,6 +13,7 @@ import { wordsIn } from '../story/storyWords.js';
 import { bookOf, endsOf, micePages, readShelf, targetsOf } from './popPlan.js';
 import { COUNT, SAY, TELL, taleLines } from './popWords.js';
 import { createPopWorld } from './popWorld.js';
+import { useCalmTaps } from './useCalmTaps.js';
 import { usePopUp } from './usePopUp.js';
 import './popUps.css';
 
@@ -167,13 +168,14 @@ export default function PopUps({
     if (key) book.rub(key, far / (Math.min(window.innerWidth, window.innerHeight) * 2.2));
   };
   const steady = useSteadyTaps([turned, over, help].join()),
+    calm = useCalmTaps([turned, ready].join()),
     getRoot = useCallback(() => root.current, []);
   const line = part === 'job' ? [page.job.line] : part === 'then' ? [page.then] : page.words,
     // While the choices are being named, their pictures light up instead.
     at = part === 'ask' || !book.follow ? -1 : narrator.at;
   const closeHelp = () => {
       setHelp(false);
-      book.hear();
+      book.wake();
     },
     quiet = () => {
       cancelNarration?.();
@@ -187,7 +189,10 @@ export default function PopUps({
       data-page={book.id}
       data-part={part}
       data-little={!bigKid || undefined}
-      onPointerDownCapture={steady.onPointerDownCapture}
+      onPointerDownCapture={(event) => {
+        calm.down(event);
+        steady.onPointerDownCapture(event);
+      }}
       onClickCapture={steady.onClickCapture}
     >
       <header className="little-focus-header game-back-bar">
@@ -205,7 +210,7 @@ export default function PopUps({
           className="pu-top pu-help"
           aria-label="What does each thing do?"
           onClick={() => {
-            narrator.hush();
+            book.wait();
             setHelp(true);
           }}
         >
@@ -284,7 +289,7 @@ export default function PopUps({
                   type="button"
                   className="pu-pick"
                   data-lit={book.lit === i || undefined}
-                  onClick={() => book.pick(to)}
+                  onClick={(event) => calm.ok(event) && book.pick(to)}
                 >
                   {pic[0] === '*' ? (
                     pics[pic] ? (

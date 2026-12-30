@@ -114,17 +114,112 @@ const OWN = {
     k.box(g, 1.34, 1.18, 0.26, '#ffd23c', 0, 0.6, 0, 0.03);
     for (const s of [-1, 1]) k.egg(g, '#ffd23c', [0, 1.36, s * 0.28], [0.2, 0.34, 0.56]).rotation.x = s * 0.5;
   },
+  // A soft blue cloth with a frill of lace.
   hankie(k, g) {
-    const sheet = k.box(g, 0.1, 1.2, 1.4, '#ffffff', 0, 0.9, 0, 0.04);
-    sheet.rotation.x = Math.PI / 4;
+    const cloth = new Group();
+    cloth.position.y = 0.86;
+    cloth.rotation.x = 0.14;
+    g.add(cloth);
+    k.box(cloth, 0.12, 1.24, 1.36, '#5fb8ff', 0, 0, 0, 0.05);
+    k.box(cloth, 0.14, 0.92, 1.04, '#9fd6ff', 0, 0, 0, 0.05);
+    for (let i = 0; i < 28; i += 1) {
+      const side = Math.floor(i / 7),
+        far = (i % 7) / 3.5 - 1,
+        [y, z] = [
+          [0.62, far * 0.68],
+          [-far * 0.62, 0.68],
+          [-0.62, -far * 0.68],
+          [far * 0.62, -0.68],
+        ][side];
+      k.ball(cloth, 0.13, '#ffffff', 0, y, z);
+    }
     for (const [y, z] of [
-      [0.9, 0],
-      [1.36, 0],
-      [0.44, 0],
-      [0.9, 0.5],
-      [0.9, -0.5],
+      [0.2, -0.24],
+      [0.2, 0.24],
+      [-0.2, 0],
     ])
-      k.ball(g, 0.13, '#ff5d6c', 0.02, y, z);
+      k.ball(cloth, 0.1, '#ffffff', 0.05, y, z);
+  },
+  // Three curls of wind.
+  gust(k, g) {
+    [
+      [1.95, 0.5, '#4db4ff', 0],
+      [0.95, 0.62, '#8fd2ff', 0.3],
+      [0.1, 0.42, '#4db4ff', -0.1],
+    ].forEach(([y, r, colour, shift]) => {
+      const points = [
+        [0, y, 1.2 + shift],
+        [0, y + 0.05, 0.5 + shift],
+      ];
+      for (let i = 0; i <= 6; i += 1) {
+        const a = -Math.PI / 2 + i * 0.75;
+        points.push([0, y + r + Math.sin(a) * r * (1 - i * 0.07), -0.45 + shift - Math.cos(a) * r * (1 - i * 0.07)]);
+      }
+      k.hose(
+        g,
+        colour,
+        points,
+        points.map((_, i) => 0.12 - Math.abs(i - 4) * 0.012),
+        12,
+        44,
+      );
+      for (const p of [points[0], points.at(-1)]) k.ball(g, 0.075, colour, ...p);
+    });
+  },
+  // Black and white squares: who will be first?
+  raceflag(k, g) {
+    k.drum(g, 0.08, 0.08, 2.5, '#ff5d6c', 0, 1.25, 0.9, 14);
+    k.ball(g, 0.15, '#ffd23c', 0, 2.56, 0.9);
+    for (let y = 0; y < 4; y += 1)
+      for (let z = 0; z < 5; z += 1)
+        k.box(g, 0.1, 0.33, 0.33, (y + z) % 2 ? '#ffffff' : '#2b3252', 0, 1.28 + y * 0.32, 0.66 - z * 0.32, 0.02);
+  },
+  // Two pink ears behind a heap of snow.
+  hideout(k, g) {
+    k.ball(g, 0.5, '#ff9fc4', -0.35, 1.1, 0);
+    for (const s of [-1, 1]) {
+      k.egg(g, '#ff9fc4', [-0.35, 1.86, s * 0.24], [0.24, 0.95, 0.3]);
+      k.egg(g, '#ffd6e7', [-0.25, 1.86, s * 0.24], [0.12, 0.7, 0.16]);
+    }
+    k.eyes(g, 0.05, 1.26, 0.18, 0.1);
+    k.egg(g, '#dcebfb', [0.35, 0.42, 0], [1.1, 1.24, 2.3]);
+    k.egg(g, '#ffffff', [0.5, 0.3, 0.75], [1, 0.9, 1.2]);
+    k.egg(g, '#ffffff', [0.5, 0.28, -0.8], [1, 0.84, 1.1]);
+  },
+  // Tipped towards him, so that its round top can be seen.
+  sunshade(k, g) {
+    const one = new Group();
+    OWN.parasol(k, one);
+    k.drum(one, 0.15, 0.15, 3, '#ffd23c', 0, 1.5, 0, 18);
+    one.rotation.z = -0.42;
+    g.add(one);
+    k.egg(g, '#ffffff', [0, 0.1, 0], [1.6, 0.7, 1.6]);
+  },
+  // The cake on its way down the hill.
+  rollcake(k, g) {
+    const cake = buildStar(k, 'cake'),
+      box = new Box3().setFromObject(cake),
+      s = 1.5 / (box.max.y - box.min.y);
+    cake.scale.multiplyScalar(s);
+    const tipped = new Group();
+    tipped.add(cake);
+    tipped.position.set(0, 0.62, 0.1);
+    tipped.rotation.x = -0.75;
+    g.add(tipped);
+    k.limb(g, '#4db35a', [0, 0.86, 1.5], [0, -0.3, -1.6], 0.17);
+    const points = Array.from({ length: 6 }, (_, i) => {
+      const a = 2 - i * 0.36;
+      return [0.3, 0.95 + Math.sin(a) * 1.35, Math.cos(a) * -1.35 - 0.1];
+    });
+    k.hose(
+      g,
+      '#ff9f1a',
+      points,
+      points.map(() => 0.1),
+      12,
+      24,
+    );
+    k.cone(g, 0.3, 0.5, '#ff9f1a', ...points.at(-1), 20).rotation.x = Math.PI;
   },
   wheel(k, g) {
     const tyre = k.hoop(g, 0.7, 0.2, '#2b3252', 0, 0.9, 0);
