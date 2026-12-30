@@ -584,6 +584,16 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v259: five lands for Sudoku and Tic-Tac-Toe
+
+Both games are now a journey through five lands: clouds, jungle, beach, snow and Moon. Each has its own ground, sky, board, toys and friend. Three stars open the next land. The picture with the stars at the top opens the map, where he can go back to any land that is open. Nothing moves on by itself.
+
+- **Tic-Tac-Toe.** Clouds: Baby Rex, the classic game. Jungle: Monkey, frogs against bananas. Beach: Crab, 4×4 and three in a row (he always begins, because there the first one has the upper hand). Snow: Penguin, everybody has only three pieces and the oldest one (blue ring) melts when a new one comes. Moon: Alien, 5×5 and four in a row. A star for a win, a draw, or any game with his brother. Rules in `rowRules.js` (`size`, `need`, `keep`).
+- **Sudoku.** Every land has six toys; on the Moon they are the numbers 1 to 6. The missions take turns: fill the gaps; find the toys that hide (tap the bushes); find the ones that stand wrong, take them away and put the right one there. A wrong one always has two or more twins in its lines, so it can be told without guessing (`makeWrong` in `toyGrid.js`).
+- **Files** in `src/components/games/gamestable/`: `tableLands.js` (what is in each land), `landPlan.js` (stars, open lands, the half-played board; save `<id>_table_lands_v1`), `landTop.js` (ground, sky, scenery), `tableToys.js` (own glossy toys and numbers), `LandMap.jsx`. The old save `<id>_games_table_v1` still keeps his level and who he plays with.
+- **Furry animals on a board** lose their bones (`stiff` in `tablePieces.js`): copies of a bending animal all share one skeleton and would stand on one spot.
+- **To add a land:** one entry in `LANDS`, one in `PLACES` (`landTop.js`), one in `SKINS` (`tableWorld.js`), and its two lines in `tableWords.js`; then record the voices. `test/tableLands.test.mjs` checks that everything is there.
+
 ## v258: pop-up stories (Storybook Studio)
 
 Six short stories that stand up out of a book, next to the seven film books, which stay as they were. He hears a page, does one little thing in it (tap, rub, find, count), and twice in every book he chooses what happens next. Three endings each; Dot the mouse hides on some pages.

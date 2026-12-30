@@ -2,18 +2,24 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { gridGame } from './gridGame.js';
 import { rowGame } from './rowGame.js';
+import { justOpened, readLands, writeLands } from './landPlan.js';
+import { LANDS, STARS } from './tableLands.js';
 import { readTable, writeTable } from './tablePlan.js';
+import { SAY } from './tableWords.js';
 
 const MAKE = { row: rowGame, grid: gridGame },
-  CLEAR = { end: false, turn: 0, tray: null, left: [], how: null };
+  CLEAR = { end: false, turn: 0, tray: null, left: [], how: null, opened: null };
 
 // Which board he plays on, and what the buttons around it show. Each game keeps its own rules.
 // `kind` is the picture on the shelf that he touched: sudoku or tictactoe.
-export function useTable({ kind, playerId, little, world, ready, talk, playSfx, onCelebrate, onGameEvent }) {
-  const [ui, setUi] = useState({ open: null, round: 0, rival: 'dino', ...CLEAR }),
+export function useTable({ kind, playerId, little, land, world, ready, talk, playSfx, onCelebrate, onGameEvent }) {
+  const [ui, setUi] = useState({ open: null, round: 0, rival: 'dino', faces: [], stars: LANDS.map(() => 0), ...CLEAR }),
     save = useRef(null),
+    lands = useRef(null),
+    ended = useRef(false),
     games = useRef({}),
     playing = useRef(null),
+    before = useRef(0),
     pictures = useRef(new Map()),
     out = useRef({});
   const { say, soon, stop } = talk;
@@ -23,25 +29,48 @@ export function useTable({ kind, playerId, little, world, ready, talk, playSfx, 
   useEffect(() => {
     if (!ready) return undefined;
     save.current = readTable(playerId, little);
-    const made = {};
+    lands.current = readLands(playerId);
+    const made = {},
+      side = kind === 'sudoku' ? 'grid' : 'row',
+      show = () => setUi((was) => ({ ...was, stars: lands.current[side].stars }));
+    queueMicrotask(show);
     const ctx = {
       little,
+      land: LANDS[land],
       world: () => world.current,
+      over: () => ended.current,
       save: () => save.current,
       store(next) {
         save.current = next;
         writeTable(playerId, next);
       },
+      lands: () => lands.current,
+      keep(next) {
+        lands.current = next;
+        writeLands(playerId, next);
+      },
       say,
       soon,
       sfx: (name) => out.current.playSfx?.(name),
-      ui: (patch) => setUi((was) => ({ ...was, ...patch })),
+      ui(patch) {
+        if ('end' in patch) ended.current = patch.end;
+        setUi((was) => ({ ...was, ...patch }));
+      },
       picture(kind) {
         if (!pictures.current.has(kind)) pictures.current.set(kind, world.current.picture(kind));
         return pictures.current.get(kind);
       },
       done(good) {
-        const { games: n } = save.current;
+        const { games: n } = save.current,
+          mine = lands.current[side],
+          star = mine.stars[land] > before.current;
+        before.current = mine.stars[land];
+        show();
+        if (star && mine.stars[land] === STARS) {
+          const all = mine.stars.every((one) => one >= STARS);
+          setUi((was) => ({ ...was, opened: justOpened(mine) }));
+          if (all || justOpened(mine) !== null) soon(2600, () => say(all ? SAY.all : SAY.open));
+        }
         out.current.onGameEvent?.(kind, 'answer_correct', { firstAttempt: good, correct: true });
         out.current.onGameEvent?.(kind, 'round_completed', { level: n });
         if (n % 2 === 0)
@@ -51,6 +80,7 @@ export function useTable({ kind, playerId, little, world, ready, talk, playSfx, 
           });
       },
     };
+    before.current = lands.current[side].stars[land];
     world.current.ids.forEach((id) => (made[id] = MAKE[id](ctx)));
     games.current = made;
     const shown = pictures.current;
@@ -59,7 +89,7 @@ export function useTable({ kind, playerId, little, world, ready, talk, playSfx, 
       games.current = {};
       shown.clear();
     };
-  }, [kind, little, playerId, ready, say, soon, world]);
+  }, [kind, land, little, playerId, ready, say, soon, world]);
 
   const open = useCallback(
     (id) => {

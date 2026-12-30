@@ -1,17 +1,41 @@
 // Everything Sudoku and Tic-Tac-Toe say. One line, one recording.
 export const SAY = Object.freeze({
-  row: 'Put three of your toys in a row!',
   rowWin: 'Three in a row! You win!',
   rowLose: 'Three in a row for me! That was a good game!',
   rowDraw: 'Nobody has three in a row. It’s a draw!',
-  dinos: 'Three in a row! The dinosaurs win!',
-  rockets: 'Three in a row! The rockets win!',
-  grid: 'Every line and every box needs one of each toy. Which one is missing here?',
+  fourWin: 'Four in a row! You win!',
+  fourLose: 'Four in a row for me! That was a good game!',
+  oneWins: 'Well played! The first player wins!',
+  twoWins: 'Well played! The second player wins!',
   clash: 'That one is in this line already! Look!',
   box: 'That one is in this box already! Look!',
   other: 'Not that one. Try another toy!',
   gridDone: 'You did it! One of each in every line!',
+  hide: 'Some are hiding! Tap to find them. Then fill in the gaps.',
+  wrong: 'Oh dear! Something is in the wrong place. Look for two the same in a line!',
+  right: 'Yes, that one was wrong! Which one should be there?',
+  fine: 'That one is right. Look at the other one!',
+  more: 'Good! There is one more in the wrong place.',
   two: 'Now play together! Take turns!',
   one: 'Now you play with me!',
+  map: 'Where shall we play?',
+  open: 'You have three stars! A new land is open!',
+  all: 'You have all the stars in every land! Hooray!',
+  shut: 'Win three stars first. Then this land opens.',
 });
-export const TABLE_LINES = Object.freeze(Object.values(SAY));
+// What each land says when he comes there.
+export const ROW_SAY = Object.freeze({
+  clouds: 'Put three of your toys in a row!',
+  jungle: 'Welcome to the jungle! Monkey wants to play. Put three frogs in a row!',
+  beach: 'Hello from the beach! This board is bigger. Put three buckets in a row!',
+  snow: 'Brr, it is cold here! You can only have three. Then the oldest one melts away!',
+  moon: 'We are on the Moon! Up here you need four stars in a row!',
+});
+export const GRID_SAY = Object.freeze({
+  clouds: 'Every line and every box needs one of each toy. Which one is missing?',
+  jungle: 'Every line and every box needs one of each jungle friend. Which one is missing?',
+  beach: 'Every line and every box needs one of each from the sea. Which one is missing?',
+  snow: 'Every line and every box needs one of each snow thing. Which one is missing?',
+  moon: 'Every line and every box needs one of each number. Which number is missing?',
+});
+export const TABLE_LINES = Object.freeze([...Object.values(SAY), ...Object.values(ROW_SAY), ...Object.values(GRID_SAY)]);

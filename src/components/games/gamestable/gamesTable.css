@@ -7,6 +7,7 @@
   height: 100dvh;
   background: #a9d2ff;
   color: #24305c;
+  position: relative;
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -282,5 +283,154 @@
   }
   75% {
     transform: translateX(9px);
+  }
+}
+
+/* Where he is, and how many stars he has there. It opens the map. */
+.gt-game .gt-here {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 50px;
+  padding: 2px 12px 2px 3px;
+  border-radius: 26px;
+  border: 3px solid #ffc52e;
+  background: #fff;
+  margin-left: auto;
+}
+.gt-here + .gt-round,
+.gt-turns + .gt-here {
+  margin-left: 0;
+}
+.gt-here img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #a9d2ff;
+}
+.gt-stars {
+  display: inline-flex;
+  gap: 2px;
+}
+.gt-stars svg {
+  width: 20px;
+  height: 20px;
+  fill: #dfe4f2;
+  stroke: #b7c0d8;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.gt-stars [data-on] {
+  fill: #ffc52e;
+  stroke: #d78a00;
+}
+.gt-turns img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.gt-map {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vmin, 30px);
+  background: linear-gradient(#2447bdf5, #6fa8fff0);
+}
+.gt-lands {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(12px, 2.6vmin, 30px);
+  width: min(100%, 1240px);
+}
+.gt-game .gt-lands button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.4vmin, 14px);
+  width: clamp(104px, min(30vmin, 17.5vw), 232px);
+  padding: clamp(6px, 1.2vmin, 12px);
+  border-radius: clamp(22px, 4.4vmin, 38px);
+  border: 5px solid #fff;
+  background: linear-gradient(#fffdf4, #ffe9b4);
+  box-shadow: 0 8px 0 #2b3f96, 0 16px 28px #0d1b5266;
+}
+.gt-pic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: clamp(16px, 3.4vmin, 28px);
+  overflow: hidden;
+  background: linear-gradient(#5b95f5, #cfe6ff);
+}
+.gt-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+[data-land='clouds'] .gt-pic img {
+  width: 76%;
+  height: 76%;
+}
+.gt-pic svg {
+  position: absolute;
+  width: 42%;
+  height: 42%;
+  padding: 9%;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #fff;
+  color: #46538a;
+}
+.gt-lands [data-shut] .gt-pic img {
+  filter: saturate(0.75) brightness(0.72);
+}
+.gt-lands .gt-stars svg {
+  width: clamp(26px, 5.4vmin, 46px);
+  height: clamp(26px, 5.4vmin, 46px);
+}
+.gt-lands [data-here] {
+  outline: 6px solid #ffd23c;
+  outline-offset: 3px;
+}
+.gt-lands [data-fresh] {
+  outline: 7px solid #58e07a;
+  outline-offset: 3px;
+  animation: gt-beat 1.2s ease-in-out infinite;
+}
+.gt-game .gt-shut {
+  position: absolute;
+  top: clamp(8px, 2vmin, 20px);
+  right: clamp(8px, 2vmin, 20px);
+  display: grid;
+  place-items: center;
+  width: clamp(52px, 9vmin, 72px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  background: #ff6b5e;
+  color: #fff;
+}
+.gt-lands button:active,
+.gt-here:active {
+  scale: 0.95;
+}
+@media (max-width: 480px) {
+  .gt-here .gt-stars svg {
+    width: 14px;
+    height: 14px;
+  }
+  .gt-turns span {
+    width: 42px;
+  }
+}
+@media (max-aspect-ratio: 1) {
+  .gt-game .gt-lands button {
+    width: clamp(120px, 29vw, 250px);
   }
 }

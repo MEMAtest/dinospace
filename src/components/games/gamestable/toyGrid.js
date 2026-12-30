@@ -1,5 +1,4 @@
 // The toy puzzle: each toy stands once in every row, every column and every box.
-export const TOYS = Object.freeze(['duck', 'rocket', 'frog', 'heart', 'ball', 'bus']);
 // From a small grid with a few gaps to a big one with many.
 export const GRIDS = Object.freeze([
   { size: 4, tall: 2, wide: 2, gaps: 4 },
@@ -89,4 +88,37 @@ export function easyGap(shape, cells, i = -1) {
   for (let at = nextGap(cells, i), n = 0; at !== null && n < cells.length; at = nextGap(cells, at), n += 1)
     if (fits(shape, cells, at).length === 1) return at;
   return nextGap(cells, i);
+}
+// ---- the other missions ------------------------------------------------------------------------
+// Some of the toys that are there already are hiding.
+export function hideSome({ cells }, many, random = Math.random) {
+  return mix(
+    cells.flatMap((v, i) => (v ? [i] : [])),
+    random,
+  )
+    .slice(0, many)
+    .sort((a, b) => a - b);
+}
+export const wrongPlaces = (full, cells) => cells.flatMap((v, i) => (v && v !== full[i] ? [i] : []));
+// A full grid where a few toys are wrong. Only a wrong one stands in two rows where its twin is too, so it can always be told.
+export function makeWrong(level, many, random = Math.random) {
+  const shape = GRIDS[level],
+    { full } = makeGrid(level, random);
+  let cells = [...full];
+  const bad = [];
+  for (const i of mix(range(full.length), random)) {
+    if (bad.length === many) break;
+    if (bad.some((j) => lineOf(shape, i).includes(j))) continue;
+    for (const toy of mix(range(shape.size), random).map((n) => n + 1)) {
+      if (toy === full[i]) continue;
+      const next = cells.map((v, j) => (j === i ? toy : v)),
+        now = [...bad, i];
+      if (next.every((v, j) => now.includes(j) || clashes(shape, next, j, v).length <= 1)) {
+        cells = next;
+        bad.push(i);
+        break;
+      }
+    }
+  }
+  return { level, full, cells };
 }

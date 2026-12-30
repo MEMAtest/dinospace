@@ -1,14 +1,31 @@
 // Everything that stands on a board: toys, chess pieces, stars and rocks. Each is about one square wide.
-import { Box3, Group, Vector3 } from 'three';
+import { Box3, Group, Mesh, Vector3 } from 'three';
 import { bake } from '../../little/games/train/trainModels.js';
 import { buildAny } from '../critters/things.js';
 import { chessPiece, goldenCrown, goldenGate } from '../chess/chessPieces.js';
-import { TOYS } from './toyGrid.js';
 
 const CHESS = /^([wb][prnbqk]|crown)$/;
 
+// The furry animals bend with bones, and copies cannot share those. A piece on a board stands still, so it does without.
+function stiff(group) {
+  const soft = [];
+  group.traverse((node) => node.isSkinnedMesh && soft.push(node));
+  soft.forEach((node) => {
+    const still = new Mesh(node.geometry, node.material);
+    still.position.copy(node.position);
+    still.quaternion.copy(node.quaternion);
+    still.scale.copy(node.scale);
+    still.castShadow = still.receiveShadow = true;
+    still.userData.blink = true; // it keeps its own fur when the rest is joined together
+    node.parent.add(still);
+    node.removeFromParent();
+    node.skeleton.dispose();
+  });
+  return soft.length > 0;
+}
 // Makes each thing once and then gives copies. Kinds: toy-duck, dino, rocket, wp … bk, star, rock, gate, crown.
-export function createPieces(stage, gold) {
+// `buildOne` makes the toys, for a world that has more of them.
+export function createPieces(stage, gold, buildOne = buildAny) {
   const { k, solid, glow } = stage,
     made = new Map(),
     box = new Box3(),
@@ -26,7 +43,7 @@ export function createPieces(stage, gold) {
       return { g, wide: 0.86 };
     }
     const id = kind.replace('toy-', ''),
-      one = buildAny(k, kind === 'dino' ? 'dinosaur' : id),
+      one = buildOne(k, kind === 'dino' ? 'dinosaur' : id),
       back = new Group();
     // Everything looks at him, and leans back a little so that he sees all of it.
     one.rotation.y = -Math.PI / 2 + (kind === 'dino' ? 0.75 : 0.2);
@@ -52,11 +69,12 @@ export function createPieces(stage, gold) {
     }
     const { g, wide } = build(kind),
       out = new Group();
+    const soft = stiff(g);
     g.updateMatrixWorld(true);
     box.setFromObject(g, true);
     box.getSize(size);
     box.getCenter(mid);
-    const s = wide / Math.max(size.x, size.z, size.y * 0.82);
+    const s = (soft ? wide * 1.15 : wide) / Math.max(size.x, size.z, size.y * 0.82);
     g.scale.multiplyScalar(s);
     g.position.set(-mid.x * s, -box.min.y * s, -mid.z * s);
     out.add(g);
@@ -76,7 +94,7 @@ export function createPieces(stage, gold) {
       if (CHESS.test(kind)) return make(kind);
       if (kind === 'gate') return build(kind).g;
       const g = new Group(),
-        one = buildAny(k, kind.replace('toy-', ''));
+        one = buildOne(k, kind === 'dino' ? 'dinosaur' : kind.replace('toy-', ''));
       one.rotation.y = -0.7;
       g.add(one);
       return g;
@@ -86,5 +104,4 @@ export function createPieces(stage, gold) {
     },
   };
 }
-export const toyKind = (n) => (n ? `toy-${TOYS[n - 1]}` : null);
 export const chessKind = (piece) => (piece ? `${piece.color}${piece.type}` : null);

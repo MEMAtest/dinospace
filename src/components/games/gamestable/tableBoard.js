@@ -23,6 +23,8 @@ const LIGHTS = {
   bad: ['tile', '#ff4d5e', 0.75],
   win: ['tile', '#ffcf2e', 0.9],
   last: ['tile', '#ffe27a', 0.55],
+  melt: ['ring', '#38bdf8', 0.95], // the next one to melt away
+  same: ['tile', '#ffb02e', 0.8], // two that are the same
   at: ['ring', '#24305c', 0.9],
   watch: ['tile', '#ff4d5e', 0.84], // somebody is looking at this place
 };
@@ -32,10 +34,10 @@ const BODY = { p: [0.92, 0.26], r: [0.9, 0.3], n: [1, 0.32], b: [0.99, 0.27], q:
 // The tall ones are a little shorter on a board, so that the square behind them can be seen.
 const LOW = { r: 0.92, n: 0.9, b: 0.86, q: 0.84, k: 0.82 };
 
-// `dress` may put more around the frame of a board: walls and towers.
-export function createBoard(stage, pieces, id, gold, dress = null) {
+// `dress` may put more around the frame of a board: walls and towers. `skin`: other colours for its frame and squares.
+export function createBoard(stage, pieces, id, gold, dress = null, skin = null) {
   const { k, solid, glow, own, reduced } = stage,
-    look = LOOKS[id],
+    look = { ...LOOKS[id], ...skin },
     root = new Group(),
     floor = new Group(),
     lights = new Group(),
@@ -184,7 +186,7 @@ export function createBoard(stage, pieces, id, gold, dress = null) {
       one.position.copy(spot(i, shape === 'tile' ? 0.012 : 0.05 + n * 0.0004));
       one.scale.setScalar(cell);
       one.renderOrder = shape === 'tile' ? 1 : 2;
-      one.userData.beat = name === 'go' || name === 'take' || name === 'get' || name === 'gap';
+      one.userData.beat = name === 'go' || name === 'take' || name === 'get' || name === 'gap' || name === 'melt';
       lights.add(one);
     });
   }

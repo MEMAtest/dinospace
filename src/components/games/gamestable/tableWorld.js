@@ -1,27 +1,42 @@
-// A board on top of the clouds, and a friend on a round stage beside it.
+// A board in one of the five lands, and a friend on a round stage beside it.
 import { Group, Raycaster, Vector2, Vector3 } from 'three';
 import { bake } from '../../little/games/train/trainModels.js';
 import { stagePad } from '../../shared/stagePad.js';
-import { buildAny } from '../critters/things.js';
 import { buildKid } from '../worldquest/crewModels.js';
 import { snapThing } from '../worldquest/questModels.js';
 import { createDino } from '../dinos/dinoActor.js';
 import { createStage, fitView } from '../dinos/stage.js';
-import { cloudTop, goldPaint } from './cloudTop.js';
+import { goldPaint } from './cloudTop.js';
+import { landTop } from './landTop.js';
 import { FRAME, WIDE, createBoard } from './tableBoard.js';
 import { createPieces } from './tablePieces.js';
+import { buildToy } from './tableToys.js';
+import { sizeUp } from '../popup/popModels.js';
 
 const HALF = WIDE / 2 + FRAME,
   FOV = 30;
 // The board of each game.
 export const boardIds = (kind) => ({ sudoku: ['grid'], tictactoe: ['row'] })[kind];
 
-export function createTableWorld(canvas, { ids, who = 'amari', reduced = false, onLost } = {}) {
+// The colours of the boards: [frame, squares of Tic-Tac-Toe, squares of Sudoku].
+const SKINS = {
+  jungle: ['#a5612c', ['#f6d58e', '#e3b765'], ['#fff6da', '#b9e08f']],
+  beach: ['#0f8fb8', ['#9fe0ee', '#6cc8e0'], ['#ffffff', '#a9dff0']],
+  snow: ['#2f6fd6', ['#c9e0fa', '#94c0f2'], ['#ffffff', '#b4d3fa']],
+  moon: ['#46379e', ['#7f73e6', '#6a5dd6'], ['#ffffff', '#d6ceff']],
+};
+export function createTableWorld(canvas, { ids, land, who = 'amari', reduced = false, onLost } = {}) {
   const stage = createStage(canvas, { reduced, onLost, reach: 8, tick: (dt, clock) => tick(dt, clock) }),
     { scene, camera, k, solid, glow } = stage,
     gold = goldPaint(stage),
-    pieces = createPieces(stage, gold),
-    boards = Object.fromEntries(ids.map((id) => [id, createBoard(stage, pieces, id, gold)])),
+    pieces = createPieces(stage, gold, buildToy),
+    skin = SKINS[land.id],
+    boards = Object.fromEntries(
+      ids.map((id) => {
+        const [a, b] = skin?.[id === 'row' ? 1 : 2] ?? [];
+        return [id, createBoard(stage, pieces, id, gold, null, skin && { frame: skin[0], a, b })];
+      }),
+    ),
     free = { bottom: 0.03, top: 0.03, left: 0.02, right: 0.02 };
   let open = null,
     rival = 'dino',
@@ -30,16 +45,45 @@ export function createTableWorld(canvas, { ids, who = 'amari', reduced = false, 
     away = 0;
   camera.fov = FOV;
   camera.updateProjectionMatrix();
-  const place = cloudTop(stage, gold, { edge: HALF + 0.4 });
+  const place = landTop(stage, gold, land.id, { edge: HALF + 0.4 });
   ids.forEach((id) => scene.add(boards[id].root));
 
   // ---- who plays against him -----------------------------------------------------------------------------------
-  const rex = createDino(stage, 'babyrex', { size: 1.65, seed: 3 }),
+  const { rival: foe } = land.row,
+    rex = foe === 'dinosaur' ? createDino(stage, 'babyrex', { size: 1.65, seed: 3 }) : guest(),
     other = new Group(),
     pad = new Group();
   stagePad(k, pad, 1.18, 0);
   bake(pad, solid, glow);
   scene.add(rex.body, other, pad);
+  // Everybody but the little dinosaur stands still, nods and jumps for joy.
+  function guest() {
+    const body = new Group(),
+      one = buildToy(k, foe),
+      { box, size } = sizeUp(one),
+      s = Math.min(2.5 / size.y, 2.3 / Math.max(size.x, size.z));
+    one.scale.multiplyScalar(s);
+    one.position.y = -box.min.y * s;
+    body.add(bake(one, solid, glow));
+    const me = {
+      body,
+      big: 1,
+      joy: 0,
+      eat: 0,
+      tick(dt, clock) {
+        me.joy = Math.max(0, me.joy - dt);
+        me.eat = Math.max(0, me.eat - dt);
+        body.position.set(me.x, me.y + (me.joy > 0 && !reduced ? Math.abs(Math.sin(clock * 8)) * 0.7 : 0), me.z);
+        body.rotation.set(
+          me.eat > 0 ? Math.sin((me.eat / 0.55) * Math.PI) * 0.3 : 0,
+          me.turn + (reduced ? 0 : Math.sin(clock * 1.3) * 0.08),
+          0,
+        );
+      },
+      leave() {},
+    };
+    return me;
+  }
   other.add(bake(buildKid(k, who === 'askia' ? 'amari' : 'askia'), solid, glow));
   const friend = { joy: 0, shown: 0 };
 
@@ -62,7 +106,7 @@ export function createTableWorld(canvas, { ids, who = 'amari', reduced = false, 
     const points = [];
     for (const x of [-HALF, HALF]) for (const z of [-HALF, HALF]) points.push(new Vector3(x, 0, z));
     // What stands in the last row must not be cut off.
-    for (const x of [-1, 1]) points.push(new Vector3(x * WIDE * 0.45, 1.9, -WIDE * 0.42));
+    for (const x of [-1, 1]) points.push(new Vector3(x * WIDE * 0.45, land.id === 'clouds' ? 1.9 : 2.3, -WIDE * 0.42));
     if (two()) {
       const [x, z] = seat();
       points.push(new Vector3(x + 1.2, 0, z), new Vector3(x - 1.2, 0, z), new Vector3(x, 2.5, z));
@@ -71,7 +115,7 @@ export function createTableWorld(canvas, { ids, who = 'amari', reduced = false, 
       points,
       mid: new Vector3(0, 0, 0),
       way: 0,
-      lean: open === 'grid' ? 1.05 : 0.93,
+      lean: (open === 'grid' ? 1.05 : 0.93) - (land.id === 'clouds' ? 0 : 0.08),
       fov: FOV,
       aspect: width / height,
       free,
@@ -150,7 +194,7 @@ export function createTableWorld(canvas, { ids, who = 'amari', reduced = false, 
           px: 200,
           build: () => {
             const g = new Group();
-            g.add(one === 'dino' ? buildAny(k, 'dinosaur') : buildKid(k, who === 'askia' ? 'amari' : 'askia'));
+            g.add(one === 'dino' ? buildToy(k, foe) : buildKid(k, who === 'askia' ? 'amari' : 'askia'));
             return g;
           },
         });

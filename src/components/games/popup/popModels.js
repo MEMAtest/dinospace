@@ -215,6 +215,7 @@ const OWN = {
 };
 const LAND = new Set([
   'lighthouse',
+  'sailboat',
   'windmill',
   'barn',
   'igloo',

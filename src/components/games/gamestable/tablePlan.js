@@ -1,8 +1,8 @@
-// What the Games Table remembers for each boy, and how the games grow with him. No pictures here.
+// How the games grow with each boy, and what the Games Table remembers from before the lands (landPlan.js) came. No pictures here.
 import { replayChessHistory } from '../../../data/chessGameRules.js';
 import { result } from './threeRow.js';
 import { BOARDS, PIECES } from '../chess/starChess.js';
-import { GRIDS, makeGrid } from './toyGrid.js';
+import { GRIDS } from './toyGrid.js';
 
 const VERSION = 1,
   TOP = 2,
@@ -42,8 +42,6 @@ export function endGrid(save, slips, little) {
     { level, run } = step(save.grid.level, save.grid.run, slips <= 2 ? 1 : slips > 6 ? -1 : 0, high);
   return { ...save, games: save.games + 1, grid: { level: Math.max(low, level), run, now: null } };
 }
-export const startGrid = (save, random) =>
-  save.grid.now ? save : { ...save, grid: { ...save.grid, now: makeGrid(save.grid.level, random) } };
 // ---- the save ----------------------------------------------------------------------------------
 const list = (v, n, ok) => Array.isArray(v) && v.length === n && v.every(ok);
 function mendGrid(now) {

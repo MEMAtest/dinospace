@@ -19,7 +19,6 @@ import {
   gridRange,
   mendTable,
   readTable,
-  startGrid,
   writeTable,
 } from '../src/components/games/gamestable/tablePlan.js';
 import { TABLE_LINES } from '../src/components/games/gamestable/tableWords.js';
@@ -88,7 +87,7 @@ test('the games grow with him and come back when they were hard', () => {
   assert.equal(save.row.level, 0);
   assert.equal(endRow({ ...save, rival: 'friend' }, 1, false).row.run, save.row.run, 'a game with his brother changes nothing');
   let small = emptyTable(true);
-  for (let i = 0; i < 12; i += 1) small = endGrid(startGrid(small, dice(i)), 0, true);
+  for (let i = 0; i < 12; i += 1) small = endGrid(small, 0, true);
   assert.equal(small.grid.level, gridRange(true)[1], 'Askia stays with the small grids');
   for (let i = 0; i < 12; i += 1) small = endRow(small, 1, true);
   assert.equal(small.row.level, 1);
@@ -97,7 +96,8 @@ test('the games grow with him and come back when they were hard', () => {
 
 test('a game half way is still there tomorrow, and a bad save never breaks the table', () => {
   const box = shelf(),
-    save = startGrid(emptyTable(false), dice(5));
+    save = emptyTable(false);
+  save.grid.now = makeGrid(save.grid.level, dice(5));
   save.row.board = [1, 0, 0, 0, 2, 0, 0, 0, 0];
   save.chess.moves = [
     { from: 'e2', to: 'e4' },

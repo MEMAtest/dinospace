@@ -7,8 +7,10 @@ import HandHint from '../../little/HandHint.jsx';
 import { keepVoices } from '../../../data/keepVoices.js';
 import { useLift } from '../dinos/useLift.js';
 import { useTalk } from '../dinos/useTalk.js';
-import { TOYS } from './toyGrid.js';
-import { TABLE_LINES } from './tableWords.js';
+import LandMap, { LandStars } from './LandMap.jsx';
+import { goTo, readLands, writeLands } from './landPlan.js';
+import { LANDS } from './tableLands.js';
+import { SAY, TABLE_LINES } from './tableWords.js';
 import { boardIds, createTableWorld } from './tableWorld.js';
 import { useTable } from './useTable.js';
 import './gamesTable.css';
@@ -19,6 +21,8 @@ const ARROWS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: 'up', ArrowDown: 'down' 
 function Game(props) {
   const {
     kind,
+    land,
+    onLand,
     playerId,
     bigKid,
     soundOn,
@@ -43,7 +47,8 @@ function Game(props) {
     [broken, setBroken] = useState(false),
     [hint, setHint] = useState(null),
     [touches, setTouches] = useState(0),
-    [off, setOff] = useState(null);
+    [off, setOff] = useState(null),
+    [map, setMap] = useState(false);
   const talk = useTalk(soundOn);
 
   useEffect(() => {
@@ -60,6 +65,7 @@ function Game(props) {
       made = createTableWorld(canvas, {
         reduced,
         ids,
+        land: LANDS[land],
         who: playerId === 'askia' ? 'askia' : 'amari',
         onLost: () => setBroken(true),
       });
@@ -82,12 +88,13 @@ function Game(props) {
       delete canvas.table;
       canvas.remove();
     };
-  }, [ids, playerId, reduced]);
+  }, [ids, land, playerId, reduced]);
 
   const { ui, open, act, next, ask } = useTable({
       kind,
       playerId,
       little,
+      land,
       world,
       ready,
       talk,
@@ -126,7 +133,7 @@ function Game(props) {
   }, [ready, ui.open, ui.tray]);
 
   // ---- if he stops for a while, a hand shows one thing that he can do. It never does it for him. ------
-  const active = ready && !broken && ui.open && !ui.end;
+  const active = ready && !broken && ui.open && !ui.end && !map;
   useEffect(() => {
     if (!active) return undefined;
     const timer = setTimeout(() => {
@@ -207,7 +214,18 @@ function Game(props) {
       setTimeout(() => setOff(null), 500);
     }
   });
-  const two = ui.open === 'row';
+  const two = ui.open === 'row',
+    showMap = () => {
+      playSfx?.('tap');
+      talk.say(SAY.map);
+      setMap(true);
+    },
+    closeMap = () => {
+      setMap(false);
+      talk.stop();
+      if (ui.end) next();
+      else ask();
+    };
 
   return (
     <div className="gt-game" data-board-focus="" data-open={ui.open ?? 'none'} data-ready-game={ready || undefined}>
@@ -218,11 +236,15 @@ function Game(props) {
           <p className="gt-turns" role="img" aria-label={ui.turn === 2 ? 'The other one plays now' : 'You play now'}>
             {[1, 2].map((n) => (
               <span key={n} data-now={ui.turn === n || undefined} data-side={n} data-game={ui.open}>
-                <i aria-hidden="true">{['🦕', '🚀'][n - 1]}</i>
+                {ui.faces[n - 1] && <img src={ui.faces[n - 1]} alt="" draggable={false} />}
               </span>
             ))}
           </p>
         )}
+        <button type="button" className="gt-here" onClick={showMap} aria-label={`${LANDS[land].name}. Open the map`}>
+          <img src={LANDS[land].icon} alt="" draggable={false} />
+          <LandStars n={ui.stars[land]} />
+        </button>
         <button
           type="button"
           className="gt-round"
@@ -266,30 +288,30 @@ function Game(props) {
               playSfx?.('tap');
               act('swap');
             }}
-            aria-label={ui.rival === 'dino' ? 'Play with your brother' : 'Play with the dinosaur'}
+            aria-label={ui.rival === 'dino' ? 'Play with your brother' : 'Play with the friend who lives here'}
           >
             {ui.rival === 'dino' ? (
-              <i aria-hidden="true">🦖</i>
+              <img src={faces[0]} alt="" draggable={false} />
             ) : (
               <img src={faces[1]} alt="" draggable={false} data-who={ui.rival} />
             )}
           </button>
         )}
         {ui.end && ui.how && (
-          <p className="gt-how" role="img" aria-label={{ win: 'Won!', draw: 'A draw', dino: 'The dinosaur won' }[ui.how]}>
-            {{ win: '🏆', draw: '🤝', dino: '🦖' }[ui.how]}
+          <p className="gt-how" role="img" aria-label={{ win: 'Won!', draw: 'A draw', dino: 'The other one won' }[ui.how]}>
+            {ui.how === 'dino' ? <img src={faces[0]} alt="" /> : { win: '🏆', draw: '🤝' }[ui.how]}
           </p>
         )}
         {ui.tray && !ui.end && (
           <div ref={tray} className="gt-tray" data-n={ui.tray.length}>
-            {ui.tray.map((src, i) => (
+            {ui.tray.map(({ toy, src }, i) => (
               <button
-                key={TOYS[i]}
+                key={toy}
                 type="button"
                 data-used={ui.left[i] ? undefined : ''}
                 data-off={off === i || undefined}
                 disabled={!ui.left[i]}
-                aria-label={TOYS[i]}
+                aria-label={toy}
                 {...lift(i)}
               >
                 <img src={src} alt="" draggable={false} />
@@ -298,23 +320,67 @@ function Game(props) {
           </div>
         )}
         {ui.end && (
-          <button type="button" className="gt-go" data-keep-going="round" onClick={next} aria-label="Play the next one">
+          <button
+            type="button"
+            className="gt-go"
+            data-keep-going="round"
+            onClick={ui.opened === null ? next : showMap}
+            aria-label={ui.opened === null ? 'Play the next one' : 'See the new land'}
+          >
             <ArrowRight aria-hidden="true" />
           </button>
         )}
-        <HandHint show={Boolean(active && hint?.cell != null)} mode="tap" from={() => (hand.current?.style.left ? hand.current : null)} />
+        <HandHint
+          show={Boolean(active && hint?.cell != null)}
+          mode="tap"
+          from={() => (hand.current?.style.left ? hand.current : null)}
+        />
         <HandHint
           show={Boolean(active && hint?.toy != null)}
           mode="tap"
           from={() => tray.current?.querySelectorAll('button')[hint.toy]}
         />
       </main>
+      {map && (
+        <LandMap
+          stars={ui.stars}
+          land={land}
+          fresh={ui.opened}
+          onPick={(i) => {
+            if (i === land) return closeMap();
+            playSfx?.('success');
+            return onLand(i);
+          }}
+          onShut={() => {
+            playSfx?.('oops');
+            talk.say(SAY.shut);
+          }}
+          onClose={closeMap}
+        />
+      )}
     </div>
+  );
+}
+// Every land is a new board under a new sky, so the whole game begins again there.
+function Journey(props) {
+  const { kind, playerId } = props,
+    side = kind === 'sudoku' ? 'grid' : 'row',
+    [land, setLand] = useState(() => readLands(playerId)[side].land);
+  return (
+    <Game
+      key={land}
+      {...props}
+      land={land}
+      onLand={(next) => {
+        writeLands(playerId, goTo(readLands(playerId), side, next));
+        setLand(next);
+      }}
+    />
   );
 }
 const board = (kind) =>
   function Board(props) {
-    return <Game key={props.playerId} kind={kind} {...props} />;
+    return <Journey key={props.playerId} kind={kind} {...props} />;
   };
 export const SudokuTable = board('sudoku');
 export const RowTable = board('tictactoe');
