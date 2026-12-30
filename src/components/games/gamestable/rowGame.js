@@ -50,10 +50,9 @@ export function rowGame(ctx) {
     sfx('clank');
     lit(i);
     if (missed && !over && winAt(rules, game, 2) !== null) {
-      slip = before;
+      keep(keepNow(lands(), 'row', { ...game, was: before }));
       sfx('tap');
-      owl(OWL_ROW.slip, { ask: true });
-      ui({ turn: 0 });
+      ask(before);
       return;
     }
     ui({ owl: null });
@@ -96,6 +95,11 @@ export function rowGame(ctx) {
       if (now === turn && !over && !slip) put(friendMove(rules, game, ctx.mode().level));
     });
   }
+  function ask(before) {
+    slip = before;
+    owl(OWL_ROW.slip, { ask: true });
+    ui({ turn: 0 });
+  }
   function point() {
     if (over || !mine()) return;
     const { cell, why } = bestRow(rules, game);
@@ -116,7 +120,10 @@ export function rowGame(ctx) {
   }
   function start() {
     lay();
-    go();
+    const { was, ...now } = game;
+    game = now;
+    if (was && guided()) ask(was);
+    else go();
   }
   return {
     enter() {
@@ -139,6 +146,7 @@ export function rowGame(ctx) {
       if (!slip) return;
       game = slip;
       slip = null;
+      keep(keepNow(lands(), 'row', game));
       turn += 1;
       sfx('whoosh');
       ui({ owl: null });

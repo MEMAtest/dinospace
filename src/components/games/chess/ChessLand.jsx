@@ -176,7 +176,8 @@ function Land({
             });
           return;
         }
-        if (!ui.open) world.current?.under({ bottom: 0.09, top: wide ? 0.06 : side / height, left: 0.03, right: 0.03 });
+        if (!ui.open)
+          world.current?.under({ bottom: 0.09, top: wide ? 0.06 : side / height, left: 0.03, right: wide ? 0.06 : 0.03 });
         else if (wide) world.current?.under({ bottom: 0.03, top: 0.03, left: side / width, right: side / width });
         else world.current?.under({ bottom: (side + 4) / height, top: side / height, left: 0.02, right: 0.02 });
       },
@@ -298,6 +299,8 @@ function Land({
     if (ui.open && document.activeElement === document.body) host.current?.focus({ preventScroll: true });
   }, [ui.open]);
 
+  // With the sound off her bubble shows whatever is said.
+  const withOwl = real && !ui.end && mode.who === 'dino' && mode.help;
   const two = ui.kind === 'battle',
     goal = ui.goal && GOALS[ui.goal.kind];
   return (
@@ -343,7 +346,7 @@ function Land({
           {soundOn ? <Volume2 /> : <VolumeX />}
         </button>
       </header>
-      {!soundOn && <p className="cl-words">{talk.words}</p>}
+      {!soundOn && talk.words && !withOwl && <p className="cl-words">{talk.words}</p>}
       <main
         ref={host}
         className="cl-stage"
@@ -389,7 +392,7 @@ function Land({
             title="Chess"
             games={[
               { id: 'learn', name: 'Learn', picture: pictures.sets?.toy.wn },
-              { id: 'dino', name: 'Play the computer', picture: pictures.dino },
+              { id: 'dino', name: 'Computer', picture: pictures.dino },
               { id: 'friend', name: 'Two players', picture: pictures.friend },
             ]}
             value={mode.who}
@@ -417,7 +420,7 @@ function Land({
         )}
         {real && ready && (
           <ChessTable
-            ui={ui}
+            ui={withOwl && !soundOn && !ui.owl && talk.words ? { ...ui, owl: { text: talk.words } } : ui}
             mode={mode}
             pictures={{ ...pictures.sets?.[mode.look], owl: pictures.owl }}
             me={pictures.me}

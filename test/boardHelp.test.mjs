@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { LANDS } from '../src/components/games/gamestable/tableLands.js';
 import { bestRow, freeOf, friendMove, newRow, playRow, rowOver, winAt } from '../src/components/games/gamestable/rowRules.js';
+import { emptyLands, keepNow, mendLands } from '../src/components/games/gamestable/landPlan.js';
 import { OWL_ROW } from '../src/components/games/gamestable/tableWords.js';
 import { freshModes, mendModes, readModes, writeMode } from '../src/components/games/gamestable/playModes.js';
 
@@ -56,4 +57,12 @@ test('how he likes to play is remembered, and nonsense is not', () => {
   assert.deepEqual(writeMode('amari', false, 'grid', { who: 'big', level: 3 }, box), { who: 'big', level: 3, help: true });
   assert.equal(readModes('amari', false, box).grid.who, 'big');
   assert.deepEqual(mendModes({ v: 1, row: { who: 'big', level: 9, help: 1 }, chess: { look: 'gold' } }, false), freshModes(false));
+});
+test('a question that the owl has asked is still there when he comes back', () => {
+  const rules = LANDS[0].row,
+    was = { board: [1, 0, 0, 2, 2, 0, 0, 0, 0], order: [0, 3, 4], turn: 1, moves: 3 },
+    now = playRow(rules, was, 8),
+    lands = emptyLands();
+  assert.deepEqual(mendLands(keepNow(lands, 'row', { ...now, was })).row.now, { ...now, was });
+  assert.deepEqual(mendLands(keepNow(lands, 'row', { ...now, was: { board: 'no' } })).row.now, now);
 });

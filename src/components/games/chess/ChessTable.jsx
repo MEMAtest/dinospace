@@ -3,14 +3,17 @@ import OwlTalk from '../../shared/OwlTalk.jsx';
 import './chessTable.css';
 
 // Everything around the wooden board: who plays, what has been taken, and the owl who helps.
-function Player({ side, name, face, lost, now, thinking, pictures }) {
+function Player({ side, name, face, lost, now, thinking, pictures, look }) {
   const other = side === 'w' ? 'b' : 'w';
   return (
-    <section className="ct-player" data-side={side} data-now={now || undefined} aria-label={`${name}${now ? ', plays now' : ''}`}>
-      <span className="ct-face">
-        {face && <img src={face} alt="" draggable={false} />}
-        {pictures[`${side}k`] && <img className="ct-king" src={pictures[`${side}k`]} alt="" draggable={false} />}
-      </span>
+    <section
+      className="ct-player"
+      data-side={side}
+      data-look={look}
+      data-now={now || undefined}
+      aria-label={`${name}${now ? ', plays now' : ''}`}
+    >
+      <span className="ct-face">{face && <img src={face} alt="" draggable={false} />}</span>
       <b>{name}</b>
       {thinking && (
         <i className="ct-dots" aria-label="is thinking">
@@ -42,8 +45,9 @@ export default function ChessTable({ ui, mode, pictures, me, them, names, onUndo
           now={turn === 2 && !end && !owl?.ask}
           thinking={thinking && mode.who === 'dino'}
           pictures={pictures}
+          look={mode.look}
         />
-        <Player side="w" name={names[0]} face={me} lost={lost} now={turn === 1 && !end} pictures={pictures} />
+        <Player side="w" name={names[0]} face={me} lost={lost} now={turn === 1 && !end} pictures={pictures} look={mode.look} />
       </div>
       <div className="ct-side ct-right" data-ask={owl?.ask || undefined}>
         {!end && (

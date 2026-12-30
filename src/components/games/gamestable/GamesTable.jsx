@@ -311,7 +311,7 @@ function Game(props) {
           {soundOn ? <Volume2 /> : <VolumeX />}
         </button>
       </header>
-      {!soundOn && <p className="gt-words">{talk.words}</p>}
+      {!soundOn && talk.words && !(playing && guided && !ui.end) && <p className="gt-words">{talk.words}</p>}
       <main
         ref={host}
         className="gt-stage"
@@ -335,7 +335,7 @@ function Game(props) {
             games={
               row
                 ? [
-                    { id: 'dino', name: 'Play the computer', picture: faces[0] },
+                    { id: 'dino', name: 'Computer', picture: faces[0] },
                     { id: 'friend', name: 'Two players', picture: faces[1] },
                   ]
                 : [
@@ -377,7 +377,7 @@ function Game(props) {
           <div ref={owlBox} className="gt-owl" data-side={row ? 'right' : 'left'}>
             <OwlTalk
               picture={faces[2]}
-              owl={ui.owl}
+              owl={ui.owl ?? (!soundOn && talk.words ? { text: talk.words } : null)}
               onOwl={() => {
                 touched();
                 setHint(act('owl') ?? null);

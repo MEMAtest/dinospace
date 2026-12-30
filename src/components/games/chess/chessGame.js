@@ -203,7 +203,10 @@ export function chessGame(ctx) {
     lit();
     tell();
     ui({ end: false, how: null, owl: null });
-    go();
+    // He went away before the dinosaur answered: the owl looks at his move again, and asks again when it was a slip.
+    const was = game.history({ verbose: true }).at(-1);
+    if (was && guided() && !mine()) look(was.before, moves().at(-1), false);
+    else go();
   }
   return {
     enter() {

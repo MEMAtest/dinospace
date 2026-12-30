@@ -156,3 +156,9 @@
     scale: 0.7;
   }
 }
+/* On a low phone the two answers need her place. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .ow:has(.ow-ask) .ow-bird {
+    display: none;
+  }
+}

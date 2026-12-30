@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   allNotes,
   answerOf,
@@ -50,6 +50,23 @@ export function useSudoku({ playerId, level, help, playSfx }) {
   useEffect(() => {
     if (!end) writeBig(playerId, keepGame(readBig(playerId), level, { ...game, secs: kept }));
   }, [end, game, kept, level, playerId]);
+  // And the very last second of it when he goes away.
+  const latest = useRef(null);
+  useEffect(() => {
+    latest.current = end ? null : { ...game, secs };
+  });
+  useEffect(() => {
+    const keep = () => {
+      if (latest.current) writeBig(playerId, keepGame(readBig(playerId), level, latest.current));
+    };
+    window.addEventListener('pagehide', keep);
+    document.addEventListener('visibilitychange', keep);
+    return () => {
+      window.removeEventListener('pagehide', keep);
+      document.removeEventListener('visibilitychange', keep);
+      keep();
+    };
+  }, [level, playerId]);
   useEffect(() => {
     if (end) return undefined;
     const timer = setInterval(() => {

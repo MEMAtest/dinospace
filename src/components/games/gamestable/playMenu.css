@@ -279,15 +279,15 @@
 }
 @media (max-height: 520px) {
   .pm {
-    gap: 8px;
-    padding: 12px 16px;
+    gap: 6px;
+    padding: 8px 14px;
     width: min(56%, 620px);
   }
   .pm h2 {
     display: none;
   }
   .pm-games i {
-    height: 62px;
+    height: 46px;
   }
   .pm-games button {
     padding: 5px;
@@ -299,7 +299,7 @@
     height: 14px;
   }
   .pm-owl {
-    min-height: 54px;
+    min-height: 50px;
   }
   .pm-owl img,
   .pm-looks img {
@@ -307,8 +307,8 @@
     height: 40px;
   }
   .pm-looks button {
-    width: 46px;
-    height: 46px;
+    width: 48px;
+    height: 48px;
   }
   .pm .pm-play,
   .pm .pm-new {
@@ -320,8 +320,16 @@
     padding: 14px;
     gap: 10px;
   }
+  .pm-owl {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+  .pm-owl img {
+    width: 44px;
+  }
   .pm-owl i {
-    display: none;
+    scale: 0.8;
+    margin-right: -6px;
   }
   .pm-looks button {
     width: 52px;

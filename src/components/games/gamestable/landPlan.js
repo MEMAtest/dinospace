@@ -21,9 +21,10 @@ function mendRow(now, land) {
   if (!list(order, used.length, (i) => used.includes(i)) || new Set(order).size !== order.length) return null;
   const [mine, other] = [1, 2].map((who) => now.board.filter((v) => v === who).length);
   if (Math.abs(mine - other) > 1 || (rules.keep && Math.max(mine, other) > rules.keep)) return null;
-  return rowOver(rules, now)
-    ? null
-    : { board: now.board, order, turn: now.turn, moves: whole(now.moves, 0, 999) ? now.moves : 0 };
+  if (rowOver(rules, now)) return null;
+  // `was`: the board before a move that the owl has asked about.
+  const was = now.was ? mendRow({ ...now.was, was: null }, land) : null;
+  return { board: now.board, order, turn: now.turn, moves: whole(now.moves, 0, 999) ? now.moves : 0, ...(was && { was }) };
 }
 function mendGrid(now) {
   const shape = GRIDS[now?.level],
