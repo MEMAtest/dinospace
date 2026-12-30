@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { questKit } from '../src/components/games/worldquest/questKit.js';
 import {
@@ -173,4 +173,14 @@ test('a game half way is still there tomorrow, and a bad save never breaks it', 
     { v: 1, grid: { now: { level: 0, mission: 'fill', full: [], cells: [] } } },
   ])
     assert.deepEqual(mendLands(bad), emptyLands());
+});
+
+test('the pictures of the lands are there without the internet too', () => {
+  const sw = readFileSync('public/sw.js', 'utf8'),
+    things = sw.match(/const THINGS = '([^']+)'/)[1].split(' ');
+  for (const { icon } of LANDS) {
+    const thing = icon.match(/things\/(.+)\.webp/)?.[1],
+      place = icon.match(/story\/place-(.+)\.webp/)?.[1];
+    assert.ok(thing ? things.includes(thing) : new RegExp(`place: '[^']*\\b${place}\\b`).test(sw), icon);
+  }
 });
