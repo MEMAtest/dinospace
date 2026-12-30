@@ -584,6 +584,15 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v260: World Quest goes to Australia, China and the North Pole
+
+Ten places now, five missions each for Amari (50) and three each for Askia (30). Files in `src/components/games/worldquest/`:
+
+- `farPlan.js` (missions, quiz questions, what he finds), `farWords.js` (every word, for both boys), `farScenery.js` (ground, sky, what stands there), `farLooks.js` (sizes, dust, footprints, party colours), `farRides.js` (rover, dragon car, snow scooter). They are joined to the old places in `questPlan.js`, `littlePlan.js`, `questKinds.js`, `questWords.js`, `littleWords.js`, `questWorld.js` and `questScenery.js`.
+- Models: `australiaModels.js`, `chinaModels.js`, `arcticModels.js`. Furry animals: `scripts/animals/wilds.mjs`, written into `animalData.js` by the animal script.
+- A mission can have its own hour: `time: 'night'` (the northern lights). A step with `becomes` takes the led actor away, so nothing after it may use that actor.
+- A ride without wheels (the scooter) is fine.
+
 ## v259: five lands for Sudoku and Tic-Tac-Toe
 
 Both games are now a journey through five lands: clouds, jungle, beach, snow and Moon. Each has its own ground, sky, board, toys and friend. Three stars open the next land. The picture with the stars at the top opens the map, where he can go back to any land that is open. Nothing moves on by itself.

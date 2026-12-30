@@ -952,6 +952,13 @@
   }
 }
 @media (orientation: landscape) and (min-height: 481px) and (max-height: 900px) {
+  /* Ten places in two rows: nothing to scroll. */
+  .wq-pages {
+    --n: 5;
+  }
+  .wq-game .wq-stamps button {
+    width: clamp(48px, min(5.1vw, 11.4vmin), 78px);
+  }
   .wq-book {
     padding-inline: 82px;
   }
@@ -1110,7 +1117,7 @@
 }
 .wq-sheet {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(10, 1fr);
   gap: clamp(6px, 1.6vmin, 18px);
   width: min(100%, 1180px);
   padding: clamp(10px, 2.4vmin, 28px);
@@ -1166,13 +1173,8 @@
 }
 @media (orientation: portrait) {
   .wq-sheet {
-    grid-template-columns: repeat(4, 1fr);
-    width: min(100%, 660px);
-  }
-  .wq-game .wq-sheet button:last-child {
-    grid-column: 1/-1;
-    justify-self: center;
-    width: calc(25% - 5px);
+    grid-template-columns: repeat(5, 1fr);
+    width: min(100%, 720px);
   }
   .wq-prize {
     top: 7vh;
