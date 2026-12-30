@@ -545,7 +545,7 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
         ride.arrive?.();
       }
     }
-    body.userData.wheels.forEach((part) => swing(part, now, ride.speed, dt));
+    body.userData.wheels?.forEach((part) => swing(part, now, ride.speed, dt));
     if (!reduced && ride.speed > 3 && Math.random() < dt * 14) {
       const p = ride.group.position
         .clone()
@@ -945,7 +945,7 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
       if (pond.visible) pond.scale.set(2.55 * Math.max(0.01, wet), 1.72 * Math.max(0.01, wet), 1);
       const pump = actors.get('pump');
       if (pump)
-        pump.body.userData.wheels.forEach((part) => {
+        pump.body.userData.wheels?.forEach((part) => {
           if (part.userData.arm)
             part.rotation.z = lerp(part.rotation.z, now - (pump.pumped ?? -999) < 170 ? 0.62 : 0, Math.min(1, dt * 16));
         });
