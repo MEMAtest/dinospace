@@ -393,6 +393,7 @@ const PlayerSession = ({
   } else if (route.name === 'grownups') {
     content = grownUpsUnlocked ? (
       <Suspense fallback={<GameLoading />}><GrownUps player={player} onBack={() => navigate({ name: 'home' })}
+        app={<InstallAppPrompt {...installPrompt} onInstall={installPrompt.install} />}
         more={<ProgressDashboard points={points} gamesPlayed={gamesPlayed} streak={streak} playerName={player.name} showLearningSettings={!little} />}>
         <VoiceSettings
           voiceMode={voice.voiceMode}
@@ -401,7 +402,6 @@ const PlayerSession = ({
           premiumStatus={voice.premiumStatus}
           onPreview={() => speak('Hello explorer! Your next learning adventure is ready.')}
         />
-        <InstallAppPrompt {...installPrompt} onInstall={installPrompt.install} />
         <button type="button" onClick={onSwitchPlayer} className="mt-6 rounded-2xl bg-white px-6 py-3 font-black text-indigo-700 shadow-lg">
           Switch player
         </button>

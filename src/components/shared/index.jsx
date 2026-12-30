@@ -1,4 +1,4 @@
-import { ArrowRight, Download, Headphones, Home, Pause, Play, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, Headphones, Home, Pause, Play, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { STICKERS, GAME_LABELS } from '../../data/index.js';
 
 export const SoundToggle = ({ soundOn, onToggle, className = '' }) => (
@@ -119,44 +119,18 @@ export const CelebrationOverlay = ({ celebration }) => {
   );
 };
 
+// Grown-ups: Chrome can install it on the spot; everything else gets the page that explains how.
 export const InstallAppPrompt = ({ canInstall, isAppleMobile, isInstalled, isInstalling, onInstall }) => {
   if (isInstalled) return null;
-
   return (
-    <section className="mt-6 w-full max-w-5xl rounded-3xl border-4 border-indigo-100 bg-white/80 p-5 shadow-xl backdrop-blur relative z-10">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-indigo-100 text-indigo-700">
-            <Download size={24} />
-          </div>
-          <div>
-            <h3 className="font-black text-slate-800">Install Amari Discovery</h3>
-            <p className="mt-1 text-sm font-semibold text-slate-500">
-              Play full-screen from this device and keep your games ready for offline adventures.
-            </p>
-            {!canInstall && isAppleMobile && (
-              <p className="mt-2 text-sm font-bold text-indigo-700">On iPhone or iPad: tap Share, then Add to Home Screen.</p>
-            )}
-            {!canInstall && !isAppleMobile && (
-              <p className="mt-2 text-sm font-bold text-indigo-700">On a Fire or Android tablet, tap Get the app to see how.</p>
-            )}
-          </div>
-        </div>
-        {!canInstall && !isAppleMobile && (
-          <a href="/app/" className="grid min-h-12 shrink-0 place-items-center rounded-2xl bg-green-600 px-5 py-3 font-black text-white shadow-lg">
-            Get the app
-          </a>
-        )}
-        {canInstall && (
-          <button
-            onClick={onInstall}
-            disabled={isInstalling}
-            className="shrink-0 rounded-2xl bg-indigo-600 px-5 py-3 font-black text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-indigo-700 active:translate-y-0 disabled:opacity-60"
-          >
-            {isInstalling ? 'Opening install…' : 'Install app'}
-          </button>
-        )}
+    <section className="gu-card gu-app" aria-label="On the home screen">
+      <img src="/icons/amari-discovery-192.png" alt="" />
+      <div>
+        <h2>Make it an app</h2>
+        <p>{isAppleMobile ? 'Tap Share, then Add to Home Screen.' : 'Its own picture on the tablet, full screen, and it opens without the internet.'}</p>
       </div>
+      {canInstall && <button type="button" className="gu-go" onClick={onInstall} disabled={isInstalling}>{isInstalling ? 'One moment…' : 'Install'}</button>}
+      {!canInstall && !isAppleMobile && <a className="gu-go" href="/app/">Get the app</a>}
     </section>
   );
 };

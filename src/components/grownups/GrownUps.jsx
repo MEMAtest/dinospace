@@ -62,7 +62,7 @@ const RestTime = () => {
   </section>;
 };
 
-export default function GrownUps({ player, onBack, children, more }) {
+export default function GrownUps({ player, onBack, children, more, app }) {
   const [childId, setChildId] = useState(player.id);
   const child = PLAYERS.find(({ id }) => id === childId) || player;
   return <div className="gu">
@@ -77,6 +77,7 @@ export default function GrownUps({ player, onBack, children, more }) {
       <Week key={childId} child={child} />
       <RestTime />
       <SaveCopy />
+      {app}
     </main>
     <details className="gu-more">
       <summary>More for {player.name}: stars, voice and learning settings</summary>

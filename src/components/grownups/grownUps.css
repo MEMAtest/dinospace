@@ -36,3 +36,8 @@
 .gu-foot{display:flex;flex-direction:column;align-items:center;margin:0 auto;padding:0 14px 18px}
 .gu-more{max-width:1080px;margin:18px auto 0;border-radius:22px;background:#fff;overflow:hidden}
 .gu-more summary{display:flex;align-items:center;min-height:60px;padding:0 20px;font-weight:800;cursor:pointer}
+.gu-app{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.gu-app img{width:64px;height:64px;border-radius:16px}
+.gu-app div{flex:1 1 260px}
+.gu-app h2,.gu-app p{margin:0}
+.gu-app .gu-go{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:14px;background:#2a5bd7;color:#fff;font-weight:800;text-decoration:none}
