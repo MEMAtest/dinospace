@@ -46,5 +46,5 @@ export function questKit({ low = false } = {}) {
     k.ball(parent, Math.max(0.018, Math.round(r * 25) / 100), '#ffffff', x + r * (look + 0.42), y + r * 0.32, s * (z + r * 0.3), true);
   } };
   const smile = (parent, r, x, y, colour = INK) => { const m = k.put(parent, k.shape(`grin${r}`, () => new TorusGeometry(r, r * 0.17, 6, 16, Math.PI * 0.9)), colour, x, y, 0); m.rotation.set(0, Math.PI / 2, Math.PI * 1.05, 'YXZ'); return m; };
-  return { ...k, egg, hose, turned, limb, part, eyes, smile };
+  return { ...k, egg, hose, turned, limb, part, eyes, smile, simple: low };
 }

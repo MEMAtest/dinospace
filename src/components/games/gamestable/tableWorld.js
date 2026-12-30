@@ -26,7 +26,7 @@ const SKINS = {
   moon: ['#46379e', ['#7f73e6', '#6a5dd6'], ['#ffffff', '#d6ceff']],
 };
 export function createTableWorld(canvas, { ids, land, who = 'amari', reduced = false, onLost } = {}) {
-  const stage = createStage(canvas, { reduced, onLost, reach: 8, tick: (dt, clock) => tick(dt, clock) }),
+  const stage = createStage(canvas, { calm: true, reduced, onLost, reach: 8, tick: (dt, clock) => tick(dt, clock) }),
     { scene, camera, k, solid, glow } = stage,
     gold = goldPaint(stage),
     pieces = createPieces(stage, gold, buildToy, ids[0] === 'grid' ? 1.12 : 1.4),

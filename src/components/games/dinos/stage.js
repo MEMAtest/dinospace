@@ -16,7 +16,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
-import { isLightDevice, sharpness } from '../../shared/graphics.js';
+import { calmSharpness, isLightDevice, learnSharp, sharpness } from '../../shared/graphics.js';
 import { TAU, questKit } from '../worldquest/questKit.js';
 import { glossy, brightRoom } from '../../shared/polish.js';
 
@@ -37,16 +37,21 @@ export const SKIES = Object.freeze({
 
 // The camera, the light, the sparks and the clock that every dinosaur world shares.
 // `tick(dt, clock)` is called before each picture; `camera` is moved there.
-export function createStage(canvas, { reduced = false, onLost, tick, reach = 20 } = {}) {
+// `calm`: hardly anything moves, like on a board. Then it is sharp and glossy on every tablet, and may take a little longer.
+export function createStage(canvas, { reduced = false, onLost, tick, reach = 20, calm = false } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false }),
-    light = isLightDevice(),
+    weak = isLightDevice(),
+    light = weak && !calm,
+    finest = calmSharpness(),
+    lowest = calm ? 1 : 0.6,
     size = { width: 1, height: 1 },
     owned = [],
     own = (thing) => {
       owned.push(thing);
       return thing;
     };
-  let ratio = sharpness(1.75),
+  let ratio = calm ? finest : sharpness(1.75),
+    settledRatio = false, // it was too much once, so it does not try again
     alive = true,
     raf = 0,
     before = performance.now(),
@@ -58,7 +63,7 @@ export function createStage(canvas, { reduced = false, onLost, tick, reach = 20 
   renderer.shadowMap.type = PCFShadowMap;
   const k = questKit(),
     low = questKit({ low: true }),
-    solid = own(glossy()),
+    solid = own(glossy({}, calm)),
     glow = own(new MeshBasicMaterial({ vertexColors: true })),
     scene = new Scene(),
     camera = new PerspectiveCamera(42, 1, 0.3, 460),
@@ -166,11 +171,20 @@ export function createStage(canvas, { reduced = false, onLost, tick, reach = 20 
       frames += 1;
       slow += gone;
       if (frames === 60) {
-        if (slow / 60 > 1 / 36 && ratio > 0.6) {
-          ratio = Math.max(0.6, ratio * 0.82);
+        const each = slow / 60;
+        if (each > (calm ? 1 / 24 : 1 / 36) && ratio > lowest) {
+          ratio = Math.max(lowest, ratio * 0.82);
+          settledRatio = true;
           if (ratio < 0.85) renderer.shadowMap.enabled = sun.castShadow = false;
           renderer.setPixelRatio(ratio);
           resize();
+          learnSharp(calm ? 1 : ratio);
+        } else if (weak && !calm && !settledRatio && each < 1 / 50 && ratio < finest) {
+          // A small tablet that keeps up easily gets a sharper picture.
+          ratio = Math.min(finest, ratio + 0.25);
+          renderer.setPixelRatio(ratio);
+          resize();
+          learnSharp(ratio);
         }
         frames = 0;
         slow = 0;

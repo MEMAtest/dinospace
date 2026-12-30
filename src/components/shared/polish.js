@@ -14,8 +14,9 @@ const COAT = `#include <lights_physical_fragment>
 #endif`;
 
 // The paint of everything that is baked into one shape. Small tablets get the reflections without the second coat.
-export function glossy(more = {}) {
-  if (isLightDevice()) return new MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.02, ...more });
+// `always`: a calm game, where every tablet can have the whole finish.
+export function glossy(more = {}, always = false) {
+  if (isLightDevice() && !always) return new MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.02, ...more });
   const paint = new MeshPhysicalMaterial({
     vertexColors: true,
     roughness: 0.5,

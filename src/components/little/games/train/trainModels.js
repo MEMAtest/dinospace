@@ -278,13 +278,16 @@ export function bake(group, material, glow = null) {
       if (skip.includes(node) || node.userData.blink === true) return;
       if (node.isMesh) {
         const geometry = node.geometry.index ? node.geometry.toNonIndexed() : node.geometry.clone();
-        for (const name of Object.keys(geometry.attributes)) if (!['position', 'normal'].includes(name)) geometry.deleteAttribute(name);
+        for (const name of Object.keys(geometry.attributes)) if (!['position', 'normal', ...(node.geometry.userData.painted ? ['color'] : [])].includes(name)) geometry.deleteAttribute(name);
         geometry.clearGroups();
         geometry.applyMatrix4(home.clone().multiply(node.matrixWorld));
-        const count = geometry.attributes.position.count, colour = new Float32Array(count * 3);
-        tint.copy(node.material.color);
-        for (let i = 0; i < count; i += 1) tint.toArray(colour, i * 3);
-        geometry.setAttribute('color', new BufferAttribute(colour, 3));
+        // A sculpted toy brings its own colours (shared/sculpt.js).
+        if (!node.geometry.userData.painted) {
+          const count = geometry.attributes.position.count, colour = new Float32Array(count * 3);
+          tint.copy(node.material.color);
+          for (let i = 0; i < count; i += 1) tint.toArray(colour, i * 3);
+          geometry.setAttribute('color', new BufferAttribute(colour, 3));
+        }
         (glow && node.material.isMeshBasicMaterial ? bright : solid).push(geometry);
         gone.push(node);
       }

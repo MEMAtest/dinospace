@@ -15,7 +15,7 @@ import { VIEW, VIEWS } from './shopViews.js';
 import { LOOKS, PITCH, RACK, buildBag, buildDecor, buildDoor, buildFront, buildLedge, buildRack, buildShelf, buildTill, buildWagon, coinFaces, coinShape, noteFace, noteShape, counterFront, shopKit, wallPaper } from './shopModels.js';
 
 import { createJobRoom } from './jobs/jobRoom.js';
-import { shadowSize, sharpness } from '../../../shared/graphics.js';
+import { calmSharpness, shadowSize } from '../../../shared/graphics.js';
 const V = (x, y, z) => new Vector3(x, y, z);
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
@@ -46,7 +46,7 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
   renderer.shadowMap.type = PCFShadowMap;
   renderer.setClearColor(0, 0);
   const owned = [], own = (thing) => { owned.push(thing); return thing; };
-  const kit = shopKit(), living = questKit(), toy = own(glossy()), glow = own(new MeshBasicMaterial({ vertexColors: true }));
+  const kit = shopKit(), living = questKit(), toy = own(glossy({}, true)), glow = own(new MeshBasicMaterial({ vertexColors: true }));
   const faint = own(new MeshStandardMaterial({ vertexColors: true, roughness: 0.8, transparent: true, opacity: 0.3 }));
   const scene = new Scene(), camera = new PerspectiveCamera(34, 1, 0.1, 60);
   const air = new HemisphereLight('#ffffff', '#d9b98f', 1.45), sun = new DirectionalLight('#ffefd0', 1.75);
@@ -292,7 +292,7 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
     eye.set(x, up * Math.cos(p) - far * Math.sin(p), -up * Math.sin(p) - far * Math.cos(p));
     camera.position.copy(eye); camera.rotation.set(-p, 0, 0); camera.updateMatrixWorld();
   }
-  let ratio = sharpness(2);
+  let ratio = calmSharpness();
   function resize() {
     const box = canvas.parentElement.getBoundingClientRect(); width = Math.max(1, box.width); height = Math.max(1, box.height);
     renderer.setPixelRatio(ratio); renderer.setSize(width, height, false);
@@ -384,7 +384,7 @@ export function createShopWorld(canvas, { big, reduced = false, onPoke, onFrame,
     const shape = `${width},${height},${inset},${goods.length},${shopId},${table.on()}`; onFrame?.(shape !== told); told = shape;
     // An older tablet gets a lighter picture instead of a slow one.
     if (gap < 500) { frames += 1; slow += gap; }
-    if (frames >= 50) { if (slow / frames > 34 && (ratio > 1 || renderer.shadowMap.enabled)) { if (ratio > 1) ratio = Math.max(1, ratio - 0.5); else { renderer.shadowMap.enabled = false; sun.castShadow = false; } resize(); } canvas.dataset.draws = `${renderer.info.render.calls} ${renderer.info.render.triangles} ${Math.round(slow / frames)}ms`; frames = 0; slow = 0; }
+    if (frames >= 50) { if (slow / frames > 40 && (ratio > 1 || renderer.shadowMap.enabled)) { if (ratio > 1) ratio = Math.max(1, ratio - 0.5); else { renderer.shadowMap.enabled = false; sun.castShadow = false; } resize(); } canvas.dataset.draws = `${renderer.info.render.calls} ${renderer.info.render.triangles} ${Math.round(slow / frames)}ms`; frames = 0; slow = 0; }
   }
   const at2d = V(0, 0, 0), project = ({ x, y, z }) => { at2d.set(x, y, z).project(camera); return { x: (at2d.x + 1) / 2 * width, y: (1 - at2d.y) / 2 * height }; };
   const lost = (event) => { event.preventDefault(); onLost?.(); };

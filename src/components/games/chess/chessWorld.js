@@ -15,7 +15,7 @@ const HALF = WIDE / 2 + FRAME,
   FOV = 30;
 
 export function createChessWorld(canvas, { ids, who = 'amari', reduced = false, onLost } = {}) {
-  const stage = createStage(canvas, { reduced, onLost, reach: 9, tick: (dt, clock) => tick(dt, clock) }),
+  const stage = createStage(canvas, { calm: true, reduced, onLost, reach: 9, tick: (dt, clock) => tick(dt, clock) }),
     { scene, camera, k, solid, glow } = stage,
     gold = goldPaint(stage),
     pieces = createPieces(stage, gold),
