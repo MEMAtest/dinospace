@@ -31,6 +31,7 @@ import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { shadowSize, sharpness, isLightDevice } from '../../shared/graphics.js';
 import { questKit } from './questKit.js';
 import { buildThing, snapThing } from './questModels.js';
+import { FAR_DUST, FAR_PARTY, FAR_PRINT, FAR_SIZE } from './farLooks.js';
 import { buildKid, buildPip } from './crewModels.js';
 import { printMap } from './oldModels.js';
 import { PLACES, seaFloor } from './questPlan.js';
@@ -123,6 +124,7 @@ const SIZE = {
   koiL: 1.1,
   koiM: 1.1,
   koiS: 1.1,
+  ...FAR_SIZE,
   ...Object.fromEntries(Array.from({ length: 16 }, (_, i) => [`bones${i}`, 1.6])),
 };
 const BIT = {
@@ -139,9 +141,11 @@ const BIT = {
   wool: '#fffaf0',
   petal: '#ffb7d3',
   weed: '#5f7a35',
+  dust: '#d0643a',
+  soil: '#8d6a4c',
 };
 const FLAT = new Set(['dig', 'lid']),
-  HEAP = new Set(['sand', 'snow', 'wool']);
+  HEAP = new Set(['sand', 'snow', 'wool', 'dust', 'soil']);
 // What flies up behind the wheels, the footprints, and the colours of the party.
 const DUST = {
     savanna: '#efdcae',
@@ -150,8 +154,17 @@ const DUST = {
     rainforest: '#c4e88f',
     uk: '#cdeaa4',
     japan: '#ffc4dc',
+    ...FAR_DUST,
   },
-  PRINT = { savanna: '#7d5a22', egypt: '#96683a', antarctica: '#6f9cc4', rainforest: '#4c3a1c', uk: '#46391d', japan: '#5a4424' };
+  PRINT = {
+    savanna: '#7d5a22',
+    egypt: '#96683a',
+    antarctica: '#6f9cc4',
+    rainforest: '#4c3a1c',
+    uk: '#46391d',
+    japan: '#5a4424',
+    ...FAR_PRINT,
+  };
 const PARTY = {
   ocean: ['#1f86d6', '#8fe3ff', '#ffe9b0'],
   savanna: ['#ff9e5a', '#ffe08a', '#7cc04a'],
@@ -160,6 +173,7 @@ const PARTY = {
   rainforest: ['#2f9e6b', '#a6e89a', '#8fce5a'],
   uk: ['#5a8fe0', '#cfe6ff', '#8ad468'],
   japan: ['#f08fb8', '#ffe0ec', '#b6dd8e'],
+  ...FAR_PARTY,
 };
 
 export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onPoke } = {}) {

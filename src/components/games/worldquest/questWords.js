@@ -1,4 +1,5 @@
 import { COUNT } from '../../little/games/shop/shopWords.js';
+import { FAR_ASK, FAR_LANDS, FAR_MEET, FAR_PHOTO, FAR_PLACE_WORDS, FAR_TALK, FAR_WORD } from './farWords.js';
 
 // Everything the crew says. Short, spoken, and true.
 export const SAY = Object.freeze({
@@ -35,6 +36,7 @@ export const LANDS = Object.freeze({
   rainforest: 'We are in the Amazon rainforest, in South America.',
   uk: 'We are in the United Kingdom. It is made of four countries.',
   japan: 'We are in Japan, in Asia. It is made of lots of islands.',
+  ...FAR_LANDS,
 });
 export const NUMBERS = Object.freeze([...COUNT, 'Six!', 'Seven!', 'Eight!']);
 
@@ -714,6 +716,7 @@ export const TALK = Object.freeze({
       'The wind fills the kites and lifts them up.',
     ],
   },
+  ...FAR_TALK,
 });
 
 export const ASK = Object.freeze({
@@ -752,6 +755,7 @@ export const ASK = Object.freeze({
   fast: ['Which one is the fastest?', 'The bullet train is the fastest.'],
   pet: ['Which one can live at home with people?', 'A dog can live at home with people.'],
   lift: ['What makes a kite fly?', 'The wind makes a kite fly.'],
+  ...FAR_ASK,
 });
 // Said when he drives up to somebody else first.
 export const MEET = Object.freeze({
@@ -767,6 +771,7 @@ export const MEET = Object.freeze({
   sheep: 'That is a sheep! Each foot has two toes.',
   deer: 'That is a deer! Each foot has two toes.',
   crane: 'That is a crane! It has long, thin toes.',
+  ...FAR_MEET,
 });
 export const PHOTO = Object.freeze({
   jelly: 'A glowing jellyfish!',
@@ -781,6 +786,7 @@ export const PHOTO = Object.freeze({
   puffin: 'A puffin! It has a bright, stripy beak.',
   squirrel: 'A red squirrel! It has found a nut.',
   redfox: 'A red fox! It has a white tip on its tail.',
+  ...FAR_PHOTO,
 });
 
 // One word under each picture. `use…` is what a thing was for.
@@ -924,6 +930,7 @@ export const WORD = Object.freeze({
   koiM: 'Medium',
   koiS: 'Small',
   kitesup: 'Fish kites',
+  ...FAR_WORD,
 });
 export const PICTURE = Object.freeze({ uselight: 'bulb', useeat: 'cupcake', usewear: 'hat', usewater: 'water', usekick: 'ball' });
 
@@ -948,6 +955,7 @@ export const PLACE_WORDS = Object.freeze({
   rainforest: { word: 'Rainforest', line: 'The rainforest! We will go in the jungle hopper.' },
   uk: { word: 'UK', line: 'The United Kingdom! We will go in the big red bus.' },
   japan: { word: 'Japan', line: 'Japan! We will go in the little bullet train.' },
+  ...FAR_PLACE_WORDS,
 });
 
 const lines = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);

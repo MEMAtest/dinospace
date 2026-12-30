@@ -19,6 +19,7 @@ import { bake } from '../../little/games/train/trainModels.js';
 import { questKit } from './questKit.js';
 import { buildThing } from './questModels.js';
 import { PLACES, seaFloor } from './questPlan.js';
+import { FAR_BACK, FAR_GROUND, FAR_SCENERY } from './farScenery.js';
 
 const odd = (n) => {
   const x = Math.sin(n * 127.1 + 11.7) * 43758.5453;
@@ -176,8 +177,22 @@ const GROUND = {
       night: { fog: '#40437f', air: ['#b4b8ff', '#5a5a80', 1.5] },
     },
   },
+  ...FAR_GROUND,
 };
-const BACK = new Set(['acacia', 'baobab', 'palm', 'kapok', 'bigtree', 'iceberg', 'icepeak', 'oak', 'sakura', 'pine', 'bamboo']);
+const BACK = new Set([
+  'acacia',
+  'baobab',
+  'palm',
+  'kapok',
+  'bigtree',
+  'iceberg',
+  'icepeak',
+  'oak',
+  'sakura',
+  'pine',
+  'bamboo',
+  ...FAR_BACK,
+]);
 
 // Everything that stands still is melted into one piece, so it is quick to draw.
 function melted(k, things, solid, glow) {
@@ -200,6 +215,47 @@ function melted(k, things, solid, glow) {
     mesh.castShadow = false;
   });
   return all;
+}
+
+// Curtains of green and purple light in the night sky, at both ends of the world.
+function northernLights({ group, hold, moving }) {
+  for (const [i, [a, b]] of [
+    ['#5dffb0', '#7be8ff'],
+    ['#7dffa0', '#b48bff'],
+  ].entries()) {
+    const shape = hold(new PlaneGeometry(110, 11, 60, 1)),
+      veil = new Mesh(
+        shape,
+        hold(
+          new MeshBasicMaterial({
+            map: hold(
+              fade([
+                [0, `${b}00`],
+                [0.35, `${b}88`],
+                [0.75, `${a}cc`],
+                [1, `${a}00`],
+              ]),
+            ),
+            transparent: true,
+            opacity: 0.75,
+            depthWrite: false,
+            fog: false,
+            side: 2,
+          }),
+        ),
+      ),
+      p = shape.attributes.position,
+      own0 = Float32Array.from(p.array);
+    veil.position.set(i * 12 - 6, 9.5 + i * 2.5, -58 - i * 4);
+    group.add(veil);
+    moving.push((now) => {
+      for (let j = 0; j < p.count; j += 1) {
+        const x = own0[j * 3];
+        p.setY(j, own0[j * 3 + 1] + Math.sin(x * 0.13 + now / (1500 + i * 500)) * 2.4 + Math.sin(x * 0.31 - now / 2100) * 1.1);
+      }
+      p.needsUpdate = true;
+    });
+  }
 }
 
 export function makeScenery(scene, place, time, { solid, glow, keep, low }) {
@@ -453,47 +509,22 @@ export function makeScenery(scene, place, time, { solid, glow, keep, low }) {
         blocks.push([x, z, 1.5 * s]);
       }
       // The southern lights, at night.
-      if (time === 'night')
-        for (const [i, [a, b]] of [
-          ['#5dffb0', '#7be8ff'],
-          ['#7dffa0', '#b48bff'],
-        ].entries()) {
-          const shape = hold(new PlaneGeometry(110, 11, 60, 1)),
-            veil = new Mesh(
-              shape,
-              hold(
-                new MeshBasicMaterial({
-                  map: hold(
-                    fade([
-                      [0, `${b}00`],
-                      [0.35, `${b}88`],
-                      [0.75, `${a}cc`],
-                      [1, `${a}00`],
-                    ]),
-                  ),
-                  transparent: true,
-                  opacity: 0.75,
-                  depthWrite: false,
-                  fog: false,
-                  side: 2,
-                }),
-              ),
-            ),
-            p = shape.attributes.position,
-            own0 = Float32Array.from(p.array);
-          veil.position.set(i * 12 - 6, 9.5 + i * 2.5, -58 - i * 4);
-          group.add(veil);
-          moving.push((now) => {
-            for (let j = 0; j < p.count; j += 1) {
-              const x = own0[j * 3];
-              p.setY(
-                j,
-                own0[j * 3 + 1] + Math.sin(x * 0.13 + now / (1500 + i * 500)) * 2.4 + Math.sin(x * 0.31 - now / 2100) * 1.1,
-              );
-            }
-            p.needsUpdate = true;
-          });
-        }
+      if (time === 'night') northernLights({ group, hold, moving });
+    } else if (FAR_SCENERY[place]) {
+      FAR_SCENERY[place]({
+        k,
+        group,
+        things,
+        blocks,
+        put,
+        hold,
+        moving,
+        odd,
+        h,
+        low,
+        time,
+        lights: () => northernLights({ group, hold, moving }),
+      });
     } else if (place === 'rainforest') {
       put('kapok', low ? 13 : 20, 3, 1.35, 0.7);
       put('bigtree', low ? 6 : 10, 30, 1.6, 0.8);

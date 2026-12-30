@@ -6,6 +6,7 @@ import { ASK, MEET, NUMBERS, PHOTO, PICTURE, SAY as BIG_SAY, WORD } from './ques
 import { Hole, Icon } from './QuestIcons.jsx';
 import { Report } from './QuestBooks.jsx';
 import { LittleReport } from './LittleBook.jsx';
+import { FAR_FAMILY, FAR_WIDE } from './farLooks.js';
 
 const pic = (id) => PICTURE[id] ?? id;
 const TRAY = new Set(['pick', 'fit', 'count', 'pump']);
@@ -26,6 +27,7 @@ const FAMILY = {
   crane: { size: 1.2, off: [2.3, -0.4] },
   teahouse: { size: 1.25, off: [2.2, -2.2], still: true, wide: true, big: 2.9 },
   oak: { size: 0.95, off: [2, -1.8], still: true, big: 2.9 },
+  ...FAR_FAMILY,
 };
 // Wide things are reached from further away, and buried things come out of a mound.
 const WIDE = new Set([
@@ -39,6 +41,7 @@ const WIDE = new Set([
     'lighthouse',
     'clocktower',
     'sheep',
+    ...FAR_WIDE,
   ]),
   MOUNDS = new Set(['mound', 'snowmound']);
 // What tapping does, and the picture on the button.
@@ -51,6 +54,7 @@ const PUMPS = {
   shine: { pic: 'bulb', sound: 'whirr', word: 'Turn on the light' },
   power: { pic: 'bolt', sound: 'whirr', word: 'Give it power' },
   breeze: { pic: 'wind', sound: 'whoosh', word: 'Make the wind blow' },
+  drum: { pic: 'bigdrum', sound: 'boom', word: 'Bang the drum', name: 'bigdrum' },
 };
 const GARDEN = [
   [-1.1, 0.5],
@@ -309,6 +313,10 @@ export default function Mission({
           w.closeUp('raincloud', now.grow ? 3.5 : 3);
           if (now.grow) GARDEN.forEach(([dx, dy], i) => w.put(`plant${i}`, 'seed', [x + dx, y + dy], { size: 0.7, face: i }));
         } else w.closeUp(now.who);
+        if (now.kind === 'drum') {
+          const [x, y] = w.where(now.who);
+          w.put('bigdrum', 'bigdrum', [x - 1.2, y + 2.3], { face: -0.5 });
+        }
         setState({ got: 0, of: now.n });
       }
       if (now.do === 'count') {

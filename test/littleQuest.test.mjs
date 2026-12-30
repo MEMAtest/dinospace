@@ -42,7 +42,7 @@ test('everything is inside its place, close by, and has a model', () => every((m
 test('he goes round the world, and helps everybody once before anybody twice', () => {
   let save = newLittle(); const seen = [];
   for (let i = 0; i < ids.length; i += 1) { const place = bellAt(save), id = nextLittle(save, place); assert.notEqual(place, save.last && LITTLE[save.last].place); seen.push(id); save = finishLittle(save, id); assert.ok(validLittle(save)); }
-  assert.equal(new Set(seen).size, 21); assert.equal(save.visits, 21);
+  assert.equal(new Set(seen).size, 30); assert.equal(save.visits, 30);
 });
 
 test('his stickers come back, a broken save starts again, and his brother’s save is not touched', () => {

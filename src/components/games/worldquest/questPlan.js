@@ -1,6 +1,8 @@
 // World Quest: where the crew can go, who needs help and what happens there.
 // Everything here is plain data and rules; the drawing lives elsewhere.
 
+import { FAR_FINDS, FAR_KEEP, FAR_MISSIONS, FAR_PLACES, FAR_QUESTIONS } from './farPlan.js';
+
 export const PLACES = Object.freeze({
   ocean: { id: 'ocean', ride: 'sub', name: 'Ocean', half: [27, 30], start: [-4, -3.4] },
   savanna: { id: 'savanna', ride: 'truck', name: 'Savanna', half: [27, 13], start: [-17, 5] },
@@ -9,6 +11,7 @@ export const PLACES = Object.freeze({
   rainforest: { id: 'rainforest', ride: 'hopper', name: 'Rainforest', half: [27, 13], start: [-17, 5] },
   uk: { id: 'uk', ride: 'bus', name: 'United Kingdom', half: [27, 13], start: [-17, 5] },
   japan: { id: 'japan', ride: 'bullet', name: 'Japan', half: [27, 13], start: [-17, 5] },
+  ...FAR_PLACES,
 });
 export const PLACE_IDS = Object.freeze(Object.keys(PLACES));
 
@@ -228,6 +231,8 @@ const list = [
     { do: 'order', items: ['koiL', 'koiM', 'koiS'], big: true, who: 'kitepole', becomes: 'kiteslow' },
     { do: 'pump', who: 'kitepole', kind: 'breeze', n: [5, 6, 8], becomes: 'kitesup' },
     { do: 'ask', q: 'lift' }] },
+  // Australia, China and the North Pole are in farPlan.js.
+  ...FAR_MISSIONS,
 ];
 export const MISSIONS = Object.freeze(Object.fromEntries(list.map((one) => [one.id, Object.freeze(one)])));
 export const missionsIn = (place) => list.filter((one) => one.place === place);
@@ -240,7 +245,7 @@ export const QUESTIONS = Object.freeze({
   swim: ['emperor', 'petrel', 'macaw'], ice: ['water', 'stone', 'milk'], bones: ['bones', 'teddy', 'cupcake'], warm: ['huddle', 'candle', 'hat'], wind: ['wind', 'cupcake', 'milk'],
   slow: ['sloth', 'jaguar', 'macaw'], tadpole: ['treefrog', 'bluefish', 'turtle'], beak: ['macaw', 'sloth', 'treefrog'], spots: ['jaguar', 'zebra', 'elephant'], seed: ['seed', 'stone', 'ball'],
   spines: ['hedgehog', 'redfox', 'sheep'], clock: ['clocktower', 'castle', 'lighthouse'], wool: ['sheep', 'bigtree', 'puffin'], castle: ['castle', 'bus', 'robot'], light: ['lighthouse', 'castle', 'clocktower'],
-  bath: ['hotspring', 'icecube', 'milk'], paper: ['paper', 'stone', 'milk'], fast: ['bullettrain', 'bus', 'camel'], pet: ['shiba', 'crane', 'monkey'], lift: ['wind', 'milk', 'stone'],
+  bath: ['hotspring', 'icecube', 'milk'], paper: ['paper', 'stone', 'milk'], fast: ['bullettrain', 'bus', 'camel'], pet: ['shiba', 'crane', 'monkey'], lift: ['wind', 'milk', 'stone'], ...FAR_QUESTIONS,
 });
 // Three pictures for the report, one for each thing he found out.
 export const FINDS = Object.freeze({
@@ -250,12 +255,12 @@ export const FINDS = Object.freeze({
   chick: ['emperor', 'bluefish', 'chick'], ship: ['icecube', 'icemelt', 'iceship'], dino: ['cryo', 'fern', 'bones'], huddle: ['huddle', 'egg', 'icehole'], power: ['turbine', 'icebase', 'seal'],
   sloth: ['sloth', 'slothhome', 'sloth'], frog: ['tadpole', 'treefrog', 'rain'], macaw: ['macaw', 'nuts', 'mango'], jaguar: ['jaguar', 'jagcub', 'tapir'], seeds: ['seed', 'rain', 'bigtree'],
   hedgehog: ['hedgehog', 'beetle', 'logpile'], clock: ['clocktower', 'sundial', 'bell'], sheep: ['sheep', 'lamb', 'jumper'], castle: ['castle', 'armour', 'castlestone'], light: ['lighthouseon', 'puffin', 'squirrel'],
-  monkey: ['bathtime', 'monkey', 'icecube'], crane: ['crane', 'crane', 'papercrane'], train: ['bullettrain', 'bolt', 'fuji'], dog: ['shiba', 'shoes', 'teahouse'], kites: ['kitesup', 'koiM', 'wind'],
+  monkey: ['bathtime', 'monkey', 'icecube'], crane: ['crane', 'crane', 'papercrane'], train: ['bullettrain', 'bolt', 'fuji'], dog: ['shiba', 'shoes', 'teahouse'], kites: ['kitesup', 'koiM', 'wind'], ...FAR_FINDS,
 });
 // What stands in his museum afterwards.
 export const KEEP = Object.freeze({ turtle: 'turtle', whale: 'whale', crab: 'hermit', deep: 'angler', reef: 'coral', elephant: 'elephant', giraffe: 'giraffe', lion: 'lion', zebra: 'zebra', ostrich: 'ostrich', lamp: 'oillamp', camel: 'camel', pot: 'pot', scroll: 'scroll', toy: 'toyhorse',
   chick: 'chick', ship: 'iceship', dino: 'cryo', huddle: 'emperor', power: 'turbine', sloth: 'sloth', frog: 'treefrog', macaw: 'macaw', jaguar: 'jaguar', seeds: 'bigtree',
-  hedgehog: 'hedgehog', clock: 'clocktower', sheep: 'sheep', castle: 'castle', light: 'lighthouse', monkey: 'monkey', crane: 'crane', train: 'bullettrain', dog: 'shiba', kites: 'kitesup' });
+  hedgehog: 'hedgehog', clock: 'clocktower', sheep: 'sheep', castle: 'castle', light: 'lighthouse', monkey: 'monkey', crane: 'crane', train: 'bullettrain', dog: 'shiba', kites: 'kitesup', ...FAR_KEEP });
 export const homeOf = (q) => list.find(({ steps }) => steps.some((step) => step.q === q)).id;
 
 const pick = (options, visit) => options[visit % options.length];
@@ -287,7 +292,7 @@ export function plan(id, { level = 0, visit = 0, review = null } = {}) {
   });
   const bones = steps.find((step) => step.do === 'fit' && step.who === 'skeleton'); if (bones) steps.forEach((step) => { if (step.who === 'skeleton') step.model = skeleton(bones.shapes); });
   if (review) steps.push(askStep(review, size, seed + 99, true));
-  return { id, place: mission.place, who: mission.who, visit, level: size, seed, time: mission.place === 'ocean' ? 'day' : ['day', 'sunset', 'day', 'night'][visit % 4], steps };
+  return { id, place: mission.place, who: mission.who, visit, level: size, seed, time: mission.time ? mission.time : mission.place === 'ocean' ? 'day' : ['day', 'sunset', 'day', 'night'][visit % 4], steps };
 }
 
 // Where the lost things lie: spread out, near the start, and never in a heap.

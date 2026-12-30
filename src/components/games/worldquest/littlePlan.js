@@ -2,6 +2,8 @@
 // Two or three steps, nothing to read, and no answer that can be wrong.
 // The steps work as they do in questPlan.js, with one more:
 // tap     tap each animal once, and count them out loud
+import { FAR_LITTLE } from './farPlan.js';
+
 const list = [
   { id: 'turtle', place: 'ocean', who: 'turtle', pin: [-8, 72], steps: [
     { do: 'find', who: 'turtle', at: [[7, -6], [-13, -5.4], [9, -7]] },
@@ -86,11 +88,12 @@ const list = [
     { do: 'find', who: 'bullettrain', at: [[6, -2], [5, 3], [7, 0]] },
     { do: 'rub', who: 'bullettrain', kind: 'petal', n: 8 },
     { do: 'pump', who: 'bullettrain', kind: 'power', n: 3 }] },
+  ...FAR_LITTLE,
 ];
 export const LITTLE = Object.freeze(Object.fromEntries(list.map((one) => [one.id, Object.freeze(one)])));
 export const littleIn = (place) => list.filter((one) => one.place === place);
 // The picture on each sticker, and who dances at the end.
-export const STICKER = Object.freeze(Object.fromEntries(list.map(({ id, who }) => [id, who])));
+export const STICKER = Object.freeze(Object.fromEntries(list.map(({ id, who, sticker = who }) => [id, sticker])));
 
 // Exactly what happens on this visit. Never dark, and never more than three.
 export function littlePlan(id, visit = 0) {

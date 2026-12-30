@@ -1,4 +1,5 @@
 // The two ways to play. Both use the same world, rides and animals.
+import { FAR_HERO } from './farPlan.js';
 import { FINDS, KEEP, MISSIONS, missionsIn, plan } from './questPlan.js';
 import { alarmAt, finishMission, nextIn, readQuest, reviewFor, writeQuest } from './questStore.js';
 import { LANDS, QUEST_LINES, SAY, SEAS, TALK } from './questWords.js';
@@ -7,7 +8,7 @@ import { bellAt, finishLittle, nextLittle, readLittle, writeLittle } from './lit
 import { LITTLE_LANDS, LITTLE_LINES, LITTLE_SAY, LITTLE_TALK } from './littleWords.js';
 
 // Who dances at the end, when it is not simply whoever needed help.
-const HERO = { crab: 'hermit', deep: 'angler', dino: 'cryo', seeds: 'bigtree', clock: 'clockgoing', castle: 'castle', light: 'lighthouseon', kites: 'kitesup' };
+const HERO = { crab: 'hermit', deep: 'angler', dino: 'cryo', seeds: 'bigtree', clock: 'clockgoing', castle: 'castle', light: 'lighthouseon', kites: 'kitesup', ...FAR_HERO };
 
 export const BIG = Object.freeze({
   little: false, missions: MISSIONS, inPlace: missionsIn, talk: TALK, keep: KEEP, finds: FINDS, say: SAY, lines: QUEST_LINES, hero: (id) => HERO[id] ?? MISSIONS[id].who,

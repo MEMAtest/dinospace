@@ -529,6 +529,50 @@ const PRINTS = {
   deer: (c) => PRINTS.sheep(c),
   redfox: (c) => PRINTS.fennec(c),
   dog: (c) => PRINTS.lion(c),
+  // Two long, thin feet with one long toe; round bear paws; and wide hooves.
+  roo(c) {
+    for (const s of [-1, 1]) {
+      c.beginPath();
+      c.ellipse(64 + s * 27, 72, 11, 44, 0, 0, 7);
+      c.fill();
+      c.beginPath();
+      c.ellipse(64 + s * 27, 22, 6, 18, 0, 0, 7);
+      c.fill();
+      c.beginPath();
+      c.ellipse(64 + s * 43, 42, 5, 14, s * 0.3, 0, 7);
+      c.fill();
+    }
+  },
+  bear(c) {
+    c.beginPath();
+    c.ellipse(64, 82, 38, 26, 0, 0, 7);
+    c.fill();
+    for (const [x, y] of [
+      [20, 50],
+      [41, 34],
+      [64, 28],
+      [87, 34],
+      [108, 50],
+    ]) {
+      c.beginPath();
+      c.ellipse(x, y, 10, 13, 0, 0, 7);
+      c.fill();
+    }
+  },
+  panda: (c) => PRINTS.bear(c),
+  koala: (c) => PRINTS.lion(c),
+  wombat: (c) => PRINTS.hedgehog(c),
+  reindeer(c) {
+    for (const s of [-1, 1]) {
+      c.beginPath();
+      c.ellipse(64 + s * 22, 58, 17, 38, s * -0.22, 0, 7);
+      c.fill();
+      c.beginPath();
+      c.ellipse(64 + s * 22, 110, 7, 11, 0, 0, 7);
+      c.fill();
+    }
+  },
+  arcticfox: (c) => PRINTS.fennec(c),
   crane(c) {
     c.lineWidth = 11;
     c.lineCap = 'round';

@@ -1,7 +1,7 @@
 import { Group, MeshStandardMaterial, SphereGeometry, TorusGeometry } from 'three';
 import { INK, TAU } from './questKit.js';
 
-const wheel = (k, g, x, z, r, tyre = '#37405c', hub = '#ffcf2e') => {
+export const wheel = (k, g, x, z, r, tyre = '#37405c', hub = '#ffcf2e') => {
   const w = k.part(g, [x, r, z], null);
   w.userData.roll = r;
   const t = k.drum(w, r, r, 0.26, tyre, 0, 0, 0, 20);
@@ -119,7 +119,7 @@ export function buildPip(k) {
   return g;
 }
 // Sat on their seats, side by side, all looking ahead.
-function aboard(k, g, spots) {
+export function aboard(k, g, spots) {
   spots.forEach(([who, x, y, z, s]) => {
     const one = who === 'pip' ? buildPip(k) : buildKid(k, who, true);
     one.position.set(x, y, z);

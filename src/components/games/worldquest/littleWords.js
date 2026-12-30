@@ -1,4 +1,5 @@
 import { NUMBERS } from './questWords.js';
+import { FAR_LITTLE_LANDS, FAR_LITTLE_TALK } from './farWords.js';
 import { PLACE_IDS } from './questPlan.js';
 
 // Everything said to the youngest explorer: a few easy words at a time.
@@ -20,6 +21,7 @@ export const LITTLE_LANDS = Object.freeze({
   rainforest: 'Wow! Look at the big trees.',
   uk: 'Beep beep! We are on the red bus.',
   japan: 'Look at the pretty pink trees!',
+  ...FAR_LITTLE_LANDS,
 });
 
 // `call` is who needs help, `steps` is what to do, `done` is said when it is done.
@@ -194,6 +196,7 @@ export const LITTLE_TALK = Object.freeze({
     'You helped the train!',
     'This train goes very, very fast.',
   ),
+  ...FAR_LITTLE_TALK,
 });
 export const LITTLE_LINES = Object.freeze([
   ...new Set([

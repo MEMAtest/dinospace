@@ -104,6 +104,15 @@
 .wq-game [data-place='japan'] {
   --c: #ee6fa3;
 }
+.wq-game [data-place='australia'] {
+  --c: #d9542b;
+}
+.wq-game [data-place='china'] {
+  --c: #d32f45;
+}
+.wq-game [data-place='arctic'] {
+  --c: #8a5be0;
+}
 /* The globe: every place along the bottom. */
 .wq-dock {
   position: absolute;
@@ -142,7 +151,8 @@
   margin: clamp(-104px, -14vmin, -50px) 0 clamp(-14px, -1.6vmin, -6px);
 }
 .wq-place > b {
-  font-size: clamp(14px, min(3.1vmin, 1.78vw), 23px);
+  white-space: nowrap;
+  font-size: clamp(13px, min(3.1vmin, 1.5vw), 23px);
   line-height: 1.15;
   font-weight: 900;
 }
