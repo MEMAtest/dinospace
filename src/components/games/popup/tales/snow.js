@@ -51,8 +51,8 @@ export default {
       words: ['What shall we play? said the snowman.'],
       cast: { bunny: bun(-1.9), man: man(1.7) },
       ask: [
-        { to: 'race', word: 'Race', pic: 'verb-run' },
-        { to: 'hide', word: 'Hide', pic: 'verb-hide' },
+        { to: 'race', word: 'Race', pic: '*raceflag' },
+        { to: 'hide', word: 'Hide', pic: '*hideout' },
       ],
       dot: 0,
     },
@@ -104,7 +104,7 @@ export default {
       enter: [['splash', 'man']],
       ask: [
         { to: 'pole', word: 'Far away', pic: '*iceship' },
-        { to: 'shade', word: 'Shade', pic: '*parasol' },
+        { to: 'shade', word: 'Shade', pic: '*sunshade' },
         { to: 'night', word: 'Night', pic: '@moon' },
       ],
       dot: 0,

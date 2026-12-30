@@ -19,6 +19,7 @@ export function usePopUp({ tale, playerId, shelf, setShelf, world, narrator, pla
     [turned, setTurned] = useState(0), // counts the pages, so that the same page can open twice
     state = useRef(null),
     timers = useRef(new Set()),
+    held = useRef(null), // while the help is open, everything that wants to happen waits in this list
     due = useRef(null), // what comes after the words of this page
     met = useRef(new Set(bookOf(shelf, tale.id).ends.length ? Object.keys(tale.pages) : []));
   useEffect(() => {
@@ -27,13 +28,15 @@ export function usePopUp({ tale, playerId, shelf, setShelf, world, narrator, pla
   const later = useCallback((seconds, run) => {
     const one = setTimeout(() => {
       timers.current.delete(one);
-      run();
+      if (held.current) held.current.push(run);
+      else run();
     }, seconds * 1000);
     timers.current.add(one);
   }, []);
   const stop = useCallback(() => {
     timers.current.forEach(clearTimeout);
     timers.current.clear();
+    if (held.current) held.current = [];
   }, []);
   useEffect(() => stop, [stop]);
   const { hush } = narrator,
@@ -176,6 +179,12 @@ export function usePopUp({ tale, playerId, shelf, setShelf, world, narrator, pla
     if (next.ok) progress({ ...next, n: at.n + 1 }, key);
     return true;
   };
+  const hear = () => {
+    const { page: now, part: at } = state.current;
+    if (at === 'job') read([now.job.line]);
+    else if (at === 'then') read([now.then]);
+    else read(now.words);
+  };
   return {
     way,
     id,
@@ -209,11 +218,17 @@ export function usePopUp({ tale, playerId, shelf, setShelf, world, narrator, pla
       show(lastChoice(tale, state.current.way), true);
     },
     // Hears the page once more.
-    hear: () => {
-      const { page: now, part: at } = state.current;
-      if (at === 'job') read([now.job.line]);
-      else if (at === 'then') read([now.then]);
-      else read(now.words);
+    hear,
+    // The help is open: the whole story stands still, and goes on afterwards where it was.
+    wait: () => {
+      held.current = [];
+      hush();
+    },
+    wake: () => {
+      const todo = held.current ?? [];
+      held.current = null;
+      if (todo.length) todo.forEach((run) => run());
+      else hear();
     },
   };
 }

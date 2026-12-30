@@ -81,7 +81,7 @@
   .pu-mid { flex: 1 0 100%; order: -1; }
   .pu-gap { display: none; }
   .pu-game .pu-next { margin-left: auto; }
-  .pu-title { font-size: 16px; }
+  .pu-game .pu-title { visibility: hidden; font-size: 0; }
 }
 @media (max-height: 480px) {
   .pu-desk { min-height: 0; padding-block: 6px; }
