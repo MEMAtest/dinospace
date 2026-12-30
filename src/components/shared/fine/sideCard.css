@@ -182,7 +182,8 @@
   background: #e2cda9;
 }
 /* While she asks something, she is more important than the list. */
-.ct-card[data-ask] .ct-moves {
+.ct-card[data-ask] .ct-moves,
+.ct-card[data-ask] .ct-tools {
   display: none;
 }
 .ct-card .ow {
@@ -265,8 +266,14 @@
 .ct-end[data-how='draw'] img {
   grid-column: span 1;
 }
+.ct-end > div {
+  grid-column: span 2;
+  display: flex;
+  gap: 14px;
+}
 .ct-end h2 {
   grid-column: span 2;
+  text-align: center;
   margin: 0;
   font: 600 clamp(32px, 6.4vmin, 54px) / 1 var(--serif);
 }
@@ -301,6 +308,56 @@
 .ct-card button:not(:disabled):active,
 .ct-end button:active {
   scale: 0.96;
+}
+/* Beside the toys everything is white and blue, with the round letters. */
+.ct-card:not([data-fine] .ct-card),
+.ct-end:not([data-fine] .ct-end) {
+  --serif: 'Arial Rounded MT Bold', 'Avenir Next Rounded', ui-rounded, system-ui, sans-serif;
+  --fine-dark: #3158d4;
+  border: 0;
+  background: linear-gradient(#fff, #edf3ff);
+  color: #24305c;
+}
+.ct-card:not([data-fine] .ct-card) * {
+  border-color: #d5e0f7;
+}
+.ct-card:not([data-fine] .ct-card) > header span {
+  background: #e4edff;
+  color: #2c4fb8;
+}
+.ct-card:not([data-fine] .ct-card) [data-now] {
+  background: #fff1c4;
+}
+.ct-card:not([data-fine] .ct-card) [data-now]::before {
+  background: #facc15;
+}
+.ct-card:not([data-fine] .ct-card) [data-last] {
+  background: #ffe48a;
+}
+.ct-card:not([data-fine] .ct-card) .ct-moves :is(i, em) {
+  color: #6176ad;
+}
+.ct-card:not([data-fine] .ct-card) .ct-dots u {
+  background: #3f6df0;
+}
+.ct-card:not([data-fine] .ct-card) .ct-tools button {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 2px #cbd9f6,
+    0 4px 0 #cbd9f6;
+}
+.ct-card:not([data-fine] .ct-card) .ct-tools .ct-hint,
+.ct-end:not([data-fine] .ct-end) .ct-again {
+  background: linear-gradient(#34d46c, #1faa50);
+  box-shadow: 0 5px 0 #14803b;
+  color: #fff;
+}
+.ct-card:not([data-fine] .ct-card) .ow p {
+  background: #e9f0ff;
+  box-shadow: none;
+}
+.ct-card:not([data-fine] .ct-card) .ow p::after {
+  background: #e9f0ff;
 }
 /* Upright: the card lies under the board. */
 @media (max-aspect-ratio: 1/1) {

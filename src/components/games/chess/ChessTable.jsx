@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Crown, Home, Lightbulb, Play, Undo2 } from 'lucide-react';
+import { Crown, Lightbulb, Undo2 } from 'lucide-react';
 import OwlTalk from '../../shared/OwlTalk.jsx';
+import EndCard from '../../shared/fine/EndCard.jsx';
 import SideCard from '../../shared/fine/SideCard.jsx';
 
 const MEN = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞' };
@@ -108,18 +109,12 @@ export default function ChessTable({
         </nav>
       </SideCard>
       {end && (
-        <section className="ct-end" data-how={how} aria-label="The game is over">
-          <img src={turn === 2 ? them : me} alt="" draggable={false} />
-          {how === 'draw' && <img src={them} alt="" draggable={false} />}
-          <h2>{how === 'draw' ? 'A draw!' : turn === 1 ? `${names[0]} wins!` : `${names[1]} wins!`}</h2>
-          <button type="button" className="ct-again" data-keep-going="round" onClick={onAgain}>
-            <Play aria-hidden="true" />
-            Play again
-          </button>
-          <button type="button" className="ct-home" onClick={onHome} aria-label="Choose another game">
-            <Home aria-hidden="true" />
-          </button>
-        </section>
+        <EndCard
+          faces={how === 'draw' ? [me, them] : [turn === 2 ? them : me]}
+          title={how === 'draw' ? 'A draw!' : turn === 1 ? `${names[0]} wins!` : `${names[1]} wins!`}
+          onAgain={onAgain}
+          onHome={onHome}
+        />
       )}
     </>
   );

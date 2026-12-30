@@ -11,6 +11,7 @@ import LandMap, { LandStars } from './LandMap.jsx';
 import { goTo, readLands, writeLands } from './landPlan.js';
 import { LANDS } from './tableLands.js';
 import OwlTalk from '../../shared/OwlTalk.jsx';
+import EndCard from '../../shared/fine/EndCard.jsx';
 import SideCard from '../../shared/fine/SideCard.jsx';
 import SudokuBig from '../sudoku/SudokuBig.jsx';
 import SudokuPeek from '../sudoku/SudokuPeek.jsx';
@@ -315,6 +316,7 @@ function Game(props) {
     />
   );
   const names = [BOYS[playerId] ?? 'You', mode.who === 'dino' ? 'Dino' : playerId === 'askia' ? 'Amari' : 'Askia'];
+  const [mine, theirs] = [faces[3], faces[mode.who === 'dino' ? 0 : 1]];
 
   return (
     <div
@@ -440,7 +442,7 @@ function Game(props) {
             players={[2, 1].map((n) => ({
               side: n === 2 ? 'b' : 'w',
               name: names[n - 1],
-              face: n === 1 ? faces[3] : faces[mode.who === 'dino' ? 0 : 1],
+              face: n === 1 ? mine : theirs,
               now: ui.turn === n && !ui.end,
               thinking: n === 2 && mode.who === 'dino' && ui.turn === 2 && !ui.end,
               extra: ui.faces[n - 1]
@@ -457,7 +459,16 @@ function Game(props) {
             {owlSays}
           </div>
         )}
-        {ui.end && ui.how && (
+        {playing && fine && row && ui.end && ui.how && (
+          <EndCard
+            faces={ui.how === 'draw' ? [mine, theirs] : [ui.how === 'dino' || ui.turn === 2 ? theirs : mine]}
+            title={ui.how === 'draw' ? 'A draw!' : `${names[ui.how === 'dino' || ui.turn === 2 ? 1 : 0]} wins!`}
+            again={ui.opened === null ? 'Play again' : 'New land!'}
+            onAgain={ui.opened === null ? next : showMap}
+            onHome={() => onPlaying(false)}
+          />
+        )}
+        {ui.end && ui.how && !(fine && row) && (
           <p className="gt-how" role="img" aria-label={{ win: 'Won!', draw: 'A draw', dino: 'The other one won' }[ui.how]}>
             {ui.how === 'dino' ? <img src={faces[0]} alt="" /> : { win: '🏆', draw: '🤝' }[ui.how]}
             {two && ui.how === 'win' && <img className="gt-winner" src={ui.faces[ui.turn - 1]} alt="" />}
@@ -486,7 +497,7 @@ function Game(props) {
             ))}
           </div>
         )}
-        {ui.end && (
+        {ui.end && !(fine && row) && (
           <button
             type="button"
             className="gt-go"
