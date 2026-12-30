@@ -2,17 +2,17 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { gridGame } from './gridGame.js';
 import { rowGame } from './rowGame.js';
-import { justOpened, readLands, writeLands } from './landPlan.js';
+import { justOpened, keepNow, readLands, writeLands } from './landPlan.js';
 import { LANDS, STARS } from './tableLands.js';
 import { readTable, writeTable } from './tablePlan.js';
 import { SAY } from './tableWords.js';
 
 const MAKE = { row: rowGame, grid: gridGame },
-  CLEAR = { end: false, turn: 0, tray: null, left: [], how: null, opened: null };
+  CLEAR = { owl: null, end: false, turn: 0, tray: null, left: [], how: null, opened: null };
 
 // Which board he plays on, and what the buttons around it show. Each game keeps its own rules.
 // `kind` is the picture on the shelf that he touched: sudoku or tictactoe.
-export function useTable({ kind, playerId, little, land, world, ready, talk, playSfx, onCelebrate, onGameEvent }) {
+export function useTable({ kind, mode, playerId, little, land, world, ready, talk, playSfx, onCelebrate, onGameEvent }) {
   const [ui, setUi] = useState({ open: null, round: 0, rival: 'dino', faces: [], stars: LANDS.map(() => 0), ...CLEAR }),
     save = useRef(null),
     lands = useRef(null),
@@ -24,7 +24,7 @@ export function useTable({ kind, playerId, little, land, world, ready, talk, pla
     out = useRef({});
   const { say, soon, stop } = talk;
   useEffect(() => {
-    out.current = { playSfx, onCelebrate, onGameEvent };
+    out.current = { playSfx, onCelebrate, onGameEvent, mode };
   });
   useEffect(() => {
     if (!ready) return undefined;
@@ -38,6 +38,7 @@ export function useTable({ kind, playerId, little, land, world, ready, talk, pla
       little,
       land: LANDS[land],
       world: () => world.current,
+      mode: () => out.current.mode,
       over: () => ended.current,
       save: () => save.current,
       store(next) {
@@ -102,6 +103,34 @@ export function useTable({ kind, playerId, little, land, world, ready, talk, pla
     },
     [stop, world],
   );
+  // The first page: the board stands behind it, and nobody plays.
+  const peek = useCallback(
+    (id) => {
+      stop();
+      const game = games.current[id];
+      playing.current = null;
+      world.current.open(id, save.current.rival);
+      game.peek();
+      setUi((was) => ({ ...was, ...CLEAR, open: null, waits: game.waits(), round: was.round + 1 }));
+    },
+    [stop, world],
+  );
+  // `rival` sits opposite. `fresh`: what he left half way goes away.
+  const prepare = useCallback(
+    ({ rival, fresh }) => {
+      const side = kind === 'sudoku' ? 'grid' : 'row';
+      if (rival) {
+        save.current = { ...save.current, rival };
+        writeTable(playerId, save.current);
+        world.current.against(rival);
+      }
+      if (fresh) {
+        lands.current = keepNow(lands.current, side, null);
+        writeLands(playerId, lands.current);
+      }
+    },
+    [kind, playerId, world],
+  );
   const act = useCallback((name, ...rest) => playing.current?.[name]?.(...rest), []);
   const next = useCallback(() => {
     stop();
@@ -110,5 +139,5 @@ export function useTable({ kind, playerId, little, land, world, ready, talk, pla
     act('next');
   }, [act, stop]);
   const ask = useCallback(() => act('ask'), [act]);
-  return { ui, open, act, next, ask };
+  return { ui, open, peek, prepare, act, next, ask };
 }

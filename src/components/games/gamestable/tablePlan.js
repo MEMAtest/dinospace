@@ -26,15 +26,13 @@ function step(level, run, good, top) {
   if (next <= -2) return { level: Math.max(0, level - 1), run: 0 };
   return { level, run: next };
 }
-// `who` won: 1 is him, 2 the other one, 0 nobody.
-export function endRow(save, who, little) {
-  const alone = save.rival === 'dino',
-    change = alone ? step(save.row.level, save.row.run, who === 1 ? 1 : who === 2 ? -1 : 0, little ? 1 : TOP) : {};
+export function endRow(save, little) {
+  const alone = save.rival === 'dino';
   // Askia always begins. With Amari they take turns.
   return {
     ...save,
     games: save.games + 1,
-    row: { ...save.row, ...change, board: null, first: little && alone ? 1 : 3 - save.row.first },
+    row: { ...save.row, board: null, first: little && alone ? 1 : 3 - save.row.first },
   };
 }
 export function endGrid(save, slips, little) {

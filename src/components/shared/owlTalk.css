@@ -1,0 +1,158 @@
+/* The owl who helps, beside any board. */
+.ow {
+  pointer-events: none;
+  display: grid;
+  justify-items: end;
+  gap: 12px;
+  width: 100%;
+}
+.ow p {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 10px 26px #0006;
+  color: #2b2350;
+  font-size: clamp(17px, 2.7vmin, 22px);
+  font-weight: 800;
+  line-height: 1.25;
+  animation: ow-in 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.ow p::after {
+  content: '';
+  position: absolute;
+  right: 54px;
+  bottom: -9px;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: #fff;
+  rotate: 45deg;
+}
+.ow button {
+  pointer-events: auto;
+}
+.ow-bird {
+  width: clamp(92px, 20vmin, 160px);
+  aspect-ratio: 1;
+  background: none;
+}
+.ow-bird img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 10px #0005);
+}
+.ow-ask {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+.ow-ask button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 0 10px;
+  border-radius: 30px;
+  background: #fffdf6;
+  box-shadow: 0 5px 0 #b99c6b;
+  color: #5b3421;
+  font-size: clamp(17px, 2.7vmin, 22px);
+  font-weight: 900;
+}
+.ow-ask .ow-yes {
+  background: linear-gradient(#34d46c, #1faa50);
+  box-shadow: 0 5px 0 #14803b;
+  color: #fff;
+}
+.ow-ask svg {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  stroke-width: 3.2;
+}
+@media (max-aspect-ratio: 1/1) {
+  .ow {
+    position: absolute;
+    z-index: 4;
+    right: 12px;
+    bottom: 10px;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    width: calc(100% - 128px);
+  }
+  .ow p {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .ow p::after {
+    right: -8px;
+    bottom: calc(50% - 10px);
+  }
+  .ow-bird {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .ow-ask {
+    grid-column: 1;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .ow {
+    gap: 7px;
+  }
+  .ow p {
+    padding: 9px 11px;
+    font-size: 15px;
+  }
+  .ow-bird {
+    width: 72px;
+  }
+  .ow-ask button {
+    min-height: 48px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 480px) {
+  .ow {
+    width: calc(100% - 88px);
+    gap: 8px;
+  }
+  .ow p {
+    font-size: 15px;
+    padding: 10px 12px;
+  }
+  .ow-ask {
+    gap: 6px;
+  }
+  .ow-ask button {
+    min-height: 50px;
+    font-size: 14px;
+    padding: 0 6px;
+  }
+  .ow-bird {
+    width: 76px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ow p,
+  .ct-end {
+    animation: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ow p {
+    animation: none;
+  }
+}
+@keyframes ow-in {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}

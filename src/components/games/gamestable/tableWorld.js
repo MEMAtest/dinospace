@@ -1,10 +1,11 @@
 // A board in one of the five lands, and a friend on a round stage beside it.
 import { Group, Raycaster, Vector2, Vector3 } from 'three';
+import { buildGuest } from '../../little/games/shop/shopGuests.js';
 import { bake } from '../../little/games/train/trainModels.js';
 import { stagePad } from '../../shared/stagePad.js';
 import { buildKid } from '../worldquest/crewModels.js';
 import { snapThing } from '../worldquest/questModels.js';
-import { createDino } from '../dinos/dinoActor.js';
+import { buildCritter } from '../critters/critters.js';
 import { createStage, fitView } from '../dinos/stage.js';
 import { goldPaint } from './cloudTop.js';
 import { landTop } from './landTop.js';
@@ -38,6 +39,7 @@ export function createTableWorld(canvas, { ids, land, who = 'amari', reduced = f
       }),
     ),
     free = { bottom: 0.03, top: 0.03, left: 0.02, right: 0.02 };
+  const brother = who === 'askia' ? 'amari' : 'askia';
   let open = null,
     rival = 'dino',
     shape = '',
@@ -50,16 +52,21 @@ export function createTableWorld(canvas, { ids, land, who = 'amari', reduced = f
 
   // ---- who plays against him -----------------------------------------------------------------------------------
   const { rival: foe } = land.row,
-    rex = foe === 'dinosaur' ? createDino(stage, 'babyrex', { size: 1.65, seed: 3 }) : guest(),
+    rex = guest(),
     other = new Group(),
     pad = new Group();
   stagePad(k, pad, 1.18, 0);
   bake(pad, solid, glow);
   scene.add(rex.body, other, pad);
-  // Everybody but the little dinosaur stands still, nods and jumps for joy.
+  // In the clouds it is the round dinosaur.
+  function buildFoe() {
+    const g = new Group();
+    g.add(foe === 'dinosaur' ? buildCritter(k, 'dino') : buildToy(k, foe));
+    return g;
+  }
   function guest() {
     const body = new Group(),
-      one = buildToy(k, foe),
+      one = buildFoe(),
       { box, size } = sizeUp(one),
       s = Math.min(2.5 / size.y, 2.3 / Math.max(size.x, size.z));
     one.scale.multiplyScalar(s);
@@ -80,11 +87,10 @@ export function createTableWorld(canvas, { ids, land, who = 'amari', reduced = f
           0,
         );
       },
-      leave() {},
     };
     return me;
   }
-  other.add(bake(buildKid(k, who === 'askia' ? 'amari' : 'askia'), solid, glow));
+  other.add(bake(buildKid(k, brother), solid, glow));
   const friend = { joy: 0, shown: 0 };
 
   const ray = new Raycaster(),
@@ -188,13 +194,15 @@ export function createTableWorld(canvas, { ids, land, who = 'amari', reduced = f
     },
     // The face on the button for who plays: the dinosaur or his brother.
     faces: () =>
-      ['dino', 'friend'].map((one) => {
+      ['dino', 'friend', 'owl'].map((one) => {
         const url = snapThing(stage.renderer, k, `gt-face-${one}`, {
           ratio: stage.ratio(),
           px: 200,
           build: () => {
             const g = new Group();
-            g.add(one === 'dino' ? buildToy(k, foe) : buildKid(k, who === 'askia' ? 'amari' : 'askia'));
+            g.add(one === 'owl' ? buildCritter(k, 'owl') : one === 'dino' ? buildFoe() : buildGuest(k, brother));
+            // They look along +x, and turn towards him.
+            g.children[0].rotation.y = -0.75;
             return g;
           },
         });
@@ -210,7 +218,6 @@ export function createTableWorld(canvas, { ids, land, who = 'amari', reduced = f
     state: () => ({ open, rival, busy: open ? boards[open].busy() : false, ratio: stage.ratio() }),
     stage,
     dispose() {
-      rex.leave();
       pieces.dispose();
       stage.dispose();
     },

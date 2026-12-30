@@ -22,7 +22,6 @@ import {
   writeTable,
 } from '../src/components/games/gamestable/tablePlan.js';
 import { TABLE_LINES } from '../src/components/games/gamestable/tableWords.js';
-import { chooseComputerMove } from '../src/data/chessGameAi.js';
 
 const dice = (seed) => () => {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -46,15 +45,14 @@ test('three in a row: every line wins, and the dinosaur always makes a move that
     for (let n = 0; !result(board); n += 1) {
       const who = turnOf(board, first),
         free = places(board),
-        at = who === 2 ? dinoMove(board, seed % 3, random) : free[Math.floor(random() * free.length)];
+        at = who === 2 ? dinoMove(board, seed % 2, random) : free[Math.floor(random() * free.length)];
       assert.equal(who, n % 2 === 0 ? first : 3 - first);
       assert.ok(free.includes(at));
       board = board.map((v, i) => (i === at ? who : v));
     }
   }
   assert.equal(winning([1, 1, 0, 0, 0, 0, 0, 0, 0], 1), 2);
-  assert.equal(dinoMove([2, 2, 0, 1, 1, 0, 0, 0, 0], 2, dice(1)), 2, 'it finishes its own row first');
-  assert.equal(dinoMove([1, 1, 0, 2, 0, 0, 0, 0, 0], 2, dice(1)), 2, 'it stops his row');
+  assert.equal(dinoMove([2, 2, 0, 1, 1, 0, 0, 0, 0], 1, dice(1)), 2, 'it finishes its own row first');
 });
 
 test('every toy puzzle has one answer, and gaps enough', () => {
@@ -81,16 +79,11 @@ test('every toy puzzle has one answer, and gaps enough', () => {
 
 test('the games grow with him and come back when they were hard', () => {
   let save = emptyTable(false);
-  save = endRow(endRow(save, 1, false), 1, false);
-  assert.equal(save.row.level, 1);
-  save = endRow(endRow(save, 2, false), 2, false);
-  assert.equal(save.row.level, 0);
-  assert.equal(endRow({ ...save, rival: 'friend' }, 1, false).row.run, save.row.run, 'a game with his brother changes nothing');
+  assert.equal(endRow(save, false).row.first, 2, 'with Amari they take turns to begin');
+  assert.equal(endRow(save, true).row.first, 1, 'Askia always begins');
   let small = emptyTable(true);
   for (let i = 0; i < 12; i += 1) small = endGrid(small, 0, true);
   assert.equal(small.grid.level, gridRange(true)[1], 'Askia stays with the small grids');
-  for (let i = 0; i < 12; i += 1) small = endRow(small, 1, true);
-  assert.equal(small.row.level, 1);
   assert.equal(small.row.first, 1);
 });
 
@@ -125,13 +118,6 @@ test('a game of chess from before comes with him, and the old save is only read'
   assert.deepEqual(readTable('amari', false, box).chess.moves, [{ from: 'd2', to: 'd4' }]);
   assert.equal(box.all.get('amari_chess_game_v1'), old);
   assert.equal(box.all.size, 1);
-});
-
-test('the other side of the chess board can always answer', () => {
-  for (const difficulty of ['beginner', 'growing', 'challenge']) {
-    const answer = chooseComputerMove({ history: [{ from: 'e2', to: 'e4' }], difficulty, computerColor: 'black', seed: 3 });
-    assert.ok(answer.ok);
-  }
 });
 
 test('the lines are short', () => {

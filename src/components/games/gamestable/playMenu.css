@@ -60,6 +60,21 @@
   width: 100%;
   height: clamp(80px, 17vmin, 140px);
 }
+.pm-games [data-four] {
+  grid-template: 1fr 1fr / 1fr 1fr;
+  width: auto;
+  aspect-ratio: 1;
+  gap: 5px;
+  padding: 6px;
+  border-radius: 16px;
+  background: #ffc52e;
+}
+.pm-games [data-four] img {
+  min-height: 0;
+  padding: 3px;
+  border-radius: 9px;
+  background: #fffdf5;
+}
 .pm-games img {
   width: 100%;
   height: 100%;

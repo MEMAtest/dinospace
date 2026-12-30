@@ -23,6 +23,34 @@ export const SAY = Object.freeze({
   all: 'You have all the stars in every land! Hooray!',
   shut: 'Win three stars first. Then this land opens.',
 });
+// What the owl says beside him.
+export const OWL_ROW = Object.freeze({
+  win: 'You can win now! Put it here!',
+  stop: 'Look out! Stop them, right here!',
+  two: 'Go here! Then you can win in two ways!',
+  middle: 'The middle is the best place!',
+  corner: 'A corner is a strong place!',
+  build: 'Go here, and you nearly have a row!',
+  safe: 'This is a good place!',
+  slip: 'Careful! Now they can win. Do you want that move again?',
+});
+export const OWL_GRID = Object.freeze({
+  row: 'Look along this line. Only one is missing!',
+  col: 'Look up and down this line. Only one is missing!',
+  box: 'Look in this box. Only one is missing!',
+  both: 'Look at the line and the box. Which one is not there yet?',
+  this: 'It is this one!',
+  look: 'Look here!',
+});
+export const MENU = Object.freeze({
+  row: 'Three in a row! Who do you want to play with?',
+  grid: 'Sudoku! Which one do you want to play?',
+  dino: 'Play against the friend who lives here!',
+  friend: 'Two can play! Take turns!',
+  junior: 'Sudoku with toys!',
+  big: 'The big Sudoku, with numbers!',
+  levels: ['This one is easy!', 'This one is medium!', 'This one is hard!'],
+});
 // What each land says when he comes there.
 export const ROW_SAY = Object.freeze({
   clouds: 'Put three of your toys in a row!',
@@ -38,4 +66,11 @@ export const GRID_SAY = Object.freeze({
   snow: 'Every line and every box needs one of each snow thing. Which one is missing?',
   moon: 'Every line and every box needs one of each number. Which number is missing?',
 });
-export const TABLE_LINES = Object.freeze([...Object.values(SAY), ...Object.values(ROW_SAY), ...Object.values(GRID_SAY)]);
+export const TABLE_LINES = Object.freeze([
+  ...Object.values(SAY),
+  ...Object.values(ROW_SAY),
+  ...Object.values(GRID_SAY),
+  ...Object.values(OWL_ROW),
+  ...Object.values(OWL_GRID),
+  ...Object.values(MENU).flat(),
+]);

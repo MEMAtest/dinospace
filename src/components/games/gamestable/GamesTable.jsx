@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeftRight, ArrowRight, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
 import { useWholeTaps } from '../../shared/useWholeTaps.js';
@@ -10,12 +10,23 @@ import { useTalk } from '../dinos/useTalk.js';
 import LandMap, { LandStars } from './LandMap.jsx';
 import { goTo, readLands, writeLands } from './landPlan.js';
 import { LANDS } from './tableLands.js';
-import { SAY, TABLE_LINES } from './tableWords.js';
+import OwlTalk from '../../shared/OwlTalk.jsx';
+import SudokuBig from '../sudoku/SudokuBig.jsx';
+import { LEVELS, readBig, keepGame, writeBig } from '../sudoku/sudokuPlan.js';
+import PlayMenu from './PlayMenu.jsx';
+import { readModes, writeMode } from './playModes.js';
+import { MENU, SAY, TABLE_LINES } from './tableWords.js';
 import { boardIds, createTableWorld } from './tableWorld.js';
 import { useTable } from './useTable.js';
 import './gamesTable.css';
 
 const NAMES = { row: 'Tic-Tac-Toe', grid: 'Sudoku' };
+const FOUR = ['duck', 'frog', 'heart', 'rocket'].map((id) => `/art/things/${id}.webp`);
+const HARD = ['Easy', 'Medium', 'Hard'];
+// A little picture of the big Sudoku for its card.
+const BIG = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='4' y='4' width='92' height='92' rx='12' fill='#6d3d27'/><rect x='11' y='11' width='78' height='78' rx='4' fill='#fffdf5'/><path d='M37 11V89M63 11V89M11 37H89M11 63H89' stroke='#4b2a1a' stroke-width='2.6'/><g font-family='system-ui,sans-serif' font-size='21' font-weight='700' text-anchor='middle' fill='#26201b'><text x='24' y='31.500'>5</text><text x='76' y='31.500'>9</text><text x='50' y='57.500'>7</text><text x='24' y='83.500'>2</text><g fill='#1859d1'><text x='50' y='31.500'>3</text><text x='76' y='57.500'>4</text><text x='50' y='83.500'>8</text></g></g></svg>`,
+)}`;
 const ARROWS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: 'up', ArrowDown: 'down' };
 
 function Game(props) {
@@ -23,6 +34,11 @@ function Game(props) {
     kind,
     land,
     onLand,
+    playing,
+    onPlaying,
+    mode,
+    onMode,
+    onOwl,
     playerId,
     bigKid,
     soundOn,
@@ -41,6 +57,7 @@ function Game(props) {
     world = useRef(null),
     hand = useRef(null),
     tray = useRef(null),
+    owlBox = useRef(null),
     cursor = useRef(null);
   const [ready, setReady] = useState(false),
     [faces, setFaces] = useState([]),
@@ -73,6 +90,7 @@ function Game(props) {
       world.current = made;
       const both = made.faces();
       queueMicrotask(() => {
+        onOwl(both[2]);
         setFaces(both);
         setReady(true);
       });
@@ -88,10 +106,11 @@ function Game(props) {
       delete canvas.table;
       canvas.remove();
     };
-  }, [ids, land, playerId, reduced]);
+  }, [ids, land, onOwl, playerId, reduced]);
 
-  const { ui, open, act, next, ask } = useTable({
+  const { ui, open, peek, prepare, act, next, ask } = useTable({
       kind,
+      mode,
       playerId,
       little,
       land,
@@ -104,11 +123,17 @@ function Game(props) {
     }),
     scene = `${ui.open}-${ui.round}-${ui.end}`;
 
-  // His game is there at once.
-  const home = ids[0];
+  // First the page where he chooses, and then his game.
+  const home = ids[0],
+    row = home === 'row',
+    guided = mode.help && (!row || mode.who === 'dino');
   useEffect(() => {
-    if (ready) queueMicrotask(() => open(home));
-  }, [home, open, ready]);
+    if (ready) queueMicrotask(() => (playing ? open(home) : peek(home)));
+  }, [home, open, peek, playing, ready]);
+  const { say } = talk;
+  useEffect(() => {
+    if (ready && !playing) queueMicrotask(() => say(MENU[home]));
+  }, [home, playing, ready, say]);
   // The picture keeps clear of the buttons.
   useEffect(() => {
     if (!ready) return undefined;
@@ -118,19 +143,41 @@ function Game(props) {
           button = box.querySelector('.gt-ask')?.getBoundingClientRect(),
           side = (button?.width ?? 60) + 16,
           wide = width > height,
-          rest = tray.current?.getBoundingClientRect();
+          rest = tray.current?.getBoundingClientRect(),
+          card = box.querySelector('.pm'),
+          bird = owlBox.current?.getBoundingClientRect();
+        if (card) {
+          world.current?.under(
+            wide
+              ? { bottom: 0.05, top: 0.05, left: 0.02, right: (card.offsetWidth + width * 0.03 + 20) / width }
+              : { bottom: (card.offsetHeight + 22) / height, top: 0.03, left: 0.03, right: 0.03 },
+          );
+          return;
+        }
         world.current?.under(
           wide
-            ? { bottom: ui.open ? 0.03 : 0.06, top: 0.03, left: side / width, right: ((rest?.width ?? side - 8) + 10) / width }
-            : { bottom: ((rest?.height ?? (ui.open ? side : 20)) + 14) / height, top: side / height, left: 0.02, right: 0.02 },
+            ? {
+                bottom: 0.065,
+                top: 0.03,
+                left: (row ? side : Math.max(side, bird?.width ?? 0)) / width,
+                right: ((rest?.width ?? (bird && row ? bird.width : side - 8)) + 10) / width,
+              }
+            : {
+                bottom: ((rest?.height ?? (ui.open && !bird ? side : 20)) + (bird ? 150 : 0) + 14) / height,
+                top: side / height,
+                left: 0.02,
+                right: 0.02,
+              },
         );
       },
       eye = new ResizeObserver(fit);
     fit();
     eye.observe(box);
     if (tray.current) eye.observe(tray.current);
+    const card = box.querySelector('.pm');
+    if (card) eye.observe(card);
     return () => eye.disconnect();
-  }, [ready, ui.open, ui.tray]);
+  }, [guided, playing, ready, row, ui.open, ui.tray]);
 
   // ---- if he stops for a while, a hand shows one thing that he can do. It never does it for him. ------
   const active = ready && !broken && ui.open && !ui.end && !map;
@@ -214,6 +261,13 @@ function Game(props) {
       setTimeout(() => setOff(null), 500);
     }
   });
+  const begin = (fresh) => {
+    playSfx?.('pop');
+    if (mode.who === 'big') {
+      if (fresh) writeBig(playerId, keepGame(readBig(playerId), mode.level, null));
+    } else prepare({ rival: row ? mode.who : null, fresh });
+    onPlaying(true);
+  };
   const two = ui.open === 'row',
     showMap = () => {
       playSfx?.('tap');
@@ -223,14 +277,14 @@ function Game(props) {
     // The game goes on where it was: whoever was thinking still moves, and a new round only comes when he asks for it.
     closeMap = () => {
       setMap(false);
-      if (ui.end) talk.say();
+      if (ui.end || !ui.open) talk.say();
       else ask();
     };
 
   return (
     <div className="gt-game" data-board-focus="" data-open={ui.open ?? 'none'} data-ready-game={ready || undefined}>
       <header className="little-focus-header game-back-bar">
-        <GameBackButton onClick={onBack} label="Back" />
+        <GameBackButton onClick={playing ? () => onPlaying(false) : onBack} label={playing ? 'Back to the start' : 'Back'} />
         <h1 className="sr-only">{NAMES[home]}</h1>
         {two && (
           <p className="gt-turns" role="img" aria-label={ui.turn === 2 ? 'The other one plays now' : 'You play now'}>
@@ -275,32 +329,63 @@ function Game(props) {
           </p>
         )}
         <i ref={hand} className="gt-mark" aria-hidden="true" />
-        <button type="button" className="gt-ask" disabled={!ready} onClick={ask} aria-label="Hear it again">
-          <span aria-hidden="true">👂</span>
-          <Volume2 aria-hidden="true" />
-        </button>
-        {two && (
-          <button
-            type="button"
-            className="gt-side"
-            onClick={() => {
-              touched();
+        {!playing && ready && !broken && (
+          <PlayMenu
+            title={NAMES[home]}
+            games={
+              row
+                ? [
+                    { id: 'dino', name: 'Play the computer', picture: faces[0] },
+                    { id: 'friend', name: 'Two players', picture: faces[1] },
+                  ]
+                : [
+                    { id: 'junior', name: 'Junior', picture: FOUR },
+                    { id: 'big', name: 'Grown-ups', picture: BIG },
+                  ]
+            }
+            value={mode.who}
+            onGame={(who) => {
               playSfx?.('tap');
-              act('swap');
+              talk.say(MENU[who]);
+              onMode({ who });
             }}
-            aria-label={ui.rival === 'dino' ? 'Play with your brother' : 'Play with the friend who lives here'}
-          >
-            {/* Whoever comes when he touches it. */}
-            <span>
-              <img
-                src={faces[ui.rival === 'dino' ? 1 : 0]}
-                alt=""
-                draggable={false}
-                data-who={ui.rival === 'dino' ? 'friend' : 'dino'}
-              />
-            </span>
-            <ArrowLeftRight aria-hidden="true" />
+            levels={mode.who === 'dino' ? HARD : mode.who === 'big' ? LEVELS : null}
+            level={mode.level}
+            onLevel={(level) => {
+              playSfx?.('tap');
+              if (row) talk.say(MENU.levels[level]);
+              onMode({ level });
+            }}
+            help={mode.who === 'friend' ? null : mode.help}
+            onHelp={(help) => {
+              playSfx?.('tap');
+              onMode({ help });
+            }}
+            owl={faces[2]}
+            resume={mode.who === 'big' ? Boolean(readBig(playerId).games[mode.level]) : Boolean(ui.waits)}
+            onPlay={() => begin(false)}
+            onNew={() => begin(true)}
+          />
+        )}
+        {playing && (
+          <button type="button" className="gt-ask" disabled={!ready} onClick={ask} aria-label="Hear it again">
+            <span aria-hidden="true">👂</span>
+            <Volume2 aria-hidden="true" />
           </button>
+        )}
+        {playing && guided && !ui.end && (
+          <div ref={owlBox} className="gt-owl" data-side={row ? 'right' : 'left'}>
+            <OwlTalk
+              picture={faces[2]}
+              owl={ui.owl}
+              onOwl={() => {
+                touched();
+                setHint(act('owl') ?? null);
+              }}
+              onBack={() => act('undo')}
+              onKeep={() => act('keep')}
+            />
+          </div>
         )}
         {ui.end && ui.how && (
           <p className="gt-how" role="img" aria-label={{ win: 'Won!', draw: 'A draw', dino: 'The other one won' }[ui.how]}>
@@ -380,14 +465,35 @@ function Game(props) {
 }
 // Every land is a new board under a new sky, so the whole game begins again there.
 function Journey(props) {
-  const { kind, playerId } = props,
+  const { kind, playerId, bigKid } = props,
     side = kind === 'sudoku' ? 'grid' : 'row',
-    [land, setLand] = useState(() => readLands(playerId)[side].land);
+    [land, setLand] = useState(() => readLands(playerId)[side].land),
+    [mode, setMode] = useState(() => readModes(playerId, !bigKid)[side]),
+    [playing, setPlaying] = useState(false),
+    [owl, setOwl] = useState(null);
+  if (playing && mode.who === 'big')
+    return (
+      <SudokuBig
+        playerId={playerId}
+        level={mode.level}
+        help={mode.help}
+        owl={owl}
+        soundOn={props.soundOn}
+        onToggleSound={props.onToggleSound}
+        playSfx={props.playSfx}
+        onHome={() => setPlaying(false)}
+      />
+    );
   return (
     <Game
       key={land}
       {...props}
       land={land}
+      playing={playing}
+      onPlaying={setPlaying}
+      mode={mode}
+      onMode={(change) => setMode(writeMode(playerId, !bigKid, side, change))}
+      onOwl={setOwl}
       onLand={(next) => {
         writeLands(playerId, goTo(readLands(playerId), side, next));
         setLand(next);

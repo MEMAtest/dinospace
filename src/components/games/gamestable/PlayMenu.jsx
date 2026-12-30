@@ -28,7 +28,10 @@ export default function PlayMenu({
       <div className="pm-games" role="group" aria-label="What to play" data-n={games.length}>
         {games.map(({ id, name, picture }) => (
           <button key={id} type="button" aria-pressed={id === value} onClick={() => onGame(id)}>
-            <i>{picture && <img src={picture} alt="" draggable={false} />}</i>
+            {/* Four pictures make a little board. */}
+            <i data-four={Array.isArray(picture) || undefined}>
+              {picture && [picture].flat().map((src) => <img key={src} src={src} alt="" draggable={false} />)}
+            </i>
             <b>{name}</b>
             {id === value && <Check aria-hidden="true" />}
           </button>

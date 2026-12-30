@@ -4,7 +4,7 @@ export const LANDS = Object.freeze([
     id: 'clouds',
     name: 'Cloud land',
     icon: '/art/things/cloud.webp',
-    row: { size: 3, need: 3, mine: 'dino', other: 'rocket', rival: 'dinosaur' },
+    row: { size: 3, need: 3, mine: 'rocket', other: 'dino', rival: 'dinosaur' },
     toys: ['duck', 'rocket', 'frog', 'heart', 'ball', 'bus'],
     cover: 'hid-cloud',
   },

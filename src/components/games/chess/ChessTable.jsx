@@ -1,4 +1,5 @@
-import { Check, Home, Lightbulb, Play, Undo2 } from 'lucide-react';
+import { Home, Lightbulb, Play, Undo2 } from 'lucide-react';
+import OwlTalk from '../../shared/OwlTalk.jsx';
 import './chessTable.css';
 
 // Everything around the wooden board: who plays, what has been taken, and the owl who helps.
@@ -57,30 +58,7 @@ export default function ChessTable({ ui, mode, pictures, me, them, names, onUndo
             )}
           </nav>
         )}
-        {(guided || owl) && !end && (
-          <div className="ct-owl">
-            {owl && (
-              <p key={owl.text} role="status">
-                {owl.text}
-              </p>
-            )}
-            {owl?.ask && (
-              <span className="ct-ask">
-                <button type="button" className="ct-yes" onClick={onUndo}>
-                  <Undo2 aria-hidden="true" />
-                  Take it back
-                </button>
-                <button type="button" onClick={onKeep}>
-                  <Check aria-hidden="true" />
-                  Keep it
-                </button>
-              </span>
-            )}
-            <button type="button" className="ct-bird" onClick={onOwl} aria-label="Hear the owl again">
-              {pictures.owl && <img src={pictures.owl} alt="" draggable={false} />}
-            </button>
-          </div>
-        )}
+        {(guided || owl) && !end && <OwlTalk picture={pictures.owl} owl={owl} onOwl={onOwl} onBack={onUndo} onKeep={onKeep} />}
       </div>
       {end && (
         <section className="ct-end" data-how={how} aria-label="The game is over">

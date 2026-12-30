@@ -25,8 +25,6 @@ import {
 } from '../src/components/games/chess/chessPlan.js';
 import { PUZZLES } from '../src/components/games/chess/matePuzzles.js';
 import { answers, nameOf, placeOf } from '../src/components/games/chess/puzzle.js';
-import { bestOf } from '../src/components/games/chess/chessGame.js';
-import { listLegalMoves } from '../src/data/chessGameRules.js';
 import { chosen } from '../src/components/games/chess/touching.js';
 import { mapPlaces } from '../src/components/games/chess/kingdom.js';
 import { CHESS_LINES } from '../src/components/games/chess/chessWords.js';
@@ -155,15 +153,6 @@ test('every puzzle is a real position with an answer', () => {
   for (let i = 0; i < 64; i += 1) assert.equal(placeOf(nameOf(i)), i);
 });
 
-test('the hand in the big game shows a sensible move', () => {
-  const game = new Chess();
-  assert.match(bestOf(game, listLegalMoves(game)).from, /[de]2|[bg]1/);
-  const free = new Chess('4k3/8/8/3q4/4P3/8/8/4K3 w - - 0 1');
-  assert.equal(bestOf(free, listLegalMoves(free)).to, 'd5');
-  const danger = new Chess('4k3/8/2p5/3p4/8/8/3Q4/4K3 w - - 0 1');
-  assert.notEqual(bestOf(danger, listLegalMoves(danger)).to, 'd5', 'the queen does not go where a pawn takes her');
-});
-
 test('island after island, and then the castle', () => {
   for (const little of [true, false]) {
     let save = emptyLand();
@@ -206,12 +195,12 @@ test('what he learned before comes with him, and the old saves are only read', (
       { from: 'd2', to: 'd4' },
       { from: 'd7', to: 'd5' },
     ],
-    table = JSON.stringify({ v: 1, stars: { rook: 3, bishop: 1 }, chess: { level: 1, run: 1, moves, rival: 'friend' } }),
+    table = JSON.stringify({ v: 1, stars: { rook: 3, bishop: 1 }, chess: { moves, rival: 'friend' } }),
     old = JSON.stringify({ version: 1, match: { humanColor: 'white', history: moves, result: null } });
   const box = shelf({ amari_games_table_v1: table, amari_chess_game_v1: old }),
     land = readLand('amari', box);
   assert.deepEqual(land.done, { rook: 3, bishop: 1 });
-  assert.deepEqual(land.chess, { level: 1, run: 1, moves, rival: 'friend' });
+  assert.deepEqual(land.chess, { moves, rival: 'friend' });
   assert.equal(box.all.size, 2);
   assert.equal(box.all.get('amari_games_table_v1'), table);
   assert.deepEqual(readLand('amari', shelf({ amari_chess_game_v1: old })).chess.moves, moves);
@@ -227,8 +216,9 @@ test('what he learned before comes with him, and the old saves are only read', (
   ])
     assert.deepEqual(readLand('askia', shelf({ askia_chess_land_v1: bad })), emptyLand(), bad);
   assert.equal(mendLand(null), null);
-  const two = endChess({ ...land, chess: { ...land.chess, moves } }, 1);
-  assert.deepEqual(two.chess, { level: 1, run: 1, moves: [], rival: 'friend' }, 'a game with his brother changes nothing');
+  const after = endChess({ ...land, chess: { ...land.chess, moves } });
+  assert.deepEqual(after.chess, { moves: [], rival: 'friend' }, 'a game that is over is not kept');
+  assert.equal(after.games, land.games + 1);
 });
 
 test('no island stands on another one, whatever the screen', () => {

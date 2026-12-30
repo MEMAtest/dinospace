@@ -2,7 +2,7 @@
 import { GRIDS, clashes, easyGap, hideSome, lineOf, makeGrid, makeWrong, wrongPlaces } from './toyGrid.js';
 import { addStar, keepNow, missionOf } from './landPlan.js';
 import { endGrid } from './tablePlan.js';
-import { GRID_SAY, SAY } from './tableWords.js';
+import { GRID_SAY, OWL_GRID, SAY } from './tableWords.js';
 
 export function gridGame(ctx) {
   let now = null,
@@ -14,7 +14,11 @@ export function gridGame(ctx) {
     table = () => ctx.world().board('grid'),
     kind = (v, i) => (!v ? null : now.hid.includes(i) ? `toy-${land.cover}` : `toy-${land.toys[v - 1]}`),
     draw = () => table().show(now.cells.map(kind)),
-    lit = () => table().light(at === null ? [] : [...lineOf(shape, at).map((i) => [i, 'near']), [at, 'gap']]),
+    guided = () => ctx.mode().help,
+    lit = () => {
+      if (at === null) table().light([]);
+      else table().light([...(guided() ? reason().cells : lineOf(shape, at)).map((i) => [i, 'near']), [at, 'gap']]);
+    },
     wrong = () => wrongPlaces(now.full, now.cells),
     // How many of each toy still have to come. Where wrong ones stand on the board, counting them says nothing.
     left = () =>
@@ -31,6 +35,35 @@ export function gridGame(ctx) {
         : now.mission === 'hide' && now.hid.length
           ? SAY.hide
           : GRID_SAY[land.id];
+  // Where he should look to find what belongs in the gap: a line or a box with nothing else missing, or all of them.
+  function reason() {
+    const { size, tall, wide } = shape,
+      [r, c] = [Math.floor(at / size), at % size],
+      all = now.cells.map((_, i) => i),
+      parts = {
+        row: all.filter((i) => Math.floor(i / size) === r),
+        col: all.filter((i) => i % size === c),
+        box: all.filter(
+          (i) => Math.floor(i / size / tall) === Math.floor(r / tall) && Math.floor((i % size) / wide) === Math.floor(c / wide),
+        ),
+      },
+      one = Object.keys(parts).find((id) => parts[id].filter((i) => !now.cells[i]).length === 1);
+    return { why: one ?? 'both', cells: (one ? parts[one] : lineOf(shape, at)).filter((i) => i !== at) };
+  }
+  // She says it when there is something new to say; the words beside her always fit.
+  let told = null;
+  function coach() {
+    if (!guided() || ctx.over()) return;
+    if (at === null || now.hid.length) {
+      ui({ owl: { text: task() } });
+      return;
+    }
+    const { why } = reason(),
+      text = OWL_GRID[why];
+    ui({ owl: { text } });
+    if (why !== told) say(text);
+    told = why;
+  }
   const sameLine = (i) => i % shape.size === at % shape.size || Math.floor(i / shape.size) === Math.floor(at / shape.size);
   function fresh() {
     const { level } = save().grid,
@@ -39,9 +72,10 @@ export function gridGame(ctx) {
     const made = makeGrid(level);
     return { ...made, mission, hid: mission === 'hide' ? hideSome(made, level < 1 ? 4 : level < 3 ? 5 : 8) : [] };
   }
-  function start() {
+  function start(only = false) {
     now = lands().grid.now ?? fresh();
-    keep(keepNow(lands(), 'grid', now));
+    told = null;
+    if (!only) keep(keepNow(lands(), 'grid', now));
     shape = GRIDS[now.level];
     slips = 0;
     at = now.mission === 'wrong' && !now.cells.includes(0) ? null : easyGap(shape, now.cells);
@@ -90,7 +124,7 @@ export function gridGame(ctx) {
     at = cell;
     draw();
     lit();
-    ui({ left: left() });
+    ui({ left: left(), ...(guided() ? { owl: { text: SAY.right } } : {}) });
     say(SAY.right);
   }
   function finish() {
@@ -102,7 +136,7 @@ export function gridGame(ctx) {
     store(endGrid(save(), slips, ctx.little));
     keep(addStar(lands(), 'grid'));
     table().light([]);
-    ui({ left: [] });
+    ui({ left: [], owl: null });
     soon(560, () => {
       table().jump(cells);
       ctx.world().sparkle('grid', [0, shape.size - 1, cells.length - shape.size, cells.length - 1], 12);
@@ -115,10 +149,13 @@ export function gridGame(ctx) {
   const enter = () => {
     start();
     say(task());
+    if (guided()) ui({ owl: { text: task() } });
   };
   return {
     enter,
     next: enter,
+    peek: () => start(true),
+    waits: () => Boolean(lands().grid.now),
     tap({ cell }) {
       if (cell === null || !now || ctx.over()) return;
       if (now.hid.includes(cell)) {
@@ -127,6 +164,7 @@ export function gridGame(ctx) {
         sfx('sparkle');
         ctx.world().sparkle('grid', [cell], 8);
         draw();
+        if (!now.hid.length) coach();
         return;
       }
       if (at === null) {
@@ -141,6 +179,7 @@ export function gridGame(ctx) {
       look += 1;
       at = cell;
       lit();
+      coach();
     },
     // A toy from the tray, for the lit place or for the place he drops it on. Says whether it was the right one.
     pick(i, cell = at) {
@@ -173,9 +212,19 @@ export function gridGame(ctx) {
       lit();
       ui({ left: left() });
       if (at === null) say(SAY.more);
+      coach();
       return true;
     },
     ask: () => say(task()),
+    // He asks her: she shows which one it is, or where to look.
+    owl() {
+      if (ctx.over()) return null;
+      const one = at === null ? { cell: wrong()[0] } : now.hid.length ? { cell: now.hid[0] } : { toy: now.full[at] - 1 },
+        text = one.toy === undefined ? OWL_GRID.look : OWL_GRID.this;
+      ui({ owl: { text } });
+      say(text);
+      return one;
+    },
     // First the ones that hide: without them he cannot know what is missing.
     help: () => (at === null ? { cell: wrong()[0] } : now.hid.length ? { cell: now.hid[0] } : { toy: now.full[at] - 1 }),
   };

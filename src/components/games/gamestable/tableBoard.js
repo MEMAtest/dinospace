@@ -34,10 +34,11 @@ const LIGHTS = {
   gap: ['tile', '#facc15', 0.75],
   bad: ['tile', '#ff4d5e', 0.75],
   win: ['tile', '#ffcf2e', 0.9],
-  last: ['tile', '#ffe27a', 0.55],
+  last: ['tile', '#ffe27a', 0.72],
   melt: ['ring', '#38bdf8', 0.95], // the next one to melt away
   same: ['tile', '#ffb02e', 0.8], // two that are the same
   at: ['ring', '#24305c', 0.9],
+  tip: ['tile', '#39d873', 0.85], // where the owl points
   watch: ['tile', '#ff4d5e', 0.84], // somebody is looking at this place
 };
 
@@ -206,7 +207,8 @@ export function createBoard(stage, pieces, id, gold, dress = null, skin = null) 
       one.position.copy(spot(i, shape === 'tile' ? 0.012 : 0.05 + n * 0.0004));
       one.scale.setScalar(cell);
       one.renderOrder = shape === 'tile' ? 1 : 2;
-      one.userData.beat = name === 'go' || name === 'take' || name === 'get' || name === 'gap' || name === 'melt';
+      one.userData.beat =
+        name === 'go' || name === 'take' || name === 'get' || name === 'gap' || name === 'melt' || name === 'tip';
       lights.add(one);
     });
   }

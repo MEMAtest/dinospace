@@ -518,3 +518,32 @@
     width: clamp(120px, 29vw, 250px);
   }
 }
+
+/* The owl sits beside the board, or under it when the screen stands upright. */
+.gt-owl {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  width: clamp(150px, 19vw, 290px);
+  padding: clamp(10px, 2.4vmin, 22px);
+  pointer-events: none;
+}
+.gt-owl[data-side='right'] {
+  right: 0;
+}
+.gt-owl[data-side='left'] {
+  left: 0;
+}
+@media (max-aspect-ratio: 1/1) {
+  .gt-owl {
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 140px;
+    padding: 0;
+  }
+  .gt-owl[data-side='left'] {
+    right: 0;
+    bottom: calc(min(clamp(70px, 19vmin, 132px), (100vw - 48px) / 4) + 24px);
+  }
+}

@@ -1,4 +1,5 @@
 // Everything that stands on a board: toys, chess pieces, stars and rocks. Each is about one square wide.
+import { buildCritter } from '../critters/critters.js';
 import { Box3, Group, Mesh, Vector3 } from 'three';
 import { bake } from '../../little/games/train/trainModels.js';
 import { buildAny } from '../critters/things.js';
@@ -44,10 +45,10 @@ export function createPieces(stage, gold, buildOne = buildAny, short = 0) {
       return { g, wide: 0.86 };
     }
     const id = kind.replace('toy-', ''),
-      one = buildOne(k, kind === 'dino' ? 'dinosaur' : id),
+      one = kind === 'dino' ? buildCritter(k, 'dino') : buildOne(k, id),
       back = new Group();
     // Everything looks at him, and leans back a little so that he sees all of it.
-    one.rotation.y = -Math.PI / 2 + (kind === 'dino' ? 0.75 : 0.2);
+    one.rotation.y = -Math.PI / 2 + (kind === 'dino' ? 0.4 : 0.2);
     back.rotation.x = kind === 'star' ? -0.5 : -0.85;
     back.add(one);
     g.add(back);
@@ -97,7 +98,7 @@ export function createPieces(stage, gold, buildOne = buildAny, short = 0) {
       if (CHESS.test(kind)) return make(kind);
       if (kind === 'gate') return build(kind).g;
       const g = new Group(),
-        one = buildOne(k, kind === 'dino' ? 'dinosaur' : kind.replace('toy-', ''));
+        one = kind === 'dino' ? buildCritter(k, 'dino') : buildOne(k, kind.replace('toy-', ''));
       one.rotation.y = -0.7;
       g.add(one);
       return g;

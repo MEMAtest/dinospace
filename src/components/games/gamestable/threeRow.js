@@ -37,7 +37,14 @@ function worth(board, turn) {
   known.set(id, value);
   return value;
 }
-// What the dinosaur does. 0: it only plays. 1: it sees rows. 2: it thinks ahead, but not always.
+// All the places that are equally good for `who`, if everybody plays as well as they can.
+export function bestPlaces(board, who) {
+  const mine = who === 2 ? board : board.map((v) => (v ? 3 - v : 0)),
+    all = places(mine).map((i) => ({ i, v: worth(put(mine, i, 2), 1) })),
+    best = Math.max(...all.map(({ v }) => v));
+  return all.filter(({ v }) => v === best).map(({ i }) => i);
+}
+// What the dinosaur does when it is easy to win against. 0: it only plays. 1: it sees rows, but not always.
 export function dinoMove(board, level, random = Math.random) {
   const free = places(board),
     any = (list) => list[Math.floor(random() * list.length)];
@@ -46,9 +53,5 @@ export function dinoMove(board, level, random = Math.random) {
   const win = winning(board, 2),
     stop = winning(board, 1);
   if (win !== null) return win;
-  if (stop !== null && (level === 2 || random() < 0.7)) return stop;
-  if (level === 1 || random() < 0.2) return any(free);
-  const all = free.map((i) => ({ i, v: worth(put(board, i, 2), 1) })),
-    best = Math.max(...all.map(({ v }) => v));
-  return any(all.filter(({ v }) => v === best)).i;
+  return stop !== null && random() < 0.7 ? stop : any(free);
 }
