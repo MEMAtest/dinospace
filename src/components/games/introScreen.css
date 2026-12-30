@@ -21,3 +21,31 @@
 .discovery-intro-card-label span{margin-top:5px;font-size:clamp(.85rem,1.4vw,1rem);font-weight:800}
 @media(max-width:640px){.discovery-intro-logo span{font-size:3rem}.discovery-intro-logo strong{font-size:1.75rem}.discovery-intro-card{min-height:285px;max-height:330px}.discovery-intro-art{height:70%}.discovery-intro-card-label{padding:5px 8px 8px}.discovery-intro-card-label strong{font-size:2rem}.discovery-intro-card-label span{font-size:.84rem}.discovery-intro-planet--earth{left:-28%}.discovery-intro-planet--saturn{right:-18%}}
 @media(prefers-reduced-motion:reduce){.discovery-intro-card,.discovery-intro-art{transition:none}}
+/* The picture gets the room above the name, and never sits behind it. */
+.discovery-intro-card .discovery-intro-art { flex: 1; min-height: 0; height: auto; }
+.discovery-intro-character { position: absolute; inset: 0; margin: auto; }
+.discovery-intro-card-label { flex: none; }
+/* A wide screen is short: the logo and both cards share its height, so the names are always on screen. */
+@media (orientation: landscape) and (min-width: 641px) {
+  .discovery-intro { --tall: min(100dvh, 78vw); padding-block: calc(var(--tall) * .02); }
+  .discovery-intro main { max-width: none; min-height: calc(100dvh - var(--tall) * .04); }
+  .discovery-intro main > div:last-child { max-width: calc(var(--tall) * 1.28); }
+  .discovery-intro-logo span { font-size: calc(var(--tall) * .125); }
+  .discovery-intro-logo strong { font-size: calc(var(--tall) * .072); }
+  .discovery-intro-card { height: calc(var(--tall) * .76 - 122px); min-height: 0; max-height: none; padding-block: calc(var(--tall) * .02); }
+  .discovery-intro-card-label { padding-block: calc(var(--tall) * .01); }
+  .discovery-intro-card-label strong { font-size: calc(var(--tall) * .06); }
+}
+/* On an upright phone both boys fit without scrolling. */
+@media (orientation: portrait) and (max-width: 640px) {
+  .discovery-intro { padding-block: 12px; }
+  .discovery-intro main { min-height: calc(100dvh - 24px); gap: 10px; }
+  .discovery-intro-card { min-height: 0; height: clamp(200px, (100dvh - 226px) / 2, 330px); padding-block: 10px 12px; }
+}
+@media (orientation: portrait) and (min-width: 641px) {
+  .discovery-intro-card { height: 58vw; min-height: 0; }
+}
+/* A sideways phone has room for the picture and the name only. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .discovery-intro-age, .discovery-intro-card-label span { display: none; }
+}

@@ -584,6 +584,10 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v262: the first screen fits
+
+"Who is playing today?" sized its cards by width alone, so on a sideways tablet the names were off the bottom. `introScreen.css` now shares the height between the logo and both cards on wide screens, and fits both boys on an upright phone. When copying a release trial (`upd.mjs`), change its version numbers: with old ones it passes without testing the update.
+
 ## v261: nothing looks stretched
 
 - **Home (both boys):** `src/components/home/cardFit.js` (pure, tested) picks the number of columns that gives the biggest pictures and keeps every card between 0.82 and 1.3 wide for its height. `useCardFit.js` measures the room and sets `--card-w` / `--card-h`. Do not give `.lh-games button` a fixed `vh` height again: that made thin strips on upright tablets and big screens.
