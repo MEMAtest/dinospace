@@ -143,6 +143,12 @@ test('three stars open the next land, and the missions take turns', () => {
   assert.equal(justOpened(addStar(save, 'grid').grid), null);
   save = goTo(save, 'grid', 1);
   assert.deepEqual([save.grid.land, save.grid.now], [1, null]);
+  // The board that he leaves waits for him, also tomorrow.
+  const mine = { ...makeGrid(0, dice(3)), mission: 'fill', hid: [] };
+  save = goTo(keepNow(save, 'grid', mine), 'grid', 0);
+  assert.equal(save.grid.now, null);
+  assert.deepEqual(mendLands(JSON.parse(JSON.stringify(save))).grid.kept[1], mine);
+  assert.deepEqual(goTo(save, 'grid', 1).grid.now, mine);
 });
 
 test('a game half way is still there tomorrow, and a bad save never breaks it', () => {

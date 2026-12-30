@@ -25,7 +25,8 @@ function stiff(group) {
 }
 // Makes each thing once and then gives copies. Kinds: toy-duck, dino, rocket, wp … bk, star, rock, gate, crown.
 // `buildOne` makes the toys, for a world that has more of them.
-export function createPieces(stage, gold, buildOne = buildAny) {
+// `short`: how many squares high a toy may look. On a board that is full of toys, a tall one would hide the row behind it.
+export function createPieces(stage, gold, buildOne = buildAny, short = 0) {
   const { k, solid, glow } = stage,
     made = new Map(),
     box = new Box3(),
@@ -74,9 +75,11 @@ export function createPieces(stage, gold, buildOne = buildAny) {
     box.setFromObject(g, true);
     box.getSize(size);
     box.getCenter(mid);
-    const s = (soft ? wide * 1.15 : wide) / Math.max(size.x, size.z, size.y * 0.82);
+    // From where he looks, height and depth both go up the screen.
+    const tall = short && kind !== 'rock' ? (size.y * 0.84 + size.z) / short : 0,
+      s = Math.min((soft ? wide * 1.15 : wide) / Math.max(size.x, size.z, size.y * 0.82), tall ? 1 / tall : Infinity);
     g.scale.multiplyScalar(s);
-    g.position.set(-mid.x * s, -box.min.y * s, -mid.z * s);
+    g.position.set(-mid.x * s, -box.min.y * s, -mid.z * s + (short ? 0.13 : 0));
     out.add(g);
     return bake(out, solid, glow);
   }

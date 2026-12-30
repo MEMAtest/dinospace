@@ -29,7 +29,7 @@ export function createTableWorld(canvas, { ids, land, who = 'amari', reduced = f
   const stage = createStage(canvas, { reduced, onLost, reach: 8, tick: (dt, clock) => tick(dt, clock) }),
     { scene, camera, k, solid, glow } = stage,
     gold = goldPaint(stage),
-    pieces = createPieces(stage, gold, buildToy),
+    pieces = createPieces(stage, gold, buildToy, ids[0] === 'grid' ? 1.12 : 1.4),
     skin = SKINS[land.id],
     boards = Object.fromEntries(
       ids.map((id) => {
