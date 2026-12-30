@@ -11,8 +11,8 @@ export const FAR_SIZE = {
   arcticfox: 1.5,
   reindeer: 1.15,
   walrus: 1.1,
-  greatwall: 1.15,
-  brokenwall: 1.15,
+  greatwall: 1.05,
+  brokenwall: 1.05,
   silkworm: 1.35,
   soldier: 1.35,
   brokensoldier: 1.35,
@@ -42,4 +42,6 @@ export const FAR_FAMILY = {
   reindeer: { size: 1.15, off: [2.4, -0.6], big: 2.4 },
   walrus: { size: 1.1, off: [2.8, -0.5] },
 };
+// How wide the long ones may be on the stage at the end; the rest are 2.5.
+export const FAR_STAGE = { dragondance: 4, silkworm: 3, platypus: 3, greatwall: 3.6 };
 export const FAR_WIDE = ['dryland', 'brokenwall', 'brokenigloo', 'dragonrest', 'silkworm'];

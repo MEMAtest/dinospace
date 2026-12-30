@@ -3,7 +3,7 @@ import { TAU } from './questKit.js';
 
 const SNOW = '#ffffff',
   BLUE = '#d6eafa',
-  SHADE = '#b9d8f0',
+  SHADE = '#86b7e2',
   RED = '#d2432f';
 // A pine with snow on every branch.
 const pine = (k, g) => {
@@ -48,9 +48,9 @@ const igloo = (state) => (k, g) => {
       const m = k.box(
         g,
         0.24,
-        0.355,
-        ((TAU * R * Math.cos(a0)) / n) * 0.93,
-        (i + r) % 3 ? SNOW : '#e8f4ff',
+        0.342,
+        ((TAU * R * Math.cos(a0)) / n) * 0.9,
+        ['#ffffff', '#dcecfb', '#f2f8ff'][(i * 2 + r) % 3],
         Math.cos(a) * Math.cos(a0) * R,
         Math.sin(a0) * R,
         Math.sin(a) * Math.cos(a0) * R,
@@ -68,7 +68,7 @@ const igloo = (state) => (k, g) => {
   for (let i = 0; i < 7; i += 1) {
     const a = (i / 6) * Math.PI;
     for (const x of [1.46, 1.84]) {
-      const m = k.box(g, 0.37, 0.24, 0.31, i % 2 ? SNOW : '#e8f4ff', x, 0.16 + Math.sin(a) * 0.66, Math.cos(a) * 0.56, 0.06);
+      const m = k.box(g, 0.37, 0.24, 0.31, i % 2 ? SNOW : '#d3e7fa', x, 0.16 + Math.sin(a) * 0.66, Math.cos(a) * 0.56, 0.06);
       m.rotation.x = -a + Math.PI / 2;
     }
   }
@@ -172,9 +172,9 @@ export const ARCTIC = {
   },
   // A soft heap of blown snow, blue where the sun does not reach.
   drift(k, g) {
-    k.egg(g, '#c3d8f6', [0, 0.04, 0], [2.3, 0.62, 1.3]);
+    k.egg(g, '#a9c6ee', [0, 0.04, 0.03], [2.36, 0.62, 1.4]);
     k.egg(g, SNOW, [-0.08, 0.13, -0.05], [2, 0.66, 1.06]);
-    k.egg(g, '#d3e3fa', [0.86, 0.02, 0.34], [1, 0.4, 0.8]);
+    k.egg(g, '#a9c6ee', [0.86, 0.02, 0.38], [1.04, 0.4, 0.86]);
     k.egg(g, SNOW, [0.82, 0.07, 0.29], [0.86, 0.4, 0.66]);
   },
   // Red berries that stick out of the snow.

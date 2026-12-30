@@ -897,7 +897,7 @@
   }
   .wq-dock {
     flex-wrap: wrap;
-    row-gap: clamp(40px, 7vmin, 64px);
+    row-gap: clamp(46px, 9.5vmin, 90px);
   }
   .wq-game .wq-place {
     width: clamp(84px, 22vw, 186px);

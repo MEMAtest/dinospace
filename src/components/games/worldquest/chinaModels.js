@@ -62,44 +62,58 @@ const tower = (k, g, x, y, z, s = 1, half = false) => {
     if (t) m.rotation.y = Math.PI / 2;
   }
 };
-const walk = (k, g, x0, x1, y0, y1, whole = true) => {
-  const n = Math.max(2, Math.round(Math.abs(x1 - x0) / 0.42));
-  for (let i = 0; i < n; i += 1) {
-    const t = (i + 0.5) / n,
-      x = x0 + (x1 - x0) * t,
-      y = y0 + (y1 - y0) * t;
-    k.box(g, 0.44, 0.98, 1, BRICK[i % 2], x, y + 0.49, 0, 0.03);
-    if (whole)
-      for (const s of [-1, 1]) {
-        k.box(g, 0.44, 0.16, 0.13, BRICK[2], x, y + 1.03, s * 0.44, 0.02);
-        if (i % 2) k.box(g, 0.26, 0.2, 0.13, BRICK[1], x, y + 1.19, s * 0.44, 0.03);
-      }
-  }
-};
+// The Great Wall runs over the hills like a long snake, with little watch towers on it.
+const onHill = (x) => [x, 0.5 + Math.sin(x * 1.25 + 0.5) * 0.42, Math.sin(x * 1.15) * 0.62];
 const wall = (whole) => (k, g) => {
-  k.egg(g, '#86b95c', [0, -0.16, 0], [6.4, 0.7, 3]);
-  k.egg(g, '#74a84e', [1.7, 0, -0.2], [3, 1, 2.4]);
-  tower(k, g, -1.96, 0, 0, 0.94);
-  tower(k, g, 2.02, 0.42, 0, 1);
-  walk(k, g, -1.36, whole ? 1.42 : -0.5, 0.06, whole ? 0.42 : 0.16);
-  const flag = (x, y) => {
-    k.limb(g, '#8a5a3a', [x, y, 0], [x, y + 0.92, 0], 0.03);
-    const f = k.part(g, [x, y + 0.72, 0], ['y', 0.3, 3, x]);
-    k.box(f, 0.52, 0.32, 0.03, whole ? RED : '#c98d6c', 0.28, 0, 0, 0.01);
-  };
-  flag(-1.96, 1.6);
-  flag(2.02, 2.1);
+  for (let i = -3; i <= 3; i += 1) {
+    const [x, y, z] = onHill(i * 1.05);
+    k.egg(g, i % 2 ? '#86b95c' : '#74a84e', [x, 0, z - 0.3], [2, y * 2 - 0.12, 1.9]);
+  }
+  k.egg(g, '#7fb256', [0, -0.05, 0], [7, 0.4, 3.2]);
+  const n = 26;
+  for (let i = 0; i < n; i += 1) {
+    const x0 = -3.3 + (i / n) * 6.6;
+    if (!whole && x0 > -0.62 && x0 < 0.66) continue;
+    const [x, y, z] = onHill(x0 + 3.3 / n),
+      [, , next] = onHill(x0 + 3.3 / n + 0.1),
+      one = new Group();
+    one.position.set(x, y, z);
+    one.rotation.y = -Math.atan2(next - z, 0.1);
+    g.add(one);
+    k.box(one, 0.36, 0.92, 0.66, BRICK[i % 2], 0, 0.1, 0, 0.03);
+    k.box(one, 0.38, 0.05, 0.42, '#efe0c2', 0, 0.57, 0, 0.01);
+    for (const s of [-1, 1]) {
+      k.box(one, 0.37, 0.16, 0.1, BRICK[2], 0, 0.62, s * 0.29, 0.02);
+      if (i % 2) k.box(one, 0.2, 0.15, 0.1, BRICK[1], 0, 0.76, s * 0.29, 0.03);
+    }
+  }
+  for (const at of [-1.9, 1.75]) {
+    const [x, y, z] = onHill(at);
+    k.box(g, 0.98, 1.5, 0.98, BRICK[0], x, y + 0.45, z, 0.04);
+    k.box(g, 1.08, 0.1, 1.08, BRICK[2], x, y + 0.98, z, 0.03);
+    for (const [dx, dz] of [
+      [-0.22, 0.5],
+      [0.22, 0.5],
+      [0.5, -0.22],
+      [0.5, 0.22],
+    ])
+      k.box(g, dz === 0.5 ? 0.2 : 0.04, 0.32, dz === 0.5 ? 0.04 : 0.2, '#5b4636', x + dx, y + 0.68, z + dz, 0.02);
+    // A roof whose corners turn up.
+    k.box(g, 0.8, 0.22, 0.8, RED, x, y + 1.32, z, 0.03);
+    k.box(g, 0.94, 0.08, 0.94, BRICK[1], x, y + 1.24, z, 0.02);
+    k.cone(g, 0.98, 0.52, '#4d7f78', x, y + 1.66, z, 4).rotation.y = Math.PI / 4;
+    for (const s of [-1, 1]) for (const t of [-1, 1]) k.ball(g, 0.09, '#5f978f', x + s * 0.66, y + 1.47, z + t * 0.66);
+    k.ball(g, 0.1, GOLD, x, y + 1.95, z);
+  }
   if (whole) return;
-  walk(k, g, 0.96, 1.42, 0.34, 0.42);
   // The gap, and the bricks that fell out of it.
   for (const [x, y, z, s, t] of [
-    [-0.26, 0.22, 0.2, 0.42, 0.3],
-    [0.2, 0.18, -0.24, 0.4, 0.9],
-    [0.56, 0.22, 0.3, 0.38, 0.5],
-    [0.1, 0.16, 1.05, 0.34, 0.2],
-    [0.86, 0.14, 1.2, 0.3, 1.1],
-    [-0.62, 0.14, 1.16, 0.3, 0.7],
-    [0.3, 0.42, 0.08, 0.34, 1.4],
+    [-0.36, 0.86, 0.02, 0.36, 0.3],
+    [0.06, 0.86, 0.12, 0.34, 0.9],
+    [0.42, 0.98, 0.26, 0.34, 0.5],
+    [0.1, 0.62, 1.05, 0.34, 0.2],
+    [0.7, 0.5, 1.4, 0.3, 1.1],
+    [-0.56, 0.5, 1.2, 0.32, 0.7],
   ]) {
     const m = k.box(g, s * 1.5, s * 0.8, s, BRICK[Math.round(t * 10) % 3], x, y, z, 0.04);
     m.rotation.set(t * 0.3, t * 2, t * 0.2);
@@ -356,7 +370,7 @@ export const CHINA = {
       k.egg(g, '#9aa2b4', [x, y, 0], [s * 1.2, s, s]);
   },
   silkworm(k, g) {
-    k.egg(g, '#6fae4a', [0, 0.05, 0], [2.5, 0.12, 1.5]);
+    k.egg(g, '#6fae4a', [0, 0.05, 0], [2.7, 0.12, 1.7]);
     k.hose(
       g,
       '#9ad070',
@@ -372,14 +386,18 @@ export const CHINA = {
     for (const s of [-1, 1])
       for (let i = 0; i < 4; i += 1)
         k.limb(g, '#9ad070', [-0.8 + i * 0.46, 0.115, 0], [-0.5 + i * 0.46, 0.1, s * (0.54 - Math.abs(i - 1.5) * 0.1)], 0.014);
+    const worm = new Group();
+    worm.scale.setScalar(1.45);
+    worm.position.y = -0.04;
+    g.add(worm);
     for (let i = 0; i < 7; i += 1) {
-      const one = k.part(g, [-0.78 + i * 0.25, 0.34, 0], ['z', 0.09, 3, i * 0.7]);
+      const one = k.part(worm, [-0.78 + i * 0.25, 0.34, 0], ['z', 0.09, 3, i * 0.7]);
       k.egg(one, i % 2 ? '#fffaf0' : '#efe6d4', [0, i === 6 ? 0.07 : 0, 0], [0.36, i === 6 ? 0.52 : 0.46, i === 6 ? 0.5 : 0.46]);
       if (i < 6) for (const s of [-1, 1]) k.egg(one, '#e9cfae', [0, -0.2, s * 0.13], [0.11, 0.14, 0.1]);
     }
-    k.eyes(g, 0.86, 0.48, 0.13, 0.075);
-    k.smile(g, 0.07, 0.96, 0.34);
-    for (const s of [-1, 1]) k.egg(g, '#f7b7a8', [0.9, 0.34, s * 0.19], [0.06, 0.07, 0.09]);
+    k.eyes(worm, 0.86, 0.48, 0.13, 0.075);
+    k.smile(worm, 0.07, 0.96, 0.34);
+    for (const s of [-1, 1]) k.egg(worm, '#f7b7a8', [0.9, 0.34, s * 0.19], [0.06, 0.07, 0.09]);
   },
   // The little silk bed it makes for itself.
   cocoon(k, g) {

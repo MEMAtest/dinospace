@@ -105,7 +105,7 @@ export const FAR_TALK = {
       null,
     ],
     facts: [
-      'Uluru is a giant red rock in the desert.',
+      'Uluru is a giant red rock. It is very special to the Anangu people.',
       'After the rain, flowers grow in the desert.',
       'It does not rain here very often.',
     ],
@@ -210,7 +210,7 @@ export const FAR_TALK = {
       null,
     ],
     facts: [
-      'A dragon dance brings good luck.',
+      'People say a dragon dance brings good luck.',
       'Red lanterns light up the streets at New Year.',
       'Families make dumplings together.',
     ],

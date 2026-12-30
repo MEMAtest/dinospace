@@ -397,7 +397,8 @@ export default function Mission({
         w.steer(false);
         if (now.who === 'pip' && !w.where('pip')) {
           const base = w.where(own) ?? spots.current.dig;
-          w.put('pip', 'pip', [base[0] + 2.5, base[1] + 0.5], { face: -2.1 });
+          // In front of the wall, not behind it.
+          w.put('pip', 'pip', [base[0] + 2.5, base[1] + (id === 'wall' ? 2.7 : 0.5)], { face: -2.1 });
           w.closeUp(own, 1.9);
         } else if (now.who !== 'pip') {
           w.park(now.who);

@@ -31,7 +31,7 @@ import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { shadowSize, sharpness, isLightDevice } from '../../shared/graphics.js';
 import { questKit } from './questKit.js';
 import { buildThing, snapThing } from './questModels.js';
-import { FAR_DUST, FAR_PARTY, FAR_PRINT, FAR_SIZE } from './farLooks.js';
+import { FAR_DUST, FAR_PARTY, FAR_PRINT, FAR_SIZE, FAR_STAGE } from './farLooks.js';
 import { buildKid, buildPip } from './crewModels.js';
 import { printMap } from './oldModels.js';
 import { PLACES, seaFloor } from './questPlan.js';
@@ -355,6 +355,21 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
     burst(actors.get(name).group.position.clone().add(actors.get(name).mid), 26);
   };
   const middle = (one) => at3.copy(one.group.position).add(one.mid).clone();
+  // Whoever walks behind the ride goes round a tree or a rock too, on the side that is nearer to where he wants to be.
+  function around(one, wx, wy, step) {
+    for (const [x, y, r] of scenery.blocks) {
+      const dx = one.at[0] - x,
+        dy = one.at[1] - y,
+        far = Math.hypot(dx, dy) || 1,
+        min = r + 0.75;
+      if (far >= min) continue;
+      const nx = dx / far,
+        ny = dy / far,
+        side = wx * -ny + wy * nx < 0 ? -1 : 1;
+      one.at[0] = x + nx * min - ny * side * step;
+      one.at[1] = y + ny * min + nx * side * step;
+    }
+  }
   function animate(one, now, dt) {
     const { group, body } = one,
       was = one.speed;
@@ -368,6 +383,7 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
       if (far > 0.06) {
         one.at[0] += (dx / far) * step;
         one.at[1] += (dy / far) * step;
+        if (one.way.follow && !sea()) around(one, dx / far, dy / far, step);
         moving = step / Math.max(dt, 0.001);
         if (far > 0.4) one.turn = sea() ? (Math.abs(dx) > 0.25 ? (dx < 0 ? Math.PI : 0) : one.turn) : Math.atan2(-dy, dx);
       } else if (!one.way.follow) {
@@ -674,6 +690,19 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
           ])
             k.egg(group, c, [x, y, 0.03], [0.56, 0.26, 0.09], t);
           group.scale.setScalar(big * 1.15);
+        } else if (kind === 'dust' || kind === 'soil') {
+          // Small clods, so that he can see who is under them.
+          const c = [colour, kind === 'dust' ? '#f0b184' : '#8a5f3c', kind === 'dust' ? '#c9764a' : '#5f3f26'];
+          [
+            [0, 0, 0.42],
+            [0.34, 0.12, 0.3],
+            [-0.3, 0.2, 0.28],
+            [0.06, -0.33, 0.3],
+            [-0.32, -0.22, 0.22],
+          ].forEach(([x, y, r], j) => {
+            k.rock(group, r, c[(i + j) % 3], x, y, 0.02);
+          });
+          group.scale.setScalar(big * 0.95);
         } else {
           const m = k.egg(
             group,
@@ -856,8 +885,8 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
     } else {
       const [x, y] = ride.at,
         s = tall();
-      want.set(clamp(x, -19, 19), 6.9 * s, clamp(y, -7, 8) + 13.2 * s);
-      see.set(clamp(x, -19, 19), 1.4, clamp(y, -7, 8) - 3.4);
+      want.set(clamp(x, -19, 19), 6.9 * s, clamp(y, -7, 9.6) + 13.2 * s);
+      see.set(clamp(x, -19, 19), 1.4, clamp(y, -7, 9.6) - 3.4);
     }
     if (cam.fresh) {
       cam.at.copy(want);
@@ -929,10 +958,19 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
         const way = to.clone().sub(here),
           far = way.length();
         way.normalize();
+        // The arrows begin behind whoever walks along, so that they never lie on top of somebody.
+        let from = 2.15;
+        actors.forEach((one) => {
+          if (!one.way?.follow) return;
+          const side = one.group.position.clone().sub(here),
+            along = side.dot(way);
+          if (along > 0 && side.length() < 5 && Math.sqrt(Math.max(0, side.lengthSq() - along * along)) < 1.5)
+            from = Math.max(from, along + 1.5);
+        });
         arrows.forEach((m, i) => {
-          m.visible = show && far > 3.4;
+          m.visible = show && far > from + 1.25;
           const run = reduced ? 0 : (now / 700 + i / 3) % 1;
-          m.position.copy(here).addScaledVector(way, 2.15 + (i + run) * 0.62);
+          m.position.copy(here).addScaledVector(way, from + (i + run) * 0.62);
           if (!sea()) m.position.y = 1.2;
           m.quaternion.setFromUnitVectors(V(0, 1, 0), way);
           m.scale.set(1, 1, 0.35).multiplyScalar(0.75 + Math.sin(((i + run) / 3) * Math.PI) * 0.4);
@@ -1443,8 +1481,8 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
       const hero = buildThing(k, who),
         box = new Box3().setFromObject(hero),
         span = box.getSize(V(0, 0, 0)),
-        size = Math.min(2.5 / span.x, 2.6 / span.y, 2.2);
-      add(hero, 0, -0.4, size, -0.75);
+        size = Math.min((FAR_STAGE[who] ?? 2.5) / span.x, 2.6 / span.y, 2.2);
+      add(hero, 0, FAR_STAGE[who] ? -1.1 : -0.4, size, FAR_STAGE[who] ? -0.4 : -0.75);
       add(buildKid(k, 'amari'), -2.45, 0.5, 1.12, -0.95);
       add(buildKid(k, 'askia'), 2.45, 0.6, 0.94, -2.1);
       add(buildPip(k), 1.35, 1.7, 0.9, -1.75);
