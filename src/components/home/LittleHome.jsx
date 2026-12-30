@@ -7,6 +7,7 @@ import { loadSaved, saveSafe } from '../../utils.js';
 import { playerStorageKey } from '../../data/players.js';
 import { GUIDE_LINES, speakGuide } from '../../data/guideVoice.js';
 import { useGuide } from '../shared/useGuide.js';
+import { useCardFit } from './useCardFit.js';
 import { LITTLE_WORLDS } from '../../data/littleWorlds.js';
 import memoryScene from '../../assets/game-scenes/askia-memory-treehouse.webp';
 import jungleScene from '../../assets/little/bg-dino.webp';
@@ -29,6 +30,7 @@ const LittleHome = ({ player, points, games, recentGames = [], onLaunch, onOpenP
   const last = recentGames.map((id) => gameById[id]).find(Boolean);
   const say = (line) => speakGuide(line, { speak, soundOn });
   useGuide('home', { speak, soundOn });
+  const cards = useCardFit(world.id, world.gameIds.length);
 
   const chooseWorld = (next) => {
     setWorldId(next.id);
@@ -71,7 +73,7 @@ const LittleHome = ({ player, points, games, recentGames = [], onLaunch, onOpenP
           <img src={BADGES[item.id]} alt="" /><span>{item.title}</span>
         </button>)}
       </nav>
-      <div className="lh-games" data-tone={world.tone} role="group" aria-label={`${world.title} games`} key={world.id} data-count={world.gameIds.length}>
+      <div className="lh-games" ref={cards} data-tone={world.tone} role="group" aria-label={`${world.title} games`} key={world.id} data-count={world.gameIds.length}>
         {world.gameIds.map((id, index) => <button key={id} type="button" onClick={() => onLaunch(id, 'launch')} aria-label={`Play ${gameById[id]?.title || id}`} style={{ animationDelay: `${index * 60}ms` }}>
           <img src={gameArt(id)} alt="" /><span>{gameById[id]?.title || id}</span>
         </button>)}

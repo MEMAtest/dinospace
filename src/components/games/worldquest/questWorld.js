@@ -183,6 +183,7 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
     width = 1,
     height = 1,
     inset = 0,
+    side = 0,
     alive = true,
     raf = 0,
     before = performance.now(),
@@ -861,7 +862,7 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
       see = V(0, 0, 0);
     let ease = 4.2;
     if (mode === 'globe') {
-      const w = width / height,
+      const w = (width - side) / height,
         fit = Math.max(1, 1.12 / w);
       want.set(0, 0.6, 18.6 * fit * (1 + (inset / height) * 0.55));
       see.set(0, 0, 0);
@@ -1071,7 +1072,7 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    camera.setViewOffset(width, height, 0, inset / 2, width, height);
+    camera.setViewOffset(width, height, side / 2, inset / 2, width, height);
     camera.updateProjectionMatrix();
   }
   const watcher = new ResizeObserver(resize);
@@ -1499,9 +1500,11 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
       resize();
       return url;
     },
-    setInset: (n) => {
-      if (n !== inset) {
+    // What is covered: `n` from the bottom, `right` from the right.
+    setInset: (n, right = 0) => {
+      if (n !== inset || right !== side) {
         inset = n;
+        side = right;
         resize();
       }
     },

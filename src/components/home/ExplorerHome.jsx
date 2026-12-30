@@ -6,6 +6,7 @@ import { loadSaved, saveSafe } from '../../utils.js';
 import { playerStorageKey } from '../../data/players.js';
 import { GUIDE_LINES, speakGuide } from '../../data/guideVoice.js';
 import { useGuide } from '../shared/useGuide.js';
+import { useCardFit } from './useCardFit.js';
 import { LEARNING_WORLDS } from '../../data/learningWorlds.js';
 import { playedToday } from '../../data/todayGames.js';
 import crew from '../../assets/landing/amari-crew.webp';
@@ -27,6 +28,7 @@ export default function ExplorerHome({ player, points, streak, games, recentGame
   const allDone = !next && challengeCompleted;
   const say = (line) => speakGuide(line, { soundOn });
   useGuide('home', { soundOn });
+  const cards = useCardFit(world.id, world.gameIds.length);
 
   const flyTo = (island) => {
     setWorldId(island.id);
@@ -80,7 +82,7 @@ export default function ExplorerHome({ player, points, streak, games, recentGame
         </button>)}
         <span className="xh-rocket" aria-hidden="true"><img src={rocket} alt="" key={world.id} /></span>
       </nav>
-      <div className="lh-games" data-island={world.id} role="group" aria-label={`${world.title} games`} key={world.id} data-count={world.gameIds.length}>
+      <div className="lh-games" ref={cards} data-island={world.id} role="group" aria-label={`${world.title} games`} key={world.id} data-count={world.gameIds.length}>
         {world.gameIds.map((id, index) => <button key={id} type="button" onClick={() => onLaunch(id, 'launch')} aria-label={`Play ${title[id]}`} style={{ animationDelay: `${index * 45}ms` }}>
           <img src={gameArt(id)} alt="" /><span>{title[id]}</span>
         </button>)}

@@ -584,6 +584,13 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v261: nothing looks stretched
+
+- **Home (both boys):** `src/components/home/cardFit.js` (pure, tested) picks the number of columns that gives the biggest pictures and keeps every card between 0.82 and 1.3 wide for its height. `useCardFit.js` measures the room and sets `--card-w` / `--card-h`. Do not give `.lh-games button` a fixed `vh` height again: that made thin strips on upright tablets and big screens.
+- **World Quest globe:** ten places sit beside the globe on a wide screen (3, 4, 3) and in two rows of five on an upright tablet. `setInset(bottom, right)` moves the globe out of the way.
+- **Train Builder chooser:** wide screens show Big Railway beside Missions / My own, with the eight lands as near-square pictures.
+- **Top bar:** `.game-back-bar` reaches both edges on every screen.
+
 ## v260: World Quest goes to Australia, China and the North Pole
 
 Ten places now, five missions each for Amari (50) and three each for Askia (30). Files in `src/components/games/worldquest/`:

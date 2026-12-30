@@ -1147,6 +1147,7 @@
   outline-offset: 2px;
 }
 .little-focus-header.game-back-bar {
+  max-width: none;
   gap: .5rem;
 }
 .little-focus-header.game-back-bar h1 {

@@ -60,7 +60,7 @@ function Quest({ kind, playerId, playSfx, soundOn, onToggleSound, cancelNarratio
   useEffect(() => { if (!ready || view !== 'globe' || hello.current) return; hello.current = true; soon(400, () => { say(save.visits ? SAY.globe : SAY.hello); then(TALK[call].call); }); }, [SAY, TALK, call, ready, save.visits, say, soon, then, view]);
   // Keep his ship clear of the tray and the cards at the bottom.
   useEffect(() => {
-    const measure = () => { const el = host.current?.querySelector('.wq-dock, .wq-tray, .wq-finds'); world.current?.setInset(el ? Math.min(host.current.clientHeight * 0.45, el.offsetHeight) : 0); };
+    const measure = () => { const el = host.current?.querySelector('.wq-dock, .wq-tray, .wq-finds'); const beside = el?.matches('.wq-dock') && el.offsetWidth < host.current.clientWidth * 0.8; world.current?.setInset(el && !beside ? Math.min(host.current.clientHeight * 0.45, el.offsetHeight) : 0, beside ? el.offsetWidth : 0); };
     const watch = new MutationObserver(measure); watch.observe(host.current, { childList: true, subtree: true }); const size = new ResizeObserver(measure); size.observe(host.current); measure(); return () => { watch.disconnect(); size.disconnect(); };
   }, [worlds]);
 
