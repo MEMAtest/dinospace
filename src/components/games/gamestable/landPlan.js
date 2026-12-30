@@ -5,7 +5,8 @@ import { GRIDS, wrongPlaces } from './toyGrid.js';
 
 const whole = (n, low, high) => Number.isInteger(n) && n >= low && n <= high,
   list = (v, n, ok) => Array.isArray(v) && v.length === n && v.every(ok);
-const fresh = () => ({ land: 0, stars: LANDS.map(() => 0), now: null });
+// `now` is the board he is on; `kept` has the ones he left half way in the other lands.
+const fresh = () => ({ land: 0, stars: LANDS.map(() => 0), now: null, kept: LANDS.map(() => null) });
 export const emptyLands = () => ({ v: 1, row: fresh(), grid: fresh() });
 // The first land is always open, and each other one when the land before it has all its stars.
 export const isOpen = (stars, land) => land === 0 || stars[land - 1] >= STARS || stars[land] > 0;
@@ -43,13 +44,19 @@ export function mendLands(v) {
       now = clean[kind];
     if (list(was?.stars, LANDS.length, (n) => whole(n, 0, 99999))) now.stars = [...was.stars];
     if (whole(was?.land, 0, LANDS.length - 1) && isOpen(now.stars, was.land)) now.land = was.land;
-    now.now = kind === 'row' ? mendRow(was?.now, now.land) : mendGrid(was?.now);
+    const mend = (one, land) => (kind === 'row' ? mendRow(one, land) : mendGrid(one));
+    now.now = mend(was?.now, now.land);
+    if (Array.isArray(was?.kept)) now.kept = LANDS.map((_, i) => (i === now.land ? null : mend(was.kept[i], i)));
   }
   return clean;
 }
-// Another land begins with a new board.
-export const goTo = (save, kind, land) =>
-  land === save[kind].land ? save : { ...save, [kind]: { ...save[kind], land, now: null } };
+// Another land has a board of its own. The one he leaves waits there until he comes back.
+export const goTo = (save, kind, land) => {
+  const was = save[kind];
+  if (land === was.land) return save;
+  const kept = was.kept.map((one, i) => (i === was.land ? was.now : i === land ? null : one));
+  return { ...save, [kind]: { ...was, land, now: was.kept[land], kept } };
+};
 export const keepNow = (save, kind, now) => ({ ...save, [kind]: { ...save[kind], now } });
 export const addStar = (save, kind) => {
   const { land, stars } = save[kind];

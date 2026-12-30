@@ -176,6 +176,7 @@ export function gridGame(ctx) {
       return true;
     },
     ask: () => say(task()),
-    help: () => (at === null ? { cell: wrong()[0] } : { toy: now.full[at] - 1 }),
+    // First the ones that hide: without them he cannot know what is missing.
+    help: () => (at === null ? { cell: wrong()[0] } : now.hid.length ? { cell: now.hid[0] } : { toy: now.full[at] - 1 }),
   };
 }

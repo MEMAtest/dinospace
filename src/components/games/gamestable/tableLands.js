@@ -3,27 +3,27 @@ export const LANDS = Object.freeze([
   {
     id: 'clouds',
     name: 'Cloud land',
-    icon: '/art/things/star.webp',
+    icon: '/art/things/cloud.webp',
     row: { size: 3, need: 3, mine: 'dino', other: 'rocket', rival: 'dinosaur' },
     toys: ['duck', 'rocket', 'frog', 'heart', 'ball', 'bus'],
-    cover: 'cloud',
+    cover: 'hid-cloud',
   },
   {
     id: 'jungle',
     name: 'Jungle',
     icon: '/art/story/place-jungle.webp',
-    row: { size: 3, need: 3, mine: 'frog', other: 'bananas', rival: 'monkey' },
-    toys: ['frog', 'macaw', 'bananas', 'elephant', 'daisy', 'monkey'],
-    cover: 'bush',
+    row: { size: 3, need: 3, mine: 'frog', other: 'bananas', rival: 'munkiboy' },
+    toys: ['frog', 'parrot', 'bananas', 'elly', 'daisy', 'munki'],
+    cover: 'hid-bush',
   },
   {
     // A bigger board. There is a good answer to everything if he begins, so here he always does.
     id: 'beach',
     name: 'Beach',
     icon: '/art/story/place-sea.webp',
-    row: { size: 4, need: 3, mine: 'bucket', other: 'seastar', rival: 'crab', begins: true },
-    toys: ['seastar', 'bucket', 'bluewhale', 'scallop', 'clownfish', 'crab'],
-    cover: 'sandpile',
+    row: { size: 4, need: 3, mine: 'bucket', other: 'seastar', rival: 'crabby', begins: true },
+    toys: ['seastar', 'bucket', 'bluewhale', 'scallop', 'stripefish', 'crabby'],
+    cover: 'hid-sand',
   },
   {
     // Everybody has three pieces. When the fourth comes, the oldest one melts.
@@ -31,8 +31,8 @@ export const LANDS = Object.freeze([
     name: 'Snow land',
     icon: '/art/story/place-snow.webp',
     row: { size: 3, need: 3, keep: 3, mine: 'present', other: 'emperor', rival: 'emperor' },
-    toys: ['emperor', 'present', 'snowman', 'redfox', 'bell', 'mitten'],
-    cover: 'snowheap',
+    toys: ['emperor', 'present', 'snowman', 'foxy', 'bell', 'mitten'],
+    cover: 'hid-snow',
   },
   {
     id: 'moon',
@@ -40,7 +40,7 @@ export const LANDS = Object.freeze([
     icon: '/art/story/place-moon.webp',
     row: { size: 5, need: 4, mine: 'star', other: 'ringplanet', rival: 'alien' },
     toys: ['n1', 'n2', 'n3', 'n4', 'n5', 'n6'],
-    cover: 'moonrock',
+    cover: 'hid-rock',
   },
 ]);
 export const STARS = 3; // so many stars open the next land

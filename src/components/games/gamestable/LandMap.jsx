@@ -1,5 +1,5 @@
 // The map: five lands on one path. A land opens when the one before it has its three stars.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Lock, X } from 'lucide-react';
 import { isOpen } from './landPlan.js';
 import { LANDS, STARS } from './tableLands.js';
@@ -15,9 +15,10 @@ export function LandStars({ n }) {
     </span>
   );
 }
-// `fresh`: the land that has just opened. `onShut` is a touch on a land that is still locked.
-export default function LandMap({ stars, land, fresh = null, onPick, onShut, onClose }) {
-  const box = useRef(null);
+// `fresh`: the land that has just opened. `onShut` is a touch on a land that is still locked. `words` is what he would hear.
+export default function LandMap({ stars, land, fresh = null, words = '', onPick, onShut, onClose }) {
+  const box = useRef(null),
+    [no, setNo] = useState(null);
   useEffect(() => {
     const before = document.activeElement;
     box.current?.querySelector(fresh === null ? '[data-here]' : '[data-fresh]')?.focus({ preventScroll: true });
@@ -36,6 +37,7 @@ export default function LandMap({ stars, land, fresh = null, onPick, onShut, onC
   };
   return (
     <div className="gt-map" role="dialog" aria-modal="true" aria-label="Where shall we play?" ref={box} onKeyDown={keys}>
+      {words && <p className="gt-words">{words}</p>}
       <div className="gt-lands">
         {LANDS.map(({ id, name, icon }, i) => {
           const open = isOpen(stars, i);
@@ -48,7 +50,13 @@ export default function LandMap({ stars, land, fresh = null, onPick, onShut, onC
               data-here={i === land || undefined}
               data-fresh={i === fresh || undefined}
               aria-label={`${name}. ${open ? `${Math.min(STARS, stars[i])} of ${STARS} stars` : 'Locked'}`}
-              onClick={() => (open ? onPick(i) : onShut())}
+              data-no={no === i || undefined}
+              onAnimationEnd={() => setNo(null)}
+              onClick={() => {
+                if (open) return onPick(i);
+                setNo(i);
+                return onShut();
+              }}
             >
               <span className="gt-pic">
                 <img src={icon} alt="" draggable={false} />

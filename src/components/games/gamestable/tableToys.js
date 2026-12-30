@@ -1,6 +1,7 @@
 // The toys of every land: everything from the pop-up books, a few glossy ones of our own, and big round numbers for the Moon. All of them face +x.
 import { Group } from 'three';
 import { buildPop } from '../popup/popModels.js';
+import { COVERS, FRIENDS, faceOf as face } from './softToys.js';
 
 // Each number is one or two lines, [across, up], drawn with a thick round pen.
 const NUMBERS = {
@@ -84,15 +85,8 @@ const NUMBERS = {
     ],
   ],
 };
-const face = (k, g, x, y, r) => {
-  for (const s of [-1, 1]) {
-    k.ball(g, r, '#24305c', x, y, s * r * 2.4);
-    k.ball(g, r * 0.36, '#ffffff', x + r * 0.8, y + r * 0.4, s * r * 2.4 - r * 0.2);
-    k.ball(g, r * 0.8, '#ff9db8', x - r * 0.1, y - r * 1.5, s * r * 4);
-  }
-  k.smile(g, r * 1.3, x + r * 0.4, y - r * 0.9);
-};
 const OWN = {
+  ...FRIENDS,
   seastar(k, g) {
     for (let i = 0; i < 5; i += 1) {
       const a = Math.PI / 2 + (i * Math.PI * 2) / 5,
@@ -248,7 +242,13 @@ const OWN = {
   },
 };
 export const isNumber = (id) => Boolean(NUMBERS[id]);
+// `hid-…` is what a toy hides under.
 export function buildToy(k, id, seed = 0) {
+  if (id.startsWith('hid-')) {
+    const cover = new Group();
+    COVERS[id.slice(4)](k, cover);
+    return cover;
+  }
   if (!NUMBERS[id] && !OWN[id]) return buildPop(k, id, seed);
   const g = new Group();
   if (OWN[id]) {

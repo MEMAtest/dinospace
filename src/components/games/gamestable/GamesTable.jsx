@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, Volume2, VolumeX } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
 import { useWholeTaps } from '../../shared/useWholeTaps.js';
@@ -220,10 +220,10 @@ function Game(props) {
       talk.say(SAY.map);
       setMap(true);
     },
+    // The game goes on where it was: whoever was thinking still moves, and a new round only comes when he asks for it.
     closeMap = () => {
       setMap(false);
-      talk.stop();
-      if (ui.end) next();
+      if (ui.end) talk.say();
       else ask();
     };
 
@@ -290,20 +290,32 @@ function Game(props) {
             }}
             aria-label={ui.rival === 'dino' ? 'Play with your brother' : 'Play with the friend who lives here'}
           >
-            {ui.rival === 'dino' ? (
-              <img src={faces[0]} alt="" draggable={false} />
-            ) : (
-              <img src={faces[1]} alt="" draggable={false} data-who={ui.rival} />
-            )}
+            {/* Whoever comes when he touches it. */}
+            <span>
+              <img
+                src={faces[ui.rival === 'dino' ? 1 : 0]}
+                alt=""
+                draggable={false}
+                data-who={ui.rival === 'dino' ? 'friend' : 'dino'}
+              />
+            </span>
+            <ArrowLeftRight aria-hidden="true" />
           </button>
         )}
         {ui.end && ui.how && (
           <p className="gt-how" role="img" aria-label={{ win: 'Won!', draw: 'A draw', dino: 'The other one won' }[ui.how]}>
             {ui.how === 'dino' ? <img src={faces[0]} alt="" /> : { win: '🏆', draw: '🤝' }[ui.how]}
+            {two && ui.how === 'win' && <img className="gt-winner" src={ui.faces[ui.turn - 1]} alt="" />}
           </p>
         )}
         {ui.tray && !ui.end && (
           <div ref={tray} className="gt-tray" data-n={ui.tray.length}>
+            {/* Nothing to put down yet: he has to look for the wrong one on the board. */}
+            {ui.left.length > 0 && ui.left.every((n) => !n) && (
+              <i className="gt-seek" aria-hidden="true">
+                🔍
+              </i>
+            )}
             {ui.tray.map(({ toy, src }, i) => (
               <button
                 key={toy}
@@ -346,8 +358,13 @@ function Game(props) {
           stars={ui.stars}
           land={land}
           fresh={ui.opened}
+          words={soundOn ? '' : talk.words}
           onPick={(i) => {
-            if (i === land) return closeMap();
+            if (i === land) {
+              if (!ui.end) return closeMap();
+              setMap(false);
+              return next();
+            }
             playSfx?.('success');
             return onLand(i);
           }}
