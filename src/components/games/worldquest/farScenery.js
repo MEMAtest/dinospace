@@ -135,6 +135,7 @@ export const FAR_SCENERY = {
     const { put, things, blocks, low, time, lights, odd, h } = at;
     put('snowpine', low ? 12 : 18, 3, 1, 0.6);
     put('stone', 6, 60, 0.6, 0.5);
+    sprinkle(at, ['drift', 'berries', 'drift', 'snowpine', 'drift', 'berries'], low ? 22 : 34, 0.5);
     for (const [x, z, s] of [
       [-32, -38, 11],
       [-14, -44, 15],

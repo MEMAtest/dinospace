@@ -170,6 +170,31 @@ export const ARCTIC = {
     k.egg(g, '#ff9d8c', [0.12, 0.38, 0], [1.1, 0.24, 0.8]);
     k.ball(g, 0.13, '#ffffff', 0.4, 0.5, 0.14);
   },
+  // A soft heap of blown snow, blue where the sun does not reach.
+  drift(k, g) {
+    k.egg(g, '#c3d8f6', [0, 0.04, 0], [2.3, 0.62, 1.3]);
+    k.egg(g, SNOW, [-0.08, 0.13, -0.05], [2, 0.66, 1.06]);
+    k.egg(g, '#d3e3fa', [0.86, 0.02, 0.34], [1, 0.4, 0.8]);
+    k.egg(g, SNOW, [0.82, 0.07, 0.29], [0.86, 0.4, 0.66]);
+  },
+  // Red berries that stick out of the snow.
+  berries(k, g) {
+    k.egg(g, '#d3e3fa', [0, 0.02, 0], [1.3, 0.3, 1.1]);
+    for (let i = 0; i < 6; i += 1) {
+      const a = i * 1.05,
+        x = Math.cos(a) * 0.42,
+        z = Math.sin(a) * 0.42,
+        y = 0.7 + (i % 3) * 0.16;
+      k.limb(g, '#6b4a35', [x * 0.3, 0, z * 0.3], [x, y, z], 0.035);
+      for (const [dx, dy, dz] of [
+        [0, 0.05, 0],
+        [0.1, -0.1, 0.06],
+        [-0.08, -0.14, -0.06],
+      ])
+        k.ball(g, 0.085, i % 2 ? '#e8354a' : '#ff5a5f', x + dx, y + dy, z + dz);
+      k.egg(g, SNOW, [x, y + 0.14, z], [0.2, 0.09, 0.2]);
+    }
+  },
   snowblock(k, g) {
     const m = k.box(g, 1, 0.62, 0.68, SNOW, 0, 0.32, 0, 0.12);
     m.rotation.y = 0.2;
