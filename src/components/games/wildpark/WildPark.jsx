@@ -33,6 +33,7 @@ import {
 import { FOOD_MODEL, GROUND_PIC } from './parkModels.js';
 import { isScene } from './jobs/wildPlan.js';
 import { createParkWorld } from './parkWorld.js';
+import { luckOf } from '../../../data/luck.js';
 
 const FACE = { penguin: 'emperor', fox: 'redfox' },
   face = (id) => FACE[id] ?? id,
@@ -71,7 +72,8 @@ function Park({
     helped = useMemo(() => (little ? {} : readQuest(playerId).done), [little, playerId]);
   const [save, setSave] = useState(() => readPark(playerId)),
     now = useRef(save),
-    jobs = useMemo(() => planDay(save, helped, little), [helped, little, save]),
+    [luck] = useState(() => luckOf(playerId, 'wildpark', save.at > 0)),
+    jobs = useMemo(() => planDay(save, helped, little, luck), [helped, little, luck, save]),
     job = jobs[save.at];
   const [view, setView] = useState('park'),
     [step, setStep] = useState(null),
@@ -163,7 +165,7 @@ function Park({
   useEffect(() => {
     if (!ready) return;
     const v = now.current,
-      today = planDay(v, helped, little);
+      today = planDay(v, helped, little, luck);
     world.current.fill(livingIn(v, today));
     if (view === 'park') world.current.park(today[v.at].id);
   }, [helped, little, ready]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -189,11 +191,11 @@ function Park({
     setSave(now.current);
     const w = world.current,
       v = now.current,
-      today = planDay(v, helped, little);
+      today = planDay(v, helped, little, luck);
     w?.regroup();
     w?.fill(livingIn(v, today));
     w?.park(today[v.at].id);
-  }, [helped, little, stop]);
+  }, [helped, little, stop, luck]);
   const depart = useCallback(
     (the) => {
       const w = world.current;
@@ -271,7 +273,7 @@ function Park({
     [open],
   );
   const begin = useCallback(() => {
-    const the = planDay(now.current, helped, little)[now.current.at],
+    const the = planDay(now.current, helped, little, luck)[now.current.at],
       w = world.current;
     setView('job');
     setTally(0);
@@ -302,11 +304,11 @@ function Park({
       w.muddy(the.spots);
       open({ do: 'wash' }, askWash(the.id));
     }
-  }, [helped, little, open, say, then]);
+  }, [helped, little, open, say, then, luck]);
   // A finished job is kept at once, so leaving during the cheering never loses it.
   const bank = useCallback(() => {
     const v = now.current,
-      today = planDay(v, helped, little),
+      today = planDay(v, helped, little, luck),
       the = today[v.at],
       end = v.at + 1 >= JOBS,
       next = end ? finishDay(v, today) : { ...v, at: v.at + 1 };
@@ -321,7 +323,7 @@ function Park({
       });
       onGameEvent?.('wildpark', 'level_completed');
     }
-  }, [helped, little, onCelebrate, onGameEvent, playerId]);
+  }, [helped, little, onCelebrate, onGameEvent, playerId, luck]);
   const finish = useCallback(
     (line) => {
       const { the, end } = banked.current,
@@ -338,7 +340,7 @@ function Park({
         w.regroup();
         setSave(now.current);
         if (!end) {
-          depart(planDay(now.current, helped, little)[now.current.at]);
+          depart(planDay(now.current, helped, little, luck)[now.current.at]);
           say(SAY.next);
           return;
         }
@@ -351,7 +353,7 @@ function Park({
         say(SAY.done);
       });
     },
-    [depart, helped, left, little, playSfx, say, soon, then],
+    [depart, helped, left, little, playSfx, say, soon, then, luck],
   );
   // The question once more. A scene knows itself what it is asking now.
   const tell = useCallback(() => {

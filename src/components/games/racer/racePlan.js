@@ -86,6 +86,8 @@ export const TRACKS = Object.freeze([
   { id: 'space', word: 'Space', bend: [0.7, 78, 0.9], hill: [5, 96] },
 ]);
 export const TRACK_IDS = Object.freeze(TRACKS.map(({ id }) => id));
+// The next road: any but the last one.
+export const otherTrack = (id, random = Math.random) => TRACK_IDS[(TRACK_IDS.indexOf(id) + 1 + Math.floor(random() * (TRACK_IDS.length - 1))) % TRACK_IDS.length];
 export const trackOf = (id) => TRACKS.find((track) => track.id === id) ?? TRACKS[0];
 
 // Everything on the road between the gates. Never two things in the way at once,
@@ -134,6 +136,6 @@ export function finishRace(save, answers, big, hits = answers.filter(([, ok]) =>
   if (streak <= -2) { level = Math.max(0, level - 1); streak = 0; }
   const asked = new Set(answers.map(([id]) => id)), missed = [...answers.filter(([, ok]) => !ok).map(([id]) => id), ...save.missed.filter((id) => !asked.has(id))].slice(0, 12), races = save.races + 1;
   const fresh = openKarts(races).length > openKarts(save.races).length ? openKarts(races).at(-1) : null;
-  const track = TRACK_IDS[(TRACK_IDS.indexOf(save.track) + 1) % TRACK_IDS.length];
+  const track = otherTrack(save.track);
   return { place, right, fresh, save: { ...save, level, streak, races, wins: save.wins + (place === 1 ? 1 : 0), missed, track } };
 }

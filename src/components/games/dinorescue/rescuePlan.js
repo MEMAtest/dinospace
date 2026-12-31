@@ -57,11 +57,11 @@ export const newRescue = () => ({
   job: null,
 });
 // Who needs help now: a new dinosaur, then the eggs, then somebody who is lost again.
-export function nextDino({ saved, eggs, done }) {
-  const fresh = DINOS.find((id) => !saved.includes(id));
-  if (fresh) return { dino: fresh, egg: false };
-  const egg = DINOS.find((id) => !eggs.includes(id));
-  return egg ? { dino: egg, egg: true } : { dino: DINOS[done % DINOS.length], egg: false };
+export function nextDino({ saved, eggs }, random = Math.random) {
+  const lost = DINOS.filter((id) => !saved.includes(id)),
+    laid = DINOS.filter((id) => !eggs.includes(id));
+  if (lost.length) return { dino: pick(lost, random), egg: false };
+  return laid.length ? { dino: pick(laid, random), egg: true } : { dino: pick(DINOS, random), egg: false };
 }
 
 // A word he found hard comes back; one he has just had does not.
@@ -212,7 +212,7 @@ export function planRescue(save, little = false, random = Math.random) {
     stops.push(stop);
     memory = { ...memory, recent: remember(memory.recent, stop) };
   }
-  return { ...nextDino(save), stops };
+  return { ...nextDino(save, random), stops };
 }
 const nameOf = (stop) => (stop.do === 'start' ? `#${stop.letter}` : stop.do === 'letter' ? `#${stop.right}` : stop.right);
 const remember = (recent, stop) =>
@@ -304,7 +304,7 @@ const validJob = (job) =>
 export function mendRescue(v) {
   const clean = newRescue();
   if (!v || typeof v !== 'object' || v.version !== 1) return clean;
-  const list = (value) => (Array.isArray(value) ? DINOS.filter((id) => value.includes(id)) : []);
+  const list = (value) => (Array.isArray(value) ? [...new Set(value)].filter((id) => DINOS.includes(id)) : []);
   clean.saved = Array.isArray(v.saved) ? [...new Set(v.saved)].filter((id) => DINOS.includes(id)) : [];
   clean.eggs = list(v.eggs);
   clean.done = whole(v.done, 0, 999999) ? v.done : clean.saved.length + clean.eggs.length;

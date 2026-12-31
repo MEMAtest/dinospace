@@ -31,7 +31,7 @@ const ARMIES = {
 };
 // Askia's castle has a new army every time.
 const TOURS = ['pawn', 'rook', 'knight', 'bishop', 'queen', 'mixed'];
-export const tourOf = (save) => TOURS[save.castle % TOURS.length];
+export const tourOf = (save, luck = 0) => TOURS[(save.castle + luck) % TOURS.length];
 export const armyFor = (id) => layWar({ size: 5, ...ARMIES[id] });
 
 export const emptyLand = () => ({

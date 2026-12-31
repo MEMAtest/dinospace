@@ -15,6 +15,7 @@ import StopPic from './StopPic.jsx';
 import { STOPS, lookAhead, routeTo, startAt, stopOf } from './streets.js';
 import TownMap from './TownMap.jsx';
 import { VIEWS, createTownWorld } from './townWorld.js';
+import { newSeed } from '../../../data/luck.js';
 
 const farFrom = (id) => (to) => routeTo(startAt(stopOf(id)), to)?.far ?? 999;
 const LEAN = { '-1': -80, 0: 0, 1: 80 };
@@ -73,7 +74,7 @@ export default function CarRide({ game, save, store, news, onJob }) {
   }, []);
   const lookAround = (id) => {
     const who = now.current.rider ? null : world.current?.waiting(id),
-      next = who ? { who, to: wishOf(now.current, id, farFrom(id), little) } : null;
+      next = who ? { who, to: wishOf(now.current, id, farFrom(id), little, newSeed()) } : null;
     setGuest(next);
     if (next) want([next.who]);
     return next;

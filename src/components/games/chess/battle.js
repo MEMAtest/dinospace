@@ -3,6 +3,7 @@ import { armyFor, crowned, endBattle, tourOf } from './chessPlan.js';
 import { SAY } from './chessWords.js';
 import { chosen, misses } from './touching.js';
 import { allMoves, warAnswer, warHint, warMoves, warResult, warStep } from './miniWar.js';
+import { luckOf } from '../../../data/luck.js';
 
 export function battleGame(ctx, island) {
   const { save, store, say, sfx, soon, ui, done, little } = ctx,
@@ -28,7 +29,7 @@ export function battleGame(ctx, island) {
   const tell = () => ui({ turn: over ? 0 : war.turn === 'w' ? 1 : 2, back: past.length > 0 && !over });
   function start() {
     round += 1;
-    war = armyFor(island === 'castle' ? tourOf(save()) : island);
+    war = armyFor(island === 'castle' ? tourOf(save(), luckOf(ctx.playerId, 'castle')) : island);
     held = null;
     over = null;
     past = [];

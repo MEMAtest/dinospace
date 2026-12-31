@@ -14,6 +14,7 @@ import { STOPS, bridgeAt, lookAhead, routeTo, sides, spot, startAt, stopOf } fro
 import { CARS, KINDS, PAINTS, addCar, arrive, board, dropCar, wishOf } from './railPlan.js';
 import { CAR_SAY, KIND_SAY, RAIL_LINES, SAY, STOP_NAME, STOP_SAY } from './railWords.js';
 import { VIEWS, createRailWorld } from './railWorld.js';
+import { newSeed } from '../../../data/luck.js';
 
 const farFrom = (id) => (to) => routeTo(startAt(stopOf(id)), to)?.far ?? 999;
 // How an arrow stands: the first way goes to the left, the last one to the right.
@@ -72,7 +73,7 @@ export default function RailRide({ game, save, store, news, onJob }) {
   // Who waits at this stop, and where would they like to go?
   const lookAround = (id) => {
     const who = now.current.rider || id === 'sky' ? null : world.current?.waiting(id);
-    const next = who ? { who, to: wishOf(now.current, id, farFrom(id), little) } : null;
+    const next = who ? { who, to: wishOf(now.current, id, farFrom(id), little, newSeed()) } : null;
     setGuest(next);
     if (next) want([next.who]);
     return next;

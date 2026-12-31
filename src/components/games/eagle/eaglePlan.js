@@ -1,4 +1,4 @@
-import { dice } from '../../../data/dice.js';
+import { dice, takeTurns } from '../../../data/dice.js';
 
 // Eagle Eyes without any pictures: the places, the kinds of looking, and what is kept.
 export const PLACES = Object.freeze({
@@ -194,7 +194,10 @@ export function nextPlace(save) {
   return open.filter((id) => (save.trips[id] ?? 0) === least).at(-1);
 }
 // The kinds take turns, so that no two trips are the same.
-export const kindsOf = (flown) => Array.from({ length: STOPS }, (_, i) => KINDS[(flown * STOPS + i) % KINDS.length]);
+export const kindsOf = (flown, luck = 0) =>
+  luck
+    ? takeTurns(KINDS, flown * STOPS + luck, STOPS)
+    : Array.from({ length: STOPS }, (_, i) => KINDS[(flown * STOPS + i) % KINDS.length]);
 const seedNow = () => 1 + Math.floor(Math.random() * 1e6);
 // A trip that he leaves for another place waits for him there.
 export function startTrip(save, place, seed = seedNow()) {
@@ -203,14 +206,14 @@ export function startTrip(save, place, seed = seedNow()) {
   if (save.now) left[save.now.place] = save.now;
   return { ...save, left, now: waiting ?? { place, stop: 0, seed, level: save.level, got: [] } };
 }
-export function stopNow(save, little) {
+export function stopNow(save, little, luck = 0) {
   const { place, stop, seed, level, got } = save.now,
     list = PLACES[place],
     fresh = list.filter((id) => !save.seen[id] && !got.includes(id)),
     rest = list.filter((id) => !got.includes(id)),
     pool = fresh.length ? fresh : rest.length ? rest : list;
   return makeStop(
-    { kind: kindsOf(save.flown)[stop], place, level, seed: seed + stop * 31, want: pool[(seed + stop) % pool.length] },
+    { kind: kindsOf(save.flown, luck)[stop], place, level, seed: seed + stop * 31, want: pool[(seed + stop) % pool.length] },
     little,
   );
 }

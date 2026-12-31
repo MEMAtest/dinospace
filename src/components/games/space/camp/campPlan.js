@@ -7,7 +7,7 @@ export const TOP = 2;
 // Where they live: beside the rocket, so that it never stands behind their game.
 export const CAMP = Object.freeze([-10.5, 3]);
 // The first trip is as it always was; from then on they take turns with the work of the place itself.
-export const missionOf = ({ trips }) => (trips % 2 ? takeTurns(MISSIONS, (trips - 1) / 2, 1)[0] : null);
+export const missionOf = ({ trips }, luck = 0) => (trips % 2 ? takeTurns(MISSIONS, (trips - 1) / 2 + luck, 1)[0] : null);
 
 const between = (roll, low, high) => low + roll.below(high - low + 1);
 export const COLOURS = Object.freeze(['green', 'blue', 'purple', 'orange', 'pink', 'yellow']);

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { luckOf, newSeed } from '../../../../data/luck.js';
 import { rewardClaimToken } from '../../../../data/playerRewards.js';
 import JobShow from '../../jobs/JobShow.jsx';
 import { ROUNDS, planTrick, readShow, saveShow, trickDone, trickOf } from './showPlan.js';
@@ -13,8 +14,8 @@ const phaseOf = ({ phase, round }) => `${phase}${round}`,
 export default function MemoryShow({ playerId, little, soundOn, playSfx, onCelebrate, onGameEvent, onRound, onNext }) {
   const [plan] = useState(() => {
     const show = readShow(playerId),
-      kind = trickOf(show.n);
-    return { show, ...planTrick(kind, { little, level: show.level, seed: show.n * 7919 + (little ? 11 : 5) }) };
+      kind = trickOf(show.n, luckOf(playerId, 'show'));
+    return { show, ...planTrick(kind, { little, level: show.level, seed: newSeed() }) };
   });
   const done = (misses) => {
     saveShow(playerId, trickDone(plan.show, misses));

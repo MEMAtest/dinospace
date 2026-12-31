@@ -14,6 +14,7 @@ import { FINDS, MAP, finishTrip, nextPlace, noteFind, planTrip, readLog, riddleN
 import { CLUE, COUNTDOWN, DONE, FACT, JOB, LANDED, NAME, NUMBER, SAY, SPACE_LINES, YARD, flyTo, thatIs } from './spaceWords.js';
 import { GEMS, LONG, createSpaceWorld } from './spaceWorld.js';
 import { useYard } from './useYard.js';
+import { luckOf } from '../../../data/luck.js';
 
 const JOB_PIC = { gather: '✋', fix: '🔧', place: '💡', drill: '💧', camp: '👽' };
 const taskOf = (trip) => (trip.job === 'camp' ? CAMP_SAY.see : JOB[trip.id]);
@@ -196,7 +197,7 @@ function Space({
     setHint(0);
     playSfx?.('success');
     world.current.light(id);
-    setTrip(planTrip(now.current, id, little));
+    setTrip(planTrip(now.current, id, little, luckOf(playerId, 'space')));
     tell([flyTo(id), COUNTDOWN]);
     setView('launch');
     world.current.launch(shed.design());

@@ -3,6 +3,7 @@ import { GRIDS, clashes, easyGap, hideSome, lineOf, makeGrid, makeWrong, wrongPl
 import { addStar, keepNow, missionOf } from './landPlan.js';
 import { endGrid } from './tablePlan.js';
 import { GRID_SAY, OWL_GRID, SAY } from './tableWords.js';
+import { luckOf } from '../../../data/luck.js';
 
 export function gridGame(ctx) {
   let now = null,
@@ -67,7 +68,7 @@ export function gridGame(ctx) {
   const sameLine = (i) => i % shape.size === at % shape.size || Math.floor(i / shape.size) === Math.floor(at / shape.size);
   function fresh() {
     const { level } = save().grid,
-      mission = missionOf(lands().grid.stars, lands().grid.land);
+      mission = missionOf(lands().grid.stars, lands().grid.land, luckOf(ctx.playerId, 'sudoku'));
     if (mission === 'wrong') return { ...makeWrong(level, level < 1 ? 1 : level < 3 ? 2 : 3), mission, hid: [] };
     const made = makeGrid(level);
     return { ...made, mission, hid: mission === 'hide' ? hideSome(made, level < 1 ? 4 : level < 3 ? 5 : 8) : [] };

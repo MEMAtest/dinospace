@@ -57,11 +57,12 @@ export function nextPlace(log) {
 }
 // At first any planet he likes. Once Amari has been to all of them, the map asks for one by a clue.
 export const riddleNow = (log, little = false) => !little && MAP.every((id) => log.done[id]);
-export function planTrip(log, id = nextPlace(log), little = false) {
+// `luck`: where he stands in the line of trips.
+export function planTrip(log, id = nextPlace(log), little = false, luck = 0) {
   const place = PLACES[id],
     been = log.done[id] ?? 0,
-    r = roll(log.trips * 31 + MAP.indexOf(id) * 7 + 3),
-    mission = missionOf(log),
+    r = roll((log.trips + luck) * 31 + MAP.indexOf(id) * 7 + 3),
+    mission = missionOf(log, luck),
     turn = r() * Math.PI * 2,
     // What he can find stands well away from the aliens, and not between them and the camera.
     start = mission ? Math.atan2(CAMP[1], CAMP[0]) + Math.PI / FINDS - 0.25 : turn;
@@ -89,7 +90,7 @@ export function planTrip(log, id = nextPlace(log), little = false) {
     const camp = planMission(mission, {
       little,
       level: (log.skill ?? newSkill()).level,
-      seed: log.trips * 7919 + (little ? 11 : 5),
+      seed: (log.trips + luck) * 7919 + (little ? 11 : 5),
     });
     return {
       id,

@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { petFor } from '../shopPlan.js';
-import { planJob } from './jobPlan.js';
+import { jobKind, planJob } from './jobPlan.js';
 import { JOB_SAY } from './jobWords.js';
 
 const EARLY = 700; // a finger that is still tapping coins does not start the job
 
 // The other jobs of the shop: his fingers on the table, the hand that helps, and the end.
 // `world`: the 3D shop. `onDone()`: the job is finished. `onLeft()`: the table is away, the next one may come.
-export function useShopJob({ world, on, big, paused, say, sayTime, playSfx, soon, onDone, onLeft, touched }) {
+export function useShopJob({ luck = 0, world, on, big, paused, say, sayTime, playSfx, soon, onDone, onLeft, touched }) {
   const [job, setJob] = useState(null),
     [hint, setHint] = useState(0),
     [touches, setTouches] = useState(0),
@@ -18,8 +18,8 @@ export function useShopJob({ world, on, big, paused, say, sayTime, playSfx, soon
 
   const begin = useCallback(
     (save) => {
-      const { kind, plan } = planJob(save, big),
-        pets = Array.from({ length: 4 }, (_, i) => petFor(save.served + i));
+      const { kind, plan } = planJob(save, big, jobKind(save, luck), luck),
+        pets = Array.from({ length: 4 }, (_, i) => petFor(save.served + luck + i));
       done.current = false;
       finger.current = null;
       began.current = performance.now();
@@ -28,7 +28,7 @@ export function useShopJob({ world, on, big, paused, say, sayTime, playSfx, soon
       setJob({ kind, line });
       say(line);
     },
-    [big, say, world],
+    [big, luck, say, world],
   );
   // What the table has to tell.
   const hear = useRef(null);

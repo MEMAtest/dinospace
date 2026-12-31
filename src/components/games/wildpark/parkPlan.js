@@ -31,8 +31,8 @@ function near(right, r, low = 1) {
 
 export const newPark = () => ({ version: 1, homes: [...FIRST], day: 1, at: 0, level: 0, streak: 0, wrong: 0 });
 // Animals he has already helped on World Quest come first.
-export function nextAnimal(homes, helped = {}) {
-  const left = ORDER.filter((id) => !homes.includes(id));
+export function nextAnimal(homes, helped = {}, luck = 0) {
+  const left = (luck ? mix(ORDER, roll(luck)) : ORDER).filter((id) => !homes.includes(id));
   return left.find((id) => ANIMALS[id].helped.some((mission) => helped[mission])) ?? left[0] ?? null;
 }
 const makers = {
@@ -47,13 +47,13 @@ const makers = {
   scene: (kind, r, little, level, pool) => SCENES[kind]({ r, mix: (list) => mix(list, r), little, level, pool }),
 };
 // Three jobs a day. The same day always has the same jobs, so he can stop and come back.
-export function planDay({ homes, day, level: reached }, helped = {}, little = false) {
-  const level = little ? 0 : reached, r = roll(day * 31 + 7), fresh = nextAnimal(homes, helped), jobs = [];
+export function planDay({ homes, day, level: reached }, helped = {}, little = false, luck = 0) {
+  const level = little ? 0 : reached, r = roll((day + luck) * 31 + 7), fresh = nextAnimal(homes, helped, luck), jobs = [];
   const pool = fresh ? [...homes, fresh] : homes, family = pool.filter((id) => fits('family', ANIMALS[id])); // who has a mum and a baby here
   const add = (kind, id) => jobs.push({ kind, id, ...(isScene(kind) ? makers.scene(kind, r, little, level, family) : makers[kind](id, level, r, little)) });
   if (fresh) add('home', fresh);
   const queue = mix(homes, r), used = [];
-  for (const kind of kindsOf(day, fresh ? JOBS - 1 : JOBS)) {
+  for (const kind of kindsOf(day, fresh ? JOBS - 1 : JOBS, luck)) {
     const able = queue.filter((id) => fits(kind, ANIMALS[id])), id = able.find((one) => !used.includes(one)) ?? able[0];
     used.push(id); add(kind, id);
   }

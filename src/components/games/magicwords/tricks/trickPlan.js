@@ -7,7 +7,7 @@ export const TRICKS = Object.freeze(['swap', 'hop', 'feed', 'card']);
 export const EVERY = 3; // so many words before the next trick
 export const ROUNDS = 3;
 export const TOP = 2;
-export const trickOf = (n) => takeTurns(TRICKS, n, 1)[0];
+export const trickOf = (n, luck = 0) => takeTurns(TRICKS, n + luck, 1)[0];
 
 // ---- swap ------------------------------------------------------------------------------------------------------------
 // All of these can be seen: cat, bat, van, jug. Two of them are neighbours when just one letter is different.

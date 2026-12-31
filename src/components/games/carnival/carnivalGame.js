@@ -3,14 +3,16 @@ import { earnPatternBadge } from '../../../data/patternAdventureProgress.js';
 import { SONGS, midiOf, notesFor } from '../tunes/tunesPlan.js';
 import { STOPS, newShow, placeOf, planShow, readShow, writeShow } from './carnivalPlan.js';
 import { SAY } from './carnivalWords.js';
+import { luckOf } from '../../../data/luck.js';
 
 const GAME = 'pattern';
 export const showStart = () => ({ phase: 'march', stop: 0, show: 1, kind: null, n: 0, slips: 0 });
 
 // What happens in a carnival. `show` is given each new state of the buttons.
 export function carnivalGame({ playerId, big, world, talk, music, out, show: tell }) {
-  let save = readShow(playerId),
-    plans = planShow(save.show, big),
+  let save = readShow(playerId);
+  const luck = luckOf(playerId, 'carnival', save.stop > 0 || save.there);
+  let plans = planShow(save.show, big, luck),
     state = showStart(),
     slips = 0,
     helps = 0,
@@ -57,10 +59,10 @@ export function carnivalGame({ playerId, big, world, talk, music, out, show: tel
     show({ n: state.n + 1 });
   };
   const open = () => {
-    plans = planShow(save.show, big);
-    song = SONGS[(save.show - 1) % SONGS.length];
+    plans = planShow(save.show, big, luck);
+    song = SONGS[(save.show + luck - 1) % SONGS.length];
     at = beats = 0;
-    world.open({ plan: plans, place: placeOf(save.show), stop: save.stop, there: save.there, own: save.own, amari: big });
+    world.open({ plan: plans, place: placeOf(save.show, luck), stop: save.stop, there: save.there, own: save.own, amari: big });
     show({ ...showStart(), show: save.show, stop: save.stop, kind: plans[save.stop]?.kind ?? null });
     if (save.there) arrived(true);
   };

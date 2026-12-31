@@ -7,6 +7,7 @@ import { Hole, Icon } from './QuestIcons.jsx';
 import { Report } from './QuestBooks.jsx';
 import { LittleReport } from './LittleBook.jsx';
 import { FAR_FAMILY, FAR_WIDE } from './farLooks.js';
+import { newSeed } from '../../../data/luck.js';
 
 const pic = (id) => PICTURE[id] ?? id;
 const TRAY = new Set(['pick', 'fit', 'count', 'pump']);
@@ -77,7 +78,7 @@ export default function Mission({
   onGameEvent,
   onDone,
 }) {
-  const [made] = useState(() => kind.plan(id, save)),
+  const [made] = useState(() => kind.plan(id, save, newSeed() % 900)),
     { little, missions: MISSIONS } = kind,
     SAY = little ? kind.say : BIG_SAY;
   const [at, setAt] = useState(-1),

@@ -7,6 +7,7 @@ import { factsOf } from '../garagePlan.js';
 import { ROUNDS, finishJob, jobOf, planJob } from './jobPlan.js';
 import { JOB_LINES, JOB_PIC } from './jobWords.js';
 import { createJobWorld } from './jobWorld.js';
+import { luckOf, newSeed } from '../../../../data/luck.js';
 import './garageJob.css';
 
 const phaseOf = ({ open, round, at }) => `${open ? 'ask' : 'wait'}${round}-${at}`,
@@ -20,7 +21,7 @@ export default function GarageJob({ game, save, store, car, onHome }) {
     little = !bigKid,
     [round, setRound] = useState(0),
     [plan] = useState(() =>
-      planJob(jobOf(save.jobs), { little, level: save.skill, seed: save.jobs * 7919 + (little ? 13 : 7), words: save.words }),
+      planJob(jobOf(save.jobs, luckOf(playerId, 'garage')), { little, level: save.skill, seed: newSeed(), words: save.words }),
     ),
     // What the yard needs to know. `learned`: which words he heard here, and which of them he got at once.
     [house] = useState(() => {

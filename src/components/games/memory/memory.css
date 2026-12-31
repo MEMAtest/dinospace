@@ -6,10 +6,19 @@
 .mm-turn{position:absolute;inset:0;display:block;transform-style:preserve-3d;transition:transform .32s}
 .mm-card[data-up] .mm-turn{transform:rotateY(180deg)}
 .mm-side{position:absolute;inset:0;display:grid;place-items:center;border-radius:14%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:max(2px,calc(var(--size)*.03)) solid #fff;box-shadow:0 5px 0 #0005}
-.mm-back{background:radial-gradient(circle at 50% 20%,#67d3f5,#1b64b0 60%,#27408f)}
-.mm-back::after{content:'★';color:#ffdb57;font:900 calc(var(--size)*.5)/1 system-ui;text-shadow:0 4px 0 #0003}
+.mm-grid{--b1:#67d3f5;--b2:#1b64b0;--b3:#27408f;--ink:#ffdb57;--sign:'★'}
+.mm-grid[data-back="1"]{--b1:#ffb36b;--b2:#e2572b;--b3:#a92a2a;--ink:#fff3c4;--sign:'●'}
+.mm-grid[data-back="2"]{--b1:#8ee7a4;--b2:#1f9d55;--b3:#0f5f45;--ink:#fff3a8;--sign:'◆'}
+.mm-grid[data-back="3"]{--b1:#d8b4fe;--b2:#8b3fd9;--b3:#4f2391;--ink:#ffe27a;--sign:'★'}
+.mm-grid[data-back="4"]{--b1:#ff9fcb;--b2:#d6307f;--b3:#8f1d5f;--ink:#fff;--sign:'◆'}
+.mm-grid[data-back="5"]{--b1:#ffe58a;--b2:#eba313;--b3:#b86a07;--ink:#fff;--sign:'★'}
+.mm-back{background:radial-gradient(circle at 50% 20%,var(--b1),var(--b2) 60%,var(--b3))}
+.mm-back::after{content:var(--sign);color:var(--ink);font:900 calc(var(--size)*.5)/1 system-ui;text-shadow:0 4px 0 #0003}
 .mm-front{background:#fffaf0;transform:rotateY(180deg);overflow:hidden}
 .mm-front img{width:88%;height:88%;object-fit:contain;pointer-events:none}
+.mm-front img{transition:filter .5s .25s}
+.mm-card[data-shade] .mm-front{background:radial-gradient(circle,#fff6d6,#ffd98a)}
+.mm-card[data-shade] .mm-front img{filter:brightness(0) opacity(.82)}
 .mm-card[data-matched] .mm-front{background:#dcfce7;border-color:#22c55e;animation:mm-hooray .6s ease-out}
 .mm-card[data-miss]{animation:mm-wobble .5s .45s}
 .mm-won .mm-card{animation:mm-dance .9s ease-in-out infinite}
@@ -28,12 +37,20 @@
 .mm-size b{font:900 16px/1 system-ui}
 .mm-end{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));z-index:16;display:flex;justify-content:center;align-items:center;gap:22px}
 .mm-end img{width:clamp(96px,20vmin,150px);height:clamp(96px,20vmin,150px);border-radius:50%;background:#fef9c3;border:6px solid #fff;object-fit:contain;animation:ob-beat .9s ease-in-out infinite}
+.mm-eye{position:absolute;right:max(14px,env(safe-area-inset-right));top:50%;margin-top:calc(clamp(96px,20vmin,150px)/-2);z-index:16}
+.mm[data-looking] .mm-table{margin-right:calc(clamp(96px,20vmin,150px) + 28px)}
+@media (orientation:portrait){
+  .mm-eye{right:auto;top:auto;left:50%;bottom:max(12px,env(safe-area-inset-bottom));margin:0 0 0 calc(clamp(96px,20vmin,150px)/-2)}
+  .mm[data-looking] .mm-table{margin-right:10px;margin-bottom:calc(clamp(96px,20vmin,150px) + 26px)}
+}
+.mm-dice{width:92%;height:auto;max-height:clamp(60px,14vmin,110px)}
 .mm-alert{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:16;padding:8px 14px;border-radius:14px;background:#fff;font-weight:800}
 @keyframes mm-deal{from{transform:translateY(-40px) scale(.6);opacity:0}}
 @keyframes mm-hooray{35%{transform:rotateY(180deg) scale(1.14)}}
 @keyframes mm-wobble{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
 @keyframes mm-dance{50%{transform:translateY(-7%) rotate(3deg)}}
 @media (prefers-reduced-motion:reduce){.mm-card,.mm-card[data-miss],.mm-won .mm-card,.mm-card[data-matched] .mm-front,.mm-end img{animation:none!important}.mm-turn{transition:none}}
+@media (max-height:480px){.mm-size i{width:4px;height:5px}.mm-size span{gap:1px}}
 /* A phone has no room in the bar, so whose turn it is sits just under it. */
 @media (max-width:700px){
   .mm .ob-bar .mm-faces{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%)}

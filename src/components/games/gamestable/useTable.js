@@ -35,6 +35,7 @@ export function useTable({ kind, mode, playerId, little, land, world, ready, tal
       show = () => setUi((was) => ({ ...was, stars: lands.current[side].stars }));
     queueMicrotask(show);
     const ctx = {
+      playerId,
       little,
       land: LANDS[land],
       world: () => world.current,

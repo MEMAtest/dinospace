@@ -114,7 +114,11 @@ export function pickWord(save, kind, little, random = Math.random) {
 }
 export function planCar(save, little, random = Math.random) {
   return {
-    body: SHAPES[save.made % SHAPES.length],
+    // Any shape but the one he made last.
+    body: take(
+      SHAPES.filter((id) => id !== save.cars.at(-1)?.body),
+      random,
+    ),
     ...Object.fromEntries(ASKED.map((kind) => [kind, pickWord(save, kind, little, random)])),
   };
 }

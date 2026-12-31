@@ -1,4 +1,4 @@
-import { BANK, COLOURS, mix, openKarts, say, TRACK_IDS } from './racePlan.js';
+import { BANK, COLOURS, mix, openKarts, otherTrack, say } from './racePlan.js';
 
 // Star Racers: the other drives, between the races. What he has to do, and what stands on the road. Pure.
 // race: the questions at the gates. load: fetch things. balloon: only one colour. word: the letters of a word.
@@ -208,7 +208,7 @@ export function finishRun(save, slips) {
   return {
     stars: starsFor(slips),
     fresh: openKarts(races).length > openKarts(save.races).length ? openKarts(races).at(-1) : null,
-    save: { ...save, races, track: TRACK_IDS[(TRACK_IDS.indexOf(save.track) + 1) % TRACK_IDS.length] },
+    save: { ...save, races, track: otherTrack(save.track) },
   };
 }
 export const balloonColour = (id) => COLOURS[id.split('-')[1]];

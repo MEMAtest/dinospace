@@ -7,7 +7,7 @@ export const isScene = (kind) => ['hide', 'photo', 'family', 'vet'].includes(kin
 export const FILLING = 10; // days on which somebody new moves in, so that only two other jobs fit
 
 // All seven come by before one comes again, and any six in a row are different: never the same on two days running.
-export const kindsOf = (day, many) => takeTurns(KINDS, Math.min(day - 1, FILLING) * 2 + Math.max(0, day - 1 - FILLING) * 3, many);
+export const kindsOf = (day, many, luck = 0) => takeTurns(KINDS, luck + Math.min(day - 1, FILLING) * 2 + Math.max(0, day - 1 - FILLING) * 3, many);
 // Where a job can be: nobody hides behind a tree on the ice, and a turtle's mum does not stay with her babies.
 export const fits = (kind, { ground, id }) =>
   kind === 'hide' ? !['ice', 'sea'].includes(ground) : kind === 'family' ? ground !== 'sea' && id !== 'turtle' : true;

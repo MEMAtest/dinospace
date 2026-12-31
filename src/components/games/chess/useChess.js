@@ -97,6 +97,7 @@ export function useChess({ playerId, little, world, ready, talk, playSfx, onCele
       const mission =
         id === 'real' ? { kind: 'chess', n: 0 } : id === 'castle' ? { kind: 'battle', n: 0 } : missionFor(save.current, id);
       const ctx = {
+        playerId,
         little,
         mode: now,
         world: () => world.current,

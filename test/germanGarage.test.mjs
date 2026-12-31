@@ -19,14 +19,14 @@ test('every German word has its own recording', () => {
 
 test('cars ask for words he has met or is ready to meet, and every word comes up in time', () => {
   for (const little of [true, false]) {
-    const random = seeded(7), seen = new Set(); let save = newGarage();
+    const random = seeded(7), seen = new Set(), shapes = new Set(); let save = newGarage();
     for (let i = 0; i < 60; i += 1) {
       const car = planCar(save, little, random), before = save.cars.at(-1);
-      assert.ok(isCar(car)); assert.equal(car.body, SHAPES[i % SHAPES.length]);
+      assert.ok(isCar(car)); assert.notEqual(car.body, before?.body, 'never the same car twice running'); shapes.add(car.body);
       for (const kind of ASKED) { assert.ok(poolOf(kind, save.made, little).includes(car[kind])); assert.notEqual(car[kind], before?.[kind]); seen.add(car[kind]); }
       save = build(save, little, random); assert.equal(save.made, i + 1); assert.ok(save.cars.length <= KEEP);
     }
-    assert.equal(seen.size, ASKED.flatMap((kind) => Object.keys(KINDS[kind])).length);
+    assert.equal(seen.size, ASKED.flatMap((kind) => Object.keys(KINDS[kind])).length); assert.equal(shapes.size, SHAPES.length);
 
   }
   assert.ok(isNew(newGarage(), 'Rot')); assert.equal(isNew({ ...newGarage(), words: { Rot: 1 } }, 'Rot'), false);

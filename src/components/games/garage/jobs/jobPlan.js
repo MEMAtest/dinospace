@@ -7,7 +7,7 @@ import { KINDS, choices, factsOf, isNew, learn } from '../garagePlan.js';
 export const JOBS = Object.freeze(['load', 'drive', 'balloons', 'call']);
 export const ROUNDS = 3;
 export const TOP = 2;
-export const jobOf = (n) => takeTurns(JOBS, n, 1)[0];
+export const jobOf = (n, luck = 0) => takeTurns(JOBS, n + luck, 1)[0];
 
 const wordsOf = (kind) => Object.keys(KINDS[kind]);
 // Words for one job: at most `fresh` new ones, and of the others the ones he knows least.

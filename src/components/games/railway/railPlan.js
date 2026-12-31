@@ -96,8 +96,8 @@ export function arrive(save, id) {
   };
 }
 // Where the friend who waits here would like to go: a stop he has not seen yet, if there is one, and never far for the little one.
-export function wishOf(save, id, far, little) {
-  const roll = dice(save.rides * 31 + IDS.indexOf(id) * 7 + 5),
+export function wishOf(save, id, far, little, luck = 0) {
+  const roll = dice((save.rides + luck) * 31 + IDS.indexOf(id) * 7 + 5),
     others = IDS.filter((one) => one !== id).sort((a, b) => far(a) - far(b)),
     near = others.slice(0, little ? 3 : 6),
     fresh = near.filter((one) => !save.seen.includes(one));

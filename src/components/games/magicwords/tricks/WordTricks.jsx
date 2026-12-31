@@ -6,6 +6,7 @@ import JobShow from '../../jobs/JobShow.jsx';
 import { ROUNDS, planTrick, readTricks, saveTricks, trickDone, trickOf } from './trickPlan.js';
 import { TRICK_LINES, TRICK_PIC } from './trickWords.js';
 import { createTrickWorld } from './trickWorld.js';
+import { luckOf, newSeed } from '../../../../data/luck.js';
 import './wordTricks.css';
 
 const phaseOf = ({ open, round, at }) => `${open ? 'ask' : 'wait'}${round}-${at}`,
@@ -28,8 +29,8 @@ export default function WordTricks({
     [round, setRound] = useState(0),
     [plan] = useState(() => {
       const tricks = readTricks(playerId),
-        kind = trickOf(tricks.n);
-      return { tricks, ...planTrick(kind, { little, level: tricks.level, seed: tricks.n * 7919 + (little ? 11 : 5) }) };
+        kind = trickOf(tricks.n, luckOf(playerId, 'tricks'));
+      return { tricks, ...planTrick(kind, { little, level: tricks.level, seed: newSeed() }) };
     });
   const seen = useCallback((n) => setRound(n), []);
   const done = (misses) => {

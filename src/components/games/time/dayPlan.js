@@ -100,7 +100,7 @@ const others = (d, right, minutes, n) => {
 };
 
 // One moment of the day: what it is time for, and what he does with the clock.
-export function makeMoment({ day, at, level = 0, seed = 1, lived = 0 }, little) {
+export function makeMoment({ day, at, level = 0, seed = 1, lived = 0, turn = 0 }, little) {
   const list = DAYS[day],
     times = dayTimes(day, level, seed, little),
     d = dice(seed * 17 + at * 31 + 5),
@@ -110,7 +110,7 @@ export function makeMoment({ day, at, level = 0, seed = 1, lived = 0 }, little) 
     time = times[at],
     before = at ? times[at - 1] : time - 60 * (1 + d.below(2)),
     gone = time - before;
-  let kind = at ? turns[(at + lived) % turns.length] : 'set';
+  let kind = at ? turns[(at + lived + turn) % turns.length] : 'set';
   // Only whole hours, or half an hour, can be counted on.
   if (kind === 'later' && !(gone % 60 === 0 && gone <= 180) && gone !== 30) kind = 'set';
   const moment = { day, at, id, kind, time, before, n: TAPS, digital: !little && level >= DIGITAL };
@@ -172,8 +172,9 @@ export function nextDay(save) {
   return open.find((id) => (save.days[id] ?? 0) === least);
 }
 const seedNow = () => 1 + Math.floor(Math.random() * 1e6);
+// `turn`: with what he begins. A day from before there was one goes on as it was.
 export const startDay = (save, day, seed = seedNow()) =>
-  save.now?.day === day ? save : { ...save, now: { day, at: 0, seed, level: save.level } };
+  save.now?.day === day ? save : { ...save, now: { day, at: 0, seed, level: save.level, turn: seed % 60 } };
 export const momentNow = (save, little) => makeMoment({ ...save.now, lived: save.lived }, little);
 // A moment is over. After four good ones it gets harder, after two poor ones easier; a day keeps its own times.
 export function endMoment(save, slips) {
@@ -203,7 +204,7 @@ export function mendDays(v, level = 0) {
   if (whole(v.run, -3, 5)) clean.run = v.run;
   const n = v.now;
   if (n && DAYS[n.day] && isOpen(clean, n.day) && whole(n.at, 0, STOPS - 1) && whole(n.seed, 1, 1e7) && whole(n.level, 0, TOP))
-    clean.now = { day: n.day, at: n.at, seed: n.seed, level: n.level };
+    clean.now = { day: n.day, at: n.at, seed: n.seed, level: n.level, ...(whole(n.turn, 0, 59) && { turn: n.turn }) };
   return clean;
 }
 // What he had learned in the old Time Teller: whole hours, then half hours, then quarters.

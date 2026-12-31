@@ -5,8 +5,10 @@ export const OTHERS = Object.freeze(['eggs', 'babies', 'feed', 'bridge', 'dig', 
 export const ALL = Object.freeze(['find', ...OTHERS]);
 export const isScene = (kind) => ['eggs', 'bridge', 'line'].includes(kind);
 // While somebody is still lost, every day begins with a search. After that all seven take turns.
-export const kindsOf = (day, away, many) =>
-  away ? ['find', ...takeTurns(OTHERS, (day - 1) * (many - 1), many - 1)] : takeTurns(ALL, (day - 1) * many, many);
+export const kindsOf = (day, away, many, luck = 0) =>
+  away
+    ? ['find', ...takeTurns(OTHERS, (day - 1) * (many - 1) + luck, many - 1)]
+    : takeTurns(ALL, (day - 1) * many + luck, many);
 
 const between = (random, low, high) => low + Math.floor(random() * (high - low + 1));
 const some = (mix, low, high, n) => mix(Array.from({ length: high - low + 1 }, (_, i) => low + i)).slice(0, n);

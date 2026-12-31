@@ -10,6 +10,7 @@ import { JOB_LINES } from './jobs/jobWords.js';
 import { createJobWorld } from './jobs/jobYard.js';
 import StopPic from './StopPic.jsx';
 import { stopOf } from './streets.js';
+import { newSeed } from '../../../data/luck.js';
 
 const phaseOf = ({ open, round, at }) => `${open ? 'ask' : 'wait'}${round}-${at}`,
   isOpen = (phase) => phase.startsWith('ask');
@@ -22,8 +23,7 @@ export default function CarJob({ game, save, store, stop, onHome }) {
     [round, setRound] = useState(0),
     news = useRef(null),
     [plan] = useState(() => {
-      const { n, skill } = skillOf(save, job);
-      return planJob(job, { little, level: skill, seed: n * 7919 + stop.length * 31 + (little ? 13 : 7) });
+      return planJob(job, { little, level: skillOf(save, job).skill, seed: newSeed() });
     }),
     [car] = useState(save.car),
     makeWorld = useCallback(

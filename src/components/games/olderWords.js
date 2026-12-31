@@ -4,6 +4,8 @@ export const OLDER_WORDS = Object.freeze({
   own: 'Make your own parade!',
   amariTurn: 'Amari’s turn!',
   askiaTurn: 'Askia’s turn!',
+  // The eagle says this too; it is one recording.
+  look: 'Look carefully at everybody. Then touch the eye!',
   amariWins: 'Amari wins!',
   askiaWins: 'Askia wins!',
   bothWin: 'You both won!',

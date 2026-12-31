@@ -12,6 +12,7 @@ import {
   writeEagle,
 } from './eaglePlan.js';
 import { ARRIVE, FIND, FOUND, PRAISE, SAY, WITH } from './eagleWords.js';
+import { luckOf } from '../../../data/luck.js';
 
 const GAME = 'eagleeyes',
   LOOK_FIRST = new Set(['changed', 'gone', 'shuffle', 'peek']),
@@ -39,6 +40,7 @@ export function eagleGame({ playerId, little, world, talk, out, show: tell }) {
     helps = 0,
     done = new Set(), // the slots that he has found here
     got = []; // the animals of this trip
+  const luck = luckOf(playerId, 'eagle', Boolean(save.now));
   const { say, then, soon, stop: hush } = talk,
     sfx = (name) => out.current.playSfx?.(name),
     event = (name, more) => out.current.onGameEvent?.(GAME, name, more),
@@ -90,7 +92,7 @@ export function eagleGame({ playerId, little, world, talk, out, show: tell }) {
     return [kind === 'shuffle' ? SAY.where : SAY[kind]];
   };
   const begin = (hello) => {
-    stop = stopNow(save, little);
+    stop = stopNow(save, little, luck);
     slips = helps = 0;
     done = new Set();
     const { kind, id, balloon = null, all, cast, options = [], need } = stop,

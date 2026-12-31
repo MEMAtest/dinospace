@@ -23,6 +23,7 @@ import {
   shadowOf,
   wants,
 } from './parkSay.js';
+import { luckOf } from '../../../data/luck.js';
 
 const GAME = 'dinopark';
 // Who is lost just now? Nobody can ride that one before it is found.
@@ -32,6 +33,7 @@ const lostNow = ({ jobs, at }) => (jobs?.[at]?.do === 'find' ? jobs[at].dino : n
 // A day in the park: which job he is on, what he has chosen, and what happens next.
 export function usePark({ playerId, little, world, ready, talk, playSfx, onCelebrate, onGameEvent }) {
   const [rescued] = useState(() => readRescue(playerId)),
+    [luck] = useState(() => luckOf(playerId, 'dinopark')),
     [save, setSave] = useState(() => readPark(playerId)),
     now = useRef(save),
     [view, setView] = useState('home'),
@@ -195,7 +197,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
   const start = useCallback(() => {
     hush();
     reset();
-    if (!now.current.jobs) store(startDay(now.current, everybody(), { little }));
+    if (!now.current.jobs) store(startDay(now.current, everybody(), { little, luck }));
     const { jobs, at, day, ride } = now.current,
       one = jobs[at],
       w = world.current;
@@ -248,7 +250,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     setView('ride');
     say(...asking(one));
     if (day === 1) then(SAY.touch);
-  }, [asking, draw, everybody, gather, hush, little, playSfx, reset, say, store, then, world]);
+  }, [asking, draw, everybody, gather, hush, little, playSfx, reset, say, store, then, world, luck]);
 
   // Off without a job, to look about.
   const roam = useCallback(() => {
@@ -517,7 +519,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     way,
     pictures,
     rightKey,
-    kinds: out?.kinds ?? dayKinds(save, livesHere(save, rescued.saved)),
+    kinds: out?.kinds ?? dayKinds(save, livesHere(save, rescued.saved), luck),
     at: out?.at ?? save.at,
     level: out?.level ?? save.level,
     riding,

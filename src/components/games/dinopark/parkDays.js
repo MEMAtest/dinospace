@@ -91,18 +91,19 @@ const makers = {
   },
 };
 // Which jobs today. He sees their pictures before he sets off.
-export const dayKinds = ({ day, jobs }, home) =>
+export const dayKinds = ({ day, jobs }, home, luck = 0) =>
   jobs
     ? jobs.map((job) => job.do)
     : kindsOf(
         day,
         ORDER.some((id) => !home.includes(id)),
         JOBS,
+        luck,
       );
-export function planDay(save, home, { little = false, random = Math.random } = {}) {
+export function planDay(save, home, { little = false, random = Math.random, luck = 0 } = {}) {
   const level = little ? 0 : save.level;
   let lost = null;
-  return dayKinds({ ...save, jobs: null }, home).map((kind) => {
+  return dayKinds({ ...save, jobs: null }, home, luck).map((kind) => {
     const all = lost && !home.includes(lost) ? [...home, lost] : home,
       more = { little, level, random, first: lost, day: save.day, mix: (list) => mix(list, random) };
     if (makers[kind]) {

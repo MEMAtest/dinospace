@@ -10,7 +10,8 @@ const fresh = () => ({ land: 0, stars: LANDS.map(() => 0), now: null, kept: LAND
 export const emptyLands = () => ({ v: 1, row: fresh(), grid: fresh() });
 // The first land is always open, and each other one when the land before it has all its stars.
 export const isOpen = (stars, land) => land === 0 || stars[land - 1] >= STARS || stars[land] > 0;
-export const missionOf = (stars, land) => MISSIONS[stars[land] % MISSIONS.length];
+// The very first board of all is the plain one. After that he has his own place in the line.
+export const missionOf = (stars, land, luck = 0) => MISSIONS[(stars[land] ? stars[land] + luck : 0) % MISSIONS.length];
 
 function mendRow(now, land) {
   const rules = LANDS[land].row,

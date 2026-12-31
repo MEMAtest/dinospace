@@ -12,8 +12,9 @@ export const SHAPES = Object.freeze(['star', 'circle', 'square', 'heart']);
 export const OWN_SIZE = 3;
 const key = (id) => `${id || 'askia'}_carnival_v1`;
 
-export const actsOf = (show) => bagOf(ACTS, STOPS, show, 2609);
-export const placeOf = (show) => PLACES[(show - 1) % PLACES.length];
+// `luck`: where he stands in the line of shows.
+export const actsOf = (show, luck = 0) => bagOf(ACTS, STOPS, show + luck, 2609);
+export const placeOf = (show, luck = 0) => PLACES[(show + luck - 1) % PLACES.length];
 export const levelOf = (show, big) => Math.min(big ? 4 : 2, Math.floor((show - 1) / 2));
 
 // The part that comes again and again. A is the first thing, B the second and so on.
@@ -157,9 +158,9 @@ const ACT = {
   own: ({ roll }) => ({ friends: roll.mix(FRIENDS).slice(0, 6) }),
 };
 
-export function planShow(show, big) {
+export function planShow(show, big, luck = 0) {
   const level = levelOf(show, big);
-  return actsOf(show).map((kind, i) => ({ kind, ...ACT[kind]({ roll: dice(show * 97 + i * 13 + (big ? 7 : 3)), level, big }) }));
+  return actsOf(show, luck).map((kind, i) => ({ kind, ...ACT[kind]({ roll: dice((show + luck) * 97 + i * 13 + (big ? 7 : 3)), level, big }) }));
 }
 
 // ---- keeping his place ---------------------------------------------------------------------

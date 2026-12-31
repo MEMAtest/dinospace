@@ -21,7 +21,7 @@ export const WHO = Object.freeze([
 export const SINGERS = Object.freeze(['frog', 'cat', 'pig', 'bear', 'bunny']);
 export const ROUNDS = 3;
 export const TOP = 2;
-export const trickOf = (n) => takeTurns(TRICKS, n, 1)[0];
+export const trickOf = (n, luck = 0) => takeTurns(TRICKS, n + luck, 1)[0];
 
 // ---- cups ------------------------------------------------------------------------------------------------------------
 // `swaps`: which two places change. `hidden`: who stands at which place at first.

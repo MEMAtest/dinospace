@@ -72,8 +72,9 @@ const ups = [
   },
 ];
 // The same building always asks the same things, so he can stop and come back.
-export function planBuilding(save, little = false) {
-  const n = builtSoFar(save),
+// `luck`: where he stands in the line of buildings.
+export function planBuilding(save, little = false, luck = 0) {
+  const n = builtSoFar(save) + luck,
     r = roll(n * 37 + 11),
     level = little ? 0 : save.level,
     before = n % KINDS.length,

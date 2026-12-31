@@ -584,6 +584,13 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v268: luck, and memory boards that are never the same
+
+- **Why it felt the same:** nearly every game makes its round from dice with the number of the round, so everybody began at the same place in the same line. `src/data/luck.js`: `luckOf(player, game, begun)` gives each player his own place in the line of each game, drawn once and kept in `<id>_luck_v1`. The plan functions take it as a last argument `luck = 0`; only the *what* moves with it, the *level* still comes from what he has really done. A round he had begun before (`begun`) stays as it was. Short jobs that are not kept half done use `newSeed()`: new dice every time.
+- **A new game** should do the same: `luckOf` when a round can be left half done, `newSeed` when not.
+- **Memory Match** (`memory/memoryMix.js`, pure): other pictures from a wider pool, another number of cards, any open theme but the last three, and four kinds of board: `plain`, `shadow` (a picture and its shadow), `look` (all open until he touches the eye) and `swap` (Amari only: after each pair two others change places). Never the same kind twice running. The bookmark has `twist` and keeps the pairs in the order found, because the swaps are played again from it; one without `twist` is dealt as before.
+- Dino Rescue finds its dinosaurs in any order, the garage never gives the same shape twice running, and the next race is on any other road.
+
 ## v267: a games room for the grown-ups, Solitaire and Crossword
 
 - **Games room:** the small ivory door on the first page. It is a third player, `GROWN` (`family`) in `data/players.js`: not one of the children, with saves of its own (`family_*`), and without stars, stickers, bedtime or the owl's voice. `room/GamesRoom.jsx` is the lobby and opens the five games; `room/roomPlan.js` (pure) knows the game of the day: a crossword one day, cards the next, kept apart from the game he has begun.

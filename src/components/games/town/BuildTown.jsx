@@ -29,6 +29,7 @@ import {
 import { isScene } from './jobs/jobPlan.js';
 import { createTownWorld, floorY } from './townWorld.js';
 import { Cards, LiftButtons } from './TownTray.jsx';
+import { luckOf } from '../../../data/luck.js';
 
 const STEP_PIC = {
   kind: '🏗️',
@@ -42,9 +43,9 @@ const STEP_PIC = {
   roof: '🏠',
 };
 // What stands on the plot he has started, for the picture of the town.
-const half = (save, little) => {
+const half = (save, little, luck) => {
   if (!save.site) return null;
-  const plan = planBuilding(save, little);
+  const plan = planBuilding(save, little, luck);
   return { k: save.site.k, n: floorsAt(plan, save.site.at), r: null, w: null };
 };
 
@@ -64,7 +65,8 @@ function Town({
     reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
   const [save, setSave] = useState(() => readTown(playerId)),
     now = useRef(save),
-    [plan, setPlan] = useState(() => planBuilding(save, little)),
+    [luck] = useState(() => luckOf(playerId, 'town', Boolean(save.site))),
+    [plan, setPlan] = useState(() => planBuilding(save, little, luck)),
     [shown, setShown] = useState(save.towns.length - 1);
   const [view, setView] = useState('map'),
     [step, setStep] = useState(null),
@@ -166,7 +168,7 @@ function Town({
   useEffect(() => {
     if (!ready) return;
     const { towns, site } = now.current;
-    world.current.town(towns.length - 1, towns.at(-1), half(now.current, little));
+    world.current.town(towns.length - 1, towns.at(-1), half(now.current, little, luck));
     world.current.map();
     if (greeted.current) return;
     greeted.current = true;
@@ -174,7 +176,7 @@ function Town({
       say(SAY.hello);
       then(site ? SAY.on : SAY.go);
     });
-  }, [little, ready, say, soon, then]);
+  }, [little, ready, say, soon, then, luck]);
 
   // ---- each step of a building ---------------------------------------------------------------------
   const open = useCallback(
@@ -305,13 +307,13 @@ function Town({
       setLocked(false);
       setHint(0);
       setShown(towns.length - 1);
-      setPlan(planBuilding(now.current, little));
+      setPlan(planBuilding(now.current, little, luck));
       const w = world.current;
       w?.map();
-      w?.town(towns.length - 1, towns.at(-1), half(now.current, little));
+      w?.town(towns.length - 1, towns.at(-1), half(now.current, little, luck));
       setView('map');
     },
-    [little, playSfx, stop],
+    [little, playSfx, stop, luck],
   );
   const build = () => {
     stop();
@@ -319,12 +321,12 @@ function Town({
     const v = now.current,
       last = v.towns.length - 1,
       spot = v.towns[last].length,
-      p = planBuilding(v, little),
+      p = planBuilding(v, little, luck),
       w = world.current;
     setPlan(p);
     setSeen(null);
     if (shown !== last || view === 'visit') {
-      w.town(last, v.towns[last], half(v, little));
+      w.town(last, v.towns[last], half(v, little, luck));
       setShown(last);
     }
     setView('site');
@@ -347,7 +349,7 @@ function Town({
     if (!list) return;
     playSfx?.('swish');
     setShown(to);
-    world.current.town(to, list, to === now.current.towns.length - 1 ? half(now.current, little) : null);
+    world.current.town(to, list, to === now.current.towns.length - 1 ? half(now.current, little, luck) : null);
     world.current.party(2);
   };
   const look = (i) => {

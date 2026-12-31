@@ -10,7 +10,8 @@ export const JOBS = Object.freeze(['scales', 'gift', 'make', 'bags', 'shelf']);
 export const isJob = ({ day, today }) => day > 1 && today % 2 === 1;
 // How many jobs there were before this one. A day of five or of four has two.
 const before = ({ day, today }) => (day - 2) * 2 + (today - 1) / 2;
-export const jobKind = (save) => takeTurns(JOBS, before(save), 1)[0];
+// `luck`: where he stands in the line of customers and jobs.
+export const jobKind = (save, luck = 0) => takeTurns(JOBS, before(save) + luck, 1)[0];
 
 // Amari's shop has ten levels, his jobs have three.
 export const jobLevel = (level) => Math.min(2, Math.floor(level / 3));
@@ -113,8 +114,8 @@ function make({ little, level, roll }) {
 
 const MAKE = { scales, shelf, gift, bags, make };
 // The same place in the same day always gives the same job.
-export function planJob(save, big, kind = jobKind(save)) {
-  const roll = dice(save.served * 7919 + save.day * 131 + 17),
+export function planJob(save, big, kind = jobKind(save), luck = 0) {
+  const roll = dice((save.served + luck) * 7919 + save.day * 131 + 17),
     stock = GOODS[save.shop].slice(0, save.stock[save.shop]);
   return { kind, plan: MAKE[kind]({ little: !big, level: big ? jobLevel(save.level) : 0, roll, stock }) };
 }

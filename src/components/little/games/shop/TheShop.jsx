@@ -18,6 +18,7 @@ import { JOB_NAMES } from './jobs/jobWords.js';
 import { useShopJob } from './jobs/useShopJob.js';
 import TogetherShop from './TogetherShop.jsx';
 import TogetherButton from '../../together/TogetherButton.jsx';
+import { luckOf } from '../../../../data/luck.js';
 import './shop.css';
 import './togetherShop.css';
 
@@ -29,6 +30,8 @@ const centreOf = (el) => { const r = el.getBoundingClientRect(); return { x: r.l
 const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange, onTogether }) => {
   const big = Boolean(bigKid);
   const [save, setSave] = useState(() => readShop(playerId, big));
+  // His own place in the line of customers.
+  const [luck] = useState(() => luckOf(playerId, 'shop'));
   const now = useRef(save);
   const [round, setRound] = useState(null), play = useRef(null);
   // enter → serve → pay → bye, with a job in between, and at the end of the day treat → bring.
@@ -69,12 +72,12 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
     if (!w) return;
     if (dayDone(v, big)) { flow.current.evening(); return; }
     if (isJob(v)) { flow.current.job(v); return; }
-    const customer = makeCustomer({ big, level: v.level, atLevel: v.atLevel, shop: v.shop, stock: v.stock[v.shop], day: v.day, served: v.served });
+    const customer = makeCustomer({ big, level: v.level, atLevel: v.atLevel, shop: v.shop, stock: v.stock[v.shop], day: v.day + luck, served: v.served + luck });
     show(newRound(customer)); go('enter'); setNudge(0); w.write('');
     playSfx?.('doorbell');
     if (few('open', 1) && !v.served) say(SAY.open);
-    w.enter(customer.pet, () => { go('serve'); sayNext(asks(customer)); }, hatFor(v.served));
-  }, [big, few, go, playSfx, say, sayNext, show]);
+    w.enter(customer.pet, () => { go('serve'); sayNext(asks(customer)); }, hatFor(v.served + luck));
+  }, [big, few, go, luck, playSfx, say, sayNext, show]);
 
   // Another customer or job is done. A day nobody played earns no stars.
   const moveOn = useCallback((after) => {
@@ -87,7 +90,7 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
 
   // ---- the other jobs: weighing, tidying, wrapping and sharing out --------------
   const jobOver = useCallback(() => moveOn(jobDone(now.current)), [moveOn]);
-  const chore = useShopJob({ world, on: stage === 'job', big, paused: Boolean(panel) || broken, say, sayTime, playSfx, soon, touched, onDone: jobOver, onLeft: next });
+  const chore = useShopJob({ luck, world, on: stage === 'job', big, paused: Boolean(panel) || broken, say, sayTime, playSfx, soon, touched, onDone: jobOver, onLeft: next });
   const { begin: beginJob, event: jobEvent, mark: jobMark, pointing: jobHand, job, table, again } = chore;
 
   const finish = useCallback((done) => {
@@ -214,11 +217,11 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
     const w = world.current;
     if (!w) return;
     const need = GOODS[save.shop].map((id) => ['good', id]);
-    for (let i = 0; i < perDay(save.day, big); i += 1) need.push(['friend', petFor(save.served - save.today + i)]);
+    for (let i = 0; i < perDay(save.day, big); i += 1) need.push(['friend', petFor(save.served + luck - save.today + i)]);
     if (stage === 'treat') need.push(...treatsFor(save).filter(({ type }) => type !== 'paint').map(({ type, id }) => [type, id]));
     if (panel === 'shops') need.push(...SHOPS.map((id) => ['shop', id]));
     setPictures((old) => { const fresh = need.filter(([kind, id]) => !old[`${kind}-${id}`]); return fresh.length ? { ...old, ...Object.fromEntries(fresh.map(([kind, id]) => [`${kind}-${id}`, w.snap(kind, id)])) } : old; });
-  }, [big, panel, save, stage, worlds]);
+  }, [big, panel, save, stage, worlds, luck]);
 
   useEffect(() => { act.current.poke = (id, good) => { touched(); if (id === 'case' && giveGood(good)) return; playSfx?.({ till: 'till', train: 'whistle', door: 'doorbell', pet: 'chime', bag: 'swish', balloons: 'pop', fish: 'splash', clock: 'clack', lamps: 'sparkle', bunting: 'swish', plant: 'swish', shutter: 'clack', case: 'pop' }[id] ?? 'tap'); }; });
 
@@ -305,7 +308,7 @@ const Shop = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
       <GameBackButton onClick={onBack} label={big ? 'Back to Maths Missions' : 'Back to home'} />
       <h1 className="sr-only">The Shop</h1>
       <div className="sh-day" data-tell="day" role="img" aria-label={`${save.today} of ${long} customers served today${big ? `, ${price(save.taken)} in the till` : ''}`}>
-        {Array.from({ length: long }, (_, i) => (isJob({ day: save.day, today: i }) ? <span key={i} data-on={i < save.today || undefined}>{jobPic(jobKind({ day: save.day, today: i }), save.shop)}</span> : <img key={i} src={pictures[`friend-${petFor(first + i)}`]} alt="" data-on={i < save.today || undefined} />))}<Icon id="gift" />
+        {Array.from({ length: long }, (_, i) => (isJob({ day: save.day, today: i }) ? <span key={i} data-on={i < save.today || undefined}>{jobPic(jobKind({ day: save.day, today: i }, luck), save.shop)}</span> : <img key={i} src={pictures[`friend-${petFor(first + luck + i)}`]} alt="" data-on={i < save.today || undefined} />))}<Icon id="gift" />
         {big && <b>{price(save.taken)}</b>}
       </div>
       <button type="button" className="sh-top" data-tell="shops" disabled={stage === 'treat' || stage === 'bring' || broken} onClick={() => { touched(); playSfx?.('tap'); setPanel('shops'); say(SAY.shops); }} aria-label="Choose a shop"><Icon id="shops" /><b aria-hidden="true">Shops</b></button>

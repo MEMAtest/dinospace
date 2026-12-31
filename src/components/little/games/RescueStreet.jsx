@@ -11,6 +11,7 @@ import { useCrew } from '../../games/worldquest/useCrew.js';
 import { HOMES, lookOf, newStreet, planStreet, readStreet, writeStreet } from './rescueStreetPlan.js';
 import { GO_WORDS, STREET_LINES, STREET_WORDS } from './rescue/streetWords.js';
 import { createStreetWorld } from './rescue/streetWorld.js';
+import { luckOf } from '../../../data/luck.js';
 import './rescueStreet.css';
 
 const petArt = (id) => `/art/rescue-animals-v2/animal-${id}.webp`;
@@ -20,8 +21,10 @@ const NUMBERS = ['One!', 'Two!', 'Three!', 'Four!', 'Five!'];
 
 function Street({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange }) {
   const big = Boolean(bigKid), reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
-  const [record, setRecord] = useState(() => readStreet(playerId, big)), current = useRef(record), { street, stop, arrived } = record;
-  const homes = useMemo(() => planStreet(street, big), [street, big]), home = homes[stop];
+  // A street that he had begun before there was luck stays as it was.
+  const [luck] = useState(() => { const was = readStreet(playerId, big); return luckOf(playerId, 'street', was.stop > 0 || was.arrived); });
+  const [record, setRecord] = useState(() => readStreet(playerId, big, undefined, luck)), current = useRef(record), { street, stop, arrived } = record;
+  const homes = useMemo(() => planStreet(street, big, luck), [street, big, luck]), home = homes[stop];
   const [broken, setBroken] = useState(false), [ready, setReady] = useState(false), [touches, setTouches] = useState(0), [hint, setHint] = useState(0), [safe, setSafe] = useState(false), [open, setOpen] = useState(false);
   const host = useRef(null), world = useRef(null), act = useRef({}), mark = useRef(null), goal = useRef(null), [drag, setDrag] = useState(false), misses = useRef(0), sprayed = useRef(false), [finger] = useState(createOneFinger), { say, then, left, soon, stop: hush } = useCrew(soundOn);
   const store = useCallback((next) => { current.current = next; writeStreet(playerId, next); setRecord(next); }, [playerId]);
@@ -37,17 +40,17 @@ function Street({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarra
 
   // What to do here, said once.
   const greet = useCallback((now) => {
-    const here = planStreet(now.street, big)[now.stop]; misses.current = 0; setOpen(true);
+    const here = planStreet(now.street, big, luck)[now.stop]; misses.current = 0; setOpen(true);
     if (!now.arrived) { say(GUIDE_LINES[now.stop === HOMES ? 'streetHome' : now.stop === 0 ? 'rescuestreet' : here.kind === 'fire' ? 'streetFire' : 'streetLadder']); if (now.stop && GO_WORDS[here?.kind]) say(GO_WORDS[here.kind]); return; }
     if (!here) { setSafe(true); say(GUIDE_LINES.streetSafe); return; }
     if (GO_WORDS[here.kind]) { const [first, ...more] = world.current?.ask() ?? []; if (first) say(first); more.forEach((line) => then(line)); return; }
     say(here.kind === 'fire' ? STREET_WORDS.spray : big ? rescueFloorPrompt(here.targetFloor) : rescuePrompt(here.pet));
-  }, [big, say, then]);
+  }, [big, luck, say, then]);
   // A new street is laid out once; after that the engine simply drives along it.
   useEffect(() => {
-    if (!ready) return; const now = current.current; world.current.begin({ street: now.street, name: lookOf(now.street), homes: planStreet(now.street, big), stop: now.stop, arrived: now.arrived, out: now.out, driver: big ? 'amari' : 'askia', little: !big });
+    if (!ready) return; const now = current.current; world.current.begin({ street: now.street, name: lookOf(now.street + luck), homes: planStreet(now.street, big, luck), stop: now.stop, arrived: now.arrived, out: now.out, driver: big ? 'amari' : 'askia', little: !big });
     if (now.arrived) world.current.act(); soon(400, () => greet(now));
-  }, [big, greet, ready, soon, street]);
+  }, [big, greet, luck, ready, soon, street]);
 
   useEffect(() => { act.current.again = () => { if (home.kind === 'ladder') say(rescueFloorPrompt(home.targetFloor)); else { const [first, ...more] = world.current?.ask() ?? []; if (first) say(first); more.forEach((line) => then(line)); } }; act.current.on = (event, detail) => {
     const w = world.current, now = current.current; setHint(0);

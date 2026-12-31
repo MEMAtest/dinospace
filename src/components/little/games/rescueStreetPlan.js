@@ -16,6 +16,7 @@ const spread = (seed, count) => {
   return Array.from({ length: count }, (_, i) => (seed + i * step) % WINDOW_COUNT);
 };
 
+// `luck`: where he stands in the line of streets.
 export const kindsOf = (street) => bagOf(KINDS, HOMES, street, 4711);
 export const levelOf = (street, big) => Math.min(big ? 4 : 2, Math.floor((street - 1) / 2));
 
@@ -79,13 +80,14 @@ const JOB = {
   },
 };
 
-export function planStreet(street, big = false) {
-  return kindsOf(street).map((kind, i) => {
-    const seed = street * 7 + i * 3,
-      pet = RESCUE_ANIMALS[(street + i) % RESCUE_ANIMALS.length];
+export function planStreet(street, big = false, luck = 0) {
+  const place = street + luck;
+  return kindsOf(place).map((kind, i) => {
+    const seed = place * 7 + i * 3,
+      pet = RESCUE_ANIMALS[(place + i) % RESCUE_ANIMALS.length];
     return {
       kind,
-      colour: HOME_COLOURS[(street + i) % HOME_COLOURS.length],
+      colour: HOME_COLOURS[(place + i) % HOME_COLOURS.length],
       pet,
       ...JOB[kind]({ seed, i, street, big, pet, level: levelOf(street, big), roll: dice(seed * 131 + (big ? 7 : 0)) }),
     };
@@ -99,7 +101,7 @@ export const ridersAt = (homes, stop) => homes.slice(0, stop).map(({ pet }) => p
 const listOf = (list, allowed) =>
   Array.isArray(list) && new Set(list).size === list.length && list.every((n) => allowed.includes(n));
 
-export function readStreet(id, big, storage) {
+export function readStreet(id, big, storage, luck = 0) {
   try {
     const saved = JSON.parse((storage ?? globalThis.localStorage).getItem(key(id)));
     if (
@@ -112,7 +114,7 @@ export function readStreet(id, big, storage) {
       typeof saved.arrived !== 'boolean'
     )
       return newStreet();
-    const home = planStreet(saved.street, big)[saved.stop];
+    const home = planStreet(saved.street, big, luck)[saved.stop];
     const fires = home?.fires?.map(({ slot }) => slot) ?? [];
     const cats = home?.cats ?? [];
     if (!listOf(saved.out, fires) || !listOf(saved.safe, cats) || (saved.safe.length && saved.out.length !== fires.length)) {

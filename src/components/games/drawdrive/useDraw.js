@@ -3,6 +3,7 @@ import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { soundClip } from '../../little/games/letters/letterData.js';
 import { LANDS, finishDraw, getItem, nextUp, readDraw, writeDraw } from './drawPlan.js';
 import { PRAISE, SAY } from './drawWords.js';
+import { luckOf } from '../../../data/luck.js';
 
 const GAME = 'bigtrace';
 const OWN = Object.freeze({ id: 'own', kind: 'own', end: 'flag', starts: [0] });
@@ -33,7 +34,8 @@ export function useDraw({ playerId, little, world, ready, talk, playSfx, onCeleb
     if (!ready) return;
     const w = world.current,
       { trips } = now.current,
-      place = { place: LANDS[(trips + turn) % LANDS.length], seed: trips * 7 + turn + 1 };
+      luck = luckOf(playerId, 'draw'),
+      place = { place: LANDS[(trips + turn + luck) % LANDS.length], seed: (trips + luck) * 7 + turn + 1 };
     w.wear(now.current.car);
     if (id === 'own') {
       w.blank({ ...place, old: now.current.own });
@@ -55,7 +57,7 @@ export function useDraw({ playerId, little, world, ready, talk, playSfx, onCeleb
       return;
     }
     say(...nameOf(one), trips < 3 ? SAY.draw : null);
-  }, [id, ready, say, soon, turn, world]);
+  }, [id, playerId, ready, say, soon, turn, world]);
 
   const open = (next) => {
     stop();

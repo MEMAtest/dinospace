@@ -1,9 +1,9 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, Grid2x2, Hand, RotateCcw, Save } from 'lucide-react';
+import { ArrowRight, Eye, Grid2x2, Hand, RotateCcw, Save } from 'lucide-react';
 import { MEMORY_LEVELS } from '../../data/index.js';
-import { buildSeededMemoryDeck, completeMemoryRun, getMemoryStorage, memoryStrategy, readMemoryPassport, readMemoryResume, safeSaveMemoryGameLevel } from '../../data/memoryMatchProgress.js';
+import { completeMemoryRun, getMemoryStorage, memoryStrategy, readMemoryPassport, readMemoryResume, safeSaveMemoryGameLevel } from '../../data/memoryMatchProgress.js';
 import { memoryCardLabel } from '../../data/memoryMatchContent.js';
-import { memorySession, readSession } from '../../data/matchingSession.js';
+import { readSession } from '../../data/matchingSession.js';
 import { storeBookmark } from '../../data/mathsBookmark.js';
 import { getGameLevel } from '../../data/sessionLevels.js';
 import { recordGameDiagnostic } from '../../data/gameDiagnostics.js';
@@ -14,9 +14,11 @@ import PictureRow from './older/PictureRow.jsx';
 import Confetti, { Dots } from './older/Payoff.jsx';
 import HandHint from '../little/HandHint.jsx';
 import { useRoundHint } from '../little/useRoundHint.js';
+import DiceArt from './memory/DiceArt.jsx';
 import MemoryTable from './memory/MemoryTable.jsx';
 import { FACES, cardArt } from './memory/memoryArt.js';
-import { boardMoves, defaultSize, other, playLevel, readTable, saveTable, sizesFor, winner } from './memory/memoryTable.js';
+import { boardMoves, other, readTable, saveTable, sizesFor, winner } from './memory/memoryTable.js';
+import { BACKS, anySize, anyTheme, dealBoard, keepMix, nextTwist, readMix, resumeBoard, swapCards } from './memory/memoryMix.js';
 import { ROUNDS, readShow, saveShow } from './memory/show/showPlan.js';
 import { OLDER_WORDS } from './olderWords.js';
 import scene from '../../assets/game-scenes/askia-memory-treehouse.webp';
@@ -46,13 +48,6 @@ const newSeed = () => {
   return value[0] || 1;
 };
 
-// The old bookmark had no size: it was always the theme's own board.
-const resumeDeal = (key, theme) => readSession(key, (saved) => {
-  const size = saved?.size ?? theme.emojis.length;
-  if (!Number.isInteger(size) || size < 2 || size > 18) return null;
-  const session = memorySession(playLevel(theme, size, saved.seed), saved);
-  return session && { ...session, size };
-});
 
 function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarration, onCelebrate, onGameEvent, playerId, littleMode = false, onPhaseChange }) {
   const levels = littleMode ? ASKIA_MEMORY_LEVELS : MEMORY_LEVELS;
@@ -61,16 +56,22 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
   const [table, setTable] = useState(() => readTable(playerId, littleMode));
   const [start] = useState(() => {
     const saved = progress();
-    const index = littleMode ? saved.current : readMemoryResume(playerId, levels.length, saved.unlocked);
-    const theme = levels[index];
-    const half = table.two ? null : resumeDeal(`${playerId}_${slot}_bookmark_v1`, theme);
+    const reached = littleMode ? saved.unlocked : readMemoryResume(playerId, levels.length, saved.unlocked);
+    const half = table.two ? null : readSession(`${playerId}_${slot}_bookmark_v1`, (kept) => resumeBoard(levels, kept));
+    const mix = readMix(playerId);
+    // The board he left; or the one that has just opened; or, when he has had that one, any that is open.
+    const index = half?.index ?? (mix.last.includes(levels[reached].id) || reached === levels.length - 1 ? anyTheme(levels, reached, mix) : reached);
     const seed = half?.seed ?? newSeed();
-    const size = half?.size ?? table.size ?? defaultSize(theme);
-    return { index, seed, size, half, deck: half?.deck ?? buildSeededMemoryDeck(playLevel(theme, size, seed), seed) };
+    const size = half?.size ?? table.size ?? anySize(levels[index], littleMode);
+    const twist = half?.twist ?? nextTwist(mix, littleMode);
+    return { index, reached, seed, size, twist, half, mix, deck: half?.deck ?? dealBoard(levels[index], size, seed, twist) };
   });
-  const [game, setGame] = useState(() => ({ index: start.index, seed: start.seed, size: start.size, deck: start.deck,
+  const [game, setGame] = useState(() => ({ index: start.index, seed: start.seed, size: start.size, twist: start.twist, deck: start.deck,
+    // On a `look` board everything lies open until he touches the eye.
+    looking: start.twist === 'look' && !start.half?.moves && start.half?.open == null, order: start.half?.pairs ?? [],
     open: start.half?.open != null ? [start.half.open] : [], moves: start.half?.moves ?? 0, turn: playerId, scores: { amari: 0, askia: 0 } }));
-  const [resume, setResume] = useState(start.index);
+  const [resume, setResume] = useState(start.reached);
+  const mix = useRef(start.mix);
   const [peek, setPeek] = useState(start.half?.peek ? 'used' : 'ready');
   const [done, setDone] = useState(null);
   const [choosing, setChoosing] = useState(false);
@@ -78,7 +79,7 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
   const [show, setShow] = useState(() => !table.two && !start.half?.moves && start.half?.open == null && readShow(playerId).turn === 'trick');
   const [round, setRound] = useState(0);
   const { showHint, touch } = useRoundHint({ demo: !start.half });
-  const { index, deck, open, seed } = game;
+  const { index, deck, open, seed, twist, looking } = game;
   const theme = levels[index];
   const pairs = deck.length / 2;
   const found = deck.filter((card) => card.matched).length / 2;
@@ -98,8 +99,9 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
 
   useEffect(() => () => { timers.current.forEach(clearTimeout); cancelNarration?.(); }, [cancelNarration]);
   useEffect(() => { if (!soundOn) cancelNarration?.(); }, [cancelNarration, soundOn]);
+  useEffect(() => { mix.current = keepMix(playerId, mix.current, { id: theme.id, twist }); }, [playerId, seed, theme.id, twist]);
   useEffect(() => {
-    if (!show) say(PROMPT);
+    if (!show) say(looking ? OLDER_WORDS.look : PROMPT);
     // Said once, as the first cards land.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -127,10 +129,11 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
       if (littleMode || done.saved) storeBookmark(playerId, slot, null);
       return;
     }
-    const matched = [...new Set(deck.filter((c) => c.matched).map((c) => c.emoji))];
-    storeBookmark(playerId, slot, { id: theme.id, seed, size: game.size, pairs: matched, moves: game.moves, seconds: seconds.current,
+    storeBookmark(playerId, slot, { id: theme.id, seed, size: game.size, twist,
+      // If he leaves in the moment before the party, the last pair waits for him.
+      pairs: game.order.length < deck.length / 2 ? game.order : game.order.slice(0, -1), moves: game.moves, seconds: seconds.current,
       open: open.length === 1 ? open[0] : null, peek: peek !== 'ready' });
-  }, [deck, done, game.moves, game.size, littleMode, open, peek, playerId, seed, show, slot, table.two, theme.id]);
+  }, [deck, done, game.moves, game.order, game.size, littleMode, open, peek, playerId, seed, show, slot, table.two, theme.id, twist]);
 
   const deal = (nextIndex, nextTable = table) => {
     timers.current.forEach(clearTimeout);
@@ -138,20 +141,44 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
     cancelNarration?.();
     const next = levels[nextIndex];
     const nextSeed = newSeed();
-    const size = nextTable.size ?? defaultSize(next);
+    const size = nextTable.size ?? anySize(next, littleMode);
+    const kind = nextTwist(mix.current, littleMode);
     if (nextIndex === index) recordGameDiagnostic('memory', 'replay', { level: nextIndex, seed: nextSeed, difficulty });
     if (littleMode) safeSaveMemoryGameLevel(playerId, nextIndex, Math.max(progress().unlocked, nextIndex), getMemoryStorage());
     hints.current = 0;
     seconds.current = 0;
     awarded.current = false;
     finished.current = false;
-    setGame({ index: nextIndex, seed: nextSeed, size, deck: buildSeededMemoryDeck(playLevel(next, size, nextSeed), nextSeed),
+    setGame({ index: nextIndex, seed: nextSeed, size, twist: kind, looking: kind === 'look', order: [], deck: dealBoard(next, size, nextSeed, kind),
       open: [], moves: 0, turn: playerId, scores: { amari: 0, askia: 0 } });
     setPeek('ready');
     setDone(null);
     setChoosing(false);
     playSfx('card-flip');
-    if (nextTable.two) later(() => say(OLDER_WORDS[`${playerId}Turn`]), 200);
+    if (kind === 'look') later(() => say(OLDER_WORDS.look), 200);
+    else if (nextTable.two) later(() => say(OLDER_WORDS[`${playerId}Turn`]), 200);
+    return kind;
+  };
+  const takeUp = (own) => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    cancelNarration?.();
+    hints.current = own.peek ? 1 : 0;
+    seconds.current = own.seconds;
+    awarded.current = false;
+    finished.current = false;
+    setGame({ index: own.index, seed: own.seed, size: own.size, twist: own.twist, deck: own.deck, looking: own.twist === 'look' && !own.moves && own.open == null,
+      order: own.pairs, open: own.open == null ? [] : [own.open], moves: own.moves, turn: playerId, scores: { amari: 0, askia: 0 } });
+    setPeek(own.peek ? 'used' : 'ready');
+    setDone(null);
+    playSfx('card-flip');
+  };
+  // He has seen enough: all the cards turn over.
+  const shut = () => {
+    touch();
+    setGame({ ...game, looking: false });
+    playSfx('swish');
+    if (table.two) say(OLDER_WORDS[`${game.turn}Turn`]);
   };
 
   const commit = (result) => {
@@ -201,6 +228,7 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
   const flip = (at) => {
     touch();
     if (done || peek === 'showing') return;
+    if (looking) { shut(); return; }
     if (game.deck[at].matched) { playSfx('pop'); say(`You matched the ${memoryCardLabel(game.deck[at].emoji, theme.id)} pair.`); return; }
     // A tap while two different cards are showing hides them straight away.
     let { deck: cards, open: up, turn } = game;
@@ -228,7 +256,9 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
     if (same) {
       cards = cards.map((item, i) => (up.includes(i) ? { ...item, matched: true } : item));
       const scores = table.two ? { ...game.scores, [turn]: game.scores[turn] + 1 } : game.scores;
-      setGame({ ...game, deck: cards, open: [], moves, turn, scores });
+      // On a `swap` board two of the others change places now.
+      if (twist === 'swap') cards = swapCards(cards, seed);
+      setGame({ ...game, deck: cards, open: [], moves, turn, scores, order: [...game.order, card.emoji] });
       later(() => playSfx('sparkle'), 150);
       say(`You matched the ${name} pair.`);
       if (littleMode && !table.two) onCelebrate(getPraise(), 4, 200);
@@ -247,7 +277,7 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
 
   const help = () => {
     touch();
-    if (done || peek === 'showing' || open.length) return;
+    if (done || looking || peek === 'showing' || open.length) return;
     hints.current += 1;
     recordGameDiagnostic('memory', 'hint', { ...diagnostics.current, hintType: 'peek', hints: hints.current });
     setPeek('showing');
@@ -262,17 +292,18 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
   };
   const toggleTwo = () => {
     const next = { ...table, two: !table.two };
+    // After a game for two his own board, half done, is still there.
+    const own = next.two ? null : readSession(`${playerId}_${slot}_bookmark_v1`, (kept) => resumeBoard(levels, kept));
     setTable(next);
     saveTable(playerId, next);
-    deal(index, next);
+    if (own) takeUp(own); else deal(index, next);
   };
 
   const unlocked = Math.max(progress().unlocked, resume, index);
-  const items = levels.map((item, i) => ({
+  const items = [{ id: 'any', label: 'Surprise me', art: <DiceArt /> }, ...levels.map((item, i) => ({
     id: i, label: item.name, locked: i > unlocked, current: i === index,
     art: <img src={cardArt(item.emojis[0], item.id)?.src} alt="" />,
-  }));
-  const nextIndex = index < levels.length - 1 ? index + 1 : index;
+  }))];
   // The arrow after a board: first a trick on the stage, then the next board.
   const toShow = () => {
     cancelNarration?.();
@@ -284,15 +315,17 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
   useEffect(() => {
     toCards.current = () => {
       setShow(false);
-      if (done) deal(nextIndex);
-      say(PROMPT);
+      // A board that has just opened comes first. After that any of them may come, but not one he has just had.
+      const isNew = !mix.current.last.includes(levels[unlocked].id);
+      const kind = done ? deal(isNew ? unlocked : anyTheme(levels, unlocked, mix.current)) : twist;
+      if (kind !== 'look') say(PROMPT);
     };
   });
   const leaveShow = useCallback(() => toCards.current(), []);
   const busy = open.length === 2;
   const miss = busy ? open : [];
 
-  return <main className="ob-game mm" data-board-focus="" data-memory-theme={theme.id} data-two={table.two || undefined} style={{ '--scene': `url("${scene}")` }}>
+  return <main className="ob-game mm" data-board-focus="" data-memory-theme={theme.id} data-two={table.two || undefined} data-twist={twist} data-looking={(looking && !show) || undefined} style={{ '--scene': `url("${scene}")` }}>
     <PlayBar onBack={onBack} backLabel={littleMode ? 'Back to home' : 'Back to Thinking & Play'} soundOn={soundOn} onToggleSound={onToggleSound}
       tools={!show && <>
         <BarButton label="Show me" word="Help" onClick={help}><Hand aria-hidden="true" /></BarButton>
@@ -311,7 +344,8 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
       <MemoryShow playerId={playerId} little={littleMode} soundOn={soundOn} playSfx={playSfx} onCelebrate={onCelebrate}
         onGameEvent={onGameEvent} onRound={setRound} onNext={leaveShow} />
     </Suspense>}
-    {!show && <MemoryTable key={seed} themeId={theme.id} deck={deck} showAll={peek === 'showing'} miss={miss} won={!!done} onFlip={flip} />}
+    {!show && <MemoryTable key={seed} themeId={theme.id} deck={deck} shadows={twist === 'shadow'} back={seed % BACKS} showAll={looking || peek === 'showing'} miss={miss} won={!!done} onFlip={flip} />}
+    {looking && !show && !choosing && <button type="button" className="ob-next mm-eye" aria-label="I have seen them all" onClick={shut}><Eye aria-hidden="true" /></button>}
     {done && !show && <>
       <Confetti />
       {done.saved === false && !done.two && !littleMode && <p role="alert" className="mm-alert">Not saved yet</p>}
@@ -326,14 +360,14 @@ function MemoryPlay({ onBack, playSfx, soundOn, onToggleSound, speak, cancelNarr
             </button>}
       </div>
     </>}
-    {choosing && <PictureRow label="Choose cards" items={items} onClose={() => setChoosing(false)} onPick={(i) => deal(i)}
+    {choosing && <PictureRow label="Choose cards" items={items} onClose={() => setChoosing(false)} onPick={(i) => deal(i === 'any' ? anyTheme(levels, unlocked, mix.current) : i)}
       extra={<div className="mm-sizes" role="group" aria-label="How many pairs">
         {sizesFor(littleMode).map((size) => <button key={size} type="button" className="mm-size" aria-label={`${size} pairs`} aria-pressed={size === pairs} onClick={() => setSize(size)}>
           <span style={{ '--n': Math.ceil(Math.sqrt(size * 2)) }} aria-hidden="true">{Array.from({ length: size * 2 }, (_, i) => <i key={i} />)}</span>
           <b aria-hidden="true">{size}</b>
         </button>)}
       </div>} />}
-    <HandHint show={showHint && !show && !done && !choosing && !busy && peek !== 'showing'} mode="tap" from={() => document.querySelector('.mm-card:not([data-up])')} />
+    <HandHint show={showHint && !show && !done && !choosing && !busy && peek !== 'showing'} mode="tap" from={() => document.querySelector(looking ? '.mm-eye' : '.mm-card:not([data-up])')} />
   </main>;
 }
 
