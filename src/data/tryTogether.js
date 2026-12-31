@@ -30,6 +30,7 @@ export const TOGETHER = Object.freeze({
   sudoku: 'Lay out four kinds of toy so that every line has one of each.',
   solitaire: 'Sort a real pack of cards into four suits, from the ace up.',
   crossword: 'Write a word on squared paper and find another one that crosses it.',
+  funnyfaces: 'Sit face to face. One of you pulls a face, and the other one is the mirror!',
   eagleeyes: 'Put five toys on a tray. One of you shuts your eyes while the other takes one away!',
   codecadets: 'Be a robot! Take turns saying forward, turn and jump to each other.',
 });

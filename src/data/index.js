@@ -1014,6 +1014,7 @@ export const GAME_LABELS = {
   buildtown: 'Build the Town',
   dinorescue: 'Dino Rescue',
   eagleeyes: 'Eagle Eyes',
+  funnyfaces: 'Funny Faces',
   jigsaws: 'Jigsaws',
   dinopark: 'Dino Park',
   sudoku: 'Sudoku',
@@ -1263,6 +1264,7 @@ export const DAILY_CHALLENGES = [
   { id: 'rescue1', game: 'dinorescue', event: 'level_completed', desc: 'Rescue a dinosaur', target: 1, emoji: '🦕' },
   { id: 'grid1', game: 'sudoku', event: 'round_completed', desc: 'Finish a toy sudoku', target: 1, emoji: '🧩' },
   { id: 'code1', game: 'codecadets', event: 'round_completed', desc: 'Bring a battery home with Pip', target: 1, emoji: '🤖' },
+  { id: 'faces1', game: 'funnyfaces', event: 'round_completed', desc: 'Pull funny faces in the magic mirror', target: 1, emoji: '🦁' },
   { id: 'eagle1', game: 'eagleeyes', event: 'round_completed', desc: 'Fly on a safari with the eagle', target: 1, emoji: '🦅' },
 ];
 

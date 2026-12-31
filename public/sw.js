@@ -1,6 +1,6 @@
 // Bump the app shell cache when compiled application assets change. Media has
 // its own stable cache so an app upgrade does not discard clips already used.
-const CACHE_NAME = 'amari-discovery-v268';
+const CACHE_NAME = 'amari-discovery-v269';
 const MEDIA_CACHE_NAME = 'amari-discovery-media-v1';
 const PRECACHE_ASSETS = []; // __PRECACHE_ASSETS__
 // The illustrated selectors use public URLs outside the compiled assets.
@@ -27,7 +27,7 @@ const RESCUE_SOLAR_ART = [
   '/art/catalog-v3/game-firerescue.webp', '/art/catalog-v3/game-rescuestreet.webp', '/art/catalog-v3/game-trainbuilder.webp', '/art/catalog-v3/game-blockbuilder.webp', '/art/catalog-v3/game-bigtrace.webp', ...['meadow','river','dino','moon','castle','globe','sea','snow'].map(id => `/art/blocks/world-${id}.webp`), '/art/catalog-v3/game-marblerun.webp', '/art/catalog-v3/game-shop.webp',
   ...['savanna','farm','sea','dinos','jungle','woods','snow','japan'].map(id => `/art/eagle/${id}.webp`),
   ...['school','beach','snow','birthday','farm','camping'].map(id => `/art/days/${id}.webp`),
-  ...['buildtown','dinorescue','eagleeyes','jigsaws','dinopark','sudoku','solitaire','crossword','spaceexplorer','artstudio'].map(id => `/art/catalog-v3/game-${id}.webp`),
+  ...['buildtown','dinorescue','eagleeyes','funnyfaces','jigsaws','dinopark','sudoku','solitaire','crossword','spaceexplorer','artstudio'].map(id => `/art/catalog-v3/game-${id}.webp`),
   ...['meadow','dino','snow','beach','city','jungle','moon','candy'].map(id => `/art/train/map-${id}.webp`),
   ...['racer','tunes','storymaker','magicwords','wildpark'].map(id => `/art/catalog-v3/game-${id}.webp`),
   ...['meadow','dino','snow','candy','space','card-race','card-town'].map(id => `/art/racer/${id}.webp`), '/art/train/big-railway.webp',
@@ -54,6 +54,10 @@ const CORE_APP_SHELL = [
   '/icons/amari-discovery-192.png',
   '/icons/amari-discovery-512.png',
 ];
+
+// The face tracker of Funny Faces: 14 MB that only change with their own version, so an update of the games leaves them alone.
+const FACE_CACHE_NAME = 'dinospace-face-tracker-0.10.21';
+const isFacePath = (pathname) => pathname.startsWith('/face/');
 
 const isMediaPath = (pathname) => pathname.startsWith('/audio/') || pathname.startsWith('/storybooks/');
 
@@ -245,6 +249,29 @@ self.addEventListener('fetch', (event) => {
         const cached = await cachedShell();
         if (cached) return cached;
         throw error;
+      } finally {
+        if (!cacheWriteScheduled) finishLifetime();
+      }
+    })());
+    return;
+  }
+
+  if (isFacePath(url.pathname)) {
+    const finishLifetime = extendFetchLifetime(event);
+    event.respondWith((async () => {
+      let cacheWriteScheduled = false;
+      try {
+        const cached = await caches.match(url.origin + url.pathname, { cacheName: FACE_CACHE_NAME, ignoreVary: true });
+        if (cached) return cached;
+        const response = await fetch(request);
+        // A page in place of a missing file must never be kept.
+        if (response.status === 200 && !/^text\/html\b/i.test(response.headers.get('content-type') || '')) {
+          const copy = response.clone();
+          const cacheWrite = caches.open(FACE_CACHE_NAME).then((cache) => cache.put(url.origin + url.pathname, copy));
+          cacheWrite.then(finishLifetime, finishLifetime);
+          cacheWriteScheduled = true;
+        }
+        return response;
       } finally {
         if (!cacheWriteScheduled) finishLifetime();
       }

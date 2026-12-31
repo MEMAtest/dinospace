@@ -13,13 +13,13 @@ const PLAYABLE_GAME_IDS = [
 
 const EXPECTED_GAME_IDS = [
   'dinorescue', 'bigtrace', 'magicwords', 'storybooks', 'buildtown', 'racer', 'shop', 'timeteller', 'rescuestreet', 'spaceexplorer', 'dinopark', 'german', 'worldmap', 'wildpark',
-  'codecadets', 'trainbuilder', 'blockbuilder', 'marblerun', 'tunes', 'artstudio', 'jigsaws', 'memory', 'eagleeyes', 'pattern', 'chess', 'sudoku', 'tictactoe', 'solitaire', 'crossword',
+  'codecadets', 'trainbuilder', 'blockbuilder', 'marblerun', 'tunes', 'artstudio', 'jigsaws', 'memory', 'funnyfaces', 'eagleeyes', 'pattern', 'chess', 'sudoku', 'tictactoe', 'solitaire', 'crossword',
 ];
 
 test('every game can still be reached from a picture on the shelves', () => {
   const shelves = LEARNING_WORLDS.flatMap((world) => world.gameIds);
   PLAYABLE_GAME_IDS.forEach((id) => assert.ok(shelves.includes(tileFor(id)), id));
-  assert.equal(shelves.length, 29);
+  assert.equal(shelves.length, 30);
 });
 
 test('five worlds map every game exactly once', () => {

@@ -584,6 +584,22 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v269: Funny Faces, the magic mirror
+
+Both boys, on Thinking & Play (`src/components/games/faces/`). The camera is a mirror; they turn into an animal, mix their own creature, play "do what I do" and snack time, and take photos.
+
+- **Nothing leaves the tablet.** Faces are followed by our own copy of Google's MediaPipe **0.10.21** in `public/face` (14 MB, fetched the first time the mirror opens, kept by the service worker in `dinospace-face-tracker-0.10.21`). **Do not update it without reading it:** from the 1.x versions on it reports its use to Google. `test/funnyFaces.test.mjs` fails if such an address appears. A new version needs a new folder or cache name, or tablets keep the old files.
+- **The camera** is opened only by the green button (`useMirror.start`) and shut when he leaves or the app is hidden; then the button is there again. No sound is recorded.
+- **Photos** are in the browser's IndexedDB (`photoStore.js`, 60 for each boy, then the oldest goes). They are not in "Save a copy".
+- **Without a camera** (`shut`): try again, use one photo, or a toy head that follows his finger. Every game but "do what I do" works with the toy head.
+- **How it draws** (`mirrorWorld.js`): the camera's picture, the paint on the 468 points of his face (`facePaint.js`, keeps the light of his own skin), then the 3D ears and nose (`maskParts.js`, `masks.js`), then food and sparks. The mask is drawn on the very picture in which the face was found, so it never swims. The canvas is turned round by CSS: inside, left is as the camera sees it.
+- **The picture goes slowly with him** (`follow` in `mirrorWorld.js`), so that his face stays above the buttons.
+- **Two in the mirror:** `chosen` is who changes, with a golden badge above that head; touching a face chooses it. Alone, it is always the one who is there.
+- **A face is measured against itself** (`faceMood.js`), because every face is different at rest.
+- **To add an animal:** a line in `ANIMALS`, its parts in `TOPS` / `NOSES` / `PAINTS` / `SKIN`, words in `faceWords.js`, then the pictures (`scripts/face-pictures/take.mjs`, with the dev server running) and the voices.
+- **The tablet app** is version 2.1: it may ask for the camera. Boys with the old app get the grown-up note until it is installed again from `/app/`; their stars stay.
+- Tested with films of computer-made faces (`--use-file-for-fake-video-capture`), not yet with the boys' own.
+
 ## v268: luck, and memory boards that are never the same
 
 - **Why it felt the same:** nearly every game makes its round from dice with the number of the round, so everybody began at the same place in the same line. `src/data/luck.js`: `luckOf(player, game, begun)` gives each player his own place in the line of each game, drawn once and kept in `<id>_luck_v1`. The plan functions take it as a last argument `luck = 0`; only the *what* moves with it, the *level* still comes from what he has really done. A round he had begun before (`begun`) stays as it was. Short jobs that are not kept half done use `newSeed()`: new dice every time.

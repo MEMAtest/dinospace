@@ -33,6 +33,7 @@ import { ArtIcon, GameIcon } from './components/shared/GameIcons.jsx';
 const GermanGarage = lazyGame(() => import('./components/games/garage/GermanGarage.jsx'));
 const MemoryMatch = lazyGame(() => import('./components/games/MemoryMatch.jsx'));
 const PatternParade = lazyGame(() => import('./components/games/carnival/Carnival.jsx'));
+const FunnyFaces = lazyGame(() => import('./components/games/faces/FunnyFaces.jsx'));
 const EagleEyes = lazyGame(() => import('./components/games/eagle/EagleEyes.jsx'));
 const ColorMixingLab = lazyGame(() => import('./components/games/ColorMixingLab.jsx'));
 const TimeTeller = lazyGame(() => import('./components/games/time/TimeTeller.jsx'));
@@ -119,6 +120,16 @@ const GAME_MENU_DEFINITIONS = [
     color: 'bg-gradient-to-br from-amber-400 to-orange-500',
     category: 'Quick Think',
     component: PatternParade,
+    ownsScreen: true,
+  },
+  {
+    id: 'funnyfaces',
+    title: 'Funny Faces',
+    desc: 'Look in the mirror and turn into a lion!',
+    color: 'bg-gradient-to-br from-amber-400 to-rose-500',
+    category: 'Quick Think',
+    badge: 'NEW',
+    component: FunnyFaces,
     ownsScreen: true,
   },
   {

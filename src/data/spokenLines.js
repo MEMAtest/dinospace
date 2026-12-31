@@ -32,6 +32,7 @@ import { JOB_LINES as CAR_JOB_LINES } from '../components/games/cartown/jobs/job
 import { RAIL_LINES } from '../components/games/railway/railWords.js';
 import { JOB_LINES as RAIL_JOB_LINES } from '../components/games/railway/jobs/jobWords.js';
 import { EAGLE_LINES } from '../components/games/eagle/eagleWords.js';
+import { FACE_LINES } from '../components/games/faces/faceWords.js';
 import { CARNIVAL_LINES } from '../components/games/carnival/carnivalWords.js';
 import { SHOW_LINES } from '../components/games/memory/show/showWords.js';
 import { PIP_LINES } from '../components/games/pip/pipWords.js';
@@ -81,6 +82,7 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...PIP_LINES,
   ...SHOW_LINES,
   ...CARNIVAL_LINES,
+  ...FACE_LINES,
   ...EAGLE_LINES,
   ...JOURNEYS.map(({ title }) => `${title}!`),
   ...LITTLE_WORLDS.map(({ title }) => title),

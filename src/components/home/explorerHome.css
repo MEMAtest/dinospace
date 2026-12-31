@@ -44,7 +44,7 @@
 .xh [data-island=creative]{--isle:#6a2fc4;--isle-2:#c08bff}
 .xh [data-island=thinking]{--isle:#0f7a5c;--isle-2:#5fe0a8}
 .xh .lh-games{gap:clamp(7px,1.2vw,18px);padding:clamp(8px,1.3vw,18px);background:linear-gradient(color-mix(in srgb,var(--isle-2) 85%,#fff),var(--isle))}
-.xh .lh-games span{color:#1c2f63;font-size:clamp(14px,1.9vmax,23px)}
+.xh .lh-games span{color:#1c2f63;font-size:clamp(13px,min(1.9vmax,calc(var(--card-w,140px)*.162)),23px)}
 @media(orientation:portrait){
   .xh-now{flex-wrap:wrap;row-gap:26px}
   .xh-hello img{height:clamp(64px,11vh,150px)}
