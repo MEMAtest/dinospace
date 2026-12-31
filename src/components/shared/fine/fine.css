@@ -37,6 +37,20 @@
   font-family: var(--serif);
   text-shadow: none;
 }
+/* On a phone held sideways there is no room for the name on the page, so it stands at the top. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  [data-fine] .game-back-bar h1.sr-only {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0 auto 0 14px;
+    overflow: visible;
+    clip: auto;
+    clip-path: none;
+    color: var(--fine-ink);
+    font: 600 21px/1 var(--serif);
+  }
+}
 /* The first page. */
 [data-fine] .pm {
   border: 1px solid #d5c5b5;

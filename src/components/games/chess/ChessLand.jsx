@@ -5,6 +5,7 @@ import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
 import HandHint from '../../little/HandHint.jsx';
 import PlayMenu from '../gamestable/PlayMenu.jsx';
 import { keepVoices } from '../../../data/keepVoices.js';
+import { isGrown } from '../../../data/players.js';
 import { useTalk } from '../dinos/useTalk.js';
 import ChessTable from './ChessTable.jsx';
 import { MISSIONS, islandsFor } from './chessPlan.js';
@@ -65,6 +66,7 @@ function Land({
   onPhaseChange,
 }) {
   const little = !bigKid,
+    grown = isGrown(playerId),
     me = playerId === 'askia' ? 'askia' : 'amari',
     ids = useMemo(() => islandsFor(little), [little]),
     reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
@@ -78,7 +80,8 @@ function Land({
     [broken, setBroken] = useState(false),
     [hint, setHint] = useState(null),
     [touches, setTouches] = useState(0);
-  const talk = useTalk(soundOn);
+  // Nobody talks in the games room of the grown-ups.
+  const talk = useTalk(soundOn && !grown);
 
   useEffect(() => {
     onPhaseChange?.('play');
@@ -389,11 +392,18 @@ function Land({
         {atMenu && ready && !broken && (
           <PlayMenu
             title="Chess"
-            games={[
-              { id: 'learn', name: 'Learn', picture: pictures.sets?.toy.wn },
-              { id: 'dino', name: 'Computer', picture: pictures.dino },
-              { id: 'friend', name: 'Two players', picture: pictures.friend },
-            ]}
+            games={
+              grown
+                ? [
+                    { id: 'dino', name: 'Computer', picture: pictures.sets?.classic.bk },
+                    { id: 'friend', name: 'Two players', picture: [pictures.sets?.classic.wk, pictures.sets?.classic.bk] },
+                  ]
+                : [
+                    { id: 'learn', name: 'Learn', picture: pictures.sets?.toy.wn },
+                    { id: 'dino', name: 'Computer', picture: pictures.dino },
+                    { id: 'friend', name: 'Two players', picture: pictures.friend },
+                  ]
+            }
             value={mode.who}
             onGame={(who) => choose({ who })}
             levels={mode.who === 'dino' ? HARD : null}
@@ -401,9 +411,10 @@ function Land({
             onLevel={(level) => choose({ level })}
             help={mode.who === 'dino' ? mode.help : null}
             onHelp={(help) => choose({ help })}
-            owl={pictures.owl}
+            helpNames={grown ? ['Helps me', 'On my own'] : undefined}
+            owl={grown ? pictures.sets?.classic.bn : pictures.owl}
             looks={
-              mode.who === 'learn'
+              grown || mode.who === 'learn'
                 ? null
                 : [
                     { id: 'classic', name: 'Wooden pieces', picture: pictures.sets?.classic.wn },
@@ -419,13 +430,19 @@ function Land({
         )}
         {real && ready && (
           <ChessTable
-            ui={withOwl && !soundOn && !ui.owl && talk.words ? { ...ui, owl: { text: talk.words } } : ui}
+            ui={withOwl && (!soundOn || grown) && !ui.owl && talk.words ? { ...ui, owl: { text: talk.words } } : ui}
             mode={mode}
             level={HARD[mode.level]}
-            pictures={{ ...pictures.sets?.[mode.look], owl: pictures.owl }}
-            me={pictures.me}
-            them={pictures[mode.who]}
-            names={[BOYS[me], mode.who === 'dino' ? 'Dino' : BOYS[me === 'amari' ? 'askia' : 'amari']]}
+            pictures={{ ...pictures.sets?.[mode.look], owl: grown ? pictures.sets?.classic.bn : pictures.owl }}
+            me={grown ? pictures.sets?.classic.wk : pictures.me}
+            them={grown ? pictures.sets?.classic.bk : pictures[mode.who]}
+            names={
+              grown
+                ? mode.who === 'dino'
+                  ? ['You', 'Computer']
+                  : ['White', 'Black']
+                : [BOYS[me], mode.who === 'dino' ? 'Dino' : BOYS[me === 'amari' ? 'askia' : 'amari']]
+            }
             onUndo={() => act('undo')}
             onHint={() => act('hint')}
             onKeep={() => act('keep')}

@@ -20,9 +20,13 @@ export const PLAYERS = Object.freeze([
   }),
 ]);
 
+// The grown-ups have a games room of their own, with their own saves. They are not on the list of children.
+export const GROWN = Object.freeze({ id: 'family', name: 'Games Room', view: 'room' });
+export const isGrown = (playerId) => playerId === GROWN.id;
+
 export const ACTIVE_PLAYER_KEY = 'amari_discovery_active_player';
 
-export const getPlayer = (id) => PLAYERS.find((player) => player.id === id) || null;
+export const getPlayer = (id) => [...PLAYERS, GROWN].find((player) => player.id === id) || null;
 
 export const playerStorageKey = (playerId, key) => `${getPlayer(playerId)?.id || 'amari'}_${key}`;
 

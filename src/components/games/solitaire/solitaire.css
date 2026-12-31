@@ -1,0 +1,287 @@
+/* A walnut tray, lined with leather, and cards of heavy paper. */
+.sc-table {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border-radius: clamp(14px, 2.6vmin, 24px);
+  border: clamp(6px, 1.3vmin, 12px) solid #5d3a25;
+  border-image: none;
+  background: var(--grit), radial-gradient(90% 100% at 40% 25%, #8a6248, #6d4a35 55%, #543625);
+  box-shadow:
+    inset 0 0 0 1.5px #c49a5a,
+    inset 0 3px 18px #26140880,
+    inset 0 0 60px #2614084d,
+    0 2px 1px #f9efe4,
+    8px 18px 34px #4a2f1a5c;
+  touch-action: none;
+}
+.sc-spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: var(--cw);
+  height: var(--ch);
+  border-radius: calc(var(--cw) * 0.085);
+  background: #3b211233;
+  box-shadow:
+    inset 0 0 0 1.5px #d6ae6c8a,
+    inset 0 3px 8px #2412086b;
+}
+.sc-home svg {
+  width: 46%;
+  opacity: 0.42;
+  filter: drop-shadow(0 1px 0 #e6c08840);
+}
+.sc-stock:not([data-empty]) {
+  background: none;
+  box-shadow: none;
+}
+.sc-stock svg {
+  width: 40%;
+  height: auto;
+  color: #ecd3a4;
+  stroke-width: 1.8;
+}
+.sc-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--cw);
+  height: var(--ch);
+  perspective: 900px;
+  pointer-events: none;
+  will-change: transform;
+}
+.sc-card[data-free] {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.sc-card > span {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  transform-style: preserve-3d;
+  transition: transform 0.28s;
+}
+.sc-card[data-up] > span {
+  transform: rotateY(0);
+}
+.sc-card b,
+.sc-card u {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--cw) * 0.085);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    0 0 0 0.8px #a08a6f8c,
+    0 1.5px 3px #2614086e;
+}
+.sc-card:not([data-up]) u {
+  box-shadow: 0 0 0 0.8px #a08a6fb3;
+}
+.sc-card b {
+  background: linear-gradient(150deg, #fdf8f0, #f2e8da);
+}
+.sc-card u {
+  transform: rotateY(180deg);
+  background: var(--back) center / 100% 100%;
+}
+.sc-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--serif);
+  font-weight: 600;
+  pointer-events: none;
+}
+.sc-card[data-held] {
+  cursor: grabbing;
+}
+.sc-card[data-held] b {
+  box-shadow:
+    0 0 0 0.8px #a08a6f8c,
+    0 14px 24px #1c0d0480;
+}
+.sc-card[data-shine] b,
+.sc-card[data-here] b,
+.sc-spot[data-shine]::after {
+  box-shadow:
+    0 0 0 3px #f0c36a,
+    0 0 18px 4px #ffd98a;
+  animation: sc-shine 1.1s ease-in-out infinite alternate;
+}
+.sc-spot[data-shine]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.sc-card:focus-visible {
+  outline: 3px solid #f0c36a;
+  outline-offset: 2px;
+  border-radius: calc(var(--cw) * 0.085);
+}
+.sc-side {
+  width: clamp(210px, 21vw, 290px);
+}
+.sc-side .fs-name {
+  padding: 6px 0;
+}
+.sc-talk {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-content: end;
+}
+.sc-side .fs-words {
+  grid-template-columns: 1fr auto;
+}
+.sc-side .fs-words > svg {
+  display: none;
+}
+/* The first page: the cards on the left, what he chooses on the right. */
+.sc-first .sc-table {
+  flex: none;
+  width: calc(100% - min(47%, 620px) - clamp(12px, 2.6vw, 40px) - 10px);
+}
+@media (max-aspect-ratio: 1/1) {
+  .sc-game > main {
+    flex-direction: column;
+  }
+  .sc-side {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    width: auto;
+  }
+  .sc-side .fs-name {
+    display: none;
+  }
+  .sc-side .fs-facts {
+    display: flex;
+    gap: 20px;
+    padding: 0 18px;
+  }
+  .fs-facts div {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 58px;
+  }
+  .sc-side .fs-facts div + div {
+    padding-left: 20px;
+    border-top: 0;
+    border-left: 1px solid #d8c9ba;
+  }
+  .sc-side .fs-facts dt {
+    font-size: 14px;
+  }
+  .sc-side .fs-facts dd {
+    font-size: 18px;
+  }
+  .sc-side .fs-tools button {
+    padding: 0 22px;
+  }
+  .sc-talk,
+  .sc-finish {
+    grid-column: 1 / -1;
+  }
+  .sc-talk {
+    order: -1;
+  }
+  .sc-first .sc-table {
+    width: 100%;
+    flex: 0 0 40%;
+  }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .sc-game .little-focus-header {
+    min-height: 52px;
+  }
+  .sc-first .sc-table {
+    width: 41%;
+  }
+  .sc-side {
+    width: 168px;
+    gap: 6px;
+  }
+  .sc-side .fs-name,
+  .sc-side .fs-facts div:first-child {
+    display: none;
+  }
+  .sc-side .fs-facts {
+    padding: 0 12px;
+  }
+  .sc-side .fs-facts div {
+    min-height: 32px;
+    font-size: 15px;
+  }
+  .sc-side .fs-facts dd {
+    font-size: 16px;
+  }
+  .sc-side .fs-facts div:nth-child(2) {
+    border: 0;
+  }
+  .sc-side .fs-tools button {
+    min-height: 48px;
+    font-size: 16px;
+    gap: 5px;
+  }
+  .sc-side .fs-words {
+    padding: 8px 10px;
+  }
+  .sc-side .fs-words p {
+    font-size: 14px;
+  }
+  .sc-finish {
+    min-height: 48px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 480px) {
+  .sc-game > main {
+    gap: 8px;
+    padding: 8px;
+  }
+  .sc-side .fs-facts {
+    gap: 12px;
+    padding: 0 12px;
+  }
+  .sc-side .fs-facts div + div {
+    padding-left: 12px;
+  }
+  .sc-side .fs-facts div:first-child {
+    display: none;
+  }
+  .sc-side .fs-facts div:nth-child(2) {
+    padding: 0;
+    border: 0;
+  }
+  .sc-side .fs-tools button {
+    padding: 0 13px;
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-card > span {
+    transition: none;
+  }
+  .sc-card[data-shine] b,
+  .sc-card[data-here] b,
+  .sc-spot[data-shine]::after {
+    animation: none;
+  }
+}
+@keyframes sc-shine {
+  from {
+    box-shadow:
+      0 0 0 2px #e3b45c,
+      0 0 6px 1px #ffd98a80;
+  }
+}

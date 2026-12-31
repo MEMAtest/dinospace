@@ -1,7 +1,8 @@
 import { SoundToggle } from '../shared/index.jsx';
 import astronautCrew from '../../assets/landing/amari-crew.webp';
 import askiaExplorer from '../../assets/little/askia-detective.webp';
-import { PLAYERS } from '../../data/players.js';
+import { GROWN, PLAYERS } from '../../data/players.js';
+import door from '../../assets/room/door.webp';
 import { LITTLE_LINES } from '../../data/littleGames.js';
 import './introScreen.css';
 
@@ -20,6 +21,9 @@ const IntroScreen = ({
     <div className="discovery-intro-planet discovery-intro-planet--saturn" aria-hidden="true" />
     <div className="absolute bottom-[-18%] left-[-8%] h-[38%] w-[116%] rounded-[50%] border-t-4 border-purple-300/35 bg-gradient-to-b from-indigo-600/60 to-fuchsia-950/90" />
 
+    <button type="button" className="discovery-intro-room" onClick={() => { playSfx('click'); onChoosePlayer(GROWN.id); }} aria-label="Games Room, for grown-ups">
+      <img src={door} alt="" draggable={false} /><span>Games Room</span>
+    </button>
     <div className="absolute right-4 top-4 z-30 sm:right-8 sm:top-8">
       <SoundToggle soundOn={soundOn} onToggle={onToggleSound} />
     </div>

@@ -17,6 +17,7 @@ import SudokuBig from '../sudoku/SudokuBig.jsx';
 import SudokuPeek from '../sudoku/SudokuPeek.jsx';
 import { LEVELS, readBig, keepGame, writeBig } from '../sudoku/sudokuPlan.js';
 import PlayMenu from './PlayMenu.jsx';
+import { isGrown } from '../../../data/players.js';
 import { readModes, writeMode } from './playModes.js';
 import { MENU, SAY, TABLE_LINES } from './tableWords.js';
 import { boardIds, createTableWorld } from './tableWorld.js';
@@ -35,6 +36,12 @@ const BIG = `data:image/svg+xml,${encodeURIComponent(
 const MARKS = `data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='a' x2='1' y2='1'><stop stop-color='#efcf8f'/><stop offset='.5' stop-color='#b98a43'/><stop offset='1' stop-color='#8a5f22'/></linearGradient><linearGradient id='b' x2='1' y2='1'><stop stop-color='#fffaf0'/><stop offset='1' stop-color='#d3bf9f'/></linearGradient></defs><g fill='none' stroke-width='13' stroke-linecap='round'><circle cx='66' cy='64' r='20' stroke='#8d765a'/><circle cx='66' cy='62' r='20' stroke='url(#b)'/><path d='M14 16L48 50M48 16L14 50' stroke='#6d4a18'/><path d='M14 14L48 48M48 14L14 48' stroke='url(#a)'/></g></svg>`,
 )}`;
+const mark = (inner) =>
+    `data:image/svg+xml,${encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='a' x2='1' y2='1'><stop stop-color='#efcf8f'/><stop offset='.5' stop-color='#b98a43'/><stop offset='1' stop-color='#8a5f22'/></linearGradient><linearGradient id='b' x2='1' y2='1'><stop stop-color='#fffaf0'/><stop offset='1' stop-color='#d3bf9f'/></linearGradient></defs><g fill='none' stroke-width='15' stroke-linecap='round'>${inner}</g></svg>`,
+    )}`,
+  CROSS = mark(`<path d='M27 29L73 75M73 29L27 75' stroke='#6d4a18'/><path d='M27 26L73 72M73 26L27 72' stroke='url(#a)'/>`),
+  RING = mark(`<circle cx='50' cy='53' r='27' stroke='#8d765a'/><circle cx='50' cy='50' r='27' stroke='url(#b)'/>`);
 const ARROWS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: 'up', ArrowDown: 'down' };
 
 function Game(props) {
@@ -75,7 +82,8 @@ function Game(props) {
     [touches, setTouches] = useState(0),
     [off, setOff] = useState(null),
     [map, setMap] = useState(false);
-  const talk = useTalk(soundOn);
+  const grown = isGrown(playerId),
+    talk = useTalk(soundOn && !grown);
 
   useEffect(() => {
     onPhaseChange?.('play');
@@ -305,7 +313,7 @@ function Game(props) {
 
   const owlSays = (
     <OwlTalk
-      picture={faces[2]}
+      picture={grown ? CROSS : faces[2]}
       owl={ui.owl ?? (!soundOn && talk.words ? { text: talk.words } : null)}
       onOwl={() => {
         touched();
@@ -315,8 +323,9 @@ function Game(props) {
       onKeep={() => act('keep')}
     />
   );
-  const names = [BOYS[playerId] ?? 'You', mode.who === 'dino' ? LANDS[land].row.name : playerId === 'askia' ? 'Amari' : 'Askia'];
-  const [mine, theirs] = [faces[3], faces[mode.who === 'dino' ? 0 : 1]];
+  const boys = [BOYS[playerId] ?? 'You', mode.who === 'dino' ? LANDS[land].row.name : playerId === 'askia' ? 'Amari' : 'Askia'];
+  const names = !grown ? boys : mode.who === 'dino' ? ['You', 'Computer'] : ['Crosses', 'Rings'];
+  const [mine, theirs] = grown ? [CROSS, RING] : [faces[3], faces[mode.who === 'dino' ? 0 : 1]];
 
   return (
     <div
@@ -338,7 +347,7 @@ function Game(props) {
             ))}
           </p>
         )}
-        {!(fine && !row) && (
+        {!(fine && !row) && !grown && (
           <button type="button" className="gt-here" onClick={showMap} aria-label={`${LANDS[land].name}. Open the map`}>
             <img src={LANDS[land].icon} alt="" draggable={false} />
             <LandStars n={ui.stars[land]} />
@@ -381,8 +390,8 @@ function Game(props) {
             games={
               row
                 ? [
-                    { id: 'dino', name: 'Computer', picture: faces[0] },
-                    { id: 'friend', name: 'Two players', picture: faces[1] },
+                    { id: 'dino', name: 'Computer', picture: grown ? RING : faces[0] },
+                    { id: 'friend', name: 'Two players', picture: grown ? [CROSS, RING] : faces[1] },
                   ]
                 : [
                     { id: 'junior', name: 'Junior', picture: FOUR },
@@ -407,9 +416,10 @@ function Game(props) {
               playSfx?.('tap');
               onMode({ help });
             }}
-            owl={faces[2]}
+            helpNames={grown ? ['Helps me', 'On my own'] : undefined}
+            owl={grown ? CROSS : faces[2]}
             looks={
-              row
+              row && !grown
                 ? [
                     { id: 'classic', name: 'Brass and ivory', picture: MARKS },
                     { id: 'toy', name: 'Toys', picture: '/art/things/rocket.webp' },
@@ -445,9 +455,10 @@ function Game(props) {
               face: n === 1 ? mine : theirs,
               now: ui.turn === n && !ui.end,
               thinking: n === 2 && mode.who === 'dino' && ui.turn === 2 && !ui.end,
-              extra: ui.faces[n - 1]
-                ? [<img key="mark" className="ct-mark" src={ui.faces[n - 1]} alt="" draggable={false} />]
-                : [],
+              extra:
+                ui.faces[n - 1] && !grown
+                  ? [<img key="mark" className="ct-mark" src={ui.faces[n - 1]} alt="" draggable={false} />]
+                  : [],
               extraName: n === 1 ? 'crosses' : 'rings',
             }))}
           >
@@ -463,8 +474,8 @@ function Game(props) {
           <EndCard
             faces={ui.how === 'draw' ? [mine, theirs] : [ui.how === 'dino' || ui.turn === 2 ? theirs : mine]}
             title={ui.how === 'draw' ? 'A draw!' : `${names[ui.how === 'dino' || ui.turn === 2 ? 1 : 0]} wins!`}
-            again={ui.opened === null ? 'Play again' : 'New land!'}
-            onAgain={ui.opened === null ? next : showMap}
+            again={ui.opened === null || grown ? 'Play again' : 'New land!'}
+            onAgain={ui.opened === null || grown ? next : showMap}
             onHome={() => onPlaying(false)}
           />
         )}

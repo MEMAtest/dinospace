@@ -13,7 +13,7 @@ export const PHASE_SOUNDS = Object.freeze({
   3: Object.freeze(['j', 'v', 'w', 'x', 'y', 'z', 'zz', 'qu', 'ch', 'sh', 'th', 'ng', 'nk', 'ai', 'ee', 'igh', 'oa', 'oo', 'ar', 'or', 'ur', 'ow', 'oi', 'ear', 'air', 'er']),
 });
 
-export const BONUS_GAME_IDS = Object.freeze(['hangman', 'spot', 'tictactoe', 'chess', 'sudoku']);
+export const BONUS_GAME_IDS = Object.freeze(['hangman', 'spot', 'tictactoe', 'chess', 'sudoku', 'solitaire', 'crossword']);
 
 const DEFAULT_PROFILE = Object.freeze({
   version: 1,

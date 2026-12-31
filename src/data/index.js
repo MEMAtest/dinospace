@@ -1017,6 +1017,8 @@ export const GAME_LABELS = {
   jigsaws: 'Jigsaws',
   dinopark: 'Dino Park',
   sudoku: 'Sudoku',
+  solitaire: 'Solitaire',
+  crossword: 'Crossword',
   codecadets: 'Code Cadets',
   spaceexplorer: 'Space Explorer',
   artstudio: 'Art Studio',

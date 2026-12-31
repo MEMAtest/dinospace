@@ -1,0 +1,574 @@
+/* Tiles of pale stone and slate, let into a walnut frame. */
+.cw-place {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+.cw-frame {
+  padding: clamp(6px, 1.5vmin, 13px);
+  border-radius: clamp(10px, 2vmin, 18px);
+  background: linear-gradient(135deg, #7a4f34, #56351f 45%, #6d4329 70%, #492b19);
+  box-shadow:
+    inset 0 2px 1px #b98a62,
+    inset 0 -3px 5px #2a160a99,
+    0 3px 3px #8a705a55,
+    8px 20px 36px #4a2f1a5c;
+}
+.cw-board {
+  display: grid;
+  gap: 1.5px;
+  padding: 2px;
+  border-radius: 4px;
+  background: #ad9883;
+  box-shadow:
+    0 0 0 1.5px #c49a5a,
+    inset 0 2px 8px #3a241266;
+}
+.cw-board > * {
+  min-width: 0;
+  min-height: 0;
+  width: calc(var(--c) - 1.5px);
+  height: calc(var(--c) - 1.5px);
+}
+.cw-board i {
+  border-radius: calc(var(--c) * 0.06);
+  background: linear-gradient(145deg, #63524690, #4a3c33);
+  background-color: #574840;
+  box-shadow:
+    inset 0 1px 1px #8d7a6b,
+    inset 0 -1.5px 2px #2a1e17a0;
+}
+.cw-board button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: calc(var(--c) * 0.09);
+  background: linear-gradient(145deg, #f7f0e8, #ebe1d6);
+  box-shadow:
+    inset 0 1.5px 1px #fffdf9,
+    inset 0 -2px 2px #b7a28d8c;
+  font-size: calc(var(--c) * 0.6);
+  line-height: 1;
+  opacity: 1 !important;
+}
+.cw-board small {
+  position: absolute;
+  left: 8%;
+  top: 5%;
+  font-size: max(8px, calc(var(--c) * 0.23));
+  font-weight: 600;
+  line-height: 1;
+  color: #715d49;
+}
+.cw-board b {
+  font-weight: 600;
+  translate: 0 calc(var(--c) * 0.05);
+  text-shadow: 0 1px 0 #fffaf2;
+  animation: cw-in 0.16s ease-out;
+}
+.cw-board [data-line] {
+  background: linear-gradient(145deg, #f3e2bf, #e8cf9d);
+}
+.cw-board [data-at] {
+  background: linear-gradient(145deg, #dcb067, #bf8d43);
+  box-shadow:
+    0 0 0 1.5px #8f6a32,
+    inset 0 2px 2px #f3d9a8,
+    inset 0 -2px 3px #7a541f80;
+}
+.cw-board [data-at] small {
+  color: #40270a;
+}
+.cw-board [data-told] b {
+  color: #8c5913;
+}
+.cw-board [data-at][data-told] b {
+  color: #40270a;
+}
+.cw-board [data-wrong] b {
+  color: #b02a1b;
+}
+.cw-board [data-wrong] {
+  background: linear-gradient(145deg, #efcdbf, #dfae9c);
+}
+.cw-board [data-done] {
+  animation: cw-done 0.5s ease-in-out backwards;
+}
+/* For the little ones: only the tiles, on a slab of stone. */
+.cw-frame[data-junior] {
+  padding: clamp(12px, 3vmin, 26px);
+  border-radius: clamp(20px, 4vmin, 34px);
+}
+[data-junior] .cw-board {
+  gap: clamp(3px, 0.8vmin, 6px);
+  background: none;
+  box-shadow: none;
+}
+[data-junior] .cw-board i {
+  visibility: hidden;
+}
+[data-junior] .cw-board button {
+  border-radius: calc(var(--c) * 0.16);
+  box-shadow:
+    inset 0 2px 1px #fffdf9,
+    inset 0 -3px 3px #b7a28d8c,
+    0 3px 5px #2a160a80;
+}
+[data-junior] .cw-board [data-line] {
+  background: linear-gradient(145deg, #ffefc4, #f6d58c);
+}
+[data-junior] .cw-board [data-at] {
+  background: linear-gradient(145deg, #ffd873, #f0b13a);
+  box-shadow:
+    0 0 0 4px #fff3cf,
+    0 0 18px #ffd873;
+}
+/* ---- the panel ---- */
+.cw-side {
+  width: clamp(330px, 41vw, 570px);
+}
+.cw-clue {
+  display: grid;
+  grid-template-columns: 52px 1fr 52px;
+  align-items: center;
+  min-height: 84px;
+  border: 1px solid #d3b987;
+  border-radius: 18px;
+  background: linear-gradient(#fbf6ef, #f1e6d6);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 6px 16px #5a3c2224;
+}
+.cw-clue button {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 52px;
+}
+.cw-clue svg {
+  width: 24px;
+  height: 24px;
+  color: #8c6124;
+}
+.cw-clue p {
+  margin: 0;
+  padding: 8px 0;
+  text-align: center;
+  font-size: clamp(18px, 3vmin, 23px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.cw-clue small {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8c6124;
+}
+.cw-clue em {
+  font-style: normal;
+  color: #75604b;
+}
+.cw-lists {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: 100% / 1fr 1fr;
+  gap: 10px;
+}
+.cw-lists section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #d0bfae;
+  border-radius: 16px;
+  background: linear-gradient(#f6efe8, #ebe1d7);
+}
+.cw-lists h3 {
+  margin: 0;
+  padding: 9px 14px 7px;
+  border-bottom: 1px solid #d8c9ba;
+  font: 600 15px/1 var(--serif);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8c6124;
+}
+.cw-lists ol {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 4px 22px;
+  overflow-y: auto;
+  mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent);
+  overscroll-behavior: contain;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: #b9a48f transparent;
+}
+.cw-lists button {
+  display: grid;
+  grid-template-columns: 27px 1fr;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 8px 5px 5px;
+  border-radius: 10px;
+  text-align: left;
+  font-size: 15.5px;
+  line-height: 1.2;
+}
+.cw-lists button b {
+  text-align: center;
+  font-weight: 600;
+  color: #8c6124;
+}
+.cw-lists [data-full] span {
+  color: #8d7a68;
+}
+.cw-lists [data-now] {
+  background: #ead6b0;
+}
+.cw-lists [data-now] span {
+  color: inherit;
+}
+.cw-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.cw-tools span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.cw-tools .cw-not {
+  color: #9a3a1e;
+}
+.cw-tools [data-now] {
+  box-shadow:
+    inset 0 0 0 2px #b0803c,
+    0 0 0 4px #e9c98966;
+}
+.cw-tools .cw-size {
+  padding-right: 12px;
+  border-right: 1px solid #c9b7a4;
+}
+.cw-tools svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.9;
+}
+.cw-tools button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 0 18px 0 14px;
+  border-radius: 24px;
+  background: linear-gradient(#fbf6f0, #f0e6dc);
+  box-shadow:
+    inset 0 0 0 1.5px #b9a48f,
+    0 3px 8px #5a3c2218;
+}
+.cw-tools span + button {
+  margin-left: auto;
+}
+.cw-keys {
+  display: grid;
+  gap: clamp(5px, 1vmin, 8px);
+}
+.cw-keys div {
+  display: flex;
+  justify-content: center;
+  gap: clamp(3px, 0.8vmin, 7px);
+}
+.cw-keys button,
+.cw-letters button {
+  background: linear-gradient(145deg, #f7f0e8, #eae0d6);
+  box-shadow:
+    inset 0 2px 1px #fffdf9,
+    inset 0 -2px 3px #b7a28d80,
+    0 0 0 1px #d3c3b3,
+    0 4px 8px #5a3c2230;
+}
+.cw-keys button {
+  display: grid;
+  place-items: center;
+  flex: 0 1 calc(10% - 5px);
+  min-width: 0;
+  height: clamp(48px, 8.4vmin, 62px);
+  padding: 0;
+  border-radius: 10px;
+  font-size: clamp(20px, 3.6vmin, 27px);
+  font-weight: 600;
+}
+.cw-keys .cw-rub {
+  flex-basis: 16%;
+  background: linear-gradient(145deg, #e6d6c2, #d5c1a8);
+}
+.cw-rub svg {
+  width: 27px;
+  height: 27px;
+  stroke-width: 1.8;
+}
+/* ---- pictures and a few letters ---- */
+.cw-pictures {
+  width: clamp(290px, 36vw, 480px);
+  justify-content: center;
+}
+.cw-big {
+  position: relative;
+  flex: 1;
+  min-height: 90px;
+  max-height: 260px;
+  border: 1px solid #d3b987;
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 35%, #fffaf0, #f0e1c6);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 8px 20px #5a3c222b;
+}
+.cw-big img {
+  position: absolute;
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+  object-fit: contain;
+  animation: cw-pop 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.cw-big svg {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  border-radius: 50%;
+  background: linear-gradient(#b48a4b, #8a6129);
+  color: #fff9ee;
+}
+.cw-all {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+}
+.cw-all button {
+  position: relative;
+  height: clamp(52px, 10vmin, 76px);
+  padding: 5px;
+  border-radius: 14px;
+  background: #f6eee4;
+  box-shadow: inset 0 0 0 1.5px #cdb99f;
+}
+.cw-all img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.cw-all [data-now] {
+  background: #ffeab8;
+  box-shadow: inset 0 0 0 3.5px #dba33c;
+}
+.cw-all [data-ready] img {
+  opacity: 0.55;
+}
+.cw-all svg {
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+  border-radius: 50%;
+  background: #4f8a4a;
+  color: #fff;
+  stroke-width: 4;
+}
+.cw-letters {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(8px, 1.8vmin, 14px);
+}
+.cw-letters[data-n='5'] {
+  grid-template-columns: repeat(5, 1fr);
+}
+.cw-letters[data-n='6'] {
+  grid-template-columns: repeat(3, 1fr);
+}
+.cw-letters[data-n='8'] {
+  grid-template-columns: repeat(4, 1fr);
+}
+.cw-letters button {
+  height: clamp(62px, 13vmin, 104px);
+  border-radius: 18px;
+  font-size: clamp(36px, 7.6vmin, 58px);
+  font-weight: 600;
+  line-height: 1;
+}
+.cw-pictures .fs-tools button {
+  flex: 1;
+}
+/* The first page. */
+.cw-first .cw-place {
+  flex: none;
+  width: calc(100% - min(47%, 620px) - clamp(12px, 2.6vw, 40px) - 10px);
+}
+@media (max-aspect-ratio: 1/1) {
+  .cw-game > main {
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cw-place {
+    flex: 0 0 auto;
+    height: min(100vw - 16px, 45dvh);
+  }
+  .cw-side,
+  .cw-pictures {
+    flex: 1;
+    width: auto;
+  }
+  .cw-clue {
+    min-height: 72px;
+  }
+  .cw-pictures {
+    justify-content: flex-start;
+  }
+  .cw-letters[data-n='6'] {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .cw-first .cw-place {
+    width: 100%;
+    height: 40%;
+  }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .cw-game .little-focus-header {
+    min-height: 50px;
+  }
+  .cw-game > main {
+    padding: 6px 8px;
+  }
+  .cw-first .cw-place {
+    width: 41%;
+  }
+  .cw-side {
+    width: 56vw;
+    gap: 6px;
+  }
+  .cw-lists {
+    display: none;
+  }
+  .cw-clue {
+    flex: 1;
+    min-height: 52px;
+  }
+  .cw-clue p {
+    font-size: 17px;
+  }
+  .cw-tools button {
+    min-height: 44px;
+  }
+  .cw-keys button {
+    height: 44px;
+  }
+  .cw-pictures {
+    width: 50vw;
+    gap: 7px;
+  }
+  .cw-big {
+    min-height: 60px;
+  }
+  .cw-big svg {
+    width: 34px;
+    height: 34px;
+    padding: 7px;
+  }
+  .cw-all button {
+    height: 46px;
+  }
+  .cw-letters[data-n='6'] {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .cw-letters[data-n='8'] {
+    grid-template-columns: repeat(8, 1fr);
+    gap: 5px;
+  }
+  .cw-letters button {
+    height: 54px;
+    font-size: 32px;
+  }
+  .cw-pictures .fs-tools button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 480px) {
+  .cw-game > main {
+    padding: 8px;
+  }
+  .cw-place {
+    height: min(100vw - 16px, 45dvh);
+  }
+  /* No room for lists that can be read: the clue and its arrows are enough. */
+  .cw-side > .cw-lists {
+    display: none;
+  }
+  .cw-side > .cw-clue {
+    flex: 1;
+    max-height: 130px;
+    grid-template-columns: 48px 1fr 48px;
+  }
+  .cw-clue p {
+    font-size: 20px;
+  }
+  .cw-side {
+    justify-content: space-between;
+  }
+  .cw-keys button {
+    height: 54px;
+  }
+  .cw-tools {
+    font-size: 16px;
+    gap: 8px;
+  }
+  .cw-tools button {
+    min-height: 46px;
+    padding: 0 13px 0 10px;
+  }
+  .cw-letters[data-n='6'] {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cw-game * {
+    animation: none !important;
+  }
+}
+@keyframes cw-in {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+@keyframes cw-pop {
+  from {
+    scale: 0.7;
+    opacity: 0;
+  }
+}
+@keyframes cw-done {
+  40% {
+    background: linear-gradient(145deg, #ffe7ad, #e9bf62);
+    translate: 0 -6px;
+  }
+}

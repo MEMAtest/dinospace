@@ -1,18 +1,36 @@
 // How each boy likes to play the board games: against whom, how hard, with the owl or without. No pictures here.
+import { isGrown } from '../../../data/players.js';
+
 const whole = (n, low, high) => Number.isInteger(n) && n >= low && n <= high;
 export const MODES = Object.freeze({
   chess: { who: ['learn', 'dino', 'friend'], levels: 5, looks: ['classic', 'toy'] },
   row: { who: ['dino', 'friend'], levels: 3, looks: ['classic', 'toy'] },
   grid: { who: ['junior', 'big'], levels: 4 },
+  cards: { who: ['junior', 'big'], levels: 2 },
+  words: { who: ['junior', 'big'], levels: 3 },
 });
-export const freshModes = (little) => ({
+// The first time in the games room of the grown-ups.
+const GROWN_UP = Object.freeze({
   v: 1,
-  chess: { who: little ? 'learn' : 'dino', level: 0, help: true, look: 'classic' },
-  row: { who: 'dino', level: 0, help: true, look: little ? 'toy' : 'classic' },
-  grid: { who: 'junior', level: 0, help: true },
+  chess: { who: 'dino', level: 1, help: false, look: 'classic' },
+  row: { who: 'dino', level: 1, help: false, look: 'classic' },
+  grid: { who: 'big', level: 1, help: false },
+  cards: { who: 'big', level: 0, help: true },
+  words: { who: 'big', level: 1, help: false },
 });
-export function mendModes(v, little) {
-  const clean = freshModes(little);
+export const freshModes = (little, id) =>
+  isGrown(id)
+    ? structuredClone(GROWN_UP)
+    : {
+        v: 1,
+        chess: { who: little ? 'learn' : 'dino', level: 0, help: true, look: 'classic' },
+        row: { who: 'dino', level: 0, help: true, look: little ? 'toy' : 'classic' },
+        grid: { who: 'junior', level: 0, help: true },
+        cards: { who: 'junior', level: 0, help: true },
+        words: { who: 'junior', level: 0, help: true },
+      };
+export function mendModes(v, little, id) {
+  const clean = freshModes(little, id);
   if (v?.v !== 1) return clean;
   for (const [game, { who, levels, looks }] of Object.entries(MODES)) {
     const was = v[game],
@@ -34,9 +52,9 @@ const keyOf = (id) => `${id || 'amari'}_board_modes_v1`,
   };
 export function readModes(id, little, storage = store()) {
   try {
-    return mendModes(JSON.parse(storage?.getItem(keyOf(id)) ?? 'null'), little);
+    return mendModes(JSON.parse(storage?.getItem(keyOf(id)) ?? 'null'), little, id);
   } catch {
-    return freshModes(little);
+    return freshModes(little, id);
   }
 }
 export function writeMode(id, little, game, change, storage = store()) {

@@ -49,3 +49,12 @@
 @media (orientation: landscape) and (max-height: 480px) {
   .discovery-intro-age, .discovery-intro-card-label span { display: none; }
 }
+/* The door to the games room of the grown-ups: small and quiet, away from both boys. */
+@font-face { font-family: 'Fine Serif'; src: url('../../assets/fonts/fine-serif-600.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+.discovery-intro-room { position: absolute; left: 16px; top: 16px; z-index: 30; display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 20px 0 5px; border: 1px solid #d3b987; border-radius: 28px; background: linear-gradient(#fbf6ef, #ebdfd0); box-shadow: 0 6px 18px #00083b66, inset 0 1px 0 #fff; color: #2b2119; font: 600 19px/1 'Fine Serif', Georgia, serif; }
+.discovery-intro-room img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; }
+.discovery-intro-room:active { scale: .97; }
+@media (min-width: 641px) { .discovery-intro-room { left: 28px; top: 28px; } }
+@media (max-width: 640px), (max-height: 480px) { .discovery-intro-room { height: 48px; padding-right: 15px; font-size: 16px; } .discovery-intro-room img { width: 38px; height: 38px; } }
+/* Upright on a phone the name of the app is there: only the picture. */
+@media (max-width: 640px) and (orientation: portrait) { .discovery-intro-room { width: 48px; padding: 0 4px; } .discovery-intro-room span { display: none; } }

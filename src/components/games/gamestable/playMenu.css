@@ -75,6 +75,9 @@
   border-radius: 9px;
   background: #fffdf5;
 }
+.pm-games [data-two] {
+  grid-template: 100% / 1fr 1fr;
+}
 .pm-games img {
   width: 100%;
   height: 100%;

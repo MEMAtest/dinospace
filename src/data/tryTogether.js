@@ -28,6 +28,8 @@ export const TOGETHER = Object.freeze({
   chess: 'Set up a real board and play with only the pawns.',
   tictactoe: 'Draw a grid on paper and play three in a row with buttons and coins.',
   sudoku: 'Lay out four kinds of toy so that every line has one of each.',
+  solitaire: 'Sort a real pack of cards into four suits, from the ace up.',
+  crossword: 'Write a word on squared paper and find another one that crosses it.',
   eagleeyes: 'Put five toys on a tray. One of you shuts your eyes while the other takes one away!',
   codecadets: 'Be a robot! Take turns saying forward, turn and jump to each other.',
 });

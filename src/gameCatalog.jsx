@@ -40,6 +40,8 @@ const board = (name) => lazyGame(() => import('./components/games/gamestable/Gam
 const ChessLand = lazyGame(() => import('./components/games/chess/ChessLand.jsx'));
 const SudokuTable = board('SudokuTable');
 const RowTable = board('RowTable');
+const Solitaire = lazyGame(() => import('./components/games/solitaire/Solitaire.jsx'));
+const Crossword = lazyGame(() => import('./components/games/crossword/Crossword.jsx'));
 const WorldQuest = lazyGame(() => import('./components/games/worldquest/WorldQuest.jsx'));
 const StoryStudio = lazyGame(() => import('./components/games/story/StoryStudio.jsx'));
 const Jigsaws = lazyGame(() => import('./components/little/games/jigsaw/Jigsaws.jsx'));
@@ -220,6 +222,28 @@ const GAME_MENU_DEFINITIONS = [
     color: 'bg-gradient-to-br from-blue-500 to-indigo-800',
     category: 'Quick Think',
     component: ChessLand,
+    little: true,
+    ownsScreen: true,
+  },
+  {
+    id: 'solitaire',
+    title: 'Solitaire',
+    desc: 'Red on black, black on red, and every card goes home!',
+    color: 'bg-gradient-to-br from-amber-500 to-rose-700',
+    category: 'Quick Think',
+    badge: 'NEW',
+    component: Solitaire,
+    little: true,
+    ownsScreen: true,
+  },
+  {
+    id: 'crossword',
+    title: 'Crossword',
+    desc: 'Look at the picture and build the word!',
+    color: 'bg-gradient-to-br from-teal-500 to-indigo-700',
+    category: 'Words',
+    badge: 'NEW',
+    component: Crossword,
     little: true,
     ownsScreen: true,
   },

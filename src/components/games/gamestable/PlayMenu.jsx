@@ -12,6 +12,7 @@ export default function PlayMenu({
   level = 0,
   onLevel,
   help = null,
+  helpNames = ['Owl helps', 'On my own'],
   onHelp,
   owl,
   looks = null,
@@ -25,18 +26,20 @@ export default function PlayMenu({
   return (
     <section className="pm" aria-label={title}>
       <h2>{title}</h2>
-      <div className="pm-games" role="group" aria-label="What to play" data-n={games.length}>
-        {games.map(({ id, name, picture }) => (
-          <button key={id} type="button" aria-pressed={id === value} onClick={() => onGame(id)}>
-            {/* Four pictures make a little board. */}
-            <i data-four={Array.isArray(picture) || undefined}>
-              {picture && [picture].flat().map((src) => <img key={src} src={src} alt="" draggable={false} />)}
-            </i>
-            <b>{name}</b>
-            {id === value && <Check aria-hidden="true" />}
-          </button>
-        ))}
-      </div>
+      {games.length > 0 && (
+        <div className="pm-games" role="group" aria-label="What to play" data-n={games.length}>
+          {games.map(({ id, name, picture }) => (
+            <button key={id} type="button" aria-pressed={id === value} onClick={() => onGame(id)}>
+              {/* Four pictures make a little board, two stand side by side. */}
+              <i data-four={picture?.length === 4 || undefined} data-two={picture?.length === 2 || undefined}>
+                {picture && [picture].flat().map((src) => <img key={src} src={src} alt="" draggable={false} />)}
+              </i>
+              <b>{name}</b>
+              {id === value && <Check aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
+      )}
       {levels && (
         <div className="pm-levels" role="group" aria-label="How hard">
           {levels.map((name, i) => (
@@ -56,7 +59,7 @@ export default function PlayMenu({
           {help !== null && (
             <button type="button" className="pm-owl" role="switch" aria-checked={help} onClick={() => onHelp(!help)}>
               {owl && <img src={owl} alt="" draggable={false} />}
-              <b>{help ? 'Owl helps' : 'On my own'}</b>
+              <b>{helpNames[help ? 0 : 1]}</b>
               <i aria-hidden="true" />
             </button>
           )}

@@ -1,20 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
-import {
-  Check,
-  Clock,
-  Eraser,
-  Home,
-  Lightbulb,
-  NotebookPen,
-  Pencil,
-  Play,
-  Trophy,
-  Undo2,
-  Volume2,
-  VolumeX,
-  X,
-} from 'lucide-react';
+import { Check, Clock, Eraser, Lightbulb, NotebookPen, Pencil, Undo2, Volume2, VolumeX, X } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
+import DoneCard from '../../shared/fine/DoneCard.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
 import { LEVELS, clock } from './sudokuPlan.js';
 import { SEES, clashesIn, colOf, rowOf } from './sudokuSolve.js';
@@ -190,31 +177,16 @@ export default function SudokuBig({ playerId, level, help, soundOn, onToggleSoun
           </div>
         </aside>
         {end && (
-          <section className="sb-end" aria-label="Finished">
-            <Trophy aria-hidden="true" />
-            <h2>{end.record ? 'A new best time!' : 'Well done!'}</h2>
-            <dl>
-              <div>
-                <dt>{LEVELS[level]}</dt>
-                <dd>{clock(end.secs)}</dd>
-              </div>
-              <div>
-                <dt>Best</dt>
-                <dd>{clock(end.best)}</dd>
-              </div>
-              <div>
-                <dt>Solved</dt>
-                <dd>{end.done}</dd>
-              </div>
-            </dl>
-            <button type="button" className="sb-again" onClick={table.again}>
-              <Play aria-hidden="true" />
-              Another one
-            </button>
-            <button type="button" className="sb-home" onClick={onHome} aria-label="Choose another game">
-              <Home aria-hidden="true" />
-            </button>
-          </section>
+          <DoneCard
+            title={end.record ? 'A new best time!' : 'Well done!'}
+            facts={[
+              [LEVELS[level], clock(end.secs)],
+              ['Best', clock(end.best)],
+              ['Solved', end.done],
+            ]}
+            onAgain={table.again}
+            onHome={onHome}
+          />
         )}
       </main>
     </div>

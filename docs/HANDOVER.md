@@ -584,6 +584,15 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v267: a games room for the grown-ups, Solitaire and Crossword
+
+- **Games room:** the small ivory door on the first page. It is a third player, `GROWN` (`family`) in `data/players.js`: not one of the children, with saves of its own (`family_*`), and without stars, stickers, bedtime or the owl's voice. `room/GamesRoom.jsx` is the lobby and opens the five games; `room/roomPlan.js` (pure) knows the game of the day: a crossword one day, cards the next, kept apart from the game he has begun.
+- **Photographs** of the lobby and the court cards are our own, taken of our own 3D models: `scripts/room-photos/take.mjs`, then `cwebp` into `src/assets/room` and `src/assets/cards`.
+- **Solitaire** (`games/solitaire/`): `cardRules.js` the rules, `cardSolve.js` finds a way to the end (in `workers/cardSolver.worker.js`), `cardBank.js` deals that can be won (`scripts/make-card-bank.mjs`), `solitairePlan.js` saves and hints, `cardLayout.js` where cards lie, `CardTable.jsx` the table and his finger. Junior has four columns and cards from one to six.
+- **Crossword** (`games/crossword/`): `clueBook.js` all clues, written for this game (British). `gridBank.js` 60 of each size (`scripts/make-crosswords.mjs`; run it again after a word changes). Junior makes its grid from the painted things (`juniorGrid.js`), says the word and gives a few letters.
+- **Shared look:** `components/shared/fine/`: `FineTop` (the bar), `DoneCard` (a puzzle is solved), `fineTop.css` (page, side panel, buttons).
+- Both games are on Amari's Think shelf. Askia's shelf has not got them.
+
 ## v266: board games of stone, brass and ivory
 
 - **The fine look** is in `src/components/shared/fine/`: `carve.js` (turned and carved shapes), `stuff.js` (colours, stone, the photographer's room, materials, `ROOM` light), `slabs.js` (brass frame, letters on a board, plaster table), `fine.css` (everything inside `data-fine` wears ivory and brass) and the letters `assets/fonts/fine-serif-600.woff2` (Source Serif 4, open licence).
