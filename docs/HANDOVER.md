@@ -584,6 +584,17 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v271: the brothers, the streets and the cars are sculpted
+
+The shapes that were put together from balls, boxes and tubes are now sculpted offline, the same way as the heads of Funny Faces, and packed as small data files. At run time nothing is calculated; only colours are chosen.
+
+- **The tools** (`scripts/face-heads/clay.mjs` and `bakery.mjs`): signed distance fields, then a mesh with its zones. `shared/sculpted.js` opens the data: `shelf(shapes)` gives `(name, colours, snow)`. A zone with the colour `null` is left out (a hat instead of hair), `snow` whitens what looks up.
+- **The boys** (`scripts/kids/bake.mjs` → `worldquest/kidShapes.data.js`): heads like the two on the first screen, rounded clothes, hands that hold. `crewModels.js` (`buildKid`) and `time/dayKids.js` dress them; every game with the boys uses one of these two. A new outfit is colours plus `addPart`, not new shapes.
+- **Rescue Street** (`scripts/street/bake.mjs` → `rescue/streetShapes.data.js`): fire engine, houses, trees, hills.
+- **The garage** (`scripts/garage/bake.mjs` → `garage/carShapes.data.js`): four cars in six panels each, so that every panel can still be built and painted. Car Town's garage, Dino Rescue's jeep and the race use the same ones.
+  Every panel is the same smooth body, cut along clean lines (`trims` in `clay.mjs`), never carved one by one: that leaves torn edges. Stickers are small nets that lie on the body (`stickers` in `scripts/garage/cars.mjs`).
+- **To change a shape**: edit it, run its `bake.mjs <name>`, look at it in the game. Never edit a `*.data.js` by hand.
+
 ## v270: Funny Faces made anew
 
 What v269 says about privacy, the camera, two people and measuring a face still holds. Masks, face paint and the maker are gone; old saves open, and `mine` stays in them untouched.

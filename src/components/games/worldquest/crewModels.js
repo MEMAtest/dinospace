@@ -1,4 +1,5 @@
 import { Group, MeshStandardMaterial, SphereGeometry, TorusGeometry } from 'three';
+import { kidPart } from './kidShapes.js';
 import { INK, TAU } from './questKit.js';
 
 export const wheel = (k, g, x, z, r, tyre = '#37405c', hub = '#ffcf2e') => {
@@ -42,58 +43,57 @@ const glass = (k, g, [x, y, z], [w, h, d]) => {
   return m;
 };
 
-// The explorers. Amari is taller, Askia is smaller, and Pip is their robot.
-const KIDS = {
-  amari: { skin: '#8d5738', hair: '#1d1620', suit: '#ff7a2e', trim: '#ffffff', size: 1 },
-  askia: { skin: '#9a6242', hair: '#1d1620', suit: '#22b5a4', trim: '#ffffff', size: 0.84 },
-};
-function face(k, g, { skin, hair }, y) {
-  k.egg(g, skin, [0, y, 0], [0.72, 0.74, 0.7]);
-  k.egg(g, hair, [-0.07, y + 0.14, 0], [0.74, 0.62, 0.75]);
-  for (let i = 0; i < 9; i += 1) {
-    const a = -1.5 + i * 0.375;
-    k.ball(g, 0.1, hair, 0.12, y + 0.29 - Math.abs(a) * 0.04, a * 0.2);
-  }
-  for (let i = 0; i < 12; i += 1) {
-    const a = (i / 12) * TAU,
-      r = 0.2 + (i % 2) * 0.09;
-    k.ball(g, 0.1, hair, Math.cos(a) * r - 0.06, y + 0.42 - (i % 2) * 0.07, Math.sin(a) * r);
-  }
-  k.eyes(g, 0.31, y + 0.02, 0.135, 0.085);
-  k.smile(g, 0.09, 0.345, y - 0.13, '#5b2b1c');
-  for (const s of [-1, 1]) {
-    k.egg(g, skin, [0, y - 0.02, s * 0.36], [0.16, 0.2, 0.1]);
-    k.egg(g, '#c9705a', [0.27, y - 0.11, s * 0.22], [0.08, 0.08, 0.1]);
-  }
-  k.egg(g, skin, [0.36, y - 0.05, 0], [0.09, 0.08, 0.1]);
-}
+// The explorers, sculpted (scripts/kids). Amari is taller, Askia is smaller, and Pip is their robot.
+export const SKIN = { amari: '#8d5738', askia: '#9a6242' };
+const suit = (who, top) => ({
+  top,
+  legs: top,
+  lace: top,
+  skin: SKIN[who],
+  collar: '#ffffff',
+  belt: '#ffffff',
+  cuff: '#ffffff',
+  shoe: '#ffffff',
+  sole: '#ffcf2e',
+});
+const SUITS = { amari: suit('amari', '#ff7a2e'), askia: suit('askia', '#22b5a4') };
+// One sculpted part, hung in `g`.
+export const addPart = (k, g, name, colours, [x, y, z] = [0, 0, 0]) => k.put(g, kidPart(name, colours), '#ffffff', x, y, z);
+// `sitting`: true at a wheel, 'along' when somebody else drives.
 export function buildKid(k, who, sitting = false) {
   const g = new Group(),
-    look = KIDS[who],
-    { suit, trim, skin } = look;
+    look = SUITS[who];
   if (sitting) {
-    k.egg(g, suit, [0, 0.2, 0], [0.52, 0.62, 0.62]);
-    k.hoop(g, 0.2, 0.055, trim, 0, 0.46, 0).rotation.x = Math.PI / 2;
-    face(k, g, look, 0.78);
+    // He holds the wheel. His legs are down in the car.
+    addPart(k, g, 'torso', { ...look, legs: null }, [0, -0.57, 0]);
+    for (const s of [-1, 1]) {
+      const along = sitting === 'along',
+        arm = addPart(k, g, `${along ? 'arm' : 'hold'}-${s > 0 ? 'right' : 'left'}`, look, [0, 0.38, s * 0.24]);
+      // Down beside him, a little to the front.
+      if (along) arm.rotation.z = 0.5;
+    }
+    addPart(k, g, `${who}-head`, {}, [0, 0.8, 0]);
     return g;
   }
-  k.egg(g, suit, [0, 0.72, 0], [0.52, 0.72, 0.62]);
-  k.box(g, 0.12, 0.16, 0.2, trim, 0.23, 0.78, 0, 0.04);
-  k.egg(g, '#ffcf2e', [0.3, 0.8, 0], [0.06, 0.1, 0.1]);
-  k.hoop(g, 0.2, 0.055, trim, 0, 1.03, 0).rotation.x = Math.PI / 2;
-  k.hoop(g, 0.255, 0.045, trim, 0, 0.56, 0).rotation.x = Math.PI / 2;
+  addPart(k, g, 'torso', look);
+  k.egg(g, '#ffcf2e', [0.215, 0.86, 0], [0.05, 0.13, 0.13]);
   for (const s of [-1, 1]) {
     const leg = k.part(g, [0, 0.48, s * 0.15], ['z', 0.4, 6, s > 0 ? 0 : Math.PI]);
     leg.userData.leg = true;
-    k.limb(leg, suit, [0, 0, 0], [0, -0.28, 0], 0.115);
-    k.egg(leg, trim, [0.05, -0.4, 0], [0.36, 0.2, 0.24]);
-    const arm = k.part(g, [0, 0.94, s * 0.27], ['x', 0.5, 5, s > 0 ? 0 : 0.6]);
+    addPart(k, leg, 'leg', look);
+    const arm = k.part(g, [0, 0.95, s * 0.24], ['x', 0.5, 5, s > 0 ? 0 : 0.6]);
     arm.userData.arm = s;
-    k.limb(arm, suit, [0, 0, 0], [0.05, -0.24, s * 0.17], 0.09);
-    k.ball(arm, 0.1, skin, 0.07, -0.34, s * 0.23);
+    addPart(k, arm, s > 0 ? 'arm-right' : 'arm-left', look);
   }
-  face(k, g, look, 1.35);
+  addPart(k, g, `${who}-head`, {}, [0, 1.38, 0]);
   return g;
+}
+// A builder's or a fireman's hat on a boy who sits.
+export function hardHat(k, kid, colour, badge) {
+  const h = k.ball(kid, 0.47, colour, -0.02, 1.1, 0);
+  h.scale.set(1, 0.62, 1);
+  k.drum(kid, 0.54, 0.56, 0.06, colour, 0.02, 1.07, 0, 28);
+  if (badge) k.egg(kid, badge, [0.42, 1.2, 0], [0.1, 0.24, 0.22]);
 }
 export function buildPip(k) {
   const g = new Group();

@@ -9,6 +9,9 @@ const WIDEST = 120; // average characters on a line
 
 // Written by scripts, never by hand.
 const MADE = new Set([
+  'components/games/garage/carShapes.data.js',
+  'components/games/worldquest/kidShapes.data.js',
+  'components/little/games/rescue/streetShapes.data.js',
   'data/offlineVoiceManifest.js',
   'components/games/worldquest/animalData.js',
   'components/games/dinos/dinoData.js',

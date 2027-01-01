@@ -1,4 +1,5 @@
 import { Group } from 'three';
+import { buildTyre } from './carModels.js';
 import { floorPad } from '../../shared/stagePad.js';
 import { INK, TAU } from '../worldquest/questKit.js';
 import { KINDS } from './garagePlan.js';
@@ -45,7 +46,7 @@ export function buildRoom(k) {
     flag.scale.z = 0.12;
   }
   // Tyres, a toolbox and cones
-  for (let i = 0; i < 4; i += 1) k.hoop(g, 0.42, 0.2, '#39425f', -5.2, 0.24 + i * 0.38, -2.7).rotation.x = Math.PI / 2;
+  for (let i = 0; i < 4; i += 1) buildTyre(k, g, -5.2 + (i % 2) * 0.06, 0.24 + i * 0.45, -2.7);
   k.box(g, 1.3, 0.7, 0.7, '#ef3b45', 3.4, 0.36, -3.2, 0.08);
   k.box(g, 1.34, 0.1, 0.74, '#ffffff', 3.4, 0.6, -3.2, 0.03);
   k.hoop(g, 0.22, 0.05, INK, 3.4, 0.78, -3.2);

@@ -299,12 +299,15 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
       group.add(all);
     }
     for (let i = 0; i < 12; i += 1) {
-      const hill = low.egg(
+      const hill = k.put(
         group,
+        k.shape('hill', () => new SphereGeometry(0.5, 56, 28, 0, Math.PI * 2, 0, Math.PI / 2)),
         snow ? '#dfeaf8' : new Color(look.land).multiplyScalar(0.86).getStyle(),
-        [from + i * 24, -3, -52 - (i % 3) * 8],
-        [44, 22 + (i % 4) * 5, 24],
+        from + i * 24,
+        -3,
+        -52 - (i % 3) * 8,
       );
+      hill.scale.set(44, 22 + (i % 4) * 5, 24);
       hill.castShadow = false;
     }
     for (let i = 0; i < 9 && name !== 'night'; i += 1) {

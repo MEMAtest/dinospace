@@ -16,7 +16,7 @@ export function shopKit() {
     ball: (parent, r, colour, x, y, z, glow) => (r >= 0.13 ? k.ball(parent, r, colour, x, y, z, glow) : k.put(parent, k.shape(`small${r}`, () => new SphereGeometry(r, r < 0.05 ? 8 : 12, r < 0.05 ? 5 : 8)), colour, x, y, z, glow)),
     box: (parent, w, h, d, colour, x, y, z, r = 0.06) => k.put(parent, k.shape(`box${w},${h},${d},${r}`, () => new RoundedBoxGeometry(w, h, d, Math.min(w, h, d) > 0.25 ? 2 : 1, Math.min(r, w / 2.1, h / 2.1, d / 2.1))), colour, x, y, z),
     pill: (parent, r, h, colour, x, y, z) => (r > 0.12 ? k.pill(parent, r, h, colour, x, y, z) : k.put(parent, k.shape(`tab${r},${h}`, () => new CapsuleGeometry(r, h, 3, 10)), colour, x, y, z)),
-    hoop: (parent, r, t, colour, x, y, z) => (r > 0.25 && t > 0.04 ? k.hoop(parent, r, t, colour, x, y, z) : k.put(parent, k.shape(`ring${r},${t}`, () => new TorusGeometry(r, t, 5, 20)), colour, x, y, z)),
+    hoop: (parent, r, t, colour, x, y, z) => ((r > 0.25 && t > 0.04) || r > 0.9 ? k.hoop(parent, r, t, colour, x, y, z) : k.put(parent, k.shape(`ring${r},${t}`, () => new TorusGeometry(r, t, 5, 20)), colour, x, y, z)),
   };
 }
 

@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import { JOB_WORDS } from '../streetWords.js';
+import { sculpted } from '../streetModels.js';
 import { near } from './jobKit.js';
 
 const bin = (k, g) => {
@@ -16,23 +17,8 @@ const boxes = (k, g) => {
   k.box(g, 0.9, 0.6, 0.7, '#e8c08a', 0.12, 1.2, 0, 0.05);
   k.pane(g, 0.16, 0.92, 0.02, '#fff0c8', 0, 0.45, 0.46);
 };
-const bush = (k, g) => {
-  for (const [bx, z, r, c] of [
-    [0, 0, 0.75, '#47b04a'],
-    [0.72, 0.1, 0.55, '#5fc857'],
-    [-0.65, 0.16, 0.52, '#3aa043'],
-  ])
-    k.ball(g, r, c, bx, r * 0.72, z);
-};
-const trunk = (k, g) => {
-  k.drum(g, 0.3, 0.42, 2.2, '#93602f', 0, 1.1, 0, 12);
-  for (const [bx, y, r, c] of [
-    [0, 3, 1.15, '#43ab47'],
-    [0.75, 2.6, 0.8, '#5cc455'],
-    [-0.7, 2.6, 0.8, '#379a40'],
-  ])
-    k.ball(g, r, c, bx, y, 0);
-};
+const bush = (k, g) => sculpted(k, g, 'bush', { flower: '#ff8fbf' }).scale.setScalar(1.2);
+const trunk = (k, g) => sculpted(k, g, 'tree').scale.set(0.82, 0.88, 0.82);
 // Where somebody can hide: the thing, its place, and where the friend stands before and after.
 const PLACES = [
   { model: bush, at: [-2.6, 0, -1.5], hide: [-2.4, 0.42, -2.3], out: [-2.4, 1.1, -2.2] },

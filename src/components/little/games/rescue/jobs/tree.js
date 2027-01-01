@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
 import { JOB_WORDS, cutWord } from '../streetWords.js';
+import { sculpted } from '../streetModels.js';
 import { makeSaw, near } from './jobKit.js';
 
 const START = -2,
@@ -19,15 +20,7 @@ const log = (long, first, last) => (k, g) => {
   if (first)
     for (let i = 0; i < 6; i += 1)
       k.limb(g, '#7d4f27', [-long / 2, 0, 0], [-long / 2 - 0.7, Math.sin(i * 1.05) * 0.95, Math.cos(i * 1.05) * 0.95], 0.13);
-  if (last)
-    for (const [bx, y, z, r, c] of [
-      [0.9, 0.5, 0, 1.15, '#43ab47'],
-      [1.7, 0.1, 0.5, 0.9, '#5cc455'],
-      [1.3, 1.2, -0.5, 0.85, '#66cf5c'],
-      [0.5, -0.1, 0.8, 0.62, '#379a40'],
-      [2, 0.8, -0.3, 0.7, '#4fb84f'],
-    ])
-      k.ball(g, r, c, long / 2 + bx, y, z);
+  if (last) sculpted(k, g, 'crown', {}, [long / 2, 0, 0]);
 };
 const line = (k, g) => {
   const m = k.hoop(g, R + 0.03, 0.055, k.paint('#fff36b', true), 0, 0, 0);

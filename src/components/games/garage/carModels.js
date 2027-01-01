@@ -1,9 +1,11 @@
-import { CanvasTexture, Group, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
+import { CanvasTexture, CircleGeometry, Group, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
 import { INK } from '../worldquest/questKit.js';
 import { buildKid } from '../worldquest/crewModels.js';
 import { factsOf } from './garagePlan.js';
 import { drawShape } from './garageFaces.js';
 import { buildFriend } from './friendModels.js';
+import { shelf } from '../../shared/sculpted.js';
+import { SHAPES } from './carShapes.data.js';
 
 // Cars he builds. They face +x and stand on y = 0. Each has six parts to paint,
 // four wheels, a number, a sticker, a driver and a friend.
@@ -18,89 +20,77 @@ const WHEEL = { beetle: 0.38, pickup: 0.42, racer: 0.36, jeep: 0.48 };
 const HUB = { beetle: '#ffffff', pickup: '#ffcf2e', racer: '#ffcf2e', jeep: '#cfd8ea' };
 export const wheelSize = (kind) => WHEEL[kind];
 
+// The sculpted panels and tyres (scripts/garage). `k.gloss` is the shiny paint of the world they are in.
+const carPart = shelf(SHAPES);
+const sculpted = (k, g, name, colours) => k.put(g, carPart(name, colours), k.gloss ?? '#ffffff', 0, 0, 0);
 export function buildWheel(k, kind) {
   const w = new Group(),
-    r = WHEEL[kind],
-    tyre = k.drum(w, r, r, 0.38, '#333b57', 0, 0, 0, 24),
-    cap = k.drum(w, r * 0.56, r * 0.56, 0.41, HUB[kind], 0, 0, 0, 18);
-  tyre.rotation.x = Math.PI / 2;
-  cap.rotation.x = Math.PI / 2;
-  for (let i = 0; i < 2; i += 1) k.box(w, r * 1.05, r * 0.2, 0.43, '#8a94b8', 0, 0, 0, 0.01).rotation.z = (i * Math.PI) / 2;
+    r = WHEEL[kind] / 0.64;
+  sculpted(k, w, 'wheel', { tyre: '#2b3046', rim: HUB[kind], hub: '#aeb8d2' }).scale.set(r, r, 0.86);
   return w;
 }
 
-// Each part: where to touch it, and how it is drawn in a colour.
+// A spare tyre, flat on the floor.
+export function buildTyre(k, g, x, y, z) {
+  const one = sculpted(k, g, 'wheel', { tyre: '#2b3046', rim: null, hub: null });
+  one.position.set(x, y, z);
+  one.rotation.set(Math.PI / 2, 0, y * 5);
+}
+
+// Where to touch each of the six panels: bonnet, his door, the other door, back, front wings, back wings.
 const PARTS = {
   beetle: [
-    [[1, 0.8, 0], (k, g, c) => k.egg(g, c, [0.86, 0.66, 0], [1.3, 0.76, 1.36])],
-    [[0, 0.6, 0.8], (k, g, c) => k.box(g, 1.3, 0.5, 0.16, c, 0, 0.66, 0.7, 0.07)],
-    [[0, 0.6, -0.8], (k, g, c) => k.box(g, 1.3, 0.5, 0.16, c, 0, 0.66, -0.7, 0.07)],
-    [[-1.1, 0.8, 0], (k, g, c) => k.egg(g, c, [-0.94, 0.72, 0], [1.16, 0.86, 1.36])],
-    [[0.88, 0.6, 0.8], (k, g, c) => [-1, 1].forEach((s) => k.egg(g, c, [0.88, 0.62, s * 0.74], [0.98, 0.5, 0.34]))],
-    [[-0.86, 0.6, 0.8], (k, g, c) => [-1, 1].forEach((s) => k.egg(g, c, [-0.86, 0.64, s * 0.76], [1.04, 0.54, 0.36]))],
+    [1, 0.8, 0],
+    [0, 0.6, 0.8],
+    [0, 0.6, -0.8],
+    [-1.1, 0.8, 0],
+    [0.88, 0.6, 0.8],
+    [-0.86, 0.6, 0.8],
   ],
   pickup: [
-    [[1, 0.9, 0], (k, g, c) => k.box(g, 0.94, 0.5, 1.4, c, 0.92, 0.76, 0, 0.16)],
-    [[0.2, 0.7, 0.8], (k, g, c) => k.box(g, 0.94, 0.52, 0.16, c, 0.04, 0.74, 0.7, 0.06)],
-    [[0.2, 0.7, -0.8], (k, g, c) => k.box(g, 0.94, 0.52, 0.16, c, 0.04, 0.74, -0.7, 0.06)],
-    [
-      [-1.3, 0.8, 0],
-      (k, g, c) => {
-        k.box(g, 0.14, 0.5, 1.4, c, -1.36, 0.78, 0, 0.05);
-        k.box(g, 0.14, 0.62, 1.4, c, -0.5, 0.84, 0, 0.05);
-      },
-    ],
-    [[0.88, 0.7, 0.8], (k, g, c) => [-1, 1].forEach((s) => k.box(g, 0.98, 0.16, 0.36, c, 0.88, 0.9, s * 0.78, 0.07))],
-    [[-0.9, 0.8, 0.8], (k, g, c) => [-1, 1].forEach((s) => k.box(g, 1, 0.5, 0.14, c, -0.92, 0.78, s * 0.72, 0.05))],
+    [1, 0.9, 0],
+    [0.2, 0.7, 0.8],
+    [0.2, 0.7, -0.8],
+    [-1.3, 0.8, 0],
+    [0.88, 0.7, 0.8],
+    [-0.9, 0.8, 0.8],
   ],
   racer: [
-    [[1.1, 0.7, 0], (k, g, c) => k.egg(g, c, [1, 0.58, 0], [1.6, 0.56, 1.02])],
-    [[0, 0.6, 0.8], (k, g, c) => k.egg(g, c, [-0.05, 0.56, 0.68], [1.6, 0.5, 0.36])],
-    [[0, 0.6, -0.8], (k, g, c) => k.egg(g, c, [-0.05, 0.56, -0.68], [1.6, 0.5, 0.36])],
-    [[-1.1, 0.8, 0], (k, g, c) => k.egg(g, c, [-0.98, 0.66, 0], [1.1, 0.7, 1.16])],
-    [[1.5, 0.4, 0.3], (k, g, c) => k.box(g, 0.36, 0.1, 1.72, c, 1.56, 0.34, 0, 0.04)],
-    [
-      [-1.2, 1.2, 0],
-      (k, g, c) => {
-        k.box(g, 0.44, 0.1, 1.7, c, -1.28, 1.22, 0, 0.04);
-        [-1, 1].forEach((s) => k.box(g, 0.34, 0.34, 0.08, c, -1.28, 1.24, s * 0.84, 0.03));
-      },
-    ],
+    [1.1, 0.7, 0],
+    [0, 0.6, 0.8],
+    [0, 0.6, -0.8],
+    [-1.1, 0.8, 0],
+    [1.5, 0.4, 0.3],
+    [-1.2, 1.2, 0],
   ],
   jeep: [
-    [[1, 1, 0], (k, g, c) => k.box(g, 0.96, 0.42, 1.06, c, 0.9, 0.9, 0, 0.1)],
-    [[0, 0.8, 0.8], (k, g, c) => k.box(g, 1.02, 0.42, 0.14, c, 0, 0.84, 0.68, 0.05)],
-    [[0, 0.8, -0.8], (k, g, c) => k.box(g, 1.02, 0.42, 0.14, c, 0, 0.84, -0.68, 0.05)],
-    [[-1.1, 0.9, 0], (k, g, c) => k.box(g, 0.74, 0.54, 1.36, c, -1, 0.9, 0, 0.09)],
-    [[0.9, 0.9, 0.8], (k, g, c) => [-1, 1].forEach((s) => k.box(g, 1.02, 0.12, 0.42, c, 0.9, 1.04, s * 0.76, 0.05))],
-    [
-      [-0.5, 1.6, 0],
-      (k, g, c) => {
-        [-1, 1].forEach((s) => k.limb(g, c, [-0.62, 1, s * 0.6], [-0.62, 1.9, s * 0.56], 0.055));
-        k.limb(g, c, [-0.62, 1.9, -0.56], [-0.62, 1.9, 0.56], 0.055);
-      },
-    ],
+    [1, 1, 0],
+    [0, 0.8, 0.8],
+    [0, 0.8, -0.8],
+    [-1.1, 0.9, 0],
+    [0.9, 0.9, 0.8],
+    [-0.5, 1.6, 0],
   ],
 };
 export const PARTS_TO_PAINT = 6;
-export const partSpots = (kind) => PARTS[kind].map(([at]) => at);
+export const partSpots = (kind) => PARTS[kind];
 
 // Things that are never painted, and the face: the car is somebody, so it can ask for things.
 const REST = {
-  beetle: { eyes: [1.36, 0.86, 0.32, 0.15], grin: [0.17, 1.47, 0.62], low: 0.4 },
-  pickup: { eyes: [1.4, 0.92, 0.4, 0.15], grin: [0.17, 1.4, 0.68], low: 0.46 },
-  racer: { eyes: [1.36, 0.76, 0.26, 0.13], grin: [0.13, 1.74, 0.53], low: 0.36 },
-  jeep: { eyes: [1.4, 1, 0.34, 0.14], grin: [0.17, 1.39, 0.78], low: 0.56 },
+  beetle: { eyes: [1.36, 0.86, 0.32, 0.15], grin: [0.19, 1.53, 0.64], low: 0.4, tail: [-1.27, 0.5] },
+  pickup: { eyes: [1.4, 0.92, 0.4, 0.15], grin: [0.2, 1.43, 0.72], low: 0.46, tail: [-1.42, 0.56] },
+  racer: { eyes: [1.36, 0.76, 0.26, 0.13], grin: [0.14, 1.77, 0.55], low: 0.36, tail: [-1.42, 0.26] },
+  jeep: { eyes: [1.4, 1, 0.34, 0.14], grin: [0.19, 1.4, 0.82], low: 0.56, tail: [-1.37, 0.54] },
 };
 function rest(k, g, kind) {
-  const { eyes, grin, low } = REST[kind];
+  const { eyes, grin, low, tail } = REST[kind];
   k.box(g, 2.7, 0.2, 1.24, '#39425f', 0, low, 0, 0.08);
   for (const s of [-1, 1]) {
     k.box(g, 0.2, 0.52, 0.54, '#7a4a2c', -0.5, low + 0.42, s * 0.31, 0.09);
     k.box(g, 0.5, 0.14, 0.54, '#7a4a2c', -0.28, low + 0.16, s * 0.31, 0.06);
     const pipe = k.drum(g, 0.08, 0.1, 0.3, '#aab4cc', -1.46, low, s * 0.36, 12);
     pipe.rotation.z = Math.PI / 2;
-    k.egg(g, k.paint('#ff5d5d', true), [-1.44, low + 0.42, s * 0.52], [0.1, 0.16, 0.2]);
+    k.egg(g, k.paint('#ff5d5d', true), [tail[0], low + 0.4, s * tail[1]], [0.1, 0.16, 0.2]);
   }
   k.hoop(g, 0.16, 0.035, INK, 0.24, low + 0.58, -0.31).rotation.y = Math.PI / 2;
   for (const [h, c, y] of [
@@ -144,30 +134,32 @@ const numberDecal = (k, word) =>
     p.fillText(n, 96, 105);
   });
 const shapeDecal = (k, word) => decal(k, word, (p) => drawShape(p, factsOf(word).shape, 96, 96, 74, 'sticker'));
-function stick(k, g, material, size, [x, y, z], [rx, ry, rz]) {
-  const m = k.put(
-    g,
-    k.shape(`flat${size}`, () => new PlaneGeometry(size, size)),
-    material,
-    x,
-    y,
-    z,
-    true,
-  );
+// A sticker lies on the car like skin: the net that bends it comes with the shapes (scripts/garage/cars.mjs).
+function net({ size, bend }, other) {
+  const n = Math.sqrt(bend.length) - 1,
+    flat = new PlaneGeometry(size, size, n, n),
+    spots = flat.attributes.position;
+  for (let i = 0; i < bend.length; i += 1) {
+    const at = other ? i - (i % (n + 1)) + n - (i % (n + 1)) : i; // the other side of the car is its mirror
+    spots.setZ(i, -bend[at] / 1000);
+  }
+  return flat;
+}
+function stick(k, g, body, name, material, turn, other = false) {
+  const one = SHAPES[`${body}-stickers`][name];
+  if (!one) return;
+  const [x, y, z] = one.at,
+    [rx, ry, rz] = turn,
+    shape = k.shape(`sticker ${body} ${name} ${other}`, () => net(one, other)),
+    m = k.put(g, shape, material, x, y, other ? -z : z, true);
   m.rotation.order = 'YXZ';
   m.rotation.set(rx, ry, rz);
   m.userData.blink = true; // keeps its own picture when the car is melted into one piece
-  return m;
 }
 const FLAT = -Math.PI / 2;
-const DECALS = {
-  beetle: { side: [0, 0.68, 0.79], back: [-1.53, 0.76], top: [0.74, 1.05, -0.02], rear: [-0.95, 1.16, 0.02] },
-  pickup: { side: [0.04, 0.76, 0.79], back: [-1.44, 0.78], top: [0.92, 1.03, 0], rear: null },
-  racer: { side: [-0.05, 0.6, 0.875], back: [-1.54, 0.7], top: [0.86, 0.87, -0.05], rear: [-1.28, 1.29, 0] },
-  jeep: { side: [0, 0.86, 0.76], back: [-1.38, 0.9], top: [0.9, 1.13, 0], rear: [-1, 1.19, 0] },
-};
-export const numberSpot = (kind) => DECALS[kind].side;
-export const stickerSpot = (kind) => DECALS[kind].side.map((v, i) => (i ? v : v + 0.31));
+const spotOf = (name) => (kind) => SHAPES[`${kind}-stickers`][name].at;
+export const numberSpot = spotOf('number');
+export const stickerSpot = spotOf('shape');
 
 // The friend sits a little further back, so the driver's face can always be seen.
 export const SEATS = Object.freeze({ friend: [-0.46, 0.33], driver: [-0.02, -0.33] });
@@ -180,7 +172,16 @@ export function buildCar(k, spec) {
     paint = colour ? factsOf(colour).hex : PRIMER,
     r = WHEEL[body];
   rest(k, g, body);
-  PARTS[body].forEach(([, draw], i) => draw(k, g, colour && (!painted || painted.includes(i)) ? paint : PRIMER));
+  sculpted(k, g, `${body}-in`, { dark: '#2b3149' });
+  // Behind a wheel nobody looks into the car.
+  if (body !== 'racer')
+    for (const [x, side] of HUBS) {
+      const wall = k.shape(`well${r}`, () => new CircleGeometry(r + 0.1, 20, 0, Math.PI));
+      k.put(g, wall, '#2b3149', x, r, side * 0.605).rotation.y = side > 0 ? 0 : Math.PI;
+    }
+  PARTS[body].forEach((_, i) =>
+    sculpted(k, g, `${body}-${i}`, { paint: colour && (!painted || painted.includes(i)) ? paint : PRIMER }),
+  );
   HUBS.forEach(([x, side], i) => {
     const hub = k.part(g, [x, r, side * 0.76], null);
     if (i < wheels) {
@@ -188,21 +189,18 @@ export function buildCar(k, spec) {
       hub.add(buildWheel(k, body));
     } else k.drum(hub, 0.12, 0.12, 0.3, '#8a94b8', 0, 0, 0, 14).rotation.x = Math.PI / 2;
   });
-  const at = DECALS[body];
   if (number) {
-    const face = numberDecal(k, number),
-      [x, y, z] = at.side;
-    stick(k, g, face, 0.5, [x - 0.31, y, z], [0, 0, 0]);
-    stick(k, g, face, 0.5, [x - 0.31, y, -z], [0, Math.PI, 0]);
-    stick(k, g, face, 0.5, [at.back[0], at.back[1], 0], [0, FLAT, 0]);
+    const face = numberDecal(k, number);
+    stick(k, g, body, 'number', face, [0, 0, 0]);
+    stick(k, g, body, 'number', face, [0, Math.PI, 0], true);
+    stick(k, g, body, 'back', face, [0, FLAT, 0]);
   }
   if (shape) {
     const face = shapeDecal(k, shape);
-    const [x, y, z] = at.side;
-    stick(k, g, face, 0.56, [x + 0.31, y, z], [0, 0, 0]);
-    stick(k, g, face, 0.56, [x + 0.31, y, -z], [0, Math.PI, 0]);
-    stick(k, g, face, 0.72, at.top, [FLAT, -FLAT, 0]);
-    if (at.rear) stick(k, g, face, 0.5, at.rear, [FLAT, FLAT, 0]);
+    stick(k, g, body, 'shape', face, [0, 0, 0]);
+    stick(k, g, body, 'shape', face, [0, Math.PI, 0], true);
+    stick(k, g, body, 'top', face, [FLAT, -FLAT, 0]);
+    stick(k, g, body, 'rear', face, [FLAT, FLAT, 0]);
   }
   const y = seatY(body);
   if (friend) {

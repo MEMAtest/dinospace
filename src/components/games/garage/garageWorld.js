@@ -86,6 +86,7 @@ export function createGarageWorld(canvas, { reduced = false, driver = 'amari', o
   sun.shadow.normalBias = 0.03;
   scene.add(air, sun, sun.target);
   own(brightRoom(renderer, scene, air));
+  k.gloss = solid;
   const make = (group) => bake(group, solid, glow),
     room = make(buildRoom(k)),
     trolley = make(buildTrolley(k)),

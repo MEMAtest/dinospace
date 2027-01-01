@@ -1,6 +1,6 @@
 import { CanvasTexture, Group, SRGBColorSpace } from 'three';
 import { starShape } from '../../little/games/train/trainModels.js';
-import { buildKid } from '../worldquest/crewModels.js';
+import { buildKid, hardHat } from '../worldquest/crewModels.js';
 import { buildThing } from '../worldquest/questModels.js';
 import { INK } from '../worldquest/questKit.js';
 
@@ -304,9 +304,7 @@ export function buildArm(k, g, driver) {
   kid.scale.setScalar(0.94);
   kid.position.set(0.86, 0.72, 0.98);
   kid.rotation.y = -1.2;
-  const h = k.ball(kid, 0.42, GOLD, -0.05, 1.2, 0);
-  h.scale.set(1, 0.62, 1);
-  k.drum(kid, 0.5, 0.52, 0.06, GOLD, -0.02, 1.15, 0, 22);
+  hardHat(k, kid, GOLD);
   g.add(kid);
   return g;
 }

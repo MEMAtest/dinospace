@@ -197,7 +197,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
   }
 
   // ---- the one he rides ---------------------------------------------------------------------------
-  const rider = bake(buildKid(k, who, true), solid, glow),
+  const rider = bake(buildKid(k, who, 'along'), solid, glow),
     under = new Mesh(
       own(new CircleGeometry(1, 26)),
       own(new MeshBasicMaterial({ color: '#1c2a18', transparent: true, opacity: 0.25, depthWrite: false })),

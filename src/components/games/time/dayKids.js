@@ -1,6 +1,7 @@
 import { Group, Vector3 } from 'three';
 import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { clamp, lerp } from '../dinos/stage.js';
+import { addPart } from '../worldquest/crewModels.js';
 import { INK, TAU } from '../worldquest/questKit.js';
 
 // The two brothers in everyday clothes. They face +x, like everybody else in the 3D games.
@@ -17,70 +18,72 @@ const CLOTHES = {
   party: { amari: ['#ffffff', '#33457f'], askia: ['#ffd23c', '#33457f'], feet: '#2c3350', hat: true },
   farm: { amari: ['#e4504f', '#3f6fc4'], askia: ['#ffd23c', '#3f6fc4'], feet: '#2f9e44', straps: true },
 };
-function head(k, g, { skin, hair }, y, wear) {
-  k.egg(g, skin, [0, y, 0], [0.72, 0.74, 0.7]);
-  k.egg(g, hair, [-0.07, y + (wear.warm ? 0.06 : 0.14), 0], [0.74, 0.62, 0.75]);
-  for (let i = 0; i < 9 && !wear.warm; i += 1) {
-    const a = -1.5 + i * 0.375;
-    k.ball(g, 0.1, hair, 0.12, y + 0.29 - Math.abs(a) * 0.04, a * 0.2);
-  }
-  for (let i = 0; i < 12 && !wear.warm; i += 1) {
-    const a = (i / 12) * TAU,
-      r = 0.2 + (i % 2) * 0.09;
-    k.ball(g, 0.1, hair, Math.cos(a) * r - 0.06, y + 0.42 - (i % 2) * 0.07, Math.sin(a) * r);
-  }
-  k.eyes(g, 0.31, y + 0.02, 0.135, 0.085);
-  k.smile(g, 0.09, 0.345, y - 0.13, '#5b2b1c');
-  for (const s of [-1, 1]) {
-    k.egg(g, skin, [0, y - 0.02, s * 0.36], [0.16, 0.2, 0.1]);
-    k.egg(g, '#c9705a', [0.27, y - 0.11, s * 0.22], [0.08, 0.08, 0.1]);
-  }
-  k.egg(g, skin, [0.36, y - 0.05, 0], [0.09, 0.08, 0.1]);
+// What he wears on his head. The coat's woolly hat hides most of his curls.
+function hat(k, g, y, wear) {
   if (wear.warm) {
-    k.egg(g, '#e5388a', [-0.05, y + 0.27, 0], [0.8, 0.52, 0.8]);
-    k.hoop(g, 0.35, 0.075, '#ffffff', -0.03, y + 0.19, 0).rotation.x = Math.PI / 2;
-    k.ball(g, 0.13, '#ffffff', -0.05, y + 0.57, 0);
+    k.egg(g, '#e5388a', [-0.03, y + 0.18, 0], [0.94, 0.66, 0.94]);
+    k.hoop(g, 0.41, 0.075, '#ffffff', -0.02, y + 0.1, 0).rotation.x = Math.PI / 2;
+    k.ball(g, 0.13, '#ffffff', -0.03, y + 0.56, 0);
   }
   if (wear.hat) {
-    k.cone(g, 0.22, 0.52, '#e5388a', -0.04, y + 0.68, 0, 20);
-    k.ball(g, 0.09, '#ffd23c', -0.04, y + 0.96, 0);
+    k.cone(g, 0.22, 0.52, '#e5388a', -0.02, y + 0.68, 0, 20);
+    k.ball(g, 0.09, '#ffd23c', -0.02, y + 0.96, 0);
   }
 }
 function parts(k, who, name) {
-  const look = LOOKS[who],
+  const { skin } = LOOKS[who],
     wear = CLOTHES[name],
     [top, legs] = wear[who],
-    body = new Group();
-  k.egg(body, top ?? look.skin, [0, 0.78, 0], [0.5, 0.64, 0.6]);
-  k.egg(body, legs, [0, 0.55, 0], [0.5, 0.36, 0.58]);
+    body = new Group(),
+    edge = wear.warm ? '#ffd23c' : name === 'pyjamas' ? '#ffffff' : null,
+    look = {
+      top: top ?? skin,
+      legs,
+      skin,
+      collar:
+        wear.warm || wear.bare || name === 'party'
+          ? wear.warm
+            ? '#ffd23c'
+            : null
+          : name === 'school'
+            ? '#ffffff'
+            : (top ?? skin),
+      belt: wear.bare ? '#ffffff' : (edge ?? legs),
+      cuff: edge ?? (wear.bare ? null : name === 'school' ? '#ffffff' : (top ?? skin)),
+      shoe: wear.feet,
+      sole: name === 'day' ? '#ffcf2e' : wear.feet,
+      lace: name === 'day' ? top : wear.feet,
+    };
+  addPart(k, body, 'torso', look);
   if (wear.straps) {
-    k.egg(body, legs, [0.12, 0.72, 0], [0.3, 0.36, 0.4]);
-    for (const s of [-1, 1]) k.limb(body, legs, [0.2, 0.8, s * 0.14], [0.02, 1.04, s * 0.16], 0.04);
+    k.egg(body, legs, [0.15, 0.76, 0], [0.2, 0.34, 0.36]);
+    for (const s of [-1, 1]) k.limb(body, legs, [0.225, 0.84, s * 0.13], [0.06, 1.05, s * 0.16], 0.04);
   }
-  if (name === 'pyjamas') for (const y of [0.66, 0.8, 0.94]) k.ball(body, 0.035, '#ffffff', 0.24, y, 0);
+  if (name === 'pyjamas') for (const y of [0.7, 0.82, 0.94]) k.ball(body, 0.03, '#ffffff', y > 0.9 ? 0.175 : 0.222, y, 0);
   if (wear.warm) {
-    k.hoop(body, 0.22, 0.1, '#ffd23c', 0, 1.06, 0).rotation.x = Math.PI / 2;
-    k.box(body, 0.09, 0.36, 0.15, '#ffd23c', 0.26, 0.88, 0.12, 0.04);
+    k.hoop(body, 0.2, 0.09, '#ffd23c', 0, 1.07, 0).rotation.x = Math.PI / 2;
+    k.box(body, 0.09, 0.36, 0.15, '#ffd23c', 0.24, 0.88, 0.12, 0.04);
   }
-  if (wear.bag) k.box(body, 0.28, 0.5, 0.48, '#2f7df0', -0.33, 0.82, 0, 0.1);
-  head(k, body, look, 1.35, wear);
-  const leg = () => {
+  if (wear.bag) k.box(body, 0.24, 0.5, 0.46, '#2f7df0', -0.3, 0.84, 0, 0.1);
+  addPart(k, body, `${who}-head`, {}, [0, 1.38, 0]);
+  hat(k, body, 1.45, wear);
+  const limbs = (one) => {
       const g = new Group();
-      k.limb(g, legs, [0, 0, 0], [0, wear.bare ? -0.14 : -0.27, 0], 0.115);
-      if (wear.bare) k.limb(g, look.skin, [0, -0.1, 0], [0, -0.34, 0], 0.09);
-      k.egg(g, wear.feet ?? look.skin, [0.05, -0.4, 0], [0.36, 0.2, 0.24]);
-      return g;
-    },
-    arm = (s) => {
-      const g = new Group();
-      k.limb(g, top ?? look.skin, [0, 0, 0], [0.05, -0.24, s * 0.13], 0.09);
-      k.ball(g, 0.1, wear.warm ? '#ffd23c' : look.skin, 0.07, -0.34, s * 0.18);
+      addPart(k, g, one, { ...look, cuff: one === 'leg' ? legs : look.cuff });
       return g;
     },
     lids = new Group();
-  for (const s of [-1, 1]) k.egg(lids, look.skin, [0.335, 1.38, s * 0.135], [0.17, 0.2, 0.19]);
-  for (const s of [-1, 1]) k.limb(lids, INK, [0.425, 1.34, s * 0.135 - 0.05], [0.425, 1.34, s * 0.135 + 0.05], 0.012);
-  return { body, legs: [leg(), leg()], arms: [arm(-1), arm(1)], lids };
+  // His eyelids when he blinks or sleeps: a little in front of the eyes of the sculpted head.
+  for (const s of [-1, 1]) {
+    k.egg(lids, skin, [0.258, 1.38, s * 0.131], [0.205, 0.2, 0.2]);
+    k.limb(lids, INK, [0.35, 1.345, s * 0.131 - 0.055], [0.35, 1.345, s * 0.131 + 0.055], 0.011);
+  }
+  return {
+    body,
+    legs: [limbs(wear.bare ? 'leg-bare' : 'leg'), limbs(wear.bare ? 'leg-bare' : 'leg')],
+    arms: [limbs('arm-left'), limbs('arm-right')],
+    lids,
+  };
 }
 
 // One brother. He can walk, stand, sit, lie down, sleep and jump for joy, and change his clothes.
@@ -105,7 +108,7 @@ export function createKid(stage, who, wardrobe) {
     suits[name] = {
       suit,
       legs: legs.map((one, i) => hang(one, 0, 0.48, i ? 0.15 : -0.15)),
-      arms: arms.map((one, i) => hang(one, 0, 0.98, i ? 0.25 : -0.25)),
+      arms: arms.map((one, i) => hang(one, 0, 0.95, i ? 0.24 : -0.24)),
       lids: hang(lids, 0, 0, 0),
     };
     suit.visible = false;

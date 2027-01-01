@@ -115,7 +115,7 @@ const unit = (v) => {
   return v.map((n) => n / l);
 };
 // The skin of a shape inside the box [low, high], with boxes of `cell`.
-export function skin(shape, { low, high, cell, without = null }) {
+export function skin(shape, { low, high, cell, without = null, back = -0.62, trims = [] }) {
   const [nx, ny, nz] = low.map((v, i) => Math.ceil((high[i] - v) / cell) + 1),
     at = (i, j, k) => (k * ny + j) * nx + i,
     field = new Float32Array(nx * ny * nz),
@@ -175,7 +175,7 @@ export function skin(shape, { low, high, cell, without = null }) {
   const quad = (a, b, c, d, turn) => {
     if (Math.min(a, b, c, d) < 0) return;
     // Nobody ever sees the back of his head in a mirror.
-    if (spots[a][2] < -0.62 && spots[d][2] < -0.62) return;
+    if (spots[a][2] < back && spots[d][2] < back) return;
     if (without?.(spots[a], normals[a])) return;
     index.push(...(turn ? [a, c, b, b, c, d] : [a, b, c, b, d, c]));
   };
@@ -190,6 +190,47 @@ export function skin(shape, { low, high, cell, without = null }) {
         if (v !== field[at(i, j, k + 1)] < 0)
           quad(of[at(i - 1, j - 1, k)], of[at(i, j - 1, k)], of[at(i - 1, j, k)], of[at(i, j, k)], !v);
       }
+  return tidy(trims.reduce(trim, { spots, normals, index }));
+}
+// Cuts a finished skin along a clean line: only where `keep` is below nothing stays. Cutting the shape itself would leave an
+// edge with steps, because its boxes are bigger than the edge is sharp.
+function trim({ spots, normals, index }, keep) {
+  const side = spots.map(keep),
+    fresh = new Map(),
+    out = [];
+  const cross = (a, b) => {
+    const key = a < b ? `${a} ${b}` : `${b} ${a}`;
+    if (!fresh.has(key)) {
+      const [from, to] = side[a] < 0 ? [a, b] : [b, a],
+        spot = (t) => spots[from].map((v, m) => mix(v, spots[to][m], t));
+      let low = 0,
+        high = 1;
+      for (let r = 0; r < 14; r += 1) {
+        const t = (low + high) / 2;
+        if (keep(spot(t)) < 0) low = t;
+        else high = t;
+      }
+      fresh.set(key, spots.length);
+      spots.push(spot(low));
+      normals.push(unit(normals[from].map((v, m) => mix(v, normals[to][m], low))));
+      side.push(-1);
+    }
+    return fresh.get(key);
+  };
+  for (let i = 0; i < index.length; i += 3) {
+    const three = [index[i], index[i + 1], index[i + 2]],
+      ring = [];
+    three.forEach((a, m) => {
+      const b = three[(m + 1) % 3];
+      if (side[a] < 0) ring.push(a);
+      if (side[a] < 0 !== side[b] < 0) ring.push(cross(a, b));
+    });
+    for (let m = 2; m < ring.length; m += 1) out.push(ring[0], ring[m - 1], ring[m]);
+  }
+  return { spots, normals, index: out };
+}
+// Without the points that nobody uses any more.
+function tidy({ spots, normals, index }) {
   const now = new Map(),
     used = index.map((i) => {
       if (!now.has(i)) now.set(i, now.size);
@@ -249,8 +290,10 @@ export function part({
   around = null,
   reach = 0.5,
   without = null, // (p, n) => what nobody has to see
+  trims, // where its skin is cut with a clean edge: [(p) => below nothing where it stays]
+  back, // nothing is made behind this; a head that is seen from all sides says -9
 }) {
-  const made = skin(shape, { low, high, cell, without }),
+  const made = skin(shape, { low, high, cell, without, back, trims }),
     all = around ? (p) => Math.min(shape(p), around(p)) : shape,
     n = made.spots.length,
     out = {
