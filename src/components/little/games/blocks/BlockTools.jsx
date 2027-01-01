@@ -1,16 +1,4 @@
-import {
-  BoxSelect,
-  Check,
-  Copy,
-  Eraser,
-  Paintbrush,
-  Play,
-  RotateCw,
-  Square,
-  SquareDashedMousePointer,
-  Trash2,
-  Undo2,
-} from 'lucide-react';
+import { BoxSelect, Check, Copy, Eraser, Hand, Play, RotateCw, Square, Trash2, Undo2 } from 'lucide-react';
 
 export const Tool = ({ icon, word, label, className = '', ...rest }) => {
   const Icon = icon;
@@ -22,38 +10,23 @@ export const Tool = ({ icon, word, label, className = '', ...rest }) => {
   );
 };
 
-// The buttons beside the board. Turn, Paint and Off work on what he has picked,
-// or else on the next block he taps.
-// Clear wants two taps, and Undo brings it all back.
-export function SideTools({ tool, going, ready, undoable, empty, clearing, onUndo, onTool, onClear, onGo }) {
+// The buttons beside the board. Each one works on the next block he taps; Turn starts
+// with the one he has just put down. The hand, for moving and copying, is only for the big one.
+export function SideTools({ big, tool, going, ready, undoable, onUndo, onTool, onGo }) {
   return (
     <nav className="bk-right" aria-label="Tools">
       <Tool icon={Undo2} word="Undo" className="bk-undo" disabled={!undoable} onClick={onUndo} />
       <Tool icon={RotateCw} word="Turn" label="Turn a block" aria-pressed={tool === 'turn'} onClick={() => onTool('turn')} />
-      <Tool
-        icon={SquareDashedMousePointer}
-        word="Pick"
-        label="Pick lots of blocks"
-        aria-pressed={tool === 'pick'}
-        onClick={() => onTool('pick')}
-      />
-      <Tool icon={Paintbrush} word="Paint" aria-pressed={tool === 'paint'} onClick={() => onTool('paint')} />
+      {big && (
+        <Tool icon={Hand} word="Move" label="Move or copy blocks" aria-pressed={tool === 'pick'} onClick={() => onTool('pick')} />
+      )}
       <Tool
         icon={Eraser}
-        word="Off"
+        word="Rub out"
         label="Take a block off"
         className="bk-off"
         aria-pressed={tool === 'off'}
         onClick={() => onTool('off')}
-      />
-      <Tool
-        icon={Trash2}
-        word={clearing ? 'Sure?' : 'Clear'}
-        label={clearing ? 'Yes, clear it all' : 'Clear it all'}
-        className="bk-clear"
-        data-armed={clearing || undefined}
-        disabled={empty}
-        onClick={onClear}
       />
       <Tool
         icon={going ? Square : Play}
@@ -67,6 +40,18 @@ export function SideTools({ tool, going, ready, undoable, empty, clearing, onUnd
     </nav>
   );
 }
+
+// Only while he is rubbing out. It wants two taps, and Undo brings it all back.
+export const ClearAll = ({ clearing, onClear }) => (
+  <Tool
+    icon={Trash2}
+    word={clearing ? 'Sure?' : 'Clear all'}
+    label={clearing ? 'Yes, clear it all' : 'Clear it all'}
+    className="bk-clear"
+    data-armed={clearing || undefined}
+    onClick={onClear}
+  />
+);
 
 // Shown once he has picked some blocks.
 export function PickBar({ onWhole, onCopy, onDone }) {

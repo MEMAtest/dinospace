@@ -1,7 +1,9 @@
 // The board he builds on, its light, and the land all round it that is seen from a driver's seat.
 import * as THREE from 'three';
 import { isLightDevice, shadowSize } from '../../../shared/graphics.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { WORLD } from './blockCatalog.js';
+import { stud } from './blockShapes.js';
 
 const NIGHT = '#141a3a';
 const TREES = { dino: '#4f9d4a', moon: '#8f9ab3', snow: '#dcecf8', sea: '#4fae6a', globe: '#f4fbff' };
@@ -27,18 +29,30 @@ export function createScene(size) {
 
   // The board and its studs.
   const board = new THREE.Group();
-  const paint = () => keep(new THREE.MeshLambertMaterial());
+  const paint = () => keep(new THREE.MeshPhongMaterial({ specular: '#2c2c2c', shininess: 40 }));
   const [plateMat, studMat, rimMat, landMat, hillMat, treeMat] = Array.from({ length: 6 }, paint);
   const cloudMat = keep(new THREE.MeshBasicMaterial({ fog: false }));
   const plate = new THREE.Mesh(keep(new THREE.BoxGeometry(size, 0.3, size)), plateMat);
   plate.position.y = -0.15;
   plate.receiveShadow = true;
-  const rim = new THREE.Mesh(keep(new THREE.BoxGeometry(size + 0.4, 0.4, size + 0.4)), rimMat);
-  rim.position.y = -0.33;
-  const studs = keep(new THREE.InstancedMesh(keep(new THREE.CylinderGeometry(0.2, 0.2, 0.05, 10)), studMat, size * size));
+  const rim = new THREE.Mesh(keep(new RoundedBoxGeometry(size + 0.5, 0.62, size + 0.5, 3, 0.26)), rimMat);
+  rim.position.y = -0.36;
+  const studs = keep(new THREE.InstancedMesh(keep(stud(24)), studMat, size * size));
   const spot = new THREE.Matrix4();
-  for (let i = 0; i < size * size; i += 1)
-    studs.setMatrixAt(i, spot.makeTranslation((i % size) + 0.5 - half, 0.02, Math.floor(i / size) + 0.5 - half));
+  // Where a road or a track lies there is no stud, or it would stick out of it. `under`: the squares, as numbers.
+  let bare = null;
+  const layStuds = (under) => {
+    const now = [...under].sort((a, b) => a - b).join();
+    if (now === bare) return;
+    bare = now;
+    for (let i = 0; i < size * size; i += 1)
+      studs.setMatrixAt(
+        i,
+        spot.makeTranslation((i % size) + 0.5 - half, under.has(i) ? -0.14 : -0.025, Math.floor(i / size) + 0.5 - half),
+      );
+    studs.instanceMatrix.needsUpdate = true;
+  };
+  layStuds(new Set());
   board.add(plate, rim, studs);
 
   // Only for the driver's seat: ground as far as he can see, hills and a sky.
@@ -123,6 +137,7 @@ export function createScene(size) {
     board,
     shadows,
     keep,
+    layStuds,
     setWorld(id) {
       world = WORLD[id] ?? WORLD.meadow;
       dress();

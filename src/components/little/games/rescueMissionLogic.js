@@ -1,3 +1,5 @@
+import { dice } from '../../../data/dice.js';
+
 const safeOrdinal = (value) => (Number.isInteger(value) && value >= 0 ? value : 0);
 
 // Bind cancellation to real browser lifecycle events without coupling the
@@ -53,20 +55,22 @@ export const buildFireMissionTargets = (spots, counts, playOrdinal = 0) => {
 
 // Each round changes the rescued animal and rotates the target floor. The
 // target animal is placed on that floor; every other available floor gets a
-// different animal. The result is stable for a play ordinal and cycles across
-// replays so every floor/animal can become the target.
+// different animal. The result is stable for a play ordinal, and nobody can say
+// beforehand which floor it will be. The floors are mixed anew every few plays, so that
+// within those plays every animal still has its turn on every floor.
 export const buildLadderMissionTargets = (animalPool, requestedFloors, requestedRounds, playOrdinal = 0) => {
   if (!Array.isArray(animalPool) || !animalPool.length) return [];
   const floorCount = Math.max(0, Math.min(animalPool.length, Number.isInteger(requestedFloors) ? requestedFloors : 0));
   const roundCount = Math.max(0, Number.isInteger(requestedRounds) ? requestedRounds : 0);
   if (!floorCount || !roundCount) return [];
   const ordinal = safeOrdinal(playOrdinal);
+  const floors = dice(Math.floor(ordinal / floorCount) * 53 + 11).mix(Array.from({ length: floorCount }, (_, index) => index + 1));
   return Array.from({ length: roundCount }, (_, roundIndex) => {
     // Offset the animal cycle independently from the floor cycle. With five
     // animals/floors, using the same rotation would permanently pair kitten
     // with floor 1, puppy with floor 2, and so on.
     const targetIndex = (ordinal * 2 + roundIndex) % animalPool.length;
-    const targetFloor = ((ordinal + roundIndex) % floorCount) + 1;
+    const targetFloor = floors[(ordinal + roundIndex) % floorCount];
     const targetAnimal = animalPool[targetIndex];
     const otherAnimals = Array.from({ length: animalPool.length - 1 }, (_, index) => animalPool[(targetIndex + index + 1) % animalPool.length]);
     const animals = Array.from({ length: floorCount });

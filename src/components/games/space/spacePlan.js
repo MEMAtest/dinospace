@@ -1,3 +1,4 @@
+import { oneSoon } from '../../../data/soon.js';
 import { CAMP, goodSkill, learn, missionOf, newSkill, planMission } from './camp/campPlan.js';
 // Space Explorer: where the rocket goes, what waits there, and the save.
 // A trip is four steps: find the place on the map, fly there, land, then walk about and do one job.
@@ -46,8 +47,8 @@ export const newLog = () => ({ version: 1, trips: 0, done: {}, seen: {} });
 
 // Where the next trip goes: new places first, then round again, a different way each time.
 export function nextPlace(log) {
-  const fresh = FIRST.find((id) => !log.done[id]);
-  if (fresh) return fresh;
+  const fresh = FIRST.filter((id) => !log.done[id]);
+  if (fresh.length) return oneSoon(fresh, log.trips);
   const least = Math.min(...MAP.map((id) => log.done[id])),
     list = mix(
       MAP.filter((id) => log.done[id] === least),

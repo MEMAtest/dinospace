@@ -9,7 +9,7 @@ import { placeAt, simulate } from './motion.js';
 import { THEMES, changes, complete, goalCount, makeWall, marblesFor, ownWall, suggest, surprise } from './walls.js';
 import { SKIN_IDS, newSkin } from './marbleSkinList.js';
 import MarbleShelf from './MarbleShelf.jsx';
-import { MARBLES, readRun, writeRun } from './marbleStore.js';
+import { MARBLES, newLuck, readRun, writeRun } from './marbleStore.js';
 import { createMarbleWorld } from './marbleWorld.js';
 import { CupIcon, Icon } from './MarbleIcons.jsx';
 import MarbleHelp from './MarbleHelp.jsx';
@@ -31,10 +31,10 @@ function comesFrom(size, run, cell) {
 
 const Wall = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange }) => {
   const big = Boolean(bigKid);
-  const [save, setSave] = useState(() => readRun(playerId, big));
+  const [save, setSave] = useState(() => { const was = readRun(playerId, big); return was.luck || was.won || was.own || count(was.parts) || count(was.other) ? was : { ...was, luck: newLuck() }; });
   const now = useRef(save);
   const reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
-  const wall = useMemo(() => (save.own ? ownWall(big, save.start) : makeWall(save.wall, big)), [big, save.own, save.start, save.wall]), { size } = wall;
+  const wall = useMemo(() => (save.own ? ownWall(big, save.start) : makeWall(save.wall, big, save.luck)), [big, save.luck, save.own, save.start, save.wall]), { size } = wall;
   const walls = save.wall + (save.won ? 1 : 0);
   // A puzzle that is done stays done while he is at his own wall.
   const won = save.won && !save.own;
@@ -318,7 +318,7 @@ const Wall = ({ playerId, bigKid, playSfx, soundOn, onToggleSound, cancelNarrati
   const newWall = () => {
     touched(); playSfx?.('whoosh');
     setPast([]); setGoing(false); setGap(false); setGot(0); setRemoving(false); setPicked(big ? 'ramp' : null);
-    store({ wall: save.wall + 1, parts: bare(size), won: false, theme: null });
+    store({ wall: save.wall + 1, luck: newLuck(), parts: bare(size), won: false, theme: null });
   };
   const lines = useRef(-1);
   // Between the puzzles and his own wall. What stands on the other one waits there.

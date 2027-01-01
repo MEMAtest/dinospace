@@ -84,7 +84,11 @@ test('old Puzzle Pop finishes become shelf marks without touching the old save',
 test('there are 22 pictures and each finished attempt pays once', () => {
   assert.equal(PICTURES.length, 22);
   assert.equal(new Set(PICTURES.map((p) => p.id)).size, 22);
-  assert.equal(nextPicture(PICTURES.at(-1).id).id, PICTURES[0].id);
+  const all = PICTURES.map((p) => p.id), seen = new Set(Array.from({ length: 600 }, () => nextPicture(all[3]).id));
+  assert.equal(seen.size, 21, 'any other picture may be next, but never the same one');
+  assert.ok(!seen.has(all[3]));
+  assert.equal(nextPicture(all[0], (id) => id !== all[9]).id, all[9], 'one he has not finished comes first');
+  assert.notEqual(nextPicture(all[0], () => true).id, all[0]);
   const storage = memory(), token = rewardClaimToken('jigsaws', 'moon-camp-100-12');
   const first = commitPlayerReward('amari', {}, 6, 'jigsaws', storage, { rewardToken: token });
   assert.deepEqual([first.persisted, first.points, first.gamesPlayed.jigsaws], [true, 6, 1]);

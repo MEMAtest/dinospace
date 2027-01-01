@@ -41,3 +41,7 @@
 .gu-app div{flex:1 1 260px}
 .gu-app h2,.gu-app p{margin:0}
 .gu-app .gu-go{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border-radius:14px;background:#2a5bd7;color:#fff;font-weight:800;text-decoration:none}
+.gu-two h3{margin:12px 0 8px;font-size:15px;font-weight:800;color:#5a6484}
+.gu-two .gu-save{margin-top:16px}
+.gu-two small{display:block;font-size:13px;font-weight:700;color:#5a6484}
+.gu-two .gu-said{white-space:pre-wrap;user-select:text;-webkit-user-select:text}

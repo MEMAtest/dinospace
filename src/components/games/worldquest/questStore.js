@@ -1,3 +1,4 @@
+import { oneSoon } from '../../../data/soon.js';
 import { MISSIONS, PLACE_IDS, QUESTIONS, homeOf, missionsIn } from './questPlan.js';
 
 const key = (id) => `${id || 'amari'}_world_quest_v1`;
@@ -21,10 +22,12 @@ export function writeQuest(id, value, storage) {
 }
 
 export const doneIn = (save, place) => missionsIn(place).filter(({ id }) => save.done[id]).length;
-// New missions first, in order; after that, whichever was played least.
+// New missions first, one of the next three; after that, one of those played least.
 export function nextIn(save, place) {
-  const all = missionsIn(place), fresh = all.find(({ id }) => !save.done[id]);
-  return (fresh ?? all.reduce((a, b) => ((save.done[b.id] ?? 0) < (save.done[a.id] ?? 0) ? b : a))).id;
+  const all = missionsIn(place), fresh = all.filter(({ id }) => !save.done[id]), turn = doneIn(save, place) ? save.visits : 0;
+  if (fresh.length) return oneSoon(fresh, turn).id;
+  const least = Math.min(...all.map(({ id }) => save.done[id])), old = all.filter(({ id }) => save.done[id] === least && (id !== save.last || all.length === 1));
+  return oneSoon(old.length ? old : all, turn, all.length).id;
 }
 // The alarm rings where he has helped least, and not twice in the same place.
 export function alarmAt(save) {

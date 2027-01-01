@@ -75,7 +75,16 @@ test('living days opens new ones, and good answers make it harder', () => {
   assert.equal(save.lived, 1);
   assert.equal(save.level, 1);
   assert.ok(isOpen(save, 'snow') && !isOpen(save, 'birthday'));
-  assert.equal(nextDay(save), 'beach');
+  assert.ok(['beach', 'snow'].includes(nextDay(save)), 'another day, but not always the same one');
+  assert.equal(nextDay(save), nextDay(save));
+  const lived = emptyDays(),
+    days = [];
+  while (days.length < 6) {
+    days.push(nextDay(lived));
+    lived.days[days.at(-1)] = 1;
+    lived.lived += 1;
+  }
+  assert.equal(new Set(days).size, 6, 'all six days come before one comes again');
   save = startDay(save, 'beach', 5);
   assert.equal(endMoment(endMoment(save, 1), 1).level, 0);
 });

@@ -3,7 +3,7 @@ import Shelf from './Shelf.jsx';
 import Puzzle from './Puzzle.jsx';
 import { SIZES, STARS } from './jigsawShape.js';
 import { finishPuzzle, oldDone, openPuzzle, puzzleKey, readSave, updatePuzzle, writeSave } from './jigsawStore.js';
-import { nextPicture, pictureById } from './pictures.js';
+import { nextPicture, pictureById, PICTURES } from './pictures.js';
 import { SAY, SIZE_LINES } from './jigsawWords.js';
 import { PUZZLE_POP_CHAPTERS } from '../../../../data/puzzlePopBatch2.js';
 import { rewardClaimToken } from '../../../../data/playerRewards.js';
@@ -81,7 +81,7 @@ export default function Jigsaws({ playerId, bigKid, speak, playSfx, soundOn, onT
   const picture = pictureById(pictureId);
   const harder = SIZES[SIZES.indexOf(Number(size)) + 1];
   return <div className="jg" data-board-focus="" data-little-game="jigsaws">
-    <Puzzle key={`${open.key}:${open.run.seed}`} picture={picture ?? nextPicture('')} size={Number(size)} run={open.run}
+    <Puzzle key={`${open.key}:${open.run.seed}`} picture={picture ?? PICTURES[0]} size={Number(size)} run={open.run}
       onChange={(patch) => change(open.key, patch)} onRestart={() => restart(open.key)} onShelf={toShelf}
       onFinished={() => finished(open.key, open.run.seed)} reward={reward?.key === open.key && reward.seed === open.run.seed ? reward : null}
       onNext={() => start(nextPicture(pictureId, (id) => now.current.done[id]?.includes(Number(size))).id, Number(size))}

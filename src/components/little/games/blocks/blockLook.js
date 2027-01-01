@@ -23,6 +23,13 @@ function onSlope(blocks, i, used) {
   return { sink: -0.5, tilt: r === b.r ? Math.PI / 4 : r === (b.r + 2) % 4 ? -Math.PI / 4 : 0 };
 }
 
+// How wide the soft patch under a block on the ground is: 0 for what lies flat itself. What is drawn can have a shape
+// of its own, such as `road.bend` for a road.
+export function shadeUnder({ k, y }) {
+  const kind = PIECE[k.split('.')[0]];
+  return y > 0 || !kind || kind.flat ? 0 : kind.friend ? 0.55 : kind.loose ? 0.8 : 1;
+}
+
 export function drawnOf(blocks, alive = false) {
   const used = occupied(blocks),
     low = sinks(blocks, used);

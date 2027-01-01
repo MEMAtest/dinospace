@@ -119,7 +119,19 @@ test('every wish can come true, and each friend has a face and a voice', () => {
   // The little brother never has to mix. The big one often does.
   assert.ok(wishesFor(true).every(({ mixes }) => !mixes.length));
   assert.ok(wishesFor(false).filter(({ mixes }) => mixes.length).length >= 6);
-  assert.equal(nextWish(WISHES.big, ['big-1', 'big-2']).id, 'big-3');
+  assert.equal(nextWish(WISHES.big, []).id, 'big-1', 'the first time it starts with the easiest');
+  // After that it is one of the next four, always the same one until he has done it, and all of them come.
+  for (const list of [WISHES.big, WISHES.little]) {
+    const done = [];
+    while (done.length < list.length) {
+      const next = nextWish(list, done).id,
+        left = list.filter(({ id }) => !done.includes(id)).map(({ id }) => id);
+      assert.ok(left.slice(0, 4).includes(next));
+      assert.equal(nextWish(list, done).id, next);
+      done.push(next);
+    }
+    assert.notDeepEqual(done, list.map(({ id }) => id)); // prettier-ignore
+  }
   assert.equal(
     nextWish(
       WISHES.big,

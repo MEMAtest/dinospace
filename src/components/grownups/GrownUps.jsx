@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Send } from 'lucide-react';
 import { PLAYERS } from '../../data/players.js';
-import { howItGoes, lastDays, readPlayLog, sumPlay } from '../../data/playLog.js';
+import { howItGoes, lastDays, lovedAndLeft, playInWords, readPlayLog, sumPlay } from '../../data/playLog.js';
 import { tryTogether } from '../../data/tryTogether.js';
 import { PLAY_LENGTHS, readPlayLength, savePlayLength } from '../../data/playTime.js';
 import { getGame } from '../../gameCatalog.jsx';
@@ -50,6 +50,30 @@ const Week = ({ child }) => {
   </>;
 };
 
+const Row = ({ game, n, s }) => <li><img src={picture(game)} alt="" /><span>{game.title}<small>opened {n} {n === 1 ? 'time' : 'times'}</small></span><b>{s < 60 ? 'under 1 min' : time(Math.round(s / 60))}</b></li>;
+
+// Two weeks at a glance: what is loved, what is left again at once, and the whole list in words to send on.
+const TwoWeeks = ({ child }) => {
+  const [said, setSaid] = useState('');
+  const { loved, left } = useMemo(() => lovedAndLeft(sumPlay(readPlayLog(child.id), lastDays(14)).games.map((item) => ({ ...item, game: getGame(item.id) })).filter(({ game }) => game)), [child.id]);
+  const send = async () => {
+    const text = playInWords(PLAYERS, lastDays(14), (id) => getGame(id)?.title);
+    try {
+      if (navigator.share) { await navigator.share({ text }); setSaid(''); return; }
+      await navigator.clipboard.writeText(text);
+      setSaid('Copied. Paste it into a message.');
+    } catch (error) { setSaid(error?.name === 'AbortError' ? '' : text); }
+  };
+  return <section className="gu-card gu-two" aria-label={`${child.name}, the last two weeks`}>
+    <h2>Last two weeks</h2>
+    <h3>Loved most</h3>
+    {loved.length ? <ol className="gu-games">{loved.map((item) => <Row key={item.id} {...item} />)}</ol> : <p>Nothing yet. It fills in as {child.name} plays.</p>}
+    {left.length > 0 && <><h3>Opened, but soon left</h3><ul className="gu-games">{left.map((item) => <Row key={item.id} {...item} />)}</ul></>}
+    <div className="gu-save"><button type="button" onClick={send}><Send size={22} aria-hidden="true" /> Send both boys’ list</button></div>
+    <p role="status" className="gu-said">{said}</p>
+  </section>;
+};
+
 const RestTime = () => {
   const [length, setLength] = useState(readPlayLength);
   const choose = (value) => { setLength(value); savePlayLength(value); };
@@ -75,6 +99,7 @@ export default function GrownUps({ player, onBack, children, more, app }) {
     </header>
     <main className="gu-main">
       <Week key={childId} child={child} />
+      <TwoWeeks key={`two-${childId}`} child={child} />
       <RestTime />
       <SaveCopy />
       {app}

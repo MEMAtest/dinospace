@@ -1,4 +1,5 @@
 // Little wishes: a friend asks for a painted picture. Pure, so every one can be tested.
+import { oneSoon } from '../../../data/soon.js';
 import { hexOf, MIXED } from './paintMixer.js';
 
 // [who asks, picture, what is said, { paint: its parts }]
@@ -128,4 +129,4 @@ export function wishState(wish, sheet) {
     left = parts.filter(([part]) => !right.includes(part)).map(([part]) => part);
   return { right, left, all: parts.length, done: left.length === 0 };
 }
-export const nextWish = (list, done) => list.find(({ id }) => !done.includes(id)) ?? null;
+export const nextWish = (list, done) => oneSoon(list.filter(({ id }) => !done.includes(id)), done.length, 4) ?? null;

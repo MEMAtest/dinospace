@@ -1,37 +1,141 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { PackageOpen, Paintbrush, X } from 'lucide-react';
+import { SHELVES } from './blockCatalog.js';
 
-// Little pictures of pieces and colours to choose from.
+const START = 30; // how far up a finger goes before a piece comes along with it: a sloppy tap is still a tap
+
+// A piece he can tap, or pull straight onto the board.
+function Piece({ id, word, src, chosen, onPiece, onCarry }) {
+  const held = useRef(null);
+  const carry = (phase, e) => onCarry?.(phase, e.clientX, e.clientY);
+  const end = (phase) => (e) => {
+    const was = held.current;
+    held.current = null;
+    if (was?.out) carry(phase, e);
+  };
+  return (
+    <button
+      type="button"
+      className="bk-piece"
+      aria-label={word}
+      aria-pressed={chosen}
+      onPointerDown={(e) => {
+        if (!onCarry) return;
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+        held.current = { y: e.clientY, out: false };
+      }}
+      onPointerMove={(e) => {
+        const was = held.current;
+        if (!was) return;
+        if (!was.out && was.y - e.clientY > START) {
+          was.out = true;
+          onPiece(id);
+        }
+        if (was.out) carry('move', e);
+      }}
+      onPointerUp={end('up')}
+      onPointerCancel={end('cancel')}
+      onClick={() => onPiece(id)}
+    >
+      {src ? <img src={src} alt="" draggable={false} /> : <i />}
+      <b aria-hidden="true">{word}</b>
+    </button>
+  );
+}
+
+// What he builds with: his colour, a few pieces, and the box with all the rest.
 export default function BlockShelf({
-  tabs,
-  shelves,
-  shelf,
   pieces,
-  colours,
   icons,
   iconOf,
   piece,
   colour,
-  onShelf,
+  colours,
+  painting,
   onPiece,
+  onCarry,
   onColour,
+  onPaint,
+  onBox,
 }) {
-  // What he has chosen is always in sight, also after turning the tablet round.
+  const [mixing, setMixing] = useState(false);
+  const now = colours.find((c) => c.id === colour) ?? colours[0];
+  return (
+    <div className="bk-shelf">
+      {mixing && <button type="button" className="bk-away" aria-label="Close the colours" onClick={() => setMixing(false)} />}
+      {mixing && (
+        <div className="bk-colours" role="group" aria-label="Colours">
+          {colours.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              className="bk-colour"
+              aria-label={c.id}
+              aria-pressed={colour === c.id}
+              onClick={() => {
+                onColour(c.id);
+                setMixing(false);
+              }}
+            >
+              <i style={{ background: c.hex }} />
+            </button>
+          ))}
+          <button
+            type="button"
+            className="bk-colour is-brush"
+            aria-label="Paint a block"
+            aria-pressed={painting}
+            onClick={() => {
+              onPaint();
+              setMixing(false);
+            }}
+          >
+            <Paintbrush aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      <button
+        type="button"
+        className="bk-pot"
+        aria-label={`Colour: ${now.id}`}
+        aria-expanded={mixing}
+        onClick={() => setMixing(!mixing)}
+      >
+        <i style={{ background: now.hex }}>{painting && <Paintbrush aria-hidden="true" />}</i>
+      </button>
+      <div className="bk-pieces" role="group" aria-label="Pieces">
+        {pieces.map((p) => (
+          <Piece key={p.id} {...p} src={icons[iconOf(p)]} chosen={piece === p.id} {...{ onPiece, onCarry }} />
+        ))}
+      </div>
+      <button type="button" className="bk-box" aria-label="More pieces" onClick={onBox}>
+        <PackageOpen aria-hidden="true" />
+        <b aria-hidden="true">More</b>
+      </button>
+    </div>
+  );
+}
+
+// The box: every piece there is, one kind at a time.
+export function BlockBox({ shelves, shelf, pieces, icons, iconOf, piece, onShelf, onPiece, onClose }) {
   const root = useRef(null);
   useEffect(() => {
-    const show = () =>
-      root.current
-        ?.querySelectorAll('[aria-pressed=true],[aria-selected=true]')
-        .forEach((one) => one.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
-    show();
-    const later = () => requestAnimationFrame(show);
-    window.addEventListener('resize', later);
-    return () => window.removeEventListener('resize', later);
-  }, [piece, colour, shelf]);
+    root.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [shelf]);
   return (
-    <div className="bk-shelf" ref={root}>
-      {tabs && (
+    <div
+      ref={root}
+      className="bk-sheet is-box"
+      role="dialog"
+      aria-modal="true"
+      aria-label="All the pieces"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="bk-crate">
         <div className="bk-tabs" role="tablist" aria-label="Kinds of piece">
-          {shelves.map((s) => (
+          {(shelves ?? SHELVES).map((s) => (
             <button
               key={s.id}
               type="button"
@@ -44,39 +148,15 @@ export default function BlockShelf({
               {icons[s.id] && <img src={icons[s.id]} alt="" draggable={false} />}
             </button>
           ))}
-        </div>
-      )}
-      <div className="bk-colours" role="group" aria-label="Colours">
-        {colours.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            className="bk-colour"
-            aria-label={c.id}
-            aria-pressed={colour === c.id}
-            onClick={() => onColour(c.id)}
-          >
-            <i style={{ background: c.hex }} />
+          <button type="button" className="bk-shut" aria-label="Close the box" onClick={onClose}>
+            <X aria-hidden="true" />
           </button>
-        ))}
-      </div>
-      <div className="bk-pieces" role="group" aria-label="Pieces" key={shelf}>
-        {pieces.map((p) => {
-          const src = icons[iconOf(p)];
-          return (
-            <button
-              key={p.id}
-              type="button"
-              className="bk-piece"
-              aria-label={p.word}
-              aria-pressed={piece === p.id}
-              onClick={() => onPiece(p.id)}
-            >
-              {src ? <img src={src} alt="" draggable={false} /> : <i />}
-              <b aria-hidden="true">{p.word}</b>
-            </button>
-          );
-        })}
+        </div>
+        <div className="bk-all" role="group" aria-label="Pieces" key={shelf}>
+          {pieces.map((p) => (
+            <Piece key={p.id} {...p} src={icons[iconOf(p)]} chosen={piece === p.id} onPiece={onPiece} />
+          ))}
+        </div>
       </div>
     </div>
   );

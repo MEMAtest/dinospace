@@ -31,7 +31,7 @@ export function createGlow(parent, half, colour, opacity, through = false) {
       }
       if (!mesh) return;
       blocks.forEach((b, i) => {
-        const high = PIECE[b.k].flat ? 0.24 : tall(b.k) + 0.06;
+        const high = PIECE[b.k.split('.')[0]].flat ? 0.24 : tall(b.k) + 0.06;
         spot.makeScale(1, high, 1).setPosition(b.x + 0.5 - half, b.y + high / 2 - 0.03, b.z + 0.5 - half);
         mesh.setMatrixAt(i, spot);
       });
@@ -42,6 +42,9 @@ export function createGlow(parent, half, colour, opacity, through = false) {
     show(on) {
       if (mesh) mesh.visible = on && mesh.count > 0;
     },
+    glow(strong) {
+      material.opacity = strong;
+    },
     dispose() {
       mesh?.dispose();
       geometry.dispose();
@@ -50,22 +53,53 @@ export function createGlow(parent, half, colour, opacity, through = false) {
   };
 }
 
-const MANY = 160;
-export function createHalos(parent, keep) {
+// A soft round picture, from the middle out.
+function softDot(inside, outside) {
   const dot = document.createElement('canvas');
   dot.width = dot.height = 64;
   const paint = dot.getContext('2d');
   const fade = paint.createRadialGradient(32, 32, 4, 32, 32, 32);
-  fade.addColorStop(0, 'rgba(255,230,130,.85)');
-  fade.addColorStop(1, 'rgba(255,200,60,0)');
+  fade.addColorStop(0, inside);
+  fade.addColorStop(1, outside);
   paint.fillStyle = fade;
   paint.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(dot);
+}
+export function createShade(parent, keep) {
+  const geometry = keep(new THREE.PlaneGeometry(1.95, 1.95).rotateX(-Math.PI / 2));
+  const material = keep(
+    new THREE.MeshBasicMaterial({
+      map: keep(softDot('rgba(10,20,40,.55)', 'rgba(10,20,40,0)')),
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+  const mesh = keep(new THREE.InstancedMesh(geometry, material, 300));
+  mesh.frustumCulled = false;
+  mesh.count = 0;
+  parent.add(mesh);
+  const spot = new THREE.Matrix4();
+  return {
+    mesh,
+    fill(spots) {
+      mesh.count = Math.min(300, spots.length);
+      for (let i = 0; i < mesh.count; i += 1) {
+        const [x, z, size] = spots[i];
+        mesh.setMatrixAt(i, spot.makeScale(size, 1, size).setPosition(x + 0.1, 0.095, z + 0.14));
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+    },
+  };
+}
+
+const MANY = 160;
+export function createHalos(parent, keep) {
   const geometry = keep(new THREE.BufferGeometry());
   const at = new THREE.BufferAttribute(new Float32Array(MANY * 3), 3);
   geometry.setAttribute('position', at);
   const material = keep(
     new THREE.PointsMaterial({
-      map: keep(new THREE.CanvasTexture(dot)),
+      map: keep(softDot('rgba(255,230,130,.85)', 'rgba(255,200,60,0)')),
       size: 3,
       transparent: true,
       depthWrite: false,

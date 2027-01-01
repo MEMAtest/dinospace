@@ -20,7 +20,7 @@ export function createCrowd(parent, { ghost = false, shadows = false } = {}) {
   const geometries = [],
     materials = [];
   const look = (name) => {
-    if (ghost) return { transparent: true, opacity: 0.6, depthWrite: false };
+    if (ghost) return { transparent: true, opacity: 0.78 };
     return CLEAR.has(name) ? { transparent: true, opacity: 0.42, depthWrite: false } : {};
   };
   const makeMesh = (geometry, material, name, size) => {
@@ -35,7 +35,7 @@ export function createCrowd(parent, { ghost = false, shadows = false } = {}) {
   };
   for (const [name, make] of Object.entries(SHAPES)) {
     const geometry = make();
-    const material = BRIGHT.has(name) ? new THREE.MeshBasicMaterial(look(name)) : new THREE.MeshLambertMaterial(look(name));
+    const material = BRIGHT.has(name) ? new THREE.MeshBasicMaterial(look(name)) : new THREE.MeshPhongMaterial({ specular: '#4a4a4a', shininess: 55, ...look(name) }); // shiny, like a real brick
     geometries.push(geometry);
     materials.push(material);
     meshes[name] = makeMesh(geometry, material, name, 32);

@@ -1,26 +1,33 @@
-import { useState } from 'react';
-import { Plus, Trash2, X } from 'lucide-react';
+import { createElement, useState } from 'react';
+import { Blocks, Dices, Globe2, House, Moon, Plus, Sun, Target, Trash2, X } from 'lucide-react';
 import { WORLDS, worldArt } from './blockCatalog.js';
 import { missionKey, MISSIONS } from './blockMissions.js';
 import { CHALLENGES, STARTS } from './blockPlans.js';
 import { currentId, onShelf } from './blockStore.js';
 
-const Sheet = ({ label, full, onClose, children }) => (
-  <div
-    ref={(el) => full && el?.scrollTo({ top: 0, behavior: 'smooth' })}
-    className="bk-sheet"
-    data-full={full || undefined}
-    role="dialog"
-    aria-modal="true"
-    aria-label={label}
-    onClick={(e) => {
-      if (e.target === e.currentTarget) onClose();
-    }}
-  >
-    <button type="button" className="bk-close" aria-label="Close" onClick={onClose}>
-      <X aria-hidden="true" />
-    </button>
-    <div className="bk-cards">{children}</div>
+// Four kinds of pictures behind one button: things to build, missions, places, and what he made himself.
+const TABS = [
+  ['build', Blocks, 'Build'],
+  ['missions', Target, 'Missions'],
+  ['places', Globe2, 'Places'],
+  ['mine', House, 'Mine'],
+];
+const Sheet = ({ open, label, full, onTab, onClose, children }) => (
+  <div className="bk-sheet" data-full={full || undefined} role="dialog" aria-modal="true" aria-label={label}>
+    <div className="bk-menu" role="tablist" aria-label="What shall we build?">
+      {TABS.map(([id, icon, word]) => (
+        <button key={id} type="button" role="tab" className="bk-choice" aria-selected={open === id} onClick={() => onTab(id)}>
+          {createElement(icon, { 'aria-hidden': true })}
+          <b>{word}</b>
+        </button>
+      ))}
+      <button type="button" className="bk-close" aria-label="Close" onClick={onClose}>
+        <X aria-hidden="true" />
+      </button>
+    </div>
+    <div className="bk-cards" key={open} ref={(el) => full && el?.scrollTo({ top: 0, behavior: 'smooth' })}>
+      {children}
+    </div>
   </div>
 );
 
@@ -72,37 +79,41 @@ export default function BlockPickers({
   full,
   thumbs,
   save,
+  fresh,
+  onTab,
   onStart,
   onEmpty,
   onOpen,
   onBin,
   onArm,
   onWorld,
+  onNight,
   onCopy,
+  onDice,
   onMission,
   onClose,
 }) {
   if (!open) return null;
-  if (open === 'start') {
+  const sheet = { open, full, onTab, onClose };
+  const New = (
+    <Card word="My own" label="Build my own" className="is-new" onClick={onEmpty}>
+      <span className="bk-plus">
+        <Plus aria-hidden="true" />
+      </span>
+    </Card>
+  );
+  if (open === 'mine') {
     return (
-      <Sheet label="My builds" full={full} onClose={onClose}>
-        <Card word="New" label="Start something new" className="is-new" onClick={onEmpty}>
-          <span className="bk-plus">
-            <Plus aria-hidden="true" />
-          </span>
-        </Card>
+      <Sheet {...sheet} label="My builds">
+        {New}
         <MyShelf {...{ thumbs, save, onOpen, onBin, onArm }} />
-        {[...STARTS]
-          .sort((a, z) => (z.world === save.world) - (a.world === save.world))
-          .map((s) => (
-            <Card key={s.id} word={s.word} img={thumbs[s.id]} onClick={() => onStart(s)} />
-          ))}
       </Sheet>
     );
   }
-  if (open === 'worlds') {
+  if (open === 'places') {
+    const Sky = save.night ? Sun : Moon;
     return (
-      <Sheet label="Choose a world" onClose={onClose}>
+      <Sheet {...sheet} label="Places">
         {WORLDS.map((w) => (
           <Card
             key={w.id}
@@ -113,6 +124,16 @@ export default function BlockPickers({
             onClick={() => onWorld(w.id)}
           />
         ))}
+        <Card word={save.night ? 'Day' : 'Night'} className="is-sky" data-night={!save.night || undefined} onClick={onNight}>
+          <span className="bk-plus">
+            <Sky aria-hidden="true" />
+          </span>
+        </Card>
+        <hr />
+        {/* Ready-made towns, castles and railways to play in. */}
+        {STARTS.map((s) => (
+          <Card key={s.id} word={s.word} img={thumbs[s.id]} onClick={() => onStart(s)} />
+        ))}
       </Sheet>
     );
   }
@@ -120,7 +141,7 @@ export default function BlockPickers({
     // The next one he has not done yet stands out.
     const next = MISSIONS.find((m) => !save.done.includes(missionKey(m.id)));
     return (
-      <Sheet label="Missions" onClose={onClose}>
+      <Sheet {...sheet} label="Missions">
         {MISSIONS.map((m, i) => (
           <Card
             key={m.id}
@@ -138,8 +159,19 @@ export default function BlockPickers({
       </Sheet>
     );
   }
+  // Three that nobody has ever built before, and the dice for three more.
   return (
-    <Sheet label="Pictures to copy" onClose={onClose}>
+    <Sheet {...sheet} label="Things to build">
+      {New}
+      {fresh.map((s) => (
+        <Card key={s.id} label={`Something new: a ${s.kind}`} img={thumbs[s.id]} className="is-fresh" onClick={() => onCopy(s)} />
+      ))}
+      <Card label="Three more new ones" className="is-dice" onClick={onDice}>
+        <span className="bk-plus">
+          <Dices aria-hidden="true" />
+        </span>
+      </Card>
+      <hr />
       {CHALLENGES.map((c, i) => (
         <Card
           key={c.id}

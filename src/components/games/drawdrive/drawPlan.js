@@ -1,4 +1,5 @@
 // What there is to draw, what comes next, and what is remembered. No pictures here.
+import { dice } from '../../../data/dice.js';
 import { LETTERS, NUMBERS, ROADS, SHAPES } from './drawShapes.js';
 import { COUNTED, ENDS, SHAPE, WORD } from './drawWords.js';
 
@@ -63,8 +64,12 @@ export const pageItems = (page, who, little) =>
   );
 
 // The order in which things are offered: never the same kind of thing for long.
-export function orderFor(who, little) {
-  const of = (page) => pageItems(page, who, little).map(({ id }) => id),
+// The first time round the letters come in the order of school; after that, every round is mixed.
+export function orderFor(who, little, round = 0) {
+  const of = (page) => {
+      const all = pageItems(page, who, little).map(({ id }) => id);
+      return round ? dice(round * 61 + 7).mix(all) : all;
+    },
     lists = Object.fromEntries(PAGES.map(({ id }) => [id, of(id).filter((one) => one !== 'road')])),
     turns = little
       ? ['road', 'shape', 'big', 'big', 'road', 'shape', 'number', 'big', 'big', 'small', 'word']
@@ -77,8 +82,8 @@ export function orderFor(who, little) {
 }
 // What he has drawn least often comes next, in that order.
 export function nextUp(save, who, little) {
-  const order = orderFor(who, little),
-    least = Math.min(...order.map((id) => save.done[id] ?? 0)),
+  const least = Math.min(...orderFor(who, little).map((id) => save.done[id] ?? 0)),
+    order = orderFor(who, little, least),
     from = save.trips || save.done[save.at] ? order.indexOf(save.at) : -1;
   const fresh = order.filter((id) => (save.done[id] ?? 0) === least);
   return fresh.find((id) => order.indexOf(id) > from) ?? fresh[0];

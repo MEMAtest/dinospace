@@ -5,16 +5,19 @@ import { createView } from './blockCamera.js';
 import { PIECE } from './blockCatalog.js';
 import { createCrowd } from './blockCrowd.js';
 import { watchFingers } from './blockFingers.js';
-import { createGlow, createHalos } from './blockGlow.js';
+import { createGlow, createHalos, createShade } from './blockGlow.js';
 import { createLife, PRESSABLE, RIDEABLE } from './blockLive.js';
 import { pick, tall } from './blockLogic.js';
-import { drawnOf } from './blockLook.js';
+import { drawnOf, shadeUnder } from './blockLook.js';
 import { createMarks } from './blockMarks.js';
 import { createScene } from './blockScene.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const DROP = 0.09; // seconds between blocks of a ready-made build
 const FALL = 0.22;
+const HOP = 1.1; // how far one block falls when he puts it down
+const SWING = 14; // how far a finger goes on the sky before the board turns with it
+const LIFT = 54; // a piece he carries hangs a little above his finger, so he can see it
 const now = () => performance.now() / 1000;
 const AWAY = 0.45; // seconds it takes to sweep the board clean
 const STEERED = new Set(['drive', 'sail', 'fly', 'hover']);
@@ -49,7 +52,8 @@ export function createBlockWorld(
     flash = createGlow(scene, half, '#ffffff', 0.65),
     refused = createGlow(scene, half, '#ff3b30', 0.7),
     bulb = createGlow(scene, half, '#ffe600', 0.55, true);
-  const halos = createHalos(scene, keep),
+  const shade = createShade(scene, keep),
+    halos = createHalos(scene, keep),
     marks = createMarks(scene, half);
   // Shows where he has sent his car.
   const flag = new THREE.Mesh(
@@ -76,13 +80,15 @@ export function createBlockWorld(
     sweeping = null,
     flashing = 0,
     refusing = 0,
-    falling = new Map();
+    falling = new Map(),
+    one = false; // only the block he has just put down is falling
   let refill = true,
     dirty = true,
     frame = 0,
     disposed = false,
     lastTime = 0,
     beat = 0,
+    goal = null,
     width = 1,
     height = 1;
 
@@ -92,7 +98,7 @@ export function createBlockWorld(
     if (began === undefined) return null;
     const u = (t - began) / FALL;
     if (u < 0) return { hidden: true };
-    return u < 1 ? { drop: (1 - u * u) * 3 } : null;
+    return u < 1 ? { drop: (1 - u * u) * (one ? HOP : 3) } : null;
   };
   const motion = (i) => {
     const m = life.motion(i);
@@ -130,7 +136,22 @@ export function createBlockWorld(
     });
     halos.fill(spots);
   }
+  // A soft dark patch under everything that touches the ground, so it stands there and does not float.
+  const ground = () => {
+    const spots = [],
+      under = new Set();
+    drawn.forEach((b, i) => {
+      if (b.y === 0 && PIECE[blocks[i]?.k]?.flat && !falling.has(i)) under.add(b.x + b.z * size);
+      const wide = shadeUnder(b);
+      if (!wide || falling.has(i)) return;
+      const [x, y, z] = middleOf(i);
+      spots.push([x, z, wide * Math.max(0.2, 1 - Math.max(0, y - tall(b.k) / 2) * 0.3)]);
+    });
+    shade.fill(sweeping ? [] : spots);
+    set.layStuds(under);
+  };
   function render(t) {
+    if (shown?.lit) bulb.glow(0.1 + 0.3 * (0.5 + 0.5 * Math.sin(t * 5)));
     if (sweeping) {
       const u = clamp((t - sweeping.began) / AWAY, 0, 1);
       still.fill(sweeping.drawn, half, { night, motion: () => ({ size: 1 - u, drop: u * u * 3 }) });
@@ -143,7 +164,10 @@ export function createBlockWorld(
       still.fill(drawn, half, { motion: falling.size ? (i) => fallOf(i, t) : undefined, night });
       moving.fill([], half);
     }
-    if (refill || life || falling.size) lights();
+    if (refill || life || falling.size) {
+      lights();
+      ground();
+    }
     refill = false;
     marks.show(life?.folk.marks);
     const who = chosen === null ? null : life?.folk.get(chosen)?.at;
@@ -177,9 +201,9 @@ export function createBlockWorld(
       if (t - at < FALL) continue;
       falling.delete(i);
       landed = refill = true;
-      onDrop?.(falling.size);
+      if (!one) onDrop?.(falling.size);
     }
-    if (turning || life || sweeping || falling.size || landed || dirty || flashing > t || refusing > t) {
+    if (turning || life || shown?.lit || sweeping || falling.size || landed || dirty || flashing > t || refusing > t) {
       dirty = false;
       frame = requestAnimationFrame(loop);
     }
@@ -192,8 +216,10 @@ export function createBlockWorld(
     }
   };
   const lookAgain = () => {
-    view.watch([...blocks, ...(shown?.lit ?? [])], {
+    view.watch([...blocks, ...(shown?.lit ?? []), ...(goal ?? [])], {
       flying: Boolean(life?.groups.some((g) => g.act === 'fly' || g.act === 'hover')),
+      whole: Boolean(life?.groups.some((g) => g.act !== 'stay')) || Boolean(life?.folk.folk.length),
+      guided: Boolean(goal),
     });
     need();
   };
@@ -341,8 +367,32 @@ export function createBlockWorld(
     close = !close;
     onClose?.(close);
   };
+  // One finger on the sky turns the whole board, as long as it does not only tap.
+  let sky = null;
+  const swing = (phase, x, y) => {
+    if (phase === 'down') {
+      const { origin, dir } = lineAt(x, y);
+      sky = pick(blocks, origin, dir, size) ? null : { x, y, turning: false };
+      return Boolean(sky);
+    }
+    if (!sky) return false;
+    if (phase === 'move') {
+      if (!sky.turning && Math.hypot(x - sky.x, y - sky.y) < SWING) return true;
+      if (sky.turning) view.pinch(x - sky.x, y - sky.y, 1);
+      sky = { x, y, turning: true };
+      need();
+      return true;
+    }
+    const tapped = phase === 'up' && !sky.turning;
+    sky = null;
+    if (tapped) build('down', x, y);
+    return !tapped;
+  };
   const stopWatching = watchFingers(canvas, {
-    one: (phase, x, y) => (life ? play : build)(phase, x, y),
+    one(phase, x, y) {
+      if (life) play(phase, x, y);
+      else if (!swing(phase, x, y)) build(phase, x, y);
+    },
     two(next, last) {
       if (riding) return;
       const [gx, gz] = groundAt(next.x, next.y);
@@ -390,7 +440,7 @@ export function createBlockWorld(
   // Small pictures of lists of blocks, drawn with the same pieces as the board.
   function pictures(lists, px = 160, angle = 0.55) {
     marks.show();
-    const hidden = [set.board, halos.points, flag, ring].map((thing) => [thing, thing.visible]);
+    const hidden = [set.board, halos.points, shade.mesh, flag, ring].map((thing) => [thing, thing.visible]);
     hidden.forEach(([thing]) => {
       thing.visible = false;
     });
@@ -446,9 +496,13 @@ export function createBlockWorld(
     setBlocks(next, build = false) {
       if (next === blocks) return;
       falling = new Map();
+      const before = blocks;
+      one = !build && !reduced && next.length === before.length + 1 && before.every((b, i) => b === next[i]);
+      if (one) falling.set(before.length, now());
       // All gone: the old ones fly up and away.
       sweeping = !next.length && blocks.length && !build && !reduced ? { drawn, began: now() } : null;
       if (build && !reduced) {
+        one = false;
         const t = now(),
           gap = Math.min(DROP, 6 / Math.max(1, next.length));
         next.forEach((_, i) => falling.set(i, t + i * gap));
@@ -521,9 +575,31 @@ export function createBlockWorld(
     flag(index) {
       show({ marks: [index] });
     },
+    // A piece on its way from the tray. It shows where it will land, and lands when he lets go.
+    carry(phase, x, y) {
+      if (life) return;
+      const r = canvas.getBoundingClientRect(),
+        high = y - LIFT;
+      if (phase === 'cancel' || x < r.left || x > r.right || high < r.top || high > r.bottom) {
+        show(onFinger?.('cancel'));
+        return;
+      }
+      build('down', x, high);
+      if (phase === 'up') build('up', x, high);
+    },
+    // Where this block is on the screen, for the hand that points at it.
+    spot(b) {
+      const p = new THREE.Vector3(b.x + 0.5 - half, b.y + tall(b.k) * 0.6, b.z + 0.5 - half).project(camera);
+      return [(p.x + 1) / 2, (1 - p.y) / 2];
+    },
     turn(by) {
       view.turn(by);
       need();
+    },
+    // All of what he is going to build fits in the picture from the start.
+    frame(list) {
+      goal = list;
+      lookAgain();
     },
     seeAll() {
       view.seeAll();

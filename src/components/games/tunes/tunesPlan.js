@@ -1,3 +1,5 @@
+import { oneSoon } from '../../../data/soon.js';
+
 // Music Party: the tunes to learn. No drawing and no sound in this file.
 // Eight keys: C D E F G A B and the next C. A tune is written as key numbers
 // 1 to 8, each with how many beats it lasts when it isn't 1.
@@ -175,5 +177,12 @@ export function writeTunes(id, value, storage) {
   }
 }
 export const played = (save, id) => ({ ...save, played: { ...save.played, [id]: (save.played[id] ?? 0) + 1 } });
-export const nextSong = (save) =>
-  SONGS.reduce((best, { id }) => ((save.played[id] ?? 0) < (save.played[best] ?? 0) ? id : best), SONGS[0].id);
+// One of the songs he has played least, and not always the first of them.
+export const nextSong = (save) => {
+  const times = ({ id }) => save.played[id] ?? 0,
+    least = Math.min(...SONGS.map(times));
+  return oneSoon(
+    SONGS.filter((song) => times(song) === least),
+    SONGS.reduce((n, song) => n + times(song), 0),
+  ).id;
+};

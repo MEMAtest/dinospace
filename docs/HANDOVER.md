@@ -584,6 +584,16 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v272: Block Builder made simple, and fewer games in a fixed order
+
+- **Block Builder** had 51 buttons on one screen; now about 18, and six while he follows a picture. `blockTray.js` decides the six pieces in front of him (half of them belong to the place he is in; one from the box takes the place of the one left alone longest). Every other piece is in the box (`BlockBox`). One menu (`BlockPickers.jsx`) holds things to build, missions, places and his own builds. Paint is with the colours, Clear all appears while he rubs out.
+- **Building** : tap, or pull a piece from the tray (`world.carry`). One finger on the sky turns the board. The camera stays close to what he builds (`blockCamera.js` `OWN`, `GUIDED`, `WHOLE`).
+- **Following a picture** is the same for both boys: the next block glows, a tap puts it there. In a mission the big one sees one way to do it and may choose another (`idea`).
+- **Surprises** (`blockSurprise.js`): seven kinds, each made from a number, so `s-car-9x2k1` is always the same car. Only the last three finished ones are kept (`made-` in `blockStore.js`), they never fill his shelf.
+- **Bricks** have studs, round edges and shine; `createShade` draws soft patches under them, also where tablets draw no shadows.
+- **Order** (`src/data/soon.js` `oneSoon`): one of the next few instead of always the first. World Map, Space Explorer, Art Studio, Time Teller and music use it; jigsaws, the ladder and Draw & Drive mix in their own way; a marble wall keeps its `luck` in the save, and the three middle missions of a chess island are mixed by `luckOf`.
+- **Grown-ups** have "Last two weeks": loved most, opened but soon left, and the whole list as words to send. The diary lives on each tablet only, since 24 Dec 2026.
+
 ## v271: the brothers, the streets and the cars are sculpted
 
 The shapes that were put together from balls, boxes and tubes are now sculpted offline, the same way as the heads of Funny Faces, and packed as small data files. At run time nothing is calculated; only colours are chosen.

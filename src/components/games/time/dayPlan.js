@@ -1,4 +1,5 @@
 import { dice } from '../../../data/dice.js';
+import { oneSoon } from '../../../data/soon.js';
 
 // Time Teller: a day to live through. Which days there are, what happens in them, and what
 // the clock asks. Nothing here draws anything, so all of it can be tested.
@@ -169,7 +170,10 @@ export function nextDay(save) {
   if (save.now) return save.now.day;
   const open = DAY_IDS.slice(0, openDays(save)),
     least = Math.min(...open.map((id) => save.days[id] ?? 0));
-  return open.find((id) => (save.days[id] ?? 0) === least);
+  return oneSoon(
+    open.filter((id) => (save.days[id] ?? 0) === least),
+    save.lived,
+  );
 }
 const seedNow = () => 1 + Math.floor(Math.random() * 1e6);
 // `turn`: with what he begins. A day from before there was one goes on as it was.

@@ -1,32 +1,62 @@
 // The simple shapes every piece is made from. Each one fits a 1 x 1 x 1 box centred on its own middle.
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-const cut = (draw, curveSegments = 1) => {
+// `soft`: how far its front and back edges are rounded off.
+const cut = (draw, curveSegments = 1, soft = 0) => {
   const shape = new THREE.Shape();
   draw(shape);
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false, curveSegments });
-  geo.translate(0, 0, -0.5);
+  const bevel = soft
+    ? { bevelEnabled: true, bevelThickness: soft, bevelSize: soft, bevelOffset: -soft, bevelSegments: 2 }
+    : { bevelEnabled: false };
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 1 - soft * 2, curveSegments, ...bevel });
+  geo.translate(0, 0, soft - 0.5);
   return geo;
 };
+// The round button on top of every brick, that the next one clicks onto.
+export const STUD = { wide: 0.3, high: 0.11 };
+export const stud = (sides = 14) => {
+  const { wide, high } = STUD;
+  const side = [[wide, 0], [wide, high * 0.68], [wide * 0.86, high], [0, high]].map(([x, y]) => new THREE.Vector2(x, y)); // prettier-ignore
+  return new THREE.LatheGeometry(side, sides);
+};
+const softBox = () => new RoundedBoxGeometry(1, 1, 1, 1, 0.055);
+const plain = (geo) => {
+  const flat = geo.index ? geo.toNonIndexed() : geo;
+  flat.deleteAttribute('uv');
+  return flat;
+};
+// One brick, with its stud.
+const brick = () => mergeGeometries([plain(softBox()), plain(stud().translate(0, 0.5, 0))]);
 const wedge = () =>
-  cut((s) => {
-    s.moveTo(-0.5, -0.5);
-    s.lineTo(0.5, -0.5);
-    s.lineTo(0.5, 0.5);
-    s.closePath();
-  });
+  cut(
+    (s) => {
+      s.moveTo(-0.5, -0.5);
+      s.lineTo(0.5, -0.5);
+      s.lineTo(0.5, 0.46);
+      s.quadraticCurveTo(0.49, 0.5, 0.45, 0.47);
+      s.lineTo(-0.5, -0.42);
+      s.closePath();
+    },
+    3,
+    0.045,
+  );
 // A block with a round way through it.
 const bridge = () =>
-  cut((s) => {
-    s.moveTo(-0.5, -0.5);
-    s.lineTo(-0.36, -0.5);
-    s.absarc(0, -0.5, 0.36, Math.PI, 0, true);
-    s.lineTo(0.5, -0.5);
-    s.lineTo(0.5, 0.5);
-    s.lineTo(-0.5, 0.5);
-    s.closePath();
-  }, 14);
+  cut(
+    (s) => {
+      s.moveTo(-0.5, -0.5);
+      s.lineTo(-0.36, -0.5);
+      s.absarc(0, -0.5, 0.36, Math.PI, 0, true);
+      s.lineTo(0.5, -0.5);
+      s.lineTo(0.5, 0.5);
+      s.lineTo(-0.5, 0.5);
+      s.closePath();
+    },
+    14,
+    0.04,
+  );
 // Wide and tall enough for a train. It runs along x.
 const tunnel = () => {
   const geo = cut((s) => {
@@ -96,7 +126,8 @@ const facets = (geo) => {
 };
 
 export const SHAPES = {
-  box: () => new THREE.BoxGeometry(1, 1, 1),
+  box: softBox,
+  brick,
   glow: () => new THREE.BoxGeometry(1, 1, 1),
   glass: () => new THREE.BoxGeometry(1, 1, 1),
   bulb: () => new THREE.SphereGeometry(0.5, 12, 8),

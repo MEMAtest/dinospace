@@ -30,9 +30,8 @@ const morePictures = [
 
 export const PICTURES = Object.freeze([...dinoPictures, ...placePictures, ...morePictures].map(Object.freeze));
 export const pictureById = (id) => PICTURES.find((picture) => picture.id === id) || null;
-// The next picture along, choosing one not yet finished at this size if any.
-export const nextPicture = (id, finished = () => false) => {
-  const from = PICTURES.findIndex((picture) => picture.id === id);
-  const later = [...PICTURES.slice(from + 1), ...PICTURES.slice(0, from)];
-  return later.find((picture) => !finished(picture.id)) ?? later[0];
+// Another picture, any one of those not yet finished at this size, or else any at all.
+export const nextPicture = (id, finished = () => false, random = Math.random) => {
+  const others = PICTURES.filter((picture) => picture.id !== id), fresh = others.filter((picture) => !finished(picture.id)), list = fresh.length ? fresh : others;
+  return list[Math.floor(random() * list.length)];
 };

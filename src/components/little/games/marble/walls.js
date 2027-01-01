@@ -92,19 +92,20 @@ function wander(random, size, start, likes, { most, skip }) {
 }
 
 const made = new Map();
-export function makeWall(number, big) {
-  const id = `${number}${Boolean(big)}`;
-  if (!made.has(id)) { if (made.size > 40) made.clear(); made.set(id, buildWall(number, Boolean(big))); }
+// The number says how hard it is and what the goal is. `luck` says how it is laid out: another wall for everybody.
+export function makeWall(number, big, luck = 0) {
+  const id = `${number}${Boolean(big)}${luck}`;
+  if (!made.has(id)) { if (made.size > 40) made.clear(); made.set(id, buildWall(number, Boolean(big), luck)); }
   return made.get(id);
 }
-function buildWall(number, big) {
+function buildWall(number, big, luck) {
   const size = sizeFor(big), odd = !big && number > 2 && number % 2, goalId = big ? GOAL_ORDER[number % GOAL_ORDER.length] : odd ? LITTLE_ORDER[((number - 3) / 2) % LITTLE_ORDER.length] : 'cup', round = big ? Math.floor(number / GOAL_ORDER.length) : odd ? Math.floor((number - 3) / 2 / LITTLE_ORDER.length) : number > 2 ? 1 + number / 2 : number, need = goalId === 'cup' ? 1 : big ? GOALS[goalId].need : 2;
   const shape = big ? { most: 5, skip: 0.12 } : { most: 3, skip: number < 3 ? 0.62 : 0.42 };
   for (let attempt = 0; attempt < 9000; attempt += 1) {
-    const random = dice(number * 7919 + attempt * 104729 + (big ? 17 : 3)), list = big ? GOALS[goalId].likes : odd ? LITTLE_GOALS[goalId] : LITTLE_LIKES;
+    const random = dice(number * 7919 + attempt * 104729 + (big ? 17 : 3) + luck * 611953), list = big ? GOALS[goalId].likes : odd ? LITTLE_GOALS[goalId] : LITTLE_LIKES;
     const start = 1 + Math.floor(random() * (size.cols - 2)), guide = wander(random, size, start, list[round % list.length], shape);
     if (!guide) continue;
-    const total = count(guide), wall = { number, size, theme: THEMES[number % THEMES.length], start, cups: [], stars: [], goal: { id: goalId, need, cup: 0 } };
+    const total = count(guide), wall = { number, size, theme: THEMES[(number + luck) % THEMES.length], start, cups: [], stars: [], goal: { id: goalId, need, cup: 0 } };
     if (big ? total < (goalId === 'fly' ? 8 : 9) || total > 19 : total < (number < 3 ? 4 : 5) || total > (number < 3 ? 6 : 10)) continue;
     const runs = simulate(wall, guide, goalId === 'both' ? 2 : 1), ends = [...new Set(runs.map((run) => run.end.col))];
     const used = new Set(runs.flatMap((run) => visited(size, run)));

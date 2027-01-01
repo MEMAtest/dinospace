@@ -1,5 +1,6 @@
 // The chess kingdom: an island for each piece, one with real chess puzzles for Amari, and the castle.
 // What each boy has done there, and which mission comes next. No pictures here.
+import { dice } from '../../../data/dice.js';
 import { replayChessHistory } from '../../../data/chessGameRules.js';
 import { layWar } from './miniWar.js';
 import { PUZZLES } from './matePuzzles.js';
@@ -17,7 +18,17 @@ const PLAN = Object.freeze({
   pawn: Object.freeze([quest('stars', 0), quest('eat', 0), quest('battle', 0), quest('eat', 2), quest('battle', 0)]),
   check: Object.freeze(['check', 'save', 'mate', 'mate', 'mate'].map((kind, i) => quest(kind, Math.max(0, i - 2)))),
 });
-export const missionsOf = (id) => PLAN[id] ?? LEARN;
+// The first is always the gentle one and the last the exciting one. What comes between has another order on every island
+// and for every player (`luck`), only never the harder one of a kind before the easy one.
+export function missionsOf(id, luck = 0) {
+  const all = PLAN[id] ?? LEARN;
+  if (!luck || id === 'check') return all;
+  const middle = dice(luck * 31 + PIECES.indexOf(id)).mix(all.slice(1, -1)),
+    easy = Object.fromEntries(
+      middle.map(({ kind }) => [kind, middle.filter((one) => one.kind === kind).sort((a, b) => a.hard - b.hard)]),
+    );
+  return [all[0], ...middle.map(({ kind }) => easy[kind].shift()), all.at(-1)];
+}
 export const islandsFor = (little) => [...PIECES, ...(little ? [] : ['check']), 'castle'];
 
 // The armies of the small battles: the golden back row and front row. The blue ones have the same.
@@ -47,9 +58,9 @@ export const crowned = (save, id) => doneOn(save, id) >= MISSIONS;
 // The island that shines: the first one where there is something left to do, and then the castle.
 export const nextIsland = (save, little) => islandsFor(little).find((id) => id !== 'castle' && !crowned(save, id)) ?? 'castle';
 // The mission that comes now. After the five, any of them may come again, harder than before.
-export function missionFor(save, id) {
+export function missionFor(save, id, luck = 0) {
   const n = doneOn(save, id),
-    all = missionsOf(id);
+    all = missionsOf(id, luck);
   if (n < MISSIONS) return { ...all[n], n };
   const one = all[(n * 2 + save.games) % MISSIONS];
   return { ...one, n, hard: 2 };

@@ -4,11 +4,16 @@ import { tall } from './blockLogic.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const NEAREST = 0.4;
+// How many squares he always sees across, and how many beside what is there: on his own board, closer with a
+// picture to follow, and all of it once things go about.
+const OWN = [7, 2],
+  GUIDED = [5, 1],
+  WHOLE = [99, 99];
 
 export function createView(camera, size, reduced) {
   const half = size / 2;
-  let yaw = 0.55,
-    yawTo = 0.55,
+  let yaw = 0.42,
+    yawTo = 0.42,
     pitch = 0.7,
     zoom = 1,
     reach = 0,
@@ -19,6 +24,15 @@ export function createView(camera, size, reduced) {
     goal = new THREE.Vector3();
   let points = [],
     middle = 0.5;
+
+  // How much of the board to show along one side.
+  function span(list, [room, beside]) {
+    let lo = Math.min(half - room / 2, ...list.map((v) => v - beside)),
+      hi = Math.max(half + room / 2, ...list.map((v) => v + 1 + beside));
+    lo = Math.max(0, lo);
+    hi = Math.min(size, hi);
+    return [lo, hi];
+  }
 
   // How far back the camera must be for all these points to show, and how far to
   // slide it (along the screen) so that they sit in the middle.
@@ -67,12 +81,22 @@ export function createView(camera, size, reduced) {
 
   return {
     // What must stay on screen: the board, everything on it, and room to fly.
-    watch(blocks, { flying = false } = {}) {
+    watch(blocks, { flying = false, whole = false, guided = false } = {}) {
+      const how = whole ? WHOLE : guided ? GUIDED : OWN;
       const top = blocks.reduce((high, b) => Math.max(high, b.y + tall(b.k)), 1) + (flying ? 3.2 : 0);
       points = [];
-      for (const x of [-half, half]) for (const z of [-half, half]) points.push(new THREE.Vector3(x, 0, z));
+      // Close to what he builds, with room to go on, and never more than the board.
+      const [x0, x1] = span(
+          blocks.map((b) => b.x),
+          how,
+        ),
+        [z0, z1] = span(
+          blocks.map((b) => b.z),
+          how,
+        );
+      for (const x of [x0, x1]) for (const z of [z0, z1]) points.push(new THREE.Vector3(x - half, 0, z - half));
       for (const b of blocks)
-        points.push(new THREE.Vector3(b.x + 0.5 - half, b.y + tall(b.k) + (flying ? 3.2 : 0), b.z + 0.5 - half));
+        points.push(new THREE.Vector3(b.x + 0.5 - half, b.y + tall(b.k) + (flying ? 3.2 : guided ? 0 : 1), b.z + 0.5 - half));
       middle = top / 2;
     },
     // One step toward where it should be. Says whether it is still moving.

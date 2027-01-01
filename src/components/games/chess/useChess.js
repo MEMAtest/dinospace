@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { luckOf } from '../../../data/luck.js';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { readModes, writeMode } from '../gamestable/playModes.js';
 import { battleGame } from './battle.js';
@@ -95,7 +96,11 @@ export function useChess({ playerId, little, world, ready, talk, playSfx, onCele
       stop();
       leave();
       const mission =
-        id === 'real' ? { kind: 'chess', n: 0 } : id === 'castle' ? { kind: 'battle', n: 0 } : missionFor(save.current, id);
+        id === 'real'
+          ? { kind: 'chess', n: 0 }
+          : id === 'castle'
+            ? { kind: 'battle', n: 0 }
+            : missionFor(save.current, id, luckOf(playerId, 'chess'));
       const ctx = {
         playerId,
         little,

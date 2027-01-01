@@ -7,7 +7,7 @@ export const storageKey = (playerId) => playerStorageKey(playerId, 'blocks_v2');
 // The save before there was a shelf. It is only ever read.
 export const firstKey = (playerId) => playerStorageKey(playerId, 'blocks_v1');
 
-export const newSave = () => ({ world: 'meadow', night: false, items: {}, now: {}, copies: {}, done: [], cheered: false });
+export const newSave = () => ({ world: 'meadow', night: false, items: {}, now: {}, copies: {}, done: [], cheered: false, made: 0 });
 
 export const pack = (blocks) => blocks.map((b) => [b.k, b.x, b.y, b.z, b.c, b.r, ...(b.l === undefined ? [] : [b.l])]);
 const isJoins = (l) => Number.isInteger(l) && l >= 0 && l < 16;
@@ -35,10 +35,11 @@ export function unpack(list, size, shift = 0) {
 // Every world has something out on its board, even before it has a name on the shelf.
 export const currentId = (save) => save.now[save.world] ?? `first-${save.world}`;
 export const currentBlocks = (save) => save.items[currentId(save)]?.blocks;
-// The last few he cleared wait there too, but never take the room of the others.
+// The last few he cleared wait there too, and the last few surprises he built, but they never take the room of the others.
 const CLEARED = 'gone-',
+  SURPRISE = 'made-',
   KEEP = 3;
-const isCleared = (id) => id.startsWith(CLEARED);
+const isCleared = (id) => id.startsWith(CLEARED) || id.startsWith(SURPRISE);
 export const hasRoom = (save) => Object.keys(save.items).filter((id) => !isCleared(id)).length < MAX_BUILDS;
 export const onShelf = (save) =>
   Object.entries(save.items)
@@ -59,10 +60,11 @@ export function withNew(save, blocks, at = Date.now()) {
   const now = { ...save.now, [save.world]: id };
   return withBlocks({ ...save, now }, blocks, at);
 }
-export function withCleared(save, blocks, at = Date.now()) {
+export const withSurprise = (save, blocks, at = Date.now()) => withCleared(save, blocks, at, SURPRISE);
+export function withCleared(save, blocks, at = Date.now(), name = CLEARED) {
   if (blocks.length < 3 || Object.values(save.items).some((item) => same(item.blocks, blocks))) return {};
-  const items = { ...save.items, [CLEARED + at.toString(36)]: { world: save.world, at, blocks } };
-  const old = Object.keys(items).filter(isCleared).sort((a, b) => items[b].at - items[a].at); // prettier-ignore
+  const items = { ...save.items, [name + at.toString(36)]: { world: save.world, at, blocks } };
+  const old = Object.keys(items).filter((id) => id.startsWith(name)).sort((a, b) => items[b].at - items[a].at); // prettier-ignore
   for (const id of old.slice(KEEP)) delete items[id];
   return { items };
 }
@@ -104,6 +106,7 @@ function common(raw, save) {
   if (Object.hasOwn(WORLD, raw.world)) save.world = raw.world;
   save.night = raw.night === true;
   save.cheered = raw.cheered === true;
+  save.made = Number.isInteger(raw.made) && raw.made > 0 ? Math.min(raw.made, 99999) : 0;
   if (Array.isArray(raw.done)) save.done = raw.done.filter((id) => typeof id === 'string').slice(0, 120);
   return save;
 }

@@ -72,6 +72,25 @@ export function sumPlay(log, days) {
   }
   return { perDay, minutes: Math.round(Object.values(games).reduce((sum, game) => sum + game.s, 0) / 60), games: Object.values(games).sort((a, b) => b.s - a.s) };
 }
+// What he keeps going back to, and what he opens but soon leaves again: the ones to change.
+const SOON = 60; // seconds each time he opened it
+export const lovedAndLeft = (games) => {
+  const left = games.filter(({ s, n }) => n >= 2 && s / n < SOON).sort((a, b) => b.n - a.n || a.s - b.s);
+  return { loved: games.filter((game) => game.s >= SOON && !left.includes(game)).slice(0, 6), left: left.slice(0, 4) };
+};
+// The same as plain words, to send to somebody. `titleOf` gives a game its name.
+export function playInWords(children, days, titleOf, storage) {
+  const minutes = ({ s }) => `${Math.max(1, Math.round(s / 60))} min`;
+  const lines = [`Dinospace, ${days[0]} to ${days.at(-1)}`];
+  for (const { id, name } of children) {
+    const sum = sumPlay(readPlayLog(id, storage), days),
+      games = sum.games.filter((game) => titleOf(game.id));
+    lines.push('', `${name}: ${sum.minutes} min on ${sum.perDay.filter((day) => day.minutes).length} days`);
+    for (const game of games) lines.push(`- ${titleOf(game.id)}: ${minutes(game)}, opened ${game.n}x, ${game.days} ${game.days === 1 ? 'day' : 'days'}`);
+    if (!games.length) lines.push('- nothing yet');
+  }
+  return lines.join('\n');
+}
 // Only games that report answers can say this; at least eight answers first.
 const ENOUGH = 8;
 export const howItGoes = (games) => {
