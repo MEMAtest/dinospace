@@ -584,6 +584,18 @@ Chess has left the games table and is a game of its own in `src/components/games
 - **The hand** comes after a pause and shows a good move. It never plays it.
 - `test/chessLand.test.mjs` plays every kind of mission with many seeds and checks every puzzle.
 
+## v270: Funny Faces made anew
+
+What v269 says about privacy, the camera, two people and measuring a face still holds. Masks, face paint and the maker are gone; old saves open, and `mine` stays in them untouched.
+
+- **25 to be** (`EVERYONE` in `facesPlan.js`, in the order of the row): whole heads (`head`), characters with his own face in them (`face`), and funny shapes of his own face (`silly`, in `cameraPicture.js`). Only our own designs, no characters from films; Tutankhamun is history.
+- **Heads are sculpted offline**: `node scripts/face-heads/bake.mjs [names]` makes `public/face/heads1/<id>.bin` from signed distance fields (`clay.mjs`, `beast.mjs`, `cats`, `dogs`, `wild`, `scaly`, `hats`, `doll`). Look at them at `/scripts/face-heads/` on the dev server. **Tablets keep `/face/` for good: once live, a changed head needs a new folder (`heads2`) in `bake.mjs`, `headFile.js` and the test.** At run time `furCoat.js` draws the fur in skins (fewer on a slow tablet), `heads.js` moves jaw, lids, ears, trunk, visor.
+- **Small pictures**: `node scripts/face-pictures/take.mjs <dev server> <playwright> <chrome> [ids]`.
+- **Light** (`roomLight.js`, pure and tested): how dark, from which side, what colour. A dark picture is lifted in the shader, the tracker gets a brighter copy, the camera is asked for more light, the masks take the light of the room, and in a very dark room the edge of the screen is a white lamp.
+- **Quiet**: words only at the door, once at the start of a game, and when the camera does not work. A test counts them.
+- **Photos and films**: three, two, one, then the photo comes big and flies into the album. A film (`reel.js`) is 4 seconds without sound, in the same store with a `still`.
+- **To add somebody**: a function that gives `{ parts, words }`, a line in `EVERYONE`, a name in `NAMES`, bake, take the picture.
+
 ## v269: Funny Faces, the magic mirror
 
 Both boys, on Thinking & Play (`src/components/games/faces/`). The camera is a mirror; they turn into an animal, mix their own creature, play "do what I do" and snack time, and take photos.

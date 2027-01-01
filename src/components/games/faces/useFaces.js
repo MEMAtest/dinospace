@@ -1,25 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
 import { copyGame, snackGame } from './faceGames.js';
-import { ANIMAL, keepMix, luckOfFaces, mixOf, planCopy, planSnack, readFaces, surprise, writeFaces } from './facesPlan.js';
-import { ASK, COUNT, EAT, PRAISE, SAY, YOU } from './faceWords.js';
+import { EVERYONE, WHO, luckOfFaces, planCopy, planSnack, readFaces, surprise, writeFaces } from './facesPlan.js';
+import { ASK, COUNT, EAT, SAY } from './faceWords.js';
+import { keepHeads } from './headFile.js';
 import { addPhoto, listPhotos, removePhoto } from './photoStore.js';
+import { SECONDS, startReel } from './reel.js';
 
 const GAME = 'funnyfaces',
-  CALL = {
-    lion: 'roar',
-    tiger: 'roar',
-    dino: 'roar',
-    shark: 'roar',
-    bunny: 'squeak',
-    panda: 'squeak',
-    dog: 'woof',
-    fox: 'woof',
-    elephant: 'trumpet',
-    owl: 'hoot',
-    frog: 'croak',
-    unicorn: 'neigh',
-  };
+  SHOW = 1500; // how long a new photo is there to look at
 // What a photo of the toy head stands in front of.
 const room = (c, w, h) => {
   const sky = c.createLinearGradient(0, 0, 0, h);
@@ -30,9 +19,18 @@ const room = (c, w, h) => {
 };
 const toBlob = (sheet) => new Promise((done) => sheet.toBlob(done, 'image/jpeg', 0.88));
 // The funny faces of a game on white paper: side by side, or two by two on an upright screen.
-function stripOf(sheets, columns) {
-  const wide = 360,
-    high = 330,
+// From the left ear of the first to the right ear of the last, with `air` face widths round each mouth.
+const spanOf = (spots, air) =>
+  spots.length > 1
+    ? Math.max(...spots.map(({ mouth, wide }) => mouth[0] + wide * air)) -
+      Math.min(...spots.map(({ mouth, wide }) => mouth[0] - wide * air))
+    : 0;
+function stripOf(sheets, most) {
+  // Two who are far apart need wider pictures, and those stand in two rows.
+  const high = 330,
+    apart = Math.max(0, ...sheets.map(({ spots, size }) => spanOf(spots, 1.35) / size.height)),
+    wide = Math.round(Math.min(640, Math.max(360, high * apart))),
+    columns = wide > 450 ? Math.min(Math.ceil(sheets.length / 2), most) : most,
     gap = 16,
     sheet = document.createElement('canvas'),
     c = sheet.getContext('2d');
@@ -59,8 +57,8 @@ function stripOf(sheets, columns) {
       Math.min(one.height - h, Math.max(0, y - h / 2)),
       w,
       h,
-      // One that is left over stands in the middle.
-      gap + (i === sheets.length - 1 && columns > 1 && i % columns === 0 ? (columns - 1) / 2 : i % columns) * (wide + gap),
+      // A last row that is not full stands in the middle.
+      gap + ((i % columns) + (i >= (rows - 1) * columns ? (rows * columns - sheets.length) / 2 : 0)) * (wide + gap),
       gap + Math.floor(i / columns) * (high + gap),
       wide,
       high,
@@ -72,34 +70,38 @@ function stripOf(sheets, columns) {
 // Everything that happens in Funny Faces. `mirror` is what useMirror gives; `tickRef` is called with every picture.
 export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onCelebrate, onGameEvent }) {
   const [save, setSave] = useState(() => readFaces(playerId)),
-    [phase, setPhase] = useState('door'), // door, opening, shut, mirror, maker, copy, snack, end, album
+    [phase, setPhase] = useState('door'), // door, opening, shut, mirror, copy, snack, end, album
     [source, setSource] = useState('toy'),
     [chosen, setChosen] = useState(0), // whose mask is changed when there are two
     [two, setTwo] = useState(false),
     [places, setPlaces] = useState([50, 50]), // where the two are, in hundredths from the left
     [why, setWhy] = useState('camera'), // why it did not open
     [away, setAway] = useState(false), // nobody in the mirror
-    [mix, setMix] = useState(null), // the creature on the table of the maker
+    [dark, setDark] = useState(false), // so dark that the screen is a lamp
+    [coming, setComing] = useState(null), // whose head is on its way
     [ask, setAsk] = useState(null), // what the game shows: { look, at, of } or { plan, at }
     [held, setHeld] = useState(0),
     [count, setCount] = useState(0), // 3, 2, 1
     [flash, setFlash] = useState(0),
     [photos, setPhotos] = useState([]),
     [strip, setStrip] = useState(null),
-    [mine, setMine] = useState({}); // pictures of his own creatures
+    [fresh, setFresh] = useState(null), // the photo of just now, big
+    [filming, setFilming] = useState(false);
   const { world, ready } = mirror,
-    { say, then, soon, stop: hush } = talk,
+    { say, soon, stop: hush } = talk,
     out = useRef({}),
     game = useRef(null),
     now = useRef({ phase: 'door', save }),
     links = useRef([]),
+    reel = useRef(null),
+    worn = useRef([null, null]), // what really is on their heads
     round = useRef(0);
   useEffect(() => {
     out.current = { playSfx, onCelebrate, onGameEvent };
   }, [playSfx, onCelebrate, onGameEvent]);
   useEffect(() => {
-    now.current = { phase, save, source, chosen, two, mix, photos };
-  }, [chosen, mix, phase, photos, save, source, two]);
+    now.current = { phase, save, source, chosen, two, photos };
+  }, [chosen, phase, photos, save, source, two]);
   const sfx = useCallback((name) => out.current.playSfx?.(name), []),
     store = useCallback(
       (next) => {
@@ -116,31 +118,45 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
   const luck = useMemo(() => luckOfFaces(playerId), [playerId]);
 
   // ---- who wears what ----
-  const worn = useMemo(
-    () => save.who.map((who, i) => (phase === 'maker' && mix && i === chosen ? mix : mixOf(who, save.mine))),
-    [chosen, mix, phase, save],
-  );
-  useEffect(() => {
-    if (!ready) return;
-    worn.forEach((one, i) => world.current?.wear(i, one));
-  }, [ready, source, world, worn, phase]);
-  const picture = useCallback(
-    (key, one) => {
-      const made = world.current?.portrait(one);
-      if (made) setMine((all) => ({ ...all, [key]: made }));
-    },
-    [world],
-  );
   useEffect(() => {
     if (!ready) return undefined;
-    const missing = save.mine.map((one) => [Object.values(one).join('-'), one]).filter(([key]) => !mine[key]);
-    if (!missing.length) return undefined;
-    const job = setTimeout(() => picture(...missing[0]), 120);
+    let here = true;
+    save.who.forEach((who, i) => {
+      // Mostly it is there at once; the first time it has to come from the internet.
+      const late = setTimeout(() => here && setComing(who), 250);
+      world.current
+        ?.wear(i, who)
+        .then(() => {
+          if (here) worn.current[i] = who;
+        })
+        .catch((error) => {
+          console.warn('A head did not come', error);
+          // The old one is still on, so the old one shines in the row. He can touch the new one again.
+          const back = worn.current[i],
+            { save: kept } = now.current;
+          if (!here || !back || back === who || kept.who[i] !== who) return;
+          sfx('boing');
+          store({ ...kept, who: kept.who.map((was, at) => (at === i ? back : was)) });
+        })
+        .finally(() => {
+          clearTimeout(late);
+          setComing((was) => (was === who ? null : was));
+        });
+    });
+    return () => {
+      here = false;
+    };
+  }, [ready, save.who, sfx, source, store, world]);
+
+  const playing = phase === 'mirror';
+  useEffect(() => {
+    if (!playing) return undefined;
+    const job = setTimeout(() => keepHeads(EVERYONE.filter(({ kind }) => kind !== 'silly').map(({ id }) => id)), 4000);
     return () => clearTimeout(job);
-  }, [mine, picture, ready, save.mine]);
+  }, [playing]);
 
   // ---- with every picture of the mirror ----
-  const loud = useRef({ open: [false, false], quiet: 0, gone: 0, told: 0, two: 0 });
+  const loud = useRef({ open: [false, false], quiet: 0, gone: 9, two: 0 });
   useEffect(() => {
     tickRef.current = (dt, made) => {
       const l = loud.current,
@@ -148,38 +164,34 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
         { phase: at, source: from, save: kept } = now.current,
         here = people.some(({ there }) => there);
       l.quiet = Math.max(0, l.quiet - dt);
-      // He is out of the mirror for a while: say so once, not again and again.
+      // A picture shows him where his face goes, until it is found. Nothing is said.
       l.gone = here ? 0 : l.gone + dt;
-      const lost = from === 'camera' && l.gone > 1.6;
+      const lost = from === 'camera' && l.gone > 1.2,
+        lamp = made.room().dark;
       setAway((was) => (was === lost ? was : lost));
-      l.told = Math.max(0, l.told - dt);
-      if (lost && !l.told && (at === 'mirror' || at === 'copy' || at === 'snack')) {
-        l.told = 25;
-        then(SAY.where);
-      }
+      setDark((was) => (was === lamp ? was : lamp));
       l.two = people[1].there ? Math.min(1, l.two + dt * 2) : Math.max(0, l.two - dt * 0.6);
       const both = l.two > 0.5 || (now.current.two && l.two > 0);
       setTwo((was) => (was === both ? was : both));
-      if (at === 'mirror' || at === 'maker') {
+      if (at === 'mirror') {
         const { width } = made.size;
         if (both)
           setPlaces((was) => {
             const next = people.map(({ mouth }, i) => (width ? Math.round((1 - mouth[0] / width) * 25) * 4 : was[i]));
             return next.some((v, i) => Math.abs(v - was[i]) > 4) ? next : was;
           });
-        // One person alone is always the one who changes. What two of them began in the maker stays with who began it.
+        // One person alone is always the one who changes.
         const only = people.findIndex(({ there }) => there);
-        if (!both && only >= 0 && only !== now.current.chosen && !(at === 'maker' && l.shared)) setChosen(only);
+        if (!both && only >= 0 && only !== now.current.chosen) setChosen(only);
       }
-      // An open mouth calls like the animal; a burst comes out of it.
-      if (at === 'mirror' || at === 'maker')
+      // A really wide mouth calls like the animal, and then there is peace for a while: he may also want to talk.
+      if (at === 'mirror')
         people.forEach(({ there, mood, mouth, wide }, i) => {
           if (!there) return;
-          if (!l.open[i] && mood.mouth > 0.55 && !l.quiet) {
+          if (!l.open[i] && mood.mouth > 0.7 && !l.quiet) {
             l.open[i] = true;
-            l.quiet = 0.9;
-            const worn2 = at === 'maker' && i === now.current.chosen ? now.current.mix : mixOf(kept.who[i], kept.mine);
-            sfx(CALL[worn2?.nose] ?? 'squeak');
+            l.quiet = 4;
+            sfx(WHO[kept.who[i]]?.call ?? 'squeak');
             made.burst(mouth, 16, { speed: wide * 2.4, r: Math.max(4, wide * 0.035) });
           } else if (mood.mouth < 0.25) l.open[i] = false;
         });
@@ -188,12 +200,16 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
     return () => {
       tickRef.current = null;
     };
-  }, [sfx, then, tickRef]);
+  }, [sfx, tickRef]);
 
   const clear = useCallback(() => {
     round.current += 1;
     game.current?.stop?.();
     game.current = null;
+    reel.current?.stop();
+    reel.current = null;
+    setFilming(false);
+    setFresh(null);
     setHeld(0);
     setCount(0);
     setAsk(null);
@@ -202,6 +218,7 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
     () => () => {
       game.current?.stop?.();
       game.current = null;
+      reel.current?.stop();
       links.current.forEach((link) => URL.revokeObjectURL(link));
     },
     [],
@@ -211,32 +228,27 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
     let here = true;
     listPhotos(playerId)
       .then((all) => {
-        if (here && all[0]) setPhotos((was) => (was.length ? was : [{ id: all[0].id, src: link(all[0].blob) }]));
+        if (here && all[0]) setPhotos((was) => (was.length ? was : [{ id: all[0].id, src: link(all[0].still ?? all[0].blob) }]));
       })
       .catch(() => {});
     return () => {
       here = false;
     };
   }, [link, playerId]);
-  const toMirror = useCallback(
-    (words) => {
-      clear();
-      hush();
-      setMix(null);
-      setPhase('mirror');
-      if (words) say(words);
-    },
-    [clear, hush, say],
-  );
+  const toMirror = useCallback(() => {
+    clear();
+    hush();
+    setPhase('mirror');
+  }, [clear, hush]);
 
   // ---- the door ----
   const enter = useCallback(
     (how) => {
       setSource(how);
       setChosen(0);
+      loud.current.gone = 9;
       sfx('sparkle');
-      const { who } = now.current.save;
-      toMirror(how === 'toy' ? SAY.toy : (YOU[who[0]] ?? SAY.mine));
+      toMirror();
       out.current.onGameEvent?.(GAME, 'game_started', { how });
     },
     [sfx, toMirror],
@@ -245,10 +257,6 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
     setPhase('opening');
     sfx('tap');
     hush();
-    // The first time 14 MB have to come.
-    soon(4500, () => {
-      if (now.current.phase === 'opening') say(SAY.wait);
-    });
     try {
       if ((await mirror.start()) === 'camera') enter('camera');
     } catch (error) {
@@ -259,7 +267,7 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
       setPhase('shut');
       say(error?.files ? SAY.files : SAY.shut);
     }
-  }, [enter, hush, mirror, say, sfx, soon]);
+  }, [enter, hush, mirror, say, sfx]);
   const openPhoto = useCallback(
     async (file) => {
       if (!file) return;
@@ -298,10 +306,13 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
       const { save: kept, chosen: n } = now.current;
       sfx('pop');
       store({ ...kept, who: kept.who.map((was, at) => (at === n ? who : was)) });
-      say(YOU[who] ?? SAY.mine);
     },
-    [say, sfx, store],
+    [sfx, store],
   );
+  const roll = useCallback(() => {
+    const { save: kept, source: from } = now.current;
+    wear(surprise(kept.who, { toy: from === 'toy' }));
+  }, [wear]);
   const choose = useCallback(
     (i) => {
       sfx('tap');
@@ -309,91 +320,92 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
     },
     [sfx],
   );
-  useEffect(() => {
-    if (!two) return undefined;
-    const job = setTimeout(() => {
-      if (now.current.phase === 'mirror' && !loud.current.pair) {
-        loud.current.pair = true;
-        say(SAY.two);
-      }
-    }, 500);
-    return () => clearTimeout(job);
-  }, [say, two]);
-  // A surprise is a creature that nobody has made: it goes straight to the maker, where he can change it.
-  const toMaker = useCallback(
-    (dice) => {
-      const { save: kept, chosen: i } = now.current,
-        was = mixOf(kept.who[i], kept.mine);
-      clear();
-      hush();
-      loud.current.shared = now.current.two;
-      setMix(dice ? surprise(was) : was);
-      setPhase('maker');
-      sfx(dice ? 'swirl' : 'tap');
-      say(dice ? SAY.mine : SAY.maker);
-    },
-    [clear, hush, say, sfx],
-  );
-  const put = useCallback(
-    (part, id) => {
-      sfx('pop');
-      setMix((was) => ({ ...was, [part]: id }));
-    },
-    [sfx],
-  );
-  const roll = useCallback(() => {
-    sfx('swirl');
-    setMix((was) => surprise(was));
-  }, [sfx]);
-  const keep = useCallback(() => {
-    const { save: kept, mix: made, chosen: i } = now.current,
-      same = kept.mine.findIndex((one) => Object.keys(one).every((part) => one[part] === made[part])),
-      [next, name] = same < 0 ? keepMix(kept, made) : [kept, `mine-${same}`];
-    store({ ...next, who: next.who.map((was, at) => (at === i ? name : was)) });
-    picture(Object.values(made).join('-'), made);
-    sfx('success');
-    toMirror(SAY.kept);
-    out.current.onGameEvent?.(GAME, 'creature_made', {});
-  }, [picture, sfx, store, toMirror]);
-  const wearMine = useCallback(
-    (at) => {
-      const { save: kept, chosen: i } = now.current;
-      store({ ...kept, who: kept.who.map((was, n) => (n === i ? `mine-${at}` : was)) });
-      sfx('pop');
-      setMix(kept.mine[at]);
-    },
-    [sfx, store],
-  );
-
   // ---- photos ----
-  const snap = useCallback(() => {
-    if (count) return;
-    const mineNow = round.current;
-    say(SAY.cheese);
-    [3, 2, 1].forEach((n, i) =>
+  const shelve = useCallback(
+    async (blob, still = null) => {
+      const src = link(still ?? blob),
+        film = still ? link(blob) : null;
+      let id = `now-${Date.now()}`;
+      try {
+        id = await addPhoto(playerId, blob, still);
+      } catch (error) {
+        console.warn('The photo could not be kept', error);
+      }
+      setPhotos((all) => [{ id, src, film }, ...all]);
+      return { id, src, film };
+    },
+    [link, playerId],
+  );
+  // What he has just made comes big into the middle, and then flies into his album.
+  const present = useCallback(
+    (one) => {
+      const mineNow = round.current;
+      setFresh(one);
+      soon(one.film ? SECONDS * 1000 : SHOW, () => {
+        if (mineNow === round.current) setFresh(null);
+      });
+    },
+    [soon],
+  );
+  const countDown = useCallback(
+    (then) => {
+      const mineNow = round.current;
+      hush();
+      [3, 2, 1].forEach((n, i) =>
+        setTimeout(() => {
+          if (mineNow !== round.current) return;
+          setCount(n);
+          sfx('countdown');
+        }, i * 650),
+      );
       setTimeout(() => {
-        if (mineNow !== round.current) return;
-        setCount(n);
-        sfx('countdown');
-      }, i * 700),
-    );
-    setTimeout(async () => {
-      setCount(0);
-      if (mineNow !== round.current || !world.current) return;
-      const sheet = world.current.photo(1100, room);
+        setCount(0);
+        if (mineNow === round.current && world.current) then(mineNow);
+      }, 1950);
+    },
+    [hush, sfx, world],
+  );
+  const snap = useCallback(() => {
+    if (count || filming || fresh) return;
+    countDown(async (mineNow) => {
+      const sheet = world.current.photo(1400, room);
       sfx('shutter');
       setFlash((n) => n + 1);
       const blob = await toBlob(sheet);
       if (!blob) return;
+      const one = await shelve(blob);
+      if (mineNow === round.current) present(one);
+    });
+  }, [count, countDown, filming, fresh, present, sfx, shelve, world]);
+  const film = useCallback(() => {
+    if (count || filming || fresh) return;
+    countDown((mineNow) => {
+      const made = world.current;
       try {
-        const id = await addPhoto(playerId, blob);
-        setPhotos((all) => [{ id, src: link(blob), fresh: true }, ...all]);
+        reel.current = startReel(made, room);
       } catch (error) {
-        console.warn('The photo could not be kept', error);
-        setPhotos((all) => [{ id: `now-${Date.now()}`, src: link(blob), fresh: true }, ...all]);
+        console.warn('No film on this tablet', error);
+        return;
       }
-    }, 2100);
-  }, [count, link, playerId, say, sfx, world]);
+      const mine = reel.current;
+      sfx('chime');
+      setFilming(true);
+      let still = null;
+      setTimeout(async () => {
+        if (mineNow === round.current) still = made.photo(900, room);
+      }, 1500);
+      setTimeout(mine.finish, SECONDS * 1000);
+      mine.done.then(async (blob) => {
+        if (mineNow !== round.current) return;
+        reel.current = null;
+        setFilming(false);
+        if (!blob || !still) return;
+        sfx('shutter');
+        const one = await shelve(blob, await toBlob(still));
+        if (mineNow === round.current) present(one);
+      });
+    });
+  }, [count, countDown, filming, fresh, present, sfx, shelve, world]);
   const toAlbum = useCallback(async () => {
     clear();
     hush();
@@ -404,10 +416,9 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
     if (all) {
       links.current.forEach((old) => URL.revokeObjectURL(old));
       links.current = [];
-      setPhotos(all.map(({ id, blob }) => ({ id, src: link(blob) })));
+      setPhotos(all.map(({ id, blob, still }) => ({ id, src: link(still ?? blob), film: still ? link(blob) : null })));
     }
-    say((all ?? now.current.photos).length ? SAY.album : SAY.empty);
-  }, [clear, hush, link, playerId, say, sfx]);
+  }, [clear, hush, link, playerId, sfx]);
   const drop = useCallback(
     async (id) => {
       sfx('whoosh');
@@ -437,10 +448,11 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
     const mineNow = round.current,
       looks = planCopy({ big: !little, n: now.current.save.copy, luck }),
       shots = [],
+      // The first one is said; then he knows the game, and the pictures are enough.
       show = (i) => {
         setHeld(0);
         setAsk({ look: looks[i], at: i, of: looks.length });
-        say(ASK[looks[i]]);
+        if (!i) say(ASK[looks[i]]);
       };
     setStrip(null);
     setPhase('copy');
@@ -456,7 +468,6 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
           shots.push({ sheet: made.photo(900, room), spots: made.people().filter(({ there }) => there), size: { ...made.size } });
           for (const { there, mouth } of made.people()) if (there) made.burst(mouth, 30);
           setAsk({ look: looks[i], at: i, of: looks.length, good: true });
-          say(PRAISE[(i + luck) % PRAISE.length]);
           soon(1500, () => {
             if (mineNow !== round.current) return;
             if (!last) {
@@ -467,7 +478,6 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
             const sheet = stripOf(shots, made.size.height > made.size.width ? 2 : shots.length);
             setStrip({ src: sheet.toDataURL('image/jpeg', 0.85), sheet, kept: false });
             finish('copy');
-            say(SAY.strip);
           });
         },
       },
@@ -478,7 +488,7 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
     hush();
     const mineNow = round.current,
       { save: kept, chosen: i } = now.current,
-      plan = planSnack({ mix: mixOf(kept.who[i], kept.mine), big: !little, n: kept.snack, luck });
+      plan = planSnack({ who: kept.who[i], big: !little, n: kept.snack, luck });
     setStrip(null);
     setPhase('snack');
     setAsk({ plan, at: 0, of: plan.need });
@@ -499,13 +509,11 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
             clear();
             setAsk({ plan: last, at: last.need, of: last.need });
             finish('snack');
-            say(SAY.full);
           });
         },
-        yuck(what, mouth) {
+        yuck(_, mouth) {
           sfx('boing');
           world.current.burst(mouth, 8, { colours: ['#9bd65a', '#c7e88f'] });
-          say(SAY[what] ?? (plan.kind === 'food' ? SAY.yuck : SAY.again));
         },
       },
     });
@@ -516,9 +524,8 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
     sfx('success');
     const blob = await toBlob(strip.sheet);
     if (!blob) return;
-    const id = await addPhoto(playerId, blob).catch(() => `now-${Date.now()}`);
-    setPhotos((all) => [{ id, src: link(blob), fresh: true }, ...all]);
-  }, [link, playerId, sfx, strip]);
+    await shelve(blob);
+  }, [sfx, shelve, strip]);
 
   // Nobody is looking: the camera is shut, and only his finger opens it again.
   const shutNow = useCallback(() => toDoor(), [toDoor]);
@@ -529,7 +536,26 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
       say(ask.plan.kind === 'food' ? EAT[ask.plan.food] : ask.plan.kind === 'count' ? COUNT[ask.plan.step] : SAY.sum);
   }, [ask, phase, say]);
   return {
-    ui: { save, phase, source, chosen, two, places, why, away, mix, ask, held, count, flash, photos, strip, mine, worn },
+    ui: {
+      save,
+      phase,
+      source,
+      chosen,
+      two,
+      places,
+      why,
+      away,
+      dark,
+      coming,
+      ask,
+      held,
+      count,
+      flash,
+      photos,
+      strip,
+      fresh,
+      filming,
+    },
     act: {
       openCamera,
       openPhoto,
@@ -537,12 +563,9 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
       toDoor,
       wear,
       choose,
-      toMaker,
-      put,
       roll,
-      keep,
-      wearMine,
       snap,
+      film,
       toAlbum,
       drop,
       toCopy,
@@ -554,4 +577,3 @@ export function useFaces({ playerId, little, mirror, tickRef, talk, playSfx, onC
     },
   };
 }
-export const isAnimal = (who) => Boolean(ANIMAL[who]);

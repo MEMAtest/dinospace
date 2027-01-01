@@ -1,75 +1,58 @@
-// Funny Faces: who he can be, what a creature of his own is made of, and what the two games ask. Nothing here draws.
+// Funny Faces: who he can be, and what the two games ask. Nothing here draws.
 import { luckOf } from '../../../data/luck.js';
 
-const animal = (id, top, nose, paint, extra, colour, food) => Object.freeze({ id, top, nose, paint, extra, colour, food });
-export const ANIMALS = Object.freeze([
-  animal('lion', 'lion', 'lion', 'lion', 'mane', 'gold', 'meat'),
-  animal('bunny', 'bunny', 'bunny', 'bunny', 'none', 'snow', 'carrot'),
-  animal('tiger', 'tiger', 'lion', 'tiger', 'none', 'orange', 'fish'),
-  animal('dino', 'dino', 'dino', 'dino', 'none', 'green', 'leaf'),
-  animal('elephant', 'elephant', 'elephant', 'elephant', 'none', 'grey', 'banana'),
-  animal('panda', 'panda', 'panda', 'panda', 'none', 'snow', 'bamboo'),
-  animal('dog', 'dog', 'dog', 'dog', 'none', 'brown', 'bone'),
-  animal('fox', 'fox', 'fox', 'fox', 'none', 'red', 'berries'),
-  animal('shark', 'shark', 'shark', 'shark', 'none', 'blue', 'fish'),
-  animal('owl', 'owl', 'owl', 'owl', 'none', 'brown', 'worm'),
-  animal('frog', 'frog', 'frog', 'frog', 'none', 'lime', 'fly'),
-  animal('unicorn', 'unicorn', 'unicorn', 'unicorn', 'none', 'pink', 'apple'),
+// `kind`: 'head' is a whole head over his own; with 'face' his own face looks out; 'silly' pulls his own face into a shape.
+// `food` is what he eats at snack time, `call` the sound when he opens his mouth wide. They stand here as in the row that
+// he pushes along: animals, characters and silly faces mixed, so that there is something of everything to see at once.
+const one = (kind, id, food, call) => Object.freeze({ id, kind, food, call });
+export const EVERYONE = Object.freeze([
+  one('head', 'lion', 'meat', 'roar'),
+  one('face', 'hero', 'apple', 'whoosh'),
+  one('head', 'dino', 'meat', 'roar'),
+  one('face', 'pirate', 'fish', 'boing'),
+  one('silly', 'eyes', 'carrot', 'boing'),
+  one('head', 'tiger', 'fish', 'roar'),
+  one('face', 'astro', 'berries', 'sparkle'),
+  one('head', 'unicorn', 'apple', 'neigh'),
+  one('head', 'robot', 'banana', 'robot'),
+  one('head', 'panda', 'bamboo', 'squeak'),
+  one('face', 'knight', 'meat', 'chime'),
+  one('silly', 'mouth', 'banana', 'boing'),
+  one('head', 'shark', 'fish', 'roar'),
+  one('face', 'wizard', 'berries', 'swirl'),
+  one('head', 'dog', 'bone', 'woof'),
+  one('face', 'king', 'apple', 'trumpet'),
+  one('head', 'monster', 'worm', 'roar'),
+  one('head', 'elephant', 'banana', 'trumpet'),
+  one('silly', 'balloon', 'apple', 'boing'),
+  one('face', 'pharaoh', 'banana', 'sparkle'),
+  one('head', 'fox', 'berries', 'woof'),
+  one('head', 'bunny', 'carrot', 'squeak'),
+  one('head', 'owl', 'worm', 'hoot'),
+  one('silly', 'tiny', 'berries', 'squeak'),
+  one('head', 'frog', 'fly', 'croak'),
 ]);
-// Without a prototype, so that a damaged save cannot name something that is not an animal.
-export const ANIMAL = Object.freeze(Object.assign(Object.create(null), Object.fromEntries(ANIMALS.map((one) => [one.id, one]))));
-const ids = ANIMALS.map(({ id }) => id);
-
-// main, light and dark: all parts of a creature take their colours from here.
-export const COLOURS = Object.freeze({
-  gold: ['#f3ae3d', '#fff0cf', '#a4551c'],
-  orange: ['#f98a2b', '#fff6e6', '#3b2a33'],
-  red: ['#f0682c', '#fff7ee', '#54372f'],
-  pink: ['#ff9fcb', '#fff2f9', '#b565e0'],
-  green: ['#58bb52', '#e4f7a8', '#2d7d4c'],
-  lime: ['#8bd43c', '#f4ffc9', '#3f8f2f'],
-  blue: ['#5a94d8', '#f2f9ff', '#2c5592'],
-  grey: ['#9aa9c0', '#ffc4d2', '#69778f'],
-  brown: ['#b0713f', '#fbe5c6', '#6b3e23'],
-  snow: ['#fbf8f4', '#ffb3c8', '#2f3140'],
-});
-export const PARTS = Object.freeze({
-  top: Object.freeze([...ids]),
-  nose: Object.freeze(['lion', 'bunny', 'panda', 'fox', 'dog', 'elephant', 'owl', 'frog', 'dino', 'unicorn', 'shark']),
-  paint: Object.freeze([...ids]),
-  extra: Object.freeze(['none', 'mane', 'crown', 'party', 'stars', 'flowers', 'bow', 'phones']),
-  colour: Object.freeze(Object.keys(COLOURS)),
-});
-export const PART_IDS = Object.freeze(Object.keys(PARTS));
-export const MINE = 6; // so many creatures of his own are kept
-
-export const isMix = (mix) => Boolean(mix) && PART_IDS.every((part) => PARTS[part].includes(mix[part]));
-const clean = (mix) => Object.fromEntries(PART_IDS.map((part) => [part, mix[part]]));
-// `who` is the name of an animal or a creature of his own ('mine-2').
-export const mixOf = (who, mine = []) =>
-  ANIMAL[who] ? clean(ANIMAL[who]) : (mine[Number(who?.slice?.(5))] ?? clean(ANIMAL.lion));
-export const foodOf = (mix) => ANIMAL[mix.nose]?.food ?? 'apple';
-const pick = (list, random) => list[Math.floor(random() * list.length)];
-// A surprise: never the creature that is there already, and never all from one animal.
-export function surprise(now, random = Math.random) {
-  for (let i = 0; i < 40; i += 1) {
-    const mix = Object.fromEntries(PART_IDS.map((part) => [part, pick(PARTS[part], random)]));
-    if (mix.top !== mix.paint && mix.top !== now?.top && mix.colour !== now?.colour) return mix;
-  }
-  return { top: 'bunny', nose: 'elephant', paint: 'tiger', extra: 'crown', colour: 'blue' };
+// Without a prototype, so that a damaged save cannot name somebody who does not exist.
+export const WHO = Object.freeze(Object.assign(Object.create(null), Object.fromEntries(EVERYONE.map((who) => [who.id, who]))));
+// Without a camera there is no face to pull.
+export const rowOf = (toy) => (toy ? EVERYONE.filter(({ kind }) => kind !== 'silly') : EVERYONE);
+// A surprise: never who he is already, nor who his brother is.
+export function surprise(taken = [], { toy = false, random = Math.random } = {}) {
+  const free = rowOf(toy).filter(({ id }) => !taken.includes(id));
+  return free[Math.floor(random() * free.length)].id;
 }
 
 // ---- what is kept --------------------------------------------------------------------------------------------
 const keyOf = (player) => `${player}_faces_v1`,
   whole = (v, low, high) => Number.isInteger(v) && v >= low && v <= high;
-export const emptyFaces = () => ({ version: 1, who: ['lion', 'bunny'], mine: [], copy: 0, snack: 0 });
+export const emptyFaces = () => ({ version: 1, who: ['lion', 'hero'], copy: 0, snack: 0 });
 export function mendFaces(raw) {
   const save = emptyFaces();
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return save;
-  if (Array.isArray(raw.mine)) save.mine = raw.mine.filter(isMix).slice(0, MINE).map(clean);
-  const known = (who) => Boolean(ANIMAL[who]) || save.mine.some((_, i) => who === `mine-${i}`);
-  if (Array.isArray(raw.who)) save.who = save.who.map((was, i) => (known(raw.who[i]) ? raw.who[i] : was));
+  if (Array.isArray(raw.who)) save.who = save.who.map((was, i) => (WHO[raw.who[i]] ? raw.who[i] : was));
   for (const game of ['copy', 'snack']) if (whole(raw[game], 0, 1e6)) save[game] = raw[game];
+  // The creatures of the first Funny Faces cannot be worn any more, but what he has made is not thrown away.
+  if (Array.isArray(raw.mine) && raw.mine.length) save.mine = raw.mine.slice(0, 6);
   return save;
 }
 const box = () => {
@@ -93,20 +76,6 @@ export function writeFaces(player, save, storage = box()) {
     // Then it lasts until the game is closed.
   }
 }
-// The newest one takes the place of the oldest when the shelf is full. Returns [save, his name].
-export function keepMix(save, mix) {
-  const at = save.mine.length < MINE ? save.mine.length : 0,
-    mine = save.mine.length < MINE ? [...save.mine, clean(mix)] : [...save.mine.slice(1), clean(mix)],
-    // Whoever was wearing one of them goes on wearing the same one.
-    follow = (who) =>
-      at || !who.startsWith('mine-') || save.mine.length < MINE
-        ? who
-        : who === 'mine-0'
-          ? 'lion'
-          : `mine-${Number(who.slice(5)) - 1}`;
-  return [{ ...save, who: save.who.map(follow), mine }, `mine-${mine.length - 1}`];
-}
-
 // ---- dice that can be thrown again -----------------------------------------------------------------------------
 export function dice(seed) {
   let a = (seed * 2654435761) >>> 0;
@@ -117,6 +86,7 @@ export function dice(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+const pick = (list, random) => list[Math.floor(random() * list.length)];
 const shuffled = (list, random) => {
   const all = [...list];
   for (let i = all.length - 1; i > 0; i -= 1) {
@@ -162,12 +132,13 @@ const twoOf = (list, i) => {
       .find((one) => one !== first),
   ];
 };
+export const foodOf = (who) => WHO[who]?.food ?? 'apple';
 // { kind, need, food, steps } - `steps` has for every bite what is right and what is there besides it.
-export function planSnack({ mix, big = false, n = 0, luck = 0 } = {}) {
+export function planSnack({ who = 'lion', big = false, n = 0, luck = 0 } = {}) {
   const random = dice(3 + n * 11 + luck * 97),
     kind = big ? SNACKS[(n + luck) % SNACKS.length] : 'food',
     need = big ? 6 : 3 + (n % 3),
-    food = foodOf(mix);
+    food = foodOf(who);
   if (kind === 'food') {
     const others = shuffled([...FOODS.filter((id) => id !== food), ...SILLY, ...SILLY], random);
     return { kind, need, food, steps: Array.from({ length: need }, (_, i) => ({ good: food, others: twoOf(others, i) })) };

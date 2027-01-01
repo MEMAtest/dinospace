@@ -32,15 +32,15 @@ const run = async (mode, job) => {
     db.close();
   }
 };
-// The newest first: [{ id, player, at, blob }]
+// The newest first: [{ id, player, at, blob, still }]. A film has a still picture with it, a photo is one.
 export const listPhotos = (player) =>
   run('readonly', (shelf, give) => {
     const ask = shelf.index('player').getAll(player);
     ask.onsuccess = () => give(ask.result.reverse());
   });
-export const addPhoto = (player, blob) =>
+export const addPhoto = (player, blob, still = null) =>
   run('readwrite', (shelf, give) => {
-    const ask = shelf.add({ player, at: Date.now(), blob });
+    const ask = shelf.add({ player, at: Date.now(), blob, still });
     ask.onsuccess = () => give(ask.result);
     const keys = shelf.index('player').getAllKeys(player);
     keys.onsuccess = () => keys.result.slice(0, Math.max(0, keys.result.length - MOST)).forEach((id) => shelf.delete(id));

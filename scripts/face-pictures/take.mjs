@@ -8,7 +8,7 @@ const b = await chromium.launch({ executablePath: browser, args: ['--use-angle=m
   p = await b.newPage({ viewport: { width: 640, height: 640 } });
 p.on('pageerror', (e) => console.log('page:', e.message));
 await p.goto(`${site}/scripts/face-pictures/`);
-await p.waitForFunction(() => window.ready, null, { timeout: 90000 });
+await p.waitForFunction(() => window.ready, null, { timeout: 25000 });
 await mkdir(out, { recursive: true });
 let n = 0;
 const save = async (name, run, ...args) => {
@@ -16,8 +16,11 @@ const save = async (name, run, ...args) => {
   await writeFile(new URL(`${name}.webp`, out), Buffer.from(link.split(',')[1], 'base64'));
   n += 1;
 };
-const { ids, parts } = await p.evaluate(() => ({ ids: Object.keys(window.ANIMAL), parts: window.PARTS }));
-for (const id of ids) await save(`who-${id}`, ([i]) => window.toy(window.mixOf(i), {}, 190), id);
+const who = await p.evaluate(() => Object.values(window.WHO)),
+  only = process.argv[5]?.split(',');
+const wanted = (id) => !only || only.includes(id);
+for (const { id, kind } of who.filter(({ id }) => wanted(id)))
+  await save(`who-${id}`, ([i, silly]) => (silly ? window.silly(i, 200) : window.toy(i, {}, 200)), id, kind === 'silly');
 const LOOKS = {
   roar: { mouth: 1, smile: 0.3 },
   smile: { smile: 1 },
@@ -27,13 +30,22 @@ const LOOKS = {
   right: { yaw: 0.65 },
   lean: { roll: 0.42 },
 };
-for (const [look, mood] of Object.entries(LOOKS))
-  await save(`do-${look}`, ([m]) => window.toy(window.mixOf('lion'), m, 340), mood);
-for (const id of parts.top) await save(`top-${id}`, ([i]) => window.part('TOPS', i), id);
-for (const id of parts.nose) await save(`nose-${id}`, ([i]) => window.part('NOSES', i), id);
-for (const id of parts.extra.filter((one) => one !== 'none')) await save(`extra-${id}`, ([i]) => window.part('EXTRAS', i), id);
-for (const id of parts.paint) await save(`paint-${id}`, ([i]) => window.paint(i), id);
-for (const id of ['meat', 'carrot', 'fish', 'leaf', 'banana', 'bamboo', 'bone', 'berries', 'worm', 'fly', 'apple', 'biscuit'])
+for (const [look, mood] of Object.entries(LOOKS).filter(([id]) => wanted(id)))
+  await save(`do-${look}`, ([m]) => window.toy('tiger', m, 340), mood);
+for (const id of [
+  'meat',
+  'carrot',
+  'fish',
+  'leaf',
+  'banana',
+  'bamboo',
+  'bone',
+  'berries',
+  'worm',
+  'fly',
+  'apple',
+  'biscuit',
+].filter(wanted))
   await save(`food-${id}`, ([i]) => window.food(i, 130), id);
 await b.close();
 console.log(n, 'pictures');

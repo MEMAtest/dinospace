@@ -12,6 +12,30 @@ const seen = () =>
       };
     look();
   });
+// In a dim room the tracker gets a brighter copy: the same picture laid over itself.
+const copy = document.createElement('canvas');
+function brighter(film, lift) {
+  const s = Math.min(1, 640 / Math.max(film.videoWidth, film.videoHeight)),
+    w = Math.round(film.videoWidth * s),
+    h = Math.round(film.videoHeight * s);
+  if (copy.width !== w || copy.height !== h) Object.assign(copy, { width: w, height: h });
+  const c = copy.getContext('2d');
+  c.globalCompositeOperation = 'copy';
+  c.globalAlpha = 1;
+  c.drawImage(film, 0, 0, w, h);
+  c.globalCompositeOperation = 'lighter';
+  for (let more = Math.min(4, lift) - 1; more > 0.05; more -= 1) {
+    c.globalAlpha = Math.min(1, more);
+    c.drawImage(film, 0, 0, w, h);
+  }
+  return copy;
+}
+// Some cameras can be told to let more light in.
+async function letLightIn(track) {
+  const able = track?.getCapabilities?.().exposureCompensation;
+  if (!able || !(able.max > 0)) return;
+  await track.applyConstraints({ advanced: [{ exposureCompensation: Math.min(able.max, 1.4) }] }).catch(() => {});
+}
 const stopAll = (stream) => stream?.getTracks().forEach((track) => track.stop());
 
 // The mirror on the page: the camera, the tracker, and one picture after another. `tickRef` is a ref to what the game wants
@@ -53,7 +77,8 @@ export function useMirror({ host, reduced, tickRef, onShut }) {
       raf = 0,
       before = performance.now(),
       shown = -1,
-      next = 0;
+      next = 0,
+      lit = null; // the camera that has been told
     try {
       made = createMirror(canvas, { reduced, onLost: () => setBroken(true) });
       made.setToy(true);
@@ -77,7 +102,12 @@ export function useMirror({ host, reduced, tickRef, onShut }) {
         const from = performance.now();
         shown = film.currentTime;
         try {
-          made.see(film, findFaces(tracker.current, film), from);
+          const { lift } = made.room();
+          made.see(film, findFaces(tracker.current, lift > 1.35 ? brighter(film, lift) : film), from);
+          if (lift > 1.8 && lit !== stream.current) {
+            lit = stream.current;
+            letLightIn(lit?.getVideoTracks()[0]);
+          }
         } catch (error) {
           console.warn('A picture was missed', error);
         }
@@ -123,10 +153,11 @@ export function useMirror({ host, reduced, tickRef, onShut }) {
           audio: false,
           video: {
             facingMode: 'user',
-            width: { ideal: 640 },
-            height: { ideal: 480 },
+            width: { ideal: 1280 },
+            height: { ideal: 720 },
             resizeMode: 'none',
-            frameRate: { ideal: 30, max: 30 },
+            // No least speed: in the dark the camera may take its time, and then it sees more.
+            frameRate: { ideal: 30 },
           },
         })
         .then(async (opened) => {

@@ -1,29 +1,28 @@
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import test from 'node:test';
+import { gunzipSync } from 'node:zlib';
 import { copyGame, snackGame } from '../src/components/games/faces/faceGames.js';
 import { MARKS, faceCorners, facePoints } from '../src/components/games/faces/faceMap.js';
 import { REST, matches, newReader, sameOrder } from '../src/components/games/faces/faceMood.js';
 import {
-  ANIMALS,
-  COLOURS,
+  EVERYONE,
   LOOKS,
-  MINE,
-  PARTS,
+  WHO,
   emptyFaces,
   foodOf,
-  isMix,
-  keepMix,
   mendFaces,
-  mixOf,
   nextDrop,
   planCopy,
   planSnack,
   readFaces,
+  rowOf,
   surprise,
   writeFaces,
 } from '../src/components/games/faces/facesPlan.js';
-import { ASK, COUNT, EAT, NAMES, YOU } from '../src/components/games/faces/faceWords.js';
+import { ASK, COUNT, EAT, NAMES } from '../src/components/games/faces/faceWords.js';
+import { readHead } from '../src/components/games/faces/headFile.js';
+import { lampOf, lift, readRoom, tooDark } from '../src/components/games/faces/roomLight.js';
 
 const root = new URL('../', import.meta.url);
 const box = () => {
@@ -32,27 +31,24 @@ const box = () => {
 };
 const face = (mood = {}, more = {}) => ({ there: true, mood: { ...REST, ...mood }, mouth: [500, 300], wide: 200, ...more });
 
-test('every animal is made of parts that exist, and has a name and words of its own', () => {
-  assert.equal(ANIMALS.length, 12);
-  for (const { id } of ANIMALS) {
-    assert.ok(isMix(mixOf(id)), id);
-    assert.ok(NAMES[id] && YOU[id], id);
-    assert.ok(EAT[foodOf(mixOf(id))], id);
+test('everybody he can be has a name, a food and a call, and the first ones are a bit of everything', () => {
+  assert.equal(EVERYONE.length, 25);
+  assert.equal(new Set(EVERYONE.map(({ id }) => id)).size, EVERYONE.length);
+  for (const { id, call } of EVERYONE) {
+    assert.ok(NAMES[id] && call, id);
+    assert.ok(EAT[foodOf(id)], id);
   }
-  for (const nose of PARTS.nose) assert.ok(EAT[foodOf({ nose })], nose);
+  assert.equal(new Set(EVERYONE.slice(0, 5).map(({ kind }) => kind)).size, 3);
   assert.ok(
-    Object.values(COLOURS)
-      .flat()
-      .every((colour) => /^#[0-9a-f]{6}$/.test(colour)),
+    rowOf(true).every(({ kind }) => kind !== 'silly'),
+    'without a camera there is no face to pull',
   );
 });
 
-test('there is a small picture of every part, animal and face', async () => {
+test('there is a small picture of everybody, every food and every face', async () => {
   const names = [
-    ...ANIMALS.map(({ id }) => `who-${id}`),
+    ...EVERYONE.map(({ id }) => `who-${id}`),
     ...LOOKS.map((look) => `do-${look}`),
-    ...['top', 'nose', 'paint'].flatMap((part) => PARTS[part].map((id) => `${part}-${id}`)),
-    ...PARTS.extra.filter((id) => id !== 'none').map((id) => `extra-${id}`),
     ...Object.keys(EAT).map((id) => `food-${id}`),
   ];
   await Promise.all(
@@ -60,56 +56,91 @@ test('there is a small picture of every part, animal and face', async () => {
   );
 });
 
-test('a surprise is a new creature every time', () => {
-  let was = mixOf('lion');
-  for (let i = 0; i < 200; i += 1) {
-    const now = surprise(was);
-    assert.ok(isMix(now));
-    assert.notEqual(now.top, was.top);
-    assert.notEqual(now.colour, was.colour);
+test('every head is there, is not too heavy, and is whole', async () => {
+  const ids = [...EVERYONE.filter(({ kind }) => kind !== 'silly').map(({ id }) => id), 'doll'];
+  await Promise.all(
+    ids.map(async (id) => {
+      const packed = await readFile(new URL(`public/face/heads1/${id}.bin`, root));
+      assert.ok(packed.length < 900_000, `${id} is ${packed.length} bytes`);
+      const bytes = gunzipSync(packed),
+        { parts } = readHead(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length));
+      assert.ok(parts.length, id);
+      for (const { name, shape } of parts) {
+        const { count } = shape.attributes.position,
+          last = shape.index.array.reduce((most, v) => Math.max(most, v), 0);
+        assert.ok(count > 50 && last < count && shape.index.count % 3 === 0, `${id} ${name}`);
+      }
+    }),
+  );
+});
+
+test('a surprise is never who he or his brother is already', () => {
+  let was = 'lion';
+  for (let i = 0; i < 300; i += 1) {
+    const now = surprise([was, 'hero'], { toy: i % 2 === 0 });
+    assert.ok(WHO[now] && now !== was && now !== 'hero');
+    if (i % 2 === 0) assert.notEqual(WHO[now].kind, 'silly');
     was = now;
   }
 });
 
-test('a creature is kept, and a full shelf lets go of the oldest without changing who wears what', () => {
-  let save = emptyFaces(),
-    name = '';
-  const made = Array.from({ length: MINE + 1 }, (_, i) => ({ ...mixOf('lion'), top: PARTS.top[i] }));
-  for (const mix of made.slice(0, MINE)) [save, name] = keepMix(save, mix);
-  assert.equal(name, `mine-${MINE - 1}`);
-  save = { ...save, who: ['mine-3', 'mine-0'] };
-  const wore = mixOf('mine-3', save.mine);
-  [save, name] = keepMix(save, made[MINE]);
-  assert.equal(save.mine.length, MINE);
-  assert.deepEqual(mixOf(name, save.mine), made[MINE]);
-  assert.deepEqual(mixOf(save.who[0], save.mine), wore);
-  assert.equal(save.who[1], 'lion');
-});
-
 test('what is kept comes back, each boy has his own, and rubbish does no harm', () => {
   const storage = box(),
-    [save] = keepMix({ ...emptyFaces(), copy: 3 }, mixOf('owl'));
-  writeFaces('amari', { ...save, who: ['mine-0', 'frog'] }, storage);
-  assert.deepEqual(readFaces('amari', storage), { ...save, who: ['mine-0', 'frog'] });
+    save = { ...emptyFaces(), copy: 3, who: ['robot', 'frog'] };
+  writeFaces('amari', save, storage);
+  assert.deepEqual(readFaces('amari', storage), save);
   assert.deepEqual(readFaces('askia', storage), emptyFaces());
-  for (const bad of [
-    null,
-    7,
-    'x',
-    [],
-    { who: 3 },
-    { who: ['mine-4', 'cow'] },
-    { mine: [{ top: 'cow' }, null] },
-    { copy: -1, snack: 1.5 },
-  ])
+  for (const bad of [null, 7, 'x', [], { who: 3 }, { who: ['mine-4', 'cow'] }, { mine: [] }, { copy: -1, snack: 1.5 }])
     assert.deepEqual(mendFaces(bad), emptyFaces());
-  for (const who of ['__proto__', 'constructor', 'toString']) {
-    assert.deepEqual(mendFaces({ who: [who, who] }), emptyFaces());
-    assert.deepEqual(mixOf(who), mixOf('lion'));
-  }
+  for (const who of ['__proto__', 'constructor', 'toString']) assert.deepEqual(mendFaces({ who: [who, who] }), emptyFaces());
   storage.setItem('amari_faces_v1', '{broken');
   assert.deepEqual(readFaces('amari', storage), emptyFaces());
   assert.doesNotThrow(() => writeFaces('amari', save, null));
+});
+
+test('a save of the first Funny Faces still opens, and what he has made there is not thrown away', () => {
+  const mine = [{ top: 'bunny', nose: 'elephant', paint: 'tiger', extra: 'crown', colour: 'pink' }],
+    save = mendFaces({ version: 1, who: ['mine-0', 'dino'], mine, copy: 2, snack: 5 });
+  assert.deepEqual(save, { version: 1, who: ['lion', 'dino'], mine, copy: 2, snack: 5 });
+});
+
+const roomOf = (level, left = level, right = level) => {
+  const dots = new Uint8ClampedArray(40 * 30 * 4).fill(255);
+  for (let i = 0; i < 1200; i += 1) {
+    const x = i % 40,
+      inFace = x > 10 && x < 30 && i > 300 && i < 900;
+    dots.fill((inFace ? (x < 20 ? left : right) : level) * 255, i * 4, i * 4 + 3);
+  }
+  return readRoom(dots, 40, 30, [
+    [
+      [0.4, 0.5],
+      [0.6, 0.5],
+    ],
+  ]);
+};
+test('a dark room is lifted, a bright one is left alone, and only a very dark one asks for the lamp', () => {
+  assert.equal(lift(roomOf(0.5)), 1);
+  assert.ok(lift(roomOf(0.2)) > 1.8);
+  assert.ok(lift(roomOf(0.05)) > lift(roomOf(0.2)));
+  assert.ok(lift(roomOf(0)) <= 6);
+  assert.ok(lift(roomOf(0.9, 0.12, 0.12)) > 1.5, 'a dark face before a bright window');
+  assert.equal(tooDark(roomOf(0.3), false), false);
+  assert.equal(tooDark(roomOf(0.08), false), true);
+  assert.equal(tooDark(roomOf(0.2), true), true, 'its own light does not put the lamp out again');
+  assert.equal(tooDark(roomOf(0.4), true), false);
+  const { side, strong, colour } = lampOf(roomOf(0.4, 0.2, 0.6));
+  assert.ok(side > 0.5 && strong > 0.7 && strong < 1.2 && colour.every((v) => v > 0.6 && v <= 1));
+  assert.ok(lampOf(roomOf(0.4, 0.6, 0.2)).side < -0.5);
+});
+
+test('the mirror does not talk: nothing is said when he changes who he is, or takes a photo', async () => {
+  const code = await readFile(new URL('src/components/games/faces/useFaces.js', root), 'utf8');
+  assert.ok((code.match(/\bsay\(/g) ?? []).length <= 12);
+  for (const part of ['const wear =', 'const snap =', 'const film =', 'const toAlbum =']) {
+    const from = code.indexOf(part);
+    assert.ok(from > 0, part);
+    assert.ok(!/\bsay\(/.test(code.slice(from, code.indexOf('\n  );', from))) || part === 'const toAlbum =', part);
+  }
 });
 
 test('the funny faces come in a new order, always start with the roar, and left and right are for the older boy', () => {
@@ -131,7 +162,7 @@ test('snack time: the right one is always among what falls, and nothing else is 
   const kinds = new Set();
   for (let n = 0; n < 30; n += 1)
     for (const big of [false, true]) {
-      const plan = planSnack({ mix: mixOf(ANIMALS[n % 12].id), big, n, luck: 11 });
+      const plan = planSnack({ who: EVERYONE[n % 25].id, big, n, luck: 11 });
       kinds.add(`${big}-${plan.kind}`);
       assert.equal(plan.steps.length, plan.need);
       for (const { good, others, ask } of plan.steps) {
@@ -282,7 +313,7 @@ test('snack time can be won, with and without numbers, and leaves nothing hangin
     [true, 1],
     [true, 2],
   ]) {
-    const plan = planSnack({ mix: mixOf('lion'), big, n, luck: 4 }),
+    const plan = planSnack({ who: 'lion', big, n, luck: 4 }),
       { log, game } = eater(plan, big);
     for (let t = 0; t < 400 && !log.over; t += 0.05) {
       const step = plan.steps[log.yum],
@@ -296,7 +327,7 @@ test('snack time can be won, with and without numbers, and leaves nothing hangin
 });
 test('snack time: a shut mouth eats nothing, a wrong bite is only a yuck, and with nobody there nothing falls', () => {
   const size = { width: 1280, height: 640 },
-    plan = planSnack({ mix: mixOf('bunny') }),
+    plan = planSnack({ who: 'bunny' }),
     { log, game } = eater(plan, false);
   for (let t = 0; t < 20; t += 0.05) game.tick(0.05, [], size);
   assert.equal(log.live, 0);

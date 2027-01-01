@@ -1,7 +1,7 @@
 // What a face is doing, from the numbers of the tracker. Every face is different at rest, so each one is measured
 // against itself.
 const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
-export const REST = Object.freeze({ mouth: 0, brow: 0, smile: 0, shut: 0, yaw: 0, pitch: 0, roll: 0 });
+export const REST = Object.freeze({ mouth: 0, brow: 0, smile: 0, shut: 0, lookX: 0, lookY: 0, yaw: 0, pitch: 0, roll: 0 });
 
 export function newReader() {
   let base = null,
@@ -30,7 +30,18 @@ export function newReader() {
         (Math.min(most, now[key]) - base[key]) * (now[key] < base[key] ? 1 - Math.exp(-gone * 5) : 1 - Math.exp(-gone / 12));
     }
     const over = (key, full) => clamp((now[key] - base[key] - 0.03) / Math.max(0.12, full - base[key]));
-    return { mouth: over('mouth', 0.5), brow: over('brow', 0.72), smile: over('smile', 0.72), shut: over('shut', 0.72), ...pose };
+    // Right and up as he sees himself in the mirror.
+    const lookX = v('eyeLookOutLeft') + v('eyeLookInRight') - v('eyeLookInLeft') - v('eyeLookOutRight'),
+      lookY = v('eyeLookUpLeft') + v('eyeLookUpRight') - v('eyeLookDownLeft') - v('eyeLookDownRight');
+    return {
+      lookX: Math.max(-1, Math.min(1, lookX)),
+      lookY: Math.max(-1, Math.min(1, lookY)),
+      mouth: over('mouth', 0.5),
+      brow: over('brow', 0.72),
+      smile: over('smile', 0.72),
+      shut: over('shut', 0.72),
+      ...pose,
+    };
   };
 }
 // Is he doing what the picture shows? 0 is not at all, 1 is all of it.

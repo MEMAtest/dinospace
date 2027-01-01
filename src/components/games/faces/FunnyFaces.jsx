@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Camera, Heart, Image as ImageIcon, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, Camera, Heart, Image as ImageIcon, RotateCcw, Video, Volume2, VolumeX } from 'lucide-react';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
 import { keepVoices } from '../../../data/keepVoices.js';
 import { useTalk } from '../dinos/useTalk.js';
-import DiceArt from '../memory/DiceArt.jsx';
 import FaceAlbum from './FaceAlbum.jsx';
-import FaceMaker from './FaceMaker.jsx';
+import FaceRow from './FaceRow.jsx';
 import { picture } from './facePictures.js';
-import { ANIMALS } from './facesPlan.js';
-import { FACE_LINES, NAMES } from './faceWords.js';
+import { FACE_LINES } from './faceWords.js';
+import { canFilm } from './reel.js';
 import { useFaces } from './useFaces.js';
 import { useMirror } from './useMirror.js';
 import './faces.css';
@@ -58,6 +57,7 @@ function Game(props) {
   const { playerId, bigKid, soundOn, onToggleSound, playSfx, cancelNarration, onBack, onCelebrate, onGameEvent, onPhaseChange } =
       props,
     little = !bigKid,
+    films = useMemo(() => canFilm(), []),
     reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
   const host = useRef(null),
     file = useRef(null),
@@ -90,6 +90,14 @@ function Game(props) {
     return () => clearTimeout(job);
   }, [again, atDoor]);
 
+  // At the door the head makes room for the button: beside it, or above it on an upright screen.
+  const { steer: move } = mirror,
+    waiting = ui.phase === 'door' || ui.phase === 'opening';
+  useEffect(() => {
+    if (!ready) return;
+    const wide = window.innerWidth > window.innerHeight;
+    move(waiting && wide ? -0.22 : 0, waiting && !wide ? -0.3 : 0, false);
+  }, [move, ready, waiting]);
   // Without a camera his finger moves the head, and while it is down the mouth is open.
   const toy = ui.source === 'toy' && ui.phase !== 'opening',
     [down, setDown] = useState(false);
@@ -134,10 +142,7 @@ function Game(props) {
           ? act.toDoor
           : () => act.toMirror(),
     badges = badgesAt(ui.places),
-    face = (i) => {
-      const who = ui.save.who[i];
-      return picture(`who-${who}`) ?? ui.mine[Object.values(ui.worn[i]).join('-')] ?? picture('who-lion');
-    };
+    busy = ui.count > 0 || ui.filming || Boolean(ui.fresh);
 
   return (
     <div
@@ -227,9 +232,12 @@ function Game(props) {
           }}
         />
 
+        {inside && ui.dark && phase !== 'album' && <i className="ff-lamp" aria-hidden="true" />}
         {inside && ui.away && phase !== 'album' && phase !== 'end' && (
-          <p className="ff-away" aria-label="I cannot see your face">
-            <img src={picture('do-smile')} alt="" draggable={false} />
+          <p className="ff-away" aria-label="Put your face here">
+            <i />
+            <i />
+            <b />
           </p>
         )}
         {phase === 'mirror' && (
@@ -245,7 +253,7 @@ function Game(props) {
                     onClick={() => act.choose(i)}
                     aria-label={`Player ${i + 1}`}
                   >
-                    <img src={face(i)} alt="" draggable={false} />
+                    <img src={picture(`who-${ui.save.who[i]}`)} alt="" draggable={false} />
                   </button>
                 ))}
               </div>
@@ -266,10 +274,22 @@ function Game(props) {
               )}
             </div>
             <div className="ff-side ff-shoot">
-              <button type="button" className="ff-snap" onClick={act.snap} disabled={ui.count > 0} aria-label="Take a photo">
+              <button type="button" className="ff-snap" onClick={act.snap} disabled={busy} aria-label="Take a photo">
                 <Camera aria-hidden="true" />
               </button>
-              <button type="button" className="ff-photos" onClick={act.toAlbum} aria-label="My photos">
+              {films && (
+                <button
+                  type="button"
+                  className="ff-filmer"
+                  data-on={ui.filming || undefined}
+                  onClick={act.film}
+                  disabled={busy}
+                  aria-label="Make a film"
+                >
+                  <Video aria-hidden="true" />
+                </button>
+              )}
+              <button type="button" className="ff-photos" onClick={act.toAlbum} disabled={busy} aria-label="My photos">
                 {ui.photos[0] ? (
                   <img key={ui.photos[0].id} src={ui.photos[0].src} alt="" draggable={false} />
                 ) : (
@@ -277,47 +297,14 @@ function Game(props) {
                 )}
               </button>
             </div>
-            <div className="ff-strip" role="group" aria-label="Who do you want to be?">
-              {ANIMALS.map(({ id }) => (
-                <button
-                  key={id}
-                  type="button"
-                  data-id={id}
-                  aria-pressed={ui.save.who[ui.chosen] === id}
-                  onClick={() => act.wear(id)}
-                  aria-label={NAMES[id]}
-                >
-                  <img src={picture(`who-${id}`)} alt="" draggable={false} />
-                </button>
-              ))}
-              <button type="button" className="ff-mix" onClick={() => act.toMaker(false)} aria-label="Make your own creature">
-                <img src={picture('top-bunny')} alt="" draggable={false} />
-                <img src={picture('nose-elephant')} alt="" draggable={false} />
-                <img src={picture('extra-crown')} alt="" draggable={false} />
-              </button>
-              <button type="button" className="ff-dice" onClick={() => act.toMaker(true)} aria-label="Surprise me">
-                <DiceArt />
-              </button>
-            </div>
+            <FaceRow
+              toy={ui.source === 'toy'}
+              who={ui.save.who[ui.chosen]}
+              coming={ui.coming}
+              onWear={act.wear}
+              onRoll={act.roll}
+            />
           </>
-        )}
-        {phase === 'maker' && ui.two && (
-          <p className="ff-who" aria-hidden="true">
-            <span style={{ left: `${badges[ui.chosen]}%` }}>
-              <Heart />
-            </span>
-          </p>
-        )}
-        {phase === 'maker' && ui.mix && (
-          <FaceMaker
-            mix={ui.mix}
-            mine={ui.save.mine}
-            pictures={ui.mine}
-            onPut={act.put}
-            onRoll={act.roll}
-            onKeep={act.keep}
-            onMine={act.wearMine}
-          />
         )}
         {phase === 'copy' && ask && (
           <button
@@ -345,6 +332,15 @@ function Game(props) {
           </p>
         )}
         {ui.flash > 0 && inside && <i key={`flash-${ui.flash}`} className="ff-flash" aria-hidden="true" />}
+        {ui.fresh && (
+          <figure key={ui.fresh.id} className="ff-fresh" data-film={Boolean(ui.fresh.film) || undefined}>
+            {ui.fresh.film ? (
+              <video src={ui.fresh.film} poster={ui.fresh.src} autoPlay loop muted playsInline />
+            ) : (
+              <img src={ui.fresh.src} alt="Your new photo" draggable={false} />
+            )}
+          </figure>
+        )}
         {phase === 'end' && (
           <div className="ff-end" data-strip={Boolean(ui.strip) || undefined}>
             {ui.strip && (

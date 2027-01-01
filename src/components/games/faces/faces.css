@@ -1,6 +1,6 @@
 .ff-game {
   --gap: clamp(8px, 1.4vmin, 14px);
-  --face: min(92px, calc((100vw - 13 * var(--gap) - 24px) / 14));
+  --face: clamp(76px, 15vmin, 108px);
   --big: clamp(74px, 15vmin, 118px);
   display: flex;
   flex-direction: column;
@@ -190,20 +190,58 @@
 }
 
 /* The mirror */
-.ff-strip {
+/* One row that he pushes along; at its ends the pictures fade, so that he sees there is more. */
+.ff-bar {
   position: absolute;
-  inset: auto 0 clamp(8px, 1.6vmin, 16px);
+  inset: auto 0 0;
   display: flex;
-  justify-content: center;
+  align-items: center;
   gap: var(--gap);
+  padding: 0 calc(var(--gap) * 1.2) calc(var(--gap) * 0.6) 0;
 }
-.ff-strip button {
+.ff-strip {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: var(--gap);
+  padding: 20px 26px 12px;
+  overflow: auto hidden;
+  touch-action: pan-x;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #0000, #000 26px calc(100% - 46px), #0000);
+}
+.ff-strip::-webkit-scrollbar {
+  display: none;
+}
+.ff-strip button,
+.ff-bar .ff-dice {
   width: var(--face);
   height: var(--face);
   flex: none;
 }
+.ff-strip button {
+  touch-action: pan-x;
+}
 .ff-strip button img {
-  width: 92%;
+  width: 94%;
+}
+.ff-strip button[data-kind='face'] {
+  background: radial-gradient(circle at 36% 24%, #fff, #ffe9c4 78%);
+}
+.ff-strip button[data-kind='silly'] {
+  background: radial-gradient(circle at 36% 24%, #fff, #e4d2ff 78%);
+}
+.ff-strip button[data-coming] img {
+  animation: ff-coming 0.5s ease-in-out infinite alternate;
+}
+@keyframes ff-coming {
+  from {
+    transform: translateY(4%);
+  }
+  to {
+    transform: translateY(-10%);
+  }
 }
 .ff-stage button[aria-pressed='true'] {
   border-color: #ffc62e;
@@ -215,26 +253,6 @@
 .ff-strip button[aria-pressed='true'] {
   transform: translateY(-10%) scale(1.08);
 }
-.ff-stage .ff-mix {
-  position: relative;
-  background: radial-gradient(circle at 36% 24%, #fff4ff, #dcb8ff 78%);
-}
-.ff-strip .ff-mix img {
-  position: absolute;
-  width: 56%;
-}
-.ff-mix img:nth-child(1) {
-  left: 4%;
-  top: 8%;
-}
-.ff-mix img:nth-child(2) {
-  right: 2%;
-  bottom: 4%;
-}
-.ff-mix img:nth-child(3) {
-  right: 4%;
-  top: 6%;
-}
 .ff-stage .ff-dice {
   background: radial-gradient(circle at 36% 24%, #fffdf0, #ffd45c 78%);
 }
@@ -244,7 +262,7 @@
 }
 .ff-side {
   position: absolute;
-  bottom: calc(var(--face) + 5 * var(--gap));
+  bottom: calc(var(--face) + 4 * var(--gap) + 20px);
   display: grid;
   justify-items: center;
   gap: calc(var(--gap) * 1.4);
@@ -286,6 +304,37 @@
     0 0 0 5px #ec2f4b,
     0 10px 20px #1b2d5a55,
     inset 0 -8px 12px #a3122c80;
+}
+.ff-stage .ff-filmer {
+  color: #ec2f4b;
+}
+.ff-side .ff-filmer {
+  position: relative;
+  width: calc(var(--big) * 0.74);
+  height: calc(var(--big) * 0.74);
+}
+/* The ring runs round for as long as the film does. */
+.ff-filmer[data-on]::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  background: conic-gradient(#ec2f4b var(--ff-round), #ffffff99 0);
+  mask: radial-gradient(closest-side, #0000 84%, #000 86%);
+  animation: ff-reel 4s linear both;
+}
+@property --ff-round {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+@keyframes ff-reel {
+  to {
+    --ff-round: 100%;
+  }
+}
+.ff-stage button:disabled {
+  cursor: default;
 }
 .ff-side .ff-photos {
   width: calc(var(--big) * 0.74);
@@ -350,33 +399,110 @@
 .ff-who img {
   width: 90%;
 }
+/* Where his face goes: an outline with two eyes and a smile. */
 .ff-away {
   position: absolute;
   left: 50%;
-  top: 40%;
+  top: 41%;
   translate: -50% -50%;
   margin: 0;
-  width: clamp(130px, 30vmin, 220px);
+  width: clamp(150px, 42vmin, 320px);
   aspect-ratio: 0.8;
-  display: grid;
-  place-items: center;
-  border: 8px dashed #fff;
-  border-radius: 50%;
-  background: #24305c55;
+  border: 7px solid #ffffffe6;
+  border-radius: 50% 50% 50% 50% / 44% 44% 56% 56%;
+  box-shadow:
+    0 0 0 3px #24305c40,
+    inset 0 0 0 3px #24305c40;
   pointer-events: none;
-  animation: ff-beat 1.7s ease-in-out infinite;
+  animation: ff-beat 1.9s ease-in-out infinite;
 }
-.ff-away img {
-  width: 76%;
-  opacity: 0.85;
+.ff-away i {
+  position: absolute;
+  top: 40%;
+  left: 27%;
+  width: 9%;
+  aspect-ratio: 0.8;
+  border-radius: 50%;
+  background: #ffffffe6;
+}
+.ff-away i + i {
+  left: auto;
+  right: 27%;
+}
+.ff-away b {
+  position: absolute;
+  left: 28%;
+  right: 28%;
+  top: 52%;
+  height: 20%;
+  border-bottom: 7px solid #ffffffe6;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+/* In a very dark room the edge of the screen is his lamp. */
+.ff-lamp {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  margin: clamp(26px, 7vmin, 60px);
+  border-radius: clamp(30px, 9vmin, 80px);
+  box-shadow:
+    0 0 0 240px #fffdf6,
+    inset 0 0 50px 14px #fffdf6cc;
+  animation: ff-lamp 0.8s ease-out both;
+}
+@keyframes ff-lamp {
+  from {
+    opacity: 0;
+  }
+}
+/* A new photo: big in the middle, then it flies into the album. */
+.ff-fresh {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 46%;
+  translate: -50% -50%;
+  margin: 0;
+  padding: 12px 12px 44px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 18px 46px #1b2d5a80;
+  rotate: -2deg;
+  pointer-events: none;
+  animation: ff-fresh 1.5s cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+.ff-fresh[data-film] {
+  animation-duration: 4s;
+}
+.ff-fresh img,
+.ff-fresh video {
+  display: block;
+  max-width: 68vw;
+  max-height: 56vh;
+  border-radius: 4px;
+}
+@keyframes ff-fresh {
+  from {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+  14%,
+  78% {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translate(46vw, 14vh) scale(0.1);
+    opacity: 0.6;
+  }
 }
 .ff-count {
   position: absolute;
   left: 50%;
-  top: 14%;
+  top: 1%;
   translate: -50% 0;
   margin: 0;
-  font-size: clamp(110px, 30vmin, 220px);
+  font-size: clamp(84px, 19vmin, 150px);
   font-weight: 900;
   line-height: 1;
   color: #fff;
@@ -408,82 +534,6 @@
   to {
     opacity: 0;
   }
-}
-
-/* The maker */
-.ff-maker {
-  position: absolute;
-  inset: auto 0 0;
-  padding: var(--gap);
-  display: grid;
-  gap: var(--gap);
-  border-radius: 30px 30px 0 0;
-  background: linear-gradient(#ffffffd9, #e4f1ffe6);
-  box-shadow: 0 -8px 24px #1b2d5a2e;
-}
-.ff-tabs,
-.ff-options {
-  display: flex;
-  justify-content: center;
-  gap: var(--gap);
-}
-.ff-tabs button {
-  width: clamp(54px, 10.5vmin, 80px);
-  height: clamp(54px, 10.5vmin, 80px);
-  border-radius: 30%;
-  flex: none;
-}
-.ff-tabs button img {
-  width: 88%;
-}
-.ff-options button {
-  width: min(88px, calc((100vw - 13 * var(--gap)) / 12));
-  height: min(88px, calc((100vw - 13 * var(--gap)) / 12));
-  flex: none;
-}
-.ff-options button img {
-  width: 90%;
-}
-.ff-rainbow {
-  width: 74%;
-  height: 74%;
-  border-radius: 50%;
-  background: conic-gradient(#ff7fb5, #ffb25a, #ffe063, #7fdc8a, #6cc8ff, #b48cff, #ff7fb5);
-  box-shadow:
-    inset 0 -4px 8px #0002,
-    inset 0 4px 6px #fff9;
-}
-.ff-blob {
-  width: 82%;
-  height: 82%;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 24%, #ffffffc0 0 10%, #fff0 24%), radial-gradient(circle at 50% 72%, var(--b) 0 24%, #fff0 27%),
-    radial-gradient(circle at 26% 34%, var(--c) 0 9%, #fff0 11%), radial-gradient(circle at 74% 34%, var(--c) 0 9%, #fff0 11%),
-    var(--a);
-  box-shadow: inset 0 -6px 10px #0002;
-}
-.ff-none {
-  width: 62%;
-  height: 62%;
-  border: 6px solid #9fb2d6;
-  border-radius: 50%;
-  background: linear-gradient(45deg, #fff0 44%, #9fb2d6 45% 55%, #fff0 56%);
-}
-.ff-heart {
-  color: #ff4f7e;
-  fill: #ff4f7e;
-}
-.ff-tabs .ff-dice {
-  margin-left: clamp(8px, 3vw, 40px);
-}
-.ff-stage .ff-keep {
-  border-radius: 50%;
-  background: radial-gradient(circle at 36% 22%, #ff9ab8, #f0386b 76%);
-  color: #fff;
-}
-.ff-keep svg {
-  fill: #fff;
 }
 
 /* What the games ask */
@@ -637,7 +687,7 @@
 }
 .ff-album ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 26vmin, 230px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 36vmin, 300px), 1fr));
   gap: clamp(14px, 3vmin, 26px);
   margin: 0;
   padding: 0;
@@ -662,6 +712,19 @@
   object-fit: cover;
   border-radius: 4px;
 }
+.ff-album li svg {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  translate: -50% -50%;
+  width: 30%;
+  height: auto;
+  padding: 5%;
+  border-radius: 50%;
+  background: #24305c99;
+  color: #fff;
+  fill: #fff;
+}
 .ff-none-yet {
   display: grid;
   place-items: center;
@@ -684,7 +747,8 @@
   padding: 18px;
   background: #24305ce6;
 }
-.ff-big > img {
+.ff-big > img,
+.ff-big > video {
   max-width: 100%;
   max-height: 100%;
   min-height: 0;
@@ -694,7 +758,7 @@
     scale 0.2s,
     opacity 0.2s;
 }
-.ff-big > img[data-going] {
+.ff-big > [data-going] {
   scale: 0.8;
   opacity: 0.6;
 }
@@ -722,61 +786,55 @@
   background: #2fc46a;
 }
 
-/* Upright: two rows of animals, and the buttons above them. */
+/* Upright: the buttons lie side by side above the row. */
 @media (orientation: portrait) {
-  .ff-game {
-    --face: min(96px, calc((100vw - 8 * var(--gap)) / 7));
-  }
-  .ff-strip {
-    flex-wrap: wrap;
-    padding: 0 var(--gap);
-  }
   .ff-side {
-    bottom: calc(2 * var(--face) + 7 * var(--gap));
     grid-auto-flow: column;
     align-items: center;
   }
-  .ff-options {
-    flex-wrap: wrap;
-  }
-  .ff-options button {
-    width: min(92px, calc((100vw - 8 * var(--gap)) / 6));
-    height: min(92px, calc((100vw - 8 * var(--gap)) / 6));
-  }
 }
 @media (orientation: portrait) and (max-width: 500px) {
-  .ff-tabs {
-    gap: 5px;
-  }
-  .ff-tabs button {
-    width: calc((100vw - 70px) / 8);
-    height: calc((100vw - 70px) / 8);
-    border-width: 2px;
-  }
-  .ff-tabs .ff-dice {
-    margin-left: 4px;
+  .ff-game {
+    --face: 70px;
+    --big: 62px;
   }
   .ff-stage .ff-ask {
     left: 50%;
     translate: -50% 0;
   }
 }
+/* At the door the head stands beside the button and not under it. */
+@media (orientation: landscape) {
+  .ff-door {
+    inset: 0 clamp(40px, 9vw, 130px) 0 auto;
+  }
+}
+.ff-big > div[data-sure] .ff-close {
+  order: 2;
+}
 /* A sideways phone. */
 @media (max-height: 480px) and (orientation: landscape) {
   .ff-game {
-    --big: 62px;
+    --face: 62px;
+    --big: 56px;
     --gap: 6px;
   }
-  .ff-options button {
-    width: 54px;
-    height: 54px;
+  .ff-strip {
+    padding-block: 12px 6px;
   }
   .ff-side {
-    bottom: calc(var(--face) + 4 * var(--gap));
+    bottom: calc(var(--face) + 3 * var(--gap) + 8px);
+  }
+  .ff-side .ff-filmer,
+  .ff-side .ff-photos {
+    min-width: 46px;
+  }
+  .ff-end figure img {
+    max-height: 48vh;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ff-game * {
+  .ff-game *:not(.ff-fresh) {
     animation: none !important;
   }
 }

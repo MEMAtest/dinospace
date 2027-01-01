@@ -4,13 +4,11 @@ import {
   BufferGeometry,
   CanvasTexture,
   Color,
+  CylinderGeometry,
   DirectionalLight,
-  DynamicDrawUsage,
   Euler,
   Group,
-  HemisphereLight,
   InstancedMesh,
-  LinearFilter,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
@@ -19,53 +17,29 @@ import {
   PlaneGeometry,
   Quaternion,
   Scene,
-  ShaderMaterial,
   SphereGeometry,
   SRGBColorSpace,
-  Texture,
-  Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three';
 import { calmSharpness } from '../../shared/graphics.js';
-import { brightRoom, glossy } from '../../shared/polish.js';
+import { glossy } from '../../shared/polish.js';
 import { questKit } from '../worldquest/questKit.js';
-import { MARKS, faceCorners, facePoints } from './faceMap.js';
-import { PAPER, paintOf } from './facePaint.js';
+import { cameraPicture, lumpsOf } from './cameraPicture.js';
+import { faceCorners, facePoints } from './faceMap.js';
 import { REST, newReader, sameOrder } from './faceMood.js';
-import { buildFood, buildMask, headShade } from './masks.js';
+import { WHO } from './facesPlan.js';
+import { SKINS, newLight } from './furCoat.js';
+import { headAddress, openHead } from './headFile.js';
+import { buildHead } from './heads.js';
+import { lampOf, lift, readRoom, tooDark } from './roomLight.js';
+import { buildFood } from './snacks.js';
 
 const MANY = 90, // sparks
-  FOV = 63, // the camera that the tracker has in mind
-  mixName = (mix) => Object.values(mix).join('-');
+  FOV = 63; // the camera that the tracker has in mind
+const PLAIN = new Color(1, 1, 1);
 
-const FRAME = `
-  varying vec2 vFrame;
-  void main() { vFrame = uv; gl_Position = vec4(position.xy, 0.999, 1.0); }`;
-const PLAIN = `
-  uniform sampler2D frame; uniform vec2 from; uniform vec2 part;
-  varying vec2 vFrame;
-  void main() { gl_FragColor = vec4(texture2D(frame, from + vFrame * part).rgb, 1.0);
-    #include <colorspace_fragment>
-  }`;
-const ON_SKIN = `
-  attribute vec2 paper; attribute vec2 place;
-  varying vec2 vPaper; varying vec2 vPlace;
-  void main() { vPaper = paper; vPlace = place; gl_Position = vec4(position, 1.0); }`;
-// The light and shade of his own skin stay in the paint, so it looks like paint and not like a sticker.
-const PAINT = `
-  uniform sampler2D frame; uniform sampler2D paint; uniform float skin; uniform float much;
-  varying vec2 vPaper; varying vec2 vPlace;
-  void main() {
-    vec3 own = texture2D(frame, vPlace).rgb;
-    vec4 p = texture2D(paint, vPaper);
-    float light = clamp(dot(own, vec3(0.2126, 0.7152, 0.0722)) / max(skin, 0.015), 0.0, 2.2);
-    vec3 made = p.rgb * (0.3 + 0.62 * light);
-    gl_FragColor = vec4(mix(own, made, p.a * much), 1.0);
-    #include <colorspace_fragment>
-  }`;
-
-// The mirror: the picture of the camera, the paint on his skin, and the mask on his head. The canvas is turned round by the
+// The mirror: the picture of the camera, and what he wears on his head. The canvas is turned round by the
 // page (scaleX(-1)), so in here left is left as the camera sees it.
 export function createMirror(canvas, { reduced = false, onLost } = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -81,61 +55,36 @@ export function createMirror(canvas, { reduced = false, onLost } = {}) {
   // ---- the head, in the space of the tracker: centimetres in front of the camera ----
   const scene = new Scene(),
     camera = new PerspectiveCamera(FOV, 1, 1, 1000),
-    air = new HemisphereLight('#ffffff', '#d9c3b4', 1.7),
-    sun = new DirectionalLight('#fff3df', 2.1),
-    rim = new DirectionalLight('#cfe4ff', 0.9);
-  sun.position.set(-3, 6, 7);
-  rim.position.set(5, 3, -4);
-  scene.add(air, sun, rim);
-  keep(brightRoom(renderer, scene, air, 0.35));
+    light = newLight(),
+    full = Object.fromEntries(['sun', 'sky', 'ground', 'rim'].map((name) => [name, light[name].value.clone()]));
 
-  // ---- the picture and the paint ----
+  // ---- the picture ----
   const back = new Scene(),
     flat = new OrthographicCamera(-1, 1, 1, -1, 0, 1),
-    frame = keep(new Texture());
-  frame.colorSpace = SRGBColorSpace;
-  frame.minFilter = frame.magFilter = LinearFilter;
-  frame.generateMipmaps = false;
-  const wall = new Mesh(
-    keep(new PlaneGeometry(2, 2)),
-    keep(
-      new ShaderMaterial({
-        vertexShader: FRAME,
-        fragmentShader: PLAIN,
-        depthWrite: false,
-        depthTest: false,
-        uniforms: { frame: { value: frame }, from: { value: new Vector2() }, part: { value: new Vector2(1, 1) } },
-      }),
-    ),
-  );
-  wall.frustumCulled = false;
-  wall.renderOrder = -1;
+    film = cameraPicture(keep),
+    { wall } = film;
   back.add(wall);
-  const map = facePoints(),
-    corners = faceCorners(),
-    paper = new Float32Array(MARKS * 2);
-  for (let i = 0; i < MARKS; i += 1) {
-    paper[i * 2] = (map[i * 3] - PAPER.left) / PAPER.wide;
-    paper[i * 2 + 1] = (map[i * 3 + 1] - PAPER.bottom) / PAPER.high;
-  }
-  const shadeShape = keep(new BufferGeometry());
+  // His own face and neck, never drawn, but they hide what is behind them: the far side of a hat, or of a beard.
+  const shadeShape = keep(new BufferGeometry()),
+    shadePaint = keep(new MeshBasicMaterial({ colorWrite: false })),
+    roundShape = keep(new SphereGeometry(1, 24, 18)),
+    neckShape = keep(new CylinderGeometry(0.42, 0.52, 1.6, 20));
   shadeShape.setAttribute(
     'position',
     new BufferAttribute(
-      map.map((v) => v / 10),
+      facePoints().map((v) => v / 10),
       3,
     ),
   );
-  shadeShape.setIndex(new BufferAttribute(corners, 1));
-  const shadePaint = keep(new MeshBasicMaterial({ colorWrite: false }));
+  shadeShape.setIndex(new BufferAttribute(faceCorners(), 1));
 
   // ---- in front of everything, in dots of the page ----
   const front = new Scene(),
     lens = new OrthographicCamera(0, 1, 1, 0, -500, 500);
   front.add(new AmbientLight('#ffffff', 1.5));
-  const lamp = new DirectionalLight('#fff4e0', 2.4);
-  lamp.position.set(-2, 5, 6);
-  front.add(lamp);
+  const spot = new DirectionalLight('#fff4e0', 2.4);
+  spot.position.set(-2, 5, 6);
+  front.add(spot);
   const bits = new InstancedMesh(keep(new SphereGeometry(1, 10, 8)), keep(new MeshBasicMaterial()), MANY),
     spark = Array.from({ length: MANY }, () => ({ t: 1, life: 1, x: 0, y: 0, vx: 0, vy: 0, r: 0, fall: 1 }));
   bits.frustumCulled = false;
@@ -154,8 +103,8 @@ export function createMirror(canvas, { reduced = false, onLost } = {}) {
     camera.aspect = crop.fw / crop.fh;
     camera.setViewOffset(crop.fw, crop.fh, crop.x, crop.y, crop.w, crop.h);
     // A picture on the graphics chip is counted from the bottom.
-    wall.material.uniforms.from.value.set(crop.x / crop.fw, 1 - (crop.y + crop.h) / crop.fh);
-    wall.material.uniforms.part.value.set(crop.w / crop.fw, crop.h / crop.fh);
+    film.uniforms.from.value.set(crop.x / crop.fw, 1 - (crop.y + crop.h) / crop.fh);
+    film.uniforms.part.value.set(crop.w / crop.fw, crop.h / crop.fh);
     lens.right = size.width;
     lens.top = size.height;
     lens.updateProjectionMatrix();
@@ -170,64 +119,80 @@ export function createMirror(canvas, { reduced = false, onLost } = {}) {
   };
 
   // ---- two people at most ----
-  const paints = new Map(),
-    masks = new Map();
-  const paintFor = (mix) => {
-    const id = `${mix.paint}-${mix.colour}`;
-    if (!paints.has(id)) paints.set(id, keep(paintOf(mix.paint, mix.colour)));
-    return paints.get(id);
+  let toy = false,
+    gone = false,
+    drawn = null,
+    // A tablet with little memory mostly has a small graphics chip too.
+    skins = (navigator.deviceMemory ?? 8) <= 4 ? 11 : SKINS;
+  const files = new Map(), // the last heads that came
+    heads = new Map();
+  const fileOf = (id) => {
+    if (!files.has(id))
+      files.set(
+        id,
+        openHead(headAddress(id)).catch((error) => {
+          files.delete(id); // it may come the next time
+          throw error;
+        }),
+      );
+    if (files.size > 5) files.delete(files.keys().next().value);
+    return files.get(id);
   };
-  let toy = false;
-  // Every person has masks of their own, so that two lions can look two ways.
-  const maskFor = (n, mix) => {
-    const id = `${n}-${toy}-${mixName(mix)}`;
-    if (!masks.has(id)) {
-      if (masks.size > 9) {
-        const [old, mask] = [...masks].find(([, one]) => !one.group.parent) ?? [];
-        if (old) {
-          mask.dispose();
-          masks.delete(old);
-        }
+  // Every person has heads of their own, so that two lions can look two ways. Only a few are kept ready.
+  async function headFor(n, id) {
+    const name = `${n}-${id}`,
+      ready = () => {
+        const one = heads.get(name);
+        if (!one) return null;
+        // The one that was asked for last is the last to go.
+        heads.delete(name);
+        heads.set(name, one);
+        return one;
+      };
+    if (ready()) return heads.get(name);
+    const file = await fileOf(id);
+    if (gone) return null;
+    if (ready()) return heads.get(name);
+    if (heads.size > 7) {
+      const old = [...heads].find(([, one]) => !one.group.parent);
+      if (old) {
+        old[1].dispose();
+        heads.delete(old[0]);
       }
-      masks.set(id, buildMask(k, mix, { solid, glow, toy }));
     }
-    return masks.get(id);
-  };
+    const made = buildHead(file, light, { skins });
+    heads.set(name, made);
+    return made;
+  }
   const people = [0, 1].map((n) => {
     const head = new Group(),
       inner = new Group(),
-      shape = keep(new BufferGeometry()),
-      at = new BufferAttribute(new Float32Array(MARKS * 3), 3).setUsage(DynamicDrawUsage),
-      place = new BufferAttribute(new Float32Array(MARKS * 2), 2).setUsage(DynamicDrawUsage),
-      uniforms = { frame: { value: frame }, paint: { value: null }, skin: { value: 0.2 }, much: { value: 1 } };
-    shape.setAttribute('position', at);
-    shape.setAttribute('place', place);
-    shape.setAttribute('paper', new BufferAttribute(paper, 2));
-    shape.setIndex(new BufferAttribute(corners, 1));
-    const skin = new Mesh(shape, keep(new ShaderMaterial({ vertexShader: ON_SKIN, fragmentShader: PAINT, uniforms })));
-    skin.frustumCulled = false;
-    back.add(skin);
+      hides = [new Mesh(shadeShape, shadePaint), new Mesh(roundShape, shadePaint), new Mesh(neckShape, shadePaint)];
     inner.scale.setScalar(10);
-    const hide = new Mesh(shadeShape, shadePaint),
-      round = headShade();
-    hide.scale.setScalar(0.985);
-    hide.renderOrder = round.renderOrder = -2;
-    own.push(round.geometry, round.material);
-    inner.add(hide, round);
+    // A little further back than his skin: his chin must not come through a helmet.
+    hides[0].scale.setScalar(0.97);
+    hides[0].position.z = -0.1;
+    hides[1].position.set(0, 0.24, -0.36);
+    hides[1].scale.set(0.76, 0.92, 0.74);
+    hides[2].position.set(0, -1.3, -0.34);
+    for (const one of hides) {
+      one.renderOrder = -2;
+      one.frustumCulled = false;
+      inner.add(one);
+    }
     head.add(inner);
     scene.add(head);
-    head.visible = skin.visible = false;
+    head.visible = false;
     return {
       n,
       head,
       inner,
-      skin,
-      at,
-      place,
-      uniforms,
-      hides: [hide, round],
-      mix: null,
-      mask: null,
+      hides,
+      who: null, // who he wants to be
+      on: [], // the heads that he has on: one, or a hat and the doll under it
+      shape: null, // the funny shape of his own face
+      marks: null,
+      turn: 0,
       seen: 0,
       there: false,
       pop: 1,
@@ -238,18 +203,33 @@ export function createMirror(canvas, { reduced = false, onLost } = {}) {
       wide: 100,
     };
   });
-  function wear(n, mix) {
+  // Resolves to true when he has it on, to false when he has chosen something else by then. Until then the old one stays.
+  async function wear(n, who) {
     const one = people[n],
-      name = mixName(mix);
-    if (one.mix === name && one.toy === toy) return;
-    one.mask?.group.removeFromParent();
-    one.mix = name;
-    one.worn = mix;
-    one.toy = toy;
-    one.mask = maskFor(n, mix);
-    one.inner.add(one.mask.group);
-    one.uniforms.paint.value = paintFor(mix);
+      kind = WHO[who]?.kind;
+    if (!kind) return false;
+    const name = `${who}-${toy}`;
+    if (one.who === name) return true;
+    one.who = name;
+    one.turn += 1;
+    const mine = one.turn,
+      ids = kind === 'silly' ? (toy ? ['doll'] : []) : kind === 'face' && toy ? [who, 'doll'] : [who];
+    const next = await Promise.all(ids.map((id) => headFor(n, id))).catch((error) => {
+      if (mine === one.turn) one.who = null;
+      throw error;
+    });
+    if (mine !== one.turn || gone) return false;
+    one.on.forEach(({ group }) => group.removeFromParent());
+    one.on = next;
+    one.shape = kind === 'silly' ? who : null;
+    next.forEach(({ group }) => one.inner.add(group));
+    one.hides.forEach((mesh) => {
+      mesh.visible = kind === 'face' && !toy;
+    });
+    // The helmet of a knight goes right round his chin.
+    one.hides[0].position.set(0, who === 'knight' ? 0.1 : 0, who === 'knight' ? -0.26 : -0.1);
     one.pop = reduced ? 1 : 0;
+    return true;
   }
 
   // ---- what the tracker has found ----
@@ -262,40 +242,58 @@ export function createMirror(canvas, { reduced = false, onLost } = {}) {
   glass.width = 40;
   glass.height = 30;
   const look = glass.getContext('2d', { willReadFrequently: true });
-  let measured = -1e9;
+  let measured = -1e9,
+    dark = false,
+    wantLift = 1,
+    lamp = null;
+  const spotOf = ({ x, y }) => [x, y];
   function measure(picture, faces, at) {
-    if (at - measured < 350) return;
+    if (at - measured < 220) return;
+    const first = measured < 0;
     measured = at;
     try {
       look.drawImage(picture, 0, 0, 40, 30);
-      const dots = look.getImageData(0, 0, 40, 30).data;
-      let room = 0;
-      for (let i = 0; i < dots.length; i += 16) room += (dots[i] * 0.2126 + dots[i + 1] * 0.7152 + dots[i + 2] * 0.0722) / 255;
-      room /= dots.length / 16;
-      faces.forEach((face, i) => {
-        if (!face) return;
-        let sum = 0;
-        for (const mark of [50, 280, 151, 101, 330]) {
-          const x = Math.min(39, Math.max(0, Math.floor(face.marks[mark].x * 40))),
-            y = Math.min(29, Math.max(0, Math.floor(face.marks[mark].y * 30))),
-            d = (y * 40 + x) * 4;
-          sum += (dots[d] / 255) ** 2.2 * 0.2126 + (dots[d + 1] / 255) ** 2.2 * 0.7152 + (dots[d + 2] / 255) ** 2.2 * 0.0722;
-        }
-        people[i].uniforms.skin.value += (sum / 5 - people[i].uniforms.skin.value) * 0.5;
-      });
-      // In a dark room the mask is not brighter than he is.
-      light = Math.min(1.08, Math.max(0.5, 0.45 + room * 1.1));
+      const room = readRoom(
+        look.getImageData(0, 0, 40, 30).data,
+        40,
+        30,
+        faces.filter(Boolean).map(({ marks }) => [spotOf(marks[50]), spotOf(marks[280])]),
+      );
+      wantLift = lift(room);
+      dark = tooDark(room, dark);
+      lamp = lampOf(room);
+      if (first) film.uniforms.lift.value = wantLift;
     } catch {
       // Then the light stays as it is.
     }
   }
-  let light = 1;
+  // The mask takes the light of the room, slowly, so that nothing flickers.
+  const aimed = new Color();
+  function lightNow(dt) {
+    const e = 1 - Math.exp(-dt * 3.5),
+      { strong, side, colour } = (!toy && lamp) || { strong: 1, side: -0.35, colour: null };
+    film.uniforms.lift.value += (wantLift - film.uniforms.lift.value) * e;
+    if (colour) aimed.setRGB(...colour);
+    else aimed.copy(PLAIN);
+    for (const name of Object.keys(full)) {
+      const now = light[name].value,
+        to = full[name];
+      now.r += (to.r * aimed.r * strong - now.r) * e;
+      now.g += (to.g * aimed.g * strong - now.g) * e;
+      now.b += (to.b * aimed.b * strong - now.b) * e;
+    }
+    const way = light.sunWay.value;
+    way.x += (side * 0.8 - way.x) * e;
+    way.y += (0.6 - way.y) * e;
+    way.z += (0.72 - way.z) * e;
+    way.normalize();
+  }
   const shows = (n, there) => {
     const one = people[n];
     if (there && !one.there) one.read = newReader();
     one.there = there;
-    one.head.visible = there && Boolean(one.mask);
-    one.skin.visible = one.head.visible && !toy;
+    one.head.visible = there;
+    if (!there) one.marks = null;
   };
   // Slowly goes with him when he sits low or to the side. A photo is put right at once.
   function follow(faces, now) {
@@ -321,11 +319,10 @@ export function createMirror(canvas, { reduced = false, onLost } = {}) {
       // three.js asks a film for its width on the page, and that is nothing.
       if (picture.videoWidth) Object.assign(picture, { width: fw, height: fh });
       // The old picture had another size on the graphics chip.
-      frame.dispose();
+      film.frame.dispose();
       fit();
     }
-    frame.image = picture;
-    frame.needsUpdate = true;
+    film.show(picture, fw, fh);
     const order = sameOrder(
       people.map((one) => (at - one.seen < 1500 ? one.spot : null)),
       faces.map(({ marks }) => [marks[1].x, marks[1].y]),
@@ -352,18 +349,11 @@ export function createMirror(canvas, { reduced = false, onLost } = {}) {
       turn.setFromQuaternion(q, 'YXZ');
       shows(n, true);
       one.mood = one.read(face.shapes, { yaw: -turn.y, pitch: turn.x, roll: -turn.z }, at);
-      const { array } = one.at,
-        places = one.place.array;
-      for (let i = 0; i < MARKS; i += 1) {
-        const { x, y, z } = face.marks[i];
-        array[i * 3] = ((x * fw - crop.x) / crop.w) * 2 - 1;
-        array[i * 3 + 1] = 1 - ((y * fh - crop.y) / crop.h) * 2;
-        array[i * 3 + 2] = Math.max(-0.9, Math.min(0.9, z * 0.8));
-        places[i * 2] = x;
-        places[i * 2 + 1] = 1 - y;
-      }
-      one.at.needsUpdate = one.place.needsUpdate = true;
-      const dots = (i) => [((array[i * 3] + 1) / 2) * size.width, ((array[i * 3 + 1] + 1) / 2) * size.height],
+      one.marks = face.marks;
+      const dots = (i) => {
+          const { x, y } = face.marks[i];
+          return [((x * fw - crop.x) / crop.w) * size.width, (1 - (y * fh - crop.y) / crop.h) * size.height];
+        },
         [ax, ay] = dots(13),
         [bx, by] = dots(14),
         [lx, ly] = dots(234),
@@ -399,15 +389,17 @@ export function createMirror(canvas, { reduced = false, onLost } = {}) {
     one.wide = ((16 / wide) * size.width) / 2;
   }
   function setToy(on) {
+    // Still the same mirror: he keeps on what he has on.
+    if (toy === on) return;
     toy = on;
     wall.visible = !on;
+    measured = -1e9;
     for (const one of people) {
-      one.hides.forEach((mesh) => {
-        mesh.visible = !on;
-      });
       shows(one.n, false);
-      one.mask?.group.removeFromParent();
-      one.mix = one.mask = null;
+      one.turn += 1;
+      one.on.forEach(({ group }) => group.removeFromParent());
+      one.on = [];
+      one.who = one.shape = null;
     }
     resize();
   }
@@ -499,19 +491,21 @@ export function createMirror(canvas, { reduced = false, onLost } = {}) {
   function draw(dt) {
     clock += dt;
     if (toy) toyNow(dt, clock);
+    lightNow(dt);
+    const pulled = [];
     for (const one of people) {
-      if (!one.mask || !one.there) continue;
+      if (!one.there) continue;
       one.pop = Math.min(1, one.pop + dt * 3.2);
-      // A new mask jumps on with a little bounce.
+      // A new head jumps on with a little bounce.
       const t = one.pop,
         bounce = t >= 1 ? 1 : 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
-      one.mask.group.scale.setScalar(Math.max(0.05, bounce));
-      one.uniforms.much.value = Math.min(1, t * 1.6);
-      one.mask.move(one.mood, dt, reduced);
+      for (const head of one.on) {
+        head.group.scale.setScalar(Math.max(0.05, bounce));
+        head.move(one.mood, dt, reduced);
+      }
+      if (one.shape && one.marks) pulled.push(...lumpsOf(one.shape, one.marks, crop.fw / crop.fh, bounce, one.mood.mouth));
     }
-    sun.intensity = 2.1 * light;
-    rim.intensity = 0.9 * light;
-    air.intensity = 1.7 * light;
+    film.pull(pulled);
     spark.forEach((b, i) => {
       b.t += dt;
       const left = 1 - b.t / b.life;
@@ -525,21 +519,28 @@ export function createMirror(canvas, { reduced = false, onLost } = {}) {
     });
     bits.instanceMatrix.needsUpdate = true;
     renderer.clear();
-    if (!toy && frame.image) renderer.render(back, flat);
+    if (!toy && film.frame.image) renderer.render(back, flat);
     renderer.clearDepth();
     renderer.render(scene, camera);
     renderer.clearDepth();
     renderer.render(front, lens);
+    drawn?.(canvas);
   }
   // A slow tablet gets a softer picture.
   function tired(seconds) {
     count += 1;
     slow += seconds;
     if (count < 50) return;
-    if (slow / count > 0.024 && ratio > 0.8) {
-      ratio = Math.max(0.8, ratio * 0.82);
-      renderer.setPixelRatio(ratio);
-      resize();
+    // First a softer picture, then fur with fewer skins, in turns.
+    if (slow / count > 0.026) {
+      if (ratio > 1 || (skins <= 8 && ratio > 0.75)) {
+        ratio = Math.max(0.75, ratio * 0.82);
+        renderer.setPixelRatio(ratio);
+        resize();
+      } else if (skins > 7) {
+        skins -= 3;
+        heads.forEach((head) => head.setSkins(skins));
+      }
     }
     count = slow = 0;
   }
@@ -556,31 +557,6 @@ export function createMirror(canvas, { reduced = false, onLost } = {}) {
     c.scale(-1, 1);
     c.drawImage(canvas, 0, 0, sheet.width, sheet.height);
     return sheet;
-  }
-
-  // A small picture of a creature of his own, as a toy.
-  function portrait(mix, dots = 150) {
-    const was = { toy, mood: steer.mood, x: steer.x, y: steer.y, worn: people.map(({ worn }) => worn) },
-      wide = size.width / size.height;
-    setToy(true);
-    wear(0, mix);
-    Object.assign(steer, { x: 0, y: -0.1, mood: { smile: 0.5 } });
-    people[0].pop = 1;
-    for (let i = 0; i < 24; i += 1) draw(0.05);
-    const sheet = photo(700),
-      side = Math.min(sheet.width, sheet.height) * (wide > 1 ? 0.7 : 1),
-      small = document.createElement('canvas');
-    small.width = small.height = dots;
-    small
-      .getContext('2d')
-      .drawImage(sheet, (sheet.width - side) / 2, (sheet.height - side) / 2 - side * 0.03, side, side, 0, 0, dots, dots);
-    Object.assign(steer, { x: was.x, y: was.y, mood: was.mood });
-    setToy(was.toy);
-    was.worn.forEach((worn, n) => worn && wear(n, worn));
-    people.forEach((one) => {
-      one.pop = 1;
-    });
-    return small.toDataURL('image/webp', 0.9);
   }
 
   const watcher = new ResizeObserver(resize);
@@ -602,14 +578,20 @@ export function createMirror(canvas, { reduced = false, onLost } = {}) {
     steer,
     setToy,
     size,
-    studio: { scene, camera, k, solid, glow, renderer }, // for scripts/face-pictures
-    portrait,
+    // Is given the canvas as soon as a picture is on it, for a film.
+    onDrawn(fn) {
+      drawn = fn;
+    },
+    // How dark it is: `lift` is how much the picture is lifted, `dark` asks for the lamp.
+    room: () => ({ lift: film.uniforms.lift.value, dark: dark && !toy }),
+    isToy: () => toy,
     // What he is doing now: [{ there, mood, mouth: [x, y], wide }], in dots from the bottom left of the camera's picture.
     people: () => people.map(({ there, mood, mouth, wide }) => ({ there, mood, mouth, wide })),
     dispose() {
       watcher.disconnect();
       canvas.removeEventListener('webglcontextlost', lost);
-      masks.forEach((mask) => mask.dispose());
+      gone = true;
+      heads.forEach((head) => head.dispose());
       const bodies = [...foods].map(({ body }) => body).concat([...pool.values()].flat());
       bodies.forEach((body) => body.traverse((node) => node.userData.baked && node.geometry.dispose()));
       bits.dispose();

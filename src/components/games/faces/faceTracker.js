@@ -14,8 +14,10 @@ const make = async (delegate) => {
       baseOptions: { modelAssetPath: `${FILES}/face.task`, delegate },
       runningMode: 'VIDEO',
       numFaces: 2,
-      minFaceDetectionConfidence: 0.45,
-      minFacePresenceConfidence: 0.45,
+      // Rather too soon than not at all: in a dim room it is not so sure.
+      minFaceDetectionConfidence: 0.3,
+      minFacePresenceConfidence: 0.3,
+      minTrackingConfidence: 0.35,
       outputFaceBlendshapes: true,
       outputFacialTransformationMatrixes: true,
     },
