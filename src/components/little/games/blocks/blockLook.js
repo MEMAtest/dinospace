@@ -1,5 +1,6 @@
 // How a list of blocks is drawn: track in its right shape, and loads sitting on their wagons.
 import { PIECE } from './blockCatalog.js';
+import { joined } from './blockBundles.js';
 import { flatKey, occupied, sinks } from './blockLogic.js';
 import { formOf } from './blockTracks.js';
 
@@ -33,8 +34,8 @@ export function shadeUnder({ k, y }) {
 export function drawnOf(blocks, alive = false) {
   const used = occupied(blocks),
     low = sinks(blocks, used);
-  return blocks.map((b, i) => {
-    if (PIECE[b.k].flat) return { ...b, ...formOf(blocks, i, used) };
+  return joined(blocks).map((b, i) => {
+    if (PIECE[blocks[i].k].flat) return { ...b, ...formOf(blocks, i, used) };
     const load = low.get(i);
     if (!load) return alive ? b : { ...b, ...onSlope(blocks, i, used) };
     const lift = alive ? 0 : (onSlope(blocks, load.on, used)?.sink ?? 0);

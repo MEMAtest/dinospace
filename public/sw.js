@@ -1,6 +1,6 @@
 // Bump the app shell cache when compiled application assets change. Media has
 // its own stable cache so an app upgrade does not discard clips already used.
-const CACHE_NAME = 'amari-discovery-v276';
+const CACHE_NAME = 'amari-discovery-v277';
 const MEDIA_CACHE_NAME = 'amari-discovery-media-v1';
 const PRECACHE_ASSETS = []; // __PRECACHE_ASSETS__
 // The illustrated selectors use public URLs outside the compiled assets.
@@ -24,7 +24,7 @@ const FLIGHT_ART = [
 const RESCUE_SOLAR_ART = [
   '/art/catalog-v3/game-ladder.webp', '/art/rescue-animals-v2/ladder-truck.webp',
   ...['kitten','bunny','puppy','chick','panda'].map(id => `/art/rescue-animals-v2/animal-${id}.webp`),
-  '/art/catalog-v3/game-firerescue.webp', '/art/catalog-v3/game-rescuestreet.webp', '/art/catalog-v3/game-trainbuilder.webp', '/art/catalog-v3/game-blockbuilder.webp', '/art/catalog-v3/game-bigtrace.webp', ...['meadow','river','dino','moon','castle','globe','sea','snow'].map(id => `/art/blocks/world-${id}.webp`), '/art/catalog-v3/game-marblerun.webp', '/art/catalog-v3/game-shop.webp',
+  '/art/catalog-v3/game-firerescue.webp', '/art/catalog-v3/game-rescuestreet.webp', '/art/catalog-v3/game-trainbuilder.webp', '/art/catalog-v3/game-blockbuilder.webp', '/art/catalog-v3/game-bigtrace.webp', ...['world-meadow','world-river','world-castle','world-globe','world-sea','world-snow','place-moon','place-dino','place-city','place-blank','tile-moon','tile-dino','tile-city','tile-blank','home-free','home-challenge','home-mine'].map(id => `/art/blocks/${id}.webp`), '/art/catalog-v3/game-marblerun.webp', '/art/catalog-v3/game-shop.webp',
   ...['savanna','farm','sea','dinos','jungle','woods','snow','japan'].map(id => `/art/eagle/${id}.webp`),
   ...['school','beach','snow','birthday','farm','camping'].map(id => `/art/days/${id}.webp`),
   ...['buildtown','dinorescue','eagleeyes','funnyfaces','jigsaws','dinopark','sudoku','solitaire','crossword','spaceexplorer','artstudio'].map(id => `/art/catalog-v3/game-${id}.webp`),

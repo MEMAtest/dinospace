@@ -22,6 +22,8 @@ const WILD = {
   sea: { grow: ['palm', 'stone', 'palm', 'bloom'], hill: '#f0d690', far: '#9fdcc4' },
   snow: { grow: ['pineS', 'treeS', 'pineS', 'bushS'], hill: '#f1f8ff', far: '#c9dff0' },
   globe: { grow: ['tree', 'bush', 'tree2', 'bush'], hill: '#a9def8', far: '#d5efff' },
+  city: { grow: ['tree', 'tree2', 'bush', 'tree2'], hill: '#b7b0cc', far: '#cfd3ea' },
+  blank: { grow: ['stone', 'bush', 'stone', 'tree'], hill: '#d9cbc4', far: '#dcd9ea' },
   moon: { grow: ['moon', 'crater', 'moon', 'moon'], hill: '#aab5ca', far: '#7f8bab' },
 };
 const SIZES = { tree: 0.85, tree2: 0.85, pine: 0.9, bush: 0.9, palm: 0.5, bloom: 0.75, stone: 0.8, moon: 1, crater: 1.2 };

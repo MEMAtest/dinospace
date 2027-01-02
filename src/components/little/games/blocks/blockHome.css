@@ -1,0 +1,278 @@
+/* The first screen of Block Builder. Everything fits on one screen; only the worlds go on to the right. */
+.bh {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 24px 14px;
+  background: #fbf5ef;
+  color: #2b2955;
+  overflow: hidden;
+}
+.bh button {
+  -webkit-tap-highlight-color: transparent;
+}
+.bh img {
+  pointer-events: none;
+}
+.bh-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.bh-title {
+  text-align: center;
+  line-height: 1.1;
+}
+.bh-title h1 {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  font-size: clamp(26px, 6vmin, 46px);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.bh-title svg {
+  position: absolute;
+  top: 50%;
+  left: -0.85em;
+  width: 0.66em;
+  translate: 0 -50%;
+  rotate: 180deg;
+  fill: none;
+  stroke: #ffc53a;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.bh-title svg:last-child {
+  right: -0.85em;
+  left: auto;
+  rotate: none;
+}
+.bh-title p {
+  margin: 2px 0 0;
+  font-size: clamp(14px, 2.6vmin, 20px);
+  font-weight: 600;
+  color: #6a6790;
+}
+
+.bh-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  min-height: 0;
+}
+.bh-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 0 12px;
+  border-radius: 28px;
+  background: #fffaf5;
+  box-shadow:
+    0 3px 0 #e7dcd2,
+    0 8px 20px #6b55401f;
+  text-align: left;
+}
+.bh-card[data-first] {
+  box-shadow:
+    0 0 0 4px #8a60c9,
+    0 10px 22px #6b554026;
+}
+.bh-card > img {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  border-radius: 28px 28px 24px 24px;
+  object-fit: cover;
+}
+.bh-words {
+  display: block;
+  padding: 10px 20px 0;
+  line-height: 1.2;
+}
+.bh-words b {
+  display: block;
+  font-size: clamp(18px, 3.7vmin, 28px);
+  font-weight: 900;
+}
+.bh-words small {
+  font-size: clamp(13px, 2.3vmin, 17px);
+  font-weight: 600;
+  color: #6a6790;
+}
+.bh-start {
+  display: block;
+  margin: 10px 16px 0;
+  padding: 11px;
+  border-radius: 18px;
+  background: #8a60c9;
+  box-shadow: 0 4px 0 #6d47aa;
+  color: #fff;
+  font-size: clamp(17px, 3vmin, 23px);
+  font-style: normal;
+  font-weight: 900;
+  text-align: center;
+}
+.bh-arrow {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 48px;
+  margin: 10px 16px 0 auto;
+  border-radius: 20px;
+  background: #e9def5;
+}
+.bh-arrow svg {
+  width: 30px;
+  height: 30px;
+}
+
+.bh-where {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.bh-where h2 {
+  margin: 0;
+  font-size: clamp(18px, 3.4vmin, 26px);
+  font-weight: 900;
+}
+.bh-sky {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #e9def5;
+}
+.bh-sky svg {
+  width: 26px;
+  height: 26px;
+}
+.bh-worlds {
+  display: flex;
+  gap: 14px;
+  margin: 0 -24px;
+  padding: 5px 24px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.bh-worlds::-webkit-scrollbar {
+  display: none;
+}
+.bh-world {
+  position: relative;
+  flex: none;
+  width: clamp(150px, 21.5vw, 290px);
+  border-radius: 22px;
+  background: #fffaf5;
+  box-shadow:
+    0 2px 0 #e7dcd2,
+    0 5px 12px #6b55401a;
+}
+.bh-world img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.6;
+  border-radius: 22px 22px 16px 16px;
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+.bh-world b {
+  display: block;
+  padding: 5px 0 7px;
+  font-size: clamp(14px, 2.6vmin, 19px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.bh-world[aria-pressed='true'] {
+  box-shadow: 0 0 0 4px #8a60c9;
+}
+.bh-world i {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #8a60c9;
+  color: #fff;
+}
+.bh-world i svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 4;
+}
+
+@media (orientation: portrait) {
+  .bh {
+    padding-inline: 18px;
+    gap: 14px;
+  }
+  .bh-cards {
+    grid-template: minmax(0, 1.5fr) minmax(0, 1fr) / 1fr 1fr;
+  }
+  .bh-card[data-first] {
+    grid-column: 1/-1;
+  }
+  .bh-worlds {
+    margin-inline: -18px;
+    padding-inline: 18px;
+  }
+  .bh-world {
+    width: 38vw;
+  }
+  .bh-world img {
+    aspect-ratio: 2;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .bh {
+    gap: 5px;
+    padding: 5px 12px 6px;
+  }
+  .bh-title p,
+  .bh-words small,
+  .bh-arrow {
+    display: none;
+  }
+  .bh-card {
+    padding-bottom: 7px;
+    border-radius: 20px;
+  }
+  .bh-card > img {
+    border-radius: 20px;
+  }
+  .bh-words {
+    padding: 5px 12px 0;
+  }
+  .bh-start {
+    position: absolute;
+    right: 8px;
+    bottom: 7px;
+    margin: 0;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+  .bh-sky {
+    width: 36px;
+    height: 36px;
+  }
+  .bh-world {
+    width: 120px;
+  }
+  .bh-world b {
+    padding: 2px 0 4px;
+  }
+}

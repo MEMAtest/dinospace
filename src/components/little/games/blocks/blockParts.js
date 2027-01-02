@@ -34,7 +34,6 @@ const BUILDINGS = {
   window: [
     ['box', 0, 0.09, 0, 0.96, 0.18, 0.96, ''],
     ['box', 0, 0.87, 0, 0.96, 0.18, 0.96, ''],
-    ['drum', 0, 1, 0, 0.56, 0.16, 0.56, ''],
     ['box', -0.39, 0.48, 0, 0.18, 0.6, 0.96, ''],
     ['box', 0.39, 0.48, 0, 0.18, 0.6, 0.96, ''],
     ['glow', 0, 0.48, 0, 0.62, 0.62, 0.86, '', 'pane'],
@@ -231,7 +230,20 @@ const OUTSIDE = {
   ],
 };
 
-const PARTS = { ...BUILDINGS, ...HOME, ...OUTSIDE, ...VEHICLES, ...FRIENDS, ...KIT_PARTS, ...KIT_PARTS2 };
+// A block that goes on into the next one without a gap: to +x, up, or to +z.
+const SEAMS = [
+  ['seam', 0.5, 0.49, 0, 0.3, 0.984, 0.989, ''],
+  ['seam', 0, 0.99, 0, 0.989, 0.3, 0.989, ''],
+  ['seam', 0, 0.49, 0.5, 0.989, 0.984, 0.3, ''],
+];
+const JOINED = Object.fromEntries(
+  [1, 2, 3, 4, 5, 6, 7].map((sides) => [
+    `block.${sides}`,
+    [...BUILDINGS.block, ...SEAMS.filter((_, n) => Math.floor(sides / 2 ** n) % 2)],
+  ]),
+);
+
+const PARTS = { ...BUILDINGS, ...JOINED, ...HOME, ...OUTSIDE, ...VEHICLES, ...FRIENDS, ...KIT_PARTS, ...KIT_PARTS2 };
 
 export const partsOf = (kind) => PARTS[kind] ?? PARTS.block;
 export const colourOf = (part, block) => part[7] || COLOUR[block.c];

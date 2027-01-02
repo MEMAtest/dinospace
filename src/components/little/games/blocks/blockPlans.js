@@ -133,9 +133,114 @@ export const STARTS = Object.freeze([
   { id: 'copter', word: 'Helicopter', make: copter },
 ]);
 
+// What can be seen on the first screen, in the same soft colours. `lab`: these come first among the pictures.
+const two = (k, x, y, c) => [b(k, x, y, 0, c), b(k, x, y, 1, c)];
+const LAB = [
+  {
+    id: 'glider',
+    blocks: [
+      b('jet', 2, 0, 1),
+      b('jet', 2, 0, 3),
+      ...[0, 1, 2, 3].map((x) => b('block', x, 1, 2)),
+      b('window', 4, 1, 2, 'blue'),
+      b('block', 2, 1, 1, 'purple'),
+      b('block', 2, 1, 3, 'purple'),
+      b('block', 2, 1, 0, 'yellow'),
+      b('block', 2, 1, 4, 'yellow'),
+      roof(0, 2, 2, 'purple', 2),
+      b('dome', 3, 2, 2, 'blue'),
+    ],
+  },
+  {
+    id: 'moonrover',
+    blocks: [
+      ...[0, 2].flatMap((z) => [b('wheel', 0, 0, z), b('wheel', 3, 0, z)]),
+      ...[0, 1, 2, 3].map((x) => b('block', x, 0, 1, 'blue')),
+      ...[0, 1, 2, 3].map((x) => b('block', x, 1, 1)),
+      b('dish', 0, 2, 1),
+      b('block', 1, 2, 1, 'blue'),
+      b('window', 2, 2, 1, 'blue'),
+      b('lamp', 3, 2, 1),
+    ],
+  },
+  {
+    id: 'dinobuddy',
+    blocks: [
+      ...two('block', 1, 0, 'purple'),
+      ...two('block', 3, 0, 'purple'),
+      ...[1, 2, 3].flatMap((x) => two('block', x, 1)),
+      roof(0, 1, 0, 'purple', 0),
+      b('dome', 1, 2, 0, 'purple'),
+      b('dome', 2, 2, 0, 'purple'),
+      b('block', 3, 2, 0),
+      b('block', 3, 3, 0),
+      b('block', 3, 4, 0),
+      b('face', 4, 4, 0),
+    ],
+  },
+  {
+    id: 'riverbridge',
+    blocks: [
+      ...[0, 1].flatMap((z) => [
+        roof(0, 0, z, 'white', 0),
+        b('block', 1, 0, z, 'blue'),
+        b('arch', 2, 0, z),
+        b('block', 3, 0, z, 'blue'),
+        b('arch', 4, 0, z),
+        b('block', 5, 0, z, 'blue'),
+        roof(6, 0, z, 'white', 2),
+      ]),
+      ...[1, 2, 3, 4, 5].map((x) => b('fence', x, 1, 0, 'yellow')),
+      b('person', 3, 1, 1, 'purple'),
+    ],
+  },
+  {
+    id: 'littlebase',
+    blocks: [
+      ...row('block', [0, 1, 2], 0, [0], 'blue'),
+      ...row('block', [0, 2], 0, [1, 2], 'blue'),
+      b('door', 1, 0, 2, 'yellow'),
+      ...row('block', [0, 1, 2], 1, [0]),
+      ...row('window', [0, 2], 1, [1], 'yellow'),
+      ...row('block', [0, 2], 1, [2]),
+      b('block', 1, 2, 1),
+      b('dome', 0, 2, 1, 'sky'),
+      b('dome', 2, 2, 1, 'sky'),
+      b('dome', 1, 2, 0, 'sky'),
+      b('dome', 1, 2, 2, 'sky'),
+      b('dish', 1, 3, 1),
+      b('flag', 4, 0, 0, 'purple'),
+      b('robot', 4, 0, 3),
+    ],
+  },
+  {
+    id: 'littlehouse',
+    blocks: [
+      ...row('block', [0, 1, 2, 3], 0, [0]),
+      b('block', 0, 0, 1),
+      b('door', 1, 0, 1, 'purple'),
+      b('block', 2, 0, 1),
+      b('block', 3, 0, 1),
+      ...row('block', [0, 1, 2, 3], 1, [0]),
+      b('block', 0, 1, 1),
+      b('window', 2, 1, 1, 'yellow'),
+      b('block', 3, 1, 1),
+      ...[0, 1].flatMap((z) => [
+        roof(0, 2, z, 'purple', 0),
+        b('block', 1, 2, z, 'purple'),
+        b('block', 2, 2, z, 'purple'),
+        roof(3, 2, z, 'purple', 2),
+      ]),
+      ...[0, 1].flatMap((z) => [roof(1, 3, z, 'purple', 0), roof(2, 3, z, 'purple', 2)]),
+      b('tree', 5, 0, 0),
+    ],
+  },
+].map((one) => ({ ...one, lab: true }));
+
 // Easiest first. No reading: the picture is the whole instruction.
 export const CHALLENGES = Object.freeze(
   [
+    ...LAB,
     { id: 'tower', blocks: [b('block', 0, 0, 0, 'red'), b('block', 0, 1, 0, 'yellow'), b('block', 0, 2, 0, 'blue')] },
     {
       id: 'steps',

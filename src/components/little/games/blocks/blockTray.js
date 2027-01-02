@@ -3,12 +3,14 @@ import { PIECES } from './blockCatalog.js';
 import { KITS } from './blockKits.js';
 
 export const TRAY = 6;
-const EVERYDAY = ['block', 'roof', 'window', 'door', 'wheel', 'person'];
+const EVERYDAY = ['block', 'beam', 'roof', 'window', 'wheel', 'person'];
+const TOWN = ['block', 'beam', 'window', 'road', 'car', 'person'];
 // In a special place, half of the tray belongs to that place.
 export function trayFor(world) {
   const kit = KITS.find((k) => k.world === world)?.id;
+  if (world === 'city') return TOWN;
   if (!kit) return EVERYDAY;
-  return ['block', 'roof', 'window', ...PIECES.filter((p) => p.shelf === kit).map((p) => p.id)].slice(0, TRAY);
+  return ['block', 'beam', 'window', ...PIECES.filter((p) => p.shelf === kit).map((p) => p.id)].slice(0, TRAY);
 }
 // A piece from the box takes the place of the one he has left alone the longest.
 // The others never move, so he can find them without looking.

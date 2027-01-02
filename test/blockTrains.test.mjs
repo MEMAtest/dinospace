@@ -43,7 +43,7 @@ const run = (blocks, seconds, options) => {
 };
 
 test('every piece can be drawn, in every form', () => {
-  for (const kind of [...PIECES.map((p) => p.id), ...['track', 'road'].flatMap((k) => ['bend', 'three', 'cross', 'slope'].map((f) => `${k}.${f}`))]) {
+  for (const kind of [...PIECES.filter((p) => !p.cells).map((p) => p.id), ...['track', 'road'].flatMap((k) => ['bend', 'three', 'cross', 'slope'].map((f) => `${k}.${f}`))]) {
     const parts = partsOf(kind);
     assert.ok(parts.length && (kind === 'block' || parts !== partsOf('block')), kind);
     for (const part of parts) assert.ok(SHAPES[part[0]] && part.slice(1, 7).every(Number.isFinite), kind);

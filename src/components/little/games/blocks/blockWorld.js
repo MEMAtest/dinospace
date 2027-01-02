@@ -26,11 +26,12 @@ const STEERED = new Set(['drive', 'sail', 'fly', 'hover']);
 // onPress(what)         he pressed a button, door, lamp or light while it is alive
 // onRide(riding)        he got into something, or out again
 // onHorn(act)           he tapped the screen from the driver's seat
+// `turntable`: nothing is built here; any finger turns the whole board.
 // onBeat(life)          a few times a second while it is alive
 // onFolk(what)          what his friends get up to, and what he tells them: picked, sent, cannot...
 export function createBlockWorld(
   canvas,
-  { size, reduced = false, onFinger, onDrop, onPress, onRide, onHorn, onStation, onCouple, onFolk, onClose, onBeat, onLost },
+  { size, reduced = false, turntable = false, onFinger, onDrop, onPress, onRide, onHorn, onStation, onCouple, onFolk, onClose, onBeat, onLost },
 ) {
   const half = size / 2;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -148,7 +149,7 @@ export function createBlockWorld(
       spots.push([x, z, wide * Math.max(0.2, 1 - Math.max(0, y - tall(b.k) / 2) * 0.3)]);
     });
     shade.fill(sweeping ? [] : spots);
-    set.layStuds(under);
+    set.layPits(under);
   };
   function render(t) {
     if (shown?.lit) bulb.glow(0.1 + 0.3 * (0.5 + 0.5 * Math.sin(t * 5)));
@@ -372,7 +373,7 @@ export function createBlockWorld(
   const swing = (phase, x, y) => {
     if (phase === 'down') {
       const { origin, dir } = lineAt(x, y);
-      sky = pick(blocks, origin, dir, size) ? null : { x, y, turning: false };
+      sky = !turntable && pick(blocks, origin, dir, size) ? null : { x, y, turning: false };
       return Boolean(sky);
     }
     if (!sky) return false;
@@ -385,6 +386,7 @@ export function createBlockWorld(
     }
     const tapped = phase === 'up' && !sky.turning;
     sky = null;
+    if (turntable) return true;
     if (tapped) build('down', x, y);
     return !tapped;
   };
@@ -437,8 +439,8 @@ export function createBlockWorld(
 
   const watcher = new ResizeObserver(resize);
 
-  // Small pictures of lists of blocks, drawn with the same pieces as the board.
-  function pictures(lists, px = 160, angle = 0.55) {
+  // Small pictures of lists of blocks, drawn with the same pieces as the board. `angles`: which side of each one he sees.
+  function pictures(lists, px = 160, angles = []) {
     marks.show();
     const hidden = [set.board, halos.points, shade.mesh, flag, ring].map((thing) => [thing, thing.visible]);
     hidden.forEach(([thing]) => {
@@ -454,7 +456,7 @@ export function createBlockWorld(
     renderer.setSize(px, px, false);
     camera.aspect = 1;
     camera.updateProjectionMatrix();
-    const urls = lists.map((list) => {
+    const urls = lists.map((list, n) => {
       const xs = list.map((b) => b.x),
         zs = list.map((b) => b.z);
       const mx = (Math.min(...xs) + Math.max(...xs)) / 2,
@@ -468,7 +470,7 @@ export function createBlockWorld(
           for (const dy of [0, tall(b.k)])
             for (const dz of [0, 1]) corners.push(new THREE.Vector3(b.x + dx - half, b.y + dy, b.z + dz - half));
       }
-      view.portrait(corners, angle);
+      view.portrait(corners, angles[n] ?? 0.55);
       renderer.render(scene, camera);
       return canvas.toDataURL('image/png');
     });
@@ -518,6 +520,12 @@ export function createBlockWorld(
     },
     setWorld(id) {
       set.setWorld(id);
+      need();
+    },
+    // Without the board under it, for a photo.
+    setBare(on) {
+      set.board.visible = !on;
+      shade.mesh.visible = !on;
       need();
     },
     setNight(on) {
@@ -613,6 +621,7 @@ export function createBlockWorld(
       need();
     },
     pictures,
+    angle: view.angle,
     dispose() {
       disposed = true;
       cancelAnimationFrame(frame);
@@ -622,6 +631,7 @@ export function createBlockWorld(
       canvas.removeEventListener('webglcontextlost', lost);
       [still, moving, ghost, picked, marked, bulb, flash, refused, marks, set].forEach((thing) => thing.dispose());
       renderer.dispose();
+      renderer.forceContextLoss(); // a tablet has room for only a few of these at a time
     },
   };
 

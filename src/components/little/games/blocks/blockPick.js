@@ -1,6 +1,7 @@
 // What he can do with the blocks he has picked. `picks` is a list of places in `blocks`.
 // Each of these returns { blocks, picks }, or null when there is no room.
 import { MAX_BLOCKS, MAX_HEIGHT, PIECE } from './blockCatalog.js';
+import { mates, ownMates, withMates } from './blockBundles.js';
 import { fits, flatKey, occupied, tall, touching } from './blockLogic.js';
 import { facing, join, joins, turnJoins } from './blockTracks.js';
 
@@ -86,12 +87,16 @@ export function turned(blocks, picks, size) {
   const mine = picks.map((i) => blocks[i]),
     xs = mine.map((b) => b.x),
     zs = mine.map((b) => b.z);
-  const cx = Math.floor((Math.min(...xs) + Math.max(...xs)) / 2),
-    cz = Math.floor((Math.min(...zs) + Math.max(...zs)) / 2);
+  const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+  // It turns on the spot: the middle stays where it is. When that falls between two squares it goes half a square one way,
+  // and with the next turn back again, so that it never wanders off.
+  const half = (x1 - x0 + z1 - z0) % 2 ? (mine[0].r % 2 ? 1 : -1) : 0,
+    left = (x0 + x1 - (z1 - z0) + half) / 2,
+    back = (z0 + z1 - (x1 - x0) + half) / 2;
   const round = mine.map((b) => ({
     ...b,
-    x: cx - (b.z - cz),
-    z: cz + (b.x - cx),
+    x: left + (z1 - b.z),
+    z: back + (b.x - x0),
     r: (b.r + 1) % 4,
     ...(b.l === undefined ? {} : { l: turnJoins(b.l) }),
   }));
@@ -106,7 +111,10 @@ export function turned(blocks, picks, size) {
 
 export function copied(blocks, picks, size) {
   if (!picks.length || blocks.length + picks.length > MAX_BLOCKS) return null;
-  const mine = picks.map((i) => blocks[i]);
+  const mine = ownMates(
+    blocks,
+    picks.map((i) => blocks[i]),
+  );
   // Beside it on the ground first; on top of things only when there is no other room.
   for (const level of [true, false]) {
     for (const [dx, dz] of NUDGES.slice(1)) {
@@ -144,12 +152,24 @@ export function whole(blocks, picks) {
   return [...all];
 }
 
-// One block, a quarter turn. On its track a train turns right round, not across the rails.
+// A bigger piece with everything that stands on it.
+function loaded(blocks, list) {
+  const used = occupied(blocks),
+    all = new Set(list);
+  for (const i of all) {
+    const { k, x, y, z } = blocks[i];
+    for (const on of [used.get(`${x},${y + tall(k)},${z}`), used.get(flatKey(x, y + tall(k), z))])
+      if (on !== undefined) withMates(blocks, [on]).forEach((j) => all.add(j));
+  }
+  return [...all];
+}
+
+// One block, or one bigger piece, a quarter turn. On its track a train turns right round, not across the rails.
 export function spun(blocks, i, size) {
   const b = blocks[i];
   if (!b) return null;
   const way = PIECE[b.k].rides ? facing(blocks, b) : null;
-  if (way === null) return turned(blocks, [i], size)?.blocks ?? null;
+  if (way === null) return turned(blocks, b.g === undefined ? [i] : loaded(blocks, mates(blocks, i)), size)?.blocks ?? null;
   const flat = occupied(blocks).get(flatKey(b.x, b.y, b.z));
   const list = joins(blocks, flat);
   const ways = [0, 1, 2, 3].filter(

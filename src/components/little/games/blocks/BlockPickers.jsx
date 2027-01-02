@@ -1,31 +1,29 @@
-import { createElement, useState } from 'react';
-import { Blocks, Dices, Globe2, House, Moon, Plus, Sun, Target, Trash2, X } from 'lucide-react';
-import { WORLDS, worldArt } from './blockCatalog.js';
+import { createElement } from 'react';
+import { ArrowLeft, Blocks, Dices, House, Target } from 'lucide-react';
+import { worldArt } from './blockCatalog.js';
 import { missionKey, MISSIONS } from './blockMissions.js';
 import { CHALLENGES, STARTS } from './blockPlans.js';
-import { currentId, onShelf } from './blockStore.js';
 
-// Four kinds of pictures behind one button: things to build, missions, places, and what he made himself.
+// What is behind "Build a challenge": things to build, missions, and ready-made towns. What he made himself is in BlockCreations.jsx.
 const TABS = [
-  ['build', Blocks, 'Build'],
+  ['build', Blocks, 'Pictures'],
   ['missions', Target, 'Missions'],
-  ['places', Globe2, 'Places'],
-  ['mine', House, 'Mine'],
+  ['places', House, 'Towns'],
 ];
-const Sheet = ({ open, label, full, onTab, onClose, children }) => (
-  <div className="bk-sheet" data-full={full || undefined} role="dialog" aria-modal="true" aria-label={label}>
+const Sheet = ({ open, label, onTab, onClose, children }) => (
+  <div className="bk-sheet" role="dialog" aria-modal="true" aria-label={label}>
     <div className="bk-menu" role="tablist" aria-label="What shall we build?">
+      <button type="button" className="bk-close" aria-label="Close" onClick={onClose}>
+        <ArrowLeft aria-hidden="true" />
+      </button>
       {TABS.map(([id, icon, word]) => (
         <button key={id} type="button" role="tab" className="bk-choice" aria-selected={open === id} onClick={() => onTab(id)}>
           {createElement(icon, { 'aria-hidden': true })}
           <b>{word}</b>
         </button>
       ))}
-      <button type="button" className="bk-close" aria-label="Close" onClick={onClose}>
-        <X aria-hidden="true" />
-      </button>
     </div>
-    <div className="bk-cards" key={open} ref={(el) => full && el?.scrollTo({ top: 0, behavior: 'smooth' })}>
+    <div className="bk-cards" key={open}>
       {children}
     </div>
   </div>
@@ -39,97 +37,12 @@ const Card = ({ word, img, star, label, children, className = '', ...rest }) => 
   </button>
 );
 
-// His own builds, with a picture of each. The bin wants two taps.
-function MyShelf({ thumbs, save, onOpen, onBin, onArm }) {
-  const [armed, setArmed] = useState(null);
-  return onShelf(save).map(({ id, world }, i) => (
-    <div key={id} className="bk-mine" data-armed={armed === id || undefined}>
-      <Card
-        label={`My build ${i + 1}`}
-        aria-current={id === currentId(save) && world === save.world}
-        onClick={() => onOpen(id)}
-        className="is-mine"
-      >
-        <span className="bk-scene" style={{ backgroundImage: `url(${worldArt(world)})` }}>
-          {thumbs[id] && <img src={thumbs[id]} alt="" draggable={false} />}
-        </span>
-      </Card>
-      <button
-        type="button"
-        className="bk-bin"
-        aria-label={armed === id ? 'Yes, throw it away' : `Throw away build ${i + 1}`}
-        onClick={() => {
-          if (armed === id) {
-            setArmed(null);
-            onBin(id);
-          } else {
-            setArmed(id);
-            onArm();
-          }
-        }}
-      >
-        <Trash2 aria-hidden="true" />
-      </button>
-    </div>
-  ));
-}
-
-export default function BlockPickers({
-  open,
-  full,
-  thumbs,
-  save,
-  fresh,
-  onTab,
-  onStart,
-  onEmpty,
-  onOpen,
-  onBin,
-  onArm,
-  onWorld,
-  onNight,
-  onCopy,
-  onDice,
-  onMission,
-  onClose,
-}) {
+export default function BlockPickers({ open, thumbs, save, fresh, onTab, onStart, onCopy, onDice, onMission, onClose }) {
   if (!open) return null;
-  const sheet = { open, full, onTab, onClose };
-  const New = (
-    <Card word="My own" label="Build my own" className="is-new" onClick={onEmpty}>
-      <span className="bk-plus">
-        <Plus aria-hidden="true" />
-      </span>
-    </Card>
-  );
-  if (open === 'mine') {
-    return (
-      <Sheet {...sheet} label="My builds">
-        {New}
-        <MyShelf {...{ thumbs, save, onOpen, onBin, onArm }} />
-      </Sheet>
-    );
-  }
+  const sheet = { open, onTab, onClose };
   if (open === 'places') {
-    const Sky = save.night ? Sun : Moon;
     return (
-      <Sheet {...sheet} label="Places">
-        {WORLDS.map((w) => (
-          <Card
-            key={w.id}
-            word={w.word}
-            img={worldArt(w.id)}
-            aria-current={save.world === w.id}
-            className="is-world"
-            onClick={() => onWorld(w.id)}
-          />
-        ))}
-        <Card word={save.night ? 'Day' : 'Night'} className="is-sky" data-night={!save.night || undefined} onClick={onNight}>
-          <span className="bk-plus">
-            <Sky aria-hidden="true" />
-          </span>
-        </Card>
-        <hr />
+      <Sheet {...sheet} label="Towns">
         {/* Ready-made towns, castles and railways to play in. */}
         {STARTS.map((s) => (
           <Card key={s.id} word={s.word} img={thumbs[s.id]} onClick={() => onStart(s)} />
@@ -159,10 +72,21 @@ export default function BlockPickers({
       </Sheet>
     );
   }
-  // Three that nobody has ever built before, and the dice for three more.
+  const Picture = (c) => (
+    <Card
+      key={c.id}
+      label={`Picture ${CHALLENGES.indexOf(c) + 1}`}
+      img={thumbs[c.id]}
+      star={save.done.includes(c.id)}
+      className={c.lab ? 'is-lab' : ''}
+      onClick={() => onCopy(c)}
+    />
+  );
+  // After those: three that nobody has ever built before, and the dice for three more.
   return (
     <Sheet {...sheet} label="Things to build">
-      {New}
+      {CHALLENGES.filter((c) => c.lab).map(Picture)}
+      <hr />
       {fresh.map((s) => (
         <Card key={s.id} label={`Something new: a ${s.kind}`} img={thumbs[s.id]} className="is-fresh" onClick={() => onCopy(s)} />
       ))}
@@ -172,15 +96,7 @@ export default function BlockPickers({
         </span>
       </Card>
       <hr />
-      {CHALLENGES.map((c, i) => (
-        <Card
-          key={c.id}
-          label={`Picture ${i + 1}`}
-          img={thumbs[c.id]}
-          star={save.done.includes(c.id)}
-          onClick={() => onCopy(c)}
-        />
-      ))}
+      {CHALLENGES.filter((c) => !c.lab).map(Picture)}
     </Sheet>
   );
 }

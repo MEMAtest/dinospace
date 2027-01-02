@@ -24,7 +24,7 @@ export function occupied(blocks) {
 // Room for this block, whatever else is on the board.
 export function fits(blocks, b, size, used = occupied(blocks)) {
   const piece = PIECE[b.k];
-  if (!piece || ![b.x, b.y, b.z].every(Number.isInteger)) return false;
+  if (!piece || piece.cells || ![b.x, b.y, b.z].every(Number.isInteger)) return false;
   if (b.x < 0 || b.z < 0 || b.y < 0 || b.x >= size || b.z >= size || b.y + tall(b.k) > MAX_HEIGHT) return false;
   if (piece.flat) {
     const there = blocks[used.get(key(b.x, b.y, b.z))];

@@ -1,5 +1,6 @@
 // What a child has made: a shelf of builds, and which one is out in each world.
 import { playerStorageKey } from '../../../../data/players.js';
+import { isName, named } from './blockNames.js';
 import { COLOUR, FIRST_GRID, GRID, MAX_BUILDS, PIECE, WORLD, WORLDS } from './blockCatalog.js';
 import { canPlace, flatKey, occupied, tall } from './blockLogic.js';
 
@@ -7,9 +8,10 @@ export const storageKey = (playerId) => playerStorageKey(playerId, 'blocks_v2');
 // The save before there was a shelf. It is only ever read.
 export const firstKey = (playerId) => playerStorageKey(playerId, 'blocks_v1');
 
-export const newSave = () => ({ world: 'meadow', night: false, items: {}, now: {}, copies: {}, done: [], cheered: false, made: 0 });
+export const newSave = () => ({ world: WORLDS[0].id, night: false, items: {}, now: {}, copies: {}, done: [], cheered: false, made: 0 });
 
-export const pack = (blocks) => blocks.map((b) => [b.k, b.x, b.y, b.z, b.c, b.r, ...(b.l === undefined ? [] : [b.l])]);
+// The last number says where a road is joined on (`l`), or which blocks hold on to this one (`g`).
+export const pack = (blocks) => blocks.map((b) => [b.k, b.x, b.y, b.z, b.c, b.r, ...((b.l ?? b.g) === undefined ? [] : [b.l ?? b.g])]);
 const isJoins = (l) => Number.isInteger(l) && l >= 0 && l < 16;
 
 // Anything damaged or out of place is dropped, block by block.
@@ -23,6 +25,7 @@ export function unpack(list, size, shift = 0) {
     if (!Object.hasOwn(PIECE, k) || !Object.hasOwn(COLOUR, c) || ![0, 1, 2, 3].includes(r)) continue;
     const b = { k, x: x0 + shift, y, z: z0 + shift, c, r };
     if (PIECE[k].flat && k !== 'water') b.l = isJoins(l) ? l : 0;
+    else if (k === 'block' && Number.isInteger(l) && l > 0) b.g = l;
     if (!canPlace(blocks, b, size, used)) continue;
     if (PIECE[k].flat) used.set(flatKey(b.x, y, b.z), blocks.length);
     else for (let h = 0; h < tall(k); h += 1) used.set(`${b.x},${y + h},${b.z}`, blocks.length);
@@ -51,7 +54,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export function withBlocks(save, blocks, at = Date.now()) {
   const id = currentId(save),
     items = { ...save.items };
-  if (blocks.length) items[id] = { world: save.world, at, blocks };
+  if (blocks.length) items[id] = { ...items[id], world: save.world, at, blocks };
   else delete items[id];
   return { items, now: { ...save.now, [save.world]: id } };
 }
@@ -61,17 +64,24 @@ export function withNew(save, blocks, at = Date.now()) {
   return withBlocks({ ...save, now }, blocks, at);
 }
 export const withSurprise = (save, blocks, at = Date.now()) => withCleared(save, blocks, at, SURPRISE);
-export function withCleared(save, blocks, at = Date.now(), name = CLEARED) {
+// `was`: the build as it stood on the shelf, with its name, heart and photo.
+export function withCleared(save, blocks, at = Date.now(), name = CLEARED, was = {}) {
   if (blocks.length < 3 || Object.values(save.items).some((item) => same(item.blocks, blocks))) return {};
-  const items = { ...save.items, [name + at.toString(36)]: { world: save.world, at, blocks } };
+  const items = { ...save.items, [name + at.toString(36)]: { ...was, world: save.world, at, blocks } };
   const old = Object.keys(items).filter((id) => id.startsWith(name)).sort((a, b) => items[b].at - items[a].at); // prettier-ignore
   for (const id of old.slice(KEEP)) delete items[id];
   return { items };
 }
-// He took it back, so it needs no second place.
-export const withoutCleared = (save, blocks) => ({
-  items: Object.fromEntries(Object.entries(save.items).filter(([id, item]) => !isCleared(id) || !same(item.blocks, blocks))),
-});
+// He took it back, so it needs no second place, and it is what it was.
+export function withoutCleared(save, blocks) {
+  const waits = ([id, item]) => isCleared(id) && same(item.blocks, blocks),
+    all = Object.entries(save.items),
+    [, was] = all.find(waits) ?? [],
+    items = Object.fromEntries(all.filter((entry) => !waits(entry))),
+    id = currentId(save);
+  if (was && items[id]) items[id] = { ...was, ...items[id] };
+  return { items };
+}
 // One he cleared is an ordinary build again once he opens it.
 export function withOpen(save, id, at = Date.now()) {
   const { world } = save.items[id];
@@ -99,6 +109,18 @@ export function withFinished(save, id, blocks, at = Date.now(), world = 'meadow'
   let name = `copy-${id}`;
   for (let n = 2; save.items[name]; n += 1) name = `copy-${id}-${n}`;
   return { copies, items: { ...save.items, [name]: { world, at, blocks } } };
+}
+
+// ---- his gallery: names, hearts and photos -----------------------------------
+export const withNames = (save) => ({ items: named(save.items) });
+export const withExtra = (save, id, extra) => (save.items[id] ? { items: { ...save.items, [id]: { ...save.items[id], ...extra } } } : {});
+// `cover`: from which side he took its photo (a), and which world was behind it (w).
+function extras({ name, heart, cover }) {
+  const more = {};
+  if (isName(name)) more.name = name;
+  if (heart === true) more.heart = true;
+  if (Number.isFinite(cover?.a) && Object.hasOwn(WORLD, cover.w)) more.cover = { a: cover.a, w: cover.w };
+  return more;
 }
 
 // ---- reading and writing -----------------------------------------------------
@@ -140,7 +162,7 @@ export function readSave(playerId, size, storage) {
   for (const [id, item] of Object.entries(raw.items ?? {}).slice(0, MAX_BUILDS * 2)) {
     if (!/^[a-z0-9-]{1,40}$/.test(id) || !Object.hasOwn(WORLD, item?.world)) continue;
     const blocks = unpack(item.blocks, size);
-    if (blocks.length) save.items[id] = { world: item.world, at: Number.isFinite(item.at) ? item.at : 0, blocks };
+    if (blocks.length) save.items[id] = { world: item.world, at: Number.isFinite(item.at) ? item.at : 0, blocks, ...extras(item) };
   }
   for (const [id, list] of Object.entries(raw.copies ?? {}).slice(0, 120)) {
     const blocks = unpack(list, size);

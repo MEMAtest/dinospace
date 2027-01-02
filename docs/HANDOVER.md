@@ -2,6 +2,20 @@
 
 Branch: `claude/exciting-mendel-r3rgrz` → `main`. The branch is up to date with `main`, and its tests and lint pass. The job now is to review, verify on a device, and merge.
 
+## v277: Build Lab, parts 1 and 2
+
+The owner sent mock-ups for a whole "Build Lab" (kept, with the plan, in `~/work/dinospace-tools/build-lab/`). This is the first part. All in `components/little/games/blocks/`:
+
+- **First screen** (`BlockHome.jsx`): Free Build, Build a challenge, My builds, and a row of worlds. Back from the board always comes here. Nothing opens by itself any more.
+- **Bricks with holes** (`blockBrick.js`): the light and dark of the holes is in the shape itself, the colour is laid over it. Weak tablets get fewer corners. Softer colours (`COLOURS`), cream, purple and yellow first.
+- **Bigger pieces** (`blockBundles.js`): Two, Beam, Square, Corner, Tall. They have `cells` in the catalogue and are never on the board themselves: they are ordinary blocks with the same `g`, which are moved, turned, painted, copied and taken off together, and drawn without a gap (`joined`, pieces `block.1` to `block.7`). `g` is the seventh number of a saved block.
+- **Worlds** City and Blank are new. Worlds with `tile` have a small picture (`tile-`) and a soft backdrop (`place-`); the others one picture for both (`world-`). The pictures are cut from the owner's mock-up.
+- **Six pictures to copy** in the same colours (`LAB` in `blockPlans.js`) come first.
+- **Turning** (`turned` in `blockPick.js`) keeps the middle where it is; four turns bring everything back. A bigger piece takes along what stands on it.
+- **My Creations** (`BlockCreations.jsx` with `BlockGallery.jsx` and `BlockViewer.jsx`): everything both boys have made, by kind, with hearts. Close up he turns it, plays with it, sees how it grew, takes its photo in any world, copies it, or goes on building. What his brother made he can only look at, play with and copy.
+  - Kinds and names come from `blockNames.js` (the boys cannot type: a name is made up, the dice gives another). Name, heart and photo (`cover`: the side and the world) are kept with the build in `blockStore.js`.
+  - "How it grew" needs no extra saving: blocks stand in the order in which he put them down, so the first third of the list is how it began.
+
 ## v276: surprises on the way
 
 - **`components/games/surprises/`**: 15 toys that lie somewhere else on every ride: a beach ball, an egg (somebody hatches and follows him), singing stones, balloons, bubbles, a puddle, popcorn, a picnic, a present, dominoes, windmills, skittles, a rainbow ring, fireworks, and somebody who looks out of holes. `surpriseList.js` (pure) picks the kinds and the places; `rollers.js` and `poppers.js` build them; `makeSurprises.js` runs them. One toy is built per frame, and none starts before he comes near.

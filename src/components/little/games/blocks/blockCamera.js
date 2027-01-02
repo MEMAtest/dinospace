@@ -125,6 +125,7 @@ export function createView(camera, size, reduced) {
     turn(by) {
       yawTo += by;
     },
+    angle: () => yawTo,
     // Two fingers: round, up and down, and closer to whatever is between them.
     pinch(dx, dy, grow, ground) {
       yaw = yawTo = yaw - dx * 0.009;

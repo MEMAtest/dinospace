@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { COLOUR, GRID, MAX_BUILDS, MAX_HEIGHT, PIECE, PIECES, SHELVES, WORLDS } from '../src/components/little/games/blocks/blockCatalog.js';
+import { COLOUR, GRID, MAX_BUILDS, MAX_HEIGHT, PIECE, PIECES, SHELVES, tileArt, worldArt, WORLDS } from '../src/components/little/games/blocks/blockCatalog.js';
 import { canPlace, compare, groups, paintAt, pick, place, removeAt, turnFor } from '../src/components/little/games/blocks/blockLogic.js';
 import { centred, CHALLENGES, STARTS } from '../src/components/little/games/blocks/blockPlans.js';
 import { currentBlocks, currentId, firstKey, hasRoom, newSave, onShelf, readSave, storageKey, unpack, withBlocks, withCleared, withCopy, withFinished, withNew, withOpen, without, withoutCleared, writeSave } from '../src/components/little/games/blocks/blockStore.js';
@@ -157,7 +157,7 @@ test('builds from before the shelf move across, and the old save is left alone',
 test('catalogue, art and the line budget', () => {
   assert.ok(PIECES.every((p) => !p.fixed || COLOUR[p.fixed]));
   assert.ok(Object.keys(PIECE).length === PIECES.length);
-  for (const w of WORLDS) assert.ok(existsSync(new URL(`../public/art/blocks/world-${w.id}.webp`, import.meta.url)));
+  for (const w of WORLDS) assert.ok([worldArt(w.id), tileArt(w)].every((path) => existsSync(new URL(`../public${path}`, import.meta.url))));
   assert.ok(PIECES.every((p) => SHELVES.some((s) => s.id === p.shelf)) && SHELVES.every((s) => PIECE[s.show].shelf === s.id));
   assert.ok(BLOCK_LINES.length <= 25 && BLOCK_LINES.join('').length <= 600);
 });

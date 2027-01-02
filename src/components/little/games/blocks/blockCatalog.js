@@ -7,20 +7,21 @@ export const GRID = Object.freeze({ little: 10, big: 12 });
 export const FIRST_GRID = Object.freeze({ little: 8, big: 10 }); // the boards before v222
 export const MAX_BUILDS = 40;
 
+// Cream, purple and yellow come first: they go with everything.
 export const COLOURS = Object.freeze([
-  { id: 'red', hex: '#ef4444' },
-  { id: 'orange', hex: '#f97316' },
-  { id: 'yellow', hex: '#facc15' },
-  { id: 'lime', hex: '#a3e635' },
-  { id: 'green', hex: '#22c55e' },
-  { id: 'sky', hex: '#67d3f5' },
-  { id: 'blue', hex: '#3b82f6' },
-  { id: 'purple', hex: '#a855f7' },
-  { id: 'pink', hex: '#f9a8d4' },
-  { id: 'white', hex: '#f8ecd2' },
-  { id: 'brown', hex: '#a0602c' },
-  { id: 'grey', hex: '#94a3b8' },
-  { id: 'black', hex: '#334155' },
+  { id: 'white', hex: '#f5ecdf' },
+  { id: 'purple', hex: '#9a78d3' },
+  { id: 'yellow', hex: '#ffc53a' },
+  { id: 'red', hex: '#ee6253' },
+  { id: 'orange', hex: '#f5893f' },
+  { id: 'pink', hex: '#f4a9cb' },
+  { id: 'blue', hex: '#6188c6' },
+  { id: 'sky', hex: '#85cdf3' },
+  { id: 'green', hex: '#5dba5c' },
+  { id: 'lime', hex: '#a9d64a' },
+  { id: 'brown', hex: '#a9713f' },
+  { id: 'grey', hex: '#9aa3b5' },
+  { id: 'black', hex: '#45485f' },
 ]);
 export const COLOUR = Object.freeze(Object.fromEntries(COLOURS.map((c) => [c.id, c.hex])));
 
@@ -47,6 +48,7 @@ export const shelvesIn = (world) => {
 // rides   goes along this kind of flat piece
 // bed     how high the thing on top sits, when that is not the top of the square
 // loose   never glues its neighbours together
+// cells   a bigger piece: the blocks it is made of (blockBundles.js). It is never on the board itself
 // friend  walks about
 // swims   is happy in the water
 // works   what a switch can do with it: door, lamp, signal, jet, or pop (it does something for a moment)
@@ -54,6 +56,11 @@ const shelf = (id, list) => list.map((piece) => ({ shelf: id, ...piece }));
 export const PIECES = Object.freeze([
   ...shelf('build', [
     { id: 'block', word: 'Block' },
+    { id: 'two', word: 'Two', cells: [[0, 0, 0], [1, 0, 0]] }, // prettier-ignore
+    { id: 'beam', word: 'Beam', cells: [[0, 0, 0], [1, 0, 0], [2, 0, 0], [3, 0, 0]] }, // prettier-ignore
+    { id: 'square', word: 'Square', cells: [[0, 0, 0], [1, 0, 0], [0, 0, 1], [1, 0, 1]] }, // prettier-ignore
+    { id: 'corner', word: 'Corner', cells: [[0, 0, 0], [1, 0, 0], [0, 0, 1]] }, // prettier-ignore
+    { id: 'pillar', word: 'Tall', cells: [[0, 0, 0], [0, 1, 0]] }, // prettier-ignore
     { id: 'roof', word: 'Roof' },
     { id: 'spike', word: 'Point' },
     { id: 'arch', word: 'Arch' },
@@ -127,15 +134,19 @@ export const PIECES = Object.freeze([
 ]);
 export const PIECE = Object.freeze(Object.fromEntries(PIECES.map((p) => [p.id, p])));
 
+// `tile`: has a picture of its own on the first screen.
 export const WORLDS = Object.freeze([
-  { id: 'meadow', word: 'Meadow', plate: '#7fc862', stud: '#8fd872', rim: '#8d6e4e', sky: '#a9dcff' },
-  { id: 'river', word: 'River', plate: '#66c3a0', stud: '#78d4b0', rim: '#2f7d8c', sky: '#b8ecf5' },
-  { id: 'dino', word: 'Island', plate: '#e4c176', stud: '#f0d28c', rim: '#8a5a2c', sky: '#ffe0b0' },
-  { id: 'castle', word: 'Castle', plate: '#86bf5a', stud: '#98d06c', rim: '#7c6a58', sky: '#bfe0f7' },
-  { id: 'globe', word: 'Sky', plate: '#8fd0f5', stud: '#a5dcf9', rim: '#5f93c9', sky: '#c6e8ff' },
-  { id: 'sea', word: 'Sea', plate: '#f0d58f', stud: '#f7e2aa', rim: '#b98a4e', sky: '#bfeef7' },
-  { id: 'snow', word: 'Snow', plate: '#eaf4fc', stud: '#ffffff', rim: '#9dc3de', sky: '#cfe6f7' },
-  { id: 'moon', word: 'Moon', plate: '#bcc6d8', stud: '#ced7e6', rim: '#5b6685', sky: '#1d2450' },
+  { id: 'moon', word: 'Space base', tile: true, plate: '#c3bfd6', rim: '#6f6a92', sky: '#1d2450' },
+  { id: 'dino', word: 'Dino valley', tile: true, plate: '#9ccb62', rim: '#a0744a', sky: '#cdeaf7' },
+  { id: 'city', word: 'City', tile: true, plate: '#cfc9d8', rim: '#8d86a3', sky: '#bcdcfb' },
+  { id: 'blank', word: 'Blank', tile: true, plate: '#e6dbd0', rim: '#c4b3a6', sky: '#c5dffb' },
+  { id: 'meadow', word: 'Meadow', plate: '#7fc862', rim: '#8d6e4e', sky: '#a9dcff' },
+  { id: 'river', word: 'River', plate: '#66c3a0', rim: '#2f7d8c', sky: '#b8ecf5' },
+  { id: 'castle', word: 'Castle', plate: '#86bf5a', rim: '#7c6a58', sky: '#bfe0f7' },
+  { id: 'globe', word: 'Sky', plate: '#8fd0f5', rim: '#5f93c9', sky: '#c6e8ff' },
+  { id: 'sea', word: 'Sea', plate: '#f0d58f', rim: '#b98a4e', sky: '#bfeef7' },
+  { id: 'snow', word: 'Snow', plate: '#eaf4fc', rim: '#9dc3de', sky: '#cfe6f7' },
 ]);
 export const WORLD = Object.freeze(Object.fromEntries(WORLDS.map((w) => [w.id, w])));
-export const worldArt = (id) => `/art/blocks/world-${id}.webp`;
+export const worldArt = (id) => `/art/blocks/${WORLD[id]?.tile ? 'place' : 'world'}-${id}.webp`;
+export const tileArt = ({ id, tile }) => `/art/blocks/${tile ? 'tile' : 'world'}-${id}.webp`;

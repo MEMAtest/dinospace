@@ -1,8 +1,9 @@
 // What his finger does with each tool: build, draw a line, pick, turn, paint or take off.
 // `now()` gives the board as it is; `change(blocks, more)` puts a new one in its place.
 import { PIECE } from './blockCatalog.js';
-import { canPlace, paintAt, removeAt, tall, turnFor } from './blockLogic.js';
-import { moved, spun } from './blockPick.js';
+import { canPlace, tall, turnFor } from './blockLogic.js';
+import { bundle, mates, withMates } from './blockBundles.js';
+import { moved, painted, removed, spun } from './blockPick.js';
 import { add, close, facing, lay } from './blockTracks.js';
 
 export const LINES = new Set(['track', 'road', 'water', 'fence']);
@@ -56,6 +57,16 @@ function meant({ blocks, piece, gaps = [], shown }, hit, line, make) {
   return null;
 }
 
+// What would go down here: one block, or all the blocks of a bigger piece.
+export function laying(state, hit, line) {
+  const { blocks, size, piece, colour, hand } = state;
+  if (!PIECE[piece].cells) {
+    const b = landing(state, hit, line);
+    return b && [b];
+  }
+  const first = landing({ ...state, piece: 'block' }, hit, line);
+  return first && bundle(blocks, piece, [first.x, first.y, first.z], colour, size, hand?.k === piece ? hand.r : 0);
+}
 // The block that would go down here. If it does not fit where he points, it goes on top.
 export function landing(state, hit, line) {
   const { blocks, size, piece, colour, hand } = state;
@@ -88,9 +99,10 @@ export function createHand({ now, change, setPicks, sound, touched }) {
 
   const build = {
     down: (hit, line) => {
-      const b = landing(now(), hit, line);
+      const list = laying(now(), hit, line) ?? [],
+        [b] = list;
       if (b && LINES.has(b.k)) stroke = { cell: [b.x, b.y, b.z], laid: false, piece: b };
-      return { ghosts: b ? [b] : [] };
+      return { ghosts: list };
     },
     move: (hit, line) => {
       if (!stroke) return build.down(hit, line);
@@ -123,8 +135,9 @@ export function createHand({ now, change, setPicks, sound, touched }) {
         if (joined !== state.blocks) change(joined, { same: true });
         return null;
       }
-      const b = stroke?.piece ?? landing(state, hit, line);
-      const next = b && (LINES.has(b.k) ? add(state.blocks, b, state.size) : [...state.blocks, b]);
+      const list = stroke ? [stroke.piece] : laying(state, hit, line),
+        b = list?.[0];
+      const next = b && (LINES.has(b.k) ? add(state.blocks, b, state.size) : [...state.blocks, ...list]);
       if (!next) {
         sound('oops');
         return null;
@@ -136,9 +149,10 @@ export function createHand({ now, change, setPicks, sound, touched }) {
   };
 
   // One tap on a block, for the tools that change what is already there.
+  const marked = (hit) => ({ marks: hit?.index >= 0 ? mates(now().blocks, hit.index) : [] });
   const onOne = (act) => ({
-    down: (hit) => ({ marks: hit ? [hit.index] : [] }),
-    move: (hit) => ({ marks: hit ? [hit.index] : [] }),
+    down: marked,
+    move: marked,
     up: (hit) => {
       if (hit) act(hit, now());
       return null;
@@ -148,16 +162,15 @@ export function createHand({ now, change, setPicks, sound, touched }) {
   const tools = {
     add: build,
     off: onOne((hit, { blocks }) => {
-      const next = removeAt(blocks, hit.index);
-      if (!next) return;
+      if (hit.index < 0) return;
       sound('pop');
-      change(next);
+      change(removed(blocks, mates(blocks, hit.index)).blocks);
     }),
     paint: onOne((hit, { blocks, colour }) => {
-      const next = paintAt(blocks, hit.index, colour);
+      const next = hit.index >= 0 && painted(blocks, mates(blocks, hit.index), colour);
       if (!next) return;
       sound('chime');
-      change(next);
+      change(next.blocks);
     }),
     turn: onOne((hit, { blocks, size }) => {
       // Tapping the empty board goes back to building.
@@ -210,7 +223,8 @@ export function createHand({ now, change, setPicks, sound, touched }) {
         if (s.on < 0) setPicks([]);
         else if (s.was && !s.carried) {
           sound('tap');
-          setPicks(picks.filter((i) => i !== s.on));
+          const off = withMates(blocks, [s.on]);
+          setPicks(picks.filter((i) => !off.includes(i)));
         } else if (s.was && (s.dx || s.dz)) {
           const next = moved(blocks, picks, s.dx, s.dz, size);
           sound(next ? 'clack' : 'oops');

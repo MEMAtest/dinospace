@@ -4,7 +4,7 @@ import { isLightDevice, shadowSize } from '../../../shared/graphics.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { WORLD } from './blockCatalog.js';
 import { createLand } from './blockLand.js';
-import { stud } from './blockShapes.js';
+import { pit } from './blockBrick.js';
 
 const NIGHT = '#3a4585';
 
@@ -17,7 +17,7 @@ export function createScene(size) {
     return thing;
   };
   const shadows = !isLightDevice();
-  const hemi = new THREE.HemisphereLight('#ffffff', '#7d8f6a', 2.1);
+  const hemi = new THREE.HemisphereLight('#ffffff', '#a89bb0', 2.1);
   const sun = new THREE.DirectionalLight('#fff4d8', 1.5);
   sun.position.set(6, 14, 9);
   sun.castShadow = shadows;
@@ -27,32 +27,33 @@ export function createScene(size) {
   sun.shadow.normalBias = 0.03;
   scene.add(hemi, sun);
 
-  // The board and its studs.
+  // The board and its holes.
   const board = new THREE.Group();
   const paint = () => keep(new THREE.MeshPhongMaterial({ specular: '#2c2c2c', shininess: 40 }));
-  const [plateMat, studMat, rimMat] = Array.from({ length: 3 }, paint);
+  const [plateMat, pitMat, rimMat] = Array.from({ length: 3 }, paint);
+  pitMat.vertexColors = true;
   const plate = new THREE.Mesh(keep(new THREE.BoxGeometry(size, 0.3, size)), plateMat);
   plate.position.y = -0.15;
   plate.receiveShadow = true;
   const rim = new THREE.Mesh(keep(new RoundedBoxGeometry(size + 0.5, 0.62, size + 0.5, 3, 0.26)), rimMat);
   rim.position.y = -0.36;
-  const studs = keep(new THREE.InstancedMesh(keep(stud(24)), studMat, size * size));
+  const pits = keep(new THREE.InstancedMesh(keep(pit()), pitMat, size * size));
   const spot = new THREE.Matrix4();
-  // Where a road or a track lies there is no stud, or it would stick out of it. `under`: the squares, as numbers.
+  // Under a road or a track there is no hole. `under`: the squares, as numbers.
   let bare = null;
-  const layStuds = (under) => {
+  const layPits = (under) => {
     const now = [...under].sort((a, b) => a - b).join();
     if (now === bare) return;
     bare = now;
     for (let i = 0; i < size * size; i += 1)
-      studs.setMatrixAt(
+      pits.setMatrixAt(
         i,
-        spot.makeTranslation((i % size) + 0.5 - half, under.has(i) ? -0.14 : -0.025, Math.floor(i / size) + 0.5 - half),
+        spot.makeTranslation((i % size) + 0.5 - half, under.has(i) ? -0.14 : 0, Math.floor(i / size) + 0.5 - half),
       );
-    studs.instanceMatrix.needsUpdate = true;
+    pits.instanceMatrix.needsUpdate = true;
   };
-  layStuds(new Set());
-  board.add(plate, rim, studs);
+  layPits(new Set());
+  board.add(plate, rim, pits);
 
   // Only for the driver's seat: ground as far as he can see, hills, trees and a sky.
   const land = createLand(keep, size, isLightDevice());
@@ -70,7 +71,7 @@ export function createScene(size) {
     scene.fog = riding ? fog : null;
     land.dress(world, night, riding);
     plateMat.color.set(world.plate);
-    studMat.color.set(world.stud);
+    pitMat.color.set(world.plate);
     rimMat.color.set(world.rim);
     hemi.intensity = night ? 1.3 : 2.1;
     hemi.color.set(night ? '#8ea2ff' : '#ffffff');
@@ -84,7 +85,7 @@ export function createScene(size) {
     board,
     shadows,
     keep,
-    layStuds,
+    layPits,
     setWorld(id) {
       world = WORLD[id] ?? WORLD.meadow;
       dress();

@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { isLightDevice } from '../../../shared/graphics.js';
+import { brick } from './blockBrick.js';
 
 // `soft`: how far its front and back edges are rounded off.
 const cut = (draw, curveSegments = 1, soft = 0) => {
@@ -14,21 +16,13 @@ const cut = (draw, curveSegments = 1, soft = 0) => {
   geo.translate(0, 0, soft - 0.5);
   return geo;
 };
-// The round button on top of every brick, that the next one clicks onto.
-export const STUD = { wide: 0.3, high: 0.11 };
-export const stud = (sides = 14) => {
-  const { wide, high } = STUD;
-  const side = [[wide, 0], [wide, high * 0.68], [wide * 0.86, high], [0, high]].map(([x, y]) => new THREE.Vector2(x, y)); // prettier-ignore
-  return new THREE.LatheGeometry(side, sides);
+const softBox = () => new RoundedBoxGeometry(1, 1, 1, isLightDevice() ? 1 : 2, 0.08);
+// A round post with soft edges.
+const drum = () => {
+  if (isLightDevice()) return new THREE.CylinderGeometry(0.5, 0.5, 1, 14);
+  const line = [[0, -0.5], [0.44, -0.5], [0.5, -0.43], [0.5, 0.43], [0.44, 0.5], [0, 0.5]].map(([x, y]) => new THREE.Vector2(x, y)); // prettier-ignore
+  return new THREE.LatheGeometry(line, 20);
 };
-const softBox = () => new RoundedBoxGeometry(1, 1, 1, 1, 0.055);
-const plain = (geo) => {
-  const flat = geo.index ? geo.toNonIndexed() : geo;
-  flat.deleteAttribute('uv');
-  return flat;
-};
-// One brick, with its stud.
-const brick = () => mergeGeometries([plain(softBox()), plain(stud().translate(0, 0.5, 0))]);
 const wedge = () =>
   cut(
     (s) => {
@@ -40,7 +34,7 @@ const wedge = () =>
       s.closePath();
     },
     3,
-    0.045,
+    0.08,
   );
 // A block with a round way through it.
 const bridge = () =>
@@ -55,7 +49,7 @@ const bridge = () =>
       s.closePath();
     },
     14,
-    0.04,
+    0.07,
   );
 // Wide and tall enough for a train. It runs along x.
 const tunnel = () => {
@@ -127,12 +121,13 @@ const facets = (geo) => {
 
 export const SHAPES = {
   box: softBox,
-  brick,
+  brick: () => brick(),
+  seam: () => new RoundedBoxGeometry(1, 1, 1, isLightDevice() ? 1 : 3, 0.1),
   glow: () => new THREE.BoxGeometry(1, 1, 1),
   glass: () => new THREE.BoxGeometry(1, 1, 1),
   bulb: () => new THREE.SphereGeometry(0.5, 12, 8),
   flame: () => new THREE.ConeGeometry(0.5, 1, 8),
-  drum: () => new THREE.CylinderGeometry(0.5, 0.5, 1, 16),
+  drum,
   cone: () => new THREE.CylinderGeometry(0.22, 0.5, 1, 12),
   tip: () => new THREE.ConeGeometry(0.5, 1, 10),
   ball: () => new THREE.SphereGeometry(0.5, 12, 9),
