@@ -1,4 +1,6 @@
-import { Group, SphereGeometry } from 'three';
+import { Group, LatheGeometry, SphereGeometry, SplineCurve, Vector2 } from 'three';
+import { shelf } from '../../../shared/sculpted.js';
+import { SHAPES } from '../rescue/streetShapes.data.js';
 
 // What lies behind the marble wall in each place, and the picture on the wall itself. The land is made once, baked into
 // one shape and never moves. y = 0 is the ground; the wall stands at z = 0 and everything here is behind it.
@@ -27,9 +29,27 @@ const cloud = (k, g, x, y, z, size, colour = '#ffffff') => {
 const hills = (k, g, colours, z, tall) => {
   for (let i = 0; i < 9; i += 1) egg(k, g, colours[i % colours.length], [(i - 4) * 7 + seeded(i + z) * 3, 0, z - seeded(i) * 4], [13 + seeded(i + 2) * 5, tall * (0.7 + seeded(i + 5) * 0.7), 9]); // prettier-ignore
 };
-const round = (k, g, x, z, s, green) => {
-  k.drum(g, 0.2 * s, 0.3 * s, 1.8 * s, '#8a5f3c', x, 0.9 * s, z, 10);
-  for (const [dx, y, r] of [[0, 2.9, 1.15], [0.8, 2.3, 0.8], [-0.8, 2.35, 0.85]]) egg(k, g, green, [x + dx * s, y * s, z], [r * 2 * s, r * 1.8 * s, r * 1.8 * s]); // prettier-ignore
+// The sculpted trees and bushes of Rescue Street (scripts/street) grow here too.
+const wood = shelf(SHAPES);
+const grow = (k, g, name, x, z, s, { flower = null, snow = false } = {}) => {
+  const one = k.put(g, wood(name, { flower }, snow), '#ffffff', x, 0, z);
+  one.scale.setScalar(s);
+  one.rotation.y = seeded(x + z) * TAU;
+};
+// A mountain with a round top; its cap is the same line, a little wider.
+const mountain = (k, g, x, z, wide, high, colour) => {
+  const line = [
+    [1, 0],
+    [0.72, 0.3],
+    [0.4, 0.66],
+    [0.16, 0.93],
+    [0, 1],
+  ];
+  const turned = (id, points) =>
+    k.shape(id, () => new LatheGeometry(new SplineCurve(points.map(([r, y]) => new Vector2(r, y))).getPoints(18), 30));
+  k.put(g, turned('peak', line), colour, x, -1, z).scale.set(wide, high, wide);
+  const cap = [[0.37, 0.72], [0.42, 0.66], [0.3, 0.8], [0.17, 0.95], [0, 1.03]]; // prettier-ignore
+  k.put(g, turned('cap', cap), '#ffffff', x, -1, z + 0.1).scale.set(wide, high, wide);
 };
 
 const LANDS = {
@@ -67,7 +87,10 @@ const LANDS = {
   garden(k, g) {
     hills(k, g, ['#8ed77a', '#79cb68', '#a0e08a'], -24, 9);
     hills(k, g, ['#66bf55', '#74ca61'], -15, 4.6);
-    for (let i = 0; i < 8; i += 1) round(k, g, (i - 3.5) * 4.2 + seeded(i) * 1.6, -11.5 - seeded(i + 3) * 3, 0.8 + seeded(i + 6) * 0.4, ['#4bb45c', '#5cc468', '#3da552'][i % 3]); // prettier-ignore
+    for (let i = 0; i < 9; i += 1)
+      grow(k, g, i % 2 ? 'tree' : 'tree2', (i - 4) * 3.9 + seeded(i) * 1.6, -11.5 - seeded(i + 3) * 3, 1.15 + seeded(i + 6) * 0.45);
+    for (let i = 0; i < 8; i += 1)
+      grow(k, g, 'bush', (i - 3.5) * 3.3, -8.4, 0.95 + seeded(i) * 0.3, { flower: ['#ff6fa3', '#ffd23c', '#ffffff'][i % 3] });
     for (let i = 0; i < 25; i += 1) {
       const x = (i - 12) * 0.95;
       k.box(g, 0.5, 1.6, 0.16, '#ffffff', x, 0.8, -7.2, 0.07);
@@ -88,7 +111,7 @@ const LANDS = {
     hills(k, g, ['#f0d49a', '#e8c884'], -10, 2.2);
     // Two rocks to swim through, with coral on them.
     for (const s of [-1, 1]) {
-      for (const [x, y, z, r, c] of [[7.4, 1.2, -9, 2.4, '#6f7fb8'], [9, 3.4, -10, 2.2, '#7c8cc4'], [7, 5.6, -10, 1.7, '#6f7fb8'], [5, 0.7, -8, 1.3, '#8796cc']]) k.rock(g, r, c, s * x, y, z); // prettier-ignore
+      for (const [x, y, z, r, c] of [[7.4, 1.2, -9, 2.4, '#6f7fb8'], [9, 3.4, -10, 2.2, '#7c8cc4'], [7, 5.6, -10, 1.7, '#6f7fb8'], [5, 0.7, -8, 1.3, '#8796cc']]) egg(k, g, c, [s * x, y, z], [r * 2.1, r * 1.8, r * 1.9]); // prettier-ignore
       for (let i = 0; i < 7; i += 1) {
         const arm = k.pill(
           g,
@@ -141,23 +164,14 @@ const LANDS = {
     for (let i = 0; i < 7; i += 1) {
       const x = (i - 3) * 8 + seeded(i) * 3,
         h = 11 + seeded(i + 2) * 6;
-      k.cone(g, 7, h, '#8fb0d8', x, h / 2 - 1, -30, 7);
-      k.cone(g, 3.1, h * 0.44, '#ffffff', x, h * 0.78 - 0.9, -29.8, 7);
+      mountain(k, g, x, -30 - seeded(i + 4) * 4, 7.6, h, i % 2 ? '#8fb0d8' : '#9dbbe0');
     }
     hills(k, g, ['#e6f1fc', '#f6fbff', '#d7e8f8'], -16, 4.4);
     for (let i = 0; i < 10; i += 1) {
       const x = (i - 4.5) * 3.2 + seeded(i + 8) * 1.2,
         z = -9.5 - seeded(i) * 4,
-        s = 1 + seeded(i + 5) * 0.5;
-      k.drum(g, 0.2 * s, 0.28 * s, 0.9 * s, '#7a5134', x, 0.45 * s, z, 8);
-      for (const [r, h, y] of [
-        [1.35, 1.5, 1.4],
-        [1.05, 1.35, 2.3],
-        [0.72, 1.2, 3.1],
-      ]) {
-        k.cone(g, r * s, h * s, '#2f8f68', x, y * s, z, 14);
-        k.cone(g, r * 0.72 * s, h * 0.56 * s, '#ffffff', x, (y + h * 0.25) * s, z, 14);
-      }
+        s = 1.15 + seeded(i + 5) * 0.5;
+      grow(k, g, i % 4 === 3 ? 'tree' : 'pine', x, z, s, { snow: true });
     }
     for (const s of [-1, 1]) {
       // A warm cabin on either side.

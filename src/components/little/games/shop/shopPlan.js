@@ -1,7 +1,8 @@
+import { takeTurns } from '../../../../data/dice.js';
 import { MONEY, coinsFor, dice, pick, shuffled, sum } from './money.js';
 
 // Who comes shopping, and what they may wear on their heads.
-export const PETS = Object.freeze(['cat', 'dog', 'bunny', 'chick', 'panda', 'fox', 'cow', 'frog', 'bear', 'pig', 'sheep', 'mouse']);
+export const PETS = Object.freeze(['cat', 'dog', 'bunny', 'chick', 'panda', 'fox', 'cow', 'frog', 'bear', 'pig', 'sheep', 'mouse', 'hen', 'owl', 'duck', 'dino']);
 export const HATS = Object.freeze([null, 'bow', null, 'straw', 'party', null, 'cap', 'flower']);
 
 // Six things to sell in each shop, in the order they arrive.
@@ -61,8 +62,13 @@ export function pricesFor(level, shop, day) {
   return [...shuffled(roll, [a, c, d, f]), ...shuffled(roll, [b, e])];
 }
 
-export const petFor = (served) => PETS[(served * 5) % PETS.length];
-export const hatFor = (served) => HATS[(served * 3 + Math.floor(served / 8)) % HATS.length];
+// Nobody can guess who comes next, and nobody comes back before most of the others have been.
+const line = new Map();
+export function petFor(served) {
+  if (!line.has(served)) line.set(served, takeTurns(PETS, served, 1)[0]);
+  return line.get(served);
+}
+export const hatFor = (served) => pick(dice(served * 211 + 17), HATS);
 
 // The next customer. The same place in the same day always gives the same one,
 // so closing the app in the middle changes nothing.
@@ -79,7 +85,9 @@ export function makeCustomer({ big, level, atLevel = 0, shop, stock, day, served
   }
   const plan = BIG_LEVELS[level], prices = pricesFor(level, shop, day), cost = (i) => prices[i];
   const base = { pet, coins: plan.coins, tags: Object.fromEntries(names.map((name, i) => [name, prices[i]])) };
-  const kind = plan.kinds[atLevel % plan.kinds.length];
+  // A level opens with its own new idea. Once he has had them all they come mixed.
+  const turn2 = Math.floor(atLevel / plan.kinds.length), kinds = turn2 ? shuffled(dice(turn2 * 53 + level), plan.kinds) : plan.kinds;
+  const kind = kinds[atLevel % kinds.length];
   if (kind === 'change') {
     const can = shuffled(roll, all).filter((i) => cost(i) < Math.max(...plan.give)), i = can.includes(want) ? want : can[0];
     if (i !== undefined) { const given = plan.give.find((coin) => coin > cost(i)); return { ...base, kind, wants: [names[i]], total: cost(i), given, target: given - cost(i) }; }
@@ -160,11 +168,12 @@ export function learn({ level, streak, atLevel }, { wrong, helped }, big) {
 // ---- what the takings can buy -----------------------------------------
 // Always three pictures: something to sell, something pretty, a new shop,
 // and pots of paint once everything else is bought.
-export function treatsFor({ shop, open, stock, decor, paint }) {
+export function treatsFor({ shop, open, stock, decor, paint, day = 1 }) {
   const goods = GOODS[shop].slice(stock[shop], stock[shop] + 1).map((id) => ({ type: 'good', id }));
-  const pretty = DECOR.filter((id) => !decor[shop].includes(id)).map((id) => ({ type: 'decor', id }));
-  const shops = SHOPS.filter((id) => !open.includes(id)).map((id) => ({ type: 'shop', id }));
-  const paints = Array.from({ length: PAINTS - 1 }, (_, i) => ({ type: 'paint', id: (paint[shop] + 1 + i) % PAINTS }));
+  const roll = dice(day * 41 + 9), some = (list) => shuffled(roll, list);
+  const pretty = some(DECOR.filter((id) => !decor[shop].includes(id))).map((id) => ({ type: 'decor', id }));
+  const shops = some(SHOPS.filter((id) => !open.includes(id))).map((id) => ({ type: 'shop', id }));
+  const paints = some(Array.from({ length: PAINTS - 1 }, (_, i) => (paint[shop] + 1 + i) % PAINTS)).map((id) => ({ type: 'paint', id }));
   const out = [...goods, ...pretty.slice(0, 1), ...shops.slice(0, 1)];
   for (const more of [...pretty.slice(1), ...shops.slice(1), ...paints]) if (out.length < 3) out.push(more);
   return out;

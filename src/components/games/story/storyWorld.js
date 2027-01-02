@@ -24,7 +24,7 @@ import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { sharpness } from '../../shared/graphics.js';
 import { TAU, questKit } from '../worldquest/questKit.js';
 import { clamp, createActor, ease, lerp, takes } from './storyActor.js';
-import { placeOf } from './storyPlan.js';
+import { isPast, placeOf } from './storyPlan.js';
 import { SETS, buildSet, stars } from './storySets.js';
 import { buildStar } from './storyModels.js';
 import { glossy, brightRoom } from '../../shared/polish.js';
@@ -32,7 +32,12 @@ import { ground as grain } from '../../shared/texture.js';
 
 const PARTY = ['#ff5d6c', '#ffe04a', '#5fe07a', '#4fc3ff', '#c78bff'];
 const NIGHT = ['#10164a', '#4b3f9e'],
-  RAIN = ['#5f7295', '#b9c8da'];
+  RAIN = ['#5f7295', '#b9c8da'],
+  // Another hour of the day: its sky, and the colour and strength of the sun.
+  HOURS = {
+    gold: { sky: ['#5f9fe8', '#ffe2b0', '#fff3d6'], sun: '#ffd08a', air: '#fff3e0', much: 2.5 },
+    dusk: { sky: ['#5b55b8', '#ff9e8a', '#ffd3a8'], sun: '#ffa06a', air: '#ffe2dc', much: 2.3 },
+  };
 // What a feeling looks like in a thought bubble.
 const THINKS = {
   happy: 'heart',
@@ -120,18 +125,21 @@ export function createStoryWorld(canvas, { reduced = false, onLost } = {}) {
   ];
   let place = null,
     set = null,
-    mood = 'day';
+    mood = 'day',
+    hour = null; // the light this film is made in
   const light = () => {
     const now = SETS[place],
       night = mood === 'night',
       rain = mood === 'rain',
-      colours = night ? NIGHT : rain && !now.dim ? RAIN : now.sky;
+      late = !night && !rain && !now.dim && !now.stars ? HOURS[hour] : null,
+      colours = night ? NIGHT : rain && !now.dim ? RAIN : (late?.sky ?? now.sky);
     scene.background = skyFor(colours, now.stars || night);
     scene.fog ??= new Fog('#ffffff', 20, 60);
     scene.fog.color.set(colours[1]);
     air.intensity = night ? 1.15 : rain || now.dim ? 1.5 : 1.9;
-    sun.intensity = night ? 0.8 : rain ? 1 : now.dim ? 1.7 : 2.2;
-    air.color.set(night || now.dim ? '#b5bcff' : '#ffffff');
+    sun.intensity = night ? 0.8 : rain ? 1 : now.dim ? 1.7 : (late?.much ?? 2.2);
+    sun.color.set(late?.sun ?? '#fff4d8');
+    air.color.set(night || now.dim ? '#b5bcff' : (late?.air ?? '#ffffff'));
   };
   function setPlace(id) {
     if (id === place) return;
@@ -221,11 +229,13 @@ export function createStoryWorld(canvas, { reduced = false, onLost } = {}) {
   // Three stars on a tall, narrow screen stand closer together, seen from further back.
   const crowded = () => camera.aspect < 1.25 && cast.has('trouble');
   const spread = () => clamp(wide / (crowded() ? 5.7 : 4.6), 0.62, 1.15);
+  // A storm stays up in the sky, whatever page he is on.
+  const high = () => (cast.get('trouble')?.id === 'storm' ? Math.max(2, top - 2.2) : 0);
   const spot = (role, crowd = cast.size) => {
     const w = spread();
     if (role === 'hero') return [crowd > 1 ? -1.75 * w : 0, 0, 0.7];
     if (role === 'friend') return [1.55 * w, 0, 0.5];
-    if (role === 'trouble') return [4.1 * w, 0, -1.3];
+    if (role === 'trouble') return [4.1 * w, high(), -1.3];
     const n = Number(role.slice(1)) || 0;
     return [[0, 3.5, -3.6, 1.9, -1.9][n % 5] * w, 0, n < 1 ? 1.9 : n < 3 ? -0.4 : 2.1];
   };
@@ -287,7 +297,7 @@ export function createStoryWorld(canvas, { reduced = false, onLost } = {}) {
 
   const TROUBLE = {
     storm(one) {
-      one.goal[1] = Math.max(2, top - 2.2);
+      one.goal[1] = high();
       later(0.5, () => setMood('rain'));
       for (const t of [1.1, 2, 3.3])
         later(t, () => {
@@ -320,7 +330,7 @@ export function createStoryWorld(canvas, { reduced = false, onLost } = {}) {
       setMood('day');
       watch(0, 1);
       one.x = -wide - 2;
-      one.go(spot('hero', 1), 3.2);
+      one.go(spot('hero'), 3.2);
       later((wide + 2) / 3.2 + 0.2, () => one.do('cheer'));
       return 4.6;
     },
@@ -496,19 +506,20 @@ export function createStoryWorld(canvas, { reduced = false, onLost } = {}) {
   }
 
   // Put the set and the stars where a page begins, with nothing moving yet.
-  const ORDER = ['who', 'where', 'can', 'met', 'oh', 'own', 'end'];
   function ready(id, s) {
-    const n = ORDER.indexOf(id);
+    const met = isPast('met', id, s),
+      oh = isPast('oh', id, s);
+    hour = s.light;
     jobs = [];
     partyLeft = 0;
     think(null);
     [...cast.keys()].filter((role) => role.startsWith('x')).forEach(leave);
     setPlace(placeOf(id, s));
-    setMood(n > 4 && s.trouble === 'storm' ? 'rain' : 'day');
+    setMood(oh && s.trouble === 'storm' ? 'rain' : 'day');
     const want = {
       hero: s.hero && { id: s.hero, tint: s.colour, size: s.size },
-      friend: n > 3 && s.friend && { id: s.friend },
-      trouble: n > 4 && s.trouble && { id: s.trouble },
+      friend: met && s.friend && { id: s.friend },
+      trouble: oh && s.trouble && { id: s.trouble },
     };
     for (const [role, who] of Object.entries(want)) {
       const mark = who ? `${who.id}${who.tint ?? ''}${who.size ?? ''}` : '';
@@ -519,12 +530,11 @@ export function createStoryWorld(canvas, { reduced = false, onLost } = {}) {
     }
     cast.forEach((one, role) => {
       const at = spot(role);
-      if (one.id === 'storm') at[1] = Math.max(2, top - 2.2);
       [one.x, one.y, one.z] = at;
       one.go(at);
       one.act = null;
-      one.feel = role !== 'trouble' && n > 4 ? 'scared' : role === 'friend' && n > 3 ? s.feel : null;
-      one.look = n > 4 ? (role === 'trouble' ? -1 : 1) : n > 3 && role !== 'trouble' ? (role === 'hero' ? 1 : -1) : 0;
+      one.feel = role !== 'trouble' && oh ? 'scared' : role === 'friend' && met ? s.feel : null;
+      one.look = oh ? (role === 'trouble' ? -1 : 1) : met && role !== 'trouble' ? (role === 'hero' ? 1 : -1) : 0;
       one.scale = one.size;
       one.age = 9;
     });

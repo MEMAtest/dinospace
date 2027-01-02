@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { rewardClaimToken } from '../../../data/playerRewards.js';
+import { luckOf } from '../../../data/luck.js';
 import { soundClip } from '../../little/games/letters/letterData.js';
 import { ENTRY, LIKE, phraseOf } from './rescueList.js';
 import { STOPS, finishRescue, finishStop, planRescue, readRescue, writeRescue } from './rescuePlan.js';
-import { SAY, isFree, phraseLine, rhymes, sameAs, trapped, wordLine } from './rescueWords.js';
+import { SAY, camper, isFree, phraseLine, rhymes, sameAs, shadowOf, trapped, wordLine } from './rescueWords.js';
 
 const GAME = 'dinorescue';
 const isFork = (i) => i === 0 || i === 2;
@@ -17,6 +18,8 @@ const opened = (playerId) => {
 export function askOf(stop) {
   const sound = soundClip(stop.letter ?? stop.right);
   if (stop.do === 'start') return LIKE[stop.letter] ? [sameAs(stop.letter)] : [SAY.start, { sound }];
+  if (stop.do === 'track') return [SAY.track];
+  if (stop.do === 'shade') return [shadowOf(stop.right)];
   if (stop.do === 'rhyme') return [rhymes(stop.word)];
   if (stop.do === 'read') return [SAY.read, wordLine(stop.right)];
   if (stop.do === 'spell') return [stop.ghosts ? SAY.little : SAY.river, wordLine(stop.word)];
@@ -24,15 +27,21 @@ export function askOf(stop) {
   return [stop.do === 'word' ? SAY.lockWord : SAY.lockWords];
 }
 const nameOf = (stop, id) => {
+  if (stop.do === 'track') return id === stop.right ? SAY.yes : null;
+  if (stop.do === 'shade') return camper(id);
   if (stop.do === 'words') return phraseLine(id);
   if (stop.do === 'letter') return { sound: soundClip(id) };
   return wordLine(id);
 };
 
+// Footprints and dinosaurs are drawn under names of their own.
+const pictureName = (stop, id) => ({ track: `print:${id}`, shade: `dino:${id}` })[stop.do] ?? id;
+
 // The rescue itself: where he is, what he has chosen, and what happens next.
 export function useRescue({ playerId, little, world, ready, talk, playSfx, onCelebrate, onGameEvent }) {
   const [save, setSave] = useState(() => opened(playerId)),
     now = useRef(save),
+    [luck] = useState(() => luckOf(playerId, 'dinorescue')),
     [view, setView] = useState('camp'),
     [at, setAt] = useState(-1),
     [locked, setLocked] = useState(false),
@@ -81,12 +90,14 @@ export function useRescue({ playerId, little, world, ready, talk, playSfx, onCel
         w.word(one.word, ENTRY[one.word].sounds, { ghosts: little });
         w.next(0);
       } else if (isFork(i)) {
-        if (one.do !== 'read') draw(one.cards);
+        if (one.do !== 'read') draw(one.cards.map((id) => pictureName(one, id)));
         if (one.word) draw([one.word]);
         else if (LIKE[one.letter]) draw([LIKE[one.letter]]);
         w.signs(
           i,
-          one.cards.map((id) => (one.do === 'read' ? { id, word: id } : { id, url: drawn.current[id] })),
+          one.cards.map((id) =>
+            one.do === 'read' ? { id, word: id } : { id, url: drawn.current[pictureName(one, id)], dark: one.do === 'shade' },
+          ),
         );
       } else if (one.do !== 'letter') draw(one.cards);
     },
@@ -118,14 +129,14 @@ export function useRescue({ playerId, little, world, ready, talk, playSfx, onCel
     setAt(-1);
     setLocked(false);
     setCheering(true);
-    w.camp(next.saved, next.eggs, next.done);
+    w.camp(next.saved, next.eggs, next.done, luck);
     w.welcome(key);
     playSfx?.('levelup-big');
     say(done.egg ? SAY.hatch : SAY.done);
     if (done.egg) then(SAY.done);
     for (const ms of [500, 1500, 2700]) soon(ms, () => w.party());
     soon(1800, () => w.cheer(2.6));
-  }, [playSfx, say, soon, store, then, world]);
+  }, [luck, playSfx, say, soon, store, then, world]);
 
   // ---- the camp ---------------------------------------------------------------------------------
   const toCamp = useCallback(() => {
@@ -133,12 +144,12 @@ export function useRescue({ playerId, little, world, ready, talk, playSfx, onCel
     hush();
     if (now.current.job && now.current.at >= STOPS) store(finishRescue(now.current));
     const { saved, eggs, done } = now.current;
-    world.current?.camp(saved, eggs, done);
+    world.current?.camp(saved, eggs, done, luck);
     setView('camp');
     setAt(-1);
     setLocked(false);
     setCheering(false);
-  }, [hush, store, world]);
+  }, [hush, luck, store, world]);
   const start = useCallback(() => {
     hush();
     live.current += 1;
@@ -146,11 +157,11 @@ export function useRescue({ playerId, little, world, ready, talk, playSfx, onCel
     setStars(0);
     if (!now.current.job) store({ ...now.current, at: 0, wrong: 0, job: planRescue(now.current, little) });
     const { job: next, at: first } = now.current;
-    world.current.camp(now.current.saved, now.current.eggs, now.current.done);
+    world.current.camp(now.current.saved, now.current.eggs, now.current.done, luck);
     depart(first);
     say(next.egg ? SAY.egg : trapped(next.dino));
     if (now.current.done === 0 && first === 0) then(SAY.drive);
-  }, [depart, hush, little, say, store, then, world]);
+  }, [depart, hush, little, luck, say, store, then, world]);
 
   // ---- at a stop --------------------------------------------------------------------------------
   const ask = useCallback(() => {
@@ -200,7 +211,8 @@ export function useRescue({ playerId, little, world, ready, talk, playSfx, onCel
       if (id !== stop.right) {
         missed(id);
         if (isFork(here)) {
-          say(nameOf(stop, id));
+          const name = nameOf(stop, id);
+          if (name) say(name);
           await w.wrongWay(here, id);
           if (mine !== live.current) return;
           then(SAY.again);
@@ -280,9 +292,9 @@ export function useRescue({ playerId, little, world, ready, talk, playSfx, onCel
     if (!ready || greeted.current) return;
     greeted.current = true;
     const { saved, eggs, done } = now.current;
-    world.current.camp(saved, eggs, done);
+    world.current.camp(saved, eggs, done, luck);
     soon(500, () => say(done ? SAY.back : SAY.hello));
-  }, [ready, say, soon, world]);
+  }, [luck, ready, say, soon, world]);
 
   const rightKey = !stop
     ? null
@@ -294,13 +306,15 @@ export function useRescue({ playerId, little, world, ready, talk, playSfx, onCel
     ? null
     : stop.do === 'start' || stop.do === 'letter'
       ? { letter: stop.letter ?? stop.right, picture: stop.do === 'start' ? LIKE[stop.letter] : null }
-      : stop.do === 'rhyme' || stop.do === 'spell'
-        ? { picture: stop.word }
-        : stop.do === 'word'
-          ? { text: stop.right }
-          : stop.do === 'words'
-            ? { text: phraseOf(stop.right).text }
-            : { ear: true };
+      : stop.do === 'track' || stop.do === 'shade'
+        ? { picture: pictureName(stop, stop.right) }
+        : stop.do === 'rhyme' || stop.do === 'spell'
+          ? { picture: stop.word }
+          : stop.do === 'word'
+            ? { text: stop.right }
+            : stop.do === 'words'
+              ? { text: phraseOf(stop.right).text }
+              : { ear: true };
   return {
     save,
     view,

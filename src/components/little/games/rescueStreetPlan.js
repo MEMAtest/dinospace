@@ -1,5 +1,5 @@
 import { RESCUE_ANIMALS } from '../../../data/littleGames.js';
-import { bagOf, dice } from '../../../data/dice.js';
+import { bagOf, dice, takeTurns } from '../../../data/dice.js';
 
 // One street is a drive past five homes and back to the fire station. Every
 // home is a rescue, and there are eight kinds of them. No street has the same kind twice.
@@ -94,7 +94,7 @@ export function planStreet(street, big = false, luck = 0) {
   });
 }
 
-export const lookOf = (street) => STREET_LOOKS[(street - 1) % STREET_LOOKS.length];
+export const lookOf = (street) => takeTurns(STREET_LOOKS, street - 1, 1)[0];
 export const newStreet = (street = 1) => ({ version: 1, street, stop: 0, arrived: false, out: [], safe: [] });
 export const ridersAt = (homes, stop) => homes.slice(0, stop).map(({ pet }) => pet);
 

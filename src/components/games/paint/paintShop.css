@@ -1,0 +1,189 @@
+.ps-game {
+  --gap: clamp(8px, 1.6vmin, 16px);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  background: #fff0cf;
+  color: #24305c;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.ps-game button {
+  touch-action: manipulation;
+}
+.ps-game button:focus-visible {
+  outline: 5px solid #facc15;
+  outline-offset: 2px;
+}
+.ps-game .little-focus-header {
+  max-width: none;
+}
+.ps-round {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #cfdcf5;
+}
+.ps-steps {
+  display: flex;
+  gap: 10px;
+  margin: 0 auto;
+}
+.ps-steps i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50% 50% 50% 12%;
+  rotate: -45deg;
+  background: #dbe5f6;
+  box-shadow: inset 0 -3px 5px #0001;
+}
+.ps-steps i[data-on] {
+  background: radial-gradient(circle at 60% 30%, #fff9 0 12%, #0000 30%), #ff8a2a;
+}
+.ps-steps i[data-on]:nth-child(2) {
+  background-color: #f2b92c;
+}
+.ps-steps i[data-on]:nth-child(3) {
+  background-color: #35b066;
+}
+.ps-steps i[data-on]:nth-child(4) {
+  background-color: #3f8fe0;
+}
+.ps-steps i[data-on]:nth-child(5) {
+  background-color: #9a5fd0;
+}
+.ps-words {
+  margin: 0;
+  padding: 6px 14px;
+  min-height: 38px;
+  background: #fffef6;
+  text-align: center;
+  font-size: clamp(17px, 3vmin, 24px);
+  font-weight: 700;
+}
+.ps-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+.ps-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.ps-broken {
+  position: absolute;
+  inset: 30% 10% auto;
+  padding: 24px;
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+  font-size: 22px;
+  z-index: 9;
+}
+.ps-game .ps-wish {
+  position: absolute;
+  top: var(--gap);
+  left: var(--gap);
+  display: grid;
+  place-items: center;
+  width: clamp(84px, 21vmin, 168px);
+  aspect-ratio: 1;
+  padding: 2.2vmin;
+  border: 0;
+  border-radius: 34%;
+  background: linear-gradient(#ffffff, #f3f7ff);
+  box-shadow:
+    0 8px 20px #6b4a1c40,
+    inset 0 -5px 0 #dfe8f7;
+  z-index: 3;
+}
+.ps-wish svg:first-child {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 4px 4px #0002);
+}
+.ps-game .ps-ear {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 30%;
+  height: 30%;
+  min-width: 26px;
+  min-height: 26px;
+  padding: 6px;
+  border-radius: 50%;
+  background: #2f7df0;
+  color: #fff;
+  border: 3px solid #fff;
+}
+.ps-game .ps-pot {
+  position: absolute;
+  translate: -50% -50%;
+  border: 0;
+  border-radius: 30%;
+  background: none;
+  z-index: 2;
+}
+.ps-do {
+  position: absolute;
+  top: var(--gap);
+  left: 50%;
+  translate: -50% 0;
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+.ps-do:focus-visible {
+  opacity: 1;
+}
+.ps-game .ps-go {
+  position: absolute;
+  right: max(var(--gap), 2vw);
+  bottom: calc(var(--gap) + 16px);
+  display: grid;
+  place-items: center;
+  width: clamp(72px, 17vmin, 132px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(#35d873, #1fb257);
+  color: #fff;
+  border: clamp(4px, 0.8vmin, 7px) solid #fff;
+  box-shadow: 0 8px 18px #0004;
+  z-index: 3;
+  animation: ps-beat 1.5s ease-in-out infinite;
+}
+.ps-go svg {
+  width: 62%;
+  height: 62%;
+  stroke-width: 3;
+}
+.ps-spot {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  pointer-events: none;
+}
+@keyframes ps-beat {
+  50% {
+    scale: 1.07;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-game * {
+    animation: none !important;
+  }
+}

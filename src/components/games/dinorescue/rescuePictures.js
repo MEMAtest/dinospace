@@ -3,6 +3,8 @@ import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { buildAny } from '../critters/things.js';
 import { recolour } from '../critters/recolour.js';
 import { snapThing } from '../worldquest/questModels.js';
+import { PRINTS } from '../dinopark/parkList.js';
+import { dinoPicture } from '../dinopark/parkTrail.js';
 import { PAINT, modelOf, phraseOf } from './rescueList.js';
 
 // Where somebody stands on each seat, and where a hat sits on each head.
@@ -93,11 +95,28 @@ export function buildPicture(stage, id) {
   }
   return whole;
 }
+// A footprint, toes up.
+function printPicture(id, px) {
+  const c = document.createElement('canvas'),
+    g = c.getContext('2d');
+  c.width = c.height = px;
+  g.translate(px / 2, px * 0.54);
+  g.scale(px * 0.5, px * 0.5);
+  g.fillStyle = '#7a4a22';
+  for (const [x, y, rx, ry, turn] of PRINTS[id]) {
+    g.beginPath();
+    g.ellipse(x, -y, rx, ry, -turn, 0, Math.PI * 2);
+    g.fill();
+  }
+  return c.toDataURL();
+}
 export function snapPicture(stage, id, px = 300) {
+  const [kind, name] = id.split(':');
+  if (kind === 'print') return printPicture(name, px);
   const url = snapThing(stage.renderer, stage.k, id, {
     ratio: stage.ratio(),
     px,
-    build: () => buildPicture(stage, id),
+    build: () => (kind === 'dino' ? new Group().add(dinoPicture(stage.k, name)) : buildPicture(stage, id)),
   });
   stage.renderer.setClearColor('#000000', 1);
   return url;

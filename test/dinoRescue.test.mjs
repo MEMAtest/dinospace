@@ -91,7 +91,7 @@ test('a whole year of rescues: one right answer each time, and always something 
             assert.equal(ENTRY[stop.word].rhyme, stop.right);
             assert.ok(!stop.cards.includes(stop.word));
           }
-          if (little) assert.ok(['start', 'letter'].includes(stop.do), `${stop.do} is not for him yet`);
+          if (little) assert.ok(['start', 'letter', 'track', 'shade'].includes(stop.do), `${stop.do} is not for him yet`);
         });
         save = { ...save, at: 0, wrong: 0, job };
         for (let i = 0; i < STOPS; i += 1) save = finishStop(save, random() < 0.2 ? 1 : 0);

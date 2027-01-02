@@ -65,6 +65,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
     job = out?.job ?? null;
   const draw = useCallback(
     (ids) => {
+      if (!world.current) return; // he has left already
       const fresh = ids.filter((id) => !drawn.current[id]);
       fresh.forEach((id) => {
         drawn.current[id] = world.current.snap(id);
@@ -84,10 +85,11 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
       rescued.eggs,
       ride,
       day - 1,
+      luck,
     );
     world.current?.wonders(wonders);
     world.current?.treasures(treasures, prizesOf(treasures), gone);
-  }, [everybody, rescued, world]);
+  }, [everybody, luck, rescued, world]);
   const chests = useTreasures({
       little,
       world,
@@ -210,6 +212,7 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
         [],
         everybody().find((id) => id !== ride),
         day - 1,
+        luck,
       );
     draw([`dino:${one.dino}`]);
     // Where he was when he left.

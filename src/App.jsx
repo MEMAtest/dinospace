@@ -53,7 +53,7 @@ import { gameReturnRoute } from './navigation.js';
 const SHELF = LEARNING_WORLDS.flatMap(({ gameIds }) => gameIds).map(getGame).filter(Boolean);
 const MAX_RECENT_GAMES = 4;
 // These games already provide Back at each step, including internal screens.
-const GAME_OWNED_BACK = new Set([...JOURNEYS.map(({ id }) => id), 'jigsaws', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'rescuestreet', 'firerescue', 'ladder', 'letters', 'words', 'storybooks', 'pattern', 'memory', 'timeteller', 'german', 'firstletters', 'bigtrace', 'worldmap', 'racer', 'tunes', 'storymaker', 'magicwords', 'wildpark', 'buildtown', 'spaceexplorer', 'dinorescue', 'dinopark', 'chess', 'sudoku', 'tictactoe', 'solitaire', 'crossword', 'codecadets', 'eagleeyes', 'funnyfaces']);
+const GAME_OWNED_BACK = new Set([...JOURNEYS.map(({ id }) => id), 'colormix', 'jigsaws', 'trainbuilder', 'blockbuilder', 'marblerun', 'shop', 'rescuestreet', 'firerescue', 'ladder', 'letters', 'words', 'storybooks', 'pattern', 'memory', 'timeteller', 'german', 'firstletters', 'bigtrace', 'worldmap', 'racer', 'tunes', 'storymaker', 'magicwords', 'wildpark', 'buildtown', 'spaceexplorer', 'dinorescue', 'dinopark', 'chess', 'sudoku', 'tictactoe', 'solitaire', 'crossword', 'codecadets', 'eagleeyes', 'funnyfaces']);
 // Askia's versions of these carry their own bar with Back, round and Options.
 const LITTLE_OWNED_BACK = new Set(['memory']);
 const SPOKEN_ARRIVALS = new Set([]);

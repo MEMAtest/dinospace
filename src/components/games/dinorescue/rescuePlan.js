@@ -15,6 +15,8 @@ import {
   SPELL,
   phraseOf,
 } from './rescueList.js';
+import { PARK, PRINT_IDS } from '../dinopark/parkList.js';
+import { takeTurns } from '../../../data/dice.js';
 
 // In the order they are found. The biggest, loudest one comes last.
 export const DINOS = Object.freeze([
@@ -148,6 +150,30 @@ const makers = {
         .slice(0, n);
     return { do: 'spell', word, right: word, keys: mix([...own, ...spare], random) };
   },
+  // The footprints of the one who is stuck: which way did they go?
+  track(save, random, { little, dino }) {
+    const right = PARK[dino].print,
+      others = mix(
+        PRINT_IDS.filter((id) => id !== right),
+        random,
+      ).slice(0, little && save.done < 3 ? 1 : 2);
+    return { do: 'track', right, cards: mix([right, ...others], random) };
+  },
+  // Whose shadow is it? For Amari the others have the same kind of feet, so that he must look well.
+  shade(save, random, { little, dino }) {
+    const young = (id) => ['trex', 'babyrex'].includes(id),
+      others = mix(
+        DINOS.filter((id) => id !== dino && !(young(id) && young(dino))),
+        random,
+      ),
+      like = (id) => Number((PARK[id].print === PARK[dino].print) !== little);
+    others.sort((a, b) => like(b) - like(a));
+    // The two Tyrannosaurs look the same, so never both.
+    const two = others
+      .filter((id, i) => !(young(id) && others.slice(0, i).some(young)))
+      .slice(0, little && save.done < 3 ? 1 : 2);
+    return { do: 'shade', right: dino, cards: mix([dino, ...two], random) };
+  },
   // The lock on the cage.
   lock(save, random, { little }) {
     if (little) {
@@ -197,30 +223,50 @@ export function closeTo(id, random) {
     return [`${one.n === 2 ? 'two' : 'three'}-${other(COUNTED, one.who)}`, `${one.n === 2 ? 'three' : 'two'}-${one.who}`];
   return [`${other(Object.keys(PAINT), one.colour)}-${one.who}`, `${one.colour}-${other(PAINTED, one.who)}`];
 }
-const DAY = Object.freeze({
-  little: ['start', 'spell', 'start', 'lock'],
-  0: ['start', 'spell', 'rhyme', 'lock'],
-  1: ['rhyme', 'spell', 'read', 'lock'],
-  2: ['read', 'spell', 'rhyme', 'lock'],
-  3: ['read', 'spell', 'read', 'lock'],
-});
+// The road parts twice. One of the two is always about sounds or words; the other one is something else each time.
+const WORDS = Object.freeze({
+    little: ['start'],
+    0: ['start', 'rhyme'],
+    1: ['rhyme', 'read'],
+    2: ['read', 'rhyme'],
+    3: ['read'],
+  }),
+  OTHER = Object.freeze({
+    little: ['track', 'shade', 'start'],
+    0: ['track', 'shade', 'rhyme'],
+    1: ['shade', 'read', 'track'],
+    2: ['track', 'rhyme', 'shade'],
+    3: ['shade', 'read', 'track'],
+  });
+export function stopsOf(save, little, random) {
+  const level = little ? 'little' : save.level,
+    word = takeTurns(WORDS[level], save.done, 1)[0],
+    other = takeTurns(OTHER[level], save.done, 1)[0],
+    // Never the same question twice in one drive.
+    forks = [word, other === word ? pick(['track', 'shade'], random) : other];
+  if (random() < 0.5) forks.reverse();
+  return [forks[0], 'spell', forks[1], 'lock'];
+}
 export function planRescue(save, little = false, random = Math.random) {
-  const stops = [];
+  const stops = [],
+    who = nextDino(save, random);
   let memory = save;
-  for (const kind of DAY[little ? 'little' : save.level]) {
-    const stop = makers[kind](memory, random, { little });
+  for (const kind of stopsOf(save, little, random)) {
+    const stop = makers[kind](memory, random, { little, dino: who.dino });
     stops.push(stop);
     memory = { ...memory, recent: remember(memory.recent, stop) };
   }
-  return { ...nextDino(save, random), stops };
+  return { ...who, stops };
 }
 const nameOf = (stop) => (stop.do === 'start' ? `#${stop.letter}` : stop.do === 'letter' ? `#${stop.right}` : stop.right);
 const remember = (recent, stop) =>
-  [
-    ...recent.filter((one) => one !== nameOf(stop)),
-    nameOf(stop),
-    ...(stop.word && stop.word !== stop.right ? [stop.word] : []),
-  ].slice(-9);
+  ['track', 'shade'].includes(stop.do)
+    ? recent
+    : [
+        ...recent.filter((one) => one !== nameOf(stop)),
+        nameOf(stop),
+        ...(stop.word && stop.word !== stop.right ? [stop.word] : []),
+      ].slice(-9);
 
 // One stop is done. `slips` is how many wrong tries it took.
 export function finishStop(save, slips) {
@@ -283,6 +329,8 @@ function validStop(stop) {
     word: (id) => Object.hasOwn(ENTRY, id),
     words: isPhrase,
     letter: (id) => HEARD.includes(id),
+    track: (id) => PRINT_IDS.includes(id),
+    shade: (id) => DINOS.includes(id),
   }[stop.do];
   return (
     Boolean(allowed) &&

@@ -42,7 +42,7 @@ import { CARD_LINES } from '../components/games/solitaire/cardWords.js';
 import { CROSSWORD_LINES } from '../components/games/crossword/crosswordWords.js';
 import { MAGIC_LINES } from '../components/games/magicwords/spellWords.js';
 import { TRICK_LINES } from '../components/games/magicwords/tricks/trickWords.js';
-import { colourName, pigments, quests } from '../components/games/splashPaint.js';
+import { PAINT_SHOP_LINES } from '../components/games/paint/paintWords.js';
 
 // Everything read through speakOut. scripts/generate-offline-voices.mjs
 // records these, and test/spokenLines.test.mjs fails if one has no clip.
@@ -87,10 +87,7 @@ export const SPOKEN_LINES = Object.freeze([...new Set([
   ...JOURNEYS.map(({ title }) => `${title}!`),
   ...LITTLE_WORLDS.map(({ title }) => title),
   ...LEARNING_WORLDS.map(({ say }) => say),
-  ...pigments,
-  ...quests.flatMap(({ name, mask }) => [name, `It makes ${colourName(mask)}.`]),
-  ...pigments.map((name) => `It makes ${name}.`),
-  'It makes New colour.',
+  ...PAINT_SHOP_LINES,
   'Your sticker book.',
   'Collect the treasure first.', 'Help Pip reach the star!', 'Plan first, then press Run.', 'Turn left.', 'Turn right.',
 ])].filter(Boolean));

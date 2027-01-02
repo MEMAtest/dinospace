@@ -112,7 +112,7 @@ export function createStage(canvas, { reduced = false, onLost, tick, reach = 20,
 
   // ---- sparks, dust, splashes and hearts ----------------------------------------------------
   const N = 220,
-    bits = new InstancedMesh(own(new SphereGeometry(0.13, 7, 5)), own(new MeshBasicMaterial()), N),
+    bits = new InstancedMesh(own(new SphereGeometry(0.13, 10, 8)), own(new MeshBasicMaterial()), N),
     spark = Array.from({ length: N }, () => ({ t: 9, life: 1, p: new Vector3(), v: new Vector3(), size: 1, fall: 4 })),
     tint = new Color(),
     m4 = new Matrix4(),

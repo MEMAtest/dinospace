@@ -5,6 +5,8 @@ import { buildKid } from '../worldquest/crewModels.js';
 import { snapThing } from '../worldquest/questModels.js';
 import { createDino, DINO_SIZE } from '../dinos/dinoActor.js';
 import { landOf, plant } from '../dinos/jungle.js';
+import { makeWeather } from '../dinos/weather.js';
+import { weatherOf } from '../dinos/weatherPlan.js';
 import { clamp, createStage, fitView, odd } from '../dinos/stage.js';
 import { WIDE, makeCamp } from '../dinorescue/rescueCamp.js';
 import { createJobStage } from '../jobs/jobStage.js';
@@ -55,7 +57,6 @@ const START = [22, 3],
   // Behind the prizes in his camp nobody would see him.
   YARD = { id: 'yard', at: [0, -10.5], near: 5.2, hides: [17, 14] },
   LOST = 24, // so far from the job the arrow brings him back
-  SKY = ['day', 'sunset', 'day', 'night'],
   PACE = 9.5,
   // Where a finger goes for the things in his camp that are tall or far up.
   HIGH = { rainbow: 9, balloon: 4.5, kite: 6.5, treehouse: 4.5, windmill: 3.6, lamps: 3.4, slide: 2.6, statue: 2.6 };
@@ -67,7 +68,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
   // ---- the land ---------------------------------------------------------------------------------
   const land = makeGround(stage),
     steps = makeSteps(stage),
-    air = makeAir(stage);
+    air = makeAir(stage),
+    weather = makeWeather(stage, { bow: [20, -150] });
   const smoke = landOf(stage, { volcano: [-30, -150] }),
     camp = makeCamp(stage, new Vector3(0, 0, 0), 0, { fence: false }),
     trail = makeTrail(stage, START, FIRST),
@@ -508,6 +510,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     if (!reduced && Math.random() < dt * 3)
       burst(smoke, 1, { colours: ['#d9d3d0', '#b9b3b3'], speed: 2, fall: -3.2, life: 4, size: 26 });
     stage.look(aim(), wantP, wantL, dt, { seconds: 1.3 });
+    weather.tick(clock, mode === 'home' ? camp.wide(0, 0, 0) : mode === 'scene' ? glade.position : mount);
     stage.shine(
       mode === 'home'
         ? camp.wide(0, 0, 0)
@@ -520,8 +523,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
   }
   return {
     // At home with everybody. `look` changes the sky from day to day.
-    home(friends, eggs, id, look = 0) {
-      stage.sky(SKY[look % SKY.length]);
+    home(friends, eggs, id, look = 0, luck = 0) {
+      weather.set(weatherOf(look, luck));
       camp.fill(
         friends.filter((one) => one !== id),
         eggs,

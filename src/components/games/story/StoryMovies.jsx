@@ -131,7 +131,7 @@ function Studio(props) {
     window.addEventListener('keydown', press);
     return () => window.removeEventListener('keydown', press);
   }, []);
-  const steps = stepsFor(big);
+  const steps = stepsFor(big, story);
   // The second tap of a double tap must not press whatever has just appeared under the finger.
   const steady = useSteadyTaps([mode, s.shelf, s.crammed, help, own, slot, Boolean(spell)].join());
 
@@ -268,7 +268,7 @@ function Studio(props) {
           <Tiles
             key={slot}
             slot={slot}
-            list={choicesFor(slot, big, story)}
+            list={choicesFor(slot, big, story, s.save.made)}
             now={story[slot]}
             hero={story.hero}
             colour={story.colour}

@@ -352,24 +352,31 @@ export function createStreetWorld(canvas, { reduced = false, on = () => {}, onLo
         bright.visible = gone;
         const flame = new Group(),
           tongues = [
-            ['#ff5a1f', 0.62, 1.5, -0.05],
-            ['#ff9d2a', 0.44, 1.12, 0.12],
-            ['#ffe25a', 0.26, 0.7, 0.26],
-          ].map(([c, w, h, z]) => {
+            // Three layers, each with a big tongue and two small ones beside it
+            ['#ff5a1f', 0.46, 1.7, -0.05, 0],
+            ['#ff5a1f', 0.3, 1.1, -0.08, -0.36],
+            ['#ff5a1f', 0.28, 0.9, -0.08, 0.38],
+            ['#ff9d2a', 0.34, 1.25, 0.14, 0],
+            ['#ff9d2a', 0.2, 0.74, 0.12, -0.3],
+            ['#ff9d2a', 0.18, 0.6, 0.12, 0.31],
+            ['#ffe25a', 0.21, 0.78, 0.3, 0],
+            ['#fff6c0', 0.11, 0.36, 0.42, 0],
+          ].map(([c, w, h, z, x]) => {
             const t = k.turned(
               flame,
-              `flame${c}`,
+              `flame${c}${w}`,
               k.paint(c, true),
               [
-                [0, -0.5],
-                [w, -0.42],
-                [w * 1.05, -0.05],
-                [w * 0.5, 0.35],
-                [0, h * 0.62],
+                [0, -0.52],
+                [w * 0.72, -0.46],
+                [w * 1.05, -0.18],
+                [w * 0.82, h * 0.2 - 0.12],
+                [w * 0.3, h * 0.45 - 0.1],
+                [0, h * 0.68 - 0.1],
               ],
               18,
             );
-            t.position.z = z;
+            t.position.set(x, 0, z);
             t.castShadow = false;
             return t;
           });

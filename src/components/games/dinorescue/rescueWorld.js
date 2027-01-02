@@ -4,6 +4,8 @@ import { buildCar } from '../garage/carModels.js';
 import { createDino, DINO_SIZE } from '../dinos/dinoActor.js';
 import { along, disc, landOf, makeLoop, ribbon, sheet, water } from '../dinos/jungle.js';
 import { clamp, createStage, fitView, lerp, odd, smooth } from '../dinos/stage.js';
+import { makeWeather } from '../dinos/weather.js';
+import { weatherOf } from '../dinos/weatherPlan.js';
 import { jungleGround, jungleSights, plantJungle, undergrowth } from './rescueJungle.js';
 import { DEEP, WIDE, makeCamp } from './rescueCamp.js';
 import { snapPicture } from './rescuePictures.js';
@@ -12,8 +14,7 @@ import { CAGE, GAP, makeBridge, makeCage, makeForks } from './rescueStops.js';
 const ROAD = 2.9,
   HIGH = 1.15, // how high the road climbs to the bridge
   AT = Object.freeze([0.16, 0.37, 0.58, 0.8]), // how far round the four stops are
-  CAGE_SIDE = -10.5,
-  SKY = ['day', 'sunset', 'day', 'night'];
+  CAGE_SIDE = -10.5;
 
 const starOf = (size) => {
   const line = new Shape();
@@ -182,7 +183,8 @@ export function createRescueWorld(canvas, { reduced = false, who = 'amari', on =
     undergrowth(stage, { track, put });
     plantJungle(stage, list);
   }
-  const sky = createDino(stage, 'ptero', { size: 2, seed: 4 });
+  const weather = makeWeather(stage, { bow: [-20, -150] }),
+    sky = createDino(stage, 'ptero', { size: 2, seed: 4 });
   scene.add(sky.body);
 
   // ---- the jeep ----------------------------------------------------------------------------------------
@@ -468,6 +470,7 @@ export function createRescueWorld(canvas, { reduced = false, who = 'amari', on =
       burst(smoke, 1, { colours: ['#d9d3d0', '#b9b3b3'], speed: 2, fall: -3.2, life: 4, size: 26 });
     const key = aim();
     stage.look(key, wantP, wantL, dt, { seconds: 1.5 });
+    weather.tick(clock, mode === 'camp' ? camp.wide(0, 0, 0) : jeep.position);
     stage.shine(mode === 'camp' ? camp.wide(0, 0, 0) : here === 3 && mode !== 'drive' ? cage.wide(0, 0, 0) : jeep.position);
   }
   // Somebody is waiting in the cage from the moment he sets off.
@@ -505,8 +508,8 @@ export function createRescueWorld(canvas, { reduced = false, who = 'amari', on =
 
   return {
     // Home, with everybody he has rescued.
-    camp(saved, eggs, look = 0) {
-      stage.sky(SKY[look % SKY.length]);
+    camp(saved, eggs, look = 0, luck = 0) {
+      weather.set(weatherOf(look, luck));
       camp.fill(saved, eggs);
       Object.values(forks).forEach((one) => one.clear());
       mode = 'camp';

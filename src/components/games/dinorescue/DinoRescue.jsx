@@ -15,7 +15,7 @@ import { createRescueWorld } from './rescueWorld.js';
 import { Keys, Planks } from './RescueTray.jsx';
 import { useRescue } from './useRescue.js';
 
-const STEP_PIC = { start: '👂', rhyme: '👂', read: '👀', spell: '🌉', letter: '🔑', word: '🔑', words: '🔑' };
+const STEP_PIC = { track: '🐾', shade: '🦕', start: '👂', rhyme: '👂', read: '👀', spell: '🌉', letter: '🔑', word: '🔑', words: '🔑' };
 const LITTLE_STEPS = ['👂', '🌉', '👂', '🔑'],
   BIG_STEPS = ['👂', '🌉', '👀', '🔑'];
 

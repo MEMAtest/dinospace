@@ -1,7 +1,25 @@
 import { Group } from 'three';
 import { starShape } from '../train/trainModels.js';
+import { shelf } from '../../../shared/sculpted.js';
+import { SHAPES } from '../rescue/streetShapes.data.js';
 import { BARS, INK, smile } from './marbleModels.js';
 
+const wood = shelf(SHAPES);
+// How far the leaves of a tree reach at this height, on this side: fruit hangs there, and not deep inside.
+const reach = (shape, size, y, a) => {
+  const at = shape.getAttribute('position');
+  let far = 0;
+  for (let i = 0; i < at.count; i += 1) {
+    const r = Math.hypot(at.getX(i), at.getZ(i)) * size;
+    if (r <= far || Math.abs(at.getY(i) * size - y) > 0.09) continue;
+    if (Math.cos(Math.atan2(at.getZ(i), at.getX(i)) - a) > 0.97) far = r;
+  }
+  return far;
+};
+const hang = (k, group, shape, size, r, colour, y, a) => {
+  const far = reach(shape, size, y, a);
+  if (far) k.ball(group, r, colour, Math.cos(a) * far, y, Math.sin(a) * far);
+};
 // The six places the wall can stand in: their colours, and the friendly things on either side of it.
 export const PLACES = Object.freeze({
   playroom: {
@@ -110,16 +128,11 @@ export function buildProp(k, theme, i) {
     }
   } else if (theme === 'garden') {
     if (n === 0) {
-      drum(group, 0.16, 0.24, 1.6, '#96633a', 0, 0.8, 0, 12);
-      for (const [x, y, z, r] of [
-        [0, 2.2, 0, 0.8],
-        [0.55, 1.8, 0.2, 0.52],
-        [-0.55, 1.85, 0.1, 0.55],
-        [0.1, 1.75, 0.5, 0.5],
-      ])
-        ball(group, r, '#55b04a', x, y, z);
-      for (let j = 0; j < 7; j += 1)
-        ball(group, 0.1, '#ff4f55', Math.cos(j * 2.4) * 0.72, 1.75 + (j % 4) * 0.24, 0.45 + Math.sin(j) * 0.18);
+      // An apple tree: a small one from Rescue Street, with apples in its leaves.
+      const leaves = wood('tree', { flower: null });
+      k.put(group, leaves, '#ffffff', 0, 0, 0).scale.setScalar(0.6);
+      for (let j = 0; j < 9; j += 1)
+        hang(k, group, leaves, 0.6, 0.11, '#ff4f55', 1.14 + ((j * 5) % 9) * 0.09, Math.PI / 2 + (j - 4) * 0.33);
     } else if (n === 1) {
       for (const [x, h, c] of [
         [-0.4, 1.3, '#ff5fa8'],
@@ -258,14 +271,12 @@ export function buildProp(k, theme, i) {
     }
   } else if (theme === 'snow') {
     if (n === 0) {
-      drum(group, 0.13, 0.17, 0.4, '#8a5a34', 0, 0.2, 0, 10);
-      for (const [r, y] of [
-        [0.78, 0.75],
-        [0.62, 1.3],
-        [0.42, 1.85],
-      ]) {
-        cone(group, r, 0.85, '#3f9b77', 0, y, 0, 16);
-        cone(group, r * 0.7, 0.55, '#ffffff', 0, y + 0.2, 0, 16);
+      // A small snowy fir from Rescue Street.
+      const fir = wood('pine', {}, true);
+      k.put(group, fir, '#ffffff', 0, 0, 0).scale.setScalar(0.6);
+      const hung = ['#ff4f6d', '#ffd23c', '#4fb4ff'];
+      for (let i = 0; i < 9; i += 1) {
+        hang(k, group, fir, 0.6, 0.09, hung[i % 3], 0.66 + ((i * 4) % 9) * 0.15, Math.PI / 2 + (i - 4) * 0.3);
       }
       const star = k.put(group, k.shape('propstar', starShape), '#ffd23c', 0, 2.45, 0);
       star.scale.setScalar(0.62);

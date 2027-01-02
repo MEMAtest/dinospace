@@ -1,5 +1,7 @@
 // Dino Park without any pictures: what each day brings, what counts as right, and the save.
 import { readRescue } from '../dinorescue/rescuePlan.js';
+import { oneSoon } from '../../../data/soon.js';
+import { takeTurns } from '../../../data/dice.js';
 import { ALL, GOOD, KEPT, MAKE, kindsOf } from './jobs/dinoPlan.js';
 import { WONDER_IDS } from './wonderList.js';
 import { TREASURE_IDS } from './treasureList.js';
@@ -37,10 +39,10 @@ export const livesHere = (save, saved = []) => ORDER.filter((id) => save.friends
 
 const makers = {
   // Somebody is lost. Two places where the footprints part, and then the shadows in the mist.
-  find(home, ride, { little, random }) {
+  find(home, ride, { little, random, day, luck = 0 }) {
     const away = ORDER.filter((id) => !home.includes(id)),
       dino = away.length
-        ? away[0]
+        ? oneSoon(away, day - 1 + luck)
         : mix(
             ORDER.filter((id) => id !== ride),
             random,
@@ -72,8 +74,8 @@ const makers = {
     return { do: 'feed', dino, foods: mix(FOODS, random), want, have };
   },
   // Bones in the sand. The body is there already for Askia.
-  dig(home, ride, { little, level, random, day }) {
-    const dino = SKELETONS[(day - 1) % SKELETONS.length],
+  dig(home, ride, { little, level, random, day, luck = 0 }) {
+    const dino = takeTurns(SKELETONS, day - 1 + luck, 1)[0],
       others = SKELETONS.filter((id) => id !== dino),
       parts = little ? ['tail', 'legs', 'head'] : [...BONES],
       steps = mix(parts, random).map((bone, i, all) => {
@@ -105,7 +107,7 @@ export function planDay(save, home, { little = false, random = Math.random, luck
   let lost = null;
   return dayKinds({ ...save, jobs: null }, home, luck).map((kind) => {
     const all = lost && !home.includes(lost) ? [...home, lost] : home,
-      more = { little, level, random, first: lost, day: save.day, mix: (list) => mix(list, random) };
+      more = { little, level, random, first: lost, day: save.day, luck, mix: (list) => mix(list, random) };
     if (makers[kind]) {
       const job = makers[kind](all, save.ride, more);
       if (kind === 'find') lost = job.dino;

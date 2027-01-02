@@ -778,3 +778,24 @@ Also: the helping hand no longer flashes in the corner in five games, and World 
 - **Long things mind their whole outline** as they turn (`blockOutline.js`), and back up if they can't get round. Only after five tries in the same corner may one slip through. A walking build and his friends keep off each other's squares (`move.under`).
 - Cars and people mind each other: a car stops for anyone in front of it, and people wait for a car to pass.
 - Tests: `test/blockFolk.test.mjs` runs whole boards for minutes with a steady dice.
+
+## v274: new days in the dino games, and a rounder look for the older games
+
+(v273 was never released by itself; it went out as part of v274.)
+
+**Less of the same**
+- Weather for the dino worlds: `games/dinos/weatherPlan.js` (which weather, mixed per player) and `weather.js` (drawing it).
+- Dino Rescue has two new forks on the road, `track` and `shade`. Rules in `dinorescue/rescuePlan.js`, pictures in `rescuePictures.js`.
+- Dino Park mixes its days (`parkDays.js`), and the story films have five page orders and three lights (`story/storyPlan.js`).
+- The shop has sixteen guests, mixed jobs and treats (`shopPlan.js`). Rescue Street mixes its looks (`lookOf` in `rescueStreetPlan.js`).
+
+**Paint Shop** (`games/paint/`, game id still `colormix`, opened from the Art Studio) replaces the Colour Mixing Lab.
+- `paintPlan.js` rules and save (`<player>_paint_shop_v1`), `paintGame.js` what happens, `paintWorld.js` the 3D room, `paintToys.js` the white toys
+  that take paint per vertex, `paintProps.js` furniture. Only lines that were already recorded are spoken.
+- Colours and stars collected in the old lab are kept (`colourLabProgress.js`).
+
+**Rounder older games**
+- Block Builder: the land seen from a driver's seat is now `blocks/blockLand.js`: sky, two rings of hills and plants per world. Plants are made the
+  first time he rides in a world. About 190k to 215k triangles in a ride.
+- Rescue Street: houses and towers have bricks, flower boxes, striped roofs and a garden on top; flames have eight tongues.
+- Marble Run: the sculpted trees of Rescue Street, round mountains and smooth rocks.

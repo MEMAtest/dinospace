@@ -988,7 +988,7 @@ export const GAME_LABELS = {
   'worldmap-nature-lab': 'World Quest: Science',
   counting: 'Count the Stars',
   words: 'Spelling Studio',
-  colormix: 'Color Mixing Lab',
+  colormix: 'Paint Shop',
   oddoneout: 'Odd One Out',
   timeteller: 'Time Teller',
   numberline: 'Number Line Jump',

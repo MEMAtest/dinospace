@@ -1,12 +1,12 @@
 // Everything Dino Park says. Every line is recorded.
-import { DINO_NAME, camper } from '../dinorescue/rescueWords.js';
+import { DINO_NAME, camper, shadowOf } from '../dinorescue/rescueWords.js';
 import { WONDERS } from './wonderList.js';
 import { TREASURES } from './treasureList.js';
 import { FOODS, ORDER, PARK, SKELETONS } from './parkList.js';
 
 const an = (id) => (/^[AEIOU]/.test(DINO_NAME[id]) ? 'an' : 'a');
 export const lost = (id) => `Somebody is lost! It is ${an(id)} ${DINO_NAME[id]}. Follow these footprints!`;
-export const shadowOf = (id) => `Find the shadow of the ${DINO_NAME[id]}!`;
+export { shadowOf };
 export const found = (id) => `You found the ${DINO_NAME[id]}!`;
 export const factOf = (id) => PARK[id].fact;
 export const hello = camper;

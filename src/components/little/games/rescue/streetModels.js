@@ -25,7 +25,8 @@ export const SEATS = [
 ];
 
 const GLASS = '#8fdcff',
-  WHITE = '#ffffff';
+  WHITE = '#ffffff',
+  FLOWERS = ['#ff6fa3', '#ffd23c', '#ff8a3c', '#b58cff'];
 const streetPart = shelf(SHAPES);
 // The sculpted things of the street (scripts/street), put where they belong.
 export const sculpted = (k, g, name, colours, [x, y, z] = [0, 0, 0], snow = false) =>
@@ -73,11 +74,44 @@ const gable = (k, g, w, d, y, colour) => {
   );
 };
 
+// A few bricks show through the plaster.
+const bricks = (k, g, colour, spots, z) =>
+  spots.forEach(([x, y], i) => {
+    k.box(g, 0.42, 0.17, 0.1, colour, x, y, z, 0.04);
+    k.box(g, 0.34, 0.17, 0.1, colour, x + (i % 2 ? 0.3 : -0.28), y - 0.23, z, 0.04);
+  });
+// Flowers in front of a window.
+const PETALS = ['#ff6fa3', '#ffd23c', '#ffffff', '#ff8a3c'];
+const flowerBox = (k, g, x, y, z, wide) => {
+  k.box(g, wide, 0.26, 0.34, '#b9703f', x, y, z, 0.07);
+  const n = Math.round(wide / 0.28);
+  for (let i = 0; i < n; i += 1) {
+    const at = x + ((i + 0.5) / n - 0.5) * (wide - 0.1);
+    k.ball(g, 0.15, '#4fae55', at, y + 0.17, z, false);
+    k.ball(g, 0.085, PETALS[(i + Math.round(x * 2) + 8) % 4], at + (i % 2 ? 0.04 : -0.04), y + 0.3, z + 0.09);
+  }
+};
 // Two floors, six windows and a door at the side.
 export function buildHouse(k, colour, busy = []) {
   const g = new Group(),
     roof = roofOf(colour);
-  k.box(g, 7.4, 5.9, 3.8, colour, 0, 2.95, 0, 0.12);
+  k.box(g, 7.4, 5.9, 3.8, colour, 0, 2.95, 0, 0.3);
+  k.box(g, 7.56, 0.5, 3.96, '#b9a79a', 0, 0.2, 0, 0.16);
+  bricks(
+    k,
+    g,
+    roof,
+    [
+      [-3.3, 5.2],
+      [3.28, 4.9],
+      [-1.15, 3.55],
+      [1.2, 5.45],
+      [-3.35, 2.3],
+      [3.3, 2.5],
+      [1.1, 0.85],
+    ],
+    1.91,
+  );
   k.box(g, 7.6, 0.24, 4, WHITE, 0, 3.05, 0, 0.05);
   gable(k, g, 7.8, 3.8, 5.9, roof);
   k.box(g, 0.8, 1.9, 0.8, roof, 2.3, 7.7, -0.4, 0.08);
@@ -97,6 +131,7 @@ export function buildHouse(k, colour, busy = []) {
     const [x, y] = slotAt(slot);
     windowAt(k, g, x, y, 1.9, 1.35, 1.4, busy.includes(slot) ? null : GLASS);
   }
+  for (const x of HOUSE_X) flowerBox(k, g, x, HOUSE_Y[1] - 1.02, 2.2, 1.5);
   for (const x of [-3, -1.2, 1.2, 3]) {
     sculpted(k, g, 'bush', { flower: x % 2 ? '#ff6fa3' : '#ffd23c' }, [x, 0, 2.35]).scale.setScalar(0.68);
   }
@@ -119,20 +154,46 @@ export function buildTower(k, colour, floors) {
   const g = new Group(),
     roof = roofOf(colour),
     high = floors * FLOOR + 1.95;
-  k.box(g, 5, high, 3.8, colour, 0, high / 2, 0, 0.12);
-  k.box(g, 5.4, 0.36, 4.2, roof, 0, high + 0.1, 0, 0.1);
-  k.box(g, 3.4, 0.9, 2.6, roof, 0, high + 0.65, 0, 0.2);
+  k.box(g, 5, high, 3.8, colour, 0, high / 2, 0, 0.42);
+  k.box(g, 5.16, 0.6, 3.96, '#b9a79a', 0, 0.24, 0, 0.2);
+  k.box(g, 5.5, 0.4, 4.3, WHITE, 0, high - 0.02, 0, 0.18);
+  k.box(g, 5.2, 0.34, 4, roof, 0, high + 0.26, 0, 0.16);
+  k.box(g, 3, 0.9, 2.4, roof, 0, high + 0.75, 0, 0.36);
+  // A garden on the roof
+  for (const [x, z, n] of [
+    [-2.05, 1.35, 0],
+    [2.05, 1.35, 1],
+    [-2.05, -1.2, 2],
+    [2.05, -1.2, 3],
+  ])
+    sculpted(k, g, 'bush', { flower: FLOWERS[n] }, [x, high + 0.4, z]).scale.setScalar(0.62);
   k.drum(g, 0.05, 0.05, 1.5, WHITE, 0, high + 1.7, 0, 10);
   k.box(g, 0.8, 0.46, 0.05, '#ef3b45', 0.42, high + 2.15, 0, 0.02);
   for (let i = 0; i < floors; i += 1) {
     const y = floorAt(i);
     k.box(g, 5.2, 0.18, 4, WHITE, 0, y - 1.4, 0, 0.04);
-    k.box(g, 2.5, 2.1, 0.2, WHITE, 0.55, y, 1.86, 0.06);
+    k.box(g, 2.5, 2.1, 0.2, WHITE, 0.55, y, 1.86, 0.09);
+    // A little striped roof over every window
+    for (let s = 0; s < 7; s += 1)
+      k.box(g, 0.4, 0.1, 0.72, s % 2 ? WHITE : roof, 0.55 + (s - 3) * 0.385, y + 1.16, 2.16, 0.04).rotation.x = 0.46;
     k.pane(g, 2.15, 1.75, 0.08, '#6a5690', 0.55, y, 1.94);
     k.box(g, 2.8, 0.22, 0.85, WHITE, 0.55, y - 0.98, 2.2, 0.06);
   }
-  k.box(g, 2, 3, 3, colour, -3.4, 1.5, -0.2, 0.1);
-  k.box(g, 2.3, 0.3, 3.4, roof, -3.4, 3.1, -0.2, 0.08);
+  bricks(
+    k,
+    g,
+    roof,
+    [
+      [-2, 2.1],
+      [2.05, 1.05],
+      [-2.05, high - 1],
+      [2.1, high - 2.6],
+    ],
+    1.91,
+  );
+  k.box(g, 2, 3, 3, colour, -3.4, 1.5, -0.2, 0.26);
+  k.box(g, 2.3, 0.34, 3.4, roof, -3.4, 3.1, -0.2, 0.15);
+  flowerBox(k, g, -3.4, 2.62, 1.42, 1.4);
   door(k, g, -3.4, 1.3, roof);
   return g;
 }
@@ -162,7 +223,8 @@ export function numberPlate(n) {
 export function buildStation(k) {
   const g = new Group(),
     red = '#e5483f';
-  k.box(g, 13, 5.4, 4.4, red, 0, 2.7, 0, 0.14);
+  k.box(g, 13, 5.4, 4.4, red, 0, 2.7, 0, 0.34);
+  k.box(g, 13.2, 0.5, 4.6, '#b9a79a', 0, 0.2, 0, 0.16);
   k.box(g, 13.4, 0.4, 4.8, WHITE, 0, 5.5, 0, 0.1);
   k.box(g, 4.4, 2.6, 3.6, red, 0, 6.8, 0, 0.14);
   k.box(g, 4.8, 0.36, 4, WHITE, 0, 8.2, 0, 0.1);
@@ -250,8 +312,7 @@ export function buildLadder(k, colour, long = LADDER, wide = 0.62) {
 // Beside the road.
 const WALLS = ['#ffe3b0', '#ffc9b5', '#cfe6ff', '#d9ccff', '#c9f0d4'],
   ROOFS = ['#d9533f', '#4f86d6', '#8467d8', '#3f9d8a'],
-  DOORS = ['#2f7f86', '#8a4b2d', '#c8453b', '#3f62b5'],
-  FLOWERS = ['#ff6fa3', '#ffd23c', '#ff8a3c', '#b58cff'];
+  DOORS = ['#2f7f86', '#8a4b2d', '#c8453b', '#3f62b5'];
 export const SIDE = {
   tree(k, g, snow, n = 0) {
     sculpted(k, g, ['tree', 'tree2', 'pine'][snow ? 2 - (n % 3) : n % 5 === 4 ? 2 : n % 2], {}, [0, 0, 0], snow);

@@ -21,12 +21,16 @@ export const isFree = (id) => `Hooray! The ${DINO_NAME[id]} is free!`;
 const HELLO = Object.freeze({ ptero: 'Look at me! ', spino: 'Look at me! ' });
 export const camper = (id) => `${HELLO[id] ?? ''}I am ${an(id)} ${DINO_NAME[id]}!`;
 
+// The same words as in Dino Park.
+export const shadowOf = (id) => `Find the shadow of the ${DINO_NAME[id]}!`;
+
 export const SAY = Object.freeze({
   hello: 'Welcome to Dino Rescue! Press the green arrow.',
   back: 'Somebody needs our help! Press the green arrow.',
   egg: 'Look! A dinosaur egg is stuck in a cage! Let’s go and get it!',
   drive: 'Hold your finger down to drive!',
   start: 'Which way? Find the one that starts with this sound.',
+  track: 'Which way? Look for the same footprints.',
   read: 'Read the signs! Find this word.',
   river: 'Oh no, the bridge is broken! Build the word to mend it.',
   little: 'Oh no, the bridge is broken! Put each letter in its place.',
@@ -60,7 +64,7 @@ export const TELL = Object.freeze({
 export const RESCUE_LINES = Object.freeze([
   ...new Set([
     ...Object.values(SAY),
-    ...Object.keys(DINO_NAME).flatMap((id) => [trapped(id), isFree(id), camper(id)]),
+    ...Object.keys(DINO_NAME).flatMap((id) => [trapped(id), isFree(id), camper(id), shadowOf(id)]),
     ...[...SPELL.map(({ word }) => word), ...Object.keys(MORE)].map(wordLine),
     ...Object.keys(LIKE).map(sameAs),
     ...SPELL.filter(({ rhyme }) => rhyme).map(({ word }) => rhymes(word)),

@@ -1,6 +1,7 @@
 // Story Movies. He makes a story word by word, and every word happens on the
 // film set. No drawing and no sound in this file.
 import { meaning } from '../magicwords/magicPlan.js';
+import { dice, takeTurns } from '../../../data/dice.js';
 
 const words = (text) => Object.freeze(text.split(' '));
 export const HEROES = words('dragon dinosaur cat dog lion robot alien bunny bear frog pig fox mouse elephant amari askia');
@@ -50,17 +51,23 @@ export const CHOICES = Object.freeze({
   trouble: TROUBLES,
   ending: ENDINGS,
 });
-// The little brother has fewer pictures to choose from, so each one is big.
-const LITTLE = Object.freeze({
-  hero: words('dragon dinosaur cat robot lion askia amari bunny'),
-  friend: words('frog dog pig alien bear elephant askia amari'),
-  place: words('castle sea moon jungle snow farm'),
-  verb: words('fly jump dance spin run swim'),
-});
-export const choicesFor = (slot, big, story = {}) => {
-  const list = big ? CHOICES[slot] : (LITTLE[slot] ?? CHOICES[slot]);
+// The little brother has fewer pictures to choose from, so each one is big. Other ones come by in every film.
+const LITTLE = Object.freeze({ hero: 8, friend: 8, place: 6, verb: 6 }),
+  BOYS = Object.keys(NAMES);
+// `film`: how many films he has made. In each film the pictures lie in another order.
+export const choicesFor = (slot, big, story = {}, film = 0) => {
   // Nobody meets themselves.
-  return slot === 'friend' ? list.filter((id) => id !== story.hero) : list;
+  const all = CHOICES[slot].filter((id) => slot !== 'friend' || id !== story.hero);
+  if (slot === 'size') return all;
+  const roll = dice(film * 89 + Object.keys(CHOICES).indexOf(slot) * 7 + 3),
+    line = roll.mix(all);
+  if (big || !LITTLE[slot]) return line;
+  // The two brothers are always there, and so is the one he has chosen. Choosing never moves the pictures about.
+  const boys = line.filter((id) => BOYS.includes(id)),
+    shown = roll.mix([...boys, ...line.filter((id) => !boys.includes(id))].slice(0, LITTLE[slot])),
+    mine = story[slot];
+  if (mine && all.includes(mine) && !shown.includes(mine)) shown[shown.indexOf(shown.filter((id) => !boys.includes(id)).pop())] = mine;
+  return shown;
 };
 
 // ---- the sentence, in pieces: each piece is read aloud, and lights up as it is ----------------
@@ -188,10 +195,26 @@ export function keysFor(id, random = Math.random) {
 export const MOST_STORIES = 30;
 const record = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const count = (v) => Number.isInteger(v) && v >= 0 && v < 1e9;
-export const newStory = () => ({ page: 'who' });
-// The pages in order. Only the big brother has a page of his own to type on.
-export const STEPS = words('who where can met oh own end');
-export const stepsFor = (big) => (big ? STEPS : STEPS.filter((id) => id !== 'own'));
+// A film is told in one of these orders. `own` is a page that only the big brother has, to type on.
+export const SHAPES = Object.freeze([
+  words('who where can met oh own end'),
+  words('who can where met oh own end'),
+  words('who where oh met can own end'),
+  words('who met where can oh own end'),
+  words('who where met oh can own end'),
+]);
+// The light it is filmed in.
+export const LIGHTS = words('day gold dusk');
+const turns = (list, film) => takeTurns(list, film, 1)[0];
+export const newStory = (film = 0) => ({
+  page: 'who',
+  shape: turns([0, 1, 2, 3, 4], film),
+  light: turns(LIGHTS, film),
+});
+export const orderOf = (story) => SHAPES[story?.shape] ?? SHAPES[0];
+export const stepsFor = (big, story) => orderOf(story).filter((id) => big || id !== 'own');
+// Has this page been, when he is at that one?
+export const isPast = (page, at, story) => orderOf(story).indexOf(page) < orderOf(story).indexOf(at);
 export const newSave = () => ({ version: 1, stories: {}, draft: newStory(), known: {}, made: 0 });
 export function mendStory(v) {
   if (!record(v)) return null;
@@ -200,6 +223,8 @@ export function mendStory(v) {
   if (story.friend === story.hero) delete story.friend;
   if (typeof v.own === 'string' && v.own.trim()) story.own = v.own.replace(/[^a-z' !?,]/gi, '').slice(0, OWN_MOST);
   if (count(v.at)) story.at = v.at;
+  if (SHAPES[v.shape]) story.shape = v.shape;
+  if (LIGHTS.includes(v.light)) story.light = v.light;
   return story;
 }
 export const isWhole = (story) => PAGES.every(({ id }) => isPageDone(id, story));
@@ -210,18 +235,23 @@ export function mendSave(v) {
       .map(([id, one]) => [id, mendStory(one)])
       .filter(([, one]) => one && isWhole(one)),
   );
-  const draft = mendStory(v.draft) ?? {},
+  const made = count(v.made) ? v.made : 0,
+    begun = mendStory(v.draft) ?? {},
+    // An empty page is a new film, with an order and a light of its own.
+    { page: _, ...fresh } = newStory(made),
+    draft = begun.hero ? begun : { ...fresh, ...begun },
     // Go back to the first page that is not finished, so nothing is ever skipped.
-    first = STEPS.findIndex((id) => !isPageDone(id, draft)),
-    page = Math.min(Math.max(0, STEPS.indexOf(v.draft?.page)), first < 0 ? STEPS.length - 1 : first);
+    steps = orderOf(draft),
+    first = steps.findIndex((id) => !isPageDone(id, draft)),
+    page = Math.min(Math.max(0, steps.indexOf(v.draft?.page)), first < 0 ? steps.length - 1 : first);
   return {
     version: 1,
     stories,
-    draft: { ...draft, page: STEPS[page] },
+    draft: { ...draft, page: steps[page] },
     known: Object.fromEntries(
       Object.entries(record(v.known) ? v.known : {}).filter(([id, n]) => /^[a-z]{2,12}$/.test(id) && count(n)),
     ),
-    made: count(v.made) ? v.made : 0,
+    made,
   };
 }
 const keyFor = (id) => `${id || 'amari'}_story_movies_v1`;
@@ -251,7 +281,7 @@ export function finish(save) {
   const made = save.made + 1,
     id = `story-${made}`,
     { page: _, ...story } = save.draft;
-  return { id, save: { ...save, made, stories: { ...save.stories, [id]: { ...story, at: made } }, draft: newStory() } };
+  return { id, save: { ...save, made, stories: { ...save.stories, [id]: { ...story, at: made } }, draft: newStory(made) } };
 }
 export function throwAway(save, id) {
   const stories = { ...save.stories };
@@ -260,12 +290,12 @@ export function throwAway(save, id) {
 }
 // Where a page happens. If his own sentence took them somewhere, the ending happens there.
 export function placeOf(pageId, story) {
-  if (pageId === 'who' || !story.place) return 'meadow';
+  if (!story.place || isPast(pageId, 'where', story)) return 'meadow';
   const went = pageId === 'end' && ownWords(story.own ?? '').filter(({ hit }) => hit?.kind === 'place');
   return went?.length ? went.at(-1).hit.id : story.place;
 }
-// Every page that belongs in the film. His own sentence comes before the end.
-export const reel = (story) => PAGES.flatMap(({ id }) => (id === 'end' && story.own?.trim() ? ['own', 'end'] : [id]));
+// Every page that belongs in the film. His own sentence only if he wrote one.
+export const reel = (story) => orderOf(story).filter((id) => id !== 'own' || story.own?.trim());
 
 // A picture for every word he can choose.
 // The star of the story also has one in each colour.

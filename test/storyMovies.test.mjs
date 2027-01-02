@@ -8,7 +8,7 @@ import {
   MOST_STORIES,
   OWN_MOST,
   PAGES,
-  STEPS,
+  SHAPES,
   WORD_MOST,
   choicesFor,
   finish,
@@ -111,12 +111,18 @@ test('every choice has a picture, and every place a set', () => {
 });
 test('the little brother has fewer pictures, and nobody meets themselves', () => {
   for (const slot of Object.keys(CHOICES)) {
-    const little = choicesFor(slot, false, story);
-    assert.ok(little.length <= 8 && little.every((id) => CHOICES[slot].includes(id)), slot);
+    for (let film = 0; film < 30; film += 1) {
+      const little = choicesFor(slot, false, story, film),
+        big = choicesFor(slot, true, story, film);
+      assert.ok(little.length <= 8 && little.every((id) => CHOICES[slot].includes(id)), slot);
+      assert.ok(new Set(little).size === little.length && little.includes(story[slot]), `${slot} ${film}`);
+      assert.deepEqual(choicesFor(slot, false, story, film), little, 'the same all through the film');
+      assert.equal(big.length, CHOICES[slot].length - (slot === 'friend' ? 1 : 0));
+    }
   }
   for (const big of [true, false]) for (const hero of HEROES) assert.ok(!choicesFor('friend', big, { hero }).includes(hero));
-  assert.deepEqual(stepsFor(true), STEPS);
-  assert.ok(!stepsFor(false).includes('own'));
+  assert.deepEqual(stepsFor(true, story), SHAPES[0]);
+  for (const [shape] of SHAPES.entries()) assert.ok(!stepsFor(false, { shape }).includes('own'));
 });
 test('writing a word: letters in order, slips counted, and pale letters go once he knows it', () => {
   for (const id of [...HEROES, ...CHOICES.place, ...CHOICES.verb, ...CHOICES.trouble]) {
@@ -215,4 +221,13 @@ test('help words never cover the part they are about, when there is room anywher
   assert.ok(beside.side && beside.style.left + parseInt(beside.style['--w'], 10) <= 290 && beside.style.left > 0);
   assert.equal(besidePart({ x: 10, y: 500, w: 370, h: 300 }, 390, 844).low, true);
   assert.ok(besidePart({ x: 300, y: 5, w: 54, h: 50 }, 667, 375).style.top >= 55);
+});
+
+test('choosing a picture never moves the other pictures', () => {
+  for (const slot of ['hero', 'friend', 'place', 'verb'])
+    for (let film = 0; film < 40; film += 1) {
+      const before = choicesFor(slot, false, {}, film);
+      for (const id of before) assert.deepEqual(choicesFor(slot, false, { [slot]: id }, film), before, `${slot} ${film} ${id}`);
+      for (const id of CHOICES[slot]) assert.ok(choicesFor(slot, false, { [slot]: id }, film).includes(id));
+    }
 });

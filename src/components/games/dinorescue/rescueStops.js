@@ -32,6 +32,17 @@ const board = (stage, w, h) => {
   return { c, g: c.getContext('2d'), map };
 };
 
+// The same picture, all in one dark colour.
+function shadowOf(image) {
+  const c = canvasOf(420, 420),
+    g = c.getContext('2d');
+  g.drawImage(image, 0, 0, 420, 420);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = '#25324a';
+  g.fillRect(0, 0, 420, 420);
+  return c;
+}
+
 // ---- three ways through a stone wall. Each one has a sign on top. -------------------------------
 export function makeForks(stage, track) {
   const { k, solid, glow, scene } = stage;
@@ -155,7 +166,8 @@ export function makeForks(stage, track) {
             const image = new Image();
             image.onload = () => {
               if (way.id !== card.id) return;
-              way.g.drawImage(image, 46, 16, 420, 420);
+              if (card.dark) way.g.drawImage(shadowOf(image), 4, -26, 504, 504);
+              else way.g.drawImage(image, 46, 16, 420, 420);
               way.map.needsUpdate = true;
             };
             image.src = card.url;

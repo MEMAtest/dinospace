@@ -3,10 +3,10 @@ import * as THREE from 'three';
 import { isLightDevice, shadowSize } from '../../../shared/graphics.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { WORLD } from './blockCatalog.js';
+import { createLand } from './blockLand.js';
 import { stud } from './blockShapes.js';
 
-const NIGHT = '#141a3a';
-const TREES = { dino: '#4f9d4a', moon: '#8f9ab3', snow: '#dcecf8', sea: '#4fae6a', globe: '#f4fbff' };
+const NIGHT = '#3a4585';
 
 export function createScene(size) {
   const half = size / 2;
@@ -30,8 +30,7 @@ export function createScene(size) {
   // The board and its studs.
   const board = new THREE.Group();
   const paint = () => keep(new THREE.MeshPhongMaterial({ specular: '#2c2c2c', shininess: 40 }));
-  const [plateMat, studMat, rimMat, landMat, hillMat, treeMat] = Array.from({ length: 6 }, paint);
-  const cloudMat = keep(new THREE.MeshBasicMaterial({ fog: false }));
+  const [plateMat, studMat, rimMat] = Array.from({ length: 3 }, paint);
   const plate = new THREE.Mesh(keep(new THREE.BoxGeometry(size, 0.3, size)), plateMat);
   plate.position.y = -0.15;
   plate.receiveShadow = true;
@@ -55,76 +54,24 @@ export function createScene(size) {
   layStuds(new Set());
   board.add(plate, rim, studs);
 
-  // Only for the driver's seat: ground as far as he can see, hills and a sky.
-  const outside = new THREE.Group();
-  const land = new THREE.Mesh(keep(new THREE.CircleGeometry(90, 40)), landMat);
-  land.rotation.x = -Math.PI / 2;
-  land.position.y = -0.5;
-  const hills = keep(new THREE.InstancedMesh(keep(new THREE.SphereGeometry(1, 14, 10)), hillMat, 26));
-  const turn = new THREE.Quaternion();
-  for (let i = 0; i < 26; i += 1) {
-    const a = i * 2.4,
-      far = 26 + ((i * 7) % 5) * 5;
-    const wide = 5 + ((i * 3) % 4) * 1.7;
-    hills.setMatrixAt(
-      i,
-      spot.compose(
-        new THREE.Vector3(Math.cos(a) * far, -1.2, Math.sin(a) * far),
-        turn,
-        new THREE.Vector3(wide, 3 + (i % 3) * 1.6, wide),
-      ),
-    );
-  }
-  // Trees (or moon rocks) between the board and the hills, and clouds above.
-  const trees = keep(new THREE.InstancedMesh(keep(new THREE.ConeGeometry(0.8, 2.6, 8)), treeMat, 60));
-  for (let i = 0; i < 60; i += 1) {
-    const a = i * 2.4,
-      far = size * 0.75 + 3 + ((i * 7) % 11);
-    const tall = 0.7 + ((i * 5) % 7) * 0.13;
-    trees.setMatrixAt(
-      i,
-      spot.compose(
-        new THREE.Vector3(Math.cos(a) * far, 1.3 * tall - 0.5, Math.sin(a) * far),
-        turn,
-        new THREE.Vector3(tall, tall, tall),
-      ),
-    );
-  }
-  const clouds = keep(new THREE.InstancedMesh(keep(new THREE.SphereGeometry(1, 12, 8)), cloudMat, 27));
-  for (let i = 0; i < 27; i += 1) {
-    const a = Math.floor(i / 3) * 0.7,
-      part = (i % 3) - 1;
-    const wide = part ? 2.2 : 3.2;
-    const at = new THREE.Vector3(
-      Math.cos(a) * 34 - Math.sin(a) * part * 3,
-      13 + (Math.floor(i / 3) % 3) * 2.5,
-      Math.sin(a) * 34 + Math.cos(a) * part * 3,
-    );
-    clouds.setMatrixAt(i, spot.compose(at, turn, new THREE.Vector3(wide, wide * 0.55, wide)));
-  }
-  outside.add(land, hills, trees, clouds);
-  outside.visible = false;
-  scene.add(board, outside);
+  // Only for the driver's seat: ground as far as he can see, hills, trees and a sky.
+  const land = createLand(keep, size, isLightDevice());
+  scene.add(board, land.outside);
 
   let world = WORLD.meadow,
     night = false,
     riding = false;
   const sky = new THREE.Color(),
-    fog = new THREE.Fog('#ffffff', 24, 70);
+    fog = new THREE.Fog('#ffffff', 30, 105);
   const dress = () => {
     sky.set(night ? NIGHT : world.sky);
     fog.color.copy(sky);
     scene.background = riding ? sky : null;
     scene.fog = riding ? fog : null;
-    outside.visible = riding;
+    land.dress(world, night, riding);
     plateMat.color.set(world.plate);
     studMat.color.set(world.stud);
     rimMat.color.set(world.rim);
-    landMat.color.set(world.plate);
-    hillMat.color.set(world.stud).multiplyScalar(0.86);
-    treeMat.color.set(TREES[world.id] ?? '#2f9e52');
-    cloudMat.color.set(night ? '#2b3468' : '#ffffff');
-    clouds.visible = world.id !== 'moon';
     hemi.intensity = night ? 1.3 : 2.1;
     hemi.color.set(night ? '#8ea2ff' : '#ffffff');
     sun.intensity = night ? 0.6 : 1.5;
@@ -151,6 +98,7 @@ export function createScene(size) {
       dress();
     },
     dispose() {
+      land.dispose();
       owned.forEach((thing) => thing.dispose());
       sun.shadow.map?.dispose();
     },

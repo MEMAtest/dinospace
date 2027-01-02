@@ -205,7 +205,7 @@ export function useStory({ playerId, big, world, crew, narrator, playSfx, letter
     quiet();
     playSfx?.('tap');
     put({ mode: 'act', slot: null });
-    const steps = stepsFor(big),
+    const steps = stepsFor(big, story),
       following = steps[steps.indexOf(page) + 1];
     perform(page, story, () => (following ? open(following) : premiere()));
   };
@@ -267,7 +267,7 @@ export function useStory({ playerId, big, world, crew, narrator, playSfx, letter
       say(SAY.shelf);
       return;
     }
-    setDraft(newStory());
+    setDraft(newStory(now.current.save.made));
     open('who');
   };
   const bin = (id) => {

@@ -35,7 +35,7 @@ const MemoryMatch = lazyGame(() => import('./components/games/MemoryMatch.jsx'))
 const PatternParade = lazyGame(() => import('./components/games/carnival/Carnival.jsx'));
 const FunnyFaces = lazyGame(() => import('./components/games/faces/FunnyFaces.jsx'));
 const EagleEyes = lazyGame(() => import('./components/games/eagle/EagleEyes.jsx'));
-const ColorMixingLab = lazyGame(() => import('./components/games/ColorMixingLab.jsx'));
+const PaintShop = lazyGame(() => import('./components/games/paint/PaintShop.jsx'));
 const TimeTeller = lazyGame(() => import('./components/games/time/TimeTeller.jsx'));
 const board = (name) => lazyGame(() => import('./components/games/gamestable/GamesTable.jsx').then((all) => ({ default: all[name] })));
 const ChessLand = lazyGame(() => import('./components/games/chess/ChessLand.jsx'));
@@ -210,11 +210,11 @@ const GAME_MENU_DEFINITIONS = [
   {
     id: 'colormix',
     icon: icon(Palette, 'text-fuchsia-700', 'Colour mixing palette', 'colormix'),
-    title: 'Colour Mixing Lab',
-    desc: 'Mix colours together!',
+    title: 'Paint Shop',
+    desc: 'Mix paint for the toys!',
     color: 'bg-gradient-to-br from-fuchsia-500 to-purple-600',
     category: 'Create',
-    component: ColorMixingLab,
+    component: PaintShop,
   },
   {
     id: 'timeteller',
