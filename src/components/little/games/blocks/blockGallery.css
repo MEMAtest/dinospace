@@ -12,6 +12,11 @@
   color: #2b2955;
   overflow: hidden;
 }
+.bg,
+.bv {
+  user-select: none;
+  -webkit-user-select: none;
+}
 .bg button,
 .bv button {
   -webkit-tap-highlight-color: transparent;
@@ -339,6 +344,11 @@
   color: #fff;
 }
 .bv-main b,
+.bv-play.is-drive {
+  background: #8a60c9;
+  box-shadow: 0 5px 0 #6d47aa;
+  color: #fff;
+}
 .bv-play b {
   font-weight: 900;
 }
@@ -554,6 +564,9 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 14px;
+  }
+  .bv-side:has(.is-drive) {
+    grid-template-columns: repeat(3, 1fr);
   }
   .bv-who,
   .bv-small {

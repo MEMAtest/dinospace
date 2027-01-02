@@ -1,0 +1,244 @@
+/* The test drive: the track fills the screen, with big buttons on top of it. */
+.bd {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 16px 14px;
+  background: #fbf5ef;
+  color: #2b2955;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bd button {
+  -webkit-tap-highlight-color: transparent;
+}
+.bd-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  touch-action: none;
+}
+.bd-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bd-list {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 8px;
+  border-radius: 26px;
+  background: #fffaf5ee;
+  box-shadow: 0 5px 14px #4a3b5a2e;
+  list-style: none;
+  pointer-events: none;
+}
+.bd-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 12px 0 8px;
+  border-radius: 20px;
+  background: #f4ebe2;
+}
+.bd-list svg {
+  width: 42px;
+  height: 42px;
+}
+.bd-list i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 3px solid #cfc2b6;
+  border-radius: 50%;
+}
+.bd-list i svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 4.5;
+}
+.bd-list b {
+  font-size: 21px;
+  font-weight: 900;
+}
+.bd-list [data-done] {
+  background: #dff3dc;
+}
+.bd-list [data-done] i {
+  border-color: #4fae55;
+  background: #4fae55;
+  color: #fff;
+}
+.bd-pad {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  display: grid;
+  grid-template: repeat(3, 84px) / repeat(3, 84px);
+  grid-template-areas: '. up .' 'left . right' '. down .';
+}
+.bd-pad button {
+  display: grid;
+  place-items: center;
+  margin: 2px;
+  border-radius: 28px;
+  background: #d9c8f2f2;
+  box-shadow:
+    0 5px 0 #b79ae0,
+    0 8px 16px #4a3b5a33;
+  color: #3a2f78;
+  touch-action: none;
+}
+.bd-pad button:active {
+  translate: 0 4px;
+  background: #ffd25e;
+  box-shadow: 0 1px 0 #dfa02a;
+}
+.bd-pad svg {
+  width: 50px;
+  height: 50px;
+  stroke-width: 3.6;
+  pointer-events: none;
+}
+.bd-pad [data-way='up'] {
+  grid-area: up;
+}
+.bd-pad [data-way='left'] {
+  grid-area: left;
+}
+.bd-pad [data-way='right'] {
+  grid-area: right;
+}
+.bd-pad [data-way='down'] {
+  grid-area: down;
+}
+.bd-go {
+  position: absolute;
+  right: 14px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.bd-drive {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 250px;
+  height: 104px;
+  border-radius: 38px;
+  background: #4f5fd0;
+  box-shadow:
+    0 7px 0 #3a46a6,
+    0 12px 22px #4a3b5a40;
+  color: #fff;
+  font-size: 34px;
+}
+.bd-drive[aria-pressed='true'] {
+  background: #ee6253;
+  box-shadow:
+    0 7px 0 #bd4337,
+    0 12px 22px #4a3b5a40;
+}
+.bd-drive b {
+  font-weight: 900;
+}
+.bd-drive svg {
+  width: 46px;
+  height: 46px;
+  fill: currentColor;
+}
+.bd-reset {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 30px;
+  background: #fffaf5;
+  box-shadow:
+    0 5px 0 #dccfc4,
+    0 8px 16px #4a3b5a33;
+}
+.bd-reset svg {
+  width: 44px;
+  height: 44px;
+  stroke-width: 2.8;
+}
+.bd-party {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bd-party i {
+  position: absolute;
+  top: -30px;
+  left: var(--x);
+  width: 16px;
+  height: 22px;
+  border-radius: 5px;
+  background: hsl(calc(var(--n) * 47deg) 82% 62%);
+  animation: bd-fall 2.6s calc(var(--n) * 45ms) ease-in both;
+}
+@keyframes bd-fall {
+  to {
+    translate: 0 110vh;
+    rotate: 540deg;
+  }
+}
+@media (orientation: portrait) {
+  .bd-pad {
+    grid-template-rows: repeat(3, 92px);
+    grid-template-columns: repeat(3, 92px);
+  }
+  .bd-list {
+    right: 50%;
+    translate: 50% 0;
+  }
+  .bd-go {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .bd {
+    gap: 6px;
+    padding: 6px 10px;
+  }
+  .bd .bg-round {
+    width: 44px;
+    height: 44px;
+  }
+  .bd-pad {
+    grid-template-rows: repeat(3, 58px);
+    grid-template-columns: repeat(3, 58px);
+  }
+  .bd-drive {
+    width: 170px;
+    height: 72px;
+    font-size: 24px;
+  }
+  .bd-reset {
+    width: 60px;
+    height: 60px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bd-party {
+    display: none;
+  }
+}

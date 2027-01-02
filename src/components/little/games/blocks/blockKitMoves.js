@@ -94,7 +94,42 @@ const MOVES = {
   },
 };
 
+// On the rim of a wheel, `far` from its middle.
+function rim({ position, turn }, angle, far) {
+  position.x += cos(angle) * far;
+  position.y += sin(angle) * far;
+  turn.setFromAxisAngle(Z, angle - PI / 2);
+}
+// Round the rollers of a digger: along the top, round the end, and back underneath.
+const [HALF, ROUND] = [0.24, 0.32];
+const BELT = 4 * HALF + 2 * PI * ROUND;
+function belt({ position, turn }, along) {
+  const s = ((along % BELT) + BELT) % BELT,
+    end = PI * ROUND;
+  if (s < 2 * HALF) {
+    position.x += HALF - s;
+    position.y += ROUND;
+  } else if (s < 2 * HALF + end) {
+    const a = PI / 2 + (s - 2 * HALF) / ROUND;
+    position.x += cos(a) * ROUND - HALF;
+    position.y += sin(a) * ROUND;
+    turn.setFromAxisAngle(Z, a - PI / 2);
+  } else if (s < 4 * HALF + end) {
+    position.x += s - 2 * HALF - end - HALF;
+    position.y -= ROUND;
+  } else {
+    const a = -PI / 2 + (s - 4 * HALF - end) / ROUND;
+    position.x += cos(a) * ROUND + HALF;
+    position.y += sin(a) * ROUND;
+    turn.setFromAxisAngle(Z, a - PI / 2);
+  }
+}
+
 export function kitPart(how, part, m, i, at) {
-  if (how.startsWith('ray')) at.turn.setFromAxisAngle(Z, (-Number(how.slice(3)) * PI) / 180);
+  const nth = (word) => Number(how.slice(word.length));
+  if (how.startsWith('ray')) at.turn.setFromAxisAngle(Z, (-nth('ray') * PI) / 180);
+  else if (how.startsWith('lug')) rim(at, (nth('lug') * PI) / 180 + (m?.roll ?? 0), 0.55);
+  else if (how.startsWith('bolt')) rim(at, (nth('bolt') * PI) / 180 + (m?.roll ?? 0), 0.2);
+  else if (how.startsWith('belt')) belt(at, (nth('belt') * BELT) / 12 + (m?.roll ?? 0) * ROUND);
   return MOVES[how]?.(at, m, i) ?? true;
 }

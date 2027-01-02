@@ -36,6 +36,8 @@
 .bk-pickbar .bk-tool{width:72px;height:60px}
 .bk-ride{position:absolute;right:10px;top:10px;display:flex;align-items:center;gap:10px;height:66px;padding:0 24px 0 12px;border-radius:33px;background:#ffd25e;border:4px solid #fff;box-shadow:0 4px 0 #dfa02a;font-size:24px;font-weight:900}
 .bk-ride svg{width:46px;height:46px;pointer-events:none}
+.bk-ride.is-drive{background:#8a60c9;box-shadow:0 4px 0 #6d47aa;color:#fff;padding-left:18px}
+.bk-ride.is-drive svg{width:36px;height:36px;fill:#ffc53a;stroke:#fff}
 .bk-inside{position:absolute;left:10px;top:10px;display:flex;gap:10px}
 .bk-inside .bk-tool{width:76px;height:76px}
 .bk-inside .bk-getout{width:112px;height:104px;border-radius:28px;background:#f97316;border-color:#fff;box-shadow:0 4px 0 #c2410c;color:#fff}

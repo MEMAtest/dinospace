@@ -10,6 +10,8 @@
   background: #fbf5ef;
   color: #2b2955;
   overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .bw button {
   -webkit-tap-highlight-color: transparent;

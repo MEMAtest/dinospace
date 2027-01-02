@@ -164,6 +164,45 @@ export const LAB = [
     ],
   },
   {
+    id: 'rescuerover',
+    blocks: [
+      ...[0, 2].flatMap((z) => [b('tyre', 0, 0, z), b('tyre', 3, 0, z)]),
+      ...[0, 1, 2, 3].map((x) => b('block', x, 0, 1, 'blue')),
+      ...[0, 2].flatMap((z) => [b('guard', 0, 1, z, 'blue'), b('guard', 3, 1, z, 'blue')]),
+      b('aid', 0, 1, 1),
+      b('block', 1, 1, 1),
+      b('block', 2, 1, 1),
+      b('bonnet', 3, 1, 1),
+      b('cabin', 2, 2, 1),
+      b('lights', 2, 3, 1),
+      b('bars', 1, 2, 1),
+    ],
+  },
+  {
+    id: 'digger',
+    blocks: [
+      ...[0, 1, 2].flatMap((x) => [b('tread', x, 0, 0), b('tread', x, 0, 2)]),
+      ...[0, 1, 2].map((x) => b('block', x, 0, 1, 'yellow')),
+      ...[0, 1, 2].map((z) => b('scoop', 3, 0, z, 'yellow')),
+      ...[0, 1].map((x) => b('block', x, 1, 1, 'yellow')),
+      b('cabin', 2, 1, 1, 'yellow'),
+      b('siren', 2, 2, 1),
+      b('tank', 0, 2, 1),
+      b('tank', 1, 2, 1),
+    ],
+  },
+  {
+    id: 'firetruck',
+    blocks: [
+      ...[0, 2].flatMap((z) => [b('wheel', 0, 0, z), b('wheel', 2, 0, z), b('wheel', 4, 0, z)]),
+      ...[0, 1, 2, 3, 4].map((x) => b('block', x, 0, 1, 'red')),
+      ...[0, 1, 2, 3].map((x) => b('block', x, 1, 1, 'red')),
+      b('cabin', 4, 1, 1, 'red'),
+      b('siren', 4, 2, 1),
+      ...[0, 1, 2, 3].map((x) => b('ladder', x, 2, 1, 'yellow')),
+    ],
+  },
+  {
     id: 'dinobuddy',
     blocks: [
       ...two('block', 1, 0, 'purple'),

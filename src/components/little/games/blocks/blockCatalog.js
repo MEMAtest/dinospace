@@ -1,5 +1,5 @@
 // What a child can build with, and where. Pure data.
-import { KIT_PIECES, KITS } from './blockKits.js';
+import { CAR_PIECES, KIT_PIECES, KITS } from './blockKits.js';
 
 export const MAX_HEIGHT = 12;
 export const MAX_BLOCKS = 900;
@@ -29,6 +29,7 @@ export const COLOUR = Object.freeze(Object.fromEntries(COLOURS.map((c) => [c.id,
 export const SHELVES = Object.freeze([
   { id: 'build', word: 'Blocks', show: 'block' },
   { id: 'go', word: 'Go', show: 'engine' },
+  { id: 'cars', word: 'Cars', show: 'tyre' },
   { id: 'land', word: 'Outside', show: 'pine' },
   { id: 'home', word: 'Home', show: 'bed' },
   { id: 'friend', word: 'Friends', show: 'dog' },
@@ -90,7 +91,7 @@ export const PIECES = Object.freeze([
     { id: 'water', word: 'Water', fixed: 'sky', flat: true, loose: true },
     { id: 'boat', word: 'Boat', rides: 'water', loose: true, bed: 0.36 },
     { id: 'sail', word: 'Sail', tall: 2 },
-    { id: 'wheel', word: 'Wheel', fixed: 'white' },
+    { id: 'wheel', word: 'Wheel', fixed: 'white', rolls: true },
     { id: 'wing', word: 'Wing' },
     { id: 'jet', word: 'Jet', fixed: 'white', works: 'jet' },
     { id: 'prop', word: 'Spinner', fixed: 'white' },
@@ -130,6 +131,7 @@ export const PIECES = Object.freeze([
     { id: 'robot', word: 'Robot', friend: true },
     { id: 'face', word: 'Face' },
   ]),
+  ...CAR_PIECES,
   ...KIT_PIECES,
 ]);
 export const PIECE = Object.freeze(Object.fromEntries(PIECES.map((p) => [p.id, p])));

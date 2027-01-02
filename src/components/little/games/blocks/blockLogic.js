@@ -219,7 +219,7 @@ export function groups(blocks) {
           ? 'turn'
           : afloat
             ? 'sail'
-            : kinds.has('wheel')
+            : [...kinds].some((k) => PIECE[k].rolls)
               ? 'drive'
               : kinds.has('face')
                 ? 'walk'

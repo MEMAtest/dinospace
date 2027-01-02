@@ -1,6 +1,7 @@
 // What each piece looks like, as a list of simple shapes:
 // [shape, x, y, z, width, height, depth, colour ('' = the block's own), how it moves]
 // Buildings, furniture and the outdoors are here; blockVehicles.js and blockFriends.js have the rest.
+import { CAR_PARTS } from './blockCarParts.js';
 import { COLOUR } from './blockCatalog.js';
 import { FRIENDS } from './blockFriends.js';
 import { KIT_PARTS } from './blockKitParts.js';
@@ -243,7 +244,17 @@ const JOINED = Object.fromEntries(
   ]),
 );
 
-const PARTS = { ...BUILDINGS, ...JOINED, ...HOME, ...OUTSIDE, ...VEHICLES, ...FRIENDS, ...KIT_PARTS, ...KIT_PARTS2 };
+const PARTS = {
+  ...BUILDINGS,
+  ...JOINED,
+  ...HOME,
+  ...OUTSIDE,
+  ...VEHICLES,
+  ...FRIENDS,
+  ...KIT_PARTS,
+  ...KIT_PARTS2,
+  ...CAR_PARTS,
+};
 
 export const partsOf = (kind) => PARTS[kind] ?? PARTS.block;
 export const colourOf = (part, block) => part[7] || COLOUR[block.c];

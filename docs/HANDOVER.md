@@ -2,6 +2,12 @@
 
 Branch: `claude/exciting-mendel-r3rgrz` → `main`. The branch is up to date with `main`, and its tests and lint pass. The job now is to review, verify on a device, and merge.
 
+## v279: Test drive and the Cars box (Build Lab, part 4)
+
+- **Test drive** (`BlockDrive.jsx`, rules in `driveTrack.js`, picture in `driveScene.js`): anything he has built that drives or flies goes for a lap round a track with a bridge, cones, six crystals and a flag. It stands still until he presses Drive. Without a finger on an arrow it follows the road, so a small child gets round too; the crystals ask for steering. The button is in the close-up of a creation, on the board as soon as something on it can drive, and after copying a picture. His own houses stand beside the track (`besideOf`).
+- **The Cars box** (`CAR_PIECES` in `blockKits.js`, shapes in `blockCarParts.js`): big wheel, tracks, cabin, nose, mudguard, seat, lights, siren, rescue box, bars, ladder, tank, digger, racing wing. `rolls` makes whatever stands on it drive. `front` has a front: a vehicle goes the way most of its fronts look, as long as that is along its longer side (`frontOf` in `blockLife.js`).
+- Three new pictures to copy: rescue rover, digger, fire engine. Names fit (`dig`, `help` in `blockNames.js`).
+
 ## v278: My World (Build Lab, part 3)
 
 - **My World** (`BlockMyWorld.jsx`, rules in `blockMyWorld.js`): one land of 24 by 24 on this tablet for both boys, kept under `dinospace_blocks_world_v1` (also in "Save a copy"). A tap in the tray puts a creation, a ready-made one or a single friend, car or tree there; he drags it, turns it, takes it out, or undoes that. It always slides to the nearest place where it can stand, so nothing is ever refused while dragging.

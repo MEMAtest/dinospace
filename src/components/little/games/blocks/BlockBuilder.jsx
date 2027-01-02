@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Lightbulb, LogOut, Rotate3d, Shrink, SkipForward, Star, Volume2, VolumeX } from 'lucide-react';
+import { Flag, Lightbulb, LogOut, Rotate3d, Shrink, SkipForward, Star, Volume2, VolumeX } from 'lucide-react';
 import { GameBackButton } from '../../../shared/Navigation.jsx';
 import HandHint from '../../HandHint.jsx';
 import { stopGuide } from '../../../../data/guideVoice.js';
@@ -11,12 +11,14 @@ import { LINES } from './blockHand.js';
 import { compare } from './blockLogic.js';
 import { keepsScene, laidOut, missionKey, MISSIONS, pictureOf, standing } from './blockMissions.js';
 import { copied, painted, removed, spun, turned, whole } from './blockPick.js';
-import { centred, CHALLENGES, STARTS } from './blockPlans.js';
+import { centred, CHALLENGES, LAB, STARTS } from './blockPlans.js';
+import { besideOf, vehicleOf } from './driveTrack.js';
 import * as shelfOf from './blockStore.js';
 import { surpriseOf, surprises } from './blockSurprise.js';
 import { trayFor, usedNext, withPiece } from './blockTray.js';
 import { SAY } from './blockWords.js';
 import BlockCreations from './BlockCreations.jsx';
+import BlockDrive from './BlockDrive.jsx';
 import BlockMyWorld from './BlockMyWorld.jsx';
 import BlockHome from './BlockHome.jsx';
 import BlockPickers from './BlockPickers.jsx';
@@ -25,6 +27,7 @@ import { ClearAll, PickBar, SideTools, SteeringWheel, Tool } from './BlockTools.
 import { iconOf, useBlockWorld, useIcons } from './useBlockWorld.js';
 
 const NONE = [];
+const HOUSES = ['littlebase', 'littlehouse'].map((id) => LAB.find((one) => one.id === id).blocks);
 const UNDOS = 60;
 
 export default function BlockBuilder({
@@ -60,6 +63,7 @@ export default function BlockBuilder({
   const [riding, setRiding] = useState(false);
   const [close, setClose] = useState(false); // zoomed in so far that some of the board is out of sight
   const [home, setHome] = useState(true); // the first screen
+  const [driving, setDriving] = useState(null); // what is out on the test track
   const [open, setOpen] = useState(null);
   const [full, setFull] = useState(false);
   const [thumbs, setThumbs] = useState({});
@@ -92,6 +96,7 @@ export default function BlockBuilder({
   }, [copying, size]);
   const done = Boolean(result?.done);
   const going = Boolean(alive);
+  const drives = useMemo(() => (!copying || done) && Boolean(vehicleOf(blocks)), [copying, done, blocks]);
   // Building together: the next block glows, and a tap anywhere adds it. In a mission the big one finds his own way.
   const together = Boolean(copying) && (!big || !mission);
   // Holes he can put anything in; his blocks go in there, and never through them.
@@ -639,6 +644,12 @@ export default function BlockBuilder({
     playSfx?.('chime');
     say(save.night ? SAY.day : SAY.night);
   };
+  // To the test track, with what is on his board or one of his creations.
+  const testDrive = ({ id, name, blocks: list, world: to }) => {
+    rest();
+    playSfx?.('pop');
+    setDriving({ id, name, vehicle: vehicleOf(list), beside: besideOf(shelfOf.onShelf(saved.current), HOUSES), world: to });
+  };
   const leave = () => {
     cancelNarration?.();
     stopGuide();
@@ -730,10 +741,21 @@ export default function BlockBuilder({
         {tool === 'off' && !going && blocks.length > (mission?.scene.length ?? 0) && !done && (
           <ClearAll clearing={clearing > 0} onClear={clear} />
         )}
-        {alive?.rides > 0 && !riding && (
+        {alive?.rides > 0 && !riding && !(copying && drives) && (
           <button type="button" className="bk-ride" aria-label="Ride inside" onClick={() => world.current?.ride()}>
             <SteeringWheel />
             <b aria-hidden="true">Ride</b>
+          </button>
+        )}
+        {drives && !riding && !picks.length && (!going || copying) && (
+          <button
+            type="button"
+            className="bk-ride is-drive"
+            aria-label="Test drive"
+            onClick={() => testDrive({ id: context, ...save.items[context], blocks })}
+          >
+            <Flag aria-hidden="true" />
+            <b aria-hidden="true">Drive</b>
           </button>
         )}
         {riding && (
@@ -864,6 +886,7 @@ export default function BlockBuilder({
             goTo(from, shelfOf.withOpen(from, id));
           }}
           onBegin={(list, to) => begin(list, true, to)}
+          onDrive={testDrive}
           onRoom={() => setFull(!shelfOf.hasRoom(saved.current))}
           onClose={() => {
             playSfx?.('tap');
@@ -881,6 +904,26 @@ export default function BlockBuilder({
         onCopy={(one) => startCopy(one)}
         onMission={(one) => startMission(one)}
       />
+      {driving && (
+        <BlockDrive
+          name={driving.name}
+          vehicle={driving.vehicle}
+          beside={driving.beside}
+          world={driving.world ?? place}
+          night={night}
+          playSfx={playSfx}
+          onDone={() =>
+            onCelebrate?.('You did it!', 1, 0, 'blockbuilder', {
+              quiet: true,
+              rewardToken: rewardClaimToken('blockbuilder', `drive-${driving.id}`),
+            })
+          }
+          onClose={() => {
+            setDriving(null);
+            playSfx?.('tap');
+          }}
+        />
+      )}
       <HandHint
         show={!touched && !home && !open && !box && (Boolean(glow) || !blocks.length)}
         mode="tap"

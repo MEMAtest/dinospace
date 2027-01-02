@@ -51,6 +51,19 @@ const bridge = () =>
     14,
     0.07,
   );
+// Half a ring that stands over a wheel.
+const fender = () =>
+  cut(
+    (s) => {
+      s.moveTo(-0.5, -0.5);
+      s.absellipse(0, -0.5, 0.5, 1, Math.PI, 0, true);
+      s.lineTo(0.41, -0.5);
+      s.absellipse(0, -0.5, 0.41, 0.82, 0, Math.PI, false);
+      s.closePath();
+    },
+    isLightDevice() ? 10 : 18,
+    0.03,
+  );
 // Wide and tall enough for a train. It runs along x.
 const tunnel = () => {
   const geo = cut((s) => {
@@ -135,6 +148,7 @@ export const SHAPES = {
   wedge,
   spike,
   bridge,
+  fender,
   tunnel,
   dome,
   bend,

@@ -17,6 +17,26 @@ export const KITS = Object.freeze([
   { id: 'dinos', word: 'Dinosaurs', show: 'trex', world: 'dino' },
 ]);
 
+// Everything for cars, diggers and rescue trucks.
+// rolls   a wheel: whatever stands on it can drive
+// front   has a front, and the vehicle goes that way (along +x when r is 0)
+export const CAR_PIECES = kit('cars', [
+  { id: 'tyre', word: 'Big wheel', fixed: 'black', rolls: true },
+  { id: 'tread', word: 'Tracks', fixed: 'black', rolls: true },
+  { id: 'cabin', word: 'Cabin', front: true },
+  { id: 'bonnet', word: 'Nose', front: true, works: 'lamp' },
+  { id: 'guard', word: 'Over wheel' },
+  { id: 'seat', word: 'Seat', front: true, bed: 0.42 },
+  { id: 'lights', word: 'Lights', fixed: 'yellow', front: true, works: 'lamp' },
+  { id: 'siren', word: 'Siren', fixed: 'blue' },
+  { id: 'aid', word: 'Rescue box', fixed: 'blue' },
+  { id: 'bars', word: 'Bars' },
+  { id: 'ladder', word: 'Ladder' },
+  { id: 'tank', word: 'Tank' },
+  { id: 'scoop', word: 'Digger', front: true },
+  { id: 'spoiler', word: 'Racing wing' },
+]);
+
 export const KIT_PIECES = [
   ...kit('castle', [
     { id: 'battle', word: 'Wall' },

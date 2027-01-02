@@ -1,6 +1,8 @@
 // Pure motion for "bring it to life": where each group is, `t` seconds in.
 // A pose moves a group about its own middle (cx, cz) on the grid.
 
+import { PIECE } from './blockCatalog.js';
+
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const ease = (v) => {
   const t = clamp(v, 0, 1);
@@ -15,14 +17,30 @@ export function extent(blocks, list) {
     x1 = Math.max(...xs) + 1,
     z0 = Math.min(...zs),
     z1 = Math.max(...zs) + 1;
-  return { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, wide: x1 - x0, deep: z1 - z0 };
+  const box = { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, wide: x1 - x0, deep: z1 - z0 },
+    way = frontOf(
+      list.map((i) => blocks[i]),
+      box,
+    );
+  return way === undefined ? box : { ...box, way };
 }
 
 // How far from the middle of the board something may fly.
 export const flyRadius = (size) => size * 0.5 + 2.5;
 
 // How far round its nose already is: its longer side, or the way it was put down (r).
-export const noseOf = (box) => (box.deep > box.wide ? Math.PI / 2 : 0) + ((box.r ?? 0) * Math.PI) / 2;
+// `way`: where its cabin looks (frontOf), in quarter turns.
+export const noseOf = (box) => ((box.way ?? (box.deep > box.wide ? 1 : 0) + (box.r ?? 0)) * Math.PI) / 2;
+
+// Which way a vehicle looks: as most of its pieces with a front do, as long as that is along its longer side.
+export function frontOf(blocks, { wide, deep }) {
+  const votes = [0, 0, 0, 0];
+  for (const b of blocks) if (PIECE[b.k].front && (wide === deep || wide > deep === (b.r % 2 === 0))) votes[b.r % 4] += 1;
+  const most = Math.max(...votes);
+  return most ? votes.indexOf(most) : undefined;
+}
+// Which way its wheels stand.
+export const axleOf = (box) => (box.way ?? (box.deep > box.wide ? 1 : 0) + (box.r ?? 0)) % 4;
 
 // Which way to turn something so its nose (its longer side) points along (dx, dz).
 export function headingTurn(box, dx, dz) {

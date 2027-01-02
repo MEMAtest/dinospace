@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Camera, Copy, Dices, Hammer, Heart, ListRestart, LogOut, Play, Square, Trash2 } from 'lucide-react';
+import { ArrowLeft, Camera, Copy, Dices, Flag, Hammer, Heart, ListRestart, LogOut, Play, Square, Trash2 } from 'lucide-react';
 import { getPlayer } from '../../../../data/players.js';
 import { SteeringWheel, Tool } from './BlockTools.jsx';
 import { tileArt, worldArt, WORLDS } from './blockCatalog.js';
 import { centred } from './blockPlans.js';
 import { stages } from './blockNames.js';
 import { useBlockWorld } from './useBlockWorld.js';
+import { vehicleOf } from './driveTrack.js';
 
 const NOISES = { board: 'pop', off: 'pop', slide: 'swish', bounce: 'boing', hello: 'chime', picked: 'chime', sent: 'sparkle' };
 const QUIET = { empty: [], turntable: { turntable: true } };
@@ -27,6 +28,7 @@ export default function BlockViewer({
   onPhoto,
   onBin,
   onArm,
+  onDrive, // (): takes it to the test track
 }) {
   const host = useRef(null),
     act = useRef({}),
@@ -81,6 +83,7 @@ export default function BlockViewer({
     const urls = grew.length > 1 ? world.current?.pictures(grew, 200) : null;
     if (urls) queueMicrotask(() => setPics(urls));
   }, [world, grew]);
+  const drives = useMemo(() => Boolean(vehicleOf(item.blocks)), [item.blocks]);
   const inStudio = Boolean(studio);
   useEffect(() => {
     world.current?.setBare(inStudio);
@@ -227,6 +230,19 @@ export default function BlockViewer({
             {alive ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
             <b>{alive ? 'Stop' : 'Play with it'}</b>
           </button>
+          {drives && (
+            <button
+              type="button"
+              className="bv-play is-drive"
+              onClick={() => {
+                still();
+                onDrive();
+              }}
+            >
+              <Flag aria-hidden="true" />
+              <b>Test drive</b>
+            </button>
+          )}
           <div className="bv-small">
             <button
               type="button"

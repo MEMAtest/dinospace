@@ -37,7 +37,9 @@ export function createCrowd(parent, { ghost = false, shadows = false, plain = fa
   for (const [name, make] of Object.entries(SHAPES)) {
     const geometry = make(plain);
     const vertexColors = Boolean(geometry.attributes.color);
-    const material = BRIGHT.has(name) ? new THREE.MeshBasicMaterial(look(name)) : new THREE.MeshPhongMaterial({ specular: '#3a3a3a', shininess: 38, vertexColors, ...look(name) }); // shiny, like a real brick
+    const material = BRIGHT.has(name)
+      ? new THREE.MeshBasicMaterial(look(name))
+      : new THREE.MeshPhongMaterial({ specular: '#3a3a3a', shininess: 38, vertexColors, ...look(name) }); // shiny, like a real brick
     geometries.push(geometry);
     materials.push(material);
     meshes[name] = makeMesh(geometry, material, name, 32);
@@ -153,6 +155,8 @@ export function createCrowd(parent, { ghost = false, shadows = false, plain = fa
     } else if (how === 'red' && m?.red !== true) colour.multiplyScalar(0.3);
     else if (how === 'green' && m?.red === true) colour.multiplyScalar(0.3);
     else if (how === 'screen' && m?.screen) colour.setHSL((m.screen * 0.15) % 1, 0.75, 0.62);
+    else if (how?.startsWith('blink'))
+      colour.multiplyScalar(m?.time && Math.floor(m.time * 4) % 2 !== Number(how.slice(5)) ? 0.4 : 1);
     else if (how === 'twinkle' && m?.time) colour.multiplyScalar(0.55 + 0.45 * Math.sin(m.time * 3 + part[2] * 9));
   }
 

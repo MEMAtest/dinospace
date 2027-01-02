@@ -15,7 +15,7 @@ export function kindOf(blocks) {
   if (blocks.length >= A_LOT || (lines >= 6 && built.length - rides >= 3)) return 'world';
   if (!built.length) return lines ? 'world' : 'building';
   const made = built.filter((b) => !PIECE[b.k].friend && !PIECE[b.k].loose).length;
-  if (built.some((b) => BEASTS.has(b.k)) && !built.some((b) => b.k === 'wheel' || b.k === 'jet' || b.k === 'prop'))
+  if (built.some((b) => BEASTS.has(b.k)) && !built.some((b) => PIECE[b.k].rolls || b.k === 'jet' || b.k === 'prop'))
     return 'creature';
   if (rides && rides * 3 >= made) return 'vehicle';
   // The biggest thing on the board says what it is.
@@ -28,6 +28,8 @@ export function kindOf(blocks) {
 const mix = (firsts, seconds) => firsts.flatMap((one) => seconds.map((two) => `${one} ${two}`));
 const NAMES = {
   drive: mix(['Rescue', 'Super', 'Turbo', 'Rocky', 'Mighty'], ['Rover', 'Racer', 'Truck']),
+  dig: mix(['Mighty', 'Muddy', 'Busy', 'Giant', 'Super'], ['Digger', 'Scooper', 'Bulldozer']),
+  help: mix(['Rescue', 'Brave', 'Speedy', 'Mighty', 'Super'], ['Rover', 'Helper', 'Truck']),
   fly: mix(['Sky', 'Star', 'Cloud', 'Comet', 'Moon'], ['Glider', 'Hopper', 'Flyer']),
   sail: mix(['Wave', 'Ocean', 'Splash', 'Coral'], ['Rider', 'Boat', 'Explorer']),
   building: mix(['Little', 'Sunny', 'Secret', 'Giant', 'Cosy'], ['House', 'Home', 'Hideout']),
@@ -43,15 +45,21 @@ export const isName = (name) => ALL.has(name);
 
 // The names that suit it.
 export function namesFor({ blocks, world }) {
-  const kind = kindOf(blocks);
+  const kind = kindOf(blocks),
+    has = (...kinds) => blocks.filter((b) => kinds.includes(b.k)).length;
   if (kind === 'vehicle') {
     const acts = new Set(groups(blocks).map((g) => g.act));
     if (acts.has('fly') || acts.has('hover')) return NAMES.fly;
-    return acts.has('sail') || blocks.some((b) => b.k === 'boat') ? NAMES.sail : NAMES.drive;
+    return acts.has('sail') || blocks.some((b) => b.k === 'boat')
+      ? NAMES.sail
+      : has('scoop')
+        ? NAMES.dig
+        : has('siren', 'aid', 'ladder')
+          ? NAMES.help
+          : NAMES.drive;
   }
   if (kind !== 'building') return NAMES[kind];
-  const has = (...kinds) => blocks.filter((b) => kinds.includes(b.k)).length,
-    wide = (way) => Math.max(...blocks.map((b) => b[way])) - Math.min(...blocks.map((b) => b[way])) + 1;
+  const wide = (way) => Math.max(...blocks.map((b) => b[way])) - Math.min(...blocks.map((b) => b[way])) + 1;
   if (has('turret', 'battle', 'gate', 'throne')) return NAMES.castle;
   if (has('arch') >= 2 && !has('door')) return NAMES.bridge;
   if (wide('y') > Math.max(wide('x'), wide('z'))) return NAMES.tower;

@@ -3,7 +3,7 @@
 import { PIECE, PIECES } from './blockCatalog.js';
 import { createFolk } from './blockFolk.js';
 import { POP } from './blockPop.js';
-import { extent, fly, flyRadius, guided, hoverer, noseOf, wanderer } from './blockLife.js';
+import { axleOf, extent, fly, flyRadius, guided, hoverer, noseOf, wanderer } from './blockLife.js';
 import { groups } from './blockLogic.js';
 import { createOutline } from './blockOutline.js';
 import { createRides, loadOn } from './blockRides.js';
@@ -293,11 +293,11 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, eager, r
       if (b.k === 'swing') return { ...(actor ? { pose: actor.pose, box: actor.box } : {}), swing: folk.swing(i) };
       if (!actor && !one && !PIECE[b.k].loose && b.k !== 'tv' && b.k !== 'prop') return null;
       const out = actor ? { pose: actor.pose, box: actor.box } : {};
-      if (actor?.act === 'drive' && b.k === 'wheel') out.quarter = actor.box.deep > actor.box.wide ? 1 : 0;
+      if (actor?.act === 'drive' && PIECE[b.k].rolls) out.quarter = axleOf(actor.box);
       if (actor?.act === 'ride') {
         out.roll = actor.car.rolled;
         if (b.k === 'engine') out.puff = (actor.car.train?.moving ?? 0) > 0.3 ? clock + 0.01 : 0;
-      } else if (actor?.act === 'drive' && (b.k === 'wheel' || PIECE[b.k].rides))
+      } else if (actor?.act === 'drive' && (PIECE[b.k].rolls || PIECE[b.k].rides))
         out.roll = actor.guide ? (actor.rolled ?? 0) : -clock * 7;
       const { works } = PIECE[b.k];
       out.time = clock + 0.01;

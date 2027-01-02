@@ -26,6 +26,7 @@ export default function BlockCreations({
   onOpen, // (id): goes on building it
   onBegin, // (blocks, world): a new one that starts with these
   onRoom, // there is room again
+  onDrive, // (item): takes it to the test track
   onClose,
 }) {
   const [owner, setOwner] = useState(playerId);
@@ -120,6 +121,7 @@ export default function BlockCreations({
         }}
         onBin={() => gone(looking)}
         onArm={arm}
+        onDrive={() => onDrive({ id: `${owner}-${looking}`, ...item })}
       />
     );
   }
