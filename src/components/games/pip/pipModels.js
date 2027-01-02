@@ -1,35 +1,40 @@
 // Pip, his friend Pop, and everything that stands on the boards. All of it looks towards +x.
-import { ExtrudeGeometry, Group, Shape } from 'three';
+import { ExtrudeGeometry, Group, Shape, TorusGeometry } from 'three';
 import { TAU } from '../worldquest/questKit.js';
 import { starShape } from '../../little/games/train/trainModels.js';
 
 export const LOOKS = Object.freeze({
-  pip: { main: '#38cfe0', shell: '#f2f6ff', light: '#6df3ff', top: '#ff5d8f' },
+  pip: { main: '#3a4677', shell: '#f7eddc', light: '#6fd0ff', top: '#ffb21f' },
   pop: { main: '#ff9d2e', shell: '#fff5e6', light: '#ffe27a', top: '#8a5cff' },
 });
-// The robot without anything on its head. Arms and wheels move by themselves.
+// Pip: a round cream and navy robot with a dark face screen, smiling blue eyes and fat wheels.
+// Without anything on its head; arms and wheels move by themselves.
 export function buildBot(k, who) {
   const { main, shell, light } = LOOKS[who],
     g = new Group();
-  k.egg(g, shell, [0, 0.5, 0], [0.62, 0.62, 0.62]);
-  k.egg(g, main, [0.24, 0.5, 0], [0.18, 0.28, 0.32]);
-  k.egg(g, shell, [0, 1.08, 0], [0.86, 0.72, 0.92]);
-  k.egg(g, '#1d2a55', [0.19, 1.08, 0], [0.6, 0.5, 0.72]);
+  k.box(g, 0.66, 0.46, 0.6, shell, 0, 0.47, 0, 0.22);
+  k.box(g, 0.1, 0.22, 0.3, main, 0.31, 0.46, 0, 0.05);
+  k.ball(g, 0.055, '#ffc53a', 0.37, 0.47, 0);
+  k.drum(g, 0.2, 0.22, 0.12, main, 0, 0.72, 0, 20);
+  k.box(g, 0.76, 0.66, 0.92, shell, -0.02, 1.08, 0, 0.3);
+  k.box(g, 0.16, 0.46, 0.7, '#161d42', 0.33, 1.08, 0, 0.14);
   for (const s of [-1, 1]) {
-    k.egg(g, k.paint(light, true), [0.465, 1.13, s * 0.145], [0.08, 0.19, 0.14]);
-    k.drum(g, 0.12, 0.12, 0.12, main, 0, 1.1, s * 0.47, 14).rotation.x = Math.PI / 2;
-    const arm = k.part(g, [0, 0.66, s * 0.31], null);
+    // Two happy eyes, like ^ ^.
+    const eye = k.put(g, k.shape('pip-eye', () => new TorusGeometry(0.085, 0.028, 8, 18, Math.PI)), k.paint(light, true), 0.425, 1.09, s * 0.16);
+    eye.rotation.y = Math.PI / 2;
+    k.drum(g, 0.17, 0.17, 0.12, main, -0.02, 1.08, s * 0.49, 22).rotation.x = Math.PI / 2;
+    k.drum(g, 0.08, 0.08, 0.14, shell, -0.02, 1.08, s * 0.5, 18).rotation.x = Math.PI / 2;
+    const arm = k.part(g, [0, 0.58, s * 0.31], null);
     arm.userData.arm = s;
-    k.limb(arm, '#aab6d6', [0, 0, 0], [0.07, -0.12, s * 0.19], 0.06);
-    k.ball(arm, 0.095, main, 0.09, -0.17, s * 0.26);
-    const wheel = k.part(g, [0, 0.22, s * 0.3], null);
-    wheel.userData.roll = 0.22;
-    k.drum(wheel, 0.22, 0.22, 0.17, '#2b3252', 0, 0, 0, 20).rotation.x = Math.PI / 2;
-    k.drum(wheel, 0.12, 0.12, 0.19, main, 0, 0, 0, 14).rotation.x = Math.PI / 2;
-    k.box(wheel, 0.36, 0.06, 0.18, '#ffffff', 0, 0, 0, 0.01);
+    k.limb(arm, shell, [0, 0, 0], [0.08, -0.12, s * 0.13], 0.07);
+    k.ball(arm, 0.09, main, 0.1, -0.16, s * 0.17);
+    const wheel = k.part(g, [0, 0.24, s * 0.36], null);
+    wheel.userData.roll = 0.24;
+    k.drum(wheel, 0.24, 0.24, 0.2, '#29315a', 0, 0, 0, 26).rotation.x = Math.PI / 2;
+    k.drum(wheel, 0.13, 0.13, 0.23, shell, 0, 0, 0, 20).rotation.x = Math.PI / 2;
+    k.drum(wheel, 0.055, 0.055, 0.26, main, 0, 0, 0, 14).rotation.x = Math.PI / 2;
+    k.box(wheel, 0.3, 0.05, 0.215, main, 0, 0, 0, 0.01);
   }
-  const grin = k.smile(g, 0.075, 0.49, 0.98);
-  grin.material = k.paint(light, true);
   return g;
 }
 // What he wears. The first one is his own aerial; each machine that runs gives him another.

@@ -20,6 +20,9 @@ export const SAY = Object.freeze({
   mazeDone: 'Your maze works! Now your brother can try it!',
   mazeOther: 'Your brother made this maze! Can you do it?',
   mazeWon: 'You did your brother’s maze!',
+  night: 'It is night time. Lights on!',
+  star: 'Drive to the star!',
+  hiding: 'Somebody is hiding!',
 });
 export const IDEA = Object.freeze({
   signs: 'Touch the arrows to turn them. Show Pip the way, then press go!',

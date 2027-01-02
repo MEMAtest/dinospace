@@ -4,7 +4,10 @@ import { CircleGeometry, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { bake } from '../../little/games/train/trainModels.js';
 import { smooth } from '../dinos/stage.js';
 import { BLOCKS, HATS, HAT_BUILD, buildBattery, buildBot, buildPlug, buildRing, buildSign } from './pipModels.js';
-import { colOf, isGround, rowOf } from './pipRules.js';
+
+const rowOf = (p, c) => Math.floor(c / p.w),
+  colOf = (p, c) => c % p.w,
+  isGround = (p, c) => p.cells[c] === '.';
 
 export const CELL = 2,
   DRY = 0.55; // how high the blocks stand out of the sea

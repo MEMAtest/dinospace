@@ -34,7 +34,7 @@ test('A joined instruction plays sentence by sentence, never half of it', () => 
 });
 
 test('Only the child’s own story uses the device voice directly', () => {
-  for (const file of ['components/games/dinos/useTalk.js', 'components/games/dinopark/DinoPark.jsx', 'components/games/dinorescue/DinoRescue.jsx', 'components/games/pip/CodeCadets.jsx', 'components/games/pip/pipGame.js']) {
+  for (const file of ['components/games/dinos/useTalk.js', 'components/games/dinopark/DinoPark.jsx', 'components/games/dinorescue/DinoRescue.jsx', 'components/games/pip/CodeCadets.jsx', 'components/games/pip/cadetPlay.js']) {
     assert.doesNotMatch(readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8'), /SpeechSynthesisUtterance/);
   }
 });

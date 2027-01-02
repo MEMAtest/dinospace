@@ -1,57 +1,375 @@
-.pi-game {
-  --gap: clamp(8px, 1.6vmin, 16px);
-  --big: clamp(58px, 12vmin, 100px);
-  --key: clamp(58px, min(15.5vmin, 13vh), 112px);
-  --card: clamp(46px, 11vmin, 88px);
+/* Code Cadets: cream panels, navy rounded words, lilac cards and one big purple Run. */
+.cc-game {
+  --navy: #2b2a5e;
+  --cream: #fbf3e8;
+  --paper: #fffaf3;
+  --lilac: #e4dcf6;
+  --lilac-edge: #c7b9ea;
+  --purple: #8264c6;
+  --amber: #f0a012;
+  --gap: clamp(6px, 1.4vmin, 14px);
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
   height: 100dvh;
-  background: #37b6e6;
-  color: #24305c;
   overflow: hidden;
+  background: #efe4d6;
+  color: var(--navy);
+  font-weight: 800;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.pi-game button {
+.discovery-game-content > div.cc-game[data-board-focus] {
+  min-height: 0;
+  height: 100dvh;
+}
+.cc-game button {
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  color: var(--navy);
+  font-weight: 800;
 }
-.pi-game button:focus-visible,
-.pi-stage:focus-visible {
-  outline: 5px solid #facc15;
-  outline-offset: -3px;
+.cc-game .game-back-button {
+  background: var(--paper);
+  border: 0;
+  border-radius: 22px;
+  box-shadow:
+    0 3px 0 #ddccbf,
+    0 4px 10px #6b55401f;
+  text-shadow: none;
 }
-.pi-game .little-focus-header {
-  max-width: none;
+.cc-game button:focus-visible {
+  outline: 4px solid var(--amber);
+  outline-offset: 1px;
 }
-.pi-round {
+.cc-game button:not(:disabled):active {
+  scale: 0.95;
+}
+.cc-game img {
+  pointer-events: none;
+}
+.cc-screen,
+.cc-islands,
+.cc-home {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.cc-icon {
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+}
+
+/* ---- the top bar ---------------------------------------------------------------------------------------- */
+.cc-game .cc-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: clamp(8px, 1.6vw, 20px);
+  margin: 0;
+  padding: 6px clamp(8px, 1.4vw, 18px);
+  background: var(--cream);
+  border-radius: 0 0 22px 22px;
+  box-shadow: 0 3px 10px #6b55401f;
+  position: relative;
+  z-index: 20;
+}
+.cc-top h1 {
+  margin: 0;
+  font-size: clamp(16px, 3.2vmin, 27px);
+  font-weight: 900;
+  white-space: nowrap;
+  color: var(--navy);
+}
+.cc-mode {
+  margin: 0;
+  padding: 0.3em 1em;
+  border-radius: 999px;
+  background: var(--lilac);
+  font-size: clamp(15px, 2.8vmin, 23px);
+  white-space: nowrap;
+}
+.cc-top-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.cc-game .cc-round {
   display: grid;
   place-items: center;
   width: 48px;
   height: 48px;
   flex: none;
-  margin-left: auto;
-  border-radius: 50%;
+  border-radius: 16px;
   background: #fff;
-  border: 2px solid #cfdcf5;
+  border: 2px solid #eadfd0;
+  box-shadow: 0 3px 0 #e3d6c6;
 }
-.pi-words {
+.cc-round .cc-icon {
+  width: 26px;
+  height: 26px;
+}
+.cc-dots {
+  display: flex;
+  align-items: center;
+  margin: 0 6px 0 0;
+  font-size: clamp(14px, 2.4vmin, 19px);
+  white-space: nowrap;
+}
+.cc-dots i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid #8b86ac;
+  background: var(--paper);
+  font-style: normal;
+  font-size: 15px;
+}
+.cc-dots i + i {
+  margin-left: 16px;
+  position: relative;
+}
+.cc-dots i + i::before {
+  content: '';
+  position: absolute;
+  right: calc(100% + 3px);
+  top: calc(50% - 1.5px);
+  width: 13px;
+  height: 3px;
+  background: #8b86ac;
+}
+.cc-dots i[data-done] {
+  background: #ffc93a;
+  border-color: #ffc93a;
+}
+.cc-dots i[data-now]:not([data-done]) {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
+}
+.cc-dots .cc-icon {
+  width: 18px;
+  height: 18px;
+}
+.cc-dots span {
+  margin-left: 12px;
+}
+.cc-words {
   margin: 0;
-  padding: 6px 14px;
-  min-height: 38px;
+  padding: 4px 12px;
   background: #fffef6;
   text-align: center;
-  font-size: clamp(17px, 3vmin, 24px);
-  font-weight: 700;
+  font-size: 18px;
 }
-.pi-stage {
+@media (max-width: 1000px) {
+  .cc-brand,
+  .cc-brand-dash {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .cc-top:has(.cc-mode) h1 {
+    display: none;
+  }
+  .cc-dots i {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+  }
+  .cc-dots i + i {
+    margin-left: 10px;
+  }
+  .cc-dots i + i::before {
+    width: 7px;
+  }
+}
+@media (max-width: 700px) {
+  .cc-top h1,
+  .cc-dots span {
+    display: none;
+  }
+}
+
+/* ---- the first screen ----------------------------------------------------------------------------------- */
+.cc-modes {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  padding: calc(var(--gap) * 1.6) var(--gap) var(--gap);
+}
+.cc-game .cc-tile {
+  --tone: #8fa3cc;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px;
+  border: 0;
+  border-radius: 30px;
+  background: var(--paper);
+  box-shadow:
+    0 6px 0 #ddcfbd,
+    0 12px 24px #6b554026;
+}
+.cc-tile[data-tone='purple'] {
+  --tone: #b6a2e4;
+}
+.cc-tile[data-tone='amber'] {
+  --tone: #f2c27a;
+}
+.cc-tile[data-tone='teal'] {
+  --tone: #8cc7c0;
+}
+.cc-tile-art {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 35%, #fff 0%, var(--tone) 130%);
+}
+.cc-tile-art img {
+  width: 96%;
+  height: 100%;
+  object-fit: contain;
+  scale: 1.14;
+}
+.cc-tile-name {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 10px;
+  font-size: clamp(17px, 3vmin, 27px);
+  font-weight: 900;
+  line-height: 1.1;
+}
+.cc-tile-name i {
+  display: grid;
+  place-items: center;
+  width: clamp(46px, 9vmin, 72px);
+  aspect-ratio: 1;
+  border-radius: 22px;
+  background: var(--lilac);
+  box-shadow: 0 4px 0 var(--lilac-edge);
+}
+.cc-tile-name i .cc-icon {
+  width: 60%;
+  height: 60%;
+}
+.cc-tile-stars {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px 3px 6px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 18px;
+}
+.cc-tile-stars .cc-icon {
+  color: #ffc12e;
+}
+.cc-more {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  gap: var(--gap);
+  padding: var(--gap) var(--gap) calc(var(--gap) + 8px);
+}
+.cc-game .cc-more button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(340px, 47%);
+  height: clamp(76px, 15vmin, 118px);
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: 0 5px 0 #ddcfbd;
+  font-size: clamp(17px, 2.8vmin, 24px);
+  text-align: left;
+}
+.cc-more img {
+  height: 100%;
+  aspect-ratio: 1;
+}
+.cc-more small {
+  display: block;
+  font-size: 0.7em;
+  color: #6f6a94;
+}
+@media (orientation: portrait) {
+  .cc-modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+  }
+}
+
+/* ---- choosing a creation --------------------------------------------------------------------------------- */
+.cc-picker h2 {
+  margin: var(--gap) 0 0;
+  text-align: center;
+  font-size: clamp(20px, 4vmin, 34px);
+  font-weight: 900;
+}
+.cc-builds {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: calc(var(--gap) * 1.3);
+  padding: var(--gap) calc(var(--gap) * 2) calc(var(--gap) * 2.5);
+}
+.cc-builds[data-n='4'] {
+  grid-template-rows: minmax(0, 420px);
+  align-content: center;
+}
+.cc-game .cc-tile[aria-pressed='true'] {
+  outline: 5px solid var(--purple);
+}
+.cc-tile-build .cc-tile-art {
+  gap: 4px;
+  background: var(--lilac);
+}
+.cc-tile-build .cc-tile-art .cc-icon {
+  width: 36%;
+  height: auto;
+}
+@media (orientation: portrait) {
+  .cc-builds,
+  .cc-builds[data-n='4'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    grid-auto-rows: minmax(0, 420px);
+    align-content: center;
+  }
+}
+
+/* ---- the islands ---------------------------------------------------------------------------------------- */
+.cc-sea {
   position: relative;
   flex: 1;
   min-height: 0;
   overflow: hidden;
   touch-action: none;
-  outline: none;
+  background: #37b6e6;
 }
 .pi-canvas {
   position: absolute;
@@ -60,62 +378,16 @@
   height: 100%;
   display: block;
 }
-.pi-mark {
-  position: absolute;
-  width: 2px;
-  height: 2px;
-  pointer-events: none;
-}
-.pi-game .pi-ask {
-  position: absolute;
-  left: var(--gap);
-  top: var(--gap);
-  display: grid;
-  place-items: center;
-  width: var(--big);
-  height: var(--big);
-  border-radius: 28%;
-  background: #fffef6;
-  border: clamp(4px, 0.8vmin, 7px) solid #facc15;
-  box-shadow: 0 5px 14px #0003;
-  z-index: 3;
-}
-.pi-ask span {
-  font-size: calc(var(--big) * 0.52);
-  line-height: 1;
-}
-.pi-ask svg {
-  position: absolute;
-  right: -8px;
-  bottom: -8px;
-  width: 26px;
-  height: 26px;
-  padding: 4px;
-  border-radius: 50%;
-  background: #2f7df0;
-  color: #fff;
-}
-/* The islands: the whole island is the button. */
-.pi-game .pi-isle {
+.cc-game .pi-isle {
   position: absolute;
   padding: 0;
   background: none;
   border: 0;
   border-radius: 32px;
 }
-.pi-isle[data-next]::after {
-  content: '';
+.cc-game .pi-hat {
   position: absolute;
-  inset: auto 4% 0;
-  height: 42%;
-  border-radius: 50%;
-  border: clamp(4px, 0.9vmin, 8px) solid #ffe14d;
-  box-shadow: 0 0 18px #ffe14d;
-  animation: pi-beat 1.4s ease-in-out infinite;
-}
-.pi-game .pi-hat {
-  position: absolute;
-  width: max(48px, 9vmin);
+  width: max(52px, 9vmin);
   aspect-ratio: 1;
   translate: -50% -50%;
   padding: 0;
@@ -124,412 +396,39 @@
   border-radius: 50%;
   z-index: 2;
 }
-
-/* ---- the cards ---- */
-.pi-strip {
-  position: absolute;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-content: flex-end;
-  gap: clamp(5px, 1vmin, 10px);
-  padding: 8px 10px;
-  border-radius: 24px;
-  background: #24305ccc;
-  border: 3px solid #ffffff88;
-  z-index: 3;
-}
-.pi-strip[data-loop] {
-  border: 4px dashed #ffe14d;
-  border-radius: 40px;
-}
-.pi-gap,
-.pi-game .pi-card,
-.pi-loop {
-  position: relative;
+.cc-game .cc-next-go {
   display: grid;
+  flex: none;
   place-items: center;
-  width: var(--card);
-  height: var(--card);
-  border-radius: 24%;
-}
-.pi-gap {
-  border: 3px dashed #ffffff77;
-}
-.pi-gap[data-next] {
-  border-color: #ffe14d;
-  background: #ffe14d22;
-}
-.pi-game .pi-card,
-.pi-game .pi-key {
-  background: var(--tone, #8a5cff);
-  color: #fff;
-  border: clamp(2px, 0.5vmin, 4px) solid #fff;
-  box-shadow: 0 4px 0 #0003;
-  padding: 0;
-}
-.pi-game [data-tone='up'],
-.pi-game [data-tone='step'] {
-  --tone: #8a5cff;
-}
-.pi-game [data-tone='right'],
-.pi-game [data-tone='rt'] {
-  --tone: #0f9f8f;
-}
-.pi-game [data-tone='down'] {
-  --tone: #2f9e44;
-}
-.pi-game [data-tone='left'],
-.pi-game [data-tone='lt'] {
-  --tone: #e8720c;
-}
-.pi-card svg {
-  width: 74%;
-  height: 74%;
-  pointer-events: none;
-}
-.pi-card b {
-  position: absolute;
-  right: -5px;
-  bottom: -7px;
-  min-width: 46%;
-  padding: 1px 4px 2px;
-  border-radius: 99px;
-  background: #fff;
-  color: #24305c;
-  font-size: calc(var(--card) * 0.38);
-  line-height: 1.05;
-}
-.pi-card i {
-  position: absolute;
-  right: -9px;
-  top: -11px;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
+  width: clamp(80px, 15vmin, 124px);
+  aspect-ratio: 1;
+  border: 5px solid #fff;
   border-radius: 50%;
-  background: #e5484d;
-  border: 2px solid #fff;
-  font: 800 21px/1 system-ui;
-}
-.pi-card[data-now] {
-  outline: 4px solid #ffe14d;
-}
-.pi-game .pi-card[data-pick] {
-  outline: 4px solid #ffe14d;
-  translate: 0 -7px;
-}
-.pi-game .pi-card[data-lit] {
-  scale: 1.16;
-  outline: 5px solid #fff;
-  box-shadow: 0 0 20px #fff;
-  z-index: 1;
-}
-.pi-game .pi-card[data-bad] {
-  outline: 5px solid #ff3b46;
-  background: #e5484d;
-  animation: pi-no 0.45s 2;
-}
-.pi-loop {
-  color: #ffe14d;
-}
-.pi-loop svg {
-  width: 78%;
-}
-.pi-loop[data-on] svg {
-  animation: pi-spin 1.6s linear infinite;
-}
-
-/* ---- the arrows, the numbers and go ---- */
-.pi-tray {
-  position: absolute;
-  inset: auto 0 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: clamp(6px, 1.4vmin, 14px);
-  padding: 6px 8px max(12px, env(safe-area-inset-bottom));
-  z-index: 3;
-}
-.pi-tray[data-off] {
-  visibility: hidden;
-}
-.pi-keys {
-  display: flex;
-  gap: clamp(5px, 1.2vmin, 12px);
-}
-.pi-game .pi-key {
-  display: grid;
-  place-items: center;
-  width: var(--key);
-  height: var(--key);
-  border-radius: 26%;
-  border-width: clamp(3px, 0.6vmin, 5px);
+  background: var(--purple);
+  color: #fff;
   box-shadow:
-    0 5px 0 #0003,
-    0 9px 16px #0002;
-  touch-action: none;
+    0 6px 0 #5a3f9b,
+    0 10px 22px #0004;
+  animation: cc-beat 1.4s ease-in-out infinite;
 }
-.pi-key svg {
-  width: 72%;
-  height: 72%;
-  pointer-events: none;
-}
-.pi-game .pi-spring {
-  --tone: #e5388a;
-}
-.pi-game .pi-spring[aria-pressed='true'] {
-  outline: 5px solid #ffe14d;
-  scale: 1.06;
-}
-.pi-tray[data-nudge] .pi-key {
-  animation: pi-beat 0.6s 2;
-}
-.pi-numbers {
-  display: flex;
-  gap: 6px;
-}
-.pi-numbers button {
-  width: clamp(44px, 10.5vmin, 76px);
-  aspect-ratio: 1;
-  border-radius: 26%;
-  background: #fffef6;
-  border: 3px solid #ffc52e;
-  box-shadow: 0 4px 0 #b97f0a;
-  font-size: clamp(24px, 6vmin, 44px);
-  font-weight: 800;
-  line-height: 1;
-}
-.pi-numbers button:disabled {
-  opacity: 0.45;
-}
-.pi-pens {
-  display: grid;
-  grid-template-columns: repeat(6, auto);
-  gap: 6px;
-}
-.pi-pens button,
-.pi-game .pi-mate {
-  display: grid;
-  place-items: center;
-  width: clamp(50px, 13.5vmin, 98px);
-  aspect-ratio: 1;
-  padding: 3px;
-  border-radius: 24%;
-  background: #fffef6;
-  border: 4px solid #fff;
-  box-shadow: 0 5px 12px #0003;
-  overflow: hidden;
-}
-.pi-pens button[aria-pressed='true'] {
-  border-color: #22c55e;
-  background: #e2ffd9;
-}
-.pi-pens img,
-.pi-mate img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
-.pi-mate img {
-  transform: scale(1.9);
-  transform-origin: 50% 4%;
-}
-.pi-mate svg {
+.cc-next-go .cc-icon {
   width: 60%;
   height: 60%;
 }
-.pi-do {
-  display: flex;
-  align-items: center;
-  gap: clamp(8px, 2vmin, 18px);
-}
-.pi-game .pi-play,
-.pi-game .pi-go {
-  display: grid;
-  place-items: center;
-  width: calc(var(--key) * 1.12);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #22c55e;
-  border: clamp(4px, 0.8vmin, 7px) solid #fff;
-  color: #fff;
-  box-shadow:
-    0 6px 0 #15803d,
-    0 11px 20px #0003;
-}
-.pi-play[data-stop] {
-  background: #e5484d;
-  box-shadow: 0 6px 0 #a02c30;
-}
-.pi-play:disabled {
-  opacity: 0.5;
-}
-.pi-play svg {
-  width: 52%;
-  height: 52%;
-  fill: currentColor;
-}
-.pi-play:not([data-stop]) svg {
-  translate: 7% 0;
-}
-.pi-game .pi-go {
+.cc-game .cc-sea-go {
   position: absolute;
-  right: clamp(14px, 3vw, 44px);
-  bottom: clamp(14px, 4vmin, 44px);
-  width: clamp(92px, 21vmin, 160px);
-  animation: pi-beat 1.4s ease-in-out infinite;
+  right: 28px;
+  bottom: 28px;
   z-index: 4;
 }
-.pi-go svg {
-  width: 62%;
-  height: 62%;
-  stroke-width: 3.5;
-}
-.pi-game button:active {
-  scale: 0.95;
-}
-.pi-broken {
-  position: absolute;
-  inset: 30% 10% auto;
-  padding: 24px;
-  border-radius: 24px;
-  background: #fff;
-  text-align: center;
-  font-size: 22px;
-  z-index: 4;
-}
-
-/* Upright: the strip lies above the arrows. */
-@media (orientation: portrait) {
-  .pi-foot {
-    position: absolute;
-    inset: auto 0 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: clamp(6px, 1.4vmin, 14px);
-    pointer-events: none;
-    z-index: 3;
-  }
-  .pi-foot > * {
-    position: static;
-    pointer-events: auto;
-  }
-  .pi-strip {
-    max-width: calc(100% - 12px);
-  }
-  .pi-strip[data-many]:not([data-loop]) {
-    --card: clamp(36px, calc((100vw - 84px) / 7), 88px);
-    padding-inline: 7px;
-  }
-  .pi-game {
-    --key: clamp(56px, 15.5vmin, 118px);
-  }
-  .pi-game[data-kit='jump'] {
-    --key: clamp(50px, 14vmin, 104px);
-  }
-  .pi-game[data-kit='signs'] {
-    --key: clamp(84px, 21vmin, 140px);
-  }
-  .pi-numbers {
-    order: -1;
-    width: 100%;
-    justify-content: center;
-  }
-  .pi-pens {
-    width: 100%;
-    justify-content: center;
-  }
-}
-/* On its side: the arrows are a cross on the right, the strip lies along the bottom. */
-@media (orientation: landscape) {
-  .pi-game .pi-tray {
-    inset: 0 0 0 auto;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    justify-content: center;
-    padding: 6px var(--gap) 6px 6px;
-  }
-  .pi-keys {
-    display: grid;
-    grid-template-columns: repeat(3, var(--key));
-  }
-  .pi-key[data-key='up'],
-  .pi-key[data-key='step'] {
-    grid-area: 1 / 2;
-  }
-  .pi-key[data-key='left'],
-  .pi-key[data-key='lt'] {
-    grid-area: 2 / 1;
-  }
-  .pi-key[data-key='down'] {
-    grid-area: 2 / 2;
-  }
-  .pi-key[data-key='right'],
-  .pi-key[data-key='rt'] {
-    grid-area: 2 / 3;
-  }
-  .pi-key[data-key='spring'] {
-    grid-area: 1 / 1;
-  }
-  .pi-pens {
-    grid-template-columns: repeat(2, auto);
-  }
-  .pi-game[data-kit='signs'] {
-    --key: clamp(84px, 21vmin, 140px);
-  }
-  .pi-strip {
-    left: var(--gap);
-    bottom: var(--gap);
-    max-width: calc(100% - 3 * var(--key) - 6 * var(--gap) - 24px);
-  }
-  .pi-strip[data-many] {
-    --card: clamp(44px, 9.4vmin, 78px);
-  }
-  .pi-game[data-kit='count'] .pi-strip {
-    max-width: calc(100% - max(3 * var(--key), 5 * clamp(44px, 10.5vmin, 76px) + 24px) - 5 * var(--gap));
-  }
-}
-@media (orientation: landscape) and (max-height: 480px) {
-  .pi-game {
-    --key: 54px;
-    --card: 44px;
-  }
-  .pi-strip {
-    padding: 5px 7px;
-    flex-wrap: nowrap;
-  }
-  .pi-numbers button {
-    width: 44px;
-  }
-  .pi-numbers {
-    gap: 4px;
+@keyframes cc-beat {
+  50% {
+    transform: scale(1.08);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pi-game * {
+  .cc-game * {
     animation: none !important;
-  }
-}
-@keyframes pi-beat {
-  50% {
-    scale: 1.06;
-  }
-}
-@keyframes pi-spin {
-  to {
-    rotate: 360deg;
-  }
-}
-@keyframes pi-no {
-  25% {
-    transform: translateX(-7px);
-  }
-  75% {
-    transform: translateX(7px);
+    transition: none !important;
   }
 }

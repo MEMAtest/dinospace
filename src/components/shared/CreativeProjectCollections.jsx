@@ -7,7 +7,7 @@ import { WRITING_PROJECTS } from '../../rehearsal/writingProjects.js';
 import { readWritingProgress } from '../../rehearsal/writingProgress.js';
 
 export default function CreativeProjectCollections({ playerId }) {
-  const pip = readPip(playerId, playerId === 'askia'),
+  const pip = readPip(playerId),
     // Badges of the old Code Cadets are shown to a child who has earned them.
     old = readCodeProgress(playerId).completedChapterIds;
   const machines = ISLES.map((id, i) => ({ id, title: TITLES[i] }));

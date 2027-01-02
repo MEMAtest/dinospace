@@ -62,6 +62,7 @@ const ONLY = {
   GamesTable: ['emperor'],
   TrainBuilder: [],
   BlockBuilder: [],
+  CodeCadets: ['zebra', 'elephant', 'lion', 'giraffe'], // on its islands; crab, seal and deer of the builds are toy blocks
   CarGames: ['zebra', 'cub', 'ostrich', 'turtle', 'crab'],
 };
 const nameOf = (entry) => entry.split('/').pop().replace('.jsx', '');

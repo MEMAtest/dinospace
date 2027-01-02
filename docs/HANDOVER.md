@@ -2,6 +2,18 @@
 
 Branch: `claude/exciting-mendel-r3rgrz` → `main`. The branch is up to date with `main`, and its tests and lint pass. The job now is to review, verify on a device, and merge.
 
+## v280: Code Cadets, a coding playground
+
+Same game id `codecadets` and same shelf card. Four modes: plan a route, repeat, find and fix, code my creation. The child builds a programme first, then Run or Step. Two owner mock-ups are in `~/work/dinospace-tools/build-lab/code-cadets/`.
+
+- **Logic** in `components/games/pip/cadet{Program,Run,Hint,Missions,Save,Play}.js`, drawing in `cadetWorld.js`, `cadetActor.js`, `cadetModels.js`; tests in `test/codeCadets.test.mjs`. Missions are generated in sets of four, always solvable, and get harder. Askia has small boards and absolute directions only.
+- **Saves:** `<id>_code_cadets_v1` is new. `<id>_pip_islands_v1` still holds the islands, hats and maze.
+- **Code my creation** reads the Block Builder's save and draws it with `blockCrowd` and `blockLook` (imported, not copied): changes there are seen here too.
+- **What he sees is what he hears.** The goal is always a star ("Drive to the star!"); missions with something to fetch use Pip's battery and plug, because those lines are recorded.
+- **Empty box:** always waits for the next arrow (`emptyBox`). **Forgotten lights:** no card is blamed; a hole (`before`) opens in front of the move and takes the next command. Lights and sensor pressed on a chosen move go in front of it. Tunnels cannot be driven round with the cards he has (`onlyThrough`).
+- `cadetBubble.js` places the words so that they hide neither the robot nor the thing that stopped it. More than eight cards go into three columns.
+- `scripts/animals/needs.mjs` has an override, so the builds' toy animals do not make the game fetch the sculpted ones. Only recorded lines that already existed are used.
+
 ## v279: Test drive and the Cars box (Build Lab, part 4)
 
 - **Test drive** (`BlockDrive.jsx`, rules in `driveTrack.js`, picture in `driveScene.js`): anything he has built that drives or flies goes for a lap round a track with a bridge, cones, six crystals and a flag. It stands still until he presses Drive. Without a finger on an arrow it follows the road, so a small child gets round too; the crystals ask for steering. The button is in the close-up of a creation, on the board as soon as something on it can drive, and after copying a picture. His own houses stand beside the track (`besideOf`).

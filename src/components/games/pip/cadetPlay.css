@@ -1,0 +1,735 @@
+/* A mission: the world on the left, "My code" on the right, the commands underneath. Upright: one above the other. */
+.cc-play {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: 'world panel' 'bar bar';
+  gap: var(--gap);
+  padding: var(--gap);
+}
+.cc-maze {
+  padding: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'top top' 'world panel';
+}
+.cc-maze .cc-top {
+  grid-area: top;
+}
+.cc-maze .cc-world {
+  margin: 0 0 var(--gap) var(--gap);
+}
+.cc-maze .cc-panel {
+  margin: 0 var(--gap) var(--gap) 0;
+  justify-content: space-between;
+}
+.cc-world {
+  grid-area: world;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 26px;
+  background: #8a9abd;
+  box-shadow: inset 0 0 0 2px #ffffff55;
+  touch-action: none;
+}
+.cc-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.cc-broken {
+  position: absolute;
+  inset: 30% 10% auto;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--paper);
+  text-align: center;
+}
+.cc-bubble {
+  position: absolute;
+  z-index: 3;
+  width: 250px;
+  margin: 0;
+  padding: 10px 12px;
+  translate: -50% calc(-100% - 16px);
+  border: 3px solid #f7c04a;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: 0 6px 16px #0003;
+  text-align: center;
+  font-size: 19px;
+  line-height: 1.2;
+  pointer-events: none;
+}
+.cc-bubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% + var(--tail, 0px));
+  translate: -50% 0;
+  border: 10px solid transparent;
+  border-top-color: #f7c04a;
+  border-bottom: 0;
+  border-top-width: 14px;
+}
+.cc-bubble[data-at='side'] {
+  translate: -50% -50%;
+}
+.cc-bubble[data-at='side']::after {
+  display: none;
+}
+.cc-bubble[data-at='below'] {
+  translate: -50% 0;
+}
+.cc-bubble[data-at='below']::after {
+  top: auto;
+  bottom: 100%;
+  border-width: 0 10px 14px;
+  border-bottom-color: #f7c04a;
+}
+
+/* ---- My code ------------------------------------------------------------------------------------------- */
+.cc-panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1vh, 10px);
+  min-width: 0;
+  min-height: 0;
+  padding: clamp(6px, 1.4vmin, 14px) clamp(8px, 1.6vmin, 18px) clamp(8px, 1.6vmin, 16px);
+  border-radius: 26px;
+  background: var(--paper);
+  box-shadow: 0 5px 16px #6b55401f;
+}
+.cc-panel-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+.cc-panel-top h2 {
+  margin: 0;
+  font-size: clamp(19px, 3.4vmin, 30px);
+  font-weight: 900;
+}
+.cc-code-mark {
+  display: grid;
+  place-items: center;
+  padding: 2px 10px;
+  border-radius: 14px;
+  background: var(--lilac);
+  font-size: 18px;
+}
+.cc-moves {
+  margin-left: auto;
+  padding: 3px 14px;
+  border-radius: 999px;
+  background: #ffe9a8;
+  font-size: clamp(15px, 2.4vmin, 20px);
+  white-space: nowrap;
+}
+.cc-game .cc-say {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  font-size: clamp(15px, 2.5vmin, 20px);
+  text-align: left;
+}
+.cc-say .cc-icon {
+  width: 44px;
+  height: 40px;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--lilac);
+}
+.cc-say span {
+  padding: 7px 14px;
+  border: 2px solid #ddd3ee;
+  border-radius: 6px 18px 18px 18px;
+  background: #fbf9ff;
+}
+.cc-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  gap: clamp(3px, 0.7vh, 7px);
+}
+.cc-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 38%;
+  margin: 0;
+  padding: clamp(1px, 0.5vh, 5px) 18px;
+  border: 2px solid #eadfd0;
+  border-radius: 14px;
+  background: #fbf3e8;
+  font-size: clamp(14px, 2.2vmin, 19px);
+}
+.cc-end .cc-icon {
+  width: 1.1em;
+  height: 1.1em;
+}
+.cc-end[data-bad] {
+  border-color: var(--amber);
+  background: #ffefc9;
+  color: #8a5600;
+}
+.cc-cards {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  width: min(100%, 460px);
+  min-height: 0;
+  gap: clamp(3px, 0.7vh, 7px);
+}
+.cc-list[data-two] .cc-cards {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(var(--columns, 2), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--half), minmax(0, var(--row)));
+  grid-auto-flow: column;
+  column-gap: 8px;
+}
+.cc-game .cc-card,
+.cc-gap {
+  display: flex;
+  flex: 0 1 52px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 52px;
+  min-height: 30px;
+  margin: 0;
+  padding: 0 14px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  background: var(--lilac);
+  font-size: clamp(16px, 2.8vmin, 23px);
+  text-align: left;
+}
+.cc-list[data-two] .cc-cards > .cc-card,
+.cc-list[data-two] .cc-cards > .cc-gap {
+  height: auto;
+  min-height: 0;
+}
+.cc-card span {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.cc-card .cc-icon {
+  width: 1.35em;
+  height: 1.35em;
+}
+.cc-done {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #9d8bd3;
+  color: #fff;
+  font-size: 14px;
+}
+.cc-game .cc-card[aria-pressed='true'] {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px #8264c655;
+}
+.cc-game .cc-card[data-lit] {
+  border-color: var(--purple);
+  background: #c9b9f2;
+  scale: 1.03;
+}
+.cc-game .cc-card[data-bad] {
+  position: relative;
+  border-color: var(--amber);
+  background: #ffefc9;
+  animation: cc-glow 1.4s ease-in-out infinite;
+}
+.cc-list:not([data-two]) .cc-cards > .cc-card[data-bad]::after {
+  content: '';
+  position: absolute;
+  right: calc(100% + 7px);
+  top: calc(50% - 10px);
+  border: 10px solid transparent;
+  border-left: 15px solid var(--amber);
+  border-right: 0;
+}
+.cc-card[data-bad] .cc-icon:last-child {
+  color: var(--amber);
+}
+@keyframes cc-glow {
+  50% {
+    box-shadow: 0 0 0 5px #f0a01255;
+  }
+}
+.cc-gap {
+  justify-content: center;
+  border: 3px dashed #cfc3e8;
+  background: #f6f2ff;
+}
+p.cc-gap[data-waiting] {
+  border-color: var(--purple);
+}
+.cc-box {
+  display: grid;
+  flex: 0 1 auto;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 3px;
+  align-items: center;
+  padding: 4px 10px 8px 6px;
+  border: 3px solid var(--lilac-edge);
+  border-radius: 18px;
+  background: #dbcff4;
+}
+.cc-box[data-open],
+.cc-box[data-picked] {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px #8264c655;
+}
+.cc-box[data-bad] {
+  border-color: var(--amber);
+  background: #ffe6ae;
+}
+.cc-game .cc-box-icon {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 44px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.cc-box-icon .cc-icon {
+  width: 38px;
+  height: 38px;
+}
+.cc-list[data-two] .cc-box-icon {
+  width: 36px;
+}
+.cc-list[data-two] .cc-box-icon .cc-icon {
+  width: 28px;
+  height: 28px;
+}
+.cc-box-name em {
+  font-style: normal;
+}
+.cc-list[data-two] .cc-box-name em {
+  display: none;
+}
+.cc-list[data-two] .cc-count button {
+  width: 36px;
+}
+.cc-list[data-flow]:not([data-two]) .cc-cards {
+  gap: 13px;
+}
+.cc-list[data-flow]:not([data-two]) {
+  gap: 13px;
+}
+.cc-list[data-flow]:not([data-two]) > * + *,
+.cc-list[data-flow]:not([data-two]) .cc-cards > * + * {
+  position: relative;
+}
+.cc-list[data-flow]:not([data-two]) > * + *::before,
+.cc-list[data-flow]:not([data-two]) .cc-cards > * + *::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  translate: -50% 0;
+  border: 7px solid transparent;
+  border-top: 8px solid #8f7cc4;
+  border-bottom: 0;
+}
+.cc-box-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.cc-game .cc-box-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: clamp(14px, 2.4vmin, 20px);
+  white-space: nowrap;
+}
+.cc-count {
+  display: flex;
+  flex: none;
+  align-items: center;
+  border-radius: 12px;
+  background: #b9a6e8;
+}
+.cc-game .cc-count button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  border: 0;
+  background: none;
+  font-size: 13px;
+}
+.cc-count b {
+  min-width: 34px;
+  padding: 3px 0;
+  border-radius: 8px;
+  background: var(--paper);
+  text-align: center;
+  font-size: 20px;
+}
+.cc-box-body {
+  display: flex;
+  gap: 6px;
+}
+.cc-game .cc-box-body > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.cc-game .cc-box-body .cc-card {
+  height: 44px;
+  background: var(--paper);
+}
+.cc-game .cc-box-body .cc-gap {
+  height: 44px;
+}
+.cc-under {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 5px;
+}
+.cc-game .cc-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  min-height: 40px;
+  border: 0;
+  text-align: left;
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: #ffe9b8;
+  font-size: clamp(14px, 2.3vmin, 19px);
+  line-height: 1.2;
+}
+.cc-note .cc-icon {
+  color: #c98200;
+}
+.cc-edit {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.cc-game .cc-edit button,
+.cc-game .cc-go button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--lilac);
+  box-shadow: 0 4px 0 var(--lilac-edge);
+}
+.cc-game .cc-edit button {
+  min-width: 130px;
+  min-height: 42px;
+  font-size: 17px;
+}
+.cc-go {
+  display: flex;
+  flex: none;
+  gap: 12px;
+  padding-bottom: 4px;
+}
+.cc-game .cc-go button {
+  flex: 1;
+  min-height: clamp(54px, 10vmin, 84px);
+  font-size: clamp(18px, 3.2vmin, 28px);
+}
+.cc-game .cc-go .cc-run {
+  flex: 1.7;
+  background: linear-gradient(#9a7edb, var(--purple));
+  color: #fff;
+  box-shadow:
+    0 5px 0 #5d42a0,
+    0 8px 18px #6a4fae55;
+}
+.cc-game .cc-go button:disabled {
+  opacity: 0.55;
+}
+.cc-brushes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.cc-game .cc-brushes button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px;
+  border: 3px solid transparent;
+  border-radius: 18px;
+  background: var(--lilac);
+  font-size: 18px;
+}
+.cc-brushes svg {
+  width: clamp(38px, 8vmin, 64px);
+  aspect-ratio: 1;
+}
+.cc-game .cc-brushes button[aria-pressed='true'] {
+  border-color: var(--purple);
+  background: #c9b9f2;
+}
+
+/* ---- the commands ---------------------------------------------------------------------------------------- */
+.cc-bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  min-width: 0;
+  padding: 8px clamp(8px, 1.6vw, 22px) 12px;
+  border-radius: 26px;
+  background: var(--paper);
+  box-shadow: 0 5px 16px #6b55401f;
+}
+.cc-bar-name {
+  margin: 0;
+  font-size: clamp(17px, 2.8vmin, 24px);
+}
+.cc-keys,
+.cc-helps {
+  display: flex;
+  min-width: 0;
+  gap: clamp(6px, 1.2vw, 16px);
+}
+.cc-keys {
+  flex: 1;
+  justify-content: center;
+}
+.cc-helps {
+  border-left: 2px solid #e4d8c8;
+  padding-left: var(--gap);
+}
+.cc-game .cc-bar button {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 128px;
+  height: clamp(66px, 11vmin, 86px);
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--lilac);
+  box-shadow: 0 5px 0 var(--lilac-edge);
+  font-size: clamp(12px, 1.9vmin, 16px);
+  line-height: 1;
+  white-space: nowrap;
+}
+.cc-play[data-little] .cc-bar button {
+  height: clamp(78px, 13vmin, 104px);
+  max-width: 142px;
+}
+.cc-bar button .cc-icon {
+  width: 58%;
+  height: 58%;
+  min-height: 0;
+  max-height: 52px;
+}
+.cc-game .cc-bar .cc-helps button {
+  width: clamp(70px, 8vw, 104px);
+  flex: none;
+}
+.cc-game .cc-bar .cc-hint {
+  background: #ffe9b8;
+  box-shadow: 0 5px 0 #ecca7e;
+}
+.cc-hint .cc-icon {
+  color: #c98200;
+}
+.cc-game .cc-bar .cc-repeat[aria-pressed='true'] {
+  background: #c1adee;
+  outline: 4px solid var(--purple);
+}
+.cc-game .cc-bar button:disabled {
+  opacity: 0.45;
+}
+.cc-keys[data-nudge] button {
+  animation: cc-beat 0.9s ease-in-out infinite;
+}
+
+/* ---- he has done it --------------------------------------------------------------------------------------- */
+.cc-mark {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin: 0;
+  translate: -50% -50%;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--amber);
+  color: #fff;
+  font-size: 24px;
+  font-weight: 900;
+  box-shadow: 0 3px 10px #0004;
+  pointer-events: none;
+}
+.cc-won[data-top] {
+  top: 14px;
+  bottom: auto;
+}
+.cc-won {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 14px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 12px 18px 16px 28px;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 0 10px 28px #0004;
+  animation: cc-rise 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
+  white-space: nowrap;
+}
+.cc-won h2 {
+  margin: 0;
+  font-size: clamp(21px, 3.8vmin, 32px);
+  font-weight: 900;
+  text-align: center;
+}
+.cc-cells {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+.cc-cells i {
+  position: relative;
+  width: 30px;
+  height: 40px;
+  border: 3px solid var(--navy);
+  border-radius: 8px;
+  background: #e9e4f2;
+}
+.cc-cells i::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 6px;
+  width: 12px;
+  height: 5px;
+  background: var(--navy);
+  border-radius: 2px 2px 0 0;
+}
+.cc-cells i[data-on] {
+  background: linear-gradient(#7cf0a0, #34c466);
+}
+.cc-cells i[data-new] {
+  animation: cc-pop 0.7s 0.4s both;
+}
+@keyframes cc-rise {
+  from {
+    transform: translateY(120%);
+  }
+}
+@keyframes cc-pop {
+  40% {
+    transform: scale(1.45);
+  }
+}
+
+/* ---- upright: the world on top, the code below ------------------------------------------------------------- */
+@media (orientation: portrait) {
+  .cc-play {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 0.8fr) minmax(0, 1.2fr) auto;
+    grid-template-areas: 'world' 'panel' 'bar';
+  }
+  /* His programmes are short: more room for the world. */
+  [data-little] .cc-play:not(.cc-maze) {
+    grid-template-rows: minmax(0, 0.9fr) minmax(0, 1.14fr) auto;
+  }
+  .cc-maze {
+    grid-template-rows: auto minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-areas: 'top' 'world' 'panel';
+  }
+  .cc-maze .cc-world,
+  .cc-maze .cc-panel {
+    margin: 0 var(--gap) var(--gap);
+  }
+  .cc-bar {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 10px;
+  }
+  .cc-bar-name {
+    display: none;
+  }
+  .cc-keys {
+    flex: 1 1 100%;
+  }
+  .cc-helps {
+    border: 0;
+    padding: 0;
+  }
+  .cc-game .cc-bar .cc-helps button {
+    flex-direction: row;
+    gap: 8px;
+    width: 150px;
+    height: 52px;
+    font-size: 17px;
+  }
+  .cc-bar .cc-helps button .cc-icon {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-height: 760px) and (orientation: landscape) {
+  .cc-say span {
+    padding: 4px 12px;
+  }
+  .cc-game .cc-box-body .cc-card,
+  .cc-game .cc-box-body .cc-gap {
+    height: 38px;
+  }
+  .cc-game .cc-box-name {
+    min-height: 36px;
+  }
+}
