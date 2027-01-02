@@ -2,6 +2,14 @@
 
 Branch: `claude/exciting-mendel-r3rgrz` → `main`. The branch is up to date with `main`, and its tests and lint pass. The job now is to review, verify on a device, and merge.
 
+## v278: My World (Build Lab, part 3)
+
+- **My World** (`BlockMyWorld.jsx`, rules in `blockMyWorld.js`): one land of 24 by 24 on this tablet for both boys, kept under `dinospace_blocks_world_v1` (also in "Save a copy"). A tap in the tray puts a creation, a ready-made one or a single friend, car or tree there; he drags it, turns it, takes it out, or undoes that. It always slides to the nearest place where it can stand, so nothing is ever refused while dragging.
+- The land is made of ordinary blocks (`landOf`: river, ring road, trees, stones), so "Explore" needs nothing new: a car on the road drives round, a boat sails, friends walk about, and he can ride in everything that goes. Builds of two boys never touch, or they would move as one.
+- What he changes on his shelf changes in the land too (`refreshed`). What he throws away on his shelf stays in the land.
+- **Where things go** (`spotFor`): a new one gets a place of its own with a path round it, and nothing is put between the parts of something else unless there is no other room. What he has moved stays exactly there, also a car on the grass. Four turns bring anything back. When there is no room, the card shakes and the cards that no longer fit are faint.
+- `createBlockWorld(..., { open: true })` is the big land: painted ground (`blockGround.js`), bricks with painted holes (`farBrick`), one finger moves the land unless it is on a thing. At most 30 things and 620 blocks.
+
 ## v277: Build Lab, parts 1 and 2
 
 The owner sent mock-ups for a whole "Build Lab" (kept, with the plan, in `~/work/dinospace-tools/build-lab/`). This is the first part. All in `components/little/games/blocks/`:

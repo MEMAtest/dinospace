@@ -17,6 +17,7 @@ import { surpriseOf, surprises } from './blockSurprise.js';
 import { trayFor, usedNext, withPiece } from './blockTray.js';
 import { SAY } from './blockWords.js';
 import BlockCreations from './BlockCreations.jsx';
+import BlockMyWorld from './BlockMyWorld.jsx';
 import BlockHome from './BlockHome.jsx';
 import BlockPickers from './BlockPickers.jsx';
 import BlockShelf, { BlockBox } from './BlockShelf.jsx';
@@ -504,7 +505,7 @@ export default function BlockBuilder({
     else if (which === 'places') drawThumbs(STARTS.map((s) => [s.id, s.make().filter((b) => b.y > 0 || !ground.has(b.k))]));
     setFull(noRoom);
     setOpen(which);
-    if (!quiet && which !== 'mine') say(SAY.choose);
+    if (!quiet && which !== 'mine' && which !== 'ours') say(SAY.choose);
   };
   const reroll = () => {
     playSfx?.('sparkle');
@@ -838,8 +839,19 @@ export default function BlockBuilder({
           onFree={freeBuild}
           onChallenge={() => openPicker('build')}
           onMine={() => openPicker('mine')}
+          onMyWorld={() => openPicker('ours')}
           onWorld={pickWorld}
           onNight={turnNight}
+        />
+      )}
+      {open === 'ours' && (
+        <BlockMyWorld
+          {...{ playerId, save, store, playSfx, say }}
+          onNew={freeBuild}
+          onClose={() => {
+            setOpen(null);
+            playSfx?.('tap');
+          }}
         />
       )}
       {open === 'mine' && (
@@ -860,7 +872,7 @@ export default function BlockBuilder({
         />
       )}
       <BlockPickers
-        open={open === 'mine' ? null : open}
+        open={open === 'mine' || open === 'ours' ? null : open}
         {...{ thumbs, save, fresh }}
         onTab={openPicker}
         onDice={reroll}

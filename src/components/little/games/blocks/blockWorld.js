@@ -27,26 +27,27 @@ const STEERED = new Set(['drive', 'sail', 'fly', 'hover']);
 // onRide(riding)        he got into something, or out again
 // onHorn(act)           he tapped the screen from the driver's seat
 // `turntable`: nothing is built here; any finger turns the whole board.
+// `open`: the big land of My World. A finger on a thing (`onGrab` says what is one) moves it; elsewhere it moves the land.
 // onBeat(life)          a few times a second while it is alive
 // onFolk(what)          what his friends get up to, and what he tells them: picked, sent, cannot...
 export function createBlockWorld(
   canvas,
-  { size, reduced = false, turntable = false, onFinger, onDrop, onPress, onRide, onHorn, onStation, onCouple, onFolk, onClose, onBeat, onLost },
+  { size, reduced = false, turntable = false, open = false, onGrab, onFinger, onDrop, onPress, onRide, onHorn, onStation, onCouple, onFolk, onClose, onBeat, onLost },
 ) {
   const half = size / 2;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   const ratio = sharpness(2);
   renderer.setPixelRatio(ratio);
   renderer.setClearColor(0x000000, 0);
-  const set = createScene(size),
+  const set = createScene(size, { open }),
     { scene, keep } = set;
   renderer.shadowMap.enabled = set.shadows;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   const camera = new THREE.PerspectiveCamera(36, 1, 0.5, 200);
-  const view = createView(camera, size, reduced);
+  const view = createView(camera, size, reduced, open ? 0.22 : undefined);
 
-  const still = createCrowd(scene, { shadows: set.shadows });
-  const moving = createCrowd(scene, { shadows: set.shadows });
+  const still = createCrowd(scene, { shadows: set.shadows, plain: open });
+  const moving = createCrowd(scene, { shadows: set.shadows, plain: open });
   const ghost = createCrowd(scene, { ghost: true });
   const picked = createGlow(scene, half, '#ffe600', 0.5),
     marked = createGlow(scene, half, '#ff3b30', 0.5),
@@ -217,6 +218,15 @@ export function createBlockWorld(
     }
   };
   const lookAgain = () => {
+    if (open) {
+      // The corners may go off the screen: he looks at the middle.
+      const deep = width > height ? 0.17 : 0.04,
+        edge = [0.05, 0.95].flatMap((x) => [deep, 1 - deep].map((z) => ({ k: 'block', x: x * size - 0.5, y: 0, z: z * size - 0.5 })));
+      // Whatever is tall stays in the picture up to its top.
+      view.watch([...edge, ...blocks.filter((b) => b.y > 0)]);
+      need();
+      return;
+    }
     view.watch([...blocks, ...(shown?.lit ?? []), ...(goal ?? [])], {
       flying: Boolean(life?.groups.some((g) => g.act === 'fly' || g.act === 'hover')),
       whole: Boolean(life?.groups.some((g) => g.act !== 'stay')) || Boolean(life?.folk.folk.length),
@@ -230,7 +240,8 @@ export function createBlockWorld(
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    view.shape(width / height);
+    if (open) view.start(0.16, width > height ? 0.78 : 0.98);
+    else view.shape(width / height);
     view.forget();
     need();
   };
@@ -373,13 +384,18 @@ export function createBlockWorld(
   const swing = (phase, x, y) => {
     if (phase === 'down') {
       const { origin, dir } = lineAt(x, y);
-      sky = !turntable && pick(blocks, origin, dir, size) ? null : { x, y, turning: false };
+      const hit = life ? targetAt(x, y) : !turntable && pick(blocks, origin, dir, size);
+      sky = hit && (life || !open || onGrab?.(hit)) ? null : { x, y, turning: false };
       return Boolean(sky);
     }
     if (!sky) return false;
     if (phase === 'move') {
       if (!sky.turning && Math.hypot(x - sky.x, y - sky.y) < SWING) return true;
-      if (sky.turning) view.pinch(x - sky.x, y - sky.y, 1);
+      if (sky.turning && open) {
+        const [ax, az] = groundAt(sky.x, sky.y),
+          [bx, bz] = groundAt(x, y);
+        view.slide(clamp(ax - bx, -3, 3), clamp(az - bz, -3, 3));
+      } else if (sky.turning) view.pinch(x - sky.x, y - sky.y, 1);
       sky = { x, y, turning: true };
       need();
       return true;
@@ -387,13 +403,13 @@ export function createBlockWorld(
     const tapped = phase === 'up' && !sky.turning;
     sky = null;
     if (turntable) return true;
-    if (tapped) build('down', x, y);
+    if (tapped) (life ? play : build)('down', x, y);
     return !tapped;
   };
   const stopWatching = watchFingers(canvas, {
     one(phase, x, y) {
-      if (life) play(phase, x, y);
-      else if (!swing(phase, x, y)) build(phase, x, y);
+      if (life && (!open || riding)) play(phase, x, y);
+      else if (!swing(phase, x, y)) (life ? play : build)(phase, x, y);
     },
     two(next, last) {
       if (riding) return;
@@ -494,8 +510,8 @@ export function createBlockWorld(
   }
 
   const api = {
-    // `build` drops the new blocks in one by one, in order.
-    setBlocks(next, build = false) {
+    // `build` drops the new blocks in one by one, in order. `from`: only the ones from there on are new.
+    setBlocks(next, build = false, from = 0) {
       if (next === blocks) return;
       falling = new Map();
       const before = blocks;
@@ -507,7 +523,7 @@ export function createBlockWorld(
         one = false;
         const t = now(),
           gap = Math.min(DROP, 6 / Math.max(1, next.length));
-        next.forEach((_, i) => falling.set(i, t + i * gap));
+        next.forEach((_, i) => i >= from && falling.set(i, t + (i - from) * gap));
       }
       blocks = next;
       drawn = drawnOf(blocks);
@@ -516,6 +532,11 @@ export function createBlockWorld(
     },
     setPicks(list) {
       picked.fill(list.map((i) => blocks[i]).filter(Boolean));
+      need();
+    },
+    // A mat under what he has picked in My World.
+    setMat(cells) {
+      picked.fill(cells.map(([x, z]) => ({ k: 'water', x, y: 0, z })));
       need();
     },
     setWorld(id) {
@@ -614,6 +635,13 @@ export function createBlockWorld(
       closeUp();
       need();
     },
+    // Closer, to this square if he has picked something there, or further away again.
+    nearer(grow, spot) {
+      view.nearer(grow, spot && { x: spot[0] - half, z: spot[1] - half });
+      closeUp();
+      need();
+    },
+    middle: view.middle,
     // No room: they blink red.
     refuse(list) {
       refused.fill(list.map((i) => blocks[i]).filter(Boolean));

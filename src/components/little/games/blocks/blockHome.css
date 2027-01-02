@@ -61,8 +61,8 @@
 
 .bh-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
   min-height: 0;
 }
 .bh-card {
@@ -220,10 +220,7 @@
     gap: 14px;
   }
   .bh-cards {
-    grid-template: minmax(0, 1.5fr) minmax(0, 1fr) / 1fr 1fr;
-  }
-  .bh-card[data-first] {
-    grid-column: 1/-1;
+    grid-template: 1fr 1fr / 1fr 1fr;
   }
   .bh-worlds {
     margin-inline: -18px;

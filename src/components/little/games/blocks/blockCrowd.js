@@ -15,7 +15,8 @@ const LYING = new THREE.Matrix4()
   .makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0))
   .setPosition(0.4, 0, 0);
 
-export function createCrowd(parent, { ghost = false, shadows = false } = {}) {
+// `plain`: so many blocks, seen from so far, that each of them is drawn with fewer corners.
+export function createCrowd(parent, { ghost = false, shadows = false, plain = false } = {}) {
   const meshes = {};
   const geometries = [],
     materials = [];
@@ -34,7 +35,7 @@ export function createCrowd(parent, { ghost = false, shadows = false } = {}) {
     return mesh;
   };
   for (const [name, make] of Object.entries(SHAPES)) {
-    const geometry = make();
+    const geometry = make(plain);
     const vertexColors = Boolean(geometry.attributes.color);
     const material = BRIGHT.has(name) ? new THREE.MeshBasicMaterial(look(name)) : new THREE.MeshPhongMaterial({ specular: '#3a3a3a', shininess: 38, vertexColors, ...look(name) }); // shiny, like a real brick
     geometries.push(geometry);

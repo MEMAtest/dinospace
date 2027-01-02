@@ -1,0 +1,327 @@
+/* My World: a big land, with everything they have made in a tray under it. */
+.bw {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 16px 12px;
+  background: #fbf5ef;
+  color: #2b2955;
+  overflow: hidden;
+}
+.bw button {
+  -webkit-tap-highlight-color: transparent;
+}
+.bw img {
+  pointer-events: none;
+}
+.bw .is-dice[aria-pressed='true'] {
+  background: #8a60c9;
+  color: #fff;
+}
+.bw-explore {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 60px;
+  margin-left: auto;
+  padding: 0 28px 0 18px;
+  border-radius: 22px;
+  background: #8a60c9;
+  box-shadow: 0 4px 0 #6d47aa;
+  color: #fff;
+  font-size: 23px;
+}
+.bw-explore b {
+  font-weight: 900;
+}
+.bw-explore svg {
+  width: 36px;
+  height: 36px;
+}
+.bw-explore[aria-pressed='true'] {
+  background: #f97316;
+  box-shadow: 0 4px 0 #c2540a;
+}
+.bw-explore[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.bw-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 28px;
+  background-position: center 30%;
+  background-size: cover;
+  overflow: hidden;
+  touch-action: none;
+}
+.bw-round,
+.bw-tools button,
+.bw-zoom button {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  background: #fffaf5;
+}
+.bw-round,
+.bw-tools button {
+  border-radius: 50%;
+  box-shadow:
+    0 3px 0 #dccfc4,
+    0 5px 12px #4a3b5a2e;
+}
+.bw-round svg,
+.bw-tools svg,
+.bw-zoom svg {
+  width: 34px;
+  height: 34px;
+  stroke-width: 2.6;
+}
+.bw-round {
+  position: absolute;
+  left: 12px;
+}
+.bw-round.is-undo {
+  top: 12px;
+}
+.bw-round.is-view {
+  bottom: 12px;
+}
+.bw-tools {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bw-tools button {
+  width: 76px;
+  height: 76px;
+  background: #8a60c9;
+  box-shadow:
+    0 4px 0 #6d47aa,
+    0 6px 14px #4a3b5a40;
+  color: #fff;
+}
+.bw-tools .is-bin {
+  background: #ee6253;
+  box-shadow:
+    0 4px 0 #bd4337,
+    0 6px 14px #4a3b5a40;
+}
+.bw-tools svg {
+  width: 40px;
+  height: 40px;
+}
+.bw-zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  border-radius: 32px;
+  box-shadow:
+    0 3px 0 #dccfc4,
+    0 5px 12px #4a3b5a2e;
+  overflow: hidden;
+}
+.bw-zoom button:disabled svg {
+  opacity: 0.3;
+}
+.bw-zoom button + button {
+  border-top: 2px solid #eadfd5;
+}
+
+.bw-tray {
+  flex: none;
+  display: flex;
+  gap: 12px;
+  height: clamp(136px, 24vh, 176px);
+  padding: 10px;
+  border-radius: 26px;
+  background: #fffaf5;
+  box-shadow: 0 3px 0 #e7dcd2;
+}
+.bw-tabs {
+  flex: none;
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  gap: 8px;
+  width: 190px;
+}
+.bw-tabs button {
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: #f4ebe2;
+  font-size: 17px;
+}
+.bw-tabs b {
+  font-weight: 900;
+}
+.bw-tabs svg {
+  width: 32px;
+  height: 32px;
+}
+.bw-tabs button[aria-pressed='true'] {
+  background: #8a60c9;
+  color: #fff;
+}
+.bw-cards,
+.bw-tray.is-looks {
+  flex: 1;
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.bw-tray.is-looks {
+  flex: none;
+}
+.bw-cards::-webkit-scrollbar,
+.bw-tray.is-looks::-webkit-scrollbar {
+  display: none;
+}
+.bw-cards p {
+  margin: auto;
+  font-size: 18px;
+  font-weight: 700;
+  color: #8b86a8;
+}
+.bw-card {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 138px;
+  padding: 4px 6px 8px;
+  border-radius: 20px;
+  background: #f6eee6;
+}
+.bw-card img {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.bw-card b {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bw-card:active {
+  background: #e9def5;
+}
+.bw-card i {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #8a60c9;
+  color: #fff;
+}
+.bw-card i svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 4;
+}
+.bw-card[data-full] img {
+  opacity: 0.35;
+}
+.bw-card[data-nope] {
+  background: #fbd5cf;
+  animation: bw-nope 0.45s;
+}
+@keyframes bw-nope {
+  20%,
+  60% {
+    translate: -9px 0;
+  }
+  40%,
+  80% {
+    translate: 9px 0;
+  }
+}
+.bw-card.is-new {
+  justify-content: center;
+  gap: 6px;
+  background: #e9def5;
+  color: #6d47aa;
+}
+.bw-card.is-new svg {
+  width: 48px;
+  height: 48px;
+}
+.bw-look {
+  flex: none;
+  height: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.bw-look img {
+  width: auto;
+  height: 100%;
+  aspect-ratio: 1.5;
+  object-fit: cover;
+}
+.bw-look[aria-pressed='true'] {
+  outline: 5px solid #8a60c9;
+  outline-offset: -5px;
+}
+
+@media (orientation: portrait) {
+  .bw-tray:not(.is-looks) {
+    flex-direction: column;
+    height: 232px;
+  }
+  .bw-tabs {
+    grid-template: 56px / repeat(4, 1fr);
+    width: auto;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .bw {
+    gap: 6px;
+    padding: 6px 10px;
+  }
+  .bw .bg-round,
+  .bw-explore {
+    height: 44px;
+  }
+  .bw .bg-round {
+    width: 44px;
+  }
+  .bw-tray {
+    height: 96px;
+    padding: 6px;
+  }
+  .bw-round,
+  .bw-zoom button,
+  .bw-tools button {
+    width: 46px;
+    height: 46px;
+  }
+  .bw-card {
+    width: 96px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bw * {
+    animation: none !important;
+  }
+}

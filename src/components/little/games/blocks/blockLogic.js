@@ -10,7 +10,7 @@ const key = (x, y, z) => `${x},${y},${z}`;
 export const flatKey = (x, y, z) => `~${x},${y},${z}`;
 const shares = (kind) => Boolean(PIECE[kind]?.rides || PIECE[kind]?.open);
 // Anything can be built on water, and it floats. Only friends who cannot swim stay out of it.
-const together = (kind, flat) => shares(kind) || (flat === 'water' && (!PIECE[kind].friend || Boolean(PIECE[kind].swims)));
+export const together = (kind, flat) => shares(kind) || (flat === 'water' && (!PIECE[kind].friend || Boolean(PIECE[kind].swims)));
 
 export function occupied(blocks) {
   const map = new Map();

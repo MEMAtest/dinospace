@@ -3,14 +3,14 @@ import * as THREE from 'three';
 import { tall } from './blockLogic.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const NEAREST = 0.4;
 // How many squares he always sees across, and how many beside what is there: on his own board, closer with a
 // picture to follow, and all of it once things go about.
 const OWN = [7, 2],
   GUIDED = [5, 1],
   WHOLE = [99, 99];
 
-export function createView(camera, size, reduced) {
+// `nearest`: how close he can come.
+export function createView(camera, size, reduced, nearest = 0.4) {
   const half = size / 2;
   let yaw = 0.42,
     yawTo = 0.42,
@@ -104,7 +104,7 @@ export function createView(camera, size, reduced) {
       lens(36, 0.5);
       const { far, slide } = fit(points, middle, yawTo, pitch);
       // Close in, it looks at what he chose, not at the air above the board.
-      const wide = clamp((zoom - NEAREST) / (1 - NEAREST), 0, 1);
+      const wide = clamp((zoom - nearest) / (1 - nearest), 0, 1);
       goal.set(focus.x + slide.x * wide, middle * Math.max(0.25, wide) + slide.y * wide, focus.z + slide.z * wide);
       const ease = reduced ? 1 : Math.min(1, dt * 9);
       if (!reach) {
@@ -126,12 +126,30 @@ export function createView(camera, size, reduced) {
       yawTo += by;
     },
     angle: () => yawTo,
+    // How it stands at first.
+    start(angle, up) {
+      yaw = yawTo = angle;
+      pitch = up;
+      tipped = true;
+    },
+    // Along the ground, as far as there is something to see.
+    slide(dx, dz) {
+      const room = half * clamp(1.3 - zoom, 0.3, 0.95);
+      focus.x = clamp(focus.x + dx, -room, room);
+      focus.z = clamp(focus.z + dz, -room, room);
+    },
+    nearer(grow, ground) {
+      if (ground && grow > 1) Object.assign(focus, ground);
+      zoom = clamp(zoom / grow, nearest, 1);
+      if (zoom === 1) focus.x = focus.z = 0;
+    },
+    middle: () => [focus.x + half, focus.z + half],
     // Two fingers: round, up and down, and closer to whatever is between them.
     pinch(dx, dy, grow, ground) {
       yaw = yawTo = yaw - dx * 0.009;
       tipped = true;
       pitch = clamp(pitch + dy * 0.005, 0.35, 1.25);
-      const next = clamp(zoom / grow, NEAREST, 1.35);
+      const next = clamp(zoom / grow, nearest, 1.35);
       if (ground && next < zoom) {
         const k = 1 - next / zoom;
         focus.x += (ground.x - focus.x) * k;

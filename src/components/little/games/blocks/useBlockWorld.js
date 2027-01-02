@@ -6,7 +6,7 @@ import { createHand } from './blockHand.js';
 import { createBlockWorld } from './blockWorld.js';
 
 // Puts the 3D board on the screen. `act` always holds the newest version of what each event should do.
-export function useBlockWorld(host, act, size, { turntable = false } = {}) {
+export function useBlockWorld(host, act, size, { turntable = false, open = false } = {}) {
   const world = useRef(null);
   const [broken, setBroken] = useState(false);
   useEffect(() => {
@@ -31,8 +31,10 @@ export function useBlockWorld(host, act, size, { turntable = false } = {}) {
       made = createBlockWorld(canvas, {
         size,
         turntable,
+        open,
+        onGrab: call('grab'),
         reduced: Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches),
-        onFinger: hand,
+        onFinger: open ? call('finger') : hand,
         onDrop: call('drop'),
         onPress: call('press'),
         onRide: call('ride'),
@@ -56,7 +58,7 @@ export function useBlockWorld(host, act, size, { turntable = false } = {}) {
       canvas.remove();
       stopGuide();
     };
-  }, [host, act, size, turntable]);
+  }, [host, act, size, turntable, open]);
   return { world, broken };
 }
 

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { isLightDevice } from '../../../shared/graphics.js';
-import { brick } from './blockBrick.js';
+import { brick, farBrick } from './blockBrick.js';
 
 // `soft`: how far its front and back edges are rounded off.
 const cut = (draw, curveSegments = 1, soft = 0) => {
@@ -16,7 +16,7 @@ const cut = (draw, curveSegments = 1, soft = 0) => {
   geo.translate(0, 0, soft - 0.5);
   return geo;
 };
-const softBox = () => new RoundedBoxGeometry(1, 1, 1, isLightDevice() ? 1 : 2, 0.08);
+const softBox = (plain) => new RoundedBoxGeometry(1, 1, 1, plain || isLightDevice() ? 1 : 2, 0.08);
 // A round post with soft edges.
 const drum = () => {
   if (isLightDevice()) return new THREE.CylinderGeometry(0.5, 0.5, 1, 14);
@@ -121,8 +121,8 @@ const facets = (geo) => {
 
 export const SHAPES = {
   box: softBox,
-  brick: () => brick(),
-  seam: () => new RoundedBoxGeometry(1, 1, 1, isLightDevice() ? 1 : 3, 0.1),
+  brick: (plain) => (plain ? farBrick() : brick()),
+  seam: (plain) => new RoundedBoxGeometry(1, 1, 1, plain || isLightDevice() ? 1 : 3, 0.1),
   glow: () => new THREE.BoxGeometry(1, 1, 1),
   glass: () => new THREE.BoxGeometry(1, 1, 1),
   bulb: () => new THREE.SphereGeometry(0.5, 12, 8),

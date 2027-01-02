@@ -59,6 +59,22 @@ function side(round) {
   const hole = new THREE.LatheGeometry(line, round);
   return [shaded(flat, () => 1), shaded(hole, (p, i) => (p.getY(i) > 0.48 ? 0.96 : p.getY(i) > 0.4 ? 0.66 : 0.4))];
 }
+// The same brick for a land full of them: its holes are painted on, which takes half as many corners.
+export function farBrick() {
+  const line = [0.18, 0.13, 0].map((far) => new THREE.Vector2(far, 0.503));
+  const hole = shaded(new THREE.LatheGeometry(line, 10), (p, i) => (Math.hypot(p.getX(i), p.getZ(i)) > 0.16 ? 0.74 : 0.5));
+  const box = shaded(new RoundedBoxGeometry(1, 1, 1, 1, SOFT).toNonIndexed(), () => 1);
+  return mergeGeometries([
+    box,
+    hole,
+    ...[0, 1, 2, 3].map((n) =>
+      hole
+        .clone()
+        .rotateX(Math.PI / 2)
+        .rotateY((n * Math.PI) / 2),
+    ),
+  ]);
+}
 export function brick(weak = isLightDevice()) {
   const top = side(weak ? 9 : 16),
     turned = (turn) => top.map((geo) => turn(geo.clone()));

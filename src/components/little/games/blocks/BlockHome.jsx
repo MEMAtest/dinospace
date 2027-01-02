@@ -26,7 +26,7 @@ const Arrow = () => (
 );
 
 // The first screen: build what he likes, follow a few steps, or go on with what he made. Under it, where to build.
-export default function BlockHome({ world, night, soundOn, onBack, onSound, onFree, onChallenge, onMine, onWorld, onNight }) {
+export default function BlockHome({ world, night, soundOn, onBack, onSound, onFree, onChallenge, onMine, onMyWorld, onWorld, onNight }) {
   const here = useRef(null);
   // The place he was in last stands in sight.
   useEffect(() => {
@@ -57,6 +57,9 @@ export default function BlockHome({ world, night, soundOn, onBack, onSound, onFr
           <Arrow />
         </Big>
         <Big art="mine" title="My creations" line="Keep creating" onClick={onMine}>
+          <Arrow />
+        </Big>
+        <Big art="world" title="My world" line="Put them all together" onClick={onMyWorld}>
           <Arrow />
         </Big>
       </div>

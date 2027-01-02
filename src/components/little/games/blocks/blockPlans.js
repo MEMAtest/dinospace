@@ -135,7 +135,7 @@ export const STARTS = Object.freeze([
 
 // What can be seen on the first screen, in the same soft colours. `lab`: these come first among the pictures.
 const two = (k, x, y, c) => [b(k, x, y, 0, c), b(k, x, y, 1, c)];
-const LAB = [
+export const LAB = [
   {
     id: 'glider',
     blocks: [

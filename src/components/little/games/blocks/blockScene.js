@@ -3,12 +3,14 @@ import * as THREE from 'three';
 import { isLightDevice, shadowSize } from '../../../shared/graphics.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { WORLD } from './blockCatalog.js';
+import { createGround } from './blockGround.js';
 import { createLand } from './blockLand.js';
 import { pit } from './blockBrick.js';
 
 const NIGHT = '#3a4585';
 
-export function createScene(size) {
+// `open`: the big land of My World. Its ground is painted, and the holes are round its edge.
+export function createScene(size, { open = false } = {}) {
   const half = size / 2;
   const scene = new THREE.Scene();
   const owned = [];
@@ -19,10 +21,10 @@ export function createScene(size) {
   const shadows = !isLightDevice();
   const hemi = new THREE.HemisphereLight('#ffffff', '#a89bb0', 2.1);
   const sun = new THREE.DirectionalLight('#fff4d8', 1.5);
-  sun.position.set(6, 14, 9);
+  sun.position.set(6, 14, 9).multiplyScalar(open ? 2.2 : 1);
   sun.castShadow = shadows;
-  sun.shadow.mapSize.setScalar(shadowSize(1024));
-  Object.assign(sun.shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: 1, far: 45 });
+  sun.shadow.mapSize.setScalar(shadowSize(open ? 2048 : 1024));
+  Object.assign(sun.shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: 1, far: open ? 90 : 45 });
   sun.shadow.bias = -0.002;
   sun.shadow.normalBias = 0.03;
   scene.add(hemi, sun);
@@ -39,6 +41,11 @@ export function createScene(size) {
   rim.position.y = -0.36;
   const pits = keep(new THREE.InstancedMesh(keep(pit()), pitMat, size * size));
   const spot = new THREE.Matrix4();
+  const soil = open ? createGround(size) : null;
+  if (soil) {
+    plateMat.map = keep(soil.map);
+    plateMat.specular.set('#000000');
+  }
   // Under a road or a track there is no hole. `under`: the squares, as numbers.
   let bare = null;
   const layPits = (under) => {
@@ -52,11 +59,20 @@ export function createScene(size) {
       );
     pits.instanceMatrix.needsUpdate = true;
   };
-  layPits(new Set());
+  if (open) {
+    const side = Math.floor(size / 3),
+      turn = new THREE.Matrix4();
+    for (let i = 0; i < side * 4; i += 1) {
+      turn.makeRotationY((Math.floor(i / side) * Math.PI) / 2);
+      spot.makeRotationX(Math.PI / 2).setPosition((i % side) * 3 + 1.5 - half, -0.36, half + 0.25);
+      pits.setMatrixAt(i, turn.multiply(spot));
+    }
+    pits.count = side * 4;
+  } else layPits(new Set());
   board.add(plate, rim, pits);
 
   // Only for the driver's seat: ground as far as he can see, hills, trees and a sky.
-  const land = createLand(keep, size, isLightDevice());
+  const land = createLand(keep, size, open || isLightDevice());
   scene.add(board, land.outside);
 
   let world = WORLD.meadow,
@@ -70,8 +86,9 @@ export function createScene(size) {
     scene.background = riding ? sky : null;
     scene.fog = riding ? fog : null;
     land.dress(world, night, riding);
-    plateMat.color.set(world.plate);
-    pitMat.color.set(world.plate);
+    if (soil) soil.paint(world);
+    else plateMat.color.set(world.plate);
+    pitMat.color.set(open ? world.rim : world.plate);
     rimMat.color.set(world.rim);
     hemi.intensity = night ? 1.3 : 2.1;
     hemi.color.set(night ? '#8ea2ff' : '#ffffff');
@@ -85,7 +102,7 @@ export function createScene(size) {
     board,
     shadows,
     keep,
-    layPits,
+    layPits: open ? () => {} : layPits,
     setWorld(id) {
       world = WORLD[id] ?? WORLD.meadow;
       dress();
