@@ -56,7 +56,46 @@ const LANDS = {
     tall: ['pine', 'icepeak', 'pine'],
     small: ['pine', 'icepeak'],
   },
+  autumn: {
+    row: 'townhouse',
+    plaza: '#efcf9f',
+    ground: '#d3a24a',
+    road: '#f6dfb0',
+    kerb: '#fff3d6',
+    hills: ['#d98a45', '#c9713a', '#e0a24c'],
+    tall: ['oak', 'cottage', 'pine'],
+    small: ['mushroom', 'drygrass'],
+  },
+  jungle: {
+    plaza: '#c9b27c',
+    ground: '#5cae50',
+    road: '#ecd59a',
+    kerb: '#f7ecc8',
+    hills: ['#3f9250', '#57a957', '#358049'],
+    tall: ['giant', 'palm', 'willow'],
+    small: ['fern', 'bloom'],
+  },
+  desert: {
+    plaza: '#f0c48c',
+    ground: '#e3a468',
+    road: '#f9dfae',
+    kerb: '#fff0d2',
+    hills: ['#cf8450', '#dc9560', '#c0703f'],
+    tall: ['mesa', 'cactus', 'palm'],
+    small: ['cactus', 'redrock'],
+  },
+  crystal: {
+    plaza: '#cfc2f2',
+    ground: '#a99bd8',
+    road: '#eee6ff',
+    kerb: '#ffffff',
+    hills: ['#8f86c4', '#b9a6ea', '#9a8bd0'],
+    tall: ['spike', 'shard', 'spike'],
+    small: ['lilac', 'shard'],
+  },
 };
+// The sky over the new places comes from the dinosaurs' weather: leaves that fall, a rainbow, blossom in the wind.
+export const WEATHER = Object.freeze({ autumn: 'autumn', jungle: 'rainbow', desert: 'sunset', crystal: 'blossom' });
 export const SNOW_SKY = {
   top: '#79bdf0',
   low: '#eaf6ff',
@@ -140,7 +179,19 @@ export function buildCarnivalStreet(stage, place, friend) {
   }
   dressStreet();
   const list = [],
-    size = { cottage: 1.7, hedge: 1.1, icepeak: 1.1, palm: 0.85, shell: 1 };
+    size = {
+      cottage: 1.7,
+      hedge: 1.1,
+      icepeak: 1.1,
+      palm: 0.85,
+      shell: 1,
+      mesa: 0.6,
+      giant: 0.8,
+      willow: 0.8,
+      spike: 0.7,
+      shard: 1.1,
+      cactus: 1.3,
+    };
   for (let i = 0; i <= STOPS; i += 1)
     for (let j = 0; j < 3; j += 1) {
       const id = land.tall[(i + j) % 3];

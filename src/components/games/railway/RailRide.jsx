@@ -118,6 +118,9 @@ export default function RailRide({ game, save, store, news, onJob }) {
         setFork(info && { ...info, friend: rider ? world.current?.route(rider.to)[0] : null });
         if (info && !info.sure && world.current?.state().going) say(once('fork'));
       },
+      sound(name) {
+        playSfx?.(name);
+      },
       chuff(kind) {
         if (kind === 'steam') playSfx?.('chuff');
       },

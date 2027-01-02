@@ -37,6 +37,9 @@ import { spotsOn } from './parkSpots.js';
 import { PARK_JOBS } from './jobs/parkJobs.js';
 import { FOOD_MODEL, LOOP, PANELS, buildPanel, dressHome, makeRoad, odd, skyMap } from './parkModels.js';
 import { glossy, brightRoom } from '../../shared/polish.js';
+import { newSeed } from '../../../data/luck.js';
+import { makeSurprises } from '../surprises/makeSurprises.js';
+import { alongRoad, pickKinds } from '../surprises/surpriseList.js';
 
 const lerp = (a, b, t) => a + (b - a) * t,
   clamp = (v, low, high) => Math.min(high, Math.max(low, v)),
@@ -315,6 +318,27 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
   const starShape = own(new TorusGeometry(0.34, 0.15, 8, 5)),
     gold = own(new MeshStandardMaterial({ color: '#ffd21f', emissive: '#c98a00', roughness: 0.35 }));
   const stop = () => (width < height * 0.9 ? 0 : STOP - 2);
+  // Toys along the road, other ones on every drive.
+  const surprises = makeSurprises(
+    { k, solid, glow, scene, burst, own, reduced, light },
+    { big: 0.66, on: (sound) => on('sound', sound) },
+  );
+  let last = [];
+  // Not where a fence stands.
+  const besideRoad = (s, side) => {
+    const p = road.spot(s, side);
+    return plots.every(({ group: { position: at } }) => Math.hypot(at.x - p.x, at.z - p.z) > 11);
+  };
+  function surprise(from, to) {
+    const seed = newSeed();
+    last = pickKinds(seed, 8, last);
+    surprises.lay(
+      alongRoad(last, { seed, from, to, free: besideRoad }).map((one) => {
+        const p = road.spot(one.s, one.side);
+        return { ...one, x: p.x, z: p.z, turn: Math.atan2(-p.dz, p.dx) + (one.quarter * Math.PI) / 2 };
+      }),
+    );
+  }
   function placeTruck(dt) {
     if (mode === 'job') {
       const long = road.long,
@@ -576,6 +600,8 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
     );
     drive(dt, now);
     placeTruck(dt);
+    const { x, z } = truck.position;
+    surprises.tick(dt, clock, { x, z, turn: truck.rotation.y, fast: go.speed }, mode !== 'park');
     gate.visible = !here || here.i !== 11;
     jobs(dt);
     scene3.tick(dt, clock);
@@ -663,6 +689,7 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
         scene.add(g);
         return { s, side, g, gone: false };
       });
+      surprise(go.s + 7, go.to - 4);
       mode = 'drive';
     },
     hold(down, x = null) {
@@ -922,6 +949,8 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
     },
     state: () => ({
       mode,
+      surprises: surprises.spots(),
+      pals: surprises.pals(),
       here: here?.id ?? null,
       s: go.s,
       to: go.to,

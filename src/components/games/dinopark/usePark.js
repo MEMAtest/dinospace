@@ -281,6 +281,10 @@ export function usePark({ playerId, little, world, ready, talk, playSfx, onCeleb
   // ---- what happens out in the park -----------------------------------------------------------------
   const event = useCallback(
     async (name, detail) => {
+      if (name === 'sound') {
+        playSfx?.(detail);
+        return;
+      }
       const { jobs, at } = now.current,
         one = jobs?.[at],
         w = world.current,

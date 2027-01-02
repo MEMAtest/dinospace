@@ -17,7 +17,7 @@ import { makeDig } from './parkDig.js';
 import { buildFood } from './parkFood.js';
 import { makeFeast } from './parkFeast.js';
 import { makeGuide } from './parkGuide.js';
-import { makeLife } from './parkLife.js';
+import { babyPal, makeLife } from './parkLife.js';
 import { dinoPicture, makeTrail } from './parkTrail.js';
 import { makePrizes, prizePicture } from './campPrizes.js';
 import { LAND_PLANTS } from './landPlants.js';
@@ -28,6 +28,9 @@ import { TOP } from './treasureModels.js';
 import { TREASURES, canDo, openTo, whoCan } from './treasureList.js';
 import { WONDERS, nextWonder, roundWonder } from './wonderList.js';
 import { makeWonders } from './parkWonders.js';
+import { newSeed } from '../../../data/luck.js';
+import { makeSurprises } from '../surprises/makeSurprises.js';
+import { layOut, pickKinds } from '../surprises/surpriseList.js';
 
 // Where he sits on each of them: how far forward, and how high.
 const SEAT = Object.freeze({
@@ -89,6 +92,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     }),
     prizes = makePrizes(stage, camp.group),
     life = makeLife(stage, EDGE),
+    surprises = makeSurprises(stage, { big: 1.15, on: (sound) => on('sound', sound), pal: (seed) => babyPal(stage, seed) }),
+    growing = [], // every plant: nothing else may lie on it
     glade = new Group();
   glade.position.set(GLADE[0], 0, GLADE[1]);
   scene.add(glade);
@@ -196,6 +201,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
         list.push([kinds[i % kinds.length], x, z, 0.8 + odd(i + 4) * 0.5, i]);
     }
     plant(stage, list, 46, LAND_PLANTS);
+    growing.push(...list);
   }
 
   // ---- the one he rides ---------------------------------------------------------------------------
@@ -235,6 +241,20 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     mount.face = null;
     was?.leave();
   }
+  // Toys along the way, new ones on every ride, and never where a job is.
+  let last = [],
+    laid = false;
+  const empty = (x, z, room) =>
+    Math.hypot(x, z) > 19 + room &&
+    !(x > -4 - room && x < 72 + room && z > -62 && z < 27 + room) &&
+    [...WONDERS, ...TREASURES].every(({ at, near }) => Math.hypot(at[0] - x, at[1] - z) > near + room + 1) &&
+    growing.every(([, a, b]) => Math.hypot(a - x, b - z) > room * 0.72);
+  function surprise() {
+    const seed = newSeed();
+    last = pickKinds(seed, stage.light ? 8 : 11, last);
+    surprises.lay(layOut(last, { seed, edge: EDGE, free: empty, start: [mount.x, mount.z] }));
+    laid = true;
+  }
   const guide = makeGuide(stage);
   // Where everybody else is just now.
   const company = () => [
@@ -261,6 +281,9 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       const next = nextWonder(wonders.list(), mount.x, mount.z, openTo(got, gone));
       // It does not change its mind at every step.
       if (!seek || wonders.has(seek.id) || got.includes(seek.id) || (next && far(next.at) < far(seek.at) * 0.55)) seek = next;
+      // When he has found everything, there is still something new.
+      const toy = seek ? null : surprises.next(mount.x, mount.z);
+      if (toy) return [toy.x, toy.z];
       return seek && far(seek.at) > seek.near + 3 ? seek.at : null;
     }
     if (task === 'find') {
@@ -332,6 +355,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
     mount.tick(dt, clock);
     wonders.keepOut(mount, dt);
     treasures.keepOut(mount, dt);
+    if (mode === 'ride') for (const { x, z, r } of surprises.solid()) roundWonder({ at: [x, z], near: r + 3.9 }, mount, dt);
     if (task === 'roam' && prizes.any()) roundWonder(YARD, mount, dt);
     if (task === 'roam') gesture(dt);
     // Nobody rides through the one that is hungry.
@@ -503,6 +527,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       task === 'find',
     );
     life.tick(dt, clock, mount, mode === 'ride');
+    if (mode === 'ride' && !laid) surprise();
+    surprises.tick(dt, clock, mount, mode === 'ride');
     land.tick(clock);
     steps.tick(mount, mode === 'ride' && task === 'roam');
     if (mode === 'ride') air(dt, mount);
@@ -542,6 +568,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       finger = steer = pointer = seek = act = null;
       mount.y = 0;
       steps.clear();
+      surprises.clear();
+      laid = false;
       [mount.x, mount.z, mount.turn, mount.to] = [4, 10.5, -0.7, null];
       mount.face = -0.7;
     },
@@ -763,6 +791,8 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       wonders: wonders.spots(),
       treasures: treasures.spots(),
       prizes: prizes.list(),
+      surprises: surprises.spots(),
+      pals: surprises.pals(),
       ride: mount?.id,
       y: mount?.y,
       ratio: stage.ratio(),
@@ -776,6 +806,7 @@ export function createParkWorld(canvas, { reduced = false, who = 'amari', on = (
       feast.clear();
       wonders.dispose();
       life.dispose();
+      surprises.clear();
       steps.dispose();
       stage.dispose();
     },

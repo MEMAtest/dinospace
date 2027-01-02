@@ -6,7 +6,8 @@ import { makeCamp } from './camp/alienCamp.js';
 import { CAMP } from './camp/campPlan.js';
 import { makeCamera } from './spaceCamera.js';
 import { makeFlight, makeShip } from './spaceFlight.js';
-import { makeGround } from './spaceGround.js';
+import { makeGround, tall0 } from './spaceGround.js';
+import { FIELD } from './spacePlan.js';
 import { makeMap } from './spaceMap.js';
 import { snapPart } from './rocketPictures.js';
 import { LOOK } from './spaceModels.js';
@@ -14,6 +15,9 @@ import { makeSky } from './spaceSky.js';
 import { makeYard } from './spaceYard.js';
 import { lerp, makeTools } from './spaceTools.js';
 import { REACH, makeWalker } from './spaceWalker.js';
+import { newSeed } from '../../../data/luck.js';
+import { makeSurprises } from '../surprises/makeSurprises.js';
+import { OUT_THERE, layOut, pickKinds } from '../surprises/surpriseList.js';
 
 export { GEMS, LONG } from './spaceFlight.js';
 
@@ -90,6 +94,26 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
     ground = makeGround(shared),
     camp = makeCamp(shared),
     eye = makeCamera(shared);
+  // Toys that somebody has left here: other ones on every trip, and never near what he has come for.
+  const TOY = 0.6,
+    surprises = makeSurprises({ ...tools, scene, reduced, light }, { big: TOY, floor: tall0, on: (sound) => on('sound', sound) });
+  S.toys = () => surprises.solid().map(({ x, z, r }) => ({ x, z, r: r + 0.45 }));
+  let last = [];
+  function surprise(camped) {
+    const seed = newSeed(),
+      free = (x, z, room) =>
+        Math.hypot(x, z) > 5.4 + room &&
+        Math.hypot(x, z) < FIELD - room * 0.6 &&
+        !(camped && Math.hypot(CAMP[0] - x, CAMP[1] - z) < 10 + room) &&
+        S.things.every((one) => Math.hypot(one.x - x, one.z - z) > 2.7 + room * 0.8);
+    last = pickKinds(seed, 5, last, OUT_THERE);
+    surprises.lay(
+      layOut(last, { seed, edge: [-FIELD, FIELD, -FIELD, FIELD], free, apart: 6.5, big: TOY }).map((one) => ({
+        ...one,
+        y: tall0(one.x, one.z),
+      })),
+    );
+  }
 
   S.campView = camp.view;
 
@@ -102,6 +126,7 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
     map.chart.visible = S.mode === 'map';
     trip.lane.visible = S.mode === 'fly';
     ground.land.visible = landed;
+    if (!landed) surprises.clear();
     // Behind the rocket yard there is a painting with stars of its own.
     sky.setSky(landed ? S.place : null, !home);
     renderer.shadowMap.enabled = !light && (landed || home) && S.ratio > 0.8;
@@ -160,6 +185,12 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
       camp.tick(dt, S.clock);
       if (S.plan) ground.props(dt);
       ground.drill(dt);
+      surprises.tick(
+        dt,
+        S.clock,
+        { x: walk.x, z: walk.z, turn: -walk.yaw, fast: walk.moving * 5.4 },
+        S.mode === 'walk' || S.mode === 'drill' || S.mode === 'land' || S.mode === 'leave',
+      );
     }
     walker.shown(['walk', 'drill', 'camp'].includes(S.mode));
     eye.lookAt(dt);
@@ -260,6 +291,7 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
     ground(p) {
       ground.dress(p);
       camp.dress(Boolean(p.camp));
+      surprise(Boolean(p.camp));
       S.mode = 'land';
       S.drop = 17;
       go.held = false;
@@ -401,6 +433,7 @@ export function createSpaceWorld(canvas, { reduced = false, who = 'amari', on = 
     },
     state: () => ({
       mode: S.mode,
+      surprises: surprises.spots(),
       place: S.place,
       s: go.s,
       speed: go.speed,

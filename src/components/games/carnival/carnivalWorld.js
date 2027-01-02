@@ -5,7 +5,8 @@ import { createKid } from '../time/dayKids.js';
 import { ACT_MAKERS } from './acts/index.js';
 import { actTools } from './acts/actTools.js';
 import { STOPS } from './carnivalPlan.js';
-import { FAIR, LATE_SKY, RING, ROAD, SNOW_SKY, buildCarnivalStreet, middleOf } from './carnivalStreet.js';
+import { makeWeather } from '../dinos/weather.js';
+import { FAIR, LATE_SKY, RING, ROAD, SNOW_SKY, WEATHER, buildCarnivalStreet, middleOf } from './carnivalStreet.js';
 import { buildFloat } from './floats.js';
 
 export const STEPS = 8; // beats of the drum from one stop to the next
@@ -35,7 +36,9 @@ export function createCarnivalWorld(canvas, { reduced = false, onLost, on } = {}
     { scene, size, camera } = stage,
     p = new Vector3(),
     q = new Vector3(),
-    tools = actTools(stage, { on, size });
+    tools = actTools(stage, { on, size }),
+    weather = makeWeather(stage, { bow: [FAIR / 2, -150] }),
+    haze = [scene.fog.near, scene.fog.far]; // the same in every weather: the street is long
   camera.fov = 36;
   camera.updateProjectionMatrix();
   const tall = () => size.width < size.height;
@@ -94,7 +97,9 @@ export function createCarnivalWorld(canvas, { reduced = false, onLost, on } = {}
     big = amari;
     stop = at;
     views = new Map();
-    stage.sky(place === 'snow' ? 'snowy' : place, { snow: SNOW_SKY, night: LATE_SKY }[place]);
+    weather.set(WEATHER[place] ?? 'sunny');
+    [scene.fog.near, scene.fog.far] = haze;
+    if (!WEATHER[place]) stage.sky(place === 'snow' ? 'snowy' : place, { snow: SNOW_SKY, night: LATE_SKY }[place]);
     street = buildCarnivalStreet(stage, place, (id) => {
       const g = tools.friend(id);
       g.userData = {};
@@ -234,6 +239,7 @@ export function createCarnivalWorld(canvas, { reduced = false, onLost, on } = {}
       one.g.scale.setScalar(0.25 + 0.75 * one.t);
     });
     const calm = reduced ? 0 : 1;
+    weather.tick(clock, { x: px, z: -2 });
     street.crowd.forEach(({ g, x, n }) => {
       const close = Math.abs(x - px) < 13 && (left > 0.05 || joy > 0);
       g.position.y = close ? Math.abs(Math.sin(clock * 6 + n)) * 0.45 * calm : 0;

@@ -333,7 +333,8 @@ function Space({
           open('job', [taskOf(trip)], true);
           tell([LANDED[trip.id], taskOf(trip)]);
         });
-      } else if (event === 'near') reach(detail);
+      } else if (event === 'sound') playSfx?.(detail);
+      else if (event === 'near') reach(detail);
       else if (event === 'camp') hear(detail);
       else if (event === 'drilling') {
         if (bar.current) bar.current.style.width = `${detail * 100}%`;

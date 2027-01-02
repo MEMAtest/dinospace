@@ -2,6 +2,14 @@
 
 Branch: `claude/exciting-mendel-r3rgrz` → `main`. The branch is up to date with `main`, and its tests and lint pass. The job now is to review, verify on a device, and merge.
 
+## v276: surprises on the way
+
+- **`components/games/surprises/`**: 15 toys that lie somewhere else on every ride: a beach ball, an egg (somebody hatches and follows him), singing stones, balloons, bubbles, a puddle, popcorn, a picnic, a present, dominoes, windmills, skittles, a rainbow ring, fireworks, and somebody who looks out of holes. `surpriseList.js` (pure) picks the kinds and the places; `rollers.js` and `poppers.js` build them; `makeSurprises.js` runs them. One toy is built per frame, and none starts before he comes near.
+- **Where:** Dino Park (11 a ride, 8 on a weak tablet; when he has found everything, the arrow leads to the next toy), Wildlife Park (along the road), Space Explorer (5 on a planet), Big Railway (beside the lines, `railway/railToys.js`). No words: only sounds.
+- **A new toy:** add it to `rollers` or `poppers` and its room to `ROOM`; `test/surprises.test.mjs` checks the rest.
+- **Pattern Parade** has eight places instead of four, in a shuffled order; the new ones use the dinosaurs' weather.
+- Butterflies and heaps of leaves in Dino Park are somewhere else every time.
+
 ## v275: every game opens faster
 
 Measured as processor time from the tap to a quiet picture (a Fire tablet needs several times as long): chess 840 → 265 ms, World Map 706 → 173, Pattern Parade 643 → 263, Rescue Street 573 → 183, Dino Park 496 → 182.

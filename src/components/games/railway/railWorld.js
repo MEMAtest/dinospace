@@ -4,6 +4,7 @@ import { createStage, smooth } from '../dinos/stage.js';
 import { snapThing } from '../../shared/snap.js';
 import { buildCritter } from '../critters/critters.js';
 import { buildLand, heightAt } from './railLand.js';
+import { makeRailToys } from './railToys.js';
 import { makeLife } from './railLife.js';
 import {
   MAP,
@@ -50,12 +51,14 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
   const land = buildLand(stage),
     places = buildPlaces(stage),
     life = makeLife(stage),
+    toys = makeRailToys(stage, places.taken, (sound) => on('sound', sound)),
     train = makeTrain(stage),
     eye = new Vector3(),
     to = new Vector3(),
     wantEye = new Vector3(),
     wantTo = new Vector3(),
     p = {},
+    front = {},
     q = {};
   let way = startAt(stopOf('shed')),
     speed = 0,
@@ -254,6 +257,7 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
     life.tick(dt, clock, (near && at !== 'shed') || over);
     land(dt);
     places.tick(dt, clock);
+    toys.tick(dt, clock, behind(way, 1, 0, 0, front), speed);
     leap(dt);
     watch(dt);
   }
@@ -362,6 +366,8 @@ export function createRailWorld(canvas, { reduced = false, onLost, on }) {
       pace,
       long: train.long(),
       pictures: scene.children.length,
+      toys: toys.spots(),
+      info: { ...stage.renderer.info.render },
     }),
     jump(next) {
       way = { ...way, ...next };

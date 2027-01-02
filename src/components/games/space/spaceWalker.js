@@ -77,15 +77,16 @@ export function makeWalker({ S, scene, reduced, who, on, walk, hand, tools }) {
         walk.yaw = turnTo(walk.yaw, Math.atan2(dz, dx), Math.min(1, dt * 9));
         walk.x += (dx / far) * go1;
         walk.z += (dz / far) * go1;
-        for (const t of S.things) {
+        for (const t of [...S.things, ...S.toys()]) {
           const r =
-            t.type === 'rocket'
+            t.r ??
+            (t.type === 'rocket'
               ? 2.7
               : t.type === 'machine'
                 ? 1.9
                 : t.type === 'find' && !['prints', 'heart', 'cracks'].includes(t.kind)
                   ? 1.7
-                  : 0;
+                  : 0);
           if (!r) continue;
           const ex = walk.x - t.x,
             ez = walk.z - t.z,

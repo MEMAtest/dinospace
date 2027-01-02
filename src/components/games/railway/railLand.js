@@ -313,7 +313,7 @@ function tunnel(stage) {
 }
 // Is this between a stop and the one who looks at it?
 const EYES = STOPS.flatMap((stop) => [10.5, 14.5].map((far) => spot(stop.line, stopAt(stop) + 8.5, stop.side * -far)));
-const inTheWay = ({ x, z }) =>
+export const inTheWay = ({ x, z }) =>
   STOPS.some((stop) => {
     const s = stopAt(stop),
       a = spot(stop.line, s - 9),

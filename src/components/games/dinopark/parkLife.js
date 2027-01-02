@@ -24,6 +24,7 @@ const WINGS = ['#ff8fc4', '#ffd23c', '#6fc8ff', '#b58cff', '#ff9f5a'],
 export function makeLife(stage, edge) {
   const { k, solid, glow, scene, own, burst, light, reduced } = stage,
     span = [edge[1] - edge[0], edge[3] - edge[2]],
+    luck = Math.floor(Math.random() * 400), // butterflies and leaves are somewhere else every time
     bit = (parent, build) => {
       const g = new Group();
       build(g);
@@ -35,7 +36,7 @@ export function makeLife(stage, edge) {
   const flutter = Array.from({ length: light ? 12 : 26 }, (_, i) => {
     const body = new Group(),
       spot = Math.floor(i / 2.4),
-      home = [edge[0] + odd(spot + 11) * span[0], edge[2] + odd(spot + 77) * span[1]],
+      home = [edge[0] + odd(spot + 11 + luck) * span[0], edge[2] + odd(spot + 77 + luck) * span[1]],
       wings = [-1, 1].map((s) => ({
         s,
         w: bit(body, (g) => {
@@ -63,8 +64,8 @@ export function makeLife(stage, edge) {
     let x = 0,
       z = 0;
     for (let n = 0; n < 12; n += 1) {
-      x = edge[0] + 4 + odd(i * 13 + n + 5) * (span[0] - 8);
-      z = edge[2] + 4 + odd(i * 7 + n + 200) * (span[1] - 8);
+      x = edge[0] + 4 + odd(i * 13 + n + 5 + luck) * (span[0] - 8);
+      z = edge[2] + 4 + odd(i * 7 + n + 200 + luck) * (span[1] - 8);
       const clear =
         Math.hypot(x, z) > 18 && [...WONDERS, ...TREASURES].every(({ at, near }) => Math.hypot(at[0] - x, at[1] - z) > near + 1);
       if (clear && !(x > 0 && x < 72 && z > -60 && z < 26)) break;
@@ -153,4 +154,17 @@ export function makeLife(stage, edge) {
     },
     dispose: () => [...runners, ...flyers].forEach(({ one }) => one.leave()),
   };
+}
+// One that has just hatched, and now runs after him wherever he goes.
+export function babyPal(stage, seed) {
+  const one = createDino(stage, ['raptor', 'babyrex', 'pachy', 'trike', 'stego', 'para'][seed % 6], { size: 0.5, seed });
+  stage.scene.add(one.body);
+  one.joy = 1.5;
+  one.follow = (dt, clock, x, z) => {
+    const far = Math.hypot(x - one.x, z - one.z);
+    one.to = far > 0.8 ? [x, z] : null;
+    one.speed = Math.min(15, far * 2.2);
+    one.tick(dt, clock);
+  };
+  return one;
 }

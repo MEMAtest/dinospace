@@ -484,7 +484,8 @@ function Park({
       } else if (event === 'arrive') {
         playSfx?.('success');
         begin();
-      } else if (event === 'photo') setPhotos((all) => [...all, detail]);
+      } else if (event === 'sound') playSfx?.(detail);
+      else if (event === 'photo') setPhotos((all) => [...all, detail]);
       else if (event === 'scene') {
         const { name, what } = detail;
         if (name === 'sfx') playSfx?.(what);

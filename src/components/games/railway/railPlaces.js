@@ -436,6 +436,7 @@ export function buildPlaces(stage) {
   woods(stage, taken);
   return {
     friends,
+    taken, // where a house or anything else stands: [x, z, how wide]
     tick(dt, clock) {
       turning.forEach(({ rotation, userData }) => (rotation[userData.spin[0]] += userData.spin[1] * dt));
       friends.forEach((friend, i) =>

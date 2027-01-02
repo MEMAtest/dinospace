@@ -1,10 +1,10 @@
-import { bagOf, dice } from '../../../data/dice.js';
+import { bagOf, dice, takeTurns } from '../../../data/dice.js';
 
 // One carnival is a march past five acts to the fairground. Every act is a pattern to
 // work out with his hands, and there are eight kinds. What he makes joins the parade.
 export const ACTS = Object.freeze(['line', 'drums', 'paint', 'tower', 'dance', 'lights', 'stones', 'own']);
 export const STOPS = 5;
-export const PLACES = Object.freeze(['day', 'sunset', 'night', 'snow']);
+export const PLACES = Object.freeze(['day', 'sunset', 'night', 'snow', 'autumn', 'jungle', 'desert', 'crystal']);
 export const FRIENDS = Object.freeze(['cat', 'panda', 'pig', 'frog', 'bunny', 'chick', 'dog', 'mouse', 'fox']);
 export const PAINTS = Object.freeze(['red', 'blue', 'yellow', 'green', 'purple']);
 export const MOVES = Object.freeze(['jump', 'spin', 'wave']);
@@ -14,7 +14,7 @@ const key = (id) => `${id || 'askia'}_carnival_v1`;
 
 // `luck`: where he stands in the line of shows.
 export const actsOf = (show, luck = 0) => bagOf(ACTS, STOPS, show + luck, 2609);
-export const placeOf = (show, luck = 0) => PLACES[(show + luck - 1) % PLACES.length];
+export const placeOf = (show, luck = 0) => takeTurns(PLACES, show + luck - 1, 1)[0];
 export const levelOf = (show, big) => Math.min(big ? 4 : 2, Math.floor((show - 1) / 2));
 
 // The part that comes again and again. A is the first thing, B the second and so on.
@@ -160,7 +160,10 @@ const ACT = {
 
 export function planShow(show, big, luck = 0) {
   const level = levelOf(show, big);
-  return actsOf(show, luck).map((kind, i) => ({ kind, ...ACT[kind]({ roll: dice((show + luck) * 97 + i * 13 + (big ? 7 : 3)), level, big }) }));
+  return actsOf(show, luck).map((kind, i) => ({
+    kind,
+    ...ACT[kind]({ roll: dice((show + luck) * 97 + i * 13 + (big ? 7 : 3)), level, big }),
+  }));
 }
 
 // ---- keeping his place ---------------------------------------------------------------------
