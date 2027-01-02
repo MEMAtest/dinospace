@@ -2,7 +2,7 @@ import {
   BoxGeometry, BufferAttribute, BufferGeometry, CapsuleGeometry, Color, ConeGeometry, CylinderGeometry, Group, IcosahedronGeometry,
   Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, TorusGeometry,
 } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { meltInto } from '../../../shared/melt.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { BODIES, COLOURS, TOPS, WHEELS } from './trainStore.js';
 
@@ -264,41 +264,18 @@ export function buildTunnel(part, land, material) {
 // draw on an older tablet. Wheels keep turning as their own pieces.
 export function bake(group, material, glow = null) {
   const wheels = group.userData.wheels ?? [];
-  const join = (root, parts, paint, lit) => {
-    if (!parts.length) return;
-    const mesh = new Mesh(mergeGeometries(parts), paint);
-    parts.forEach((part) => part.dispose());
-    mesh.castShadow = !lit;
-    mesh.receiveShadow = !lit;
-    mesh.userData.baked = true;
-    root.add(mesh);
-  };
   const melt = (root, skip) => {
     root.updateMatrixWorld(true);
-    const home = root.matrixWorld.clone().invert(), solid = [], bright = [], gone = [], tint = new Color();
+    const solid = [], bright = [];
     const visit = (node) => {
       if (skip.includes(node) || node.userData.blink === true) return;
-      if (node.isMesh) {
-        const geometry = node.geometry.index ? node.geometry.toNonIndexed() : node.geometry.clone();
-        for (const name of Object.keys(geometry.attributes)) if (!['position', 'normal', ...(node.geometry.userData.painted ? ['color'] : [])].includes(name)) geometry.deleteAttribute(name);
-        geometry.clearGroups();
-        geometry.applyMatrix4(home.clone().multiply(node.matrixWorld));
-        // A sculpted toy brings its own colours (shared/sculpt.js).
-        if (!node.geometry.userData.painted) {
-          const count = geometry.attributes.position.count, colour = new Float32Array(count * 3);
-          tint.copy(node.material.color);
-          for (let i = 0; i < count; i += 1) tint.toArray(colour, i * 3);
-          geometry.setAttribute('color', new BufferAttribute(colour, 3));
-        }
-        (glow && node.material.isMeshBasicMaterial ? bright : solid).push(geometry);
-        gone.push(node);
-      }
+      if (node.isMesh) (glow && node.material.isMeshBasicMaterial ? bright : solid).push(node);
       node.children.forEach(visit);
     };
     visit(root);
-    gone.forEach((node) => node.removeFromParent());
-    join(root, solid, material, false);
-    join(root, bright, glow, true);
+    meltInto(root, solid, material, false);
+    meltInto(root, bright, glow, true);
+    [...solid, ...bright].forEach((node) => node.removeFromParent());
   };
   melt(group, wheels);
   wheels.forEach((axle) => melt(axle, wheels.filter((other) => other !== axle)));

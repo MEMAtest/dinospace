@@ -22,10 +22,11 @@ import {
 } from 'three';
 import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { isLightDevice, sharpness } from '../../shared/graphics.js';
-import { snapThing } from '../worldquest/questModels.js';
+import { snapThing } from '../../shared/snap.js';
 import { questKit } from '../worldquest/questKit.js';
 import { LOOKS, PLOTS, WINDOWS } from './townPlan.js';
 import { framePoints, makeFit } from './townFit.js';
+import { buildThing } from '../worldquest/questModels.js';
 import { makeFolk, swingParts } from './townFolk.js';
 import { buildSite, makeLand } from './townLand.js';
 import { makeStars } from './townStars.js';
@@ -918,8 +919,8 @@ export function createTownWorld(canvas, { reduced = false, driver = 'amari', on 
     snap(id) {
       const [type, a, b] = id.split(':'),
         build =
-          type === 'kind' ? (kit) => buildShop(kit, a) : type === 'roof' ? (kit) => buildRoof(kit, new Group(), a, b) : undefined,
-        url = snapThing(renderer, k, type === 'folk' ? FOLK_MODEL[a][0] : a, { ratio, px: 240, ...(build ? { build } : {}) });
+          type === 'kind' ? (kit) => buildShop(kit, a) : type === 'roof' ? (kit) => buildRoof(kit, new Group(), a, b) : buildThing,
+        url = snapThing(renderer, k, type === 'folk' ? FOLK_MODEL[a][0] : a, { ratio, px: 240, build });
       renderer.setClearColor('#000000', 1);
       return url;
     },

@@ -1,7 +1,7 @@
 import { Box3, Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { arrowShape } from '../../little/games/train/trainModels.js';
 import { createStage, smooth } from '../dinos/stage.js';
-import { snapThing } from '../worldquest/questModels.js';
+import { snapThing } from '../../shared/snap.js';
 import { buildCritter } from '../critters/critters.js';
 import { buildLand, heightAt } from './railLand.js';
 import { makeLife } from './railLife.js';

@@ -30,7 +30,8 @@ import {
 import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { shadowSize, sharpness, isLightDevice } from '../../shared/graphics.js';
 import { questKit } from './questKit.js';
-import { buildThing, snapThing } from './questModels.js';
+import { buildThing } from './questModels.js';
+import { snapThing } from '../../shared/snap.js';
 import { FAR_DUST, FAR_PARTY, FAR_PRINT, FAR_SIZE, FAR_STAGE } from './farLooks.js';
 import { buildKid, buildPip } from './crewModels.js';
 import { printMap } from './oldModels.js';
@@ -1495,7 +1496,7 @@ export function createQuestWorld(canvas, { reduced = false, onFrame, onLost, onP
     },
     snap: (id) => {
       frozen = true;
-      const url = snapThing(renderer, k, id, { ratio });
+      const url = snapThing(renderer, k, id, { ratio, build: buildThing });
       frozen = false;
       resize();
       return url;

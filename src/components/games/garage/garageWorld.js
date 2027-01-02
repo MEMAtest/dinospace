@@ -21,7 +21,7 @@ import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { isLightDevice, sharpness } from '../../shared/graphics.js';
 import { TAU, questKit } from '../worldquest/questKit.js';
 import { buildKid } from '../worldquest/crewModels.js';
-import { snapThing } from '../worldquest/questModels.js';
+import { snapThing } from '../../shared/snap.js';
 import {
   HUBS,
   PARTS_TO_PAINT,

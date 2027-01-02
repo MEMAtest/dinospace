@@ -10,28 +10,54 @@ const mix = (a, b, t) => a + (b - a) * t,
 function ready(lump) {
   const c = new Color(lump.colour),
     base = { rgb: [c.r, c.g, c.b], melt: lump.melt ?? 0.1, soft: lump.soft ?? 0.16 };
-  if (lump.from) return { ...base, limb: true, a: lump.from, b: lump.to, ra: lump.thick[0], rb: lump.thick[1] };
-  return { ...base, at: lump.at, r: lump.r, cos: Math.cos(lump.turn ?? 0), sin: Math.sin(lump.turn ?? 0) };
+  if (lump.from) {
+    const [ax, ay, az] = lump.from,
+      [dx, dy, dz] = lump.to.map((v, n) => v - lump.from[n]),
+      [ra, rb] = lump.thick;
+    return { ...base, limb: true, a: lump.from, b: lump.to, ax, ay, az, dx, dy, dz, long2: dx * dx + dy * dy + dz * dz, ra, rb };
+  }
+  const [ax, ay, az] = lump.at,
+    [rx, ry, rz] = lump.r,
+    turn = lump.turn ?? 0;
+  return {
+    ...base,
+    at: lump.at,
+    r: lump.r,
+    ax,
+    ay,
+    az,
+    rx,
+    ry,
+    rz,
+    least: Math.min(rx, ry, rz),
+    cos: Math.cos(turn),
+    sin: Math.sin(turn),
+  };
 }
-// How far a point is from the skin of a lump. Inside it is less than nothing.
+// How far a point is from the skin of a lump. Inside it is less than nothing. This is asked a hundred thousand times for
+// one animal, so it is written out plainly: `Math.hypot` and lists would make every game open twice as slowly.
 function far(l, x, y, z) {
   if (l.limb) {
-    const [ax, ay, az] = l.a,
-      dx = l.b[0] - ax,
-      dy = l.b[1] - ay,
-      dz = l.b[2] - az,
-      t = clamp(((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz));
-    return Math.hypot(x - ax - dx * t, y - ay - dy * t, z - az - dz * t) - mix(l.ra, l.rb, t);
+    const px = x - l.ax,
+      py = y - l.ay,
+      pz = z - l.az,
+      t = clamp((px * l.dx + py * l.dy + pz * l.dz) / l.long2),
+      qx = px - l.dx * t,
+      qy = py - l.dy * t,
+      qz = pz - l.dz * t;
+    return Math.sqrt(qx * qx + qy * qy + qz * qz) - (l.ra + (l.rb - l.ra) * t);
   }
-  const px = x - l.at[0],
-    py = y - l.at[1],
-    pz = z - l.at[2],
-    qx = px * l.cos + py * l.sin,
-    qy = py * l.cos - px * l.sin,
-    [rx, ry, rz] = l.r,
-    near = Math.hypot(qx / rx, qy / ry, pz / rz),
-    slope = Math.hypot(qx / (rx * rx), qy / (ry * ry), pz / (rz * rz));
-  return slope < 1e-6 ? -Math.min(rx, ry, rz) : (near * (near - 1)) / slope;
+  const px = x - l.ax,
+    py = y - l.ay,
+    qx = (px * l.cos + py * l.sin) / l.rx,
+    qy = (py * l.cos - px * l.sin) / l.ry,
+    qz = (z - l.az) / l.rz,
+    sx = qx / l.rx,
+    sy = qy / l.ry,
+    sz = qz / l.rz,
+    near = Math.sqrt(qx * qx + qy * qy + qz * qz),
+    slope = Math.sqrt(sx * sx + sy * sy + sz * sz);
+  return slope < 1e-6 ? -l.least : (near * (near - 1)) / slope;
 }
 function skinAt(lumps, x, y, z, tint) {
   let d = far(lumps[0], x, y, z);
@@ -40,8 +66,8 @@ function skinAt(lumps, x, y, z, tint) {
     const l = lumps[i],
       e = far(l, x, y, z),
       h = clamp(0.5 + (0.5 * (d - e)) / l.melt);
-    d = mix(d, e, h) - l.melt * h * (1 - h);
-    if (tint) for (let n = 0; n < 3; n += 1) tint[n] = mix(tint[n], l.rgb[n], h);
+    if (h > 0) d = d + (e - d) * h - l.melt * h * (1 - h);
+    if (tint && h > 0) for (let n = 0; n < 3; n += 1) tint[n] = mix(tint[n], l.rgb[n], h);
   }
   return d;
 }
@@ -66,18 +92,24 @@ function make(lumps, paint, cell) {
   const [nx, ny, nz] = low.map((v, n) => Math.ceil((high[n] - v) / cell) + 1),
     at = (i, j, k) => (k * ny + j) * nx + i,
     field = new Float32Array(nx * ny * nz);
-  // Block by block: far from the skin one look is enough for the whole block.
+  // Block by block: far from the skin one look is enough for the whole block, and there is nothing to make in it.
   const B = 4,
-    calm = cell * B * 1.5;
+    calm = cell * B * 1.5,
+    slice = nx * ny,
+    busy = [];
   for (let k = 0; k < nz; k += B)
     for (let j = 0; j < ny; j += B)
       for (let i = 0; i < nx; i += B) {
         const mid = skinAt(all, low[0] + (i + 1.5) * cell, low[1] + (j + 1.5) * cell, low[2] + (k + 1.5) * cell),
-          same = Math.abs(mid) > calm;
-        for (let c = k; c < Math.min(nz, k + B); c += 1)
-          for (let b = j; b < Math.min(ny, j + B); b += 1)
-            for (let a = i; a < Math.min(nx, i + B); a += 1)
-              field[at(a, b, c)] = same ? mid : skinAt(all, low[0] + a * cell, low[1] + b * cell, low[2] + c * cell);
+          same = Math.abs(mid) > calm,
+          c1 = Math.min(nz, k + B),
+          b1 = Math.min(ny, j + B),
+          a1 = Math.min(nx, i + B);
+        if (!same) busy.push(i, j, k);
+        for (let c = k; c < c1; c += 1)
+          for (let b = j; b < b1; b += 1)
+            for (let a = i, n = at(i, b, c); a < a1; a += 1, n += 1)
+              field[n] = same ? mid : skinAt(all, low[0] + a * cell, low[1] + b * cell, low[2] + c * cell);
       }
   // One point in every box that the skin goes through, in the middle of where it goes through the edges.
   const spots = [],
@@ -85,59 +117,86 @@ function make(lumps, paint, cell) {
     colours = [],
     index = [],
     of = new Int32Array(nx * ny * nz).fill(-1),
-    tint = [0, 0, 0];
-  for (let k = 0; k < nz - 1; k += 1)
-    for (let j = 0; j < ny - 1; j += 1)
-      for (let i = 0; i < nx - 1; i += 1) {
-        let x = 0,
-          y = 0,
-          z = 0,
-          many = 0;
-        for (let c = 0; c < 8; c += 1) {
-          const ci = c & 1,
-            cj = (c >> 1) & 1,
-            ck = c >> 2,
-            v = field[at(i + ci, j + cj, k + ck)];
-          for (const [di, dj, dk] of [
-            [1, 0, 0],
-            [0, 1, 0],
-            [0, 0, 1],
-          ]) {
-            if (ci + di > 1 || cj + dj > 1 || ck + dk > 1) continue;
-            const w = field[at(i + ci + di, j + cj + dj, k + ck + dk)];
-            if (v < 0 === w < 0) continue;
-            const t = v / (v - w);
-            x += ci + di * t;
-            y += cj + dj * t;
-            z += ck + dk * t;
-            many += 1;
-          }
-        }
-        if (!many) continue;
-        const p = [low[0] + (i + x / many) * cell, low[1] + (j + y / many) * cell, low[2] + (k + z / many) * cell],
-          e = 0.012,
-          n = [0, 1, 2].map((m) => {
-            const a = [...p],
-              b = [...p];
-            a[m] += e;
-            b[m] -= e;
-            return skinAt(all, ...a) - skinAt(all, ...b);
-          }),
-          long = Math.hypot(...n) || 1;
-        // Exactly onto the skin, so that nothing looks like steps.
-        const off = skinAt(all, ...p);
-        for (let m = 0; m < 3; m += 1) p[m] -= (n[m] / long) * off;
-        skinAt(all, ...p, tint);
-        for (const coat of coats) {
-          const h = clamp(0.5 - far(coat, ...p) / coat.soft),
-            s = h * h * (3 - 2 * h);
-          for (let m = 0; m < 3; m += 1) tint[m] = mix(tint[m], coat.rgb[m], s);
-        }
-        of[at(i, j, k)] = spots.length / 3;
-        spots.push(...p);
-        normals.push(...n.map((v) => v / long));
-        colours.push(...tint);
-      }
+    tint = [0, 0, 0],
+    e = 0.012;
+  let x = 0,
+    y = 0,
+    z = 0,
+    many = 0;
+  // An edge of a box, from a corner (x, y, z are 0 or 1) in one direction.
+  const edge = (v, w, cx, cy, cz, way) => {
+    if (v < 0 === w < 0) return;
+    const t = v / (v - w);
+    x += way === 0 ? t : cx;
+    y += way === 1 ? t : cy;
+    z += way === 2 ? t : cz;
+    many += 1;
+  };
+  const box = (i, j, k) => {
+    const o = at(i, j, k),
+      a = field[o],
+      b = field[o + 1],
+      c = field[o + nx],
+      d = field[o + nx + 1],
+      f = field[o + slice],
+      g = field[o + slice + 1],
+      h = field[o + slice + nx],
+      l = field[o + slice + nx + 1],
+      inside = a < 0;
+    if (
+      inside === b < 0 &&
+      inside === c < 0 &&
+      inside === d < 0 &&
+      inside === f < 0 &&
+      inside === g < 0 &&
+      inside === h < 0 &&
+      inside === l < 0
+    )
+      return;
+    x = y = z = many = 0;
+    edge(a, b, 0, 0, 0, 0);
+    edge(a, c, 0, 0, 0, 1);
+    edge(a, f, 0, 0, 0, 2);
+    edge(b, d, 1, 0, 0, 1);
+    edge(b, g, 1, 0, 0, 2);
+    edge(c, d, 0, 1, 0, 0);
+    edge(c, h, 0, 1, 0, 2);
+    edge(d, l, 1, 1, 0, 2);
+    edge(f, g, 0, 0, 1, 0);
+    edge(f, h, 0, 0, 1, 1);
+    edge(g, l, 1, 0, 1, 1);
+    edge(h, l, 0, 1, 1, 0);
+    let px = low[0] + (i + x / many) * cell,
+      py = low[1] + (j + y / many) * cell,
+      pz = low[2] + (k + z / many) * cell,
+      vx = skinAt(all, px + e, py, pz) - skinAt(all, px - e, py, pz),
+      vy = skinAt(all, px, py + e, pz) - skinAt(all, px, py - e, pz),
+      vz = skinAt(all, px, py, pz + e) - skinAt(all, px, py, pz - e);
+    const long = Math.sqrt(vx * vx + vy * vy + vz * vz) || 1,
+      off = skinAt(all, px, py, pz);
+    vx /= long;
+    vy /= long;
+    vz /= long;
+    // Exactly onto the skin, so that nothing looks like steps.
+    px -= vx * off;
+    py -= vy * off;
+    pz -= vz * off;
+    skinAt(all, px, py, pz, tint);
+    for (const coat of coats) {
+      const m = clamp(0.5 - far(coat, px, py, pz) / coat.soft),
+        s = m * m * (3 - 2 * m);
+      if (s > 0) for (let n = 0; n < 3; n += 1) tint[n] = mix(tint[n], coat.rgb[n], s);
+    }
+    of[o] = spots.length / 3;
+    spots.push(px, py, pz);
+    normals.push(vx, vy, vz);
+    colours.push(tint[0], tint[1], tint[2]);
+  };
+  for (let n = 0; n < busy.length; n += 3) {
+    const [i, j, k] = [busy[n], busy[n + 1], busy[n + 2]];
+    for (let c = k; c < Math.min(nz - 1, k + B); c += 1)
+      for (let b = j; b < Math.min(ny - 1, j + B); b += 1) for (let a = i; a < Math.min(nx - 1, i + B); a += 1) box(a, b, c);
+  }
   const quad = (a, b, c, d, turn) => index.push(...(turn ? [a, c, b, b, c, d] : [a, b, c, b, d, c]));
   for (let k = 1; k < nz - 1; k += 1)
     for (let j = 1; j < ny - 1; j += 1)

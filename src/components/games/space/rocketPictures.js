@@ -1,5 +1,5 @@
 import { Group } from 'three';
-import { snapThing } from '../worldquest/questModels.js';
+import { snapThing } from '../../shared/snap.js';
 import { FIRES, buildPart, buildRocket } from './rocketBuild.js';
 
 // An engine is only a pot until it is lit, and side by side they can be counted.

@@ -13,7 +13,7 @@ import {
 import { bake, starShape } from '../../little/games/train/trainModels.js';
 import { clamp, createStage, fitView, lerp } from '../dinos/stage.js';
 import { TAU } from '../worldquest/questKit.js';
-import { snapThing } from '../worldquest/questModels.js';
+import { snapThing } from '../../shared/snap.js';
 import { buildKart } from '../racer/raceModels.js';
 import { buildEnd } from './drawEnds.js';
 import { lookOf, makeLand } from './drawLand.js';

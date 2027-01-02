@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { ANIMALS_IN } from '../src/data/animalNeeds.js';
+import { needAnimals } from '../src/components/games/worldquest/animals.js';
 import { questKit } from '../src/components/games/worldquest/questKit.js';
 import {
   addStar,
@@ -38,6 +40,8 @@ const shelf = (start = {}) => {
   return { all, getItem: (key) => all.get(key) ?? null, setItem: (key, value) => all.set(key, String(value)) };
 };
 
+// Only the ones that the game itself fetches.
+await needAnimals(ANIMALS_IN.GamesTable.split(' '));
 test('every land has its toys, its friend, its picture and its words', () => {
   const k = questKit({ low: true });
   for (const { id, icon, row, toys, cover } of LANDS) {

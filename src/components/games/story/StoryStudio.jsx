@@ -1,14 +1,15 @@
 import { Suspense, useEffect, useState } from 'react';
 import { Clapperboard, Pencil, Play } from 'lucide-react';
 import { lazyGame } from '../../../lazyGame.js';
+import { ANIMALS_IN } from '../../../data/animalNeeds.js';
 import { pictureOf, readStories, shelfOf, titleOf } from './storyPlan.js';
 import { PopUpCards } from '../popup/PopUpCards.jsx';
 import { taleOf } from '../popup/popPlan.js';
 import './storyStudio.css';
 
 const Books = lazyGame(() => import('../StorybookStudio.jsx'));
-const Movies = lazyGame(() => import('./StoryMovies.jsx'));
-const PopUps = lazyGame(() => import('../popup/PopUps.jsx'));
+const Movies = lazyGame(() => import('./StoryMovies.jsx'), ANIMALS_IN.StoryMovies);
+const PopUps = lazyGame(() => import('../popup/PopUps.jsx'), ANIMALS_IN.PopUps);
 
 const Scene = ({ story }) => (
   <span

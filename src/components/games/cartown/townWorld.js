@@ -2,7 +2,7 @@ import { Group, Mesh, MeshBasicMaterial, Vector3 } from 'three';
 import { arrowShape } from '../../little/games/train/trainModels.js';
 import { buildCritter } from '../critters/critters.js';
 import { createStage, smooth } from '../dinos/stage.js';
-import { snapThing } from '../worldquest/questModels.js';
+import { snapThing } from '../../shared/snap.js';
 import { buildTownCar } from './carModels.js';
 import { SIZE, TOWS } from './cars.js';
 import { BAY, HALF, LEGS, MIDDLE, NODES, ZEBRAS, behind, goOn, onStreet, routeTo, spot, stopAt, stopOf } from './streets.js'; // prettier-ignore

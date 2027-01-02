@@ -5,7 +5,7 @@ import { buildAny } from '../critters/things.js';
 import { TAU } from '../worldquest/questKit.js';
 import { createDino } from '../dinos/dinoActor.js';
 import { buildKid } from '../worldquest/crewModels.js';
-import { snapThing } from '../worldquest/questModels.js';
+import { snapThing } from '../../shared/snap.js';
 import { disc, plant, water } from '../dinos/jungle.js';
 import { createStage, fitView, odd, smooth } from '../dinos/stage.js';
 import { CELL, DRY, createBoard } from './pipBoard.js';

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, Check, ChevronRight, Volume2, VolumeX } from 'lucide-react';
 import { lazyGame } from '../../../lazyGame.js';
+import { ANIMALS_IN } from '../../../data/animalNeeds.js';
 import { GameBackButton } from '../../shared/Navigation.jsx';
 import { useSteadyTaps } from '../../shared/useSteadyTaps.js';
 import { GROWN } from '../../../data/players.js';
@@ -20,7 +21,7 @@ const GAMES = {
   solitaire: lazyGame(() => import('../solitaire/Solitaire.jsx')),
   sudoku: lazyGame(() => import('./RoomSudoku.jsx')),
   chess: lazyGame(() => import('../chess/ChessLand.jsx')),
-  tictactoe: lazyGame(() => import('../gamestable/GamesTable.jsx').then((all) => ({ default: all.RowTable }))),
+  tictactoe: lazyGame(() => import('../gamestable/GamesTable.jsx').then((all) => ({ default: all.RowTable })), ANIMALS_IN.GamesTable),
 };
 const PHOTOS = { chess, crossword, solitaire, sudoku, tictactoe },
   WIDE = { crossword: crosswordWide, solitaire: solitaireWide };

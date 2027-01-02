@@ -2,7 +2,7 @@ import { Box3, Group } from 'three';
 import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { buildAny } from '../critters/things.js';
 import { recolour } from '../critters/recolour.js';
-import { snapThing } from '../worldquest/questModels.js';
+import { snapThing } from '../../shared/snap.js';
 import { PRINTS } from '../dinopark/parkList.js';
 import { dinoPicture } from '../dinopark/parkTrail.js';
 import { PAINT, modelOf, phraseOf } from './rescueList.js';

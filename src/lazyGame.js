@@ -21,4 +21,7 @@ export async function loadGame(load, { storage = store(), reload = () => globalT
     }
   }
 }
-export const lazyGame = (load) => lazy(() => loadGame(load));
+// `animals`: the sculpted animals that live in this game (data/animalNeeds.js). They are fetched next to it.
+const fetchAnimals = async (names) => (await import('./components/games/worldquest/animals.js')).needAnimals(names.split(' '));
+export const lazyGame = (load, animals) =>
+  lazy(() => loadGame(async () => (await Promise.all([load(), animals && fetchAnimals(animals)]))[0]));

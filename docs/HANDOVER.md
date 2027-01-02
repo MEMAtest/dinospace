@@ -2,6 +2,17 @@
 
 Branch: `claude/exciting-mendel-r3rgrz` → `main`. The branch is up to date with `main`, and its tests and lint pass. The job now is to review, verify on a device, and merge.
 
+## v275: every game opens faster
+
+Measured as processor time from the tap to a quiet picture (a Fire tablet needs several times as long): chess 840 → 265 ms, World Map 706 → 173, Pattern Parade 643 → 263, Rescue Street 573 → 183, Dino Park 496 → 182.
+
+- **Animals come one by one.** `worldquest/sculpted/<id>.data.js` has one sculpted animal each; before, 19 games fetched all 55 (4.2 MB). `data/animalNeeds.js` says which ones a game shows, and `lazyGame(load, animals)` fetches them next to the game. The list is made by `node scripts/animals/needs.mjs`, which reads the code of every game; `test/animalNeeds.test.mjs` fails when it is out of date. An animal that is not on the list throws at once.
+- **`shared/snap.js`**: `snapThing` on its own, and `build` must be given.
+- **`shared/melt.js`**: `bake` joins shapes in plain loops and keeps shared corners: 14 times faster, the same picture, 3.6 times fewer points to draw. Loose shapes: `joinShapes`.
+- **`shared/sculpt.js`**: the clay animals are made 4.6 times faster, the same shapes.
+- **Chess**: the wooden pieces are carved beforehand (`scripts/chess/bake.mjs` → `pieceShapes.data.js`; 410,000 → 100,000 triangles on a full board), and so are the pictures on the buttons (`scripts/chess/pictures.js` → `assets/chess`). Only the board that he sees is made at the start; `world.warm()` makes the map, the clouds and the toy board in small steps while he looks at the first page.
+- **An animal that is not on a game's list** is shown as an egg, and the console says which one. It never stops the game. The scan also reads tables with `|` in them (Dino Rescue's words).
+
 ## What this branch does
 
 1. **Two players.** The welcome screen says "Welcome Amari or Askia!".

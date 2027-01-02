@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components -- Catalogue registry exports data and lookup functions, not refreshable components. */
 import letterRocketArt from './assets/little/fuel-rocket.webp';
 import { lazyGame } from './lazyGame.js';
+import { ANIMALS_IN } from './data/animalNeeds.js';
 import {
   AudioLines,
   BookOpen,
@@ -30,20 +31,20 @@ import { ArtIcon, GameIcon } from './components/shared/GameIcons.jsx';
 
 // Each game is its own file, fetched when it is opened, so the app itself opens
 // quickly on a small tablet. The service worker keeps every one for offline play.
-const GermanGarage = lazyGame(() => import('./components/games/garage/GermanGarage.jsx'));
+const GermanGarage = lazyGame(() => import('./components/games/garage/GermanGarage.jsx'), ANIMALS_IN.GermanGarage);
 const MemoryMatch = lazyGame(() => import('./components/games/MemoryMatch.jsx'));
 const PatternParade = lazyGame(() => import('./components/games/carnival/Carnival.jsx'));
 const FunnyFaces = lazyGame(() => import('./components/games/faces/FunnyFaces.jsx'));
-const EagleEyes = lazyGame(() => import('./components/games/eagle/EagleEyes.jsx'));
+const EagleEyes = lazyGame(() => import('./components/games/eagle/EagleEyes.jsx'), ANIMALS_IN.EagleEyes);
 const PaintShop = lazyGame(() => import('./components/games/paint/PaintShop.jsx'));
-const TimeTeller = lazyGame(() => import('./components/games/time/TimeTeller.jsx'));
-const board = (name) => lazyGame(() => import('./components/games/gamestable/GamesTable.jsx').then((all) => ({ default: all[name] })));
+const TimeTeller = lazyGame(() => import('./components/games/time/TimeTeller.jsx'), ANIMALS_IN.TimeTeller);
+const board = (name) => lazyGame(() => import('./components/games/gamestable/GamesTable.jsx').then((all) => ({ default: all[name] })), ANIMALS_IN.GamesTable);
 const ChessLand = lazyGame(() => import('./components/games/chess/ChessLand.jsx'));
 const SudokuTable = board('SudokuTable');
 const RowTable = board('RowTable');
 const Solitaire = lazyGame(() => import('./components/games/solitaire/Solitaire.jsx'));
 const Crossword = lazyGame(() => import('./components/games/crossword/Crossword.jsx'));
-const WorldQuest = lazyGame(() => import('./components/games/worldquest/WorldQuest.jsx'));
+const WorldQuest = lazyGame(() => import('./components/games/worldquest/WorldQuest.jsx'), ANIMALS_IN.WorldQuest);
 const StoryStudio = lazyGame(() => import('./components/games/story/StoryStudio.jsx'));
 const Jigsaws = lazyGame(() => import('./components/little/games/jigsaw/Jigsaws.jsx'));
 const FireRescue = lazyGame(() => import('./components/little/games/FireRescue.jsx'));
@@ -51,19 +52,19 @@ const RescueStreet = lazyGame(() => import('./components/little/games/RescueStre
 const TrainBuilder = lazyGame(() => import('./components/little/games/train/TrainBuilder.jsx'));
 const BlockBuilder = lazyGame(() => import('./components/little/games/blocks/BlockBuilder.jsx'));
 const MarbleRun = lazyGame(() => import('./components/little/games/marble/MarbleRun.jsx'));
-const CarGames = lazyGame(() => import('./components/games/cartown/CarGames.jsx'));
-const MagicWords = lazyGame(() => import('./components/games/magicwords/MagicWords.jsx'));
+const CarGames = lazyGame(() => import('./components/games/cartown/CarGames.jsx'), ANIMALS_IN.CarGames);
+const MagicWords = lazyGame(() => import('./components/games/magicwords/MagicWords.jsx'), ANIMALS_IN.MagicWords);
 const MusicParty = lazyGame(() => import('./components/games/tunes/MusicParty.jsx'));
 const TheShop = lazyGame(() => import('./components/little/games/shop/TheShop.jsx'));
-const DrawDrive = lazyGame(() => import('./components/games/drawdrive/DrawDrive.jsx'));
+const DrawDrive = lazyGame(() => import('./components/games/drawdrive/DrawDrive.jsx'), ANIMALS_IN.DrawDrive);
 const LadderRescue = lazyGame(() => import('./components/little/games/LadderRescue.jsx'));
-const CodeCadetsGame = lazyGame(() => import('./components/games/pip/CodeCadets.jsx'));
-const ArtStudio = lazyGame(() => import('./components/games/ArtStudio.jsx'));
-const BuildTown = lazyGame(() => import('./components/games/town/BuildTown.jsx'));
+const CodeCadetsGame = lazyGame(() => import('./components/games/pip/CodeCadets.jsx'), ANIMALS_IN.CodeCadets);
+const ArtStudio = lazyGame(() => import('./components/games/ArtStudio.jsx'), ANIMALS_IN.ArtStudio);
+const BuildTown = lazyGame(() => import('./components/games/town/BuildTown.jsx'), ANIMALS_IN.BuildTown);
 const SpaceExplorer = lazyGame(() => import('./components/games/space/SpaceExplorer.jsx'));
-const DinoPark = lazyGame(() => import('./components/games/dinopark/DinoPark.jsx'));
-const DinoRescue = lazyGame(() => import('./components/games/dinorescue/DinoRescue.jsx'));
-const WildPark = lazyGame(() => import('./components/games/wildpark/WildPark.jsx'));
+const DinoPark = lazyGame(() => import('./components/games/dinopark/DinoPark.jsx'), ANIMALS_IN.DinoPark);
+const DinoRescue = lazyGame(() => import('./components/games/dinorescue/DinoRescue.jsx'), ANIMALS_IN.DinoRescue);
+const WildPark = lazyGame(() => import('./components/games/wildpark/WildPark.jsx'), ANIMALS_IN.WildPark);
 
 const icon = (Icon, tone, label, kind = 'default') => (
   <GameIcon Icon={Icon} tone={tone} label={label} kind={kind} image={kind === 'letters' ? letterRocketArt : undefined} />

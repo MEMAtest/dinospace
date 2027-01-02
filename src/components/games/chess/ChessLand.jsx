@@ -8,7 +8,9 @@ import { keepVoices } from '../../../data/keepVoices.js';
 import { isGrown } from '../../../data/players.js';
 import { useTalk } from '../dinos/useTalk.js';
 import ChessTable from './ChessTable.jsx';
+import { readModes } from '../gamestable/playModes.js';
 import { MISSIONS, islandsFor } from './chessPlan.js';
+import { chessPictures } from './chessPictures.js';
 import { CHESS_LINES, SAY } from './chessWords.js';
 import { createChessWorld } from './chessWorld.js';
 import { useBoardTouch } from './useBoardTouch.js';
@@ -41,7 +43,6 @@ const GOALS = {
   save: ['wk', '🛡️'],
   mate: ['bk', '🏆'],
 };
-const PICTURES = ['star', 'bp', 'gate', 'wk', 'wp', 'bk'];
 
 function Pips({ done }) {
   return (
@@ -69,6 +70,7 @@ function Land({
     grown = isGrown(playerId),
     me = playerId === 'askia' ? 'askia' : 'amari',
     ids = useMemo(() => islandsFor(little), [little]),
+    pictures = useMemo(() => chessPictures(me), [me]),
     reduced = useMemo(() => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), []);
   const host = useRef(null),
     world = useRef(null),
@@ -76,7 +78,6 @@ function Land({
     cursor = useRef(null),
     spots = useRef({});
   const [ready, setReady] = useState(false),
-    [pictures, setPictures] = useState({}),
     [broken, setBroken] = useState(false),
     [hint, setHint] = useState(null),
     [touches, setTouches] = useState(0);
@@ -98,21 +99,12 @@ function Land({
         reduced,
         ids,
         who: me,
+        look: readModes(playerId, little).chess.look,
         onLost: () => setBroken(true),
       });
       canvas.land = made;
       world.current = made;
-      const all = Object.fromEntries(PICTURES.map((kind) => [kind, made.picture(kind)]));
-      for (const one of ['dino', 'friend', 'me', 'owl']) all[one] = made.face(one);
-      const sets = { toy: {}, classic: {} };
-      for (const side of 'wb')
-        for (const type of 'pnbrqk') {
-          sets.toy[side + type] = made.picture(side + type, 120);
-          sets.classic[side + type] = made.classic(side + type, 120);
-        }
-      all.sets = sets;
       queueMicrotask(() => {
-        setPictures(all);
         setReady(true);
       });
     } catch (error) {
@@ -127,7 +119,7 @@ function Land({
       delete canvas.land;
       canvas.remove();
     };
-  }, [ids, me, reduced]);
+  }, [ids, little, me, playerId, reduced]);
 
   const { ui, mode, resume, choose, begin, home, map, open, act, next } = useChess({
     playerId,
@@ -142,6 +134,8 @@ function Land({
   useEffect(() => {
     if (ready && world.current) world.current.act = act; // for the rehearsals
   }, [act, ready]);
+  // While he looks at the first page, the map and the other pieces are made ready.
+  useEffect(() => (ready && !grown ? world.current?.warm() : undefined), [grown, ready]);
   const scene = `${ui.open}-${ui.round}-${ui.end}`,
     onMap = ready && !broken && !ui.open && ui.next !== null,
     atMenu = ui.open === 'menu',

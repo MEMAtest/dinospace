@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import test from 'node:test';
 import { questKit } from '../src/components/games/worldquest/questKit.js';
+import { needAnimals } from '../src/components/games/worldquest/animals.js';
 import { buildPop, sizeUp } from '../src/components/games/popup/popModels.js';
 import { SETS } from '../src/components/games/popup/popSets.js';
 import { D, SKY, W } from '../src/components/games/popup/popPaint.js';
@@ -32,6 +33,7 @@ import { SPOKEN_LINES } from '../src/data/spokenLines.js';
 
 const everyPage = TALES.flatMap((tale) => Object.entries(tale.pages).map(([id, page]) => [tale, id, page]));
 
+await needAnimals();
 test('every page can be reached, and every way through a book comes to an end', () => {
   for (const tale of TALES) {
     const seen = new Set();

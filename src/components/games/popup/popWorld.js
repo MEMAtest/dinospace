@@ -12,7 +12,7 @@ import {
   Vector3,
 } from 'three';
 import { clamp, createStage, fitView, odd } from '../dinos/stage.js';
-import { snapThing } from '../worldquest/questModels.js';
+import { snapThing } from '../../shared/snap.js';
 import { buildPop } from './popModels.js';
 import { D, SKY, W } from './popPaint.js';
 import { SETS } from './popSets.js';

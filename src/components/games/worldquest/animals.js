@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, MeshStandardMaterial, Quaternion, Skeleton, SkinnedMesh, SphereGeometry, Vector3 } from 'three';
 import { unzlibSync } from 'three/examples/jsm/libs/fflate.module.js';
-import { ANIMALS } from './animalData.js';
+import { SHELF } from './animalShelf.js';
 
 // The animals are sculpted ahead of time by `npm run animals` (scripts/animals). This opens them and gives them bones.
 const read = (text) => { const raw = atob(text), out = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i += 1) out[i] = raw.charCodeAt(i); return unzlibSync(out); };
@@ -56,10 +56,21 @@ function eye(k, parent, e, home) {
   up.set(0, 1, 0).addScaledVector(to, -to.y).normalize(); const glint = ball(0.2, '#ffffff', r * 0.9, 1, true); glint.position.addScaledVector(up, r * 0.4); glint.position.x += r * 0.12;
 }
 
-export const ANIMAL_IDS = Object.freeze(Object.keys(ANIMALS));
+export const ANIMAL_IDS = Object.freeze(Object.keys(SHELF));
+// Each animal is fetched on its own. A game asks for the ones it shows before it opens (see data/animalNeeds.js).
+const here = new Map();
+export const needAnimals = (ids = ANIMAL_IDS) =>
+  Promise.all(ids.filter((id) => !here.has(id)).map(async (id) => { here.set(id, (await SHELF[id]()).default); }));
 // Fills `g` with the animal. It stands or swims as the old models did, facing +x.
 // A sloth's hands rest in its lap, so it only waves them a little.
-export const buildAnimal = (k, g, id) => buildSculpted(k, g, id, ANIMALS[id]);
+export const buildAnimal = (k, g, id) => {
+  if (here.has(id)) return buildSculpted(k, g, id, here.get(id));
+  // This should never happen. But a game must never stop for it: an egg stands there, and the animal is there next time.
+  console.error(`The ${id} has not been fetched: add it to data/animalNeeds.js`);
+  needAnimals([id]).catch(() => {});
+  k.egg(g, '#fff3d6', [0, 0.5, 0], [0.8, 1, 0.8]);
+  return g;
+};
 export function buildSculpted(k, g, id, one) {
   const { about } = one, shape = k.shape(`animal-${id}`, () => unpack(one)), parts = [];
   about.bones.forEach((b, i) => {

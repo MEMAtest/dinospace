@@ -12,7 +12,7 @@ import {
 } from 'three';
 import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { clamp, createStage, fitView, lerp, odd, smooth } from '../dinos/stage.js';
-import { snapThing } from '../worldquest/questModels.js';
+import { snapThing } from '../../shared/snap.js';
 import { FACING, createActor } from './eagleActors.js';
 import { AIR, buildLand, stopX } from './eagleLand.js';
 import { HIDERS, buildAnimalFor, buildBasket, buildEagle } from './eagleModels.js';

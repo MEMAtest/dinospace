@@ -4,7 +4,7 @@ import { buildGuest } from '../../little/games/shop/shopGuests.js';
 import { bake } from '../../little/games/train/trainModels.js';
 import { stagePad } from '../../shared/stagePad.js';
 import { buildKid } from '../worldquest/crewModels.js';
-import { snapThing } from '../worldquest/questModels.js';
+import { snapThing } from '../../shared/snap.js';
 import { buildCritter } from '../critters/critters.js';
 import { createStage, fitView } from '../dinos/stage.js';
 import { goldPaint } from './cloudTop.js';

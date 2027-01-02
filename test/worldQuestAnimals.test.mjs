@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Box3 } from 'three';
 import { questKit } from '../src/components/games/worldquest/questKit.js';
-import { ANIMAL_IDS, buildAnimal } from '../src/components/games/worldquest/animals.js';
+import { ANIMAL_IDS, buildAnimal, needAnimals } from '../src/components/games/worldquest/animals.js';
 import { Group } from 'three';
 import { SPECIES } from '../scripts/animals/species.mjs';
+
+await needAnimals();
 
 test('every sculpted animal is in the game', () => assert.deepEqual([...ANIMAL_IDS].sort(), Object.keys(SPECIES).sort()));
 

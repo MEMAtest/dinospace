@@ -21,7 +21,7 @@ import { stagePad } from '../../shared/stagePad.js';
 import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { isLightDevice, sharpness } from '../../shared/graphics.js';
 import { TAU, questKit } from '../worldquest/questKit.js';
-import { snapThing } from '../worldquest/questModels.js';
+import { snapThing } from '../../shared/snap.js';
 import { LANE } from './racePlan.js';
 import { RIDERS, buildKart, signFace } from './raceModels.js';
 import { CHUNK, FINISH, clamp, lerp, makeRoad, smooth } from './raceRoad.js';

@@ -2,7 +2,7 @@ import { Box3, CanvasTexture, CircleGeometry, Group, Mesh, MeshBasicMaterial, Pl
 import { PlaneGeometry, Raycaster, SRGBColorSpace, Vector2, Vector3 } from 'three';
 import { bake } from '../../little/games/train/trainModels.js';
 import { buildKid } from '../worldquest/crewModels.js';
-import { snapThing } from '../worldquest/questModels.js';
+import { snapThing } from '../../shared/snap.js';
 import { createDino, DINO_SIZE } from '../dinos/dinoActor.js';
 import { landOf, plant } from '../dinos/jungle.js';
 import { makeWeather } from '../dinos/weather.js';

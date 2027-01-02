@@ -1,6 +1,6 @@
 // Tic-Tac-Toe for the good table: slate let into brass, with crosses of brass and rings of ivory.
 import { ExtrudeGeometry, Group, LatheGeometry, Mesh, MeshPhysicalMaterial, PlaneGeometry, Shape, Vector2 } from 'three';
-import { evenly } from '../../shared/fine/carve.js';
+import { evenly } from '../../shared/fine/evenly.js';
 import { frame } from '../../shared/fine/slabs.js';
 import { FINE, paper, stone } from '../../shared/fine/stuff.js';
 

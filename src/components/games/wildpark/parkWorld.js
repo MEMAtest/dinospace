@@ -25,7 +25,8 @@ import {
 } from 'three';
 import { bake, unbake } from '../../little/games/train/trainModels.js';
 import { isLightDevice, sharpness } from '../../shared/graphics.js';
-import { buildThing, snapThing } from '../worldquest/questModels.js';
+import { buildThing } from '../worldquest/questModels.js';
+import { snapThing } from '../../shared/snap.js';
 import { TAU, questKit } from '../worldquest/questKit.js';
 import { createJobStage } from '../jobs/jobStage.js';
 import { makeSparks } from '../town/townSparks.js';
@@ -915,7 +916,7 @@ export function createParkWorld(canvas, { reduced = false, on = () => {}, onLost
         });
     },
     snap: (id) => {
-      const url = snapThing(renderer, k, id, { ratio, px: 220 });
+      const url = snapThing(renderer, k, id, { ratio, px: 220, build: buildThing });
       renderer.setClearColor('#000000', 1);
       return url;
     },

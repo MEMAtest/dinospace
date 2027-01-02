@@ -78,6 +78,11 @@ export function createToy(stage, id) {
       m.frustumCulled = false;
       m.geometry = m.geometry.clone();
       m.userData.baked = true;
+    } else if (m.geometry.index) {
+      // Every corner for itself: then the big sides count for more than the many points of a small round eye.
+      const whole = m.geometry;
+      m.geometry = whole.toNonIndexed();
+      whole.dispose();
     }
     meshes.push(m);
   });

@@ -7,7 +7,7 @@ import {
 } from 'three';
 import { ground as grain } from '../../../shared/texture.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { joinShapes } from '../../../shared/melt.js';
 import { sharpness, shadowSize } from '../../../shared/graphics.js';
 import { arrowShape, bake, buildCar, buildEngine, buildRails, buildTunnel, makeKit, RAIL_TOP } from './trainModels.js';
 import { dayOrNight, lightScene, LOOKS, makeBeam, makeEffects, makeNight, makeScenery, paintDome, seeded, snapToy } from './trainScenery.js';
@@ -240,7 +240,7 @@ export function createFreeWorld(canvas, { reduced = false, onDown, onCells, onUp
         const parts = here.flatMap(([, entry]) => (lit ? entry.glow : entry.solid));
         mesh.geometry?.dispose();
         mesh.visible = parts.length > 0;
-        if (parts.length) mesh.geometry = mergeGeometries(parts);
+        if (parts.length) mesh.geometry = joinShapes(parts);
       });
     }
     if (dirty.size) dirtyShadows();

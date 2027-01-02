@@ -369,7 +369,7 @@ export const THINGS = Object.freeze({
     }
   },
 });
-const GOODS = new Set([
+export const GOODS = new Set([
   'apple',
   'banana',
   'ball',
