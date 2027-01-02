@@ -213,7 +213,7 @@ export function groups(blocks) {
     });
     const act = kinds.has('jet')
       ? 'fly'
-      : kinds.has('prop') || kinds.has('ufo')
+      : kinds.has('prop') || kinds.has('ufo') || [...kinds].some((k) => PIECE[k].flaps)
         ? 'hover'
         : turners.has(list)
           ? 'turn'

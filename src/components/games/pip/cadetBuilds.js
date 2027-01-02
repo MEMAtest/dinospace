@@ -1,7 +1,8 @@
 // What he can drive: things that he built in the Block Builder and that can go, and a few ready-made ones.
 import { GRID, PIECE } from '../../little/games/blocks/blockCatalog.js';
+import { circuitOf } from '../../little/games/blocks/blockCircuit.js';
 import { extent } from '../../little/games/blocks/blockLife.js';
-import { LAB, STARTS } from '../../little/games/blocks/blockPlans.js';
+import { LAB } from '../../little/games/blocks/blockPlans.js';
 import { machineOf } from '../../little/games/blocks/blockMachine.js';
 import { onShelf, readSave, withNames } from '../../little/games/blocks/blockStore.js';
 
@@ -21,7 +22,7 @@ const SCENERY = new Set([
   'lamp',
   'switch',
 ]);
-const moving = (k) => GOES.has(k) || Boolean(PIECE[k]?.rides || PIECE[k]?.rolls);
+const moving = (k) => GOES.has(k) || Boolean(PIECE[k]?.rides || PIECE[k]?.rolls || PIECE[k]?.flaps);
 const ROOM = 11; // pictures on the chooser, beside "Build one"
 // More than this would be too slow to drive about on a small tablet.
 export const MOST_BLOCKS = 90;
@@ -34,21 +35,25 @@ export const vehicleIn = (blocks) =>
     // One lone wheel is not a vehicle; a car piece is.
     (made) => made.some((b) => moving(b.k)) && (made.length > 1 || PIECE[made[0].k].rides),
   );
-// Something that stands still and moves: a drawbridge, a windmill, gears. With the water or road that is under it.
-const PARTS = new Set(['hinge', 'motor']);
+// Something that stands still and moves: a drawbridge, a windmill, gears, a lift, a conveyor, lights on a battery.
+// With the water or road that is under it.
+const PARTS = new Set(['hinge', 'motor', 'pulley', 'belt', 'battery']);
 export const works = (blocks) => {
   if (!blocks.some((b) => PARTS.has(b.k))) return false;
-  const { arms, turns } = machineOf(blocks);
-  return arms.some((arm) => !arm.stuck) || turns.size > 1;
+  const { arms, turns, belts } = machineOf(blocks);
+  return arms.some((arm) => !arm.stuck) || turns.size > 1 || belts.lines.length > 0 || circuitOf(blocks).things.size > 0;
 };
 export function machineIn(blocks) {
-  const found = biggest(blocks, (made) => !made.some((b) => moving(b.k)) && works(made));
+  const found = biggest(blocks, (made) => !made.some((b) => moving(b.k)) && works(made), true);
   if (!found) return null;
   const inside = (b, key) => b[key] >= Math.min(...found.map((o) => o[key])) && b[key] <= Math.max(...found.map((o) => o[key]));
   return [...found, ...blocks.filter((b) => PIECE[b.k].flat && inside(b, 'x') && inside(b, 'z'))];
 }
-function biggest(blocks, good) {
-  const solid = blocks.filter((b) => !PIECE[b.k].flat && (!SCENERY.has(b.k) || (b.k === 'lamp' && b.y > 0))),
+// `whole`: its buttons belong to it, and so does what stands under a pulley.
+function biggest(blocks, good, whole = false) {
+  const solid = blocks.filter(
+      (b) => !PIECE[b.k].flat && (!SCENERY.has(b.k) || (b.k === 'lamp' && b.y > 0) || (b.k === 'switch' && whole)),
+    ),
     at = new Map(solid.map((b, i) => [`${b.x},${b.y},${b.z}`, i])),
     seen = new Set();
   let best = null;
@@ -58,6 +63,15 @@ function biggest(blocks, good) {
     seen.add(i);
     for (const j of bunch) {
       const b = solid[j];
+      if (whole && b.k === 'pulley') {
+        let y = b.y - 1;
+        while (y > 0 && !at.has(`${b.x},${y},${b.z}`)) y -= 1;
+        const load = at.get(`${b.x},${y},${b.z}`);
+        if (load !== undefined && !seen.has(load)) {
+          seen.add(load);
+          bunch.push(load);
+        }
+      }
       for (let dx = -1; dx <= 1; dx += 1)
         for (let dy = -2; dy <= 2; dy += 1)
           for (let dz = -1; dz <= 1; dz += 1) {
@@ -86,15 +100,17 @@ export function standOf(blocks) {
   return blocks.length === 1 ? { ...box, r: blocks[0].r } : box;
 }
 const pictured = (id) => () => LAB.find((one) => one.id === id)?.blocks ?? [];
-const started = (id) => () => STARTS.find((one) => one.id === id)?.make() ?? [];
 export const READY = Object.freeze([
   { id: 'start:rover', word: 'Rover', make: pictured('rescuerover') },
+  { id: 'start:robot', word: 'Robot', make: pictured('mybot') },
+  { id: 'start:dino', word: 'Dino', make: pictured('mydino') },
   { id: 'start:windmill', word: 'Windmill', make: pictured('windmill') },
   { id: 'start:digger', word: 'Digger', make: pictured('digger') },
   { id: 'start:drawbridge', word: 'Drawbridge', make: pictured('drawbridge') },
-  { id: 'start:car', word: 'Car', make: started('car') },
-  { id: 'start:copter', word: 'Helicopter', make: started('copter') },
 ]);
+
+// The machines that stand on the board when he drives something of his own: each time another one.
+export const MACHINES = Object.freeze(['windmill', 'lift', 'drawbridge', 'factory', 'circuit'].map((id) => pictured(id)()));
 
 // What can be programmed: { blocks, still, works }. `still`: a machine that stays where it is, and Pip drives up to
 // start it. `works`: there is something in it to start.

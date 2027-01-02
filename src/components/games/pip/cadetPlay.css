@@ -608,14 +608,6 @@ p.cc-gap[data-waiting] {
   box-shadow: 0 3px 10px #0004;
   pointer-events: none;
 }
-.cc-won[data-top] {
-  top: 14px;
-  bottom: auto;
-}
-.cc-won[data-side] {
-  gap: 12px;
-  padding-left: 20px;
-}
 .cc-won[data-side='left'] {
   left: 12px;
   translate: 0;

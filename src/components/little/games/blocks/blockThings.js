@@ -80,6 +80,7 @@ export const USES = {
   snowman: { time: 4, mark: 'heart', hop: 0.25 },
   table: { time: 4, mark: 'note' },
   switch: { time: 1.5, press: 0.7 },
+  sensor: { time: 2.6, mark: 'star', hop: 0.25, worth: 6 },
 };
 
 const SIDES = [...WAYS, [1, 1], [1, -1], [-1, 1], [-1, -1]];

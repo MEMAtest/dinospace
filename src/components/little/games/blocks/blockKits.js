@@ -19,10 +19,10 @@ export const KITS = Object.freeze([
 
 // Everything for cars, diggers and rescue trucks.
 // rolls   a wheel: whatever stands on it can drive
-// front   has a front, and the vehicle goes that way (along +x when r is 0)
+// front   has a front, and the vehicle goes that way (along +x when r is 0); a number counts for so many
 export const CAR_PIECES = kit('cars', [
   { id: 'tyre', word: 'Big wheel', fixed: 'black', rolls: true },
-  { id: 'tread', word: 'Tracks', fixed: 'black', rolls: true },
+  { id: 'tread', word: 'Tracks', fixed: 'black', rolls: true, also: ['robots'] },
   { id: 'cabin', word: 'Cabin', front: true },
   { id: 'bonnet', word: 'Nose', front: true, works: 'lamp' },
   { id: 'guard', word: 'Over wheel' },
@@ -41,11 +41,37 @@ export const CAR_PIECES = kit('cars', [
 // axle    passes the turning of a motor on
 export const MACHINE_PIECES = kit('moves', [
   { id: 'hinge', word: 'Hinge', works: 'hinge' },
-  { id: 'motor', word: 'Motor', fixed: 'yellow', works: 'motor' },
+  { id: 'motor', word: 'Motor', fixed: 'yellow', works: 'motor', also: ['power'] },
   { id: 'gear', word: 'Gear', axle: true },
   { id: 'axle', word: 'Axle', fixed: 'blue', axle: true },
   { id: 'fan', word: 'Propeller', axle: true },
-  { id: 'glowlamp', word: 'Light', works: 'lamp' },
+  { id: 'pulley', word: 'Pulley', fixed: 'blue', works: 'pulley' },
+  { id: 'belt', word: 'Conveyor', fixed: 'grey', works: 'belt' },
+  { id: 'crate', word: 'Box', loose: true },
+  { id: 'glowlamp', word: 'Light', works: 'lamp', also: ['power'] },
+]);
+
+// Electricity (blockCircuit.js): a battery, wires, and what they work.
+export const POWER_PIECES = kit('power', [
+  { id: 'battery', word: 'Battery', fixed: 'yellow' },
+  { id: 'wire', word: 'Wire', loose: true, perch: false },
+  { id: 'sensor', word: 'Sensor', fixed: 'blue', loose: true, perch: false, also: ['robots'] },
+  { id: 'bulb', word: 'Bulb', loose: true, perch: false, works: 'lamp' },
+  { id: 'disco', word: 'Disco ball', fixed: 'purple', loose: true, perch: false, works: 'lamp' },
+  { id: 'bell', word: 'Bell', fixed: 'yellow', loose: true, perch: false, works: 'pop' },
+]);
+
+// Robots, and further down dinosaurs, that he builds himself (blockLimbs.js). Legs carry whatever stands on them, and
+// wings lift it.
+// limb    moves by itself, or as it walks
+// flaps   wings: it flies about
+export const ROBOT_PIECES = kit('robots', [
+  { id: 'rhead', word: 'Head', front: 9, works: 'lamp', limb: true },
+  { id: 'rbody', word: 'Body', front: true, limb: true },
+  { id: 'rarm', word: 'Arm', front: true, limb: true },
+  { id: 'rclaw', word: 'Claw', front: true, limb: true },
+  { id: 'rleg', word: 'Legs', front: true, rolls: true, limb: true },
+  { id: 'radar', word: 'Radar', limb: true },
 ]);
 
 export const KIT_PIECES = [
@@ -114,6 +140,13 @@ export const KIT_PIECES = [
     friend('deer', 'Reindeer', { fixed: 'brown' }),
   ]),
   ...kit('dinos', [
+    { id: 'dhead', word: 'Head', front: 9, works: 'pop', limb: true },
+    { id: 'dneck', word: 'Neck', front: true },
+    { id: 'dbody', word: 'Body', front: true },
+    { id: 'dleg', word: 'Legs', front: true, rolls: true, limb: true },
+    { id: 'dtail', word: 'Tail', front: true, limb: true },
+    { id: 'dplate', word: 'Spikes', front: true },
+    { id: 'dwing', word: 'Wings', front: true, limb: true, flaps: true },
     friend('trex', 'T. rex', { wild: true }),
     friend('longneck', 'Long neck'),
     friend('horns', 'Horns'),
@@ -121,6 +154,6 @@ export const KIT_PIECES = [
     { id: 'egg', word: 'Egg', loose: true, perch: false, works: 'pop' },
     { id: 'volcano', word: 'Volcano', tall: 2, fixed: 'brown', loose: true, perch: false, works: 'pop' },
     thing('bones', 'Bones', { fixed: 'white' }),
-    thing('fern', 'Fern', { fixed: 'green' }),
+    thing('fern', 'Fern', { fixed: 'green', shelf: 'land' }),
   ]),
 ];

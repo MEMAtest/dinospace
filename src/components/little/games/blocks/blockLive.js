@@ -2,13 +2,12 @@
 // friends walk about, and buttons, doors, lamps and lights can be pressed.
 import { PIECE, PIECES } from './blockCatalog.js';
 import { createFolk } from './blockFolk.js';
-import { POP } from './blockPop.js';
 import { axleOf, extent, fly, flyRadius, guided, hoverer, noseOf, wanderer } from './blockLife.js';
 import { groups } from './blockLogic.js';
 import { createMachine } from './blockMachine.js';
 import { createOutline } from './blockOutline.js';
+import { createPower } from './blockPower.js';
 import { createRides, loadOn } from './blockRides.js';
-import { wires } from './blockSwitch.js';
 import { WAYS } from './blockTracks.js';
 
 const FLIGHT = 9; // seconds
@@ -26,14 +25,13 @@ const SEATS = {
   rover: [0.1, 1.25],
   sledge: [0.1, 1.15],
 };
-const STARTS_ON = new Set(['door', 'hinge', 'motor']); // unless a button works it
 const SPEEDS = { mill: 1.1, ufo: 3 };
-export const PRESSABLE = new Set(['switch', ...PIECES.filter((p) => p.works && p.works !== 'jet').map((p) => p.id)]);
+export const PRESSABLE = new Set(['switch', 'sensor', ...PIECES.filter((p) => p.works && p.works !== 'jet').map((p) => p.id)]);
 export const RIDEABLE = new Set(['ride', 'drive', 'sail', 'fly', 'hover']);
 
 const leadOf = (train) => train.cars.find((c) => c.engine) ?? train.cars[0];
 
-export function createLife(blocks, size, { onStation, onCouple, onFolk, eager, random = Math.random } = {}) {
+export function createLife(blocks, size, { onStation, onCouple, onFolk, onRing, eager, random = Math.random } = {}) {
   const actors = new Map(),
     list = [];
   let clock = 0,
@@ -49,13 +47,29 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, eager, r
 
   // What each button works, and how everything that can be worked is now.
   const machine = createMachine(blocks, (i) => state.get(i).on);
-  const links = new Map([...wires(blocks)].map(([i, all]) => [i, [...new Set(all.map(machine.lead))]]));
-  const wired = new Set([...links.values()].flat());
-  const state = new Map();
-  blocks.forEach((b, i) => {
-    if (b.k === 'switch' || PIECE[b.k].works)
-      state.set(i, { on: STARTS_ON.has(PIECE[b.k].works) && !wired.has(i), amount: 0, touched: wired.has(i) });
-  });
+  const launch = (i) => {
+    const group = actors.get(i);
+    if (group?.act === 'fly' && (group.launched === undefined || clock - group.launched > FLIGHT)) group.launched = clock;
+  };
+  // Where the middle of block i is now, if it can go anywhere at all.
+  const placeOf = (i) => {
+    const friend = folk.get(i);
+    if (friend) return [friend.at.x, friend.at.y + 0.5, friend.at.z];
+    const b = blocks[i],
+      actor = actors.get(i),
+      shift = machine.shiftOf(i),
+      { dx, dy, dz } = actor?.pose ?? { dx: 0, dy: 0, dz: 0 };
+    if (shift) return [b.x + 0.5 + shift[0] + dx, b.y + 0.5 + shift[1] + dy, b.z + 0.5 + shift[2] + dz];
+    return actor || PIECE[b.k].friend ? [b.x + 0.5 + dx, b.y + 0.5 + dy, b.z + 0.5 + dz] : null;
+  };
+  const movers = blocks.map((_, i) => i).filter((i) => blocks[i].k !== 'sensor' && !PIECE[blocks[i].k].flat);
+  const near = (b, far) =>
+    movers.some((i) => {
+      const at = placeOf(i);
+      return at && Math.abs(at[1] - b.y - 0.5) < 1.6 && Math.hypot(at[0] - b.x - 0.5, at[2] - b.z - 0.5) < far;
+    });
+  const power = createPower(blocks, machine.lead, { near, launch, onRing }),
+    { state, links, wired } = power;
   const redBy = (flat) => {
     const f = blocks[flat];
     return blocks.find(
@@ -97,7 +111,7 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, eager, r
       add(indexes, 'drive');
     } else if (found.act === 'fly') {
       const n = rockets,
-        waits = indexes.some((i) => blocks[i].k === 'jet' && wired.has(i));
+        waits = indexes.some((i) => blocks[i].k === 'jet' && wired(i));
       rockets += 1;
       const group = add(indexes, 'fly', () => (s) => {
         // Back on the ground it goes again by itself, unless a button or a friend getting in must come first.
@@ -106,6 +120,8 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, eager, r
         const t = group.launched === undefined ? 0 : s - group.launched;
         return t < FLIGHT ? fly(t) : fly(0);
       });
+      // Its jets have power from the start.
+      if (waits && indexes.some((i) => blocks[i].k === 'jet' && state.get(i).on)) group.launched = 0.6;
     } else if (found.act === 'hover') {
       const n = spinners;
       spinners += 1;
@@ -136,7 +152,7 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, eager, r
   }
   // Friends on the ground look after themselves: see blockFolk.js.
   blocks.forEach((b, i) => {
-    if (actors.has(i) || !PIECE[b.k].friend || b.y === 0) return;
+    if (actors.has(i) || !PIECE[b.k].friend || b.y === 0 || machine.shiftOf(i)) return;
     add([i], 'hop', () => (s) => ({ dy: Math.abs(Math.sin(s * 4 + i)) * 0.3, turn: Math.sin(s * 1.3 + i) * 0.8 }));
   });
 
@@ -257,41 +273,53 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, eager, r
       }
       folk.step(dt);
       machine.step(dt);
-      for (const one of state.values()) {
-        one.amount += (Number(one.on) - one.amount) * Math.min(1, dt * 7);
-        if (one.pushed) one.pushed = Math.max(0, one.pushed - dt * 3);
-      }
+      power.step(dt);
     },
 
     armsOn: (i) => machine.on[i],
-    reach: machine.reach,
+    // Everywhere that something can come to, so that it stays in the picture: a tall one that goes about can be at any
+    // edge of the board.
+    reach() {
+      const tops = list
+          .filter((g) => ['drive', 'walk', 'sail'].includes(g.act))
+          .map((g) => Math.max(...g.list.map((i) => blocks[i].y + (PIECE[blocks[i].k].tall ?? 1)))),
+        y = Math.max(0, ...tops) - 1;
+      if (y < 2) return machine.reach();
+      const corners = [0.5, size - 1.5].flatMap((x) => [0.5, size - 1.5].map((z) => ({ k: 'block', x, y, z })));
+      return [...machine.reach(), ...corners];
+    },
+    shiftOf: machine.shiftOf,
     // What he works by touching block i: itself, or the hinge or motor that moves it.
     handle(i) {
-      if (blocks[i].k === 'switch') return i;
-      const arm = machine.armOf(i);
-      if (arm) return arm.motor ?? arm.hinges?.[0];
-      if (machine.lead(i) !== i) return machine.lead(i);
-      return PRESSABLE.has(blocks[i].k) ? i : undefined;
+      if (blocks[i].k === 'switch' || blocks[i].k === 'sensor') return i;
+      const arm = machine.armOf(i),
+        works = arm
+          ? (arm.motor ?? arm.hinges?.[0])
+          : machine.lead(i) !== i
+            ? machine.lead(i)
+            : PRESSABLE.has(blocks[i].k)
+              ? i
+              : undefined;
+      // In a circuit, its button does it.
+      return works === undefined ? undefined : (power.gateOf(works) ?? works);
     },
     // Presses a button, a door, a lamp or a light. Returns everything it worked.
     press(touched) {
       const i = life.handle(touched);
       if (i === undefined) return null;
-      const { k } = blocks[i];
+      const { k } = blocks[i],
+        flowed = power.press(i);
+      if (flowed) return { kind: k, list: flowed };
       const me = state.get(i),
         done = k === 'switch' ? links.get(i) : [i];
       if (k === 'switch') {
         me.on = !me.on;
-        me.pushed = 1;
       }
       for (const j of done) {
         const one = state.get(j);
         one.touched = true;
-        if (blocks[j].k === 'jet') {
-          const group = actors.get(j);
-          if (group?.act === 'fly' && (group.launched === undefined || clock - group.launched > FLIGHT)) group.launched = clock;
-        } else if (PIECE[blocks[j].k].works === 'pop') one.since = clock;
-        else if (PIECE[blocks[j].k].works === 'lamp' && k !== 'switch') one.on = !(one.lamp ?? wired.has(j) === false);
+        if (['jet', 'pop'].includes(PIECE[blocks[j].k].works)) power.begin(j);
+        else if (PIECE[blocks[j].k].works === 'lamp' && k !== 'switch') one.on = !(one.lamp ?? wired(j) === false);
         else one.on = !one.on;
         one.lamp = one.on;
       }
@@ -307,30 +335,49 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, eager, r
       if (friend) return { at: friend.at, wave: Math.sin(clock * (friend.state === 'picked' ? 12 : 6) + i) * 0.4 };
       if (b.k === 'swing') return { ...(actor ? { pose: actor.pose, box: actor.box } : {}), swing: folk.swing(i) };
       const arms = machine.on[i],
-        cog = machine.turnOf(i);
-      if (!actor && !one && !arms.length && cog === undefined && !PIECE[b.k].loose && b.k !== 'tv' && b.k !== 'prop') return null;
+        cog = machine.turnOf(i),
+        shift = machine.shiftOf(i);
+      if (
+        !actor &&
+        !one &&
+        !shift &&
+        !arms.length &&
+        cog === undefined &&
+        !power.inCircuit(i) &&
+        !PIECE[b.k].loose &&
+        !PIECE[b.k].limb &&
+        b.k !== 'tv' &&
+        b.k !== 'prop'
+      )
+        return null;
       const out = actor ? { pose: actor.pose, box: actor.box } : {};
       if (arms.length) out.arms = arms;
+      if (shift) out.shift = shift;
+      if (power.inCircuit(i)) out.live = power.isLive(i);
       if (cog !== undefined) out.cog = cog;
       if (actor?.act === 'drive' && PIECE[b.k].rolls) out.quarter = axleOf(actor.box);
       if (actor?.act === 'ride') {
         out.roll = actor.car.rolled;
         if (b.k === 'engine') out.puff = (actor.car.train?.moving ?? 0) > 0.3 ? clock + 0.01 : 0;
-      } else if (actor?.act === 'drive' && (PIECE[b.k].rolls || PIECE[b.k].rides))
+      } else if (actor?.act === 'drive' && (PIECE[b.k].rolls || PIECE[b.k].rides || PIECE[b.k].limb))
         out.roll = actor.guide ? (actor.rolled ?? 0) : -clock * 7;
       const { works } = PIECE[b.k];
       out.time = clock + 0.01;
       if (works === 'door') out.door = one.amount * 1.5;
-      else if (works === 'pop') out.pop = one.since !== undefined && clock - one.since < POP ? clock - one.since : undefined;
+      else if (works === 'pop') out.pop = power.popOf(i);
       else if (works === 'lamp') out.lit = one.touched ? one.on : undefined;
+      else if (works === 'pulley') out.rope = machine.ropeOf(i);
+      else if (works === 'belt') out.run = machine.runOf(i);
+      else if (b.k === 'sensor') out.sees = one.on;
       else if (b.k === 'signal') out.red = one.on;
       else if (b.k === 'switch') out.press = Math.max(one.amount, one.pushed ?? 0);
       else if (b.k === 'tv') out.screen = clock + 0.01;
       else if (b.k === 'campfire') out.flicker = clock + 0.01;
       else if (PIECE[b.k].friend) out.wave = Math.sin(clock * 6 + i) * 0.4;
       else if (b.k === 'flag' || b.k === 'jolly') out.wave = Math.sin(clock * 3 + i) * 0.16;
-      else if (PIECE[b.k].shelf === 'land' || b.k === 'xmas' || b.k === 'fern') out.sway = Math.sin(clock * 2 + i) * 0.05;
+      else if (PIECE[b.k].shelf === 'land' || b.k === 'xmas') out.sway = Math.sin(clock * 2 + i) * 0.05;
       out.round = list.find((g) => g.act === 'turn' && g.on === i)?.pose.turn ?? clock * (SPEEDS[b.k] ?? ROUND);
+      if (PIECE[b.k].limb) out.stride = actor?.act === 'drive' ? (actor.pose.moving ?? 0) : 0;
       if (b.k === 'prop') out.spin = clock * (actor?.act === 'hover' ? 16 : 5);
       if (actor?.act === 'fly' && b.k === 'jet' && actor.pose.flame) out.flame = clock + 0.01;
       return out;

@@ -19,7 +19,29 @@ const SEAT = {
   coach: [0, 0.86, 0.62],
   engine: [-0.29, 0.88, 0.56],
 };
-const NO_SEAT = new Set(['prop', 'jet', 'lamp', 'sail', 'flag', 'face', 'window', 'door', 'roof', 'spike', 'dome', 'switch']);
+const NO_SEAT = new Set([
+  'prop',
+  'jet',
+  'lamp',
+  'sail',
+  'flag',
+  'face',
+  'window',
+  'door',
+  'roof',
+  'spike',
+  'dome',
+  'switch',
+  'rhead',
+  'rarm',
+  'rclaw',
+  'radar',
+  'dhead',
+  'dneck',
+  'dtail',
+  'dplate',
+  'dwing',
+]);
 // Nobody rides on top of a tree.
 const NEVER = new Set([
   'tree',

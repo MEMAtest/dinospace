@@ -5,7 +5,7 @@ import { groups } from './blockLogic.js';
 
 export const KINDS = Object.freeze(['vehicle', 'building', 'creature', 'world']);
 const GOES = new Set(['drive', 'fly', 'hover', 'sail']);
-const BEASTS = new Set(['face', 'trex', 'longneck', 'horns', 'flyer']);
+const BEASTS = new Set(['face', 'trex', 'longneck', 'horns', 'flyer', 'dhead', 'rhead']);
 const A_LOT = 60; // from here on it is a whole place
 
 export function kindOf(blocks) {
@@ -15,7 +15,10 @@ export function kindOf(blocks) {
   if (blocks.length >= A_LOT || (lines >= 6 && built.length - rides >= 3)) return 'world';
   if (!built.length) return lines ? 'world' : 'building';
   const made = built.filter((b) => !PIECE[b.k].friend && !PIECE[b.k].loose).length;
-  if (built.some((b) => BEASTS.has(b.k)) && !built.some((b) => PIECE[b.k].rolls || b.k === 'jet' || b.k === 'prop'))
+  if (
+    built.some((b) => BEASTS.has(b.k)) &&
+    !built.some((b) => (PIECE[b.k].rolls && !PIECE[b.k].limb) || b.k === 'jet' || b.k === 'prop')
+  )
     return 'creature';
   if (rides && rides * 3 >= made) return 'vehicle';
   // The biggest thing on the board says what it is.
@@ -39,6 +42,7 @@ const NAMES = {
   bridge: mix(['River', 'Rainbow', 'Giant', 'Sunny', 'Long'], ['Bridge', 'Crossing', 'Gate']),
   base: mix(['Moon', 'Star', 'Rocket', 'Crater'], ['Base', 'Station', 'House']),
   creature: mix(['Dino', 'Happy', 'Stompy', 'Giant', 'Funny'], ['Buddy', 'Friend', 'Roar']),
+  robot: mix(['Mighty', 'Zippy', 'Clever', 'Giant', 'Happy'], ['Robot', 'Helper', 'Bot']),
   world: mix(['Dino', 'Happy', 'Busy', 'Magic', 'Rainbow'], ['Town', 'Land', 'Island']),
 };
 const ALL = new Set(Object.values(NAMES).flat());
@@ -59,7 +63,9 @@ export function namesFor({ blocks, world }) {
           ? NAMES.help
           : NAMES.drive;
   }
-  if (kind !== 'creature' && has('hinge', 'motor', 'gear')) return has('water') ? NAMES.bridge : NAMES.machine;
+  if (kind !== 'creature' && has('hinge', 'motor', 'gear', 'pulley', 'belt', 'battery', 'wire'))
+    return has('water') ? NAMES.bridge : NAMES.machine;
+  if (kind === 'creature' && has('rhead')) return NAMES.robot;
   if (kind !== 'building') return NAMES[kind];
   const wide = (way) => Math.max(...blocks.map((b) => b[way])) - Math.min(...blocks.map((b) => b[way])) + 1;
   if (has('turret', 'battle', 'gate', 'throne')) return NAMES.castle;

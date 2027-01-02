@@ -11,6 +11,7 @@ import { LINES } from './blockHand.js';
 import { compare } from './blockLogic.js';
 import { keepsScene, laidOut, missionKey, MISSIONS, pictureOf, standing } from './blockMissions.js';
 import { copied, painted, removed, spun, turned, whole } from './blockPick.js';
+import { noiseOf } from './blockSwitch.js';
 import { centred, CHALLENGES, LAB, STARTS } from './blockPlans.js';
 import { besideOf, vehicleOf } from './driveTrack.js';
 import * as shelfOf from './blockStore.js';
@@ -279,8 +280,9 @@ export default function BlockBuilder({
       },
       press: ({ kind, list }) => {
         const jet = kind === 'switch' && list.some((i) => board.current.blocks[i].k === 'jet');
-        playSfx?.(jet ? 'launch' : kind === 'switch' ? 'clank' : kind === 'door' ? 'doorbell' : 'tock');
+        playSfx?.(jet ? 'launch' : noiseOf(kind));
       },
+      ring: () => playSfx?.('doorbell'),
       ride: (inside) => {
         setRiding(inside);
         if (inside) playSfx?.('whistle');
@@ -350,7 +352,11 @@ export default function BlockBuilder({
     world.current?.setPicks(picks);
   }, [world, picks, blocks]);
 
-  const boxed = useMemo(() => PIECES.filter((p) => p.shelf === shelf || p.also === shelf), [shelf]);
+  // What belongs in this box comes first, and then what lies in it as well.
+  const boxed = useMemo(
+    () => [...PIECES.filter((p) => p.shelf === shelf), ...PIECES.filter((p) => p.also?.includes(shelf))],
+    [shelf],
+  );
   const inTray = useMemo(() => tray.map((id) => PIECE[id]), [tray]);
   const drawn = useMemo(() => (box ? [...new Set([...inTray, ...boxed])] : inTray), [box, inTray, boxed]);
   const icons = useIcons(world, drawn, colour, hand);
@@ -749,7 +755,7 @@ export default function BlockBuilder({
             <b aria-hidden="true">Ride</b>
           </button>
         )}
-        {drives && !riding && !picks.length && (!going || copying) && (
+        {drives && !riding && !picks.length && (!going || copying) && (tool !== 'off' || going) && (
           <button
             type="button"
             className="bk-ride is-drive"

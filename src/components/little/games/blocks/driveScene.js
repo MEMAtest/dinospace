@@ -294,7 +294,7 @@ export function createDrive(canvas, { vehicle, beside = [], world: where, night 
     over = Math.max(0, high * scale - 3.4), // the taller it is, the further away we look from
     half = (thin * scale) / 2,
     own = drawnOf(blocks, true).map((b) => ({ ...b, x: b.x - (x0 + x1) / 2, z: b.z - (z0 + z1) / 2, y: b.y - low })),
-    lively = (b) => PIECE[b.k].rolls || b.k === 'prop' || b.k === 'jet' || b.k === 'siren' || one;
+    lively = (b) => PIECE[b.k].rolls || b.k === 'prop' || b.k === 'jet' || b.k === 'siren' || PIECE[b.k].limb || one;
   const car = new THREE.Group(),
     body = new THREE.Group(),
     still = createCrowd(body, { shadows: !weak }),
@@ -348,6 +348,7 @@ export function createDrive(canvas, { vehicle, beside = [], world: where, night 
       const b = blocks[i],
         out = { roll: -state.rolled / (0.5 * scale), time: clock + 0.01, round: clock };
       if (PIECE[b.k].rolls) out.quarter = axleOf(box);
+      if (PIECE[b.k].limb) out.stride = clamp(speed / 3, 0, 1);
       if (b.k === 'prop') out.spin = clock * (2 + speed * 2);
       if (b.k === 'jet' && speed > 1) out.flame = clock + 0.01;
       return out;

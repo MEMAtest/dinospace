@@ -1,7 +1,9 @@
-// Moving parts. A hinge lifts whatever hangs on its front, a motor turns whatever is in front of it, and gears, axles
+// Moving parts. A hinge lifts whatever hangs on its front, a pulley whatever stands under it, a motor turns whatever is in front of it, and gears, axles
 // and propellers pass the turning on. Pure: what hangs on what, and where it all is after a while.
+import { beltsOf, carriedOn, PACE } from './blockBelts.js';
 import { PIECE } from './blockCatalog.js';
 import { key, occupied, SIX, tall, touching } from './blockLogic.js';
+import { hoist } from './blockPulley.js';
 
 export const OPEN = 1.25; // how far a hinge opens: about 70 degrees
 export const PIN = 0.2; // where the pin of a hinge is, from its middle to its front
@@ -13,6 +15,7 @@ const AHEAD = [
 ];
 const MOST_STUCK = 24; // more than this is a house, not something that turns
 const ROCKS = 0.09;
+const UNTURNED = new Set(['motor', 'hinge', 'pulley', 'belt', 'battery']); // a motor does not swing these round
 const SPIN = 1.5; // how fast a motor turns
 const glued = ({ k }) => !PIECE[k].friend && !PIECE[k].loose && !PIECE[k].flat;
 const passes = (b) => Boolean(b && PIECE[b.k].axle);
@@ -109,7 +112,25 @@ export function machineOf(blocks) {
     }),
   );
   for (let n = arms.length - 1; n >= 0; n -= 1) if (!arms[n].list.length) arms.splice(n, 1);
-  const held = (j) => arms.filter((arm) => arm.kind === 'hinge' && arm.list.includes(j));
+  // A pulley on the arm of a crane takes its load along with the arm.
+  const ropes = new Map();
+  blocks.forEach((b, i) => {
+    if (b.k !== 'pulley') return;
+    const { list, rise, stuck, rope } = hoist(blocks, i, used);
+    ropes.set(i, rope);
+    for (const arm of arms)
+      if (arm.kind === 'hinge' && arm.list.includes(i)) arm.list.push(...list.filter((j) => !arm.list.includes(j)));
+    // Two pulleys on one load lift it together, as far as both can.
+    const twin = arms.find((arm) => arm.kind === 'lift' && arm.list.some((j) => list.includes(j)));
+    if (!twin) arms.push({ kind: 'lift', hinges: [i], list, rise, stuck, r: 0, x: b.x, y: b.y, z: b.z });
+    else {
+      twin.hinges.push(i);
+      twin.list = [...new Set([...twin.list, ...list])];
+      twin.rise = Math.min(twin.rise, rise);
+      twin.stuck ||= stuck;
+    }
+  });
+  const held = (j) => arms.filter((arm) => arm.kind !== 'spin' && arm.list.includes(j));
 
   // From every motor on, through all that passes it on. `turns`: block -> [the motor, which way round].
   const turns = new Map(),
@@ -126,7 +147,7 @@ export function machineOf(blocks) {
         turns.set(j, [motor, sign]);
         return j;
       }
-      if (passes(b) || b.k === 'motor' || !glued(b) || b.k === 'hinge') return null;
+      if (passes(b) || UNTURNED.has(b.k) || !glued(b)) return null;
       // Ordinary blocks on the end of it go round as one.
       const start = blocks[from],
         dir = Math.sign(way ? z - start.z : x - start.x),
@@ -167,9 +188,9 @@ export function machineOf(blocks) {
       }
     }
   }
-  // A motor that touches a hinge opens and closes it, again and again.
+  // A motor that touches a hinge or a pulley works it up and down, again and again.
   for (const arm of arms)
-    if (arm.kind === 'hinge')
+    if (arm.kind !== 'spin')
       arm.motor = motors.find((m) =>
         arm.hinges.some(
           (h) =>
@@ -178,23 +199,34 @@ export function machineOf(blocks) {
       );
   // What is carried by something that is carried itself comes first.
   arms.sort((a, b) => a.list.length - b.list.length);
+  const belts = beltsOf(blocks, used);
   const on = blocks.map((_, i) => arms.filter((arm) => arm.list.includes(i)));
   return {
     arms,
     turns,
     motors,
     on,
+    ropes,
+    belts,
     // The arm that he works by touching block i: a hinge, or whatever hangs on one or goes round.
     armOf: (i) => arms.find((arm) => arm.hinges?.includes(i) || arm.list.includes(i)),
     // The one hinge or motor that works whatever moves with block i.
     lead(i) {
       const arm = arms.find((one) => one.hinges?.includes(i));
+      if (belts.lineOf.has(i)) return belts.lineOf.get(i).cells[0];
       return arm ? (arm.motor ?? arm.hinges[0]) : (turns.get(i)?.[0] ?? i);
     },
     // Everywhere that it can come to, so that it stays in the picture.
     reach() {
       return arms.flatMap((arm) =>
-        (arm.stuck ? [] : arm.kind === 'hinge' ? [OPEN] : [0.25, 0.5, 0.75].map((n) => n * 2 * Math.PI)).flatMap((angle) =>
+        (arm.stuck
+          ? []
+          : arm.kind === 'hinge'
+            ? [OPEN]
+            : arm.kind === 'lift'
+              ? [arm.rise]
+              : [0.25, 0.5, 0.75].map((n) => n * 2 * Math.PI)
+        ).flatMap((angle) =>
           arm.list.map((j) => {
             const b = blocks[j],
               [x, y, z] = carriedBy({ ...arm, angle }, [b.x + 0.5, b.y + 0.5, b.z + 0.5]);
@@ -208,6 +240,7 @@ export function machineOf(blocks) {
 
 // Where a point of something that hangs on `arm` is now.
 export function carriedBy({ kind, x, y, z, r, angle }, [px, py, pz]) {
+  if (kind === 'lift') return [px, py + angle, pz];
   const [dx, dz] = AHEAD[r],
     c = Math.cos(angle),
     s = Math.sin(angle),
@@ -228,13 +261,17 @@ export function createMachine(blocks, isOn) {
   for (const arm of machine.arms) Object.assign(arm, { angle: 0, amount: 0, time: 0 });
   return {
     ...machine,
-    runs: machine.arms.length > 0 || machine.turns.size > 0,
+    runs: machine.arms.length > 0 || machine.turns.size > 0 || machine.belts.lines.length > 0,
     step(dt) {
       for (const i of machine.motors) {
         speed.set(i, speed.get(i) + (Number(isOn(i)) - speed.get(i)) * Math.min(1, dt * 2.5));
         gone.set(i, gone.get(i) + speed.get(i) * SPIN * dt);
       }
+      for (const line of machine.belts.lines) if (isOn(machine.lead(line.cells[0]))) line.gone += dt * PACE;
       for (const arm of machine.arms) {
+        // Something that goes up high takes longer.
+        const pace = arm.kind === 'lift' ? 0.75 / Math.max(1, arm.rise / 1.6) : 0.75,
+          half = Math.max(3.5, 1 / pace + 1.6);
         if (arm.kind === 'spin') {
           const turn = gone.get(arm.motor) * arm.sign;
           arm.angle = arm.stuck ? Math.sin(gone.get(arm.motor) * 3) * 0.12 : turn;
@@ -244,14 +281,14 @@ export function createMachine(blocks, isOn) {
         if (arm.motor !== undefined) {
           // Up, a moment's rest, down, and a rest.
           arm.time += dt * speed.get(arm.motor);
-          want = arm.time % 7 < 3.5 ? 1 : 0;
+          want = arm.time % (half * 2) < half ? 1 : 0;
           if (!isOn(arm.motor)) want = arm.amount;
         }
-        const step = dt * 0.75;
+        const step = dt * pace;
         arm.amount += Math.max(-step, Math.min(step, want - arm.amount));
         arm.angle = arm.stuck
           ? Math.abs(Math.sin((arm.tried = (arm.tried ?? 0) + dt * 5))) * ROCKS * arm.amount
-          : arm.amount * arm.amount * (3 - 2 * arm.amount) * OPEN;
+          : arm.amount * arm.amount * (3 - 2 * arm.amount) * (arm.kind === 'lift' ? arm.rise : OPEN);
       }
     },
     // Everything back to where it was before it was started.
@@ -261,6 +298,18 @@ export function createMachine(blocks, isOn) {
         gone.set(i, 0);
       }
       for (const arm of machine.arms) Object.assign(arm, { angle: 0, amount: 0, time: 0, tried: 0 });
+      for (const line of machine.belts.lines) line.gone = 0;
+    },
+    // How long the rope of pulley i is now.
+    ropeOf(i) {
+      const arm = machine.arms.find((one) => one.kind === 'lift' && one.hinges.includes(i));
+      return arm && machine.ropes.get(i) - arm.angle;
+    },
+    // How far belt i has run, and how far something on a belt has come: [dx, dy, dz, size].
+    runOf: (i) => machine.belts.lineOf.get(i)?.gone,
+    shiftOf(i) {
+      const item = machine.belts.items.get(i);
+      return item && carriedOn(blocks, item);
     },
     // How far round gear, axle, propeller or motor i is, as seen from its own front.
     turnOf(i) {

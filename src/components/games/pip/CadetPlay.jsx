@@ -25,7 +25,6 @@ export default function CadetPlay({ job, little, talk, playSfx, result, onNext, 
     [spot, setSpot] = useState(null),
     [touches, setTouches] = useState(0);
   const { mission } = job,
-    gated = Number.isInteger(mission.board.gate),
     idea = ideaLines(mission).words;
   useEffect(() => {
     hooksRef.current = { ...hooks, playSfx };
@@ -170,9 +169,8 @@ export default function CadetPlay({ job, little, talk, playSfx, result, onNext, 
         {result && (
           <div
             className="cc-won"
-            // Never over him; and with a machine at the back, beside him and not over that either.
-            data-top={(!gated && mission.board.goal >= (mission.board.w * mission.board.h) / 2) || undefined}
-            data-side={gated ? (mission.board.goal % mission.board.w < mission.board.w / 2 ? 'right' : 'left') : undefined}
+            // Beside him, never over him or a machine at the back.
+            data-side={mission.board.goal % mission.board.w < mission.board.w / 2 ? 'right' : 'left'}
             role="status"
           >
             <div>

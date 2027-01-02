@@ -8,8 +8,10 @@ import { PIN } from './blockMachine.js';
 const X = new THREE.Vector3(1, 0, 0),
   Y = new THREE.Vector3(0, 1, 0),
   Z = new THREE.Vector3(0, 0, 1);
+const LIVE = '#ffd83a';
 const UNLIT = new THREE.Color('#5b5470'),
   PALE = new THREE.Color('#e8f7ff');
+const HERE = [0, 0, 0, 1];
 const PIVOT = 1.74; // the bar a swing hangs from
 // On a bed that runs along x, with the pillow at -x: his head that way, and his face up.
 const LYING = new THREE.Matrix4()
@@ -66,6 +68,7 @@ export function createCrowd(parent, { ghost = false, shadows = false, plain = fa
   // What hangs on a hinge, or goes round on a shaft.
   const hanging = new THREE.Matrix4();
   function armMatrix({ kind, x, y, z, r, angle }, half) {
+    if (kind === 'lift') return hanging.makeTranslation(0, angle, 0);
     const hinge = kind === 'hinge',
       way = (-r * Math.PI) / 2,
       px = hinge ? PIN : 0;
@@ -87,14 +90,15 @@ export function createCrowd(parent, { ghost = false, shadows = false, plain = fa
       blockMatrix.multiply(spare.makeScale(size, size, size));
       return;
     }
-    const quarter = m?.quarter ?? block.r;
+    const quarter = m?.quarter ?? block.r,
+      [sx, sy, sz, grown] = m?.shift ?? HERE;
     turn.setFromAxisAngle(Y, (-quarter * Math.PI) / 2);
     position.set(
-      block.x + 0.5 - half + (block.ox ?? 0),
-      block.y - (block.sink ?? 0) + (m?.drop ?? 0),
-      block.z + 0.5 - half + (block.oz ?? 0),
+      block.x + 0.5 - half + (block.ox ?? 0) + sx,
+      block.y - (block.sink ?? 0) + (m?.drop ?? 0) + sy,
+      block.z + 0.5 - half + (block.oz ?? 0) + sz,
     );
-    blockMatrix.compose(position, turn, scale.setScalar((block.size ?? 1) * (m?.size ?? 1)));
+    blockMatrix.compose(position, turn, scale.setScalar((block.size ?? 1) * (m?.size ?? 1) * grown));
     if (block.tilt) blockMatrix.multiply(spare.makeRotationZ(block.tilt));
     for (const arm of m?.arms ?? []) blockMatrix.premultiply(armMatrix(arm, half));
     if (!m?.pose) return;
@@ -113,7 +117,7 @@ export function createCrowd(parent, { ghost = false, shadows = false, plain = fa
   }
 
   // How one part of it moves. Returns false when it cannot be seen just now.
-  function placePart(part, m, i) {
+  function placePart(part, m, i, block) {
     const [, px, py, pz, w, h, d, , how, quarter] = part;
     if ((how === 'flame' && !m?.flame) || (how === 'puff' && !m?.puff) || (how === 'fire' && m?.lit === false)) return false;
     position.set(px, py, pz);
@@ -151,7 +155,7 @@ export function createCrowd(parent, { ghost = false, shadows = false, plain = fa
       const u = (m.puff * 1.3 + (py > 1.2 ? 0.5 : 0)) % 1;
       position.set(px - u * 0.5, 1 + u * 0.75, pz);
       scale.multiplyScalar(0.35 + u * 0.8);
-    } else if (how && !kitPart(how, part, m, i, { position, turn, scale })) return false;
+    } else if (how && !kitPart(how, part, m, i, { position, turn, scale }, block)) return false;
     partMatrix.compose(position, turn, scale);
     if (quarter) partMatrix.premultiply(spare.makeRotationY((-quarter * Math.PI) / 2));
     partMatrix.premultiply(blockMatrix);
@@ -164,6 +168,17 @@ export function createCrowd(parent, { ghost = false, shadows = false, plain = fa
     if (how === 'lit') {
       if (m?.lit === false) colour.copy(UNLIT);
       else if (night || m?.lit) colour.set('#fff3a6');
+    } else if (how === 'live') {
+      if (m?.live) colour.set(LIVE);
+      else if (m?.live === false) colour.multiplyScalar(0.62);
+    } else if (how === 'eye') colour.set(m?.sees ? '#7bf08a' : '#ff6a5c');
+    else if (how === 'shine') {
+      if (m?.lit === false) colour.lerp(UNLIT, 0.6);
+      else if (m?.lit || night) colour.lerp(PALE, 0.25).multiplyScalar(1.25);
+    } else if (how?.startsWith('party')) {
+      const n = Number(how.slice(5));
+      if (m?.lit === false) colour.lerp(UNLIT, 0.5);
+      else if (m?.lit && m.time) colour.setHSL((m.time * 0.35 + n * 0.17) % 1, 0.85, 0.66);
     } else if (how === 'pane') {
       if (night) colour.set('#ffd75e');
       else if (block.k === 'window') colour.lerp(PALE, 0.45);
@@ -190,7 +205,7 @@ export function createCrowd(parent, { ghost = false, shadows = false, plain = fa
       if (m?.hidden) return;
       placeBlock(block, m, half);
       for (const part of partsOf(block.k)) {
-        if (!placePart(part, m, i)) continue;
+        if (!placePart(part, m, i, block)) continue;
         const mesh = meshes[part[0]],
           n = counts[part[0]];
         mesh.setMatrixAt(n, partMatrix);

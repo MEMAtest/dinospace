@@ -1,5 +1,5 @@
 // What a child can build with, and where. Pure data.
-import { CAR_PIECES, KIT_PIECES, KITS, MACHINE_PIECES } from './blockKits.js';
+import { CAR_PIECES, KIT_PIECES, KITS, MACHINE_PIECES, POWER_PIECES, ROBOT_PIECES } from './blockKits.js';
 
 export const MAX_HEIGHT = 12;
 export const MAX_BLOCKS = 900;
@@ -31,6 +31,8 @@ export const SHELVES = Object.freeze([
   { id: 'go', word: 'Go', show: 'engine' },
   { id: 'cars', word: 'Cars', show: 'tyre' },
   { id: 'moves', word: 'Moving', show: 'gear' },
+  { id: 'power', word: 'Electric', show: 'bulb' },
+  { id: 'robots', word: 'Robots', show: 'rhead' },
   { id: 'land', word: 'Outside', show: 'pine' },
   { id: 'home', word: 'Home', show: 'bed' },
   { id: 'friend', word: 'Friends', show: 'dog' },
@@ -52,7 +54,7 @@ export const shelvesIn = (world) => {
 // loose   never glues its neighbours together
 // cells   a bigger piece: the blocks it is made of (blockBundles.js). It is never on the board itself
 // friend  walks about
-// also    lies in this box as well
+// also    lies in these boxes as well
 // swims   is happy in the water
 // works   what a switch can do with it: door, lamp, signal, jet, or pop (it does something for a moment)
 const shelf = (id, list) => list.map((piece) => ({ shelf: id, ...piece }));
@@ -75,7 +77,7 @@ export const PIECES = Object.freeze([
     { id: 'door', word: 'Door', tall: 2, works: 'door' },
     { id: 'fence', word: 'Fence', loose: true },
     { id: 'flag', word: 'Flag', tall: 2, loose: true },
-    { id: 'switch', word: 'Button', fixed: 'red', loose: true, also: 'moves' },
+    { id: 'switch', word: 'Button', fixed: 'red', loose: true, also: ['moves', 'power'] },
   ]),
   ...shelf('go', [
     { id: 'track', word: 'Track', fixed: 'brown', flat: true, loose: true },
@@ -95,7 +97,7 @@ export const PIECES = Object.freeze([
     { id: 'sail', word: 'Sail', tall: 2 },
     { id: 'wheel', word: 'Wheel', fixed: 'white', rolls: true },
     { id: 'wing', word: 'Wing' },
-    { id: 'jet', word: 'Jet', fixed: 'white', works: 'jet' },
+    { id: 'jet', word: 'Jet', fixed: 'white', works: 'jet', also: ['robots'] },
     { id: 'prop', word: 'Spinner', fixed: 'white' },
   ]),
   ...shelf('land', [
@@ -135,6 +137,8 @@ export const PIECES = Object.freeze([
   ]),
   ...CAR_PIECES,
   ...MACHINE_PIECES,
+  ...POWER_PIECES,
+  ...ROBOT_PIECES,
   ...KIT_PIECES,
 ]);
 export const PIECE = Object.freeze(Object.fromEntries(PIECES.map((p) => [p.id, p])));

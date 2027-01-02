@@ -30,6 +30,7 @@ const STEERED = new Set(['drive', 'sail', 'fly', 'hover']);
 // `turntable`: nothing is built here; any finger turns the whole board.
 // `open`: the big land of My World. A finger on a thing (`onGrab` says what is one) moves it; elsewhere it moves the land.
 // onBeat(life)          a few times a second while it is alive
+// onRing()              a bell rings by itself
 // onFolk(what)          what his friends get up to, and what he tells them: picked, sent, cannot...
 export function createBlockWorld(
   canvas,
@@ -47,6 +48,7 @@ export function createBlockWorld(
     onStation,
     onCouple,
     onFolk,
+    onRing,
     onClose,
     onBeat,
     onLost,
@@ -132,9 +134,10 @@ export function createBlockWorld(
       actor = life?.actors.get(i),
       friend = life?.folk.get(i)?.at;
     if (friend) return [friend.x - half, friend.y + friend.size * 0.5, friend.z - half];
-    let x = b.x + 0.5 + (b.ox ?? 0),
-      y = b.y - (b.sink ?? 0) + tall(b.k) / 2,
-      z = b.z + 0.5 + (b.oz ?? 0);
+    const [sx, sy, sz] = life?.shiftOf(i) ?? [0, 0, 0];
+    let x = b.x + 0.5 + (b.ox ?? 0) + sx,
+      y = b.y - (b.sink ?? 0) + tall(b.k) / 2 + sy,
+      z = b.z + 0.5 + (b.oz ?? 0) + sz;
     for (const arm of life?.armsOn(i) ?? []) [x, y, z] = carriedBy(arm, [x, y, z]);
     if (actor) {
       const { box, pose } = actor,
@@ -504,9 +507,13 @@ export function createBlockWorld(
       still.fill(shifted, half, {});
       const corners = [];
       for (const b of shifted) {
+        // Wings reach over the squares beside them, and a piece by itself sticks out a little.
+        const { flaps, limb } = PIECE[b.k.split('.')[0]] ?? {}, // what is drawn can have a shape of its own: `gear.1`
+          side = flaps ? 0.9 : 0,
+          more = list.length === 1 && limb ? 0.16 : 0;
         for (const dx of [0, 1])
-          for (const dy of [0, tall(b.k)])
-            for (const dz of [0, 1]) corners.push(new THREE.Vector3(b.x + dx - half, b.y + dy, b.z + dz - half));
+          for (const dy of [0, tall(b.k) + more])
+            for (const dz of [-side, 1 + side]) corners.push(new THREE.Vector3(b.x + dx - half, b.y + dy, b.z + dz - half));
       }
       view.portrait(corners, angles[n] ?? 0.55);
       renderer.render(scene, camera);
@@ -587,7 +594,13 @@ export function createBlockWorld(
       falling = new Map();
       show(null);
       drawn = drawnOf(blocks, true);
-      life = createLife(blocks, size, { onStation: () => riding?.act === 'ride' && onStation?.(), onCouple, onFolk, eager });
+      life = createLife(blocks, size, {
+        onStation: () => riding?.act === 'ride' && onStation?.(),
+        onCouple,
+        onFolk,
+        onRing,
+        eager,
+      });
       movers = new Set(blocks.map((_, i) => i).filter((i) => life.motion(i)));
       refill = true;
       lookAgain();

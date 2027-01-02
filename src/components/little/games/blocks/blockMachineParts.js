@@ -8,6 +8,29 @@ const NAVY = '#5d76ad';
 const AMBER = '#f7b52c';
 const MID = 0.49;
 const round = (n, make, from = 0) => Array.from({ length: n }, (_, i) => make(from + (i * 360) / n)).flat();
+const BRASS = '#f2b632';
+const INK = '#3d4663';
+// A wire goes on to each of its sides where there is something: +x, -x, up, down, +z, -z. The seventh is a little foot.
+const ARMS = [
+  ['drum', 0.27, 0.5, 0, 0.26, 0.5, 0.26, '', 'lie'],
+  ['drum', -0.27, 0.5, 0, 0.26, 0.5, 0.26, '', 'lie'],
+  ['drum', 0, 0.77, 0, 0.26, 0.5, 0.26, ''],
+  ['drum', 0, 0.24, 0, 0.26, 0.5, 0.26, ''],
+  ['drum', 0, 0.5, 0.27, 0.26, 0.5, 0.26, '', 'dial'],
+  ['drum', 0, 0.5, -0.27, 0.26, 0.5, 0.26, '', 'dial'],
+];
+const wire = (sides) => [
+  ...ARMS.filter((_, n) => Math.floor(sides / 2 ** n) % 2),
+  ['bulb', 0, 0.5, 0, 0.42, 0.42, 0.42, '#b98d3c', 'live'],
+  ...(sides >= 64
+    ? [
+        ['drum', 0, 0.2, 0, 0.12, 0.4, 0.12, STEEL],
+        ['drum', 0, 0.04, 0, 0.44, 0.08, 0.44, STEEL],
+      ]
+    : []),
+];
+const WIRES = Object.fromEntries(Array.from({ length: 128 }, (_, n) => [`wire.${n}`, wire(n)]));
+
 // An arrow on the top, to where the front is.
 const arrow = (x, y, size, colour) => ['fang', x, y, 0, 0.1, size, size * 1.15, colour, 'lie'];
 const spot = (x, wide, size, colour) => ['drum', x, MID, 0, size, wide, size, colour, 'shaft'];
@@ -60,5 +83,89 @@ export const MACHINE_PARTS = {
     ['box', 0, 0.2, 0, 0.96, 0.4, 0.96, ''],
     ['drum', 0, 0.43, 0, 0.74, 0.1, 0.74, DARK],
     ['dome', 0, 0.68, 0, 0.62, 0.5, 0.62, '#ffd24a', 'lit'],
+  ],
+  pulley: [
+    ['box', 0, 0.9, 0, 0.8, 0.18, 0.8, ''],
+    ...each([-0.28, 0.28], (z) => [['box', 0, 0.62, z, 0.42, 0.66, 0.12, '']]),
+    ['peg', 0, 0.55, 0, 0.56, 0.3, 0.56, AMBER, 'dial'],
+    ['peg', 0, 0.55, 0, 0.16, 0.74, 0.16, STEEL, 'dial'],
+    ...each([-0.16, 0.16], (x) => [['chip', x, 0.55, 0, 0.1, 0.1, 0.34, CREAM, 'reel']]),
+    ['peg', 0, 0.55, 0, 0.1, 1, 0.1, '#8d7355', 'rope'],
+    ['bead', 0, 0.06, 0, 0.26, 0.2, 0.26, AMBER, 'hook'],
+  ],
+  belt: [
+    ['box', 0, 0.42, 0, 0.98, 0.5, 0.78, NAVY],
+    ...each([-0.44, 0.44], (z) => [['box', 0, 0.74, z, 1, 0.34, 0.1, AMBER]]),
+    ...each([-0.3, 0.3], (x) => each([-0.47, 0.47], (z) => [['peg', x, 0.74, z, 0.2, 0.08, 0.2, INK, 'dial']])),
+    ...each([-0.36, 0.36], (x) => each([-0.3, 0.3], (z) => [['chip', x, 0.1, z, 0.16, 0.2, 0.16, INK]])),
+    ['box', 0, 0.86, 0, 1, 0.2, 0.78, INK],
+    ...each([0, 1, 2, 3], (n) => [['chip', 0, 0.962, 0, 0.1, 0.04, 0.7, '#f5ecdf', `slat${n}`]]),
+  ],
+  crate: [
+    ['box', 0, 0.38, 0, 0.72, 0.72, 0.72, ''],
+    ...each([-0.3, 0.3], (x) => [['box', x, 0.38, 0, 0.14, 0.76, 0.76, CREAM]]),
+    ['box', 0, 0.38, 0, 0.76, 0.14, 0.76, CREAM],
+    ['chip', 0, 0.75, 0, 0.3, 0.04, 0.2, INK],
+  ],
+  battery: [
+    ['drum', 0, 0.44, 0, 0.84, 0.86, 0.84, AMBER],
+    ['drum', 0, 0.2, 0, 0.87, 0.3, 0.87, INK],
+    ['peg', 0, 0.92, 0, 0.36, 0.14, 0.36, STEEL],
+    ...each([-0.43, 0.43], (z) => [
+      ['chip', 0, 0.6, z, 0.3, 0.09, 0.06, CREAM],
+      ['chip', 0, 0.6, z, 0.09, 0.3, 0.06, CREAM],
+    ]),
+    ...each([-0.43, 0.43], (x) => [
+      ['chip', x, 0.6, 0, 0.06, 0.09, 0.3, CREAM],
+      ['chip', x, 0.6, 0, 0.06, 0.3, 0.09, CREAM],
+    ]),
+  ],
+  wire: [...wire(3)],
+  ...WIRES,
+  sensor: [
+    ['box', 0, 0.16, 0, 0.72, 0.32, 0.72, ''],
+    ['peg', 0, 0.4, 0, 0.2, 0.2, 0.2, STEEL],
+    ['ball', 0, 0.66, 0, 0.56, 0.5, 0.56, CREAM],
+    ...each([0, 1, 2, 3], (n) => {
+      const a = (n * Math.PI) / 2;
+      return [['bulb', Math.cos(a) * 0.22, 0.68, Math.sin(a) * 0.22, 0.24, 0.24, 0.24, '#ff6a5c', 'eye']];
+    }),
+  ],
+  bulb: [
+    ['peg', 0, 0.1, 0, 0.6, 0.2, 0.6, INK],
+    ['peg', 0, 0.27, 0, 0.4, 0.2, 0.4, STEEL],
+    ['bulb', 0, 0.62, 0, 0.72, 0.72, 0.72, '', 'shine'],
+  ],
+  disco: [
+    ['peg', 0, 0.06, 0, 0.56, 0.12, 0.56, INK],
+    ['peg', 0, 0.22, 0, 0.12, 0.3, 0.12, STEEL],
+    ['ball', 0, 0.64, 0, 0.62, 0.62, 0.62, '#6e5aa8'],
+    ...each([-1, 0, 1], (row) =>
+      each([0, 1, 2, 3, 4, 5], (n) => {
+        const a = ((n + row / 2) * Math.PI) / 3,
+          far = row ? 0.24 : 0.3;
+        return [
+          [
+            'bulb',
+            Math.cos(a) * far,
+            0.64 + row * 0.19,
+            Math.sin(a) * far,
+            0.16,
+            0.16,
+            0.16,
+            '#ffffff',
+            `party${n + row * 2 + 2}`,
+          ],
+        ];
+      }),
+    ),
+  ],
+  bell: [
+    ['box', 0, 0.05, 0, 0.7, 0.1, 0.5, INK],
+    ...each([-0.38, 0.38], (x) => [['chip', x, 0.48, 0, 0.1, 0.92, 0.16, INK]]),
+    ['chip', 0, 0.92, 0, 0.86, 0.1, 0.18, INK],
+    ['dome', 0, 0.62, 0, 0.5, 0.44, 0.5, BRASS, 'ding'],
+    ['peg', 0, 0.38, 0, 0.6, 0.09, 0.6, BRASS, 'ding'],
+    ['bead', 0, 0.3, 0, 0.16, 0.16, 0.16, '#b9791f', 'ding'],
   ],
 };

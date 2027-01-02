@@ -2,6 +2,17 @@
 
 Branch: `claude/exciting-mendel-r3rgrz` → `main`. The branch is up to date with `main`, and its tests and lint pass. The job now is to review, verify on a device, and merge.
 
+## v283: Lifts, conveyors, electricity, robots and dinosaurs (Build Lab, part 6)
+
+- **Pulley** (`blockPulley.js`, pure): lifts what stands under it up to just below it, with everybody on it. What goes up as far as the pulley itself is the crane and stays. It is one more arm in `machineOf` (`kind: 'lift'`); a motor beside it works it up and down.
+- **Conveyor** (`blockBelts.js`, pure): belts lead to the next one ahead, also one step up or down; what stands on them rides along, drops off the end and comes again at the beginning. A ring goes round for ever. `shiftOf(i)` is how far something has come: [dx, dy, dz, size].
+- **Electric box** (`POWER_PIECES`): battery, wire, sensor, bulb, disco ball, bell. `blockCircuit.js` finds the circuits: power runs from a battery through wires, and through a button or sensor only while that is on. Whatever a live wire touches works. A button or sensor that is in no circuit still works the nearest thing by itself (`wires`), as before. `blockPower.js` holds everything that is switched on while it is alive.
+- **Robots box** and new **dinosaur** pieces (`blockLimbParts.js`, motion in `blockLimbs.js`, all looking along +x): legs are `rolls`, so whatever stands on them drives, can be steered, ridden, test-driven and programmed; wings (`flaps`) make it hover. `m.stride` is how much it is walking, `m.roll` how far it has gone. One square of Code Cadets is two whole steps, so it always stops with its feet together.
+- `also` in the catalogue is now a list of boxes.
+- **Code Cadets**: every new machine and creature can be programmed; the machine on the board is another one each time (`MACHINES`); Robot and Dino are ready-made. The card at the end always stands beside him.
+- My World: every ready-made build has a name.
+- Tests: `test/blockPower.test.mjs`, `test/blockLimbs.test.mjs`.
+
 ## v282: Code Cadets works the moving parts
 
 - **"Turn on" card** (`work`): in "Code my creation", when what he chose moves (`codable` in `cadetBuilds.js`: a drawbridge, a windmill, a crane on wheels), a gate shuts the way and a machine stands at the back. He drives beside it, turns it on, and the gate opens. A machine of his own stands on the board and Pip drives to it; a vehicle drives to a ready-made one. From anywhere else "Turn on" does nothing.

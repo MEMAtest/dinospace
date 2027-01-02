@@ -33,9 +33,11 @@ export const flyRadius = (size) => size * 0.5 + 2.5;
 export const noseOf = (box) => ((box.way ?? (box.deep > box.wide ? 1 : 0) + (box.r ?? 0)) * Math.PI) / 2;
 
 // Which way a vehicle looks: as most of its pieces with a front do, as long as that is along its longer side.
+// Something on legs may well be wider than it is long.
 export function frontOf(blocks, { wide, deep }) {
-  const votes = [0, 0, 0, 0];
-  for (const b of blocks) if (PIECE[b.k].front && (wide === deep || wide > deep === (b.r % 2 === 0))) votes[b.r % 4] += 1;
+  const votes = [0, 0, 0, 0],
+    legs = blocks.some((b) => PIECE[b.k].limb);
+  for (const b of blocks) if (PIECE[b.k].front && (legs || wide === deep || wide > deep === (b.r % 2 === 0))) votes[b.r % 4] += Number(PIECE[b.k].front);
   const most = Math.max(...votes);
   return most ? votes.indexOf(most) : undefined;
 }

@@ -7,6 +7,7 @@ import * as land from './blockMyWorld.js';
 import { LAB } from './blockPlans.js';
 import * as shelfOf from './blockStore.js';
 import { SAY } from './blockWords.js';
+import { noiseOf } from './blockSwitch.js';
 import { useBlockWorld } from './useBlockWorld.js';
 import './blockMyWorld.css';
 
@@ -15,7 +16,7 @@ const OPEN = { open: true },
   NOISES = { board: 'pop', off: 'pop', slide: 'swish', bounce: 'boing', hello: 'chime', picked: 'chime', sent: 'sparkle' };
 // Single pieces that make a land come alive, whatever he has built.
 const BITS = ['person', 'dog', 'dino', 'cat', 'robot', 'cow', 'duck', 'car', 'bus', 'bike', 'lorry', 'boat', 'tree', 'palm', 'pine', 'flower', 'bush', 'rock', 'campfire', 'snowman', 'swing', 'slide', 'fence', 'lamp']; // prettier-ignore
-const NAMES = { glider: 'Sky glider', moonrover: 'Moon rover', dinobuddy: 'Dino buddy', riverbridge: 'River bridge', littlebase: 'Little base', littlehouse: 'Little house' }; // prettier-ignore
+const NAMES = { glider: 'Sky glider', moonrover: 'Moon rover', dinobuddy: 'Dino buddy', riverbridge: 'River bridge', littlebase: 'Little base', littlehouse: 'Little house', drawbridge: 'Drawbridge', windmill: 'Windmill', gearbox: 'Gear wall', digger: 'Digger', firetruck: 'Fire truck', rescuerover: 'Rescue rover', lift: 'Lift', mybot: 'Robot', mydino: 'Dino', mylongneck: 'Long neck', myflyer: 'Flying dino', factory: 'Box factory', circuit: 'Light show', smarthouse: 'Clever house' }; // prettier-ignore
 const READY = LAB.map(({ id, blocks }) => ({ id, name: NAMES[id], blocks }));
 const LOOSE = BITS.map((k, i) => ({
   id: k,
@@ -137,7 +138,8 @@ export default function BlockMyWorld({ playerId, save, store, playSfx, say, onNe
         if (left % 2 === 0) noise(left ? 'tap' : 'sparkle');
       },
       close: (on) => setClose(on),
-      press: ({ kind }) => playSfx?.(kind === 'switch' ? 'clank' : kind === 'door' ? 'doorbell' : 'tock'),
+      press: ({ kind }) => playSfx?.(noiseOf(kind)),
+      ring: () => playSfx?.('doorbell'),
       ride: (inside) => {
         setRiding(inside);
         if (inside) playSfx?.('whistle');

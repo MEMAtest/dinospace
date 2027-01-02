@@ -346,7 +346,7 @@ export function createCadetWorld(canvas, { reduced = false, onLost } = {}) {
 
   function aim() {
     const { width, height } = stage.size,
-      now = [width, height, board.w, board.h, works?.back, works?.model.high].join();
+      now = [width, height, board.w, board.h, works?.back, works?.model.high, actor?.high].join();
     if (now === shape) return;
     shape = now;
     const w = (board.w * CELL) / 2 + 0.4,
@@ -357,6 +357,8 @@ export function createCadetWorld(canvas, { reduced = false, onLost } = {}) {
       points.push(
         new Vector3(x, TOP + (works?.back ? Math.max(3, works.model.high + 0.6) : 2.3), works?.back ? -h - 0.2 : -h + 1),
       );
+    // Something tall of his own, on any square of the back row.
+    if (actor?.high) for (const x of [-w + 1, w - 1]) points.push(new Vector3(x, TOP + actor.high + 0.3, -h + 1.4));
     view = fitView({
       points,
       mid: new Vector3(0, TOP, 0),

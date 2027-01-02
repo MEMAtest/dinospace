@@ -1,5 +1,6 @@
 // How the parts of the pieces in the boxes move: gates lift, cannons fire, volcanoes erupt, lids open.
 import * as THREE from 'three';
+import { limbPart } from './blockLimbs.js';
 import { POP } from './blockPop.js';
 
 const X = new THREE.Vector3(1, 0, 0),
@@ -11,6 +12,36 @@ const up = (t, out = 0.35) => min(1, t / 0.35) * min(1, max(0, (POP - t) / out))
 
 // `m.pop` is how long ago it was pressed. Returns false when the part cannot be seen just now.
 const MOVES = {
+  // The rope of a pulley: from its wheel down to the hook, and the hook itself.
+  rope({ position, scale }, m, i, block) {
+    const long = 0.55 + (m?.rope ?? block?.rope ?? 0.1);
+    scale.y = long;
+    position.y -= long / 2;
+    return true;
+  },
+  hook({ position }, m, i, block) {
+    position.y -= m?.rope ?? block?.rope ?? 0.1;
+    return true;
+  },
+  reel({ position, turn }, m) {
+    const a = (m?.rope ?? 0) * 2.6,
+      { x, y } = position,
+      up = y - 0.55;
+    position.x = x * cos(a) - up * sin(a);
+    position.y = 0.55 + x * sin(a) + up * cos(a);
+    turn.setFromAxisAngle(Z, a);
+    return true;
+  },
+  // A bell swings from its top while it rings.
+  ding({ position, turn }, m) {
+    const t = m?.pop ?? POP,
+      a = t < POP ? sin(t * 13) * 0.5 * (1 - t / POP) : 0,
+      down = position.y - 0.88;
+    position.x += sin(a) * -down;
+    position.y = 0.88 + down * cos(a);
+    turn.setFromAxisAngle(Z, a);
+    return true;
+  },
   // Round the middle of its own square.
   turn({ position, turn }, m) {
     if (!m?.round) return true;
@@ -126,7 +157,8 @@ function belt({ position, turn }, along) {
 }
 
 const SHAFT = 0.49; // how high it is
-export function kitPart(how, part, m, i, at) {
+export function kitPart(how, part, m, i, at, block) {
+  if (limbPart(how, at, m, i, block)) return true;
   const nth = (word) => Number(how.slice(word.length));
   if (how.startsWith('ray')) at.turn.setFromAxisAngle(Z, (-nth('ray') * PI) / 180);
   else if (how.startsWith('lug')) rim(at, (nth('lug') * PI) / 180 + (m?.roll ?? 0), 0.55);
@@ -141,5 +173,11 @@ export function kitPart(how, part, m, i, at) {
     else at.turn.setFromAxisAngle(X, a);
   } else if (how.startsWith('bolt')) rim(at, (nth('bolt') * PI) / 180 + (m?.roll ?? 0), 0.2);
   else if (how.startsWith('belt')) belt(at, (nth('belt') * BELT) / 12 + (m?.roll ?? 0) * ROUND);
-  return MOVES[how]?.(at, m, i) ?? true;
+  else if (how.startsWith('slat')) {
+    // Along the top of a conveyor, and round again.
+    const s = (nth('slat') / 4 + (m?.run ?? 0)) % 1;
+    at.position.x += s - 0.5;
+    at.scale.z *= min(1, s * 12, (1 - s) * 12);
+  }
+  return MOVES[how]?.(at, m, i, block) ?? true;
 }

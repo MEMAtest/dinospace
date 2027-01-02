@@ -333,7 +333,7 @@ export function createFolk(blocks, size, { life, random = Math.random, on = () =
     }
     for (const thing of things) {
       const spot = thing.who ? null : beside(f, thing, paths);
-      const worth = eager(f.i, { thing }) ? 99 : thing.use.on ? 5 : thing.use.press ? 4 : 2;
+      const worth = eager(f.i, { thing }) ? 99 : (thing.use.worth ?? (thing.use.on ? 5 : thing.use.press ? 4 : 2));
       if (spot) add(thing.id, worth, spot.cost, () => goPlay(f, thing, spot.cell, paths.to(...spot.cell)));
     }
     for (const pal of folk) {

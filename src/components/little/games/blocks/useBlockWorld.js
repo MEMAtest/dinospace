@@ -42,6 +42,7 @@ export function useBlockWorld(host, act, size, { turntable = false, open = false
         onStation: call('station'),
         onCouple: call('couple'),
         onFolk: call('folk'),
+        onRing: call('ring'),
         onClose: call('close'),
         onBeat: call('beat'),
         onLost: () => setBroken(true),

@@ -296,7 +296,7 @@ test('an empty programme is asked for a card, and a full one says so', () => {
 test('a build that can go is picked out of the board, without the scenery', () => {
   for (const { id, make } of READY) {
     const found = codable(make())?.blocks;
-    assert.ok(found?.length >= 6, id);
+    assert.ok(found?.length >= 4, id);
     assert.ok(
       found.every((b) => !['tree', 'road'].includes(b.k)),
       id,

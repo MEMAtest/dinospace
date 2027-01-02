@@ -76,9 +76,9 @@
 .bk-colour[aria-pressed=true]{border-color:#2b2955}
 .bk-colour.is-brush svg{width:46px;height:46px;color:#8a60c9}
 .bk-crate{margin:auto;width:min(1040px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:34px;background:#fbf5ef}
-.bk-tabs{flex:none;display:flex;align-items:center;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
-.bk-tab{flex:0 1 80px;min-width:58px;height:76px;display:grid;place-items:center;border-radius:22px;background:#eee4f6;border:4px solid transparent}
-.bk-tab img{width:58px;height:58px;pointer-events:none}
+.bk-tabs{flex:none;display:flex;align-items:center;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+.bk-tab{flex:0 1 80px;min-width:54px;height:76px;display:grid;place-items:center;border-radius:22px;background:#eee4f6;border:4px solid transparent}
+.bk-tab img{width:100%;max-width:58px;height:58px;object-fit:contain;pointer-events:none}
 .bk-tab[aria-selected=true]{background:#fff;border-color:#8a60c9}
 .bk-shut{position:sticky;right:0;flex:none;margin-left:auto;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 0 0 6px #fbf5ef}
 .bk-shut svg{width:34px;height:34px}

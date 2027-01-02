@@ -143,6 +143,11 @@ export const SHAPES = {
   drum,
   cone: () => new THREE.CylinderGeometry(0.22, 0.5, 1, 12),
   tip: () => new THREE.ConeGeometry(0.5, 1, 10),
+  pipe: () => new THREE.CylinderGeometry(0.5, 0.5, 1, isLightDevice() ? 14 : 22, 1, true),
+  orb: (plain) => (plain || isLightDevice() ? new THREE.SphereGeometry(0.5, 12, 9) : new THREE.SphereGeometry(0.5, 18, 12)),
+  bead: () => new THREE.SphereGeometry(0.5, 8, 6), // something small and round
+  chip: () => new THREE.BoxGeometry(1, 1, 1), // something small and flat
+  peg: () => new THREE.CylinderGeometry(0.5, 0.5, 1, 12), // a small round post
   ball: () => new THREE.SphereGeometry(0.5, 12, 9),
   ring: () => new THREE.TorusGeometry(0.44, 0.075, 8, 22),
   wedge,

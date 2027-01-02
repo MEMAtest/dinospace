@@ -53,8 +53,17 @@ function drawBuild(blocks, { wide, high, motion: more, dark = () => false }) {
     clock = { time: 0 };
   const motion = (i) => {
     const cog = machine.turnOf(i),
-      arms = machine.on[i];
-    return { ...more?.(i, on), ...(cog === undefined ? {} : { cog }), ...(arms.length ? { arms } : {}), time: clock.time };
+      arms = machine.on[i],
+      shift = machine.shiftOf(i);
+    return {
+      ...more?.(i, on),
+      ...(cog === undefined ? {} : { cog }),
+      ...(arms.length ? { arms } : {}),
+      ...(shift ? { shift } : {}),
+      rope: machine.ropeOf(i),
+      run: machine.runOf(i),
+      time: clock.time,
+    };
   };
   const draw = () => crowd.fill(drawn, 0, { motion, night: dark() });
   draw();
@@ -68,6 +77,9 @@ function drawBuild(blocks, { wide, high, motion: more, dark = () => false }) {
   return {
     inner,
     draw,
+    pass(dt) {
+      clock.time += dt;
+    },
     high: size.y * scale,
     get on() {
       return on;
@@ -112,8 +124,10 @@ export function buildCreation(stage, blocks) {
   group.add(ahead);
   return {
     group,
+    high: made.high,
     roll(by) {
       spin -= by * 4;
+      made.pass(Math.abs(by) * 0.45); // its tail wags as it goes
       made.draw();
     },
     lights(on) {
@@ -131,7 +145,10 @@ export function buildMachine(blocks, size) {
   const group = new Group(),
     made = drawBuild(blocks, {
       ...size,
-      motion: (i, on) => ({ lit: PIECE[blocks[i].k].works === 'lamp' ? on : undefined }),
+      motion: (i, on) => ({
+        lit: PIECE[blocks[i].k].works === 'lamp' ? on : undefined,
+        live: blocks[i].k === 'wire' ? on : undefined,
+      }),
     });
   group.add(made.inner);
   group.rotation.y = -0.3;

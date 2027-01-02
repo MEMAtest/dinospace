@@ -10,7 +10,7 @@ import CadetMaze from './CadetMaze.jsx';
 import CadetPicker from './CadetPicker.jsx';
 import CadetPlay from './CadetPlay.jsx';
 import { Top } from './CadetTop.jsx';
-import { READY, buildsFor } from './cadetBuilds.js';
+import { buildsFor, MACHINES } from './cadetBuilds.js';
 import { brought, taken } from './cadetDoor.js';
 import { Icon } from './cadetIcons.jsx';
 import { SET } from './cadetMissions.js';
@@ -20,7 +20,6 @@ import { PIP_LINES, SAY } from './pipWords.js';
 import './codeCadets.css';
 
 const GAME = 'codecadets';
-const MILL = READY.find((one) => one.id === 'start:windmill').make();
 let made = 0; // so that every mission on the screen is a new one
 
 // What he has chosen to program, or the ready-made rover.
@@ -37,7 +36,7 @@ function jobFor(cadet, pip, mode, little, builds) {
     hat: pip.hat,
     // A machine stays where it is, and Pip drives up to it. A vehicle starts a ready-made one.
     blocks: mine && !mine.still ? mine.blocks : null,
-    machine: mine?.still ? mine.blocks : MILL,
+    machine: mine?.still ? mine.blocks : MACHINES[made % MACHINES.length],
   };
 }
 
