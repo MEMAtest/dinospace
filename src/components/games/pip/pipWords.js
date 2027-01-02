@@ -23,6 +23,8 @@ export const SAY = Object.freeze({
   night: 'It is night time. Lights on!',
   star: 'Drive to the star!',
   hiding: 'Somebody is hiding!',
+  go: 'Tap the button to make it go!',
+  power: 'The power is on!',
 });
 export const IDEA = Object.freeze({
   signs: 'Touch the arrows to turn them. Show Pip the way, then press go!',

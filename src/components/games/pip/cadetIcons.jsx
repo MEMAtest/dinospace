@@ -35,6 +35,12 @@ const ART = {
       <path d="M12 22 Q26 22 26 36 M12 12 Q36 12 36 36 M14 3 Q45 5 45 34" {...line} strokeWidth="5" />
     </>
   ),
+  work: (
+    <>
+      <path d="M24 6 V22" {...line} strokeWidth="6.5" />
+      <path d="M14.5 12.5 A16 16 0 1 0 33.5 12.5" {...line} strokeWidth="6.5" />
+    </>
+  ),
   play: <path d="M13 8 L40 24 L13 40 Z" {...solid} strokeWidth="5" />,
   step: <path d="M6 11 L23 24 L6 37 Z M26 11 L43 24 L26 37 Z" {...solid} strokeWidth="4" />,
   stop: <rect x="11" y="11" width="26" height="26" rx="5" {...solid} />,

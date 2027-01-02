@@ -2,7 +2,7 @@
 // Every change returns a new programme. A place in it is [card] or [card, inside the box].
 export const ARROWS = Object.freeze(['up', 'right', 'down', 'left']);
 export const DRIVE = Object.freeze(['fwd', 'tl', 'tr']);
-export const COMMANDS = Object.freeze([...ARROWS, ...DRIVE, 'light', 'scan']);
+export const COMMANDS = Object.freeze([...ARROWS, ...DRIVE, 'light', 'scan', 'work']);
 export const WORDS = Object.freeze({
   up: 'Up',
   right: 'Right',
@@ -13,10 +13,11 @@ export const WORDS = Object.freeze({
   tr: 'Turn right',
   light: 'Lights',
   scan: 'Sensor',
+  work: 'Turn on',
   repeat: 'Repeat',
 });
 export const TIMES = 5; // the most a box can repeat
-const EXTRA = new Set(['light', 'scan']),
+const EXTRA = new Set(['light', 'scan', 'work']),
   MOVES = new Set([...ARROWS, ...DRIVE]);
 export const isBox = (card) => Array.isArray(card?.body);
 export const samePlace = (a, b) => Boolean(a && b) && a.length === b.length && a.every((v, i) => v === b[i]);
@@ -46,7 +47,7 @@ export function put(program, command, { pick = null, open = null, before = null,
   const room = program.length < slots,
     into = (i) => ({ program: [...program.slice(0, i), { c: command }, ...program.slice(i)], open: null, at: [i] });
   if (before !== null) return room ? into(before) : null;
-  // Lights and the sensor come before the move that he chose: it is still needed.
+  // Lights, the sensor and the start button come before the move that he chose: it is still needed.
   if (pick?.length === 1 && room && EXTRA.has(command) && MOVES.has(program[pick[0]]?.c)) return into(pick[0]);
   if (pick) {
     const card = program[pick[0]];
@@ -97,9 +98,9 @@ export function take(program, place) {
 }
 
 // Anything damaged is thrown away whole: a programme is short.
-export function mendProgram(value, slots, cap = 1) {
+export function mendProgram(value, slots, cap = 1, commands = COMMANDS) {
   if (!Array.isArray(value) || value.length > slots) return null;
-  const good = (c) => COMMANDS.includes(c);
+  const good = (c) => commands.includes(c);
   const fits = (card) =>
     isBox(card)
       ? Number.isInteger(card.n) && card.n >= 1 && card.n <= TIMES && card.body.length <= cap && card.body.every(good)

@@ -1,7 +1,7 @@
 // One mission being played: what is on the cards, Run and Step, and what is said. The screen shows `ui`; the
 // world shows Pip. Nothing moves until Run or Step is pressed, and nothing is ever done for him.
 import { WORDS, cardAt, emptyBox, put, putBox, samePlace, take, times, isBox } from './cadetProgram.js';
-import { STOPS, begin, culprit, simulate } from './cadetRun.js';
+import { STOPS, begin, culprit, holeIn, simulate } from './cadetRun.js';
 import { hint } from './cadetHint.js';
 import { IDEA, SAY, TURN, WON } from './pipWords.js';
 
@@ -17,6 +17,9 @@ export const LONG = Object.freeze({
   pool: 1300,
   friend: 850,
   dark: 850,
+  work: 1700,
+  gate: 850,
+  machine: 850,
 });
 const PAST = 60;
 
@@ -27,6 +30,8 @@ export const WHY = Object.freeze({
   pool: 'Splash! A pool.',
   friend: 'Somebody is there!',
   dark: 'It is dark in there.',
+  gate: 'The gate is shut.',
+  machine: 'The machine is there!',
   short: 'Not at the star yet.',
   left: 'Somebody is hiding!',
   gem: 'Get the battery first.',
@@ -42,6 +47,7 @@ export function ideaLines(mission) {
     return theirs ? { say: SAY.mazeOther, words: 'Your brother made this!' } : { say: SAY.mazeTry, words: 'Show Pip your maze!' };
   if (extra === 'turns') return { say: IDEA.turns, words: 'Turn, then go forward!' };
   if (mode === 'make') {
+    if (tasks.gate) return { say: SAY.star, more: SAY.go, words: 'Turn the machine on!' };
     const words = tasks.friend ? 'Use the sensor too!' : tasks.tunnel ? 'Lights on in the dark!' : 'Drive to the star!';
     return { say: SAY.star, more: tasks.friend ? SAY.hiding : tasks.tunnel ? SAY.night : null, words };
   }
@@ -213,10 +219,11 @@ export function createCadetPlay({ mission, program, world, talk, sfx, show: tell
       last = list.at(-1),
       bump = STOPS.has(end),
       fault = mission.mode === 'fix' ? culprit(board, state.program) : null,
-      // The move into the dark is right: the lights are missing in front of it.
-      hole = end === 'dark' && last.place.length === 1 && state.program.length < mission.slots ? last.place[0] : null,
-      bad = hole === null ? (fault?.place ?? (bump ? last.place : 'end')) : null,
+      // The moves are right: the lights, or the start of the machine, are missing in front of one of them.
+      hole = state.program.length < mission.slots ? holeIn(board, run) : null,
       far = end === 'short' || end === 'left',
+      tooFar = end === 'gate' && list.some((one) => one.how === 'work'),
+      bad = hole === null ? (fault?.place ?? (bump ? last.place : 'end')) : null,
       why = far && board.gem !== null ? (last.state.gem ? 'plug' : 'gem') : end,
       line =
         end === 'pool'
@@ -251,14 +258,20 @@ export function createCadetPlay({ mission, program, world, talk, sfx, show: tell
       before: hole,
       note:
         hole !== null
-          ? 'Lights on first, then try again.'
+          ? end === 'gate'
+            ? tooFar
+              ? 'Turn it on from beside it.'
+              : 'Turn the machine on first.'
+            : 'Lights on first, then try again.'
           : bad === 'end'
             ? 'Add more moves, then try again.'
             : fault?.times
               ? 'Change the number, then try again.'
-              : first
-                ? `Change the ${first} command, then try again.`
-                : 'Change the orange command, then try again.',
+              : end === 'gate' && !last.state.open
+                ? 'Turn the machine on first.'
+                : first
+                  ? `Change the ${first} command, then try again.`
+                  : 'Change the orange command, then try again.',
       slips: state.slips + 1,
     });
     world.stopped(state.bubble);
@@ -274,7 +287,11 @@ export function createCadetPlay({ mission, program, world, talk, sfx, show: tell
     if (event.how === 'drive') sfx(NOTE[['up', 'right', 'down', 'left'][event.state.dir]]);
     else if (event.how === 'turn') sfx('clack');
     else if (event.how === 'light') sfx('sparkle');
-    else if (event.how === 'scan') sfx(event.got ? 'sparkle' : 'whoosh');
+    else if (event.how === 'work') {
+      sfx('clank');
+      if (event.got) talk.soon(ms * 0.25, () => sfx('launch'));
+      if (event.got) talk.say(SAY.power);
+    } else if (event.how === 'scan') sfx(event.got ? 'sparkle' : 'whoosh');
     else talk.soon(ms * 0.35, () => sfx(event.how === 'pool' ? 'splash' : 'clank'));
     if (event.got === 'gem') talk.soon(ms * 0.7, () => sfx('sparkle'));
     talk.soon(ms, () => {

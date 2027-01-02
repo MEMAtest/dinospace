@@ -343,12 +343,21 @@
   box-shadow: 0 5px 0 #c2540a;
   color: #fff;
 }
-.bv-main b,
 .bv-play.is-drive {
   background: #8a60c9;
   box-shadow: 0 5px 0 #6d47aa;
   color: #fff;
 }
+.bv-play.is-code {
+  background: #2f9c95;
+  box-shadow: 0 5px 0 #1f756f;
+  color: #fff;
+}
+.bv-play.is-code svg {
+  fill: none;
+  stroke-width: 3;
+}
+.bv-main b,
 .bv-play b {
   font-weight: 900;
 }
@@ -565,7 +574,8 @@
     grid-template-columns: 1fr 1fr;
     gap: 14px;
   }
-  .bv-side:has(.is-drive) {
+  .bv-side:has(.is-drive):not(:has(.is-code)),
+  .bv-side:has(.is-code):not(:has(.is-drive)) {
     grid-template-columns: repeat(3, 1fr);
   }
   .bv-who,

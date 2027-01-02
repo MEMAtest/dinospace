@@ -25,6 +25,7 @@ export default function CadetPlay({ job, little, talk, playSfx, result, onNext, 
     [spot, setSpot] = useState(null),
     [touches, setTouches] = useState(0);
   const { mission } = job,
+    gated = Number.isInteger(mission.board.gate),
     idea = ideaLines(mission).words;
   useEffect(() => {
     hooksRef.current = { ...hooks, playSfx };
@@ -36,7 +37,7 @@ export default function CadetPlay({ job, little, talk, playSfx, result, onNext, 
     // The world is laid once for each mission; what is worn and driven is kept with it.
     const shown = {
       ...world,
-      lay: (one) => world.lay(one, { place: placeOf(job.isle), blocks: job.blocks, hat: job.hat }),
+      lay: (one) => world.lay(one, { place: placeOf(job.isle), blocks: job.blocks, hat: job.hat, machine: job.machine }),
     };
     const made = createCadetPlay({
       mission,
@@ -169,7 +170,9 @@ export default function CadetPlay({ job, little, talk, playSfx, result, onNext, 
         {result && (
           <div
             className="cc-won"
-            data-top={mission.board.goal >= (mission.board.w * mission.board.h) / 2 || undefined}
+            // Never over him; and with a machine at the back, beside him and not over that either.
+            data-top={(!gated && mission.board.goal >= (mission.board.w * mission.board.h) / 2) || undefined}
+            data-side={gated ? (mission.board.goal % mission.board.w < mission.board.w / 2 ? 'right' : 'left') : undefined}
             role="status"
           >
             <div>

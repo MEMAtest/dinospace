@@ -20,12 +20,16 @@ import {
 import { bake } from '../../little/games/train/trainModels.js';
 import { createStage, fitView, smooth } from '../dinos/stage.js';
 import { buildBattery, buildPlug } from './pipModels.js';
-import { buildCreation, buildPip } from './cadetActor.js';
+import { buildCreation, buildMachine, buildPip } from './cadetActor.js';
 import {
+  BAR,
   buildArch,
   buildBloom,
+  buildCable,
   buildCrater,
   buildFriend,
+  buildGate,
+  buildKnob,
   buildPool,
   buildRocks,
   buildStar,
@@ -58,6 +62,7 @@ export function createCadetWorld(canvas, { reduced = false, onLost } = {}) {
     set = new Group(),
     friend = null,
     gem = null,
+    works = null, // the machine on the board, with its gate: { model, bar, knobs, cables, open, want }
     star = null,
     anim = null,
     joy = 0,
@@ -212,6 +217,66 @@ export function createCadetWorld(canvas, { reduced = false, onLost } = {}) {
     friend = board.friend === null ? null : add(buildFriend(k), spot(board.friend), 0.92);
     gem = board.gem === null ? null : add(buildBattery(k), spot(board.gem), 0.9);
   }
+  // The machine on its square, a button beside it, and a cable from there to the gate.
+  function power(machineBlocks) {
+    works?.model.dispose();
+    works = null;
+    if (board.gate === null || board.gate === undefined) return;
+    const from = spot(board.machine),
+      to = spot(board.gate),
+      turn = board.across ? 0 : Math.PI / 2,
+      // At the back there is room for a big one, on a platform of its own.
+      back = yOf(board, board.machine) === 0,
+      model = buildMachine(machineBlocks, back ? { wide: 3.1, high: 3.3 } : { wide: 2.1, high: 2.6 }),
+      made = buildGate(k),
+      frame = new Group(),
+      bar = add(made.bar, at.set(0, BAR.y, BAR.z));
+    model.group.position.copy(from);
+    if (back) {
+      const stand = new Group();
+      k.box(stand, 3.4, 0.6, 3, place.slab, 0, -0.3, 0, 0.3);
+      k.box(stand, 3.2, 0.16, 2.8, place.tiles[1], 0, 0.02, 0, 0.08);
+      model.group.position.z -= 0.85;
+      add(stand, model.group.position);
+      model.group.position.y += 0.08;
+    }
+    set.add(model.group);
+    add(made.posts, to, 1, turn);
+    frame.position.copy(to);
+    frame.rotation.y = turn;
+    frame.add(bar);
+    set.add(frame);
+    const foot = [from.x + 0.78, from.z + 0.8],
+      // It runs between the squares, so that nobody drives on it.
+      side = to.x + (board.across && from.x > to.x ? 1 : -1),
+      end = board.across
+        ? [
+            [side, to.z - 1],
+            [to.x, to.z - 1],
+          ]
+        : [
+            [side, to.z],
+            [to.x - 0.86, to.z],
+          ],
+      points = [foot, [foot[0], from.z + 1], [side, from.z + 1], ...end],
+      both = (build) => [false, true].map(build);
+    works = {
+      model,
+      bar,
+      knobs: both((on) => add(buildKnob(k, on), at.set(foot[0], TOP, foot[1]))),
+      cables: both((on) => add(buildCable(k, points, on), at.set(0, TOP, 0))),
+      up: 0,
+      back,
+    };
+    started(false);
+  }
+  function started(on) {
+    if (!works) return;
+    works.on = on;
+    if (!on) works.up = 0;
+    works.model.start(on);
+    for (const pair of [works.knobs, works.cables]) pair.forEach((one, i) => (one.visible = Boolean(i) === on));
+  }
 
   // ---- him --------------------------------------------------------------------------------------------------------
   const rest = () => (turning ? yawOf(board.dir) : blocks ? -0.62 : -Math.PI / 2 + 0.45);
@@ -240,6 +305,8 @@ export function createCadetWorld(canvas, { reduced = false, onLost } = {}) {
       found: false,
     });
     actor?.lights(false);
+    actor?.start(false);
+    started(false);
     beam.visible = false;
     ripple.forEach((ring) => (ring.visible = false));
     if (friend) {
@@ -271,6 +338,7 @@ export function createCadetWorld(canvas, { reduced = false, onLost } = {}) {
     ground();
     around();
     things();
+    power(more.machine);
     if (changed) wear();
     shape = '';
     home();
@@ -278,14 +346,17 @@ export function createCadetWorld(canvas, { reduced = false, onLost } = {}) {
 
   function aim() {
     const { width, height } = stage.size,
-      now = [width, height, board.w, board.h].join();
+      now = [width, height, board.w, board.h, works?.back, works?.model.high].join();
     if (now === shape) return;
     shape = now;
     const w = (board.w * CELL) / 2 + 0.4,
       h = (board.h * CELL) / 2 + 0.4,
       points = [];
     for (const x of [-w, w]) points.push(new Vector3(x, -0.4, h), new Vector3(x, TOP, h), new Vector3(x, TOP + 0.6, -h));
-    for (const x of [-w + 1, w - 1]) points.push(new Vector3(x, TOP + 2.3, -h + 1));
+    for (const x of [-w + 1, w - 1])
+      points.push(
+        new Vector3(x, TOP + (works?.back ? Math.max(3, works.model.high + 0.6) : 2.3), works?.back ? -h - 0.2 : -h + 1),
+      );
     view = fitView({
       points,
       mid: new Vector3(0, TOP, 0),
@@ -352,6 +423,21 @@ export function createCadetWorld(canvas, { reduced = false, onLost } = {}) {
     } else if (event.how === 'light') {
       actor.lights(true);
       beam.visible = true;
+    } else if (event.how === 'work') {
+      // Down goes the button; then it all begins.
+      state.lean = Math.sin(Math.min(1, t * 2.2) * Math.PI) * 0.1;
+      if (!a.hit && t > 0.2) {
+        a.hit = true;
+        // Anywhere else, nothing at all happens.
+        if (event.got && works) {
+          actor.start(true);
+          started(true);
+          stage.burst(works.knobs[1].getWorldPosition(at).setY(TOP + 0.7), 22, {
+            colours: ['#ffd23c', '#ffffff', '#8ff0ff'],
+            speed: 3,
+          });
+        }
+      }
     } else if (event.how === 'scan') {
       ripple.forEach((ring, i) => {
         const u = Math.max(0, Math.min(1, t * 1.6 - i * 0.28));
@@ -379,6 +465,12 @@ export function createCadetWorld(canvas, { reduced = false, onLost } = {}) {
   function tick(dt, clock) {
     if (!board || !actor) return;
     aim();
+    actor.step(dt);
+    if (works) {
+      works.model.step(dt);
+      works.up += ((works.on ? 1 : 0) - works.up) * Math.min(1, dt * (reduced ? 40 : 5));
+      works.bar.rotation.x = -works.up * 1.35;
+    }
     if (anim) move(dt);
     else {
       state.idle += dt;
@@ -427,6 +519,11 @@ export function createCadetWorld(canvas, { reduced = false, onLost } = {}) {
       else if (event.how === 'edge') {
         const yaw = yawOf(dir);
         to = { x: from.x + Math.cos(yaw) * CELL, z: from.z - Math.sin(yaw) * CELL };
+      }
+      // He looks at the machine that he starts.
+      if (event.got === 'machine' && !turning) {
+        const m = spot(board.machine, 0, at);
+        state.want = near(state.yaw, Math.atan2(from.z - m.z, m.x - from.x));
       }
       if (event.how === 'drive' || event.how === 'turn' || to) state.want = near(state.yaw, yawOf(dir));
       state.heading = dir;
@@ -486,6 +583,7 @@ export function createCadetWorld(canvas, { reduced = false, onLost } = {}) {
     }),
     dispose() {
       thrown(set);
+      works?.model.dispose();
       actor?.dispose();
       dots.dispose();
       heads.dispose();

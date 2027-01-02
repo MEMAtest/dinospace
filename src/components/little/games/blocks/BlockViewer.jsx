@@ -1,5 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Camera, Copy, Dices, Flag, Hammer, Heart, ListRestart, LogOut, Play, Square, Trash2 } from 'lucide-react';
+import {
+  ArrowLeft,
+  Camera,
+  CodeXml,
+  Copy,
+  Dices,
+  Flag,
+  Hammer,
+  Heart,
+  ListRestart,
+  LogOut,
+  Play,
+  Square,
+  Trash2,
+} from 'lucide-react';
 import { getPlayer } from '../../../../data/players.js';
 import { SteeringWheel, Tool } from './BlockTools.jsx';
 import { tileArt, worldArt, WORLDS } from './blockCatalog.js';
@@ -7,6 +21,7 @@ import { centred } from './blockPlans.js';
 import { stages } from './blockNames.js';
 import { useBlockWorld } from './useBlockWorld.js';
 import { vehicleOf } from './driveTrack.js';
+import { codable } from '../../../games/pip/cadetBuilds.js';
 
 const NOISES = { board: 'pop', off: 'pop', slide: 'swish', bounce: 'boing', hello: 'chime', picked: 'chime', sent: 'sparkle' };
 const QUIET = { empty: [], turntable: { turntable: true } };
@@ -29,6 +44,7 @@ export default function BlockViewer({
   onBin,
   onArm,
   onDrive, // (): takes it to the test track
+  onCode, // (): takes it to Code Cadets
 }) {
   const host = useRef(null),
     act = useRef({}),
@@ -84,6 +100,7 @@ export default function BlockViewer({
     if (urls) queueMicrotask(() => setPics(urls));
   }, [world, grew]);
   const drives = useMemo(() => Boolean(vehicleOf(item.blocks)), [item.blocks]);
+  const codes = useMemo(() => mine && Boolean(codable(item.blocks)), [mine, item.blocks]);
   const inStudio = Boolean(studio);
   useEffect(() => {
     world.current?.setBare(inStudio);
@@ -241,6 +258,19 @@ export default function BlockViewer({
             >
               <Flag aria-hidden="true" />
               <b>Test drive</b>
+            </button>
+          )}
+          {codes && (
+            <button
+              type="button"
+              className="bv-play is-code"
+              onClick={() => {
+                still();
+                onCode();
+              }}
+            >
+              <CodeXml aria-hidden="true" />
+              <b>Code it</b>
             </button>
           )}
           <div className="bv-small">

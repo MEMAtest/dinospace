@@ -17,6 +17,7 @@ import * as shelfOf from './blockStore.js';
 import { surpriseOf, surprises } from './blockSurprise.js';
 import { trayFor, usedNext, withPiece } from './blockTray.js';
 import { SAY } from './blockWords.js';
+import { bring } from '../../../games/pip/cadetDoor.js';
 import BlockCreations from './BlockCreations.jsx';
 import BlockDrive from './BlockDrive.jsx';
 import BlockMyWorld from './BlockMyWorld.jsx';
@@ -42,6 +43,7 @@ export default function BlockBuilder({
   onCelebrate,
   onGameEvent,
   onPhaseChange,
+  onLaunchGame,
 }) {
   const big = Boolean(bigKid);
   const size = big ? GRID.big : GRID.little;
@@ -887,6 +889,11 @@ export default function BlockBuilder({
           }}
           onBegin={(list, to) => begin(list, true, to)}
           onDrive={testDrive}
+          onCode={(id) => {
+            playSfx?.('launch');
+            bring(id);
+            onLaunchGame?.('codecadets');
+          }}
           onRoom={() => setFull(!shelfOf.hasRoom(saved.current))}
           onClose={() => {
             playSfx?.('tap');

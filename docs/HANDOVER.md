@@ -2,6 +2,15 @@
 
 Branch: `claude/exciting-mendel-r3rgrz` → `main`. The branch is up to date with `main`, and its tests and lint pass. The job now is to review, verify on a device, and merge.
 
+## v282: Code Cadets works the moving parts
+
+- **"Turn on" card** (`work`): in "Code my creation", when what he chose moves (`codable` in `cadetBuilds.js`: a drawbridge, a windmill, a crane on wheels), a gate shuts the way and a machine stands at the back. He drives beside it, turns it on, and the gate opens. A machine of his own stands on the board and Pip drives to it; a vehicle drives to a ready-made one. From anywhere else "Turn on" does nothing.
+- Board fields `machine`, `gate`, `across`; state `open`; stops `machine` and `gate` (`cadetRun.js`). `holeIn` says which card the start is missing in front of. Every mission needs the machine (`onlyThrough` with `without`).
+- **"Code it"** in My Creations (`BlockViewer.jsx`) opens Code Cadets with that creation (`cadetDoor.js`). Only for his own ones that can be programmed.
+- The machine is run by the same `createMachine` as in the Block Builder (`drawBuild` in `cadetActor.js`).
+- The card at the end stands beside the robot, never over the machine (`data-side`). A kept programme with a card that the mission has no button for is dropped.
+- Tests: `test/codeMachines.test.mjs`.
+
 ## v281: Moving parts (Build Lab, part 5)
 
 - **The Moving box** (`MACHINE_PIECES` in `blockKits.js`, shapes in `blockMachineParts.js`): hinge, motor, gear, axle, propeller, light; the button lies in it too (`also`).

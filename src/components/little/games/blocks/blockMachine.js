@@ -254,6 +254,14 @@ export function createMachine(blocks, isOn) {
           : arm.amount * arm.amount * (3 - 2 * arm.amount) * OPEN;
       }
     },
+    // Everything back to where it was before it was started.
+    rest() {
+      for (const i of machine.motors) {
+        speed.set(i, 0);
+        gone.set(i, 0);
+      }
+      for (const arm of machine.arms) Object.assign(arm, { angle: 0, amount: 0, time: 0, tried: 0 });
+    },
     // How far round gear, axle, propeller or motor i is, as seen from its own front.
     turnOf(i) {
       const [motor, sign] = machine.turns.get(i) ?? [];

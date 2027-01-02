@@ -171,3 +171,47 @@ export function buildPool(k) {
     k.box(g, w, 0.02, 0.09, '#cdeaff', x, 0.09, z, 0.01);
   return g;
 }
+// A gate across the way: two posts, and a striped bar that goes up. The bar turns about its own foot, at the origin.
+export function buildGate(k) {
+  const posts = new Group(),
+    bar = new Group();
+  for (const z of [-0.86, 0.86]) {
+    k.drum(posts, 0.2, 0.26, 0.2, '#4d548a', 0, 0.1, z, 20);
+    k.drum(posts, 0.15, 0.17, 1.1, '#6a72a8', 0, 0.62, z, 18);
+    k.ball(posts, 0.19, '#ffc93a', 0, 1.24, z);
+  }
+  k.drum(bar, 0.2, 0.2, 0.3, '#ffc93a', 0, 0, 0, 20).rotation.z = Math.PI / 2;
+  for (let i = 0; i < 5; i += 1) k.box(bar, 0.2, 0.28, 0.335, i % 2 ? '#fff6e6' : '#ee6253', 0, 0, 0.2 + i * 0.33, 0.06);
+  // Stripes on the ground, so that it looks like a gate from every side.
+  for (let i = 0; i < 6; i += 1) k.box(posts, 0.5, 0.05, 0.25, i % 2 ? '#fff6e6' : '#ee6253', 0, 0.01, -0.62 + i * 0.25, 0.02);
+  return { posts, bar };
+}
+export const BAR = { y: 0.86, z: -0.86 }; // where the foot of the bar is
+// The round button beside a machine: red while it waits, green once it runs.
+export function buildKnob(k, on) {
+  const g = new Group();
+  k.drum(g, 0.3, 0.36, 0.34, '#5d76ad', 0, 0.17, 0, 24);
+  k.drum(g, 0.24, 0.24, on ? 0.08 : 0.16, on ? '#5dba5c' : '#ee4b3c', 0, on ? 0.38 : 0.42, 0, 24);
+  return g;
+}
+// The cable on the ground, through these points [x, z]. Yellow once there is power in it.
+export function buildCable(k, points, on) {
+  const g = new Group();
+  points.slice(1).forEach(([x, z], i) => {
+    const [px, pz] = points[i],
+      long = Math.abs(x - px) + Math.abs(z - pz);
+    if (long > 0)
+      k.box(
+        g,
+        Math.abs(x - px) + 0.13,
+        0.08,
+        Math.abs(z - pz) + 0.13,
+        on ? '#ffd23c' : '#5b5a7d',
+        (x + px) / 2,
+        0.05,
+        (z + pz) / 2,
+        0.04,
+      );
+  });
+  return g;
+}

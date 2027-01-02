@@ -15,7 +15,19 @@ export function stageOf(done, little) {
 const pick = (list, roll) => list[Math.floor(roll() * list.length)],
   between = (low, high, roll) => low + Math.floor(roll() * (high - low + 1));
 const turns = (way) => way.filter((c, i) => i && c !== way[i - 1]).length;
-const plain = (w, h) => ({ w, h, cells: '.'.repeat(w * h), start: 0, dir: 1, goal: 1, tunnel: null, friend: null, gem: null });
+const plain = (w, h) => ({
+  w,
+  h,
+  cells: '.'.repeat(w * h),
+  start: 0,
+  dir: 1,
+  goal: 1,
+  tunnel: null,
+  friend: null,
+  gem: null,
+  machine: null,
+  gate: null,
+});
 const paint = (board, c, letter) => ({ ...board, cells: board.cells.slice(0, c) + letter + board.cells.slice(c + 1) });
 
 // The squares that a list of commands drives over.
@@ -229,31 +241,58 @@ function fix(roll, stage, little) {
 }
 
 // ---- code my creation ----------------------------------------------------------------------------------------------
-// A track with a flag; then a dark tunnel for the lights; then a friend for the sensor.
-export function trackTasks(stage, little) {
+// A track with a flag; then a dark tunnel for the lights; then a friend for the sensor. With a machine (`works`)
+// there is a gate that only it can open, and later one of the others as well.
+export function trackTasks(stage, little, works = false) {
   const early = little ? stage : Math.max(0, stage - 1);
+  if (works) return { gate: true, tunnel: early >= 4 && early % 3 === 1, friend: early >= 4 && early % 3 === 2, turns: false };
   return {
+    gate: false,
     tunnel: early === 1 || early >= 3,
     friend: early === 2 || early >= 4,
     turns: !little && stage >= 9 && stage % 2 === 1,
   };
 }
-// Rocks on every way round the tunnel that there are cards enough for.
+// Rocks on every way round that there are cards enough for, when he goes `without` this command.
 const MOST = 11; // cards in one programme
-function onlyThrough(board, commands, path, slots) {
-  const unlit = commands.filter((c) => c !== 'light');
+function onlyThrough(board, commands, path, slots, without) {
+  const rest = commands.filter((c) => c !== without);
   for (;;) {
-    const round = solve(board, unlit);
+    const round = solve(board, rest);
     if (!round || round.length > slots) return board;
     const cell = trace(board, round).find((c) => !path.includes(c));
     if (cell === undefined) return null;
     board = paint(board, cell, '#');
   }
 }
-function make(roll, stage, little) {
-  const tasks = trackTasks(stage, little),
+// The gate is on the way, with the machine beside an earlier square of it. `back`: only at the back will do, where it can
+// be big and hides nothing. Returns the board, or null.
+function withGate(board, path, roll, back) {
+  const way = (i) => path[i] - path[i - 1];
+  // He drives straight through it, if that can be.
+  const gates = path.map((_, i) => i).filter((i) => i >= 2 && i < path.length - 1 && path[i] !== board.tunnel),
+    straight = gates.filter((i) => way(i) === way(i + 1));
+  if (!gates.length) return null;
+  const i = pick(straight.length ? straight : gates, roll),
+    spots = [];
+  path.slice(0, i).forEach((c) => {
+    for (let d = 0; d < 4; d += 1) {
+      const to = nextTo(board, c, d);
+      if (to >= 0 && !path.includes(to) && to !== board.friend) spots.push(to);
+    }
+  });
+  const good = spots.filter((c) => (back ? c < board.w && c + board.w !== path[i] : !path.includes(c - board.w)));
+  if (!good.length) return null;
+  const machine = pick(good, roll);
+  return { ...paint(board, machine, '.'), machine, gate: path[i], across: Math.abs(way(i)) === 1 };
+}
+function make(roll, stage, little, works) {
+  const tasks = trackTasks(stage, little, works),
     commands = [...(tasks.turns ? DRIVE : ARROWS), ...(tasks.tunnel ? ['light'] : []), ...(tasks.friend ? ['scan'] : [])];
-  const long = little ? Math.min(4, 2 + Math.floor(stage / 3)) : Math.min(6, 3 + Math.floor(stage / 4));
+  if (works) commands.push('work');
+  const long = little
+    ? Math.min(4, (works ? 3 : 2) + Math.floor(stage / 3))
+    : Math.min(works ? 5 : 6, (works ? 4 : 3) + Math.floor(stage / 4));
   const [w, h] = little ? (stage < 2 ? [4, 3] : [4, 4]) : [5, 4];
   for (let go = 0; go < 200; go += 1) {
     const found = wild(roll, { w, h, from: long, to: long + 1, bends: 1, rocks: 0.1, commands: tasks.turns ? DRIVE : ARROWS });
@@ -277,13 +316,16 @@ function make(roll, stage, little) {
       const friend = pick(beside, roll);
       board = { ...paint(board, friend, '.'), friend };
     }
-    let way = solve(board, commands);
+    if (tasks.gate) board = withGate(board, path, roll, go < 150);
+    let way = board && solve(board, commands);
     if (!way) continue;
-    if (tasks.tunnel) {
-      board = onlyThrough(board, commands, path, MOST);
-      way = board && solve(board, commands);
-      if (!way) continue;
-    }
+    for (const [task, command] of [
+      [tasks.tunnel, 'light'],
+      [tasks.gate, 'work'],
+    ])
+      if (task) board = board && onlyThrough(board, commands, path, MOST, command);
+    way = board && solve(board, commands);
+    if (!way) continue;
     const slots = Math.min(MOST, way.length + 2);
     if (way.length > slots) continue;
     return { board, way: asCards(way), program: [], commands, slots, cap: 1, extra: tasks.turns ? 'turns' : null, tasks };
@@ -292,10 +334,11 @@ function make(roll, stage, little) {
 }
 
 const MAKERS = { plan, repeat, fix, make };
-export function makeMission({ mode, stage, seed, little }) {
+// `works`: what he chose is a machine, or has moving parts of its own.
+export function makeMission({ mode, stage, seed, little, works = false }) {
   for (let go = 0; go < 20; go += 1) {
     const roll = dice(seed * 7919 + stage * 131 + MODES.indexOf(mode) * 17 + go * 100003);
-    const made = MAKERS[mode](roll, stage, little);
+    const made = MAKERS[mode](roll, stage, little, works);
     if (made) return { mode, stage, seed, little, ...made };
   }
   throw new Error(`No mission for ${mode} ${stage} ${seed}`);

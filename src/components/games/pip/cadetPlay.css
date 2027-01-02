@@ -612,6 +612,19 @@ p.cc-gap[data-waiting] {
   top: 14px;
   bottom: auto;
 }
+.cc-won[data-side] {
+  gap: 12px;
+  padding-left: 20px;
+}
+.cc-won[data-side='left'] {
+  left: 12px;
+  translate: 0;
+}
+.cc-won[data-side='right'] {
+  right: 12px;
+  left: auto;
+  translate: 0;
+}
 .cc-won {
   position: absolute;
   z-index: 4;

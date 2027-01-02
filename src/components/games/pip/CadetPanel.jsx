@@ -123,8 +123,12 @@ export default function CadetPanel({ ui, mission, idea, play, onAsk, onReplace }
           {program.map((card, i) => (
             <Fragment key={i}>
               {i === hole && (
-                <p className="cc-gap cc-next" data-waiting="" aria-label="The lights are missing here">
-                  <Icon name="light" />
+                <p
+                  className="cc-gap cc-next"
+                  data-waiting=""
+                  aria-label={ui.why === 'gate' ? 'Turn on is missing here' : 'The lights are missing here'}
+                >
+                  <Icon name={ui.why === 'gate' ? 'work' : 'light'} />
                 </p>
               )}
               {isBox(card) ? (

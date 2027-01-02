@@ -9,12 +9,14 @@ function keep(mission, program) {
   let s = begin(board),
     n = 0;
   let way = solve(board, commands, s);
+  // Once he has driven past a machine, going back would do as well; but the start is missing further up.
+  const most = board.gate === null || board.gate === undefined ? Infinity : way.length + 1;
   for (const card of program) {
     if (isBox(card)) break;
     const did = act(board, s, card.c);
     if (STOPS.has(did.how)) break;
     const rest = solve(board, commands, did.state);
-    if (!rest || rest.length > slots - n - 1) break;
+    if (!rest || rest.length > Math.min(slots, most) - n - 1) break;
     s = did.state;
     way = rest;
     n += 1;

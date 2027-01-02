@@ -10,16 +10,36 @@ import CadetMaze from './CadetMaze.jsx';
 import CadetPicker from './CadetPicker.jsx';
 import CadetPlay from './CadetPlay.jsx';
 import { Top } from './CadetTop.jsx';
-import { buildsFor } from './cadetBuilds.js';
+import { READY, buildsFor } from './cadetBuilds.js';
+import { brought, taken } from './cadetDoor.js';
 import { Icon } from './cadetIcons.jsx';
 import { SET } from './cadetMissions.js';
-import { charge, finish, keepWork, missionOf, readCadet, writeCadet } from './cadetSave.js';
+import { charge, choose, finish, keepWork, missionOf, readCadet, writeCadet } from './cadetSave.js';
 import { EACH, ISLES, mazePuzzle, newMaze, nextHat, nextIsle, readPip, runs, writePip } from './pipPlan.js';
 import { PIP_LINES, SAY } from './pipWords.js';
 import './codeCadets.css';
 
 const GAME = 'codecadets';
+const MILL = READY.find((one) => one.id === 'start:windmill').make();
 let made = 0; // so that every mission on the screen is a new one
+
+// What he has chosen to program, or the ready-made rover.
+const chosen = (builds, id) => builds.find((one) => one.id === id) ?? builds.find((one) => one.id === 'start:rover');
+function jobFor(cadet, pip, mode, little, builds) {
+  const mine = mode === 'make' ? chosen(builds, cadet.build) : null,
+    { mission, program } = missionOf(cadet, mode, little, mine?.works);
+  made += 1;
+  return {
+    id: made,
+    mission,
+    program,
+    isle: nextIsle(pip) ?? cadet.done[mode] % ISLES.length,
+    hat: pip.hat,
+    // A machine stays where it is, and Pip drives up to it. A vehicle starts a ready-made one.
+    blocks: mine && !mine.still ? mine.blocks : null,
+    machine: mine?.still ? mine.blocks : MILL,
+  };
+}
 
 function Game(props) {
   const {
@@ -38,10 +58,14 @@ function Game(props) {
     little = !bigKid,
     other = playerId === 'askia' ? 'amari' : 'askia';
   const talk = useTalk(soundOn);
-  const [cadet, setCadet] = useState(() => readCadet(playerId)),
+  // One that he brought along from the Block Builder is chosen already, and his mission waits.
+  const [want] = useState(brought),
+    [builds] = useState(() => buildsFor(playerId, bigKid, { want })),
+    has = Boolean(want && builds.some((one) => one.id === want));
+  const [cadet, setCadet] = useState(() => (has ? choose(readCadet(playerId), want) : readCadet(playerId))),
     [pip, setPip] = useState(() => readPip(playerId)),
-    [screen, setScreen] = useState({ name: 'home' }),
-    [job, setJob] = useState(null),
+    [screen, setScreen] = useState(has ? { name: 'play', mode: 'make' } : { name: 'home' }),
+    [job, setJob] = useState(() => (has ? jobFor(cadet, pip, 'make', little, builds) : null)),
     [result, setResult] = useState(null);
   const cadetRef = useRef(cadet),
     pipRef = useRef(pip);
@@ -55,14 +79,12 @@ function Game(props) {
     if (screen.name === 'home') say(SAY.hello);
   }, [screen.name, say]);
 
-  const [builds] = useState(() => buildsFor(playerId, bigKid));
-  const rover = useMemo(
-    () => [builds.find((one) => one.id === cadet.build) ?? builds.find((one) => one.id === 'start:rover')],
-    [builds, cadet.build],
-  );
-  // What he drives: his choice, or the ready-made rover.
-  const driven = () =>
-    (builds.find((one) => one.id === cadetRef.current.build) ?? builds.find((one) => one.id === 'start:rover')).blocks;
+  useEffect(() => {
+    if (!has) return;
+    taken();
+    writeCadet(playerId, cadetRef.current);
+  }, [has, playerId]);
+  const rover = useMemo(() => [chosen(builds, cadet.build)], [builds, cadet.build]);
   const hisMaze = () => {
     const theirs = readPip(other);
     return theirs.mazeOk ? mazePuzzle(theirs.maze, little) : null;
@@ -81,17 +103,8 @@ function Game(props) {
 
   // ---- which mission ------------------------------------------------------------------------------------------
   const mission = (mode) => {
-    const { mission: one, program } = missionOf(cadetRef.current, mode, little);
-    made += 1;
     setResult(null);
-    setJob({
-      id: made,
-      mission: one,
-      program,
-      isle: nextIsle(pipRef.current) ?? cadetRef.current.done[mode] % ISLES.length,
-      hat: pipRef.current.hat,
-      blocks: mode === 'make' ? driven() : null,
-    });
+    setJob(jobFor(cadetRef.current, pipRef.current, mode, little, builds));
     setScreen({ name: 'play', mode });
   };
   const maze = (theirs) => {
@@ -201,7 +214,7 @@ function Game(props) {
         chosen={cadet.build}
         onPick={(id) => {
           playSfx?.('launch');
-          keepCadet({ ...cadetRef.current, build: id });
+          keepCadet(choose(cadetRef.current, id));
           mission('make');
         }}
         onBuild={() => {

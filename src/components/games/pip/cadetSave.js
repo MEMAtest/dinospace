@@ -42,12 +42,21 @@ export function writeCadet(playerId, save, storage = globalThis.localStorage) {
 }
 
 // The mission that is waiting in one mode, with what he had made of it.
-export function missionOf(save, mode, little) {
-  const mission = makeMission({ mode, little, stage: stageOf(save.done[mode], little), seed: save.seed[mode] }),
-    kept = save.work[mode] && mendProgram(save.work[mode], mission.slots, mission.cap);
+export function missionOf(save, mode, little, works = false) {
+  const mission = makeMission({
+      mode,
+      little,
+      works: mode === 'make' && works,
+      stage: stageOf(save.done[mode], little),
+      seed: save.seed[mode],
+    }),
+    kept =
+      save.work[mode] && mendProgram(save.work[mode], mission.slots, mission.cap, mode === 'make' ? mission.commands : undefined);
   // A mistake to mend keeps its number of cards, or more: never fewer than none.
   return { mission, program: kept ?? mission.program };
 }
+// Another creation has other missions, so what he had made for the last one goes.
+export const choose = (save, id) => (save.build === id ? save : { ...save, build: id, work: { ...save.work, make: null } });
 export const keepWork = (save, mode, program) => ({ ...save, work: { ...save.work, [mode]: program } });
 export const finish = (save, mode, random = Math.random) => ({
   ...save,

@@ -9,7 +9,7 @@ import { emptyPip } from '../src/components/games/pip/pipPlan.js';
 import { bubbleSpot } from '../src/components/games/pip/cadetBubble.js';
 import { createCadetPlay } from '../src/components/games/pip/cadetPlay.js';
 import { noseOf } from '../src/components/little/games/blocks/blockLife.js';
-import { vehicleIn, READY, standOf } from '../src/components/games/pip/cadetBuilds.js';
+import { codable, vehicleIn, READY, standOf } from '../src/components/games/pip/cadetBuilds.js';
 
 const board = (rows, more = {}) => ({
   w: rows[0].length,
@@ -295,7 +295,7 @@ test('an empty programme is asked for a card, and a full one says so', () => {
 
 test('a build that can go is picked out of the board, without the scenery', () => {
   for (const { id, make } of READY) {
-    const found = vehicleIn(make());
+    const found = codable(make())?.blocks;
     assert.ok(found?.length >= 6, id);
     assert.ok(
       found.every((b) => !['tree', 'road'].includes(b.k)),

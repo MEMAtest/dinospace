@@ -5,6 +5,7 @@ import { createCrowd } from '../../little/games/blocks/blockCrowd.js';
 import { PIECE } from '../../little/games/blocks/blockCatalog.js';
 import { axleOf, noseOf } from '../../little/games/blocks/blockLife.js';
 import { drawnOf } from '../../little/games/blocks/blockLook.js';
+import { createMachine } from '../../little/games/blocks/blockMachine.js';
 import { standOf } from './cadetBuilds.js';
 import { HAT_BUILD, HATS, buildBot } from './pipModels.js';
 
@@ -32,53 +33,107 @@ export function buildPip(stage, hat = 0) {
       wheels.forEach((wheel) => (wheel.rotation.z -= by / wheel.userData.roll));
     },
     lights() {},
+    start() {},
+    step() {},
     dispose() {
       body.traverse((node) => node.userData.baked && node.geometry.dispose());
     },
   };
 }
 
-// His build, made small enough to drive from square to square.
-export function buildCreation(stage, blocks) {
-  const group = new Group(),
-    inner = new Group(),
+// Something he built, drawn small enough to stand on one square. What hangs on a hinge lifts and every motor turns once
+// it is started; nothing in it moves before that.
+function drawBuild(blocks, { wide, high, motion: more, dark = () => false }) {
+  const inner = new Group(),
     crowd = createCrowd(inner, { shadows: blocks.length <= 40 }),
     drawn = drawnOf(blocks),
-    stand = standOf(blocks),
     box = new Box3();
-  let spin = 0,
-    lit = false;
-  // Its wheels stand the way it goes, whichever way round he built it.
-  const motion = (i) => ({
-    roll: spin,
-    spin,
-    lit: lit || undefined,
-    quarter: PIECE[drawn[i].k]?.rolls && blocks.length > 1 ? axleOf(stand) : undefined,
-  });
-  const draw = () => crowd.fill(drawn, 0, { motion, night: lit });
+  let on = false;
+  const machine = createMachine(blocks, () => on),
+    clock = { time: 0 };
+  const motion = (i) => {
+    const cog = machine.turnOf(i),
+      arms = machine.on[i];
+    return { ...more?.(i, on), ...(cog === undefined ? {} : { cog }), ...(arms.length ? { arms } : {}), time: clock.time };
+  };
+  const draw = () => crowd.fill(drawn, 0, { motion, night: dark() });
   draw();
   inner.updateMatrixWorld(true);
   box.setFromObject(inner, true);
   const size = box.getSize(new Vector3()),
     mid = box.getCenter(new Vector3()),
-    scale = Math.min(2.4 / Math.max(size.x, size.z), 2.6 / Math.max(size.y, 0.5), 1);
+    scale = Math.min(wide / Math.max(size.x, size.z), high / Math.max(size.y, 0.5), 1);
   inner.position.set(-mid.x * scale, -box.min.y * scale + 0.02, -mid.z * scale);
   inner.scale.setScalar(scale);
+  return {
+    inner,
+    draw,
+    high: size.y * scale,
+    get on() {
+      return on;
+    },
+    start(now) {
+      on = now;
+      if (!now) machine.rest();
+      draw();
+    },
+    // Every picture of the screen, while it is running.
+    step(dt) {
+      if (!on) return;
+      clock.time += dt;
+      machine.step(dt);
+      draw();
+    },
+    dispose: () => crowd.dispose(),
+  };
+}
+
+// His build, made small enough to drive from square to square.
+export function buildCreation(stage, blocks) {
+  const group = new Group(),
+    stand = standOf(blocks);
+  let spin = 0,
+    lit = false;
+  const made = drawBuild(blocks, {
+    wide: 2.4,
+    high: 2.6,
+    dark: () => lit,
+    // Its wheels stand the way it goes, whichever way round he built it.
+    motion: (i) => ({
+      roll: spin,
+      spin,
+      lit: lit || undefined,
+      quarter: PIECE[blocks[i].k]?.rolls && blocks.length > 1 ? axleOf(stand) : undefined,
+    }),
+  });
   const ahead = new Group();
   ahead.rotation.y = noseOf(stand);
-  ahead.add(inner);
+  ahead.add(made.inner);
   group.add(ahead);
   return {
     group,
     roll(by) {
       spin -= by * 4;
-      draw();
+      made.draw();
     },
     lights(on) {
       if (on === lit) return;
       lit = on;
-      draw();
+      made.draw();
     },
-    dispose: () => crowd.dispose(),
+    start: made.start,
+    step: made.step,
+    dispose: made.dispose,
   };
+}
+// A machine of his that stands on the board and waits to be started.
+export function buildMachine(blocks, size) {
+  const group = new Group(),
+    made = drawBuild(blocks, {
+      ...size,
+      motion: (i, on) => ({ lit: PIECE[blocks[i].k].works === 'lamp' ? on : undefined }),
+    });
+  group.add(made.inner);
+  group.rotation.y = -0.3;
+  return { group, high: made.high, start: made.start, step: made.step, dispose: made.dispose };
 }

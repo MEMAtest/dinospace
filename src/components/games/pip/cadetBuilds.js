@@ -2,6 +2,7 @@
 import { GRID, PIECE } from '../../little/games/blocks/blockCatalog.js';
 import { extent } from '../../little/games/blocks/blockLife.js';
 import { LAB, STARTS } from '../../little/games/blocks/blockPlans.js';
+import { machineOf } from '../../little/games/blocks/blockMachine.js';
 import { onShelf, readSave, withNames } from '../../little/games/blocks/blockStore.js';
 
 const GOES = new Set(['jet', 'wing', 'prop', 'sail']);
@@ -21,11 +22,32 @@ const SCENERY = new Set([
   'switch',
 ]);
 const moving = (k) => GOES.has(k) || Boolean(PIECE[k]?.rides || PIECE[k]?.rolls);
+const ROOM = 11; // pictures on the chooser, beside "Build one"
 // More than this would be too slow to drive about on a small tablet.
 export const MOST_BLOCKS = 90;
 
+const spread = (made, key) => Math.max(...made.map((b) => b[key])) - Math.min(...made.map((b) => b[key]));
 // The one thing on the board that can go: the biggest bunch of touching blocks with a moving piece in it.
-export function vehicleIn(blocks) {
+export const vehicleIn = (blocks) =>
+  biggest(
+    blocks,
+    // One lone wheel is not a vehicle; a car piece is.
+    (made) => made.some((b) => moving(b.k)) && (made.length > 1 || PIECE[made[0].k].rides),
+  );
+// Something that stands still and moves: a drawbridge, a windmill, gears. With the water or road that is under it.
+const PARTS = new Set(['hinge', 'motor']);
+export const works = (blocks) => {
+  if (!blocks.some((b) => PARTS.has(b.k))) return false;
+  const { arms, turns } = machineOf(blocks);
+  return arms.some((arm) => !arm.stuck) || turns.size > 1;
+};
+export function machineIn(blocks) {
+  const found = biggest(blocks, (made) => !made.some((b) => moving(b.k)) && works(made));
+  if (!found) return null;
+  const inside = (b, key) => b[key] >= Math.min(...found.map((o) => o[key])) && b[key] <= Math.max(...found.map((o) => o[key]));
+  return [...found, ...blocks.filter((b) => PIECE[b.k].flat && inside(b, 'x') && inside(b, 'z'))];
+}
+function biggest(blocks, good) {
   const solid = blocks.filter((b) => !PIECE[b.k].flat && (!SCENERY.has(b.k) || (b.k === 'lamp' && b.y > 0))),
     at = new Map(solid.map((b, i) => [`${b.x},${b.y},${b.z}`, i])),
     seen = new Set();
@@ -48,11 +70,8 @@ export function vehicleIn(blocks) {
             }
           }
     }
-    const made = bunch.map((j) => solid[j]),
-      wide = (key) => Math.max(...made.map((b) => b[key])) - Math.min(...made.map((b) => b[key]));
-    if (!made.some((b) => moving(b.k)) || made.length > MOST_BLOCKS || wide('x') > 8 || wide('z') > 8) continue;
-    // One lone wheel is not a vehicle; a car piece is.
-    if (made.length < 2 && !PIECE[made[0].k].rides) continue;
+    const made = bunch.map((j) => solid[j]);
+    if (made.length > MOST_BLOCKS || spread(made, 'x') > 8 || spread(made, 'z') > 8 || !good(made)) continue;
     if (!best || made.length > best.length) best = made;
   }
   return best;
@@ -70,18 +89,29 @@ const pictured = (id) => () => LAB.find((one) => one.id === id)?.blocks ?? [];
 const started = (id) => () => STARTS.find((one) => one.id === id)?.make() ?? [];
 export const READY = Object.freeze([
   { id: 'start:rover', word: 'Rover', make: pictured('rescuerover') },
+  { id: 'start:windmill', word: 'Windmill', make: pictured('windmill') },
   { id: 'start:digger', word: 'Digger', make: pictured('digger') },
+  { id: 'start:drawbridge', word: 'Drawbridge', make: pictured('drawbridge') },
   { id: 'start:car', word: 'Car', make: started('car') },
   { id: 'start:copter', word: 'Helicopter', make: started('copter') },
 ]);
 
-// His newest builds that can go come first, then the ready-made ones.
-export function buildsFor(playerId, bigKid, storage) {
+// What can be programmed: { blocks, still, works }. `still`: a machine that stays where it is, and Pip drives up to
+// start it. `works`: there is something in it to start.
+export function codable(blocks) {
+  const goes = vehicleIn(blocks);
+  if (goes) return { blocks: goes, still: false, works: works(goes) };
+  const stands = machineIn(blocks);
+  return stands && { blocks: stands, still: true, works: true };
+}
+const MINE = 5;
+// His newest builds come first, then the ready-made ones. `want`: one of his own that has to be there.
+export function buildsFor(playerId, bigKid, { storage, want } = {}) {
   const save = readSave(playerId, bigKid ? GRID.big : GRID.little, storage),
-    mine = onShelf({ ...save, ...withNames(save) })
-      .map((item) => ({ id: item.id, mine: true, word: item.name, blocks: vehicleIn(item.blocks) }))
-      .filter((one) => one.blocks)
-      .slice(0, 5);
-  const ready = READY.map(({ id, word, make }) => ({ id, word, mine: false, blocks: vehicleIn(make()) ?? make() }));
-  return [...mine, ...ready];
+    good = onShelf({ ...save, ...withNames(save) })
+      .map((item) => ({ id: item.id, mine: true, word: item.name, ...codable(item.blocks) }))
+      .filter((one) => one.blocks),
+    mine = good.filter((one, i) => i < MINE || one.id === want);
+  const ready = READY.map(({ id, word, make }) => ({ id, word, mine: false, ...codable(make()) }));
+  return [...mine, ...ready].slice(0, ROOM + Math.max(0, mine.length - MINE));
 }

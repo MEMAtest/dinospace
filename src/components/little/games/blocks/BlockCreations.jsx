@@ -27,6 +27,7 @@ export default function BlockCreations({
   onBegin, // (blocks, world): a new one that starts with these
   onRoom, // there is room again
   onDrive, // (item): takes it to the test track
+  onCode, // (id): takes it to Code Cadets
   onClose,
 }) {
   const [owner, setOwner] = useState(playerId);
@@ -121,6 +122,7 @@ export default function BlockCreations({
         }}
         onBin={() => gone(looking)}
         onArm={arm}
+        onCode={() => onCode(looking)}
         onDrive={() => onDrive({ id: `${owner}-${looking}`, ...item })}
       />
     );
