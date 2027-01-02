@@ -5,7 +5,7 @@ import { MAX_BLOCKS, MAX_HEIGHT, PIECE } from './blockCatalog.js';
 
 export const tall = (kind) => PIECE[kind]?.tall ?? 1;
 export const FLAT = 0.12; // how thick a flat piece is
-const key = (x, y, z) => `${x},${y},${z}`;
+export const key = (x, y, z) => `${x},${y},${z}`;
 // Flat pieces have a layer of their own, so a train can stand on its track.
 export const flatKey = (x, y, z) => `~${x},${y},${z}`;
 const shares = (kind) => Boolean(PIECE[kind]?.rides || PIECE[kind]?.open);
@@ -134,7 +134,7 @@ export function pick(blocks, origin, dir, size) {
   return x >= 0 && z >= 0 && x < size && z < size ? { index: -1, cell: [x, 0, z] } : null;
 }
 
-const SIX = [
+export const SIX = [
   [1, 0, 0],
   [-1, 0, 0],
   [0, 1, 0],

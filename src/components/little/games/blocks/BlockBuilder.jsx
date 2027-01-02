@@ -348,7 +348,7 @@ export default function BlockBuilder({
     world.current?.setPicks(picks);
   }, [world, picks, blocks]);
 
-  const boxed = useMemo(() => PIECES.filter((p) => p.shelf === shelf), [shelf]);
+  const boxed = useMemo(() => PIECES.filter((p) => p.shelf === shelf || p.also === shelf), [shelf]);
   const inTray = useMemo(() => tray.map((id) => PIECE[id]), [tray]);
   const drawn = useMemo(() => (box ? [...new Set([...inTray, ...boxed])] : inTray), [box, inTray, boxed]);
   const icons = useIcons(world, drawn, colour, hand);

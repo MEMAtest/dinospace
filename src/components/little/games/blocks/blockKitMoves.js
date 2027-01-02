@@ -125,11 +125,21 @@ function belt({ position, turn }, along) {
   }
 }
 
+const SHAFT = 0.49; // how high it is
 export function kitPart(how, part, m, i, at) {
   const nth = (word) => Number(how.slice(word.length));
   if (how.startsWith('ray')) at.turn.setFromAxisAngle(Z, (-nth('ray') * PI) / 180);
   else if (how.startsWith('lug')) rim(at, (nth('lug') * PI) / 180 + (m?.roll ?? 0), 0.55);
-  else if (how.startsWith('bolt')) rim(at, (nth('bolt') * PI) / 180 + (m?.roll ?? 0), 0.2);
+  else if (how === 'shaft') at.turn.setFromAxisAngle(Z, PI / 2);
+  else if (how.startsWith('axis') || how.startsWith('hole')) {
+    // Round the shaft, which runs along x.
+    const a = (nth('axis') * PI) / 180 + (m?.cog ?? 0),
+      far = at.position.y - SHAFT;
+    at.position.y = SHAFT + cos(a) * far;
+    at.position.z = sin(a) * far;
+    if (how.startsWith('hole')) at.turn.setFromAxisAngle(Z, PI / 2);
+    else at.turn.setFromAxisAngle(X, a);
+  } else if (how.startsWith('bolt')) rim(at, (nth('bolt') * PI) / 180 + (m?.roll ?? 0), 0.2);
   else if (how.startsWith('belt')) belt(at, (nth('belt') * BELT) / 12 + (m?.roll ?? 0) * ROUND);
   return MOVES[how]?.(at, m, i) ?? true;
 }

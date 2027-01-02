@@ -37,6 +37,17 @@ export const CAR_PIECES = kit('cars', [
   { id: 'spoiler', word: 'Racing wing' },
 ]);
 
+// Moving parts (blockMachine.js).
+// axle    passes the turning of a motor on
+export const MACHINE_PIECES = kit('moves', [
+  { id: 'hinge', word: 'Hinge', works: 'hinge' },
+  { id: 'motor', word: 'Motor', fixed: 'yellow', works: 'motor' },
+  { id: 'gear', word: 'Gear', axle: true },
+  { id: 'axle', word: 'Axle', fixed: 'blue', axle: true },
+  { id: 'fan', word: 'Propeller', axle: true },
+  { id: 'glowlamp', word: 'Light', works: 'lamp' },
+]);
+
 export const KIT_PIECES = [
   ...kit('castle', [
     { id: 'battle', word: 'Wall' },

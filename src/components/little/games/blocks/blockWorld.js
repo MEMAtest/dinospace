@@ -6,9 +6,10 @@ import { PIECE } from './blockCatalog.js';
 import { createCrowd } from './blockCrowd.js';
 import { watchFingers } from './blockFingers.js';
 import { createGlow, createHalos, createShade } from './blockGlow.js';
-import { createLife, PRESSABLE, RIDEABLE } from './blockLive.js';
+import { createLife, RIDEABLE } from './blockLive.js';
 import { pick, tall } from './blockLogic.js';
 import { drawnOf, shadeUnder } from './blockLook.js';
+import { carriedBy } from './blockMachine.js';
 import { createMarks } from './blockMarks.js';
 import { createScene } from './blockScene.js';
 
@@ -32,7 +33,24 @@ const STEERED = new Set(['drive', 'sail', 'fly', 'hover']);
 // onFolk(what)          what his friends get up to, and what he tells them: picked, sent, cannot...
 export function createBlockWorld(
   canvas,
-  { size, reduced = false, turntable = false, open = false, onGrab, onFinger, onDrop, onPress, onRide, onHorn, onStation, onCouple, onFolk, onClose, onBeat, onLost },
+  {
+    size,
+    reduced = false,
+    turntable = false,
+    open = false,
+    onGrab,
+    onFinger,
+    onDrop,
+    onPress,
+    onRide,
+    onHorn,
+    onStation,
+    onCouple,
+    onFolk,
+    onClose,
+    onBeat,
+    onLost,
+  },
 ) {
   const half = size / 2;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -117,6 +135,7 @@ export function createBlockWorld(
     let x = b.x + 0.5 + (b.ox ?? 0),
       y = b.y - (b.sink ?? 0) + tall(b.k) / 2,
       z = b.z + 0.5 + (b.oz ?? 0);
+    for (const arm of life?.armsOn(i) ?? []) [x, y, z] = carriedBy(arm, [x, y, z]);
     if (actor) {
       const { box, pose } = actor,
         c = Math.cos(pose.turn),
@@ -221,13 +240,15 @@ export function createBlockWorld(
     if (open) {
       // The corners may go off the screen: he looks at the middle.
       const deep = width > height ? 0.17 : 0.04,
-        edge = [0.05, 0.95].flatMap((x) => [deep, 1 - deep].map((z) => ({ k: 'block', x: x * size - 0.5, y: 0, z: z * size - 0.5 })));
+        edge = [0.05, 0.95].flatMap((x) =>
+          [deep, 1 - deep].map((z) => ({ k: 'block', x: x * size - 0.5, y: 0, z: z * size - 0.5 })),
+        );
       // Whatever is tall stays in the picture up to its top.
-      view.watch([...edge, ...blocks.filter((b) => b.y > 0)]);
+      view.watch([...edge, ...blocks.filter((b) => b.y > 0), ...(life?.reach() ?? [])]);
       need();
       return;
     }
-    view.watch([...blocks, ...(shown?.lit ?? []), ...(goal ?? [])], {
+    view.watch([...blocks, ...(shown?.lit ?? []), ...(goal ?? []), ...(life?.reach() ?? [])], {
       flying: Boolean(life?.groups.some((g) => g.act === 'fly' || g.act === 'hover')),
       whole: Boolean(life?.groups.some((g) => g.act !== 'stay')) || Boolean(life?.folk.folk.length),
       guided: Boolean(goal),
@@ -287,7 +308,8 @@ export function createBlockWorld(
       const actor = life.actors.get(i);
       const canRide = !riding && actor && RIDEABLE.has(actor.act) && life.goes(actor);
       const friend = !riding && folk.canPick(i);
-      const wanted = chosen === null ? PRESSABLE.has(b.k) || canRide || friend : i === chosen || folk.canMeet(i) || useful(i);
+      const press = life.handle(i) !== undefined;
+      const wanted = chosen === null ? press || canRide || friend : i === chosen || folk.canMeet(i) || useful(i);
       if (!wanted) return;
       spot.set(...middleOf(i));
       const away = spot.distanceTo(camera.position);
@@ -301,7 +323,7 @@ export function createBlockWorld(
       const gap = Math.hypot(r.left + ((spot.x + 1) / 2) * r.width - x, r.top + ((1 - spot.y) / 2) * r.height - y) / reach;
       if (gap < 1 && gap < near) {
         near = gap;
-        best = { i, friend, press: PRESSABLE.has(b.k), actor };
+        best = { i, friend, press, actor };
       }
     });
     return best;

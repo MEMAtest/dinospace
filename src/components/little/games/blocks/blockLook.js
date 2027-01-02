@@ -2,6 +2,7 @@
 import { PIECE } from './blockCatalog.js';
 import { joined } from './blockBundles.js';
 import { flatKey, occupied, sinks } from './blockLogic.js';
+import { halfTooth } from './blockMachine.js';
 import { formOf } from './blockTracks.js';
 
 // Things are drawn a little smaller on a lorry than on the ground, so they fit.
@@ -37,6 +38,7 @@ export function drawnOf(blocks, alive = false) {
   return joined(blocks).map((b, i) => {
     if (PIECE[blocks[i].k].flat) return { ...b, ...formOf(blocks, i, used) };
     const load = low.get(i);
+    if (b.k === 'gear' && halfTooth(b)) return { ...b, k: 'gear.1' };
     if (!load) return alive ? b : { ...b, ...onSlope(blocks, i, used) };
     const lift = alive ? 0 : (onSlope(blocks, load.on, used)?.sink ?? 0);
     const under = blocks[load.on],

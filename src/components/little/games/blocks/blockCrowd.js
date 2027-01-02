@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { colourOf, partsOf } from './blockParts.js';
 import { BRIGHT, CLEAR, SHAPES } from './blockShapes.js';
 import { kitPart } from './blockKitMoves.js';
+import { PIN } from './blockMachine.js';
 
 const X = new THREE.Vector3(1, 0, 0),
   Y = new THREE.Vector3(0, 1, 0),
@@ -62,6 +63,19 @@ export function createCrowd(parent, { ghost = false, shadows = false, plain = fa
     spin = new THREE.Quaternion();
   const colour = new THREE.Color();
 
+  // What hangs on a hinge, or goes round on a shaft.
+  const hanging = new THREE.Matrix4();
+  function armMatrix({ kind, x, y, z, r, angle }, half) {
+    const hinge = kind === 'hinge',
+      way = (-r * Math.PI) / 2,
+      px = hinge ? PIN : 0;
+    hanging.makeTranslation(x + 0.5 - half, y + 0.5, z + 0.5 - half);
+    hanging.multiply(spare.makeRotationY(way)).multiply(spare.makeTranslation(px, 0, 0));
+    hanging.multiply(hinge ? spare.makeRotationZ(angle) : spare.makeRotationX(angle));
+    hanging.multiply(spare.makeTranslation(-px, 0, 0)).multiply(spare.makeRotationY(-way));
+    return hanging.multiply(spare.makeTranslation(half - x - 0.5, -y - 0.5, half - z - 0.5));
+  }
+
   // Where the whole block is: on its own square, or carried along by its group.
   function placeBlock(block, m, half) {
     if (m?.at) {
@@ -82,6 +96,7 @@ export function createCrowd(parent, { ghost = false, shadows = false, plain = fa
     );
     blockMatrix.compose(position, turn, scale.setScalar((block.size ?? 1) * (m?.size ?? 1)));
     if (block.tilt) blockMatrix.multiply(spare.makeRotationZ(block.tilt));
+    for (const arm of m?.arms ?? []) blockMatrix.premultiply(armMatrix(arm, half));
     if (!m?.pose) return;
     const { cx, cz, y = 0 } = m.box;
     groupMatrix.makeTranslation(cx - half + m.pose.dx, y + m.pose.dy, cz - half + m.pose.dz);

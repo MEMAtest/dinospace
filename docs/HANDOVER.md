@@ -2,6 +2,16 @@
 
 Branch: `claude/exciting-mendel-r3rgrz` → `main`. The branch is up to date with `main`, and its tests and lint pass. The job now is to review, verify on a device, and merge.
 
+## v281: Moving parts (Build Lab, part 5)
+
+- **The Moving box** (`MACHINE_PIECES` in `blockKits.js`, shapes in `blockMachineParts.js`): hinge, motor, gear, axle, propeller, light; the button lies in it too (`also`).
+- **Rules** in `blockMachine.js` (pure, `test/blockMachine.test.mjs`). `hinge` lifts everything in front of it that does not stand on the ground by itself, so the far tower of a drawbridge stays. Hinges side by side lift one deck. `motor` turns what is in front: gears pass it on the other way round, axles and propellers the same way, and ordinary blocks on the end go round as one (windmill). Where they would hit the ground they only rock. A motor that touches a hinge opens and closes it again and again.
+- Two hinges that look at each other lift half the deck each (Tower Bridge). A tower that stands on the ground only rocks; a wall or a house stays still. What carries the gears from behind never moves. `lead(i)` is the one hinge or motor behind everything that moves together, so a button or a touch works all of it. `reach()` keeps what is lifted in the picture.
+- An arrow on top of hinge and motor shows the front.
+- With Go, hinges open and motors run, unless a button works them (`wires`). A touch on a hinge, a motor or anything it moves stops or starts it.
+- `motion(i)` gives `arms` (what carries block i, the inner one first) and `cog` (how far round). `armMatrix` in `blockCrowd.js` draws it, `carriedBy` is the same sum for touches.
+- New pictures: drawbridge, windmill, gears.
+
 ## v280: Code Cadets, a coding playground
 
 Same game id `codecadets` and same shelf card. Four modes: plan a route, repeat, find and fix, code my creation. The child builds a programme first, then Run or Step. Two owner mock-ups are in `~/work/dinospace-tools/build-lab/code-cadets/`.

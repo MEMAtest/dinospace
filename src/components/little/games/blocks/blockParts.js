@@ -6,6 +6,7 @@ import { COLOUR } from './blockCatalog.js';
 import { FRIENDS } from './blockFriends.js';
 import { KIT_PARTS } from './blockKitParts.js';
 import { KIT_PARTS2 } from './blockKitParts2.js';
+import { MACHINE_PARTS } from './blockMachineParts.js';
 import { DARK, GLASS, GOLD, WHITE, WOOD } from './blockPaint.js';
 import { VEHICLES } from './blockVehicles.js';
 
@@ -254,6 +255,7 @@ const PARTS = {
   ...KIT_PARTS,
   ...KIT_PARTS2,
   ...CAR_PARTS,
+  ...MACHINE_PARTS,
 };
 
 export const partsOf = (kind) => PARTS[kind] ?? PARTS.block;

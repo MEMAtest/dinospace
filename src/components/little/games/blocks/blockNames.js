@@ -33,6 +33,7 @@ const NAMES = {
   fly: mix(['Sky', 'Star', 'Cloud', 'Comet', 'Moon'], ['Glider', 'Hopper', 'Flyer']),
   sail: mix(['Wave', 'Ocean', 'Splash', 'Coral'], ['Rider', 'Boat', 'Explorer']),
   building: mix(['Little', 'Sunny', 'Secret', 'Giant', 'Cosy'], ['House', 'Home', 'Hideout']),
+  machine: mix(['Whizzy', 'Clever', 'Busy', 'Giant', 'Super'], ['Machine', 'Mover', 'Spinner']),
   tower: mix(['Sky', 'Giant', 'Rainbow', 'Cloud', 'Star'], ['Tower', 'Lookout', 'Tall House']),
   castle: mix(['Royal', 'Secret', 'Dragon', 'Golden', 'Brave'], ['Castle', 'Palace', 'Fort']),
   bridge: mix(['River', 'Rainbow', 'Giant', 'Sunny', 'Long'], ['Bridge', 'Crossing', 'Gate']),
@@ -58,6 +59,7 @@ export function namesFor({ blocks, world }) {
           ? NAMES.help
           : NAMES.drive;
   }
+  if (kind !== 'creature' && has('hinge', 'motor', 'gear')) return has('water') ? NAMES.bridge : NAMES.machine;
   if (kind !== 'building') return NAMES[kind];
   const wide = (way) => Math.max(...blocks.map((b) => b[way])) - Math.min(...blocks.map((b) => b[way])) + 1;
   if (has('turret', 'battle', 'gate', 'throne')) return NAMES.castle;

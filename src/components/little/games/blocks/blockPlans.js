@@ -135,6 +135,8 @@ export const STARTS = Object.freeze([
 
 // What can be seen on the first screen, in the same soft colours. `lab`: these come first among the pictures.
 const two = (k, x, y, c) => [b(k, x, y, 0, c), b(k, x, y, 1, c)];
+// Turned to look at him instead of to the right.
+const facing = (list) => list.map((p) => ({ ...p, x: 4 - p.z, z: p.x, r: (p.r + 1) % 4 }));
 export const LAB = [
   {
     id: 'glider',
@@ -162,6 +164,59 @@ export const LAB = [
       b('window', 2, 2, 1, 'blue'),
       b('lamp', 3, 2, 1),
     ],
+  },
+  {
+    id: 'drawbridge',
+    blocks: [
+      ...[3, 4, 5].flatMap((x) => [0, 1, 2].map((z) => b('water', x, 0, z))),
+      ...[0, 1, 2].flatMap((z) => [
+        b('block', 1, 0, z, 'blue'),
+        b('block', 2, 0, z),
+        b('block', 6, 0, z),
+        b('block', 7, 0, z, 'blue'),
+      ]),
+      b('hinge', 2, 1, 1, 'blue'),
+      ...[3, 4, 5].map((x) => b('block', x, 1, 1)),
+      b('motor', 2, 1, 2),
+      b('block', 1, 1, 0),
+      b('block', 1, 2, 0),
+      b('spike', 1, 3, 0, 'blue'),
+      b('block', 7, 1, 1),
+      b('block', 7, 2, 1),
+      b('spike', 7, 3, 1, 'blue'),
+      b('flag', 7, 4, 1, 'yellow'),
+    ],
+  },
+  {
+    id: 'windmill',
+    blocks: facing([
+      ...[0, 1].flatMap((x) => two('block', x, 0, 'blue')),
+      ...[1, 2, 3].map((y) => b('block', 1, y, 0)),
+      b('motor', 1, 4, 0),
+      b('dome', 1, 5, 0, 'blue'),
+      b('block', 2, 4, 0, 'yellow'),
+      ...[1, 2].flatMap((n) => [
+        b('block', 2, 4 + n, 0, 'purple'),
+        b('block', 2, 4 - n, 0, 'purple'),
+        b('block', 2, 4, n, 'purple'),
+        b('block', 2, 4, -n, 'purple'),
+      ]),
+    ]),
+  },
+  {
+    id: 'gearbox',
+    blocks: facing([
+      ...[0, 1, 2, 3, 4].map((z) => b('block', 0, 0, z, 'blue')),
+      b('block', 0, 1, 0),
+      b('motor', 0, 2, 0),
+      b('gear', 1, 2, 0, 'yellow'),
+      ...[1, 2, 3].map((z) => b('gear', 1, 2, z, ['purple', 'red', 'green'][z - 1])),
+      ...[1, 2, 3].map((z) => b('block', 0, 1, z)),
+      ...[1, 2, 3].map((z) => b('axle', 0, 2, z)),
+      b('fan', 2, 2, 3, 'sky'),
+      b('block', 0, 1, 4),
+      b('glowlamp', 0, 2, 4),
+    ]),
   },
   {
     id: 'rescuerover',

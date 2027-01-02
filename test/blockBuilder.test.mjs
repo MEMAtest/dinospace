@@ -64,7 +64,7 @@ test('pictures get harder, and a copy counts anywhere and either way round', () 
   const sizes = CHALLENGES.map((c) => c.blocks.length);
   assert.deepEqual(sizes, [...sizes].sort((a, z) => a - z));
   for (const { blocks } of CHALLENGES) {
-    const moved = blocks.map((p) => ({ ...p, x: p.z + 2, z: 6 - p.x }));
+    const moved = blocks.map((p) => ({ ...p, x: p.z + 2, z: 8 - p.x }));
     assert.equal(compare(centred(blocks, 10), moved, 10).done, true);
   }
   const target = centred(CHALLENGES[0].blocks, 10);

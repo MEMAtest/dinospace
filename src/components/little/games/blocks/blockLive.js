@@ -5,6 +5,7 @@ import { createFolk } from './blockFolk.js';
 import { POP } from './blockPop.js';
 import { axleOf, extent, fly, flyRadius, guided, hoverer, noseOf, wanderer } from './blockLife.js';
 import { groups } from './blockLogic.js';
+import { createMachine } from './blockMachine.js';
 import { createOutline } from './blockOutline.js';
 import { createRides, loadOn } from './blockRides.js';
 import { wires } from './blockSwitch.js';
@@ -25,6 +26,7 @@ const SEATS = {
   rover: [0.1, 1.25],
   sledge: [0.1, 1.15],
 };
+const STARTS_ON = new Set(['door', 'hinge', 'motor']); // unless a button works it
 const SPEEDS = { mill: 1.1, ufo: 3 };
 export const PRESSABLE = new Set(['switch', ...PIECES.filter((p) => p.works && p.works !== 'jet').map((p) => p.id)]);
 export const RIDEABLE = new Set(['ride', 'drive', 'sail', 'fly', 'hover']);
@@ -46,12 +48,13 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, eager, r
   };
 
   // What each button works, and how everything that can be worked is now.
-  const links = wires(blocks);
+  const machine = createMachine(blocks, (i) => state.get(i).on);
+  const links = new Map([...wires(blocks)].map(([i, all]) => [i, [...new Set(all.map(machine.lead))]]));
   const wired = new Set([...links.values()].flat());
   const state = new Map();
   blocks.forEach((b, i) => {
     if (b.k === 'switch' || PIECE[b.k].works)
-      state.set(i, { on: PIECE[b.k].works === 'door' && !wired.has(i), amount: 0, touched: wired.has(i) });
+      state.set(i, { on: STARTS_ON.has(PIECE[b.k].works) && !wired.has(i), amount: 0, touched: wired.has(i) });
   });
   const redBy = (flat) => {
     const f = blocks[flat];
@@ -234,7 +237,7 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, eager, r
     get clock() {
       return clock;
     },
-    acts: [...new Set(list.map((g) => g.act))],
+    acts: [...new Set(list.map((g) => g.act)), ...(machine.runs ? ['machine'] : [])],
 
     step(dt) {
       clock += dt;
@@ -253,16 +256,28 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, eager, r
         } else if (group.move) Object.assign(group.pose, group.move(clock, dt));
       }
       folk.step(dt);
+      machine.step(dt);
       for (const one of state.values()) {
         one.amount += (Number(one.on) - one.amount) * Math.min(1, dt * 7);
         if (one.pushed) one.pushed = Math.max(0, one.pushed - dt * 3);
       }
     },
 
+    armsOn: (i) => machine.on[i],
+    reach: machine.reach,
+    // What he works by touching block i: itself, or the hinge or motor that moves it.
+    handle(i) {
+      if (blocks[i].k === 'switch') return i;
+      const arm = machine.armOf(i);
+      if (arm) return arm.motor ?? arm.hinges?.[0];
+      if (machine.lead(i) !== i) return machine.lead(i);
+      return PRESSABLE.has(blocks[i].k) ? i : undefined;
+    },
     // Presses a button, a door, a lamp or a light. Returns everything it worked.
-    press(i) {
+    press(touched) {
+      const i = life.handle(touched);
+      if (i === undefined) return null;
       const { k } = blocks[i];
-      if (!PRESSABLE.has(k)) return null;
       const me = state.get(i),
         done = k === 'switch' ? links.get(i) : [i];
       if (k === 'switch') {
@@ -291,8 +306,12 @@ export function createLife(blocks, size, { onStation, onCouple, onFolk, eager, r
       const friend = folk.get(i);
       if (friend) return { at: friend.at, wave: Math.sin(clock * (friend.state === 'picked' ? 12 : 6) + i) * 0.4 };
       if (b.k === 'swing') return { ...(actor ? { pose: actor.pose, box: actor.box } : {}), swing: folk.swing(i) };
-      if (!actor && !one && !PIECE[b.k].loose && b.k !== 'tv' && b.k !== 'prop') return null;
+      const arms = machine.on[i],
+        cog = machine.turnOf(i);
+      if (!actor && !one && !arms.length && cog === undefined && !PIECE[b.k].loose && b.k !== 'tv' && b.k !== 'prop') return null;
       const out = actor ? { pose: actor.pose, box: actor.box } : {};
+      if (arms.length) out.arms = arms;
+      if (cog !== undefined) out.cog = cog;
       if (actor?.act === 'drive' && PIECE[b.k].rolls) out.quarter = axleOf(actor.box);
       if (actor?.act === 'ride') {
         out.roll = actor.car.rolled;
